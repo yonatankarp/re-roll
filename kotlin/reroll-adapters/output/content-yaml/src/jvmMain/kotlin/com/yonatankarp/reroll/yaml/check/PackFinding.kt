@@ -83,6 +83,11 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, file, "credits $credited, which isn't there")
     }
 
+    /** The [plugin]'s [entry] names a [picture] of the books, by its path from the storage, that is not there. */
+    data class BookPictureMissing(val plugin: PluginId, val entry: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, null, "$entry: names the picture $picture, which isn't there")
+    }
+
     /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
     data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")

@@ -48,7 +48,9 @@ private const val LIBRARY = "library"
  * whose parts of an adventure through [story]: what the scan finds, then each plugin, by id, read with everything it
  * requires as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unplayed] or of a world
- * plugin's kinds, are left out of every run and told as not played yet. Of a plugin that loads, its pictures are checked, and each of its own entries is handed to [lint] for what the
+ * plugin's kinds, are left out of every run and told as not played yet. Of a plugin that loads, its pictures are checked,
+ * the pictures of the books its own entries name, a lookup's among them, are there, and each of its own entries is
+ * handed to [lint] for what the
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
  * World plugins, those requiring one, the pieces of content not played yet and the books' libraries are told as not
  * played yet.
@@ -111,6 +113,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (refused.isNotEmpty()) continue
         }
         artOf(storage, plugin, content, ids).forEach(::tell)
+        bookPicturesOf(storage, met.plugin(id) ?: plugin, system.contentKinds.keys + unplayed).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
     foldersIn(storage, roots, LIBRARY) { book -> book.listDirectoryEntries("*.md").isNotEmpty() }
