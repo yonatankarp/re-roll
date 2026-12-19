@@ -65,7 +65,7 @@ internal fun DndState.hit(
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook, dice) } + rider
+    return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) } + rider
 }
 
 /**
@@ -89,7 +89,7 @@ internal fun DndState.dealt(
             is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
         }
         events += dealt
-        state = state.after(dealt)
+        state = state.afterOwn(dealt)
     }
     if (events.damageTo(target) <= 0) return events
     return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
@@ -166,7 +166,7 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
 }
 
 /** The state after the rules' own [events]. */
-private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
+internal fun DndState.afterOwn(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
     when (occurrence) {
         is Occurrence.Own -> state.apply(occurrence.event)
         is Occurrence.Told -> state

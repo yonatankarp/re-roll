@@ -82,7 +82,7 @@ class RecordedHeroBuiltTest {
             "Acid Splash", "Dancing Lights", "Light", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Chromatic Orb", "Color Spray",
             "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Floating Disk",
             "Fog Cloud", "Grease", "Ice Knife", "Identify", "Jump", "Longstrider", "Protection from Evil and Good",
-            "Silent Image", "Thunderwave", "Unseen Servant",
+            "Silent Image", "Unseen Servant",
         )
 
         // When

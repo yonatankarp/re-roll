@@ -60,7 +60,8 @@ private fun featureDamage(
 /**
  * The damage [caster]'s [spell] is likely to deal [foes] when cast without an attack roll, spread evenly over them: with
  * darts, a dart's damage on average as each foe takes it, times its darts as cast with a slot of its own level; with a
- * saving throw that deals damage, what one foe likely takes of it ([likelySaveDamage]). None for any other spell.
+ * saving throw that deals damage, what one foe likely takes of it ([likelySaveDamage]), as cast with a slot of its own
+ * level, times two for an area while two foes are left to catch. None for any other spell.
  */
 private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook, reckoning: Reckoning): Double =
     when (val resolves = spell.resolves) {
@@ -69,7 +70,8 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
             is Spell.Resolution.Save.OnFail.Damages -> {
                 val damage = caster.saveDamageOf(failed)
                 val onSuccess = caster.savedDamageOf(spell)
-                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
+                val caught = if (resolves.area != null) minOf(AREA_CATCHES, foes.size) else 1
+                caught * foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> 0.0
         }
@@ -220,3 +222,6 @@ private const val MOST_CHANCE = 0.95
 private const val CRITICAL_WEIGHT = 1.05
 
 private const val CRITICAL = 2
+
+/** How many foes an area is reckoned to catch at most. */
+private const val AREA_CATCHES = 2

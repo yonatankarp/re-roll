@@ -42,7 +42,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
- * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere, darts at a foe,
+ * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
+ * cube from the caster (halved on a success only in an area), darts at a foe,
  * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
@@ -63,6 +64,8 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         Aim.Itself -> TOUCH
         is Aim.Creatures -> aim.feet
         is Aim.Area -> aim.feet
+        // A cube from its caster is offered while a foe stands within its side's feet.
+        is Aim.Cube -> aim.side
     }
     return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
 }
@@ -70,11 +73,15 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
     val oneFoe = when (val aim = cast.aim) {
         is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes
-        Aim.Itself, is Aim.Area -> false
+        Aim.Itself, is Aim.Area, is Aim.Cube -> false
     }
     val sphere = when (val aim = cast.aim) {
         is Aim.Area -> Save.Sphere(aim.radius)
-        Aim.Itself, is Aim.Creatures -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Cube -> null
+    }
+    val cube = when (val aim = cast.aim) {
+        is Aim.Cube -> Save.Cube(aim.side)
+        Aim.Itself, is Aim.Creatures, is Aim.Area -> null
     }
     val darted = cast.darts != null
     return when (val resolved = cast.resolved) {
@@ -87,8 +94,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         } else {
             misaimed(darted)
         }
-        is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null) && !darted) {
-            Save(resolved.ability, Save.OnFail.Damages(resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider), sphere)
+        // Half the damage on a success plays only in an area.
+        is SpellResolved.SaveDamage -> if (resolved.halved && oneFoe && !darted) {
+            tellAt("activation.resolution.onSuccessDamage", "half")
+        } else if ((oneFoe || sphere != null || cube != null) && !darted) {
+            val damages = Save.OnFail.Damages(
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
+                resolved.halved,
+            )
+            Save(resolved.ability, damages, sphere ?: cube)
         } else {
             misaimed(darted)
         }
@@ -106,7 +120,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
     val reaches = when (val aim = cast.aim) {
         Aim.Itself -> Spell.Side.Itself to 1
         is Aim.Creatures -> aim.side to aim.count
-        is Aim.Area -> null
+        is Aim.Area, is Aim.Cube -> null
     }
     val darts = cast.darts
     return when (gift) {

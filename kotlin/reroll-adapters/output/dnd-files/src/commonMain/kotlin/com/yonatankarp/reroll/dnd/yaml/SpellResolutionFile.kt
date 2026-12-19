@@ -14,8 +14,11 @@ internal sealed interface SpellResolved {
     /** A spell attack roll: [damage] on a hit, what a hit leaves, and half on a miss when it [halvesOnAMiss]. */
     class Attack(val damage: DiceDamage, val onHit: OnHit?, val halvesOnAMiss: Boolean) : SpellResolved
 
-    /** A save of [ability] against the spell save DC, whose failure deals [damage] and leaves [rider], if anything. */
-    class SaveDamage(val ability: Ability, val damage: DiceDamage, val rider: Rider?) : SpellResolved
+    /**
+     * A save of [ability] against the spell save DC, whose failure deals [damage] and leaves [rider], if anything, and
+     * whose success takes half the damage when it is [halved].
+     */
+    class SaveDamage(val ability: Ability, val damage: DiceDamage, val rider: Rider?, val halved: Boolean) : SpellResolved
 
     /** A save of [ability] against the spell save DC, whose failure [afflicts]. */
     class SaveAffliction(val ability: Ability, val afflicts: Afflicts) : SpellResolved
@@ -77,7 +80,7 @@ private fun Keys.save(): SpellResolved? {
     val ability = required("ability", Values.oneOf(Words.abilities))
     val dc = required("dc", Values.checked(FORMULA))
     val damage = if (has("damage")) required("damage", every(DICE_DAMAGE)) else emptyList()
-    val noneOnSuccess = optional("onSuccessDamage", Values.oneOf(mapOf("none" to Unit), setOf("half", "full")))
+    val halved = optional("onSuccessDamage", Values.oneOf(mapOf("none" to false, "half" to true), setOf("full")))
     // shortcut: creatures that save otherwise (Sleep's elves, constructs and undead) are told and the spell plays as
     // if they saved as any other; Sleep is the wizard pregen's, so keeping the spell from playing would refuse the
     // pregen and every adventure offering it. Played properly with saves' edges.
@@ -101,10 +104,10 @@ private fun Keys.save(): SpellResolved? {
         givesCommands(written("onFail")) -> null
         else -> afflicts()
     }
-    val nothingOnSuccess = noneOnSuccess != null || !has("onSuccessDamage")
+    val readOnSuccess = halved != null || !has("onSuccessDamage")
     return when {
-        ability == null || dc == null || damage == null || !nothingOnSuccess || other -> null
-        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull())
+        ability == null || dc == null || damage == null || !readOnSuccess || other -> null
+        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
         damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) } ?: afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
         else -> tellAt("damage", "damage")
     }

@@ -30,7 +30,7 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         }
         val build = choice.offered.firstOrNull { it.what == ChooseCharacter.Way.Build }?.option?.id
             ?: return creation("", pregens, emptyList())
-        val worded = AskedWords(names, state).of(choice)
+        val worded = AskedWords(rulebook, names, state).of(choice)
         val plain = choice.options.map { card(it.id, worded.getValue(it.id), null, null) }
         val answers = STYLES.mapNotNull { style ->
             val fitting = style.classes.mapNotNull { wanted -> ready.find { it.first.id.content.name == wanted }?.second }

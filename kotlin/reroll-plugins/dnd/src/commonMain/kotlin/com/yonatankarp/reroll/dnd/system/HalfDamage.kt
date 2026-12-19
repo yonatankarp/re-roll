@@ -24,8 +24,15 @@ internal fun Actor.halvesItsMiss(action: KnownAction.Id): Boolean {
     return own || isPotent(spell)
 }
 
-/** What a successful save against this creature's [spell] leaves of its damage: half of a cantrip's with Potent Cantrip. */
-internal fun Actor.savedDamageOf(spell: Spell): SavedDamage = if (isPotent(spell)) SavedDamage.Half else SavedDamage.None
+/**
+ * What a successful save against this creature's [spell] leaves of its damage: half where the spell says so, as
+ * Thunderwave's, or of a cantrip's with Potent Cantrip.
+ */
+internal fun Actor.savedDamageOf(spell: Spell): SavedDamage = if (spell.halvedOnASave || isPotent(spell)) SavedDamage.Half else SavedDamage.None
+
+/** Whether a successful save against this spell still takes half its damage. */
+private val Spell.halvedOnASave: Boolean
+    get() = ((resolves as? Spell.Resolution.Save)?.onFail as? Spell.Resolution.Save.OnFail.Damages)?.halved == true
 
 private fun Actor.isPotent(spell: Spell): Boolean = spell.isCantrip && build?.passives.orEmpty().contains(Passive.PotentCantrip)
 

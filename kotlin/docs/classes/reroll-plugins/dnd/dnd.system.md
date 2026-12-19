@@ -37,9 +37,9 @@ classDiagram
     }
     class `AreaSpell` {
         +ability: Ability
-        +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+        +area: Spell.Resolution.Save.Area
+        +onFail: Spell.Resolution.Save.OnFail
         +spell: Spell
-        +sphere: Spell.Resolution.Save.Sphere
     }
     class `AttackRolled` {
         +edge: Edge

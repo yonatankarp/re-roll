@@ -58,10 +58,10 @@ internal fun DndState.pickPolicy(asked: PickTargets, rulebook: Rulebook): Option
     return PickTargets.CAST.takeIf { cast -> asked.options.any { it.id == cast } } ?: PickTargets.BACK.id
 }
 
-/** The rules' answer to [asked] for the creature aiming: the square catching the most standing foes, while it catches one; else turn back. */
+/** The rules' answer to [asked] for the creature aiming: the square the caster scores best ([aimsFor]), while that scores; else turn back. */
 internal fun DndState.aimPolicy(asked: AimArea, rulebook: Rulebook): Option.Id {
     val caster = actors.getValue(asked.actor)
     val area = caster.areaSpell(asked.spell)
-    val best = aimsFor(caster, area.spell, area.sphere, rulebook).firstOrNull()?.takeIf { it.score > 0 }
+    val best = aimsFor(caster, area.spell, area.area, rulebook).firstOrNull()?.takeIf { it.score > 0 }
     return best?.square?.option ?: AimArea.BACK.id
 }

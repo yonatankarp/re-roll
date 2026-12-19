@@ -9,10 +9,27 @@ private val ITS_NEXT_TURN_END = Lasts.Until("itsNextTurnEnd")
 
 /**
  * What a failed save against a damaging spell leaves on the creature besides the damage, as the rules play it: its next
- * attack roll before the end of its own next turn has Disadvantage. Any other effect is told and left off, and the
- * spell plays without it.
+ * attack roll before the end of its own next turn has Disadvantage, or it is pushed straight away from the caster. Any
+ * other effect is told and left off, and the spell plays without it.
  */
-internal val SAVE_RIDER: Reads<Rider> = kinded(mapOf("modifier" to { modifierEffect(FAIL_MODIFIER) }), KnownKinds.effects)
+internal val SAVE_RIDER: Reads<Rider> = kinded(
+    mapOf("modifier" to { modifierEffect(FAIL_MODIFIER) }, "forcedMove" to { pushed() }),
+    KnownKinds.effects,
+)
+
+// A push of a whole number of feet, at least 5, straight away from the caster, whatever the creature's size; a pull, a
+// push of some sizes only, from an object or picked as an option, is told.
+private fun Keys.pushed(): Rider? {
+    val feet = required("feet", Values.whole(least = PUSH_LEAST))
+    val away = required("direction", Values.oneOf(mapOf("away" to Unit), setOf("toward", "random")))
+    val other = tells {
+        notPlayed("maxSize", "largerBy", "option")
+        notPlayedWhenTrue("fromObject")
+    }
+    return if (feet != null && away != null && !other) Rider.PushedAway(feet) else null
+}
+
+private const val PUSH_LEAST = 5
 
 private val FAIL_MODIFIER: Reads<(Lasts) -> Rider?> = kinded(mapOf("disadvantage" to { hampered() }), KnownKinds.modifiers)
 

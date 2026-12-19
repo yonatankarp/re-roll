@@ -70,6 +70,19 @@ class ShippedSpellsTest {
                     ),
                 ),
             ))),
+            "thunderwave is a constitution save in a cube from its caster against 2d8 thunder, halved on a success, pushing 10 feet on a failure, a d8 more a slot" to ("srd52:spell/thunderwave" to (seen(
+                Spell(
+                    spellId("thunderwave"), Spell.Level.of(1), 15,
+                    Spell.Resolution.Save(
+                        Ability.Constitution,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("2d8"), DamageType.Thunder, null, Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway(10),
+                            DiceExpression.of("1d8"), halved = true,
+                        ),
+                        Spell.Resolution.Save.Cube(15),
+                    ),
+                ),
+            ))),
             "vicious mockery is a wisdom save against a d6 of psychic that leaves disadvantage on the next attack" to ("srd52:spell/vicious-mockery" to (seen(
                 Spell(
                     spellId("vicious-mockery"), Spell.Level.of(0), 60,

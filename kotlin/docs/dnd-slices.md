@@ -6303,6 +6303,7 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   Hard 117; D30l3's Story 23, 55 and 92, Normal 55, 92 and 162, Hard 26, 92 and 162).
   D30q part 1: Normal 121, `bot-46` lost to a second caster's Bless weighed as nothing.
   D30q part 5: Normal 122, `bot-151` gained, a free Hunter's Mark off a fresh turn.
+  D30p (Thunderwave): Story 126, Normal 125, Hard 122 against that base (its gains and losses under D30p).
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
@@ -6770,6 +6771,74 @@ and `camp.ts` (`camp.out`: s10f's party at the camp).
   `mutants-{1,2}.out`): 26 and a control against those two classes alone, all killed, the base after a test added for
   it (a base other than 10); the control survived. Two guards in the reader that the passive reader's own `allPlayed`
   already holds were taken out.
+
+D30p, Thunderwave (as built, 2026-12-14). Oracles in `<scratchpad>/d30p/`: `census.ts` (`census-{story,normal,hard}.out`:
+every Thunderwave the old smart bot's party cast, 200 runs from `bot-0`: all with a level 1 slot, each catching the
+chief alone, no friend caught, some pushes blocked), `oracle.ts` to `oracle6.ts` (`.out`: offers, the aim decision,
+casts, pushes, an upcast, friends caught, the judge's worths and threats, the policy's picks and aims), `judge-at.ts`
+and `case-at.ts` (the old judge's values along a seed's run or a black-box case's answers). Mutants `mutate.py`
+(`mutants.out`, `mutants-2.out`).
+- Model: `Spell.Resolution.Save.area` is a sealed `Area`: the `Sphere` it was (Sleep's) or a `Cube(side)` that starts
+  at its caster and catches every creature in it, the caster's side too. `OnFail.Damages` gains `upcast` (dice each
+  higher slot adds; `Spell.upcasts` reads it) and `halved` (half the damage, rounded down, on a success), and its
+  `Rider` gains `PushedAway(feet)`. The spell's range is the cube's side, so it is offered while a foe the side knows
+  of stands within 15 feet, not behind Total Cover, with each higher slot left as its own choice (`|aim|2`).
+- Reader: a `cube` from `range: self` reads as the cube (`AimFile`); of the caster's choice it is told whole, any other
+  shape from the caster at its shape. `onSuccessDamage: half` reads as halved where the spell is aimed at an area; at
+  one foe it is still told (`activation.resolution.onSuccessDamage`) and the spell does not play, so Dissonant Whispers,
+  Inflict Wounds and the like stay unplayed (Owed). A damaging save takes its `upcast.perSlotLevel.addDice`. A failure's
+  `forcedMove` `away` of whole feet reads as the push; a pull, a random move, `maxSize`, `largerBy`, `option` and
+  `fromObject` are told and the spell plays without it.
+- Aiming: the eight neighbours of the caster on the map, clockwise from north, each with whom the cube there catches
+  (`Area.fromSelf`) among those the side knows of, each foe scoring 1 and each friend 2 against, the best first and the
+  first of equals first; the rules' aim takes the first while it scores above 0, else turns back. The caster never
+  stands in its own cube, so the old score of 3 against for it is not modelled.
+- Cast: the slot is paid, 2d8 (1d8 more a level above 1) rolled once, then each living creature in the cube, of either
+  side, in the Initiative order, not behind Total Cover from the square aimed at (the caster's neighbour, as the old
+  game measures it), makes its Constitution save: a failure takes it all and is pushed 10 feet straight away from the
+  caster, a square at a time on each axis, stopped by the map's edge, a wall or another living creature, even when the
+  damage dropped it; a success takes half. A friend takes the party's share of it, as of any damage.
+- Judge: aimed as the rules aim it, each foe caught is worth what it likely loses (half on a success), each friend
+  caught costs 1.5 times its share of Hit Points lost times the greater of its round and an average foe's, nothing on a
+  friend already down (the old judge's friendly fire; its extra for the judging creature itself is unreachable, as the
+  caster is never caught). The push is worth nothing. A creature's round counts an area's damage on two foes while two
+  are left (`AREA_CATCHES`), as the old judge counts it. The party policy never takes an area whose best aim scores 0
+  or less, whatever it is worth.
+- View: a cube from its caster names each neighbour by its way ("North-east"), and every area's options name the
+  caster's own side apart ("catches Goblin Warrior, and also Hollis Brand", "catches only your side: Hollis Brand").
+- Deliberate difference (old-engine bug, the owner's standing rule): the old game works every push of one cast out
+  from the board as it stood before the cast, so a creature is stopped by the square a creature pushed before it has
+  just left. Here each push sees where the earlier ones were left (`ThunderwavePushTest`'s "pushed first leaves the
+  way open" and "a friend behind a goblin"; expected values from the rule's text). The census shows no cast where it
+  matters.
+- Not modelled, as in the old game: the boom heard 300 feet off and unsecured objects pushed. Out of a fight the spell
+  reads as before (its `scene` aid).
+- Owed: half damage on a success at one foe (above); a push only of some sizes or picked as an option; a pull; the
+  Dragonborn Breath Weapon (behind the lost Hard `bot-106`) and Chromatic Orb (behind the lost `bot-7`), still unplayed.
+- Saves: no new kind. The aim's square and whom it caught are `AimArea`'s and `CastInArea`'s as they were.
+- Measured: smart parity (`SmartPlayParityTest`, re-pinned) Story 123 to 126, Normal 122 to 125, Hard 121 to 122.
+  Gained: `bot-69` (all three) and `bot-97` (Story, Normal), the player casting Thunderwave as recorded; `bot-117`
+  (Story, Normal), a companion's Thunderwave pushing the chief from 6,3 to 7,2 as recorded, after which the barbarian
+  player shoots its crossbow as recorded where it walked to its battleaxe; `bot-130` (Hard), a companion's Thunderwave
+  as recorded; `bot-20` (Story, Normal), the gnome wizard companion firing Fire Bolt in round 2 as recorded where it
+  spent a slot on Ray of Sickness, as the party's round, now counting its Thunderwave, lowers the fight's pressure and
+  raises the slot's price. Lost: `bot-7` (Story, Normal), the wizard companion casts Thunderwave at the chief in round 2
+  where the old one cast Chromatic Orb, not played here (before, its Poison Spray missed and drew the dice the old orb's
+  miss drew); `bot-106` (Hard), the bard companion, its round now counting Thunderwave (14.4), cures itself (3.996)
+  rather than the dying wizard (3.989), where the old judge weighs the wizard's cure at 6.78, its round 7.98 with its
+  Dragonborn Breath Weapon, not played here (5.20 without it, as here). `DndBlackBoxPartsTest`: random-hard-bot-45's
+  party now first differs at step 4, not 5 (owner approved): Bram, knowing Thunderwave, mocks a goblin in round 1 where
+  it shot its crossbow, and the goblin then misses Oren, recorded down there; its log already differed at step 4.
+  `RecordedHeroBuiltTest`'s story-only spells lose Thunderwave. Defeats, `dndBot --smart --check` (500 runs,
+  `RE_ROLL_ROOTS=plugins`), before and after: goblin ambush Story 0.0% and 0.0%, Normal 0.6% and 0.8%, Hard 3.8% and
+  3.8%, haunted house 0.0% at each, no failures, inside the bands.
+- Tests: `ThunderwaveCastTest` (8), `ThunderwavePushTest` (10), `ThunderwaveAimTest` (10), `ThunderwaveWorthTest`
+  (15), `ThunderwaveReadTest` (9), `AreaChoicesTest` (2 more), `ShippedSpellsTest` (Thunderwave as read; `SpellSeen`
+  now sees a save's slot damage and its half), `SpellStepsTest` and `SpellsNotPlayedTest` (a save's added dice and
+  Fireball's half no longer told). Mutation: three controls and 40 mutants, each alone, kills counted only by these
+  classes; the controls survived and all 40 were killed, four after tests added for them (cover from the square aimed
+  at, not the caster; the far corner of the map; a friend dealing less than an average foe; a sphere beside its caster
+  named as on the map).
 
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor

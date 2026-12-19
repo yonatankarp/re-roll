@@ -27,6 +27,9 @@ classDiagram
         +feet: Int
         +side: Spell.Side
     }
+    class `Aim.Cube` {
+        +side: Int
+    }
     class `Aim.Itself` {
         <<data object>>
     }
@@ -483,6 +486,7 @@ classDiagram
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
     class `Step` {
@@ -548,6 +552,7 @@ classDiagram
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.Creatures`
+    `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`

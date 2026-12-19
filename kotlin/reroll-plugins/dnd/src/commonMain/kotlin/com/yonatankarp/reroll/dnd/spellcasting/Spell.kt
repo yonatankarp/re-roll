@@ -59,7 +59,7 @@ class Spell(
     val upcasts: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> resolves.upcast != null
-            is Resolution.Save -> false
+            is Resolution.Save -> (resolves.onFail as? Resolution.Save.OnFail.Damages)?.upcast != null
             is Resolution.Automatic -> resolves.moreTargets > 0 || when (resolves) {
                 is Resolution.Automatic.Darts -> false
                 is Resolution.Automatic.Gives -> when (resolves.gift) {
@@ -182,29 +182,43 @@ class Spell(
         }
 
         /**
-         * A saving throw of [ability] against the caster's spell save DC, made by one foe, or by every foe an [area]
-         * catches: a failure does what [onFail] says, a success nothing.
+         * A saving throw of [ability] against the caster's spell save DC, made by one foe, or by every creature an [area]
+         * catches: a failure does what [onFail] says, a success nothing unless the failure's damage is [OnFail.Damages.halved].
          */
-        class Save(val ability: Ability, val onFail: OnFail, val area: Sphere? = null) : Resolution {
+        class Save(val ability: Ability, val onFail: OnFail, val area: Area? = null) : Resolution {
             /** What a failed save does. */
             sealed interface OnFail {
                 /**
                  * [dice] of [type], for a cantrip with the [upgrade] dice added each time it grows with its caster's
-                 * level, and what a failure leaves on the creature besides ([rider]), if anything.
+                 * level, for a levelled spell with the [upcast] dice added for each level of a higher slot; half of it,
+                 * rounded down, on a success when it is [halved]; and what a failure leaves on the creature besides
+                 * ([rider]), if anything.
                  */
                 class Damages(
                     internal val dice: DiceExpression,
                     internal val type: DamageType,
                     internal val upgrade: DiceExpression?,
                     val rider: Rider? = null,
+                    val upcast: DiceExpression? = null,
+                    val halved: Boolean = false,
                 ) : OnFail {
                     /** The damage a failure takes at [tier]: the upgrade's dice added once for each time it has grown. */
                     fun damageAt(tier: CantripTier): Damage = scaled(dice, upgrade, tier.upgrades, type)
+
+                    /** The damage a failure takes cast [levelsAbove] its own level: the upcast dice added once for each level. */
+                    fun damageWith(levelsAbove: Int): Damage = scaled(dice, upcast, levelsAbove, type)
 
                     /** What a failure leaves on the creature besides the damage. */
                     sealed interface Rider {
                         /** Its next attack roll before the end of its own next turn has Disadvantage. */
                         data object DisadvantageOnItsNextAttack : Rider
+
+                        /** It is pushed [feet] straight away from the caster, as far as walls and other creatures let it. */
+                        data class PushedAway(val feet: Int) : Rider {
+                            init {
+                                require(feet >= TOUCH) { "A push moves a creature at least $TOUCH feet, not $feet" }
+                            }
+                        }
                     }
                 }
 
@@ -257,11 +271,25 @@ class Spell(
                 }
             }
 
-            /** A sphere of [radius] feet round a point in range, which catches every creature within it. */
+            /** Where the creatures that save stand: an area that catches them. */
+            sealed interface Area
+
+            /** A sphere of [radius] feet round a point in range, which catches the foes of the caster's choice within it. */
             @JvmInline
-            value class Sphere(val radius: Int) {
+            value class Sphere(val radius: Int) : Area {
                 init {
                     require(radius >= TOUCH) { "A sphere's radius is at least $TOUCH feet, not $radius" }
+                }
+            }
+
+            /**
+             * A cube [side] feet across that starts at its caster and lies just past it on one side, which catches every
+             * creature within it, the caster's own side too.
+             */
+            @JvmInline
+            value class Cube(val side: Int) : Area {
+                init {
+                    require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
                 }
             }
         }
