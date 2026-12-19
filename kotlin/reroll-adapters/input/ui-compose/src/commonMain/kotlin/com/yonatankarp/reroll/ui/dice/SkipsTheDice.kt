@@ -19,7 +19,7 @@ fun Modifier.skipsTheDice(rolling: Boolean, onSkip: () -> Unit): Modifier = this
         awaitPointerEventScope {
             while (true) {
                 if (awaitPointerEvent(PointerEventPass.Initial).type != PointerEventType.Press) continue
-                while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) Unit
+                while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) {}
                 onSkip()
             }
         }

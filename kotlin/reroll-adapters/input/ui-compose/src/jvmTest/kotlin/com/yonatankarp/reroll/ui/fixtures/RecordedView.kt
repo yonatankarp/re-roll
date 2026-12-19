@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -32,8 +33,8 @@ import kotlin.io.path.readText
  * shows, a field missing or of the wrong kind failing the read.
  */
 class RecordedView private constructor(private val json: JsonObject) {
-    /** The decision waited on: its options, and whether it also takes answers typed in, which are not among them. */
-    val decision: Decision get() = json.getValue("decision").jsonObject.let { Decision(it.strings("options").map(Option::Id), it.flag("typedAnswers")) }
+    /** The decision waited on: its options, whether it also takes answers typed in, which are not among them, and what it asks. */
+    val decision: Decision get() = json.getValue("decision").jsonObject.let { Decision(it.strings("options").map(Option::Id), it.flag("typedAnswers"), it.string("prompt")) }
 
     val card: Card get() = json.getValue("card").jsonObject.let { Card(it.string("title"), it.text("icon")?.let(Card.Icon::valueOf), it.strings("lines"), it.text("footer")) }
 
@@ -69,8 +70,8 @@ class RecordedView private constructor(private val json: JsonObject) {
     /** Which views this moment holds, by their names. */
     val holds: Set<String> get() = json.keys - "decision"
 
-    /** A decision as recorded: its [options], and whether it [takesTyped] answers besides them. */
-    data class Decision(val options: List<Option.Id>, val takesTyped: Boolean)
+    /** A decision as recorded: its [options], whether it [takesTyped] answers besides them, and its [prompt]. */
+    data class Decision(val options: List<Option.Id>, val takesTyped: Boolean, val prompt: String)
 
     companion object {
         private val FOLDER: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views/goblin-ambush")
@@ -91,9 +92,9 @@ private fun creationOf(json: JsonObject) = Creation(
     summary = json.list("summary", ::row),
     doors = json.list("doors") { door ->
         val question = door.getValue("question").takeUnless { it is JsonNull }?.jsonObject?.let { asked ->
-            Creation.Question(asked.string("prompt"), asked.list("answers") { Creation.Question.Answer(it.string("label"), it.string("summary"), it.list("choices", ::pick)) })
+            Creation.Question(asked.string("prompt"), asked.list("answers") { Creation.Question.Answer(it.string("label"), it.string("summary"), it.list("choices", ::pick), it.picture()) })
         }
-        Creation.Door(door.string("label"), door.string("summary"), door.optionOrNull("answer"), door.list("choices", ::pick), question)
+        Creation.Door(door.string("label"), door.string("summary"), door.optionOrNull("answer"), door.list("choices", ::pick), question, door.picture())
     },
     groups = json.list("groups") {
         Creation.Group(it.string("title"), it.text("note"), Creation.Group.Layout.valueOf(it.string("layout")), it.list("choices", ::pick), it.flag("folded"))
@@ -113,6 +114,7 @@ private fun creationOf(json: JsonObject) = Creation(
 
 private fun pick(json: JsonObject) = Creation.Choice(
     json.option("option"), json.string("label"), json.text("summary"), json.text("detail"), json.flag("selected"), json.flag("recommended"),
+    json.picture(),
 )
 
 private fun sheet(json: JsonObject) = Sheet(
@@ -136,6 +138,8 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     json.list("conditions") { Combat.Condition(it.string("mark"), it.string("said")) },
     json.objectOrNull("kind")?.let { Combat.Fighter.Kind(it.string("name"), PicturePath.of(it.string("picture"))) },
     json.text("armour"),
+    // Whether a fighter is dying was recorded only from U9d-3.
+    json["dying"]?.jsonPrimitive?.boolean ?: false,
 )
 
 private fun turn(json: JsonObject) = Combat.Turn(
@@ -150,11 +154,13 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
             roll.string("actor"), roll.string("label"), roll.string("math"), Roll.Outcome.valueOf(roll.string("outcome")),
             Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
         )
-    })
+    }, attack = json["attack"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Cue.Rolled.Attack(it.string("with"), Cue.Rolled.Attack.Style.valueOf(it.string("style"))) })
     // A blow's critical and the health it leaves were recorded only from the cues that came after U9d.
     "Hurt" -> Cue.Hurt(
         ActorId(json.string("fighter")), json.number("amount"), json.string("said"),
         json["critical"]?.jsonPrimitive?.boolean ?: false, json["health"]?.jsonPrimitive?.float,
+        // An attack's dice for its blow, a cast's words and a step's route were recorded only from U9d-3.
+        json["dice"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content,
     )
     "Gained" -> Cue.Gained(ActorId(json.string("fighter")), json.string("condition"), json.string("said"))
     "Healed" -> Cue.Healed(ActorId(json.string("fighter")), json.number("amount"), json.string("said"), json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float)
@@ -163,14 +169,16 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
     "Began" -> Cue.Began(json.text("surprised")?.let(Cue.Surprised::valueOf))
     "Ended" -> Cue.Ended(Cue.Outcome.valueOf(json.string("outcome")))
     "Turned" -> Cue.Turned(ActorId(json.string("fighter")))
-    "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject))
-    "Cast" -> Cue.Cast(ActorId(json.string("fighter")))
+    "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject), json["route"]?.jsonArray?.map { square(it.jsonObject) }.orEmpty())
+    "Cast" -> Cue.Cast(ActorId(json.string("fighter")), json["said"]?.jsonPrimitive?.content)
     else -> error("No cue of the kind $kind")
 }
 
 private fun spot(json: JsonObject) = Combat.Board.Spot(
     square(json.getValue("square").jsonObject), json.strings("answers").map(Option::Id), json.string("said"), json.text("cost"), json.list("route", ::square),
     json.list("area", ::square).toSet(),
+    // The share of the turn's movement a walk spends was recorded only from U9b-5, and only for the walks it records.
+    json["spends"]?.jsonPrimitive?.float,
 )
 
 private fun board(json: JsonObject) = Combat.Board(
@@ -183,6 +191,8 @@ private fun board(json: JsonObject) = Combat.Board(
     json.list("ground") { Combat.Board.Ground(square(it.getValue("square").jsonObject), Combat.Board.Ground.Kind.valueOf(it.string("kind"))) },
     json.list("risky", ::square).toSet(),
     json.list("spots", ::spot),
+    // Recorded since U9d-4; an older recording has none, and a fight with no fog writes null.
+    json["fog"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Combat.Board.Fog(it.list("revealed", ::square).toSet(), it.list("seen", ::square).toSet()) },
 )
 
 private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.number("y"))
@@ -195,6 +205,9 @@ private fun roll(json: JsonObject) = Roll(json.string("actor"), json.string("lab
 private fun JsonObject.field(name: String): JsonElement = requireNotNull(this[name]) { "No $name in $this" }
 
 private fun JsonObject.text(name: String): String? = field(name).takeUnless { it is JsonNull }?.jsonPrimitive?.content
+
+// A tile's picture, the one field a recording writes only where there is one.
+private fun JsonObject.picture(): Icon? = this["icon"]?.jsonPrimitive?.content?.let(Icon::valueOf)
 
 private fun JsonObject.string(name: String): String = requireNotNull(text(name)) { "No $name in $this" }
 

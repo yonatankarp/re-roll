@@ -26,6 +26,9 @@ interface BarIntents {
     /** Asks whether to start the adventure again while the story goes on. */
     fun restart()
 
-    /** Puts away whatever is open over the page, taking nothing. */
+    /** Shows the fight's board alone, by the phone's Map, putting away whatever is open over the page. */
+    fun showMap()
+
+    /** Puts away whatever is open over the page, and the board shown alone, taking nothing. */
     fun close()
 }

@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.yaml.run`, in `reroll-adapters/output/con
 classDiagram
     class `YamlContentSource`~T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter~ {
         +adventures() List#lt;AdventureCard#gt;
+        +forget() Unit
         +open(adventure: PluginId) Opened
         +rootsOutside() List#lt;String#gt;
     }

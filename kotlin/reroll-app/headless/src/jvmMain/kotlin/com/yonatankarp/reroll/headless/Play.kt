@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.blackbox.PlayCommandLine
 import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Path
 import java.util.UUID
@@ -17,7 +18,7 @@ import kotlin.system.exitProcess
  * [--saves=<folder>] [--script=<file>|-]`, the player's lines read from the standard input.
  */
 fun main(args: Array<String>) {
-    exitProcess(play(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), generateSequence(::readLine), { print(it); System.out.flush() }, System.err::println))
+    exitProcess(play(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), generateSequence(::readlnOrNull), { print(it); System.out.flush() }, System.err::println))
 }
 
 /**
@@ -35,7 +36,7 @@ internal fun play(storage: Path, written: String?, args: List<String>, input: Se
         err(refused.message.orEmpty())
         return 2
     }
-    rootsOutside(storage, roots).forEach { err(outsideNotice(it)) }
+    rootsOutside(Folders(storage), roots).forEach { err(outsideNotice(it)) }
     return PlayCommandLine(
         ListAdventuresService(content),
         { saves -> blackBox(content, storage.resolve(saves ?: ".").resolve("saves")) },

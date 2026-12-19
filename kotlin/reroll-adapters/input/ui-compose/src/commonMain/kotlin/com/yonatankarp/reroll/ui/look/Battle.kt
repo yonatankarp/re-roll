@@ -9,8 +9,9 @@ import androidx.compose.ui.unit.dp
  * How a fight's board is drawn: the least a square may be on a screen a finger plays on, the share of a square a token
  * fills, the lines of the grid and of a mark, how far apart a mark's hatching runs, the most a battle map zooms in from
  * its fitted size and each notch of zooming, and the colours a board's squares and tokens are marked in over the page's
- * own: the side a token fights on, its turn, and the ground under it; how a token tells its health and conditions, how
- * the fight's moments are played over the board, and the plate a foe first seen is shown on.
+ * own: the side a token fights on, its turn, and the ground under it; the fog over what the party has not seen; how a
+ * token tells its health and conditions, how the fight's moments are played over the board, and the plate a foe first
+ * seen is shown on.
  */
 object Battle {
     /** The least a square is drawn where it is played by touch, so a finger can take it. */
@@ -80,6 +81,9 @@ object Battle {
     val Scheme.difficult: Color get() = brassDeep.copy(alpha = 0.55f)
 
     /** The edge of a square of cover. */
+    // shortcut: Scheme's own cover (the book's) shadows this, so cover squares are edged in it; renaming this to put
+    // brassDeep on them changes the board's pictures, a choice for the board's own work.
+    @Suppress("EXTENSION_SHADOWED_BY_MEMBER")
     val Scheme.cover: Color get() = brassDeep
 
     /** Water's wash. */
@@ -93,6 +97,18 @@ object Battle {
 
     /** The warm glow of a lit square, lamplight over the map. */
     val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
+
+    /**
+     * The aged parchment over the square [x] across and [y] down that the party has never seen, mottled a little square
+     * by square, the same every time, so it reads as old paper rather than a flat fill.
+     */
+    fun unseen(x: Int, y: Int): Color {
+        val mottle = (x * 73 + y * 151 + x * y * 7) % 23 - 11
+        return Color(226 + mottle, 208 + mottle, 170 + mottle)
+    }
+
+    /** The sepia shade over a square the party saw once but does not see now. */
+    val remembered: Color = Color(58, 40, 20, 105)
 
     /** The wash of a square that answers what the player is asked. */
     val Scheme.spot: Color get() = brassDeep.copy(alpha = 0.22f)
@@ -135,6 +151,9 @@ object Battle {
 
     /** The dark slip a walk's cost is told on over the map, as a board's labels are. */
     val Scheme.slip: Color get() = ink.copy(alpha = 0.88f)
+
+    /** The most lines an attack's caption wraps to before it is cut short, so a phone shows it whole. */
+    const val CAPTION_LINES = 2
 
     /** The shield on a foe's token telling the cover it has against the player. */
     val shield: Color = ally
@@ -195,6 +214,9 @@ object Battle {
 
     /** How thick the bar of the movement a turn has left is drawn. */
     val movementBar = 6.dp
+
+    /** How far apart the stripes of the movement a walk would spend are drawn on the bar of the movement left. */
+    val movementHatch = 4.dp
 
     /** The track the movement a turn has left runs along. */
     val Scheme.movementTrack: Color get() = ink.copy(alpha = 0.15f)

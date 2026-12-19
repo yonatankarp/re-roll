@@ -18,11 +18,14 @@ val CHIEF_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin
 
 /**
  * A walk standing in the fight on the road as recorded as [recorded], or as [combat] shows it where a test draws it
- * otherwise: the wizard's turn, the decision's choices as the recording grouped them, the party as their sheets stood
+ * otherwise: the wizard's turn, what it asks and its choices as the recording has them, the party as their sheets stood
  * in the fight.
  */
 fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = RecordedView.of(recorded).combat): Walk {
-    val here = Stop(THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of(recorded).choices, picture = FIGHT_PAINTED)
+    val here = Stop(
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of(recorded).choices, picture = FIGHT_PAINTED,
+        prompt = RecordedView.of(recorded).decision.prompt,
+    )
     return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat)
 }
 
@@ -32,6 +35,31 @@ fun theFightOnABareGrid(): Combat {
     val board = requireNotNull(fight.board)
     return Combat(fight.title, fight.fighters, Combat.Board(board.columns, board.rows, null, board.walls, board.ground, board.risky))
 }
+
+/**
+ * Move asking where to on the road as recorded, in a fog none of the recordings shows, since the party on the road sees
+ * all of it but six corners among the trees: the party has seen the road up to [FOG_SEEN_TO] squares across, and sees
+ * now only the squares within [FOG_SIGHT] of the wizard, so the rest of the road it has seen is remembered; past that it
+ * has seen nothing. The goblins, both in the part never seen, are left out, as the view leaves out a foe the party does
+ * not see.
+ */
+fun theRoadInAFog(): Combat {
+    val fight = RecordedView.of("combat-moving").combat
+    val board = requireNotNull(fight.board)
+    val hero = requireNotNull(fight.fighters.first { it.id == ActorId.PLAYER }.square)
+    val squares = (0 until board.rows).flatMap { y -> (0 until board.columns).map { x -> Combat.Square(x, y) } }
+    val revealed = squares.filter { it.x < FOG_SEEN_TO }.toSet()
+    val seen = revealed.filter { (it.x - hero.x) * (it.x - hero.x) + (it.y - hero.y) * (it.y - hero.y) <= FOG_SIGHT * FOG_SIGHT }.toSet()
+    val fog = Combat.Board.Fog(revealed, seen)
+    val foggy = Combat.Board(board.columns, board.rows, board.map, board.walls, board.ground, board.risky, board.spots, fog)
+    return Combat(fight.title, fight.fighters.filter { it.square in revealed }, foggy, fight.picking, fight.turn, fight.endTurn)
+}
+
+/** How many squares across from the road's west edge the party has seen in [theRoadInAFog]. */
+const val FOG_SEEN_TO = 10
+
+/** How many squares from the wizard the party sees now in [theRoadInAFog]. */
+const val FOG_SIGHT = 3
 
 /**
  * The fight on the road as recorded first, with [more] goblin warriors come out of the pines, each like the first and
@@ -62,11 +90,13 @@ fun aWalkToASquare(
     val turn = Stop(
         THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, endsEarly,
         ways = if (moveRefused == null) mapOf(MOVE to WHERE_TO) else emptyMap(), refusals = moveRefused?.let { mapOf(MOVE to it) }.orEmpty(),
+        prompt = RecordedView.of("combat-first-turn").decision.prompt,
     )
     val there = Option.Id(square)
     val asked = Stop(
         WHERE_TO_READS, listOf(Line(Line.Kind.Scene, WHERE_TO_READS)), RecordedView.of("combat-moving").choices,
         ways = if (refused == null) mapOf(there to FIGHTING) else emptyMap(), refusals = refused?.let { mapOf(there to it) }.orEmpty(),
+        prompt = RecordedView.of("combat-moving").decision.prompt,
     )
     return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = RecordedView.of("combat-first-turn").combat)
 }
@@ -176,7 +206,7 @@ fun aWalkFrom(before: String, after: String): Walk {
     val words = if (over) THE_FIGHT_IS_WON else THE_FIGHT_READS
     val next = Stop(
         words, listOf(Line(Line.Kind.Scene, words)), then.choices, picture = FIGHT_PAINTED,
-        combat = if (over) null else then.combat, cues = then.cues,
+        combat = if (over) null else then.combat, cues = then.cues, prompt = then.decision.prompt.takeUnless { over },
     )
     return fight.copy(fight = null, stops = mapOf(fight.at to turn.copy(combat = fight.fight, ways = mapOf(first to THE_ANSWER_TAKEN)), THE_ANSWER_TAKEN to next))
 }

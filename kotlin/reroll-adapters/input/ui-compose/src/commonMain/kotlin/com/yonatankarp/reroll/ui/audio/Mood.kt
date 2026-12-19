@@ -10,6 +10,9 @@ enum class Mood(val track: String?) {
     /** A darker one, in a dark place. */
     Tension("music-tension"),
 
+    /** A driving one, while a fight goes on. */
+    Combat("music-combat"),
+
     /** None, once the story is over. */
     None(null),
     ;
@@ -17,9 +20,13 @@ enum class Mood(val track: String?) {
     companion object {
         private val DARK = setOf(Ambience.Cave, Ambience.Temple, Ambience.Storm, Ambience.Swamp)
 
-        /** The music under a scene heard as [ambience]: none once the story has [ended], darker in a dark place. */
-        fun of(ambience: Ambience, ended: Boolean): Mood = when {
+        /**
+         * The music under a scene heard as [ambience]: none once the story has [ended], the fight's while [fighting], else
+         * darker in a dark place.
+         */
+        fun of(ambience: Ambience, fighting: Boolean, ended: Boolean): Mood = when {
             ended -> None
+            fighting -> Combat
             ambience in DARK -> Tension
             else -> Explore
         }

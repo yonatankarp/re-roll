@@ -3,11 +3,13 @@ package com.yonatankarp.reroll.ui.shelf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
+import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.CANT_READ_MENU
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.PictureCache
+import com.yonatankarp.reroll.ui.frame.SOMETHING_WRONG
 import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.saves.agoOf
 import com.yonatankarp.reroll.ui.saves.dateOf
@@ -31,7 +33,11 @@ import kotlin.time.Instant
  * time the shelf is shown ([showSaves]), the newest that plays on told by when it was kept as [clock] and [zone] have
  * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is
  * missing or is no picture leaves its card without one. Where listing the adventures or the saves throws, the shelf
- * is [ShelfScreen.Failed], until the player tries again ([retry]), which lists both afresh.
+ * is [ShelfScreen.Failed], until the player tries again ([retry]), which lists both afresh. The adventures are listed
+ * again, the shelf kept as it is meanwhile, whenever the window comes back to the player ([windowFocused]), who may have
+ * put some in their content folder. Where the game has one, through [content], the shelf offers to show it
+ * ([openFolder]) and to install a zip the player picks in it ([installZip]), told by what came of it, and the
+ * adventures listed again once one is installed.
  */
 class ShelfHolder(
     private val listAdventures: ListAdventures,
@@ -41,11 +47,13 @@ class ShelfHolder(
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val content: ContentCases? = null,
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow<ShelfScreen>(ShelfScreen.Listing)
     private var saves: List<ListedSave> = emptyList()
     private var continuing: ShelfScreen.Continuing? = null
     private var attempts = 0
+    private var away = false
 
     val screen: StateFlow<ShelfScreen> = shown.asStateFlow()
 
@@ -61,7 +69,11 @@ class ShelfHolder(
             val unread = outside.map(::linkedAway)
             shown.update { screen ->
                 when (screen) {
-                    ShelfScreen.Listing, is ShelfScreen.Listed -> ShelfScreen.Listed(adventures, saves = saves, continuing = continuing, unread = unread)
+                    ShelfScreen.Listing -> ShelfScreen.Listed(
+                        adventures, saves = saves, continuing = continuing, unread = unread,
+                        install = content?.let { ShelfScreen.Install.Offered },
+                    )
+                    is ShelfScreen.Listed -> screen.copy(adventures = adventures, unread = unread)
                     is ShelfScreen.Failed -> screen
                 }
             }
@@ -112,6 +124,52 @@ class ShelfHolder(
         }
     }
 
+    /** Lists the adventures again when the window comes back to the player, having been left ([focused] false). */
+    fun windowFocused(focused: Boolean) {
+        if (!focused) {
+            away = true
+        } else if (away && shown.value is ShelfScreen.Listed) {
+            away = false
+            listTheAdventures()
+        }
+    }
+
+    /** Shows the content folder; where it cannot be shown, says so. */
+    fun openFolder() {
+        val cases = content ?: return
+        viewModelScope.launch {
+            told({ said -> installing(ShelfScreen.Install.Failed(Notice(CANT_SHOW_FOLDER, listOf(said)))) }) {
+                withContext(worker) { cases.open() }
+            }
+        }
+    }
+
+    /**
+     * Installs the zip the player picks in the content folder, telling what was installed and listing the adventures
+     * again, or why nothing was; a press while a zip is picked or installed does nothing.
+     */
+    fun installZip() {
+        val cases = content ?: return
+        val listed = shown.value as? ShelfScreen.Listed ?: return
+        if (listed.install == ShelfScreen.Install.Working) return
+        installing(ShelfScreen.Install.Working)
+        viewModelScope.launch {
+            val came = told({ said -> ShelfScreen.Install.Failed(Notice(SOMETHING_WRONG, listOf(said))) }) {
+                when (val installed = withContext(worker) { cases.install() }) {
+                    ZipInstalled.NonePicked -> ShelfScreen.Install.Offered
+                    is ZipInstalled.Installed -> ShelfScreen.Install.Installed("Installed ${installed.names.joinToString(", ")}.")
+                    is ZipInstalled.Refused -> ShelfScreen.Install.Failed(Notice(installed.said))
+                }
+            }
+            installing(came)
+            if (came is ShelfScreen.Install.Installed) listTheAdventures()
+        }
+    }
+
+    private fun installing(install: ShelfScreen.Install) {
+        listed { it.copy(install = install) }
+    }
+
     /** Shows only the adventures whose title holds [text]. */
     fun filter(text: String) {
         listed { it.copy(filter = text) }
@@ -132,3 +190,6 @@ class ShelfHolder(
         }
     }
 }
+
+/** The words for a content folder the system could not show. */
+internal const val CANT_SHOW_FOLDER = "The content folder couldn't be opened."

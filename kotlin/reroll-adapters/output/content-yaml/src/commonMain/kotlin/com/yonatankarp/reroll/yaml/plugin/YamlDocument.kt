@@ -27,7 +27,7 @@ internal sealed interface YamlDocument {
         fun of(text: String): YamlDocument = try {
             val source = text.removePrefix(BYTE_ORDER_MARK)
             val settings = LoadSettings(schema = core12)
-            checkDepth(Parse(settings).parseString(source))
+            checkDepth(Parse(settings).parse(source))
             val root = Compose(settings).compose(source)
             Read(if (root == null) Yaml.Nothing else Reading().yamlOf(root))
         } catch (problem: YamlEngineException) {

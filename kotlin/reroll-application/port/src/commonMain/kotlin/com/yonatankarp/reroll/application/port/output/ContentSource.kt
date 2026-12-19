@@ -13,4 +13,7 @@ interface ContentSource {
 
     /** The roots content is read from that are links to a folder outside it, and so are never read, in the order they are read in. */
     fun rootsOutside(): List<String>
+
+    /** Lets go of what was read, so content changed since is read afresh; a source that keeps nothing has nothing to let go of. */
+    fun forget() = Unit
 }

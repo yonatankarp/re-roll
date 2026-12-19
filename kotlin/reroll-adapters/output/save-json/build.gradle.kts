@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("reroll.kotlin-multiplatform")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         commonMain.dependencies {
             // What is written is the run's save, through the application's ports SaveFormat and SaveStore. Only the
@@ -16,11 +14,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
             // The tests save and load through the use cases, at a BoundTable of a rule system of their own.
             implementation(project(":reroll-application:usecase"))
         }
     }
 }
-
-tasks.withType<Test> { useJUnitPlatform() }

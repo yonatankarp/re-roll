@@ -208,7 +208,7 @@ class PartyTest {
                 ("nothing said" to { Party() })
 
         // When
-        val actual = parties.mapValues { (_, party) -> refusal { party() } }
+        val actual = parties.mapValues { (_, party) -> refusal { val _ = party() } }
 
         // Then
         assertEquals(expected, actual)

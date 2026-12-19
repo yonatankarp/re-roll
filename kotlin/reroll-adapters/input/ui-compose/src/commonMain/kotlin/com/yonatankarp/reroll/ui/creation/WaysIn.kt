@@ -1,20 +1,18 @@
 package com.yonatankarp.reroll.ui.creation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
-import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
  * The ways in to making a character, as [making] says the player is looking at them, each tile with the seal of its
@@ -46,7 +44,7 @@ internal fun WaysIn(
             Grid(doors, 1) { door, room ->
                 val through = Making.Through(door)
                 val answer = door.answer
-                Way(door.label, door.summary, answer?.let { { onPick(it) } } ?: { onLook(through) }, room, null, answer?.let(keys::numberOf) ?: keys.numberOf(through))
+                Way(door.label, door.summary, door.icon, answer?.let { { onPick(it) } } ?: { onLook(through) }, room, null, answer?.let(keys::numberOf) ?: keys.numberOf(through))
             }
         }
         is Making.Through -> when (val question = making.door.question) {
@@ -77,23 +75,20 @@ private fun Question(
     Heading(question.prompt)
     Grid(question.answers, width.tileColumns) { answer, room ->
         val looking = Making.ByAnswer(door, answer)
-        Way(answer.label, answer.summary, { onLook(looking) }, room, answer == chosen, keys.numberOf(looking))
+        Way(answer.label, answer.summary, answer.icon, { onLook(looking) }, room, answer == chosen, keys.numberOf(looking))
     }
 }
 
 /**
- * A way in, or an answer to a door's question, as a tile to press: its [label] over its [summary], with the seal of its
- * [number] key where it has one; where it can be [chosen], read out as one option among others and struck in gold once
- * it is.
+ * A way in, or an answer to a door's question, as a tile to press: its [picture] where it has one, then its [label]
+ * over its [summary], with the seal of its [number] key where it has one; where it can be [chosen], read out as one
+ * option among others and struck in gold once it is.
  */
 @Composable
-private fun Way(label: String, summary: String, onClick: () -> Unit, modifier: Modifier, chosen: Boolean?, number: Int?) {
+private fun Way(label: String, summary: String, picture: Icon?, onClick: () -> Unit, modifier: Modifier, chosen: Boolean?, number: Int?) {
     val struck = if (chosen == true) Palette.foil else Color.Unspecified
     BookCard(onClick, modifier, chosen = chosen, number = number) {
-        Column(
-            Modifier.padding(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart),
-            verticalArrangement = Arrangement.spacedBy(Sizes.capGap),
-        ) {
+        Pictured(picture?.glyph, chosen == true) {
             Text(label, style = MaterialTheme.typography.titleMedium, color = struck)
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = struck)
         }

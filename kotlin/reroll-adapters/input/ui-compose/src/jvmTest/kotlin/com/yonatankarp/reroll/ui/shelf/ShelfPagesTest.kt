@@ -78,6 +78,8 @@ class ShelfPagesTest {
     }
 
     // In a window this tall two rows of cards would just fit the right page, but not with the buttons at its foot.
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     @Test
     fun `in a taller window no card reaches down onto the buttons that turn the pages`() = runDesktopComposeUiTest(TALL_WIDTH, TALL_HEIGHT) {
         // Given
@@ -278,7 +280,7 @@ class ShelfPagesTest {
     /** Whether this is words laid out in less height than they need, so their last lines are not drawn. */
     private fun SemanticsNode.cutShort(): Boolean {
         val laidOut = mutableListOf<TextLayoutResult>()
-        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(laidOut)
+        val _ = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(laidOut)
         return laidOut.any { it.didOverflowHeight }
     }
 

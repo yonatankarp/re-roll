@@ -35,6 +35,11 @@ import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.pressByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.stepByKeyboard
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -65,6 +70,24 @@ class DrawerTest {
         openAbout()
         settled()
         val actual = onAllNodesWithText(BSD_DISCLAIMER, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the menu's about credits every sound whose licence asks for a credit`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = Json.parseToJsonElement(File(SOUNDS, "credits.json").readText()).jsonArray
+            .map { it.jsonObject }
+            .filter { it.getValue("licence").jsonPrimitive.content.startsWith("CC-BY") }
+            .map { it.getValue("title").jsonPrimitive.content }
+
+        // When
+        openAbout()
+        settled()
+        val actual = expected.filter { onAllNodesWithText("“$it”", substring = true).fetchSemanticsNodes().isNotEmpty() }
 
         // Then
         assertEquals(expected, actual)
@@ -244,6 +267,9 @@ class DrawerTest {
     }
 
     private companion object {
+        /** The game's own sounds, from the module's folder, where the tests run. */
+        const val SOUNDS = "src/commonMain/composeResources/files/sounds"
+
         /** The left edge of a desktop drawer beside the page: the window's width less the drawer's. */
         val BESIDE_THE_PAGE = 1280.dp / 2
         val THE_RIGHT_PAGE = 1280.dp / 2

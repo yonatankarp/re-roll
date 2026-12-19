@@ -35,7 +35,8 @@ data class Combat private constructor(
      * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; while
      * the player picks targets, how many times it is [chosen] so far, 0 where it is not; how much of its hit points it
      * has left ([health], from 0 to 1, none where it has none to show), the [conditions] it is under, and the [kind] of
-     * creature it is as the party first sees it, none where it has no picture of its own.
+     * creature it is as the party first sees it, none where it has no picture of its own; and whether it is [dying], down
+     * with none of its hit points left and not yet dead or stable, as one making death saves.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -55,11 +56,13 @@ data class Combat private constructor(
         val conditions: List<Condition>,
         val kind: Kind?,
         val armour: String?,
+        val dying: Boolean,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
+            require(!dying || health == null || health == 0f) { "A fighter dying has none of its hit points left, not $health" }
         }
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
@@ -83,7 +86,8 @@ data class Combat private constructor(
                 conditions: List<Condition> = emptyList(),
                 kind: Kind? = null,
                 armour: String? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour)
+                dying: Boolean = false,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying)
         }
     }
 
@@ -140,8 +144,9 @@ data class Combat private constructor(
     /**
      * The squares a fight is fought on, [columns] across and [rows] down, drawn on a battle [map] or else as a bare
      * grid: the squares no one can enter ([walls]), the [ground] that is not plain open ground, the squares the player
-     * could walk to only by giving a foe an Opportunity Attack ([risky]), and the [spots] that answer the decision the
-     * player is asked. Every square named is on the board.
+     * could walk to only by giving a foe an Opportunity Attack ([risky]), the [spots] that answer the decision the
+     * player is asked, and the [fog] over what the party has not seen, none where the whole board shows. Every square
+     * named is on the board.
      */
     @ConsistentCopyVisibility
     data class Board private constructor(
@@ -152,10 +157,12 @@ data class Combat private constructor(
         val ground: List<Ground>,
         val risky: Set<Square>,
         val spots: List<Spot>,
+        val fog: Fog?,
     ) {
         init {
             require(columns > 0 && rows > 0) { "A board is at least one square, not $columns by $rows" }
-            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square }).filterNot(::holds)
+            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square } + fog?.revealed.orEmpty() + fog?.seen.orEmpty())
+                .filterNot(::holds)
             require(off.isEmpty()) { "Squares off a board of $columns by $rows: $off" }
         }
 
@@ -193,8 +200,9 @@ data class Combat private constructor(
          * A [square] that answers the decision the player is asked: the [answers] it gives, the first to the decision
          * asked and each after it to the one that follows, such as walking there and then which square; what pointing
          * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; the [route]
-         * walked there, square by square from the one after the player's own to it, empty where none is shown; and,
-         * where an area is aimed there, the squares it lands on ([area]), empty where it is not.
+         * walked there, square by square from the one after the player's own to it, empty where none is shown;
+         * where an area is aimed there, the squares it lands on ([area]), empty where it is not; and the share of the
+         * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none.
          */
         @ConsistentCopyVisibility
         data class Spot private constructor(
@@ -204,14 +212,23 @@ data class Combat private constructor(
             val cost: String?,
             val route: List<Square>,
             val area: Set<Square>,
+            val spends: Float?,
         ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
+                require(spends == null || spends in 0f..1f) { "A walk spends a share of the turn's movement from 0 to 1, not $spends" }
             }
 
             companion object {
-                operator fun invoke(square: Square, answers: List<Option.Id>, said: String, cost: String?, route: List<Square>, area: Set<Square> = emptySet()): Spot =
-                    Spot(square, answers.toList(), said, cost, route.toList(), area.toSet())
+                operator fun invoke(
+                    square: Square,
+                    answers: List<Option.Id>,
+                    said: String,
+                    cost: String?,
+                    route: List<Square>,
+                    area: Set<Square> = emptySet(),
+                    spends: Float? = null,
+                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends)
             }
         }
 
@@ -225,6 +242,18 @@ data class Combat private constructor(
             }
         }
 
+        /**
+         * What the party knows of a board: the squares it has ever seen ([revealed]), and those it sees now ([seen]).
+         * A square it sees now shows as it is; one it saw once, as it was; one it never saw, not at all. Its sets are
+         * kept as they are now whatever becomes of those given.
+         */
+        @ConsistentCopyVisibility
+        data class Fog private constructor(val revealed: Set<Square>, val seen: Set<Square>) {
+            companion object {
+                operator fun invoke(revealed: Set<Square>, seen: Set<Square>): Fog = Fog(revealed.toSet(), seen.toSet())
+            }
+        }
+
         companion object {
             operator fun invoke(
                 columns: Int,
@@ -234,7 +263,8 @@ data class Combat private constructor(
                 ground: List<Ground>,
                 risky: Set<Square>,
                 spots: List<Spot> = emptyList(),
-            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet(), spots.toList())
+                fog: Fog? = null,
+            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet(), spots.toList(), fog)
         }
     }
 

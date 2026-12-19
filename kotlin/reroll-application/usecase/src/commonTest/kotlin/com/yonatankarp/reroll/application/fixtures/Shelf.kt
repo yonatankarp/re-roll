@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /**
  * Content held in memory: the [cards] of the adventures on the shelf, in the order they were put there, each opening
- * as [opens] gives it, its roots [outside] never read. It counts how often its list is read and keeps every adventure
- * asked for, in order.
+ * as [opens] gives it, its roots [outside] never read. It counts how often its list is read and how often it is told
+ * to forget what it read, and keeps every adventure asked for, in order.
  */
 internal class Shelf(
     private val cards: List<AdventureCard>,
@@ -20,6 +20,8 @@ internal class Shelf(
         this(adventures.map { (id) -> aCard(id) }, adventures.toMap())
 
     var listed = 0
+        private set
+    var forgotten = 0
         private set
     val opened = mutableListOf<PluginId>()
 
@@ -34,6 +36,10 @@ internal class Shelf(
     }
 
     override fun rootsOutside(): List<String> = outside
+
+    override fun forget() {
+        forgotten++
+    }
 }
 
 /** The card of [adventure], called [title], with no blurb, levels or cover. */

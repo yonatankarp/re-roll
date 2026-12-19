@@ -9,6 +9,7 @@ classDiagram
     class `Battle` {
         <<object>>
         +BADGE_LETTER_SHARE: Float
+        +CAPTION_LINES: Int
         +CUE_RISE: Float
         +DOWN_ALPHA: Float
         +GLOW_SHARE: Float
@@ -48,6 +49,7 @@ classDiagram
         +lit: Color
         +markLine: Dp
         +movementBar: Dp
+        +movementHatch: Dp
         +movementTrack: Color
         +orderEntry: Dp
         +orderToken: Dp
@@ -55,6 +57,7 @@ classDiagram
         +pointed: Color
         +reach: Color
         +reachEdge: Color
+        +remembered: Color
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -70,6 +73,7 @@ classDiagram
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
     }
@@ -128,6 +132,7 @@ classDiagram
         <<enum>>
         Check
         Trash
+        Dying
         Back
         Minus
         Equals
@@ -147,6 +152,7 @@ classDiagram
         Menu
         Undo
         Story
+        Map
         Close
         Quiet
         Loud
@@ -165,6 +171,36 @@ classDiagram
         Armor
         Potion
         Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
         Fleuron
         +vector: ImageVector
     }
@@ -298,6 +334,7 @@ classDiagram
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp
+        +tilePicture: Dp
         +tileSeal: Dp
         +tooling: Dp
         +wide: Dp

@@ -6,9 +6,19 @@ The classes of `com.yonatankarp.reroll.application.port.output`, in `reroll-appl
 
 ```mermaid
 classDiagram
+    class `ContentFolder` {
+        <<interface>>
+        +open()* Unit
+        +pickZip()* ByteArray?
+    }
+    class `ContentInstaller` {
+        <<interface>>
+        +install(zip: ByteArray)* ZipInstalled
+    }
     class `ContentSource` {
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
+        +forget() Unit
         +open(adventure: PluginId)* Opened
         +rootsOutside()* List#lt;String#gt;
     }

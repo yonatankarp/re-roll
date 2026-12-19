@@ -24,12 +24,13 @@ const val CARRY_ON = "Carry on"
 /** The one choice of a find, going on from it. */
 val CARRYING_ON = ChoiceGroup.Choice(Option.Id("done"), CARRY_ON, null)
 
-/** A walk standing where the treasure recorded as [recorded] is found, its one choice going on. */
-fun aWalkAtTheFind(recorded: String = "card-treasure"): Walk =
-    aWalkAt(THE_FIND_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, listOf(CARRYING_ON)))).copy(card = RecordedView.of(recorded).card)
+/** A walk standing where the treasure recorded as [recorded] is found, asking what it asked, its one choice going on. */
+fun aWalkAtTheFind(recorded: String = "card-treasure"): Walk = RecordedView.of(recorded).let { found ->
+    aWalkAt(THE_FIND_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, listOf(CARRYING_ON))), prompt = found.decision.prompt).copy(card = found.card)
+}
 
 /**
- * A walk standing at Tam's stall as recorded as [recorded], the camp around it. The decision's choices, which the
+ * A walk standing at Tam's stall as recorded as [recorded], the camp around it, asking what it asked. The decision's choices, which the
  * recordings do not hold, are each ware that can be traded, as "Buy Dagger" or "Sell Shortbow", and "Leave"; what the
  * last answer [told] follows the scene's words.
  */
@@ -38,17 +39,17 @@ fun aWalkAtTamsStall(recorded: String = "shop", told: List<String> = emptyList()
     val wares = shop.buy.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Buy ${ware.name}", null) } } +
         shop.sell.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Sell ${ware.name}", null) } }
     val choices = listOf(ChoiceGroup(null, wares + ChoiceGroup.Choice(shop.leave, "Leave", null)))
-    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, choices, told = told).copy(shop = shop)
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, choices, told = told, prompt = RecordedView.of(recorded).decision.prompt).copy(shop = shop)
 }
 
 /**
- * A walk standing at the level's choice recorded as [recorded], in the fight it was gained in. The decision's choices,
- * which the recordings do not hold, are its picks under their labels.
+ * A walk standing at the level's choice recorded as [recorded], in the fight it was gained in, asking what it asked. The
+ * decision's choices, which the recordings do not hold, are its picks under their labels.
  */
 fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk {
     val creation = RecordedView.of(recorded).creation
     val picks = creation.choices.map { ChoiceGroup.Choice(it.option, it.label, null) }
-    return aWalkAt(THE_FIGHT_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, picks))).copy(creation = creation)
+    return aWalkAt(THE_FIGHT_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, picks)), prompt = RecordedView.of(recorded).decision.prompt).copy(creation = creation)
 }
 
 /** A walk standing at the camp as recorded: its choices beside the party there. */
@@ -57,12 +58,13 @@ fun aWalkAtTheCamp(): Walk {
     return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, camp.choices, camp.party)
 }
 
-/** A walk standing in the short rest as recorded: its choices, finishing or changing gear, beside the run's party. */
-fun aWalkInTheShortRest(): Walk = aWalkAt(THE_REST_READS, CAMP_PAINTED, RecordedView.of("short-rest").choices)
+/** A walk standing in the short rest as recorded: what it asks, its choices, finishing or changing gear, beside the run's party. */
+fun aWalkInTheShortRest(): Walk = RecordedView.of("short-rest").let { aWalkAt(THE_REST_READS, CAMP_PAINTED, it.choices, prompt = it.decision.prompt) }
 
 /**
  * A walk of one stop, whose scene [reads] so under [painting], offering [choices], with [party] beside it: by default
- * the party of the recorded run at its camp, Corin Vale's, since the other moments' recordings do not hold one.
+ * the party of the recorded run at its camp, Corin Vale's, since the other moments' recordings do not hold one. Its
+ * decision asks [prompt], or the scene's words, as a scene's own decision does.
  */
 private fun aWalkAt(
     reads: String,
@@ -70,9 +72,10 @@ private fun aWalkAt(
     choices: List<ChoiceGroup>,
     party: List<Sheet> = RecordedView.of("camp").party,
     told: List<String> = emptyList(),
+    prompt: String? = null,
 ): Walk {
     val lines = listOf(Line(Line.Kind.Scene, reads)) + told.map { Line(Line.Kind.Event, it) }
-    return Walk(mapOf(HERE to Stop(reads, lines, choices, picture = painting)), Seed("1"), HERE, party)
+    return Walk(mapOf(HERE to Stop(reads, lines, choices, picture = painting, prompt = prompt)), Seed("1"), HERE, party)
 }
 
 private const val HERE = "here"

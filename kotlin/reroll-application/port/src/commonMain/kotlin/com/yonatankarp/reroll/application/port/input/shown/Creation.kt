@@ -37,7 +37,8 @@ data class Creation private constructor(
     /**
      * A pick, drawn as a card: the [option] it answers, its [label], a short line under it, such as its hit die
      * ([summary]), more of it to open on demand ([detail]), whether the character has it now ([selected]), and whether
-     * it is the pick suggested ([recommended]).
+     * it is the pick suggested ([recommended]), and the small picture beside its label ([icon]), none unless the rule
+     * system names one.
      */
     data class Choice(
         val option: Option.Id,
@@ -46,12 +47,13 @@ data class Creation private constructor(
         val detail: String?,
         val selected: Boolean,
         val recommended: Boolean,
+        val icon: Icon? = null,
     )
 
     /**
      * A way in, before anything is chosen: its [label] and [summary], and what it does, any of answering at once
-     * ([answer]), opening its [choices], or asking a [question] first. Its choices are kept as they are now whatever
-     * becomes of the list given.
+     * ([answer]), opening its [choices], or asking a [question] first, with the small picture beside its label ([icon]),
+     * none unless the rule system names one. Its choices are kept as they are now whatever becomes of the list given.
      */
     @ConsistentCopyVisibility
     data class Door private constructor(
@@ -60,21 +62,32 @@ data class Creation private constructor(
         val answer: Option.Id?,
         val choices: List<Choice>,
         val question: Question?,
+        val icon: Icon?,
     ) {
         companion object {
-            operator fun invoke(label: String, summary: String, answer: Option.Id?, choices: List<Choice>, question: Question?): Door =
-                Door(label, summary, answer, choices.toList(), question)
+            operator fun invoke(
+                label: String,
+                summary: String,
+                answer: Option.Id?,
+                choices: List<Choice>,
+                question: Question?,
+                icon: Icon? = null,
+            ): Door = Door(label, summary, answer, choices.toList(), question, icon)
         }
     }
 
     /** What a door asks first ([prompt]), and its [answers], each leading to its own picks. Its answers are copied. */
     @ConsistentCopyVisibility
     data class Question private constructor(val prompt: String, val answers: List<Answer>) {
-        /** One answer to a door's question: its [label], its [summary], and the [choices] it leads to, copied. */
+        /**
+         * One answer to a door's question: its [label], its [summary], the [choices] it leads to, copied, and the small
+         * picture beside its label ([icon]), none unless the rule system names one.
+         */
         @ConsistentCopyVisibility
-        data class Answer private constructor(val label: String, val summary: String, val choices: List<Choice>) {
+        data class Answer private constructor(val label: String, val summary: String, val choices: List<Choice>, val icon: Icon?) {
             companion object {
-                operator fun invoke(label: String, summary: String, choices: List<Choice>): Answer = Answer(label, summary, choices.toList())
+                operator fun invoke(label: String, summary: String, choices: List<Choice>, icon: Icon? = null): Answer =
+                    Answer(label, summary, choices.toList(), icon)
             }
         }
 

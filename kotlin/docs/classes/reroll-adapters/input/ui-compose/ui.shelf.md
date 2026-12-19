@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.ui.shelf`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `ContentCases` {
+        +install: InstallZip
+        +open: OpenContentFolder
+    }
     class `Paging` {
         +cardsGone: Int
         +count: Int
@@ -48,9 +52,12 @@ classDiagram
     }
     class `ShelfHolder` {
         +filter(text: String) Unit
+        +installZip() Unit
+        +openFolder() Unit
         +retry() Unit
         +screen: StateFlow#lt;ShelfScreen#gt;
         +showSaves() Unit
+        +windowFocused(focused: Boolean) Unit
     }
     class `ShelfScreen` {
         <<sealed interface>>
@@ -67,6 +74,23 @@ classDiagram
         +attempt: Int
         +notice: Notice
     }
+    class `ShelfScreen.Install` {
+        <<sealed interface>>
+    }
+    class `ShelfScreen.Install.Failed` {
+        <<data>>
+        +notice: Notice
+    }
+    class `ShelfScreen.Install.Installed` {
+        <<data>>
+        +said: String
+    }
+    class `ShelfScreen.Install.Offered` {
+        <<data object>>
+    }
+    class `ShelfScreen.Install.Working` {
+        <<data object>>
+    }
     class `ShelfScreen.Listed` {
         <<data>>
         +adventures: List#lt;AdventureCard#gt;
@@ -74,6 +98,7 @@ classDiagram
         +covers: Map#lt;PluginId, ImageBitmap#gt;
         +filter: String
         +filterable: Boolean
+        +install: ShelfScreen.Install?
         +saves: List#lt;ListedSave#gt;
         +shown: List#lt;AdventureCard#gt;
         +unread: List#lt;Notice#gt;
@@ -86,12 +111,18 @@ classDiagram
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Opening`
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Refused`
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Settings`
+    `ShelfScreen.Install` <|.. `ShelfScreen.Install.Failed`
+    `ShelfScreen.Install` <|.. `ShelfScreen.Install.Installed`
+    `ShelfScreen.Install` <|.. `ShelfScreen.Install.Offered`
+    `ShelfScreen.Install` <|.. `ShelfScreen.Install.Working`
     `ShelfScreen` <|.. `ShelfScreen.Failed`
     `ShelfScreen` <|.. `ShelfScreen.Listed`
     `ShelfScreen` <|.. `ShelfScreen.Listing`
     `SetupHolder` --> `SetupScreen` : screen, shown
     `SetupScreen` *-- `SetupScreen.Offer` : offer
+    `ShelfHolder` --> `ContentCases` : content
     `ShelfHolder` --> `ShelfScreen.Continuing` : continuing
     `ShelfHolder` --> `ShelfScreen` : screen, shown
     `ShelfScreen.Listed` --> `ShelfScreen.Continuing` : continuing
+    `ShelfScreen.Listed` --> `ShelfScreen.Install` : install
 ```

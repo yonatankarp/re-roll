@@ -19,6 +19,7 @@ classDiagram
     }
     class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
+        +credits: List#lt;String#gt;
         +entries: List#lt;T#gt;
         +library: Library#lt;T#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;

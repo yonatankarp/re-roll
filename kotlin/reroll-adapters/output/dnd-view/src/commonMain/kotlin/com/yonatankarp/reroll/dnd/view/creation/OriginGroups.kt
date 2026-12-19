@@ -104,7 +104,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
         val detail = (listOfNotNull(words.text(species.id)) + species.traits.map(::featureLine)).joinToString("\n\n")
         return Creation.Choice(
             SheetChange.ChooseSpecies(species).option.id, names.nameOf(species.id), "$size · ${species.speed} ft speed",
-            detail, selected = species == sheet.species, recommended = species == suggested,
+            detail, selected = species == sheet.species, recommended = species == suggested, icon = speciesPicture(species.id.name),
         )
     }
 
@@ -118,7 +118,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
         return Creation.Choice(
             SheetChange.ChooseClass(characterClass).option.id, names.nameOf(characterClass.id.content), pitchOf(characterClass),
             detail.joinToString("\n\n"), selected = characterClass == sheet.characterClass,
-            recommended = characterClass == suggested,
+            recommended = characterClass == suggested, icon = classPicture(characterClass.id.content.name),
         )
     }
 

@@ -34,6 +34,15 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     /** [view] moved to put the square [on] in the middle of the frame, as far as the board goes. */
     fun centred(view: View, on: Combat.Square): View = placed(view.side, frame.center - Offset(on.x + 0.5f, on.y + 0.5f) * view.side)
 
+    /**
+     * [view], as the board was looked at in the framing [from], in this one: its squares as large as they were, as far as
+     * this framing allows, with the point that stood in the middle of the frame in the middle again, as far as the board goes.
+     */
+    fun carried(view: View, from: Framing): View {
+        val side = view.side.coerceIn(fitted, most)
+        return placed(side, frame.center - (from.frame.center - view.offset) / view.side * side)
+    }
+
     /** [view] moved the least that brings the whole of the square [on] into the frame, as far as the board goes. */
     fun kept(view: View, on: Combat.Square): View {
         val left = view.offset.x + on.x * view.side

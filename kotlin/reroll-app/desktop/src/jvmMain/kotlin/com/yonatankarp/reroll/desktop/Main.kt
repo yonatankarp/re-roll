@@ -10,6 +10,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.yonatankarp.reroll.installed.BOOKS
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlinx.coroutines.CoroutineScope
@@ -31,11 +32,16 @@ import java.awt.Desktop as Platform
  * The player's preferences, the window's size among them, are kept beside the saves from one time to the next. An
  * installed game (one whose launcher tells its version) looks for a newer release once, and closes once the player
  * has chosen to install it and its installer runs. Nothing moves where the system's own setting asks for less motion.
+ * The player's own adventures are read from their content folder, made on the first start, or from a checkout's books.
  */
 fun main() {
     // A checkout named by reroll.content is read in place of what was installed, its books beside its plugins.
     // shortcut: with neither property set (a jar run by hand) the working folder is read and the shelf comes up empty unsaid; tell it once the window has a notice for launch problems.
-    val storage = Path.of(System.getProperty("reroll.content") ?: System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
+    val checkout = System.getProperty("reroll.content")
+    val storage = Path.of(checkout ?: System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
+    // A checkout's books are its own folder of them; an installed game's are the player's content folder, made if missing.
+    // One that cannot be made holds nothing to list, and installing in it then says why it cannot be written.
+    val books = if (checkout != null) storage.resolve(BOOKS) else playersFolder().let { runCatching { madeWithItsFolders(it) }.getOrDefault(it) }
     val updates = updatesOf(System.getProperty("jpackage.app-version"))
     val file = PreferencesFile(savesFolder().resolveSibling(PREFERENCES))
     val keeper = PreferencesKeeper(file.read(), file::write, CoroutineScope(SupervisorJob() + Dispatchers.IO))
@@ -73,6 +79,7 @@ fun main() {
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
                 preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit, still = still,
+                books = books, placed = checkout == null,
             )
             if (asking) {
                 BookTheme(isSystemInDarkTheme(), still) {
