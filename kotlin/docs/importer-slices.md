@@ -325,9 +325,28 @@ text read from its library, both from the oracle.
 
 `split` comes with slice 23, where the import source and its facts are ported.
 
+## Slice 10, first part: families, links and the SRD's originals
+
+D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
+(slice 11), so their tests are their readers for now:
+
+- `familyLinks(book, headings, look)`: each of the book's monster families' members and lairs' owners, by entity id.
+  A family holds the stat blocks below it that no nearer family holds, or else those its text lists by name, a line
+  `Name (all)` naming a family; a lair named for someone (`Name's Lair`) is theirs, a monster before a person; else a
+  family's or a monster's it sits under; else the stat blocks below it; narrowed to those that print in-lair numbers
+  where any do.
+- `linksIndex(headings, links, elsewhere)`: for each section file, the sections of its family, members, lair and
+  owners, both ways within the book but not within one file, one way to another book's section (`Elsewhere`).
+- `srdOriginals(ids, owners)` and `srdOwners(classes, subclasses)`: the 2024 core books' entries an SRD entry copies,
+  behind the class and subclass names the core books' ids carry.
+
+Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings. Skills (slice 10's
+last part) wait on R5, the names of D&D's closed sets.
+
 ## Next
 
-- Slice 10's families and SRD originals, which wait on nothing; skills wait on R5.
+- Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
+  world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
