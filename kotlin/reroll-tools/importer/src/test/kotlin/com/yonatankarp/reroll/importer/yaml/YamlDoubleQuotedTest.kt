@@ -45,4 +45,18 @@ class YamlDoubleQuotedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Forty characters of JSON, quotes included, is where a line break starts being written as two.
+    @Test
+    fun `double-quoted text of exactly forty characters writes its line break as two`() {
+        // Given
+        val text = mappingOf("q" to textOf("\u0001 first line\nsecond" + "x".repeat(13)))
+        val expected = "q: \"\\x01 first line\n\n  second${"x".repeat(13)}\"\n"
+
+        // When
+        val actual = yamlText(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

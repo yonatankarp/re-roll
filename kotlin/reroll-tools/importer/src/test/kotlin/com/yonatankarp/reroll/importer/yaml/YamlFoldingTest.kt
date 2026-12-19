@@ -116,4 +116,18 @@ class YamlFoldingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A name so long that fewer than twenty columns are left after it puts its value on the next line.
+    @Test
+    fun `a value after a name leaving under twenty columns starts on the next line`() {
+        // Given
+        val long = mappingOf("k".repeat(59) to textOf("The ash falls slowly over the cinder plains and the old roads beneath them, and nothing grows there"))
+        val expected = "k".repeat(59) + ":\n  The ash falls slowly over the cinder plains and the old roads beneath them,\n  and nothing grows there\n"
+
+        // When
+        val actual = yamlText(long)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

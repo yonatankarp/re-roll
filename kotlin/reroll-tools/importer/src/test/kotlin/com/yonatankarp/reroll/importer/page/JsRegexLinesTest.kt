@@ -58,12 +58,12 @@ class JsRegexLinesTest {
     }
 
     @Test
-    fun `any character takes the next line character but not a line separator or a carriage return`() {
+    fun `any character takes the next line character but not a line or paragraph separator or a carriage return`() {
         // Given
-        val expected = listOf(true, false, false)
+        val expected = listOf(true, false, false, false)
 
         // When
-        val actual = listOf("a\u0085b", "a b", "a\rb").map { JsRegex("a.b").regex.matches(it) }
+        val actual = listOf("a\u0085b", "a\u2028b", "a\u2029b", "a\rb").map { JsRegex("a.b").regex.matches(it) }
 
         // Then
         assertEquals(expected, actual)
@@ -102,6 +102,18 @@ class JsRegexLinesTest {
 
         // When
         val actual = listOf(starts.replace("bite\nclaw\ntail", "-"), ends.replace("bite\nclaw", "!"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a space escape takes the byte order mark`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = JsRegex("""\s""").test("\uFEFF")
 
         // Then
         assertEquals(expected, actual)

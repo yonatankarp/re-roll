@@ -62,7 +62,9 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
     `findAll` and `split` and its `JsMatch`, groups numbered as written; `split` puts each match's groups between the
     pieces.
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
-    pair where JavaScript takes one unit. Book pages carry few characters outside the BMP, and the parity run will show
+    pair where JavaScript takes one unit, and under `m` the `^` written as a look-behind can match between the two
+    halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
+    `audit/importer-review-0-1.md`). Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.
   - Every one of the 723 distinct patterns in the TypeScript importer, D&D's import code and `yaml`'s stringify was
     compiled through it once: all but the five with `u` compile.
