@@ -5,6 +5,7 @@
 | 1 | 2026-12-19 08:50:33 UTC | item 1 | build | failed | 1 | 0.4s |
 | 2 | 2026-12-19 11:45:52 UTC | item 1 | build | failed | 1 | 13.7s |
 | 3 | 2026-12-19 11:52:55 UTC | full check | build | failed | 1 | 65.0s |
+| 4 | 2026-12-19 12:28:12 UTC | full check | build | failed | 1 | 7.4s |
 
 ## Run 1
 
@@ -346,5 +347,240 @@ java(65075) deny(1) system-info vfs.disk-space
 java(65075) deny(1) system-info vfs.disk-space
 java(65075) deny(1) system-info vfs.disk-space
 java(65075) deny(1) system-info vfs.disk-space
+</sandbox_violations>
+```
+
+## Run 4
+
+Command: `cd "$(dirname "$(git ls-files '*settings.gradle.kts' | grep -v 'build-logic/' | head -1)")" && ./gradlew --no-daemon check verifyTestCounts`
+
+End of the output:
+
+```
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+Caught exception: Could not start the FSEvents stream: /Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin
+
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+> Task :reroll-application:port:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:run:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:dnd-view:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-application:usecase:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:save:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:content-yaml:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-plugins:dnd:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:kernel:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-app:installed:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:story:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:dnd-files:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-application:port:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:save:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:content-yaml:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-domain:run:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-plugins:dnd:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:installed:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:dnd-files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-domain:kernel:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-domain:story:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:dnd-view:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:save-json:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:save-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:run:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:story:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:run:processJvmMainResources SKIPPED
+> Task :reroll-application:port:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmProcessResources NO-SOURCE
+> Task :reroll-application:usecase:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:save-json:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:jvmProcessResources NO-SOURCE
+> Task :reroll-plugins:dnd:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:story:processJvmMainResources SKIPPED
+> Task :reroll-application:port:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:save-json:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-files:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:github-releases:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:github-releases:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:installed:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:system-d6:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-plugins:dnd:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:processJvmMainResources SKIPPED
+> Task :reroll-adapters:input:blackbox:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-app:headless:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-fixtures:system-d6-files:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-app:installed:processJvmMainResources SKIPPED
+> Task :reroll-adapters:input:blackbox:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-fixtures:system-d6:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-fixtures:system-d6-files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:headless:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:port:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:input:bot:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:github-releases:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:input:bot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-fixtures:system-d6:jvmProcessResources NO-SOURCE
+> Task :reroll-application:port:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:github-releases:processJvmMainResources SKIPPED
+> Task :reroll-adapters:input:blackbox:jvmProcessResources NO-SOURCE
+> Task :reroll-app:headless:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:system-d6:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:system-d6-files:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:test-kit:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:input:blackbox:processJvmMainResources SKIPPED
+> Task :reroll-app:headless:processJvmMainResources SKIPPED
+> Task :reroll-application:usecase:jvmTestProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:processJvmTestResources SKIPPED
+> Task :reroll-domain:run:jvmTestProcessResources NO-SOURCE
+> Task :reroll-domain:story:jvmTestProcessResources NO-SOURCE
+> Task :reroll-domain:run:processJvmTestResources SKIPPED
+> Task :reroll-app:headless:jvmTestProcessResources NO-SOURCE
+> Task :reroll-domain:story:processJvmTestResources SKIPPED
+> Task :reroll-fixtures:test-kit:jvmProcessResources NO-SOURCE
+> Task :reroll-app:headless:processJvmTestResources SKIPPED
+> Task :reroll-fixtures:system-d6-files:jvmTestProcessResources NO-SOURCE
+> Task :reroll-tools:architecture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:installed:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:system-d6:jvmTestProcessResources NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:processJvmTestResources SKIPPED
+> Task :reroll-plugins:dnd:jvmTestProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:processJvmMainResources SKIPPED
+> Task :reroll-app:installed:processJvmTestResources SKIPPED
+> Task :reroll-fixtures:system-d6:processJvmTestResources SKIPPED
+> Task :reroll-adapters:input:blackbox:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:input:bot:processJvmMainResources SKIPPED
+> Task :reroll-plugins:dnd:processJvmTestResources SKIPPED
+> Task :reroll-tools:architecture:processResources NO-SOURCE
+> Task :reroll-adapters:input:blackbox:processJvmTestResources SKIPPED
+> Task :reroll-fixtures:test-kit:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save:jvmTestProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:github-releases:processJvmTestResources SKIPPED
+> Task :reroll-adapters:input:bot:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:save:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:dnd-files:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:save-json:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:processJvmTestResources SKIPPED
+> Task :third-party:concentus:compileJava UP-TO-DATE
+> Task :reroll-tools:architecture:moduleEdges UP-TO-DATE
+> Task :reroll-tools:architecture:processTestResources NO-SOURCE
+> Task :third-party:concentus:processResources NO-SOURCE
+> Task :third-party:concentus:classes UP-TO-DATE
+> Task :third-party:concentus:jar UP-TO-DATE
+> Task :third-party:concentus:compileTestJava NO-SOURCE
+> Task :third-party:concentus:processTestResources NO-SOURCE
+> Task :third-party:concentus:testClasses UP-TO-DATE
+> Task :third-party:concentus:test NO-SOURCE
+> Task :third-party:concentus:check UP-TO-DATE
+> Task :reroll-domain:kernel:compileKotlinJvm FAILED
+> Task :reroll-adapters:input:ui-compose:checkJvmMainComposeLibrariesCompatibility
+> Task :reroll-app:desktop:checkJvmMainComposeLibrariesCompatibility
+
+[Incubating] Problems report is available at: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':reroll-domain:kernel:compileKotlinJvm' (registered by plugin 'reroll.kotlin-multiplatform').
+> Could not resolve all files for configuration ':reroll-domain:kernel:jvmCompileClasspath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.5.0.
+     Required by:
+         project ':reroll-domain:kernel'
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.5.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom'.
+               > Received status code 403 from server: host is not on the allow list
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.5.0.
+         > Could not get resource 'https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom'.
+            > Could not GET 'https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom'.
+               > Received status code 403 from server: host is not on the allow list
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 7s
+35 actionable tasks: 22 executed, 13 up-to-date
+
+<sandbox_violations>
+java(69940) deny(1) sysctl-read kern.iossupportversion
+java(69940) deny(1) system-info vfs.disk-space
+java(69940) deny(1) system-info vfs.disk-space
+java(69940) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(69940) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(69940) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(69940) deny(1) system-info vfs.disk-space
+java(69940) deny(1) system-info vfs.disk-space
+java(69940) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(69814) deny(1) system-info vfs.disk-space
+jspawnhelper(69941) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(69941) deny(1) system-info vfs.disk-space
+java(69941) deny(1) sysctl-read kern.iossupportversion
+java(69941) deny(1) system-info vfs.disk-space
+java(69941) deny(1) system-info vfs.disk-space
+java(69941) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(69941) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java(69941) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(69941) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(69941) deny(1) system-info vfs.disk-space
+java(69941) deny(1) system-info vfs.disk-space
+java(69941) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(69814) deny(1) system-info vfs.disk-space
+jspawnhelper(69942) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(69942) deny(1) system-info vfs.disk-space
+java(69942) deny(1) sysctl-read kern.iossupportversion
+java(69942) deny(1) system-info vfs.disk-space
+java(69942) deny(1) system-info vfs.disk-space
+java(69942) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(69942) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java(69942) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(69942) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(69942) deny(1) system-info vfs.disk-space
+java(69942) deny(1) system-info vfs.disk-space
+java(69942) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) network-outbound
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
+java(69814) deny(1) system-info vfs.disk-space
 </sandbox_violations>
 ```
