@@ -55,7 +55,8 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - run: npm run format:check
-      - run: npm run check-pack
+      # The content check is Kotlin's checkPack, in the kotlin job. This one runs the TS check-pack over the d6 fixture
+      # packs the TS tests load (tests/fixtures), which Kotlin does not read.
       - run: npm run check-pack:fixtures
       - run: npm test
 
@@ -105,8 +106,11 @@ jobs:
       # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
       - run: ./gradlew check --continue ${{ matrix.args }}
         working-directory: kotlin
-      # The shipped plugins checked (the old check-pack): anything broken fails; what is not played yet is only counted.
-      - run: ./gradlew :reroll-app:headless:checkPack
+      # The content check: the shipped plugins checked, anything broken (a refusal, a broken reference) fails; what is
+      # not played yet is only counted. It replaced the TS check-pack here (TS deletion stage 7); the books nightly runs
+      # it over the books. It runs even when check failed, so a run tells both.
+      - if: ${{ !cancelled() }}
+        run: ./gradlew :reroll-app:headless:checkPack
         working-directory: kotlin
         env:
           RE_ROLL_ROOTS: plugins
