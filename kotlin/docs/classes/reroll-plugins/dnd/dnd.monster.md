@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `reroll-plugins/dnd`. Ge
 classDiagram
     class `Monster` {
         value Id(id: ContentId)
+        +action(place: Int) Monster.Action?
         +actions: List#lt;Monster.Action#gt;
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
@@ -61,9 +62,20 @@ classDiagram
         Undead
         +studiedWith: Skill
     }
+    class `Monster.Printed` {
+        <<sealed interface>>
+        +name: String
+    }
+    class `Monster.Told` {
+        +attackWithTheAction: Boolean
+        +name: String
+    }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.CreatureType` : creatureType
+    `Monster` *-- `Monster.Printed` : printed
 ```

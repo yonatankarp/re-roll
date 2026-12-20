@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -41,7 +42,7 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
             }
             val hit = DndFrame.ApplyHit(
                 frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
-                frame.slot,
+                frame.slot, frame.leapt,
             )
             return SystemResult(events = spent, next = listOf(Next.Run(hit)))
         }
@@ -52,7 +53,7 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-    val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot)
+    val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt)
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
         attacker.id,
@@ -85,7 +86,7 @@ private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: A
 internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
     events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
     next = listOf(
-        Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot)),
+        Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt)),
     ),
 )
 
@@ -100,14 +101,15 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
 }
 
 /**
- * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then a look at the
- * fight.
+ * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then the attack leaping
+ * on where it does, then a look at the fight.
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
-    val dealt = state.hit(
+    val struck = state.hit(
         frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot,
         rulebook, dice,
     )
+    val dealt = struck.events
     val damage = dealt.damageTo(frame.target)
     val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
     val mastery = if (mastered) {
@@ -117,7 +119,33 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     }
     // Keeping Concentration through the hit comes before the hit's mastery.
     val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
-    return SystemResult(events = dealt, next = kept + mastery + Next.Run(DndFrame.CheckCombatEnd))
+    val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt))) else emptyList()
+    return SystemResult(events = dealt, next = kept + mastery + leap + Next.Run(DndFrame.CheckCombatEnd))
+}
+
+/**
+ * [frame]'s attack leaping on from the creature it hit, with an attack roll at the next it goes to ([leapTarget]); nothing
+ * once it has leapt as often as the level of its slot, or with no creature to go to.
+ */
+internal fun leapt(frame: DndFrame.Leap, state: DndState, rulebook: Rulebook): Stepped {
+    val struck = frame.leapt + frame.from
+    val attacker = state.actors[frame.attacker] ?: return SystemResult()
+    val most = frame.slot?.value ?: attacker.spellOf(frame.action)?.level?.value ?: 0
+    if (struck.size - 1 >= most) return SystemResult()
+    val leap = attacker.spellAttackOf(frame.action)?.leap ?: return SystemResult()
+    val next = state.leapTarget(attacker, frame.from, leap.feet, struck, rulebook) ?: return SystemResult()
+    return SystemResult(next = listOf(Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, next, slot = frame.slot, leapt = struck))))
+}
+
+/**
+ * The creature an attack by [attacker] leaps to from [from]: of its foes still standing within [feet] of [from], none
+ * it [struck], the nearest to [from], then the one with the fewest Hit Points, then the first in the Initiative order.
+ */
+private fun DndState.leapTarget(attacker: Actor, from: ActorId, feet: Int, struck: List<ActorId>, rulebook: Rulebook): ActorId? {
+    val origin = squareOf(actors.getValue(from)) ?: return null
+    val within = foesOf(attacker, rulebook).filter { it.id !in struck }
+        .mapNotNull { foe -> squareOf(foe)?.feetTo(origin)?.takeIf { it <= feet }?.let { foe to it } }
+    return within.sortedWith(compareBy<Pair<Actor, Int>> { it.second }.thenBy { it.first.hp }).firstOrNull()?.first?.id
 }
 
 /** A mastered weapon's mastery on the hit [frame] tells of. */

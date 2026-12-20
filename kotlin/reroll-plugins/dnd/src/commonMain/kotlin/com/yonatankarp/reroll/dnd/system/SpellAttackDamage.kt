@@ -11,3 +11,16 @@ internal fun Actor.spellAttackDamage(action: KnownAction.Id, slot: Spell.Level):
     val attack = checkNotNull(spell.resolves as? Spell.Resolution.Attack) { "$action makes no spell attack" }
     return attack.damageWith(spell.levelsAbove(slot))
 }
+
+/** The spell attack [this] creature makes with [action], or null for an action casting no spell attack. */
+internal fun Actor.spellAttackOf(action: KnownAction.Id): Spell.Resolution.Attack? = spellOf(action)?.resolves as? Spell.Resolution.Attack
+
+/**
+ * [damages] as [this] creature's [action] deals them to [target]: the first of them of the type the target takes the
+ * most from, where the spell attack lets its caster pick the type; as they are otherwise.
+ */
+internal fun Actor.typedAgainst(action: KnownAction.Id, target: Actor, damages: List<Damage>, rulebook: Rulebook): List<Damage> {
+    val types = spellAttackOf(action)?.types.orEmpty()
+    val type = target.damageResponse(rulebook).mostTakenOf(types) ?: return damages
+    return damages.mapIndexed { index, damage -> if (index == 0) Damage(damage.amount, type) else damage }
+}

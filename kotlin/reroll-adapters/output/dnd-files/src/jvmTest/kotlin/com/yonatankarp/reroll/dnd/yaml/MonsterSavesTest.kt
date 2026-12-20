@@ -14,7 +14,7 @@ class MonsterSavesTest {
 
         // When
         val monster = aMonsterWith("saves: [dex]").monster
-        val actual = expected.keys.associateWith { monster?.saveModifier(it) }
+        val actual = expected.keys.associateWith { monster.saveModifier(it) }
 
         // Then
         assertEquals(expected, actual)
@@ -27,7 +27,7 @@ class MonsterSavesTest {
 
         // When
         val monster = aMonsterWith().monster
-        val actual = expected.keys.associateWith { monster?.saveModifier(it) }
+        val actual = expected.keys.associateWith { monster.saveModifier(it) }
 
         // Then
         assertEquals(expected, actual)

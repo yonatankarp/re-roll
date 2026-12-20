@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.Leap
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
@@ -11,8 +12,11 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /** How a spell does what it does once cast, as the rules play it, before whom it reaches is put with it. */
 internal sealed interface SpellResolved {
-    /** A spell attack roll: [damage] on a hit, what a hit leaves, and half on a miss when it [halvesOnAMiss]. */
-    class Attack(val damage: DiceDamage, val onHit: OnHit?, val halvesOnAMiss: Boolean) : SpellResolved
+    /**
+     * A spell attack roll: [damage] on a hit, what a hit leaves, half on a miss when it [halvesOnAMiss], and the [leap]
+     * a hit makes, if any.
+     */
+    class Attack(val damage: DiceDamage, val onHit: OnHit?, val halvesOnAMiss: Boolean, val leap: Leap? = null) : SpellResolved
 
     /**
      * A save of [ability] against the spell save DC, whose failure deals [damage] and leaves [rider], if anything, and
@@ -49,22 +53,37 @@ internal val SPELL_RESOLUTION: Reads<SpellResolved> = kinded(
 
 private fun Keys.attack(): SpellResolved? {
     val spellAttack = required("attack", SPELL_ATTACK)
-    val damage = required("damage", every(DICE_DAMAGE))
+    val damage = required("damage", every(ATTACK_DAMAGE))
     val onHit = optional("onHit", Values.list(ON_HIT)).orEmpty()
     notPlayed("onMiss")
     val halves = optional("missDamage", Values.oneOf(HALF)) ?: false
+    val leap = optional("leap", LEAP)
     val other = tells {
-        notPlayed("onHitSave", "onHitOncePerTurn", "drain", "burst", "natural20", "breaksConcentration", "vs", "sworn", "leap")
+        notPlayed("onHitSave", "onHitOncePerTurn", "drain", "burst", "natural20", "breaksConcentration", "vs", "sworn")
     }
     if (damage != null && damage.size != 1) tellAt("damage", "damage")
     if (onHit.size > 1) tellAt("onHit", "onHit")
     val dealt = damage?.singleOrNull()
-    return if (spellAttack != null && dealt != null && onHit.size <= 1 && !other) {
-        SpellResolved.Attack(dealt, onHit.singleOrNull(), halves)
+    val leaps = !has("leap") || leap != null
+    return if (spellAttack != null && dealt != null && onHit.size <= 1 && !other && leaps) {
+        SpellResolved.Attack(dealt, onHit.singleOrNull(), halves, leap)
     } else {
         null
     }
 }
+
+/**
+ * A hit's leap to another creature within `feet` of the one hit, as often as the level of the slot (`max: slotLevel`); a
+ * leap with no limit is told whole.
+ */
+private val LEAP: Reads<Leap> = Keys.map {
+    val feet = required("feet", Values.whole(least = LEAP_LEAST))
+    val bySlot = optional("max", Values.oneOf(mapOf("slotLevel" to Unit))) != null
+    if (feet != null && !bySlot) tellWhole("leap")
+    feet?.takeIf { bySlot }?.let(::Leap)
+}
+
+private const val LEAP_LEAST = 5
 
 // A spell attack roll, made with the caster's spellcasting ability and Proficiency Bonus.
 private val SPELL_ATTACK: Reads<Unit> = Keys.map {

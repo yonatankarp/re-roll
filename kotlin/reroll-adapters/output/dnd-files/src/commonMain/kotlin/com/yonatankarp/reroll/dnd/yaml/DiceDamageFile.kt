@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
-/** Damage of dice alone, as a spell deals it: [dice] of one [type]. */
-internal class DiceDamage(val dice: DiceExpression, val type: DamageType)
+/** Damage of dice alone, as a spell deals it: [dice] of one [type], or of whichever of [types] its caster picks. */
+internal class DiceDamage(val dice: DiceExpression, val type: DamageType, val types: List<DamageType> = emptyList())
 
 /**
  * Damage written as dice alone, of its type. A bonus, any other way of rolling, and a type picked or changed are told,
@@ -20,6 +20,19 @@ internal val DICE_DAMAGE: Reads<DiceDamage> = Keys.map {
     val type = required("type", Values.oneOf(Words.damageTypes))
     val other = tells { notPlayed(*KnownKeys.damage) }
     if (dice != null && type != null && !other) DiceDamage(dice, type) else null
+}
+
+/**
+ * A spell attack's damage, written as dice alone, of its type, or of one of the `types` its caster picks, each written
+ * once. Any other piece is told as [DICE_DAMAGE] tells it, and the damage does not play.
+ */
+internal val ATTACK_DAMAGE: Reads<DiceDamage> = Keys.map {
+    val dice = required("amount", DICE_ALONE)
+    val type = required("type", Values.oneOf(Words.damageTypes))
+    val types = optional("types", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true)).orEmpty()
+    val other = tells { notPlayed(*KnownKeys.damage.filter { it != "types" }.toTypedArray()) }
+    if (types.distinct() != types) tellAt("types", "types")
+    if (dice != null && type != null && !other && types.distinct() == types) DiceDamage(dice, type, types) else null
 }
 
 /** An amount of dice alone, as `{ dice: 1d10 }`; each other key of it is told. */

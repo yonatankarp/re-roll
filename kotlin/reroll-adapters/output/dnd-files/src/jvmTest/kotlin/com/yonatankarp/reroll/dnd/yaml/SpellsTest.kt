@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.AID
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
@@ -14,10 +16,20 @@ import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.SCORCHING_RAY
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD_OF_FAITH
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import kotlin.test.Test
+
+/** Level 5, 90 feet: a foe, and one more for each higher slot level, makes a Wisdom save or is Paralyzed while held. */
+private val HOLD_MONSTER = Spell(
+    spellId("hold-monster"), Spell.Level.of(5), 90,
+    Spell.Resolution.Save(Ability.Wisdom, Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Paralyzed)), moreTargets = 1),
+    concentration = 1,
+)
 
 // Each shipped spell the rules are tested with is read to the spell they test, compared through what it does.
 class SpellsTest {
@@ -37,7 +49,9 @@ class SpellsTest {
             "sleep makes the foes chosen in a sphere save or fall asleep" to ("srd52:spell/sleep" to seen(SLEEP)),
             "shield raises its caster's armor class by five as a reaction to a hit" to ("srd52:spell/shield" to seen(SHIELD)),
             "mage armor gives an unarmoured creature touched a base armor class of thirteen" to ("srd52:spell/mage-armor" to seen(MAGE_ARMOR)),
-            "aid raises three allies' hit points by five, its higher slots left off" to ("srd52:spell/aid" to seen(AID)),
+            "aid raises three allies' hit points by five, and five more a slot" to ("srd52:spell/aid" to seen(AID)),
+            "scorching ray makes three rays of 2d6 fire, and one more a slot" to ("srd52:spell/scorching-ray" to seen(SCORCHING_RAY)),
+            "hold monster paralyzes a foe failing its wisdom save while held, and one more a slot" to ("srd52:spell/hold-monster" to seen(HOLD_MONSTER)),
             "lesser restoration ends a condition with a bonus action, its disease left off" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
             "shield of faith raises an ally's armor class by two while held" to ("srd52:spell/shield-of-faith" to seen(SHIELD_OF_FAITH)),
             "hex curses a foe with a d6 of necrotic and a hindered ability while held, and moves" to ("srd52:spell/hex" to seen(HEX)),

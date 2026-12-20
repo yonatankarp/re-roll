@@ -17,7 +17,7 @@ class MonsterConditionImmunityTest {
         val read = aMonsterWith(
             "passives: [{ kind: conditionImmunity, condition: poisoned }, { kind: conditionImmunity, condition: prone }]",
         )
-        val actual = Condition.entries.filter { read.monster?.immuneTo(it) == true }.toSet() to read.notPlayed
+        val actual = Condition.entries.filter { read.monster.immuneTo(it) == true }.toSet() to read.notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -30,7 +30,7 @@ class MonsterConditionImmunityTest {
 
         // When
         val read = aMonsterWith("passives: [{ kind: conditionImmunity, condition: charmed, bloodied: true }]")
-        val actual = Condition.entries.filter { read.monster?.immuneTo(it) == true }.toSet() to read.notPlayed
+        val actual = Condition.entries.filter { read.monster.immuneTo(it) == true }.toSet() to read.notPlayed
 
         // Then
         assertEquals(expected, actual)

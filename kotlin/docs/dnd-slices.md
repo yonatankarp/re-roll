@@ -4954,8 +4954,8 @@ throwaway dump of every read monster (`d29b1d/ZzDumpTest.kt.txt`, not committed)
   is a turn or a pool, never both).
 
 Owed by later slices (from D29b1d):
-- Coordinator decision: a `Monster.Action` keeping its printed place, so a stat block with an action left out before
-  one that plays, or an attack left out, still plays (45 in srd52).
+- ~~Coordinator decision: a `Monster.Action` keeping its printed place, so a stat block with an action left out before
+  one that plays, or an attack left out, still plays (45 in srd52).~~ Done in M4 (owner's decision of 2026-12-19).
 - D29b2: monsters into the `Rulebook` (only those whose `monster` is not null; an encounter fielding one told whole
   cannot play); each pregen's draft resolved into a `Pregen` (its picks into `CharacterBuild.Answer`s, a variant by
   id, the class that plays where a higher-precedence plugin names the same); a `hitPointGain` that differs from the
@@ -7160,6 +7160,107 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   planning at save time and the order by the corridor test; the records by `DndSavedAsJsonTest`). The one survivor is
   the earlier round's equivalent one, the turn's feet left.
 
+R4, Chromatic Orb (as built, 2026-12-20). Pays D30p's owed Chromatic Orb (the lost `bot-7`). Oracles in
+`<scratchpad>/r4/`: `census.ts` (`census-{story,normal,hard}.out`: every orb the old smart runs cast, 200 runs from
+`bot-0`: 4, 3 and 4 casts, all by wizard companions at level 1 with a level 1 slot, every one acid, one leap at Normal
+(`bot-187`) and two at Hard (`bot-7`, the second refused by the slot)), `oracle.ts` (`.out`: offers, casts, leaps and
+their targets, a critical, a level 2 slot, the type picked), `oracle-worth.ts` (`.out`: the judge's worths and picks).
+- Model: `Spell.Resolution.Attack` gains `types` (the damage types its caster picks from, in the order written) and
+  `leap` (`Leap(feet)`, as often as the slot's level; only a levelled spell's single attack leaps).
+- Reader: a spell attack's damage reads `types` (`ATTACK_DAMAGE`; a type written twice is told) and its `leap` with
+  `max: slotLevel`; a leap with no limit (Chaos Bolt's) is told whole, and a cantrip's or a beam spell's leap is told.
+  The shared `DICE_DAMAGE` still tells `types` for saves and stat blocks. Sorcerous Burst stays unplayed (`explode`).
+- Type: a hit deals the type its target takes the most from (`DamageResponse.mostTakenOf`): vulnerable, then
+  undefended, then resisted (Resistance counted first where both are written), then immune or absorbed, the first
+  written of equals; nobody is asked, as in the old game. A leap picks afresh for its own target, as the old game does.
+- Leap: the first damage's dice note their faces (all six on a Critical Hit); two or more alike push `DndFrame.Leap`
+  after the hit's Concentration and mastery steps and before the look at the fight. It picks, as the leap runs, the
+  foe nearest the creature hit (whose square stays when it drops) within the leap's feet, of equals the one with the
+  fewest Hit Points, then the first in the Initiative order, never one this casting struck, and stops once it has
+  leapt as often as the slot's level. The leap is an attack roll with the same slot, carrying whom it struck (`leapt`
+  on `AttackRoll`, `ApplyHit`, `Reroll` and `MissedAttack`).
+- Judge: the orb is weighed as a spell attack of its dice at the slot; the leap is worth nothing, as the old judge
+  weighs it. `likelyDamage` and a miss's half count the type the hit would deal (`typedAgainst`).
+- Deliberate differences (the owner's standing rule; expected values from the rule text): the old judge weighs the
+  written type (Acid) whatever the target, so an orb at a creature immune to Acid is worth nothing there; here it is
+  weighed at the type it deals (`ChromaticOrbTypeTest`). The old leap goes to any enemy in the fight, one unseen or
+  one that has the caster Charmed among them; here it goes only to a foe the caster may target (`foesOf`, N1). The old
+  reroll of a missed leap forgets whom the orb struck, so it can leap again and back; here Heroic Inspiration's reroll
+  keeps them ("a creature can be targeted only once by each casting"). No census cast reaches any of the three.
+- Queued (the lead, 2026-12-20: a small slice right after R2): the player choosing the type and the leap's target, a
+  decision the player answers, as the spell says "of your choice"; companions and monsters keep the automatic pick
+  (the old game picks both, and every census cast is a companion's).
+- Owed: a leap with no limit (Chaos Bolt, with its `rolledTypes`), and `types` on save spells and stat blocks.
+- Saves: one new step kind, `leap`; `leapt` on `attackRoll`, `applyHit`, `reroll` and `missedAttack`, written only
+  where the attack struck someone before, so earlier saves read as they did. Every-kind samples added (additions only);
+  the first golden is unchanged.
+- Parity (`SmartPlayParityTest`, re-pinned): Story 132 to 133, Normal 130 to 131, Hard 128 to 129, all `bot-7`: the
+  wizard companion casts the orb in round 2 as recorded, at Hard dropping the goblin, leaping from its square to the
+  chief with a Critical Hit, and stopping at the slot's one leap. None lost.
+  `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --smart --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
+  ambush Story 0.0%, Normal 0.8%, Hard 3.6% (3.8% at R3), haunted house 0.0% at each, no failures, inside the bands.
+- Census (`SpellCensusTest`): 22 whole, 17 in part, 300 not played before; 23, 17 and 299 after (Chromatic Orb whole).
+  Check-pack: 4259 pieces not played before, 4255 after (the orb's `types`, `leap` and `addDice`, and Sorcerous Burst's
+  `types`), 0 issues.
+- Tests: `ChromaticOrbCastTest` (10), `ChromaticOrbLeapTest` (10), `ChromaticOrbTypeTest` (4), `ChromaticOrbWorthTest`
+  (7), `DamagePickedTest` (2), `SpellAttackReadTest` (a row replaced, one added, 3 tests more), `ShippedSpellsTest` (the orb as read),
+  `SpellCensusTest`, the every-kind samples; `RecordedHeroBuiltTest`'s story-only spells lose Chromatic Orb. Mutation (`<scratchpad>/r4/mutate.py`, `mutants.out`): a control and 41
+  mutants, each alone, kills counted by these classes and the Guiding Bolt, Acid Arrow, Inspiration and save tests;
+  the control survived and 40 were killed. One survives, equivalent: running the leap after the look at the fight,
+  which ends a fight only with no foe standing, when no leap has a target.
+
+R2, what a higher slot adds (as built, 2026-12-20). Oracles in `<scratchpad>/r2/`: `census.ts`
+(`census-{story,normal,hard}.out`, `census-hh-*.out`: every spell the old smart runs cast with a higher slot, 200 runs
+from `bot-0`: none in the goblin ambush, and the haunted house casts no spell), `oracle.ts` (`.out`: offers, picks,
+casts and worths for Hideous Laughter and Command at two goblins, Scorching Ray's fourth ray, Aid from a level 3
+slot), `oracle-prone.ts` (a pick among goblins worth unequal, a pick with none left to pick) and `oracle-aid.ts`
+(Aid's worths, the wizard's later levels gaining 4 Hit Points as the Kotlin build does).
+- Already played before this slice, and unchanged: dice a higher slot adds to a spell attack, a save's damage and
+  healing, and a cantrip's dice and beams by its caster's level. The 39 `addDice` and 3 `cantrip.perTier` steps still
+  told all sit on spells that do not play, whose untaken steps are told by design (`Steps.tellUntaken`).
+- Model: `Spell.Resolution.Save.moreTargets` (a save at one foe strikes one more creature for each higher slot
+  level; an area's catches whom it catches), `Attack.upcastBeams` (a levelled spell's darts grow, as Scorching Ray's
+  rays) and `Automatic.Toughness.upcast` (Aid's 5 more Hit Points, maximum and current, for each level). Each makes
+  the spell upcast, so its higher slots are offered.
+- Reader: `addTargets` is taken by a save at one foe and by a spell attack's darts; a step of `addBonus` alone
+  (`Step.AddBonus`) by a toughness gift, one with `every`, `max`, `at`, `initial` or `hitDice` told.
+- Play: a save at more than one foe is offered as `Aim.Choose` from the slot that gives them, picked one by one
+  (`targetsToPick`, `Actor.picked`), and each picked saves in the order picked, Command asking each failure's command
+  after all have saved, as at one foe. The rules pick as for a gift's creatures: the foe with the fewest Hit Points,
+  then the first in the Initiative order, never one the spell holds. Rays are rolled for the slot spent
+  (`routineOf(…, slot)`). The judge weighs a save picked one by one as the foes it would pick worth most, each what
+  the save at it alone is worth, less the slot's price (`saveWorthOn`), nothing weighed where the caster would pick no
+  one, as for a gift; a gift picked one by one now counts its slot's levels (`spread`), so Aid's added points count.
+- Deliberate difference: with every foe in reach held by the spell already, the old judge weighs choosing targets
+  (0.69 for Hideous Laughter) though its policy would pick no one; here, as for gifts, it is not weighed.
+- Command picked one by one is not tested against the oracle's worth: a pick is worth twice the one-goblin worth in
+  both (3.637 = 2 x 1.818 there, 0.716 = 2 x 0.358 here), and the one-goblin worth differs by D30l2's deliberate price
+  of a command (the old judge's about six times its worth). Hideous Laughter's pick matches the oracle to the digit.
+- Queued with between-fight effects (effects and Concentration outlasting a fight; the lead, 2026-12-20): Hex's and
+  Hunter's Mark's longer hours from a higher slot (`durations`), still told. Every effect and Concentration ends with
+  the fight here, and an hour is 600 rounds, so reading it now would change nothing in play.
+- Owed: Hold Person's added Humanoid waits on R3b's `creatureTypes`. `upcast-scaling` (#287) is a new data field waiting on
+  the owner.
+- Queued (the lead, 2026-12-20: the "player chooses" spell slice right after this, with Chromatic Orb's choice):
+  Scorching Ray's rays spread across several targets (the old game offers them chosen one by one or at the weakest;
+  here all go at one, as before).
+- Census (`SpellCensusTest`): 23 whole, 17 in part, 299 not played before; 27, 13 and 299 after (Hideous Laughter,
+  Hold Monster, Aid and Scorching Ray whole; Command keeps its told commands). Check-pack: 4255 pieces not played
+  before, 4249 after, 0 issues (the five spells' steps, and Magic Weapon's bonus now told at its `at` alone).
+- Parity (`SmartPlayParityTest`): unchanged, Story 133, Normal 131, Hard 129; no recorded run casts with a higher
+  slot. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --smart --check` (500 runs, `RE_ROLL_ROOTS=plugins`):
+  goblin ambush Story 0.0%, Normal 0.8%, Hard 3.6%, haunted house 0.0% at each, no failures, inside the bands.
+- Saves: no new kind; the frames and questions that carry a slot or the creatures picked already held them.
+- Tests: `SaveAtMoreFoesTest` (10), `SaveAtMoreFoesWorthTest` (6), `ScorchingRayUpcastTest` (6), `AidUpcastTest` (6),
+  `SpellUpcastReadTest` (5), `SpellsTest` (Aid, Scorching Ray, Hold Monster), `ShippedSpellsTest` (Hideous Laughter
+  and Command take their targets), `SpellStepsTest` (a bonus alone told where nothing takes it), `SpellCensusTest`.
+  Mutation (`<scratchpad>/r2/mutate.py`, `mutants.out`, `mutants-2.out`): a control and 30 mutants, each alone; the
+  control survived and 28 were killed, five after tests added for them (the rays and Aid offered from a higher slot,
+  a pick with none to pick, a pick among foes worth unequal, a bonus added every so often). Two survive, equivalent: a
+  save's worth on a foe is below nothing only where the foe absorbs its damage, and no save at several foes deals
+  damage in shipped content; and a step adds dice or targets, never both, so a save that adds targets weighs the same
+  at every level.
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'
@@ -8557,6 +8658,113 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   an id that is no environmental effect, which the content holds as another kind, is found only as it plays
   (`Rulebook.environment` throws) and should be refused as the run is put together.
 
+**M4: a monster action keeps its printed place (2026-12-20).** From `re-roll-coord/REMAINING.md` M4, #278 and #264's
+step 3, on the owner's decision of 2026-12-19 (D29b1d's owed decision). A stat block keeps each printed action at its
+place, played or left out: `Monster.Printed` is a `Monster.Action` that plays or a `Monster.Told` (its name, and whether
+it is an attack costing the action alone, which a Multiattack sentence may name). `stats()` knows each played action by
+its printed place (`KnownAction.Id.Printed`), as the old game's `monster:<index>`, and `action(place)` finds the action
+printed there, which `MonsterUses` (its uses) and the view (its name) now read, so a Recharge or per-day action after
+one left out keeps its own pool and name. `Monster.actions` is the played ones in order, as before. The reader drops
+D29b1d's rule that left a stat block unplayed when an action left out came before one that plays or an attack costing
+the action was left out: every stat block read plays what it can, so `MonsterEntry.monster` is never null, `Assembly`
+shelves every stat block (one line), and `AdventureNames` no longer finds a monster an adventure names unplayed (only
+an entry of a kind not played). One printing actions of which none plays is fielded too, and still told whole
+(`NotPlayedYet("", "monster")`) besides each action, since it has nothing of its own to do. Saves: no new kind; every stat block
+that played before printed its played actions first, so their places and ids are unchanged.
+- Multiattack (oracle `<scratchpad>/m4/oracle-m4.ts`, `oracle.out`, every srd52 stat block's attacks and routines as
+  the old rules read them; `compare.py` against a dump of Kotlin's, `kotlin-dump.txt` from `ZzDumpTest.kt.txt`, not
+  committed): the sentence is read against every printed attack costing the action alone, played or left out (the old
+  rules' list: an attack whose cost is the action and nothing else), and a step naming one left out is the chosen
+  attack again, which is the old rules' own handling of a step a creature cannot make (a shape-shifter's routine naming
+  an attack its shape lacks). Deviation: this is the oracle's handling, not the rule's; the SRD's Multiattack
+  (`sources/srd52/text/11-monsters-and-animals.txt`) "details the attacks a creature can make", and the stand-in can
+  make a routine stronger than printed (one Bite and two Claws with the Claw left out makes three Bites). No srd52
+  routine reaches it today: no played stat block's sentence names an attack left out. Of srd52's 332, every played stat block's routines and Multiattack equal the old rules'
+  so mapped, 0 differing. The reader tests' made-up stat blocks (a spell attack left out, a save named as an attack, a
+  rolled Rake spending a use) agree with the oracle too (`oracle-m4-snippets.ts`).
+- Policy: a stat block none of whose actions plays is fielded, not refused (the builder tells it whole instead). It ends
+  its turn as any creature with nothing chosen (`finishedTurn`, D20c's shared finish): it Dodges beside a foe, and
+  otherwise does not walk, as the old policy's step toward a foe needs an offensive action to measure its reach
+  (`stepToward`). Oracle (`<scratchpad>/m4/oracle-m4-policy.ts`, a goblin warrior made up with no actions, beside the
+  fighter and 60 feet off): the old policy passes in both. Not walking agrees; the Dodge beside a foe is D20c's finish,
+  which the monsters' turn took then (deliberate since D20c: the old monster policy ends a turn with nothing to attack
+  on its last option, the pass, where any creature here Dodges beside a foe). In srd52 such a stat block is the
+  vampire, werebear and wereboar (each action printed for some of their shapes, `shapes` told) and the seahorse (its
+  Bubble Dash).
+- Counts: srd52 312 played and 20 told whole before; all 332 play after, 159 every printed action, 169 some, 4 none,
+  those 4 told whole (`MonstersTest`). Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4259
+  before, 4243 after (20 `monster` tells before, 4 after). Check-pack over the 45 plugins with the books (scratch
+  worktree, books hard-linked, removed after): 8 issues before, 6 after: rats-run's vampire infernalist and
+  ravenloft-barovia's wereraven are fielded (the wereraven plays its action at place 1; the vampire infernalist plays
+  none, its Hellfire Claw printed for its vampire shape, so it is told whole, fielded); 19555 told pieces before, 19503
+  after (74 `monster` tells before, 22 after). The 6 left are scene effects (D42/D43). The monster
+  manual's dracolich, told whole before, plays its first action; deadfall's Szass Tam already played. Deadfall is still
+  refused for its `sceneDamage`, so neither is fielded yet. The shipped foes play as before, so `SmartPlayParityTest`
+  keeps 132/130/128 and `dndBot --check` is unchanged against this slice's base (goblin-ambush 0.0/0.8/3.8%,
+  haunted-house 0/0/0%, no failures, before and after).
+- Tests: `MonsterPrintedPlacesTest` (7), `MonsterToldActionsTest` (4: the Scimitar used twice a day after a Roar left
+  out, offered, spent and limited at place 1, and a goblin with no action Dodging beside the fighter),
+  `MonsterMultiattackReadTest` (3); `MonsterActionsTest`'s five told-whole cases with an action that plays now pin
+  places, `MonstersTest` counts how much of each stat block plays and names the four told whole,
+  `AssemblyFindingsTest`'s green hag and seahorse are fielded, and `ShippedRulebookTest`'s green hag is in the rulebook
+  with its Claw at place 0. `LimitedUseFixture.kt` adds `test:monster/roaring-twice-a-day`. After review,
+  `LeftOutActionLinesTest` (dnd-view, 1) names an action printed after one left out.
+- Mutation (`<scratchpad>/m4/mut/`, `mutate.py`, `mutants.py`, `mut.out`): 32 and a control, counted in the slice's
+  classes (the three new ones with `MonstersTest`, `MonsterActionsTest`, `AssemblyFindingsTest`, `MonsterNotPlayedTest`
+  and `MonsterLimitedUsesReadTest`); all 32 killed, the control survived (three rounds; the third for the whole tell of
+  a stat block playing none, restored after review, and two earlier mutants rerun against it). Three needed a test first: a played attack of
+  limited use read into the sentence, a stat block with no action left off the rulebook, and the step's stand-in being
+  the first played attack rather than the chosen one. One mutant that would not compile was rewritten (`m01b`). The
+  view's lookup reverted to the played list's index (`Names.kt`) is killed by `LeftOutActionLinesTest` (dnd-view: a
+  Scratch printed after a Bite left out is named, not "an action"), added after review.
+- Queued as the monster lane's next slice (the owner wants everything played): an action's `shapes` (the old game
+  starts a shape-shifter in its first shape and plays the actions printed for it; here each is told, which leaves the
+  vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire, werebear and wereboar unplayed) and the
+  stat block's `shapes`. Built in M4b. Owed: the actions told for their kind wait on M5 to M8 and D39.
+
+**M4b: shape-changers play their first shape's actions (2026-12-20).** M4's queued slice. The old rules start a
+shape-changer in the first shape its stat block prints (`currentShape`: no shape effect on it is the first) and offer
+only the actions printed for that shape; an action printed for some shapes on a stat block that prints none is offered
+too (`usableIn` with no shape). The reader does the same once, as the creature never changes shape here (below):
+`Shapes`, read from the stat block's `shapes` before its actions, puts an action printed for some shapes in reach where
+the first shape is among them, or always where the stat block prints none; one out of reach is told by its `shapes`
+and left out at its place, as M4 leaves any action out, so a Multiattack step naming it is the chosen attack again
+(the old rules' `mapRoutines` over the usable set). The stat block's `shapes` stay told whole: each shape is read for
+its name, the rest left unread. A shape with no name, an action printed for no shape and an empty `shapes` are refused,
+as the old schema refuses them. No domain, save, view or policy change.
+- Oracle (`<scratchpad>/m4b/`): `oracle-shapes.ts` (every srd52 shape-changer as a fresh actor: the actions it can use
+  and its routines), `oracle-shapes-snippets.ts` and `oracle-shapes-refused.ts` (the reader tests' made-up stat blocks),
+  `oracle-gain.ts` and `oracle-gain-books.ts` (what each other shape adds to its best Action, as the old policy weighs a
+  Shape-Shift), and M4's `oracle-m4.ts` and `compare.py` rerun against a dump of Kotlin's (`ZzDumpTest.kt.txt`, not
+  committed): all 332 srd52 stat blocks' played routines equal the old rules', 0 differing, and every shape-changer's
+  actions told for their shapes are exactly the ones the old rules hold out of reach (werebear and wereboar 0 and 3;
+  wererat, weretiger and werewolf 0). The first shape's size, speed, passives and Multiattack are left unread: a survey
+  of srd52 and the books finds every first shape's equal to its stat block's (size, speed), with no passives and its
+  Multiattack, so the old rules' first shape changes nothing else.
+- Deviation, the shape never changes: Shape-Shift is a Bonus Action and its `shapeShift` effect is not played, so it is
+  told and the creature keeps its first shape. The old policy shifts only where another shape's attacks deal more at
+  once (`shapeGain` > 0, its averages, no foe needed): no srd52 shape-changer ever gains (every other shape adds 0 or
+  less), nor does any book one but ravenloft-horrors-within's Harkon Lukas, whose first shape plays no attack (best 0)
+  and whose hybrid and dire wolf add 32 each, so the old game shifts him on his first turn and attacks after. Here he is
+  still told whole (`monster`), fielded with nothing to do. Queued for D38 (forms) on the coordinator's decision of
+  2026-12-20, with these numbers: monster Bonus Actions and the shape as state on the creature (its event, Shape-Shift
+  and the policy's weighing), and with them the other shapes' size, passives and Multiattack. A `shapes` of one shape is read (the old schema asks for two); none is printed.
+- Counts: srd52 159 play every printed action, 172 some, 1 none (the seahorse, told whole) after; 169 and 4 before
+  (`MonstersTest`). The vampire plays its Grave Strike, the werebear and wereboar their Handaxes and Javelins at places
+  1 and 2, and the wererat, weretiger and werewolf their Hand Crossbow or Longbow at place 2. Not played over the shipped
+  plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4243 before, 4231 after (3 whole tells and 9 `shapes`). Over the 45
+  plugins with the books (scratch worktree, books cloned, removed after): 0 issues before and after; 19845 told before,
+  19761 after (`monster` tells 22 to 8, `shapes` 177 to 107); the vampire infernalist now plays its Hellfire Claw. No
+  shipped foe is a shape-changer, so `SmartPlayParityTest` keeps 132/130/128 and `dndBot --check` is unchanged
+  (goblin-ambush 0.0/0.8/3.8%, haunted-house 0/0/0%, no failures).
+- Tests: `MonsterShapesReadTest` (8: the first shape's action plays and another's does not, the tells, a first shape
+  between others, a stat block printing no shapes, a Multiattack naming another shape's attack, and the three
+  refusals); `MonstersTest`'s counts and the one stat block told whole.
+- Mutation (`<scratchpad>/m4b/mut/`, `mutate.py`, `mutants.py`, `mut.out`): 30 and a control, counted in
+  `MonsterShapesReadTest`, `MonstersTest`, `MonsterActionsTest`, `MonsterNotPlayedTest`, `MonsterMultiattackReadTest`,
+  `MonsterFlawsTest` and `SharedKeysToldTest`; all 30 killed, the control survived. One that would not compile was
+  rewritten (`m29b`).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -8570,7 +8778,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D35 | Smites, strikes, projectiles, miss riders, weapon riders, ranged smite | `attack/{smite,strike-options,projectile,miss,riders,hit-features,hit-saves}.ts`, `strikes.ts`, `weapon-riders.ts`, `ranged-smite.ts`, `spell-riders.ts` | L (3) | D17 |
 | D36 | Magic items: attunement (its smallest part built with S10) and its save, charges, curses, variants, replicate, study, coat, store spell | `gear.ts` rest, `stats/items.ts`, `variants.ts`, `effects/magic-items.ts`, `actions/items.ts` | L (3) | D22 |
 | D37 | Summons, familiars, feature companions, retinue | `summon.ts`, `companions.ts`, `familiar.ts`, `stats/{companions,monsters}.ts` summon parts | L (3) | D21 |
-| D38 | Forms: Wild Shape, Polymorph, shape-shifting | `forms.ts`, `form-choice.ts` | M-L | D21 |
+| D38 | Forms: Wild Shape, Polymorph, shape-shifting (queued by M4b: monster Bonus Actions and a stat block's shape as state, so Harkon Lukas shifts as the old policy does, `shapeGain` 32) | `forms.ts`, `form-choice.ts` | M-L | D21 |
 | D39 | Legendary and lair actions, legendary resistance, multi-headed, swallow | `legendary.ts`, `heads.ts`, `swallow.ts` | L (3) | D21 |
 | D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
 | D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |

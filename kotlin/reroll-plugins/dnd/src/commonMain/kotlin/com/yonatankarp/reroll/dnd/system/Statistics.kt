@@ -117,18 +117,22 @@ fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBloc
 /**
  * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
  * for it, or its Multiattack's count of it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
- * one target.
+ * one target, those a higher [slot] adds among them.
  */
-internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> {
-    if (build != null) return List(beamsOf(action)) { action }
+internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: Spell.Level? = null): List<KnownAction.Id> {
+    if (build != null) return List(beamsOf(action, slot)) { action }
     limitedRoutineOf(action, rulebook)?.let { return it }
     val stats = statBlock(rulebook).stats()
     return stats.routines?.get(action) ?: List(stats.multiattack) { action }
 }
 
-/** How many beams a character's [action] makes: a spell attack's at the character's tier, else one. */
-internal fun Actor.beamsOf(action: KnownAction.Id): Int =
-    build?.let { built -> spellOf(action)?.beamsAt(CantripTier.at(built.level)) } ?: 1
+/**
+ * How many beams a character's [action] makes: a spell attack's at the character's tier, and those a [slot] above the
+ * spell's own level adds, else one.
+ */
+internal fun Actor.beamsOf(action: KnownAction.Id, slot: Spell.Level? = null): Int = build?.let { built ->
+    spellOf(action)?.let { spell -> spell.beamsAt(CantripTier.at(built.level), slot?.let(spell::levelsAbove) ?: 0) }
+} ?: 1
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
 fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()

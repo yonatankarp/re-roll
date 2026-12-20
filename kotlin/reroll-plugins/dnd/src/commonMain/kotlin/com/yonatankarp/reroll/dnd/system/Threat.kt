@@ -153,7 +153,8 @@ internal enum class Reckoning {
 
 /**
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
- * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
+ * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, of the type
+ * the caster would pick where a spell attack lets it ([typedAgainst]), with a
  * twentieth more for Critical Hits, or every die twice over where every hit is one ([CertainCritical]); Savage
  * Attacker's first damage counts the higher of two rolls ([SavageDamage]), once a turn, so once in a routine, as a
  * character's repeats only a spell's beams. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice
@@ -182,7 +183,8 @@ internal fun DndState.likelyDamage(
     val numbers = attacker.numbers(rulebook)
     val response = target.damageResponse(rulebook)
     val savage = SavageDamage.strikes(attacker, action.id)
-    val dealt = attack.damage.foldIndexed(0.0) { index, total, damage ->
+    // A spell attack whose caster picks its type deals the one the target takes the most from, as the hit does.
+    val dealt = attacker.typedAgainst(action.id, target, attack.damage, rulebook).foldIndexed(0.0) { index, total, damage ->
         val average = if (savage && index == 0) {
             SavageDamage.estimate(damage.amount, numbers, times)
         } else {

@@ -65,28 +65,15 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     val gained = when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> error("${cast.spell} strikes with a spell attack")
         is Spell.Resolution.Save -> when (val aim = cast.aim) {
-            is TurnChoice.Cast.Aim.At -> {
-                val target = state.actors.getValue(aim.target)
-                when (val failed = resolves.onFail) {
-                    is Spell.Resolution.Save.OnFail.Damages -> {
-                        val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
-                        hurtWorth(
-                            target,
-                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed, levels), actor.savedDamageOf(spell), rulebook, spell = spell.id),
-                        ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
-                    }
-                    is Spell.Resolution.Save.OnFail.Afflicts -> {
-                        val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
-                        (1 - saved) * afflictedWorth(target, failed, saved)
-                    }
-                    is Spell.Resolution.Save.OnFail.Commanded -> {
-                        val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
-                        (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
-                    }
-                }
-            }
+            is TurnChoice.Cast.Aim.At -> saveWorthOn(actor, state.actors.getValue(aim.target), spell, resolves, levels)
             TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell, levels)
-            is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
+            is TurnChoice.Cast.Aim.Choose -> {
+                state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
+                state.inReachOf(actor, spell, Spell.Side.Foes, rulebook)
+                    .map { saveWorthOn(actor, it, spell, resolves, levels) }
+                    .sortedDescending().take(resolves.targetsAbove(levels).count).sumOf { maxOf(0.0, it) }
+            }
+            TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes creatures chosen, not the weakest")
         }
         is Spell.Resolution.Automatic -> {
             val targets = resolves.targetsAbove(levels)
@@ -96,9 +83,9 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
                     worthOn(actor, state.actors.getValue(aim.target), cast.spell, resolves, targets.count, levels)
                 is TurnChoice.Cast.Aim.Choose -> {
                     state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
-                    spread(actor, cast.spell, resolves, reached, targets.count)
+                    spread(actor, cast.spell, resolves, reached, targets.count, levels)
                 }
-                TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, resolves, reached, targets.count)
+                TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, resolves, reached, targets.count, levels)
                 TurnChoice.Cast.Aim.Area -> error("${cast.spell} is aimed at creatures")
             }
         }
@@ -106,6 +93,23 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     if (gained <= 0) return gained
     val use = if (cast.free) A_USE else 0.0
     return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
+}
+
+/**
+ * What [target] failing or making its save against [actor]'s [spell], which [resolves] so, cast [levels] above its own
+ * level, is worth: the damage it likely takes and what a failure leaves besides ([saveRiderWorth]), or the chance it
+ * fails times what being afflicted takes from it, or the command it would follow first.
+ */
+private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
+    val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+    return when (val failed = resolves.onFail) {
+        is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
+            target,
+            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed, levels), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+        ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
+        is Spell.Resolution.Save.OnFail.Afflicts -> (1 - saved) * afflictedWorth(target, failed, saved)
+        is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
+    }
 }
 
 /**
@@ -122,9 +126,9 @@ internal fun Judge.readWorth(actor: Actor, read: TurnChoice.Read): Double? {
         is TurnChoice.Cast.Aim.At -> worthOn(actor, state.actors.getValue(aim.target), spell.id, darts, targets.count, 0)
         is TurnChoice.Cast.Aim.Choose -> {
             state.nextTarget(actor, spell, targets, emptyList(), rulebook) ?: return null
-            spread(actor, spell.id, darts, reached, targets.count)
+            spread(actor, spell.id, darts, reached, targets.count, 0)
         }
-        TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, spell.id, darts, reached, targets.count)
+        TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, spell.id, darts, reached, targets.count, 0)
         TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
     }
     if (gained <= 0) return gained
@@ -222,8 +226,8 @@ private fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, comman
 }
 
 /**
- * [count] creatures or darts, spent as the caster would pick them: the creatures worth most, each once; or darts at
- * the creature worth most until it would drop, then the next.
+ * [count] creatures or darts, spent as the caster would pick them, cast [levels] above the spell's own level: the
+ * creatures worth most, each once; or darts at the creature worth most until it would drop, then the next.
  */
 private fun Judge.spread(
     actor: Actor,
@@ -231,11 +235,12 @@ private fun Judge.spread(
     automatic: Spell.Resolution.Automatic,
     candidates: List<Actor>,
     count: Int,
+    levels: Int,
 ): Double {
-    val ranked = candidates.sortedByDescending { worthOn(actor, it, spell, automatic, 1, 0) }
+    val ranked = candidates.sortedByDescending { worthOn(actor, it, spell, automatic, 1, levels) }
     return when (automatic) {
         is Spell.Resolution.Automatic.Gives ->
-            ranked.take(count).sumOf { maxOf(0.0, worthOn(actor, it, spell, automatic, 1, 0)) }
+            ranked.take(count).sumOf { maxOf(0.0, worthOn(actor, it, spell, automatic, 1, levels)) }
         is Spell.Resolution.Automatic.Darts -> {
             var left = count
             var total = 0.0
@@ -244,7 +249,7 @@ private fun Judge.spread(
                 val each = dartDamage(actor, target, automatic)
                 val needed = maxOf(1, ceil((target.hp + target.tempHp) / maxOf(1.0, each)).toInt())
                 val aimed = minOf(left, needed)
-                total += worthOn(actor, target, spell, automatic, aimed, 0)
+                total += worthOn(actor, target, spell, automatic, aimed, levels)
                 left -= aimed
             }
             total
@@ -293,7 +298,7 @@ private fun Judge.worthOn(
             is Spell.Resolution.Automatic.Ward.HeldArmorClass -> each
             is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
             is Spell.Resolution.Automatic.Toughness ->
-                (if (held) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, gift.points.toDouble())
+                (if (held) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, gift.pointsAbove(levels).toDouble())
             is Spell.Resolution.Automatic.Cure ->
                 gift.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
             is Spell.Resolution.Automatic.Mark -> if (already) {

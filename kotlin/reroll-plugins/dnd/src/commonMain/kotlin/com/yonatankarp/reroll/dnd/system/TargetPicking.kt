@@ -21,9 +21,9 @@ internal fun DndState.nextPick(
     picked: List<ActorId>,
     rulebook: Rulebook,
 ): ActorId? {
-    val (known, automatic) = caster.automatic(spell)
+    val known = caster.picked(spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(spell), chosen)
-    return nextTarget(caster, known, automatic.targetsAbove(slot?.let(known::levelsAbove) ?: 0), picked, rulebook)
+    return nextTarget(caster, known, known.targetsAbove(slot?.let(known::levelsAbove) ?: 0), picked, rulebook)
 }
 
 /**
@@ -31,7 +31,7 @@ internal fun DndState.nextPick(
  * far; null once it has as many as the spell strikes, or no one is left to add. Of those in reach (any again for darts,
  * otherwise each once and none the spell already holds, whoever cast it), the one still standing nearest to dropping
  * once the darts aimed at it strike (at a dart's average damage); once all would drop, the one dropped with the least
- * to spare. The first in the Initiative order of equals.
+ * to spare. The first in the Initiative order of equals. A saving throw's foes are picked as a gift's creatures are.
  */
 internal fun DndState.nextTarget(
     caster: Actor,
@@ -41,18 +41,19 @@ internal fun DndState.nextTarget(
     rulebook: Rulebook,
 ): ActorId? {
     if (picked.size >= targets.count) return null
-    val automatic = spell.resolves as? Spell.Resolution.Automatic ?: error("${spell.id} strikes with a roll")
     val darts = when (targets) {
         is Spell.Targets.Darts -> true
         is Spell.Targets.Creatures -> false
     }
-    val perHit = when (automatic) {
-        is Spell.Resolution.Automatic.Darts -> automatic.damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
-        is Spell.Resolution.Automatic.Gives -> 0.0
+    // Only darts strike a creature twice, so only theirs count against what it has left.
+    val perHit = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Automatic.Darts -> resolves.damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+        is Spell.Resolution.Automatic.Gives, is Spell.Resolution.Save -> 0.0
+        is Spell.Resolution.Attack -> error("${spell.id} strikes with a spell attack")
     }
     val source = ActiveEffect.Source.ofSpell(spell.id)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }
-    val free = inReachOf(caster, spell, automatic.side, rulebook)
+    val free = inReachOf(caster, spell, spell.side, rulebook)
         .filter { darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
     val standing = compareByDescending<Actor> { left(it) > 0 }
     return free.sortedWith(standing.thenBy { if (left(it) > 0) left(it) else -left(it) }).firstOrNull()?.id

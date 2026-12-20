@@ -23,7 +23,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
- * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says.
+ * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says. A spell
+ * attack whose caster picks its type deals the one the target takes the most from ([typedAgainst]); one that leaps
+ * [Struck.leaps] when two or more of its first damage's dice show the same number.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -35,11 +37,13 @@ internal fun DndState.hit(
     slot: Spell.Level?,
     rulebook: Rulebook,
     dice: Dice,
-): List<Occurrence<DndEvent>> {
+): Struck {
     val hitting = actors.getValue(attacker)
     val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
-    val damages = slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known
+    val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook)
+    val leaping = hitting.spellAttackOf(action)?.leap != null
+    val faces = mutableListOf<Int>()
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
@@ -55,7 +59,9 @@ internal fun DndState.hit(
     val bonus = hitting.damageBonus(action, rulebook)
     val byType = linkedMapOf<DamageType, Int>()
     damages.forEachIndexed { index, damage ->
-        val roll = { damage.amount.roll(numbers, dice, times) }
+        // A leaping attack's first damage notes each face its dice show.
+        val rolling = if (leaping && index == 0) Noting(dice, faces) else dice
+        val roll = { damage.amount.roll(numbers, rolling, times) }
         val first = if (index == 0) extra + bonus - unmodified else 0
         val rolled = (if (savage && index == 0) SavageDamage.exact(roll) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
@@ -65,7 +71,18 @@ internal fun DndState.hit(
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
-    return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) } + rider
+    val dealt = (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) }
+    return Struck(dealt + rider, faces.distinct().size < faces.size)
+}
+
+/** What a hit did ([events]), and whether it [leaps] on to another creature. */
+internal class Struck(val events: List<Occurrence<DndEvent>>, val leaps: Boolean)
+
+/** [dice] noting each face they roll in [faces]. */
+private class Noting(private val dice: Dice, private val faces: MutableList<Int>) : Dice {
+    override fun below(count: Int): Int = dice.below(count)
+
+    override fun roll(sides: Int): Int = dice.roll(sides).also { faces += it }
 }
 
 /**

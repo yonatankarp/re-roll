@@ -86,7 +86,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
         val action = level?.let { upcast ->
             KnownAction(actionId, Attack(known.attack.bonus, listOf(actor.spellAttackDamage(actionId, upcast)), known.attack.range), known.cost)
         } ?: known
-        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook) * actor.beamsOf(actionId)) +
+        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook) * actor.beamsOf(actionId, level)) +
             riderWorth(actor, action, target, level)
         if (gained <= 0) return gained
         val masterless = if (actionId == KnownAction.Id.UnarmedStrike && actor.mastersAWeapon()) BARE_HANDED else 1.0

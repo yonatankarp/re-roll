@@ -92,6 +92,7 @@ classDiagram
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType
+        +types: List#lt;DamageType#gt;
     }
     class `DndEntry` {
         <<sealed interface>>
@@ -354,7 +355,7 @@ classDiagram
     }
     class `MonsterEntry` {
         +id: ContentId
-        +monster: Monster?
+        +monster: Monster
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -472,10 +473,6 @@ classDiagram
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
     }
-    class `PrintedAction` {
-        +attackWithTheAction: Boolean
-        +played: Monster.Action?
-    }
     class `Resolved` {
         <<sealed interface>>
     }
@@ -487,6 +484,18 @@ classDiagram
     }
     class `RoughZone` {
         +radius: Int
+    }
+    class `Shapes` {
+        <<sealed interface>>
+        +of(written: Yaml?)$ Shapes
+        +reach(printedFor: List#lt;String#gt;)* Boolean
+    }
+    class `Shapes.None` {
+        <<data object>>
+        +reach(printedFor: List#lt;String#gt;) Boolean
+    }
+    class `Shapes.StartingIn` {
+        +reach(printedFor: List#lt;String#gt;) Boolean
     }
     class `SpeciesEntry` {
         +id: ContentId
@@ -533,6 +542,7 @@ classDiagram
     class `SpellResolved.Attack` {
         +damage: DiceDamage
         +halvesOnAMiss: Boolean
+        +leap: Spell.Resolution.Attack.Leap?
         +onHit: Spell.Resolution.Attack.OnHit?
     }
     class `SpellResolved.Automatic` {
@@ -557,6 +567,10 @@ classDiagram
         <<sealed interface>>
         +word: String
     }
+    class `Step.AddBonus` {
+        +bonus: Int
+        +word: String
+    }
     class `Step.AddDice` {
         +dice: DiceExpression
         +word: String
@@ -569,6 +583,7 @@ classDiagram
         +cantripDice(level: Spell.Level) DiceExpression?
         +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
+        +upcastBonus(level: Spell.Level) Int
         +upcastDice(level: Spell.Level) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
@@ -699,11 +714,14 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `Shapes` <|.. `Shapes.None`
+    `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
