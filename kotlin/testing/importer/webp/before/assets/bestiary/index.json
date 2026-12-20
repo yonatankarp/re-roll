@@ -1,0 +1,15 @@
+[
+  {
+    "file": "face.png",
+    "kind": "monster",
+    "face": {
+      "x": 1
+    }
+  },
+  {
+    "file": "wide.png",
+    "kind": "scene",
+    "width": 5000,
+    "height": 10
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "plugin": "mirefen-hollow",
+  "title": "Mirefen Hollow – A Field Guide",
+  "entries": [
+    {
+      "path": [
+        "Mirefen Hollow – A Field Guide"
+      ],
+      "anchor": "",
+      "file": "0001-mirefen-hollow-a-field-guide.md",
+      "words": 2,
+      "kind": "other"
+    },
+    {
+      "path": [
+        "Mirefen Hollow"
+      ],
+      "anchor": "mirefen-hollow",
+      "file": "0002-mirefen-hollow.md",
+      "words": 54,
+      "kind": "adventure"
+    },
+    {
+      "path": [
+        "Mirefen Hollow",
+        "The Fen Witch"
+      ],
+      "anchor": "x",
+      "file": "0003-the-fen-witch.md",
+      "words": 53,
+      "kind": "adventure"
+    },
+    {
+      "path": [
+        "Mirefen Hollow",
+        "The Fen Witch",
+        "Things Found 5 6 in the Mud"
+      ],
+      "anchor": "",
+      "file": "0004-things-found-5-6-in-the-mud.md",
+      "words": 11,
+      "kind": "other"
+    }
+  ]
+}

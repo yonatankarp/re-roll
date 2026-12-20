@@ -40,9 +40,12 @@ fun packageGraph(root: File, modules: List<String>): PackageGraph = PackageGraph
 /** The desktop's own main source set, beside the shared one and the other platforms'. */
 private const val DESKTOP = "jvmMain"
 
-/** The texts of a module's main source files: those under a `src/<target>Main` folder whose name [taking] takes. */
+/**
+ * The texts of a module's main source files: those under a `src/<target>Main` folder, or a JVM module's `src/main`,
+ * whose name [taking] takes.
+ */
 fun mainSources(module: File, taking: (String) -> Boolean = { true }): List<String> = module.resolve("src").listFiles().orEmpty()
-    .filter { it.isDirectory && it.name.endsWith("Main") && taking(it.name) }
+    .filter { it.isDirectory && (it.name == "main" || it.name.endsWith("Main")) && taking(it.name) }
     .flatMap { set -> set.walk().filter { it.isFile && it.extension == "kt" } }
     .sortedBy { it.invariantSeparatorsPath }
     .map { it.readText() }
