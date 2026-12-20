@@ -34,6 +34,7 @@ class ShippedSpellsTest {
                     Spell.Resolution.Save(
                         Ability.Wisdom,
                         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
+                        moreTargets = 1,
                     ),
                     concentration = 1,
                 ),
@@ -53,6 +54,16 @@ class ShippedSpellsTest {
                     Spell.Resolution.Attack(
                         DiceExpression.of("1d8"), DamageType.Lightning, DiceExpression.of("1d8"),
                         onHit = Spell.Resolution.Attack.OnHit.NoOpportunityAttacks,
+                    ),
+                ),
+            ))),
+            "chromatic orb is an attack of 3d8 of a type picked, a d8 more a slot, leaping 30 feet on matching dice" to ("srd52:spell/chromatic-orb" to (seen(
+                Spell(
+                    spellId("chromatic-orb"), Spell.Level.of(1), 90,
+                    Spell.Resolution.Attack(
+                        DiceExpression.of("3d8"), DamageType.Acid, null, DiceExpression.of("1d8"),
+                        types = listOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+                        leap = Spell.Resolution.Attack.Leap(30),
                     ),
                 ),
             ))),
@@ -141,19 +152,7 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `hideous laughter's added target for each higher slot is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("upcast.perSlotLevel", "addTargets"))
-
-        // When
-        val actual = shipped<SpellEntry>("srd52:spell/hideous-laughter").notPlayed.drop(2)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel`() {
+    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel, at a foe more for each higher slot`() {
         // Given
         val expected = seen(
             Spell(
@@ -163,6 +162,7 @@ class ShippedSpellsTest {
                     Spell.Resolution.Save.OnFail.Commanded(
                         listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
                     ),
+                    moreTargets = 1,
                 ),
             ),
         )
@@ -175,13 +175,12 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `command's approach, flee and drop and its added target for each higher slot are told`() {
+    fun `command's approach, flee and drop are told`() {
         // Given
         val expected = listOf(
             NotPlayedYet("activation.resolution.onFail.3.modifier", "compelled"),
             NotPlayedYet("activation.resolution.onFail.4.modifier", "compelled"),
             NotPlayedYet("activation.resolution.onFail.5", "drop"),
-            NotPlayedYet("upcast.perSlotLevel", "addTargets"),
         )
 
         // When

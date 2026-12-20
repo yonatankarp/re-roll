@@ -96,10 +96,13 @@ internal val Spell.side: Spell.Side
         is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
     }
 
-/** What [this] spell, cast without an attack roll, strikes cast [levelsAbove] its own level: a saving throw's, one creature. */
+/**
+ * What [this] spell, cast without an attack roll, strikes cast [levelsAbove] its own level: a saving throw's, one
+ * creature and those a higher slot adds.
+ */
 internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val resolves = resolves) {
     is Automatic -> resolves.targetsAbove(levelsAbove)
-    is Spell.Resolution.Save -> Spell.Targets.Creatures(1)
+    is Spell.Resolution.Save -> resolves.targetsAbove(levelsAbove)
     is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
 }
 
@@ -130,13 +133,13 @@ internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebo
  */
 internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rulebook): Decision<DndFrame, DndResume> {
     val caster = actors.getValue(frame.actor)
-    val (spell, automatic) = caster.automatic(frame.spell)
-    val targets = automatic.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
+    val spell = caster.picked(frame.spell)
+    val targets = spell.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
     val darts = when (targets) {
         is Spell.Targets.Darts -> true
         is Spell.Targets.Creatures -> false
     }
-    val candidates = inReachOf(caster, spell, automatic.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
+    val candidates = inReachOf(caster, spell, spell.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
     return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, frame.picked))
 }
 
@@ -434,11 +437,15 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
 }
 
 /** The spell [this] creature knows by [id], which strikes without a roll, and how. */
-internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
+/**
+ * The spell [id] [this] creature knows whose targets it picks one by one: one cast without an attack roll, a saving
+ * throw's at foes or one landing without a roll.
+ */
+internal fun Actor.picked(id: Spell.Id): Spell {
     val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
-    return when (val resolves = spell.resolves) {
-        is Automatic -> spell to resolves
-        is Spell.Resolution.Attack, is Spell.Resolution.Save -> error("$id strikes with a roll")
+    return when (spell.resolves) {
+        is Automatic, is Spell.Resolution.Save -> spell
+        is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
     }
 }
 

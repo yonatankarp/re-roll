@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
-// Thunderwave, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
+// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -275,21 +275,23 @@ val SLEEP = Spell(
 )
 
 /**
- * Level 1, 30 feet: a foe makes a Wisdom save or is Prone and Incapacitated while its caster concentrates, a minute at
- * most, saving again at the end of each of its turns and, with Advantage, when damage hurts it.
+ * Level 1, 30 feet: a foe, and one more for each higher slot level, makes a Wisdom save or is Prone and Incapacitated
+ * while its caster concentrates, a minute at most, saving again at the end of each of its turns and, with Advantage,
+ * when damage hurts it.
  */
 val HIDEOUS_LAUGHTER = Spell(
     spellId("hideous-laughter"), Spell.Level.of(1), 30,
     Spell.Resolution.Save(
         Ability.Wisdom,
         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
+        moreTargets = 1,
     ),
     concentration = 1,
 )
 
 /**
- * Level 1, 60 feet: a foe makes a Wisdom save or follows the command its caster picks on its next turn: to halt, or to
- * grovel.
+ * Level 1, 60 feet: a foe, and one more for each higher slot level, makes a Wisdom save or follows the command its
+ * caster picks on its next turn: to halt, or to grovel.
  */
 val COMMAND = Spell(
     spellId("command"), Spell.Level.of(1), 60,
@@ -298,6 +300,7 @@ val COMMAND = Spell(
         Spell.Resolution.Save.OnFail.Commanded(
             listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
         ),
+        moreTargets = 1,
     ),
 )
 
@@ -321,12 +324,18 @@ val MAGE_ARMOR = Spell(
 )
 
 /**
- * Level 2, 30 feet: up to three of the caster's side have their Hit Point maximum raised by 5 and regain 5 Hit Points.
- * Its higher slots don't play.
+ * Level 2, 30 feet: up to three of the caster's side have their Hit Point maximum raised by 5 and regain 5 Hit Points,
+ * 5 more of both for each higher slot level.
  */
 val AID = Spell(
     spellId("aid"), Spell.Level.of(2), 30,
-    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(3), Automatic.Toughness(5)),
+    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(3), Automatic.Toughness(5, upcast = 5)),
+)
+
+/** Level 2, 120 feet: three rays at one foe, each a spell attack of 2d6 Fire, and one more ray for each higher slot level. */
+val SCORCHING_RAY = Spell(
+    spellId("scorching-ray"), Spell.Level.of(2), 120,
+    Spell.Resolution.Attack(DiceExpression.of("2d6"), DamageType.Fire, null, beams = 3, upcastBeams = 1),
 )
 
 /** Level 2, a touch, the Bonus Action: one of the caster's side is rid of Blinded, Deafened, Paralyzed or Poisoned. */
@@ -382,4 +391,18 @@ val DIVINE_FAVOR = Spell(
     spellId("divine-favor"), Spell.Level.of(1), 5,
     Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Favor(DiceExpression.of("1d4"), DamageType.Radiant, 1)),
     Spell.CastingTime.BonusAction,
+)
+
+/**
+ * Level 1, 90 feet: a spell attack of 3d8 of Acid, Cold, Fire, Lightning, Poison or Thunder, whichever the target takes
+ * the most from, 1d8 more for each higher slot level; a hit whose dice show the same number twice leaps to another
+ * creature within 30 feet of the one hit, as often as the slot's level.
+ */
+val CHROMATIC_ORB = Spell(
+    spellId("chromatic-orb"), Spell.Level.of(1), 90,
+    Spell.Resolution.Attack(
+        DiceExpression.of("3d8"), DamageType.Acid, null, DiceExpression.of("1d8"),
+        types = listOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+        leap = Spell.Resolution.Attack.Leap(30),
+    ),
 )

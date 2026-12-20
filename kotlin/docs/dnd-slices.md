@@ -7160,6 +7160,107 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   planning at save time and the order by the corridor test; the records by `DndSavedAsJsonTest`). The one survivor is
   the earlier round's equivalent one, the turn's feet left.
 
+R4, Chromatic Orb (as built, 2026-12-20). Pays D30p's owed Chromatic Orb (the lost `bot-7`). Oracles in
+`<scratchpad>/r4/`: `census.ts` (`census-{story,normal,hard}.out`: every orb the old smart runs cast, 200 runs from
+`bot-0`: 4, 3 and 4 casts, all by wizard companions at level 1 with a level 1 slot, every one acid, one leap at Normal
+(`bot-187`) and two at Hard (`bot-7`, the second refused by the slot)), `oracle.ts` (`.out`: offers, casts, leaps and
+their targets, a critical, a level 2 slot, the type picked), `oracle-worth.ts` (`.out`: the judge's worths and picks).
+- Model: `Spell.Resolution.Attack` gains `types` (the damage types its caster picks from, in the order written) and
+  `leap` (`Leap(feet)`, as often as the slot's level; only a levelled spell's single attack leaps).
+- Reader: a spell attack's damage reads `types` (`ATTACK_DAMAGE`; a type written twice is told) and its `leap` with
+  `max: slotLevel`; a leap with no limit (Chaos Bolt's) is told whole, and a cantrip's or a beam spell's leap is told.
+  The shared `DICE_DAMAGE` still tells `types` for saves and stat blocks. Sorcerous Burst stays unplayed (`explode`).
+- Type: a hit deals the type its target takes the most from (`DamageResponse.mostTakenOf`): vulnerable, then
+  undefended, then resisted (Resistance counted first where both are written), then immune or absorbed, the first
+  written of equals; nobody is asked, as in the old game. A leap picks afresh for its own target, as the old game does.
+- Leap: the first damage's dice note their faces (all six on a Critical Hit); two or more alike push `DndFrame.Leap`
+  after the hit's Concentration and mastery steps and before the look at the fight. It picks, as the leap runs, the
+  foe nearest the creature hit (whose square stays when it drops) within the leap's feet, of equals the one with the
+  fewest Hit Points, then the first in the Initiative order, never one this casting struck, and stops once it has
+  leapt as often as the slot's level. The leap is an attack roll with the same slot, carrying whom it struck (`leapt`
+  on `AttackRoll`, `ApplyHit`, `Reroll` and `MissedAttack`).
+- Judge: the orb is weighed as a spell attack of its dice at the slot; the leap is worth nothing, as the old judge
+  weighs it. `likelyDamage` and a miss's half count the type the hit would deal (`typedAgainst`).
+- Deliberate differences (the owner's standing rule; expected values from the rule text): the old judge weighs the
+  written type (Acid) whatever the target, so an orb at a creature immune to Acid is worth nothing there; here it is
+  weighed at the type it deals (`ChromaticOrbTypeTest`). The old leap goes to any enemy in the fight, one unseen or
+  one that has the caster Charmed among them; here it goes only to a foe the caster may target (`foesOf`, N1). The old
+  reroll of a missed leap forgets whom the orb struck, so it can leap again and back; here Heroic Inspiration's reroll
+  keeps them ("a creature can be targeted only once by each casting"). No census cast reaches any of the three.
+- Queued (the lead, 2026-12-20: a small slice right after R2): the player choosing the type and the leap's target, a
+  decision the player answers, as the spell says "of your choice"; companions and monsters keep the automatic pick
+  (the old game picks both, and every census cast is a companion's).
+- Owed: a leap with no limit (Chaos Bolt, with its `rolledTypes`), and `types` on save spells and stat blocks.
+- Saves: one new step kind, `leap`; `leapt` on `attackRoll`, `applyHit`, `reroll` and `missedAttack`, written only
+  where the attack struck someone before, so earlier saves read as they did. Every-kind samples added (additions only);
+  the first golden is unchanged.
+- Parity (`SmartPlayParityTest`, re-pinned): Story 132 to 133, Normal 130 to 131, Hard 128 to 129, all `bot-7`: the
+  wizard companion casts the orb in round 2 as recorded, at Hard dropping the goblin, leaping from its square to the
+  chief with a Critical Hit, and stopping at the slot's one leap. None lost.
+  `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --smart --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
+  ambush Story 0.0%, Normal 0.8%, Hard 3.6% (3.8% at R3), haunted house 0.0% at each, no failures, inside the bands.
+- Census (`SpellCensusTest`): 22 whole, 17 in part, 300 not played before; 23, 17 and 299 after (Chromatic Orb whole).
+  Check-pack: 4259 pieces not played before, 4255 after (the orb's `types`, `leap` and `addDice`, and Sorcerous Burst's
+  `types`), 0 issues.
+- Tests: `ChromaticOrbCastTest` (10), `ChromaticOrbLeapTest` (10), `ChromaticOrbTypeTest` (4), `ChromaticOrbWorthTest`
+  (7), `DamagePickedTest` (2), `SpellAttackReadTest` (a row replaced, one added, 3 tests more), `ShippedSpellsTest` (the orb as read),
+  `SpellCensusTest`, the every-kind samples; `RecordedHeroBuiltTest`'s story-only spells lose Chromatic Orb. Mutation (`<scratchpad>/r4/mutate.py`, `mutants.out`): a control and 41
+  mutants, each alone, kills counted by these classes and the Guiding Bolt, Acid Arrow, Inspiration and save tests;
+  the control survived and 40 were killed. One survives, equivalent: running the leap after the look at the fight,
+  which ends a fight only with no foe standing, when no leap has a target.
+
+R2, what a higher slot adds (as built, 2026-12-20). Oracles in `<scratchpad>/r2/`: `census.ts`
+(`census-{story,normal,hard}.out`, `census-hh-*.out`: every spell the old smart runs cast with a higher slot, 200 runs
+from `bot-0`: none in the goblin ambush, and the haunted house casts no spell), `oracle.ts` (`.out`: offers, picks,
+casts and worths for Hideous Laughter and Command at two goblins, Scorching Ray's fourth ray, Aid from a level 3
+slot), `oracle-prone.ts` (a pick among goblins worth unequal, a pick with none left to pick) and `oracle-aid.ts`
+(Aid's worths, the wizard's later levels gaining 4 Hit Points as the Kotlin build does).
+- Already played before this slice, and unchanged: dice a higher slot adds to a spell attack, a save's damage and
+  healing, and a cantrip's dice and beams by its caster's level. The 39 `addDice` and 3 `cantrip.perTier` steps still
+  told all sit on spells that do not play, whose untaken steps are told by design (`Steps.tellUntaken`).
+- Model: `Spell.Resolution.Save.moreTargets` (a save at one foe strikes one more creature for each higher slot
+  level; an area's catches whom it catches), `Attack.upcastBeams` (a levelled spell's darts grow, as Scorching Ray's
+  rays) and `Automatic.Toughness.upcast` (Aid's 5 more Hit Points, maximum and current, for each level). Each makes
+  the spell upcast, so its higher slots are offered.
+- Reader: `addTargets` is taken by a save at one foe and by a spell attack's darts; a step of `addBonus` alone
+  (`Step.AddBonus`) by a toughness gift, one with `every`, `max`, `at`, `initial` or `hitDice` told.
+- Play: a save at more than one foe is offered as `Aim.Choose` from the slot that gives them, picked one by one
+  (`targetsToPick`, `Actor.picked`), and each picked saves in the order picked, Command asking each failure's command
+  after all have saved, as at one foe. The rules pick as for a gift's creatures: the foe with the fewest Hit Points,
+  then the first in the Initiative order, never one the spell holds. Rays are rolled for the slot spent
+  (`routineOf(…, slot)`). The judge weighs a save picked one by one as the foes it would pick worth most, each what
+  the save at it alone is worth, less the slot's price (`saveWorthOn`), nothing weighed where the caster would pick no
+  one, as for a gift; a gift picked one by one now counts its slot's levels (`spread`), so Aid's added points count.
+- Deliberate difference: with every foe in reach held by the spell already, the old judge weighs choosing targets
+  (0.69 for Hideous Laughter) though its policy would pick no one; here, as for gifts, it is not weighed.
+- Command picked one by one is not tested against the oracle's worth: a pick is worth twice the one-goblin worth in
+  both (3.637 = 2 x 1.818 there, 0.716 = 2 x 0.358 here), and the one-goblin worth differs by D30l2's deliberate price
+  of a command (the old judge's about six times its worth). Hideous Laughter's pick matches the oracle to the digit.
+- Queued with between-fight effects (effects and Concentration outlasting a fight; the lead, 2026-12-20): Hex's and
+  Hunter's Mark's longer hours from a higher slot (`durations`), still told. Every effect and Concentration ends with
+  the fight here, and an hour is 600 rounds, so reading it now would change nothing in play.
+- Owed: Hold Person's added Humanoid waits on R3b's `creatureTypes`. `upcast-scaling` (#287) is a new data field waiting on
+  the owner.
+- Queued (the lead, 2026-12-20: the "player chooses" spell slice right after this, with Chromatic Orb's choice):
+  Scorching Ray's rays spread across several targets (the old game offers them chosen one by one or at the weakest;
+  here all go at one, as before).
+- Census (`SpellCensusTest`): 23 whole, 17 in part, 299 not played before; 27, 13 and 299 after (Hideous Laughter,
+  Hold Monster, Aid and Scorching Ray whole; Command keeps its told commands). Check-pack: 4255 pieces not played
+  before, 4249 after, 0 issues (the five spells' steps, and Magic Weapon's bonus now told at its `at` alone).
+- Parity (`SmartPlayParityTest`): unchanged, Story 133, Normal 131, Hard 129; no recorded run casts with a higher
+  slot. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --smart --check` (500 runs, `RE_ROLL_ROOTS=plugins`):
+  goblin ambush Story 0.0%, Normal 0.8%, Hard 3.6%, haunted house 0.0% at each, no failures, inside the bands.
+- Saves: no new kind; the frames and questions that carry a slot or the creatures picked already held them.
+- Tests: `SaveAtMoreFoesTest` (10), `SaveAtMoreFoesWorthTest` (6), `ScorchingRayUpcastTest` (6), `AidUpcastTest` (6),
+  `SpellUpcastReadTest` (5), `SpellsTest` (Aid, Scorching Ray, Hold Monster), `ShippedSpellsTest` (Hideous Laughter
+  and Command take their targets), `SpellStepsTest` (a bonus alone told where nothing takes it), `SpellCensusTest`.
+  Mutation (`<scratchpad>/r2/mutate.py`, `mutants.out`, `mutants-2.out`): a control and 30 mutants, each alone; the
+  control survived and 28 were killed, five after tests added for them (the rays and Aid offered from a higher slot,
+  a pick with none to pick, a pick among foes worth unequal, a bonus added every so often). Two survive, equivalent: a
+  save's worth on a foe is below nothing only where the foe absorbs its damage, and no save at several foes deals
+  damage in shipped content; and a step adds dice or targets, never both, so a save that adds targets weighs the same
+  at every level.
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'

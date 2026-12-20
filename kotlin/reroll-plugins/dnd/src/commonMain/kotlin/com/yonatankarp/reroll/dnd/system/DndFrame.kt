@@ -60,6 +60,7 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
      * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
+     * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -67,11 +68,13 @@ sealed interface DndFrame : SystemFrame {
         val target: ActorId,
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
+        val leapt: List<ActorId> = emptyList(),
     ) : DndFrame
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
-     * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with.
+     * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with, one that [leapt] to it from
+     * the creatures it struck before.
      */
     data class ApplyHit(
         val attacker: ActorId,
@@ -81,6 +84,19 @@ sealed interface DndFrame : SystemFrame {
         val edge: Edge,
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
+        val leapt: List<ActorId> = emptyList(),
+    ) : DndFrame
+
+    /**
+     * [attacker]'s attack with its [action], a levelled spell's cast with a [slot] of that level, leaps on from [from], the
+     * creature it just hit, having [leapt] to it from those it struck before.
+     */
+    data class Leap(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val from: ActorId,
+        val slot: Spell.Level?,
+        val leapt: List<ActorId> = emptyList(),
     ) : DndFrame
 
     /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
@@ -88,7 +104,7 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
-     * spell with the [slot] already spent on it.
+     * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before.
      */
     data class Reroll(
         val attacker: ActorId,
@@ -96,6 +112,7 @@ sealed interface DndFrame : SystemFrame {
         val target: ActorId,
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
+        val leapt: List<ActorId> = emptyList(),
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */
