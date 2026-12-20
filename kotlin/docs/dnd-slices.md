@@ -4954,8 +4954,8 @@ throwaway dump of every read monster (`d29b1d/ZzDumpTest.kt.txt`, not committed)
   is a turn or a pool, never both).
 
 Owed by later slices (from D29b1d):
-- Coordinator decision: a `Monster.Action` keeping its printed place, so a stat block with an action left out before
-  one that plays, or an attack left out, still plays (45 in srd52).
+- ~~Coordinator decision: a `Monster.Action` keeping its printed place, so a stat block with an action left out before
+  one that plays, or an attack left out, still plays (45 in srd52).~~ Done in M4 (owner's decision of 2026-12-19).
 - D29b2: monsters into the `Rulebook` (only those whose `monster` is not null; an encounter fielding one told whole
   cannot play); each pregen's draft resolved into a `Pregen` (its picks into `CharacterBuild.Answer`s, a variant by
   id, the class that plays where a higher-precedence plugin names the same); a `hitPointGain` that differs from the
@@ -8491,6 +8491,65 @@ an item from the one it is a version of (`deriveItem`), found by id and never li
   plugins name no version, so `SmartPlayParityTest` keeps 132/130/128.
 - Owed: the versions not made (above), with the families that play those keys (D33/D36 magic items); the spell bound
   into an item (D36).
+
+**M4: a monster action keeps its printed place (2026-12-20).** From `re-roll-coord/REMAINING.md` M4, #278 and #264's
+step 3, on the owner's decision of 2026-12-19 (D29b1d's owed decision). A stat block keeps each printed action at its
+place, played or left out: `Monster.Printed` is a `Monster.Action` that plays or a `Monster.Told` (its name, and whether
+it is an attack costing the action alone, which a Multiattack sentence may name). `stats()` knows each played action by
+its printed place (`KnownAction.Id.Printed`), as the old game's `monster:<index>`, and `action(place)` finds the action
+printed there, which `MonsterUses` (its uses) and the view (its name) now read, so a Recharge or per-day action after
+one left out keeps its own pool and name. `Monster.actions` is the played ones in order, as before. The reader drops
+D29b1d's rule that left a stat block unplayed when an action left out came before one that plays or an attack costing
+the action was left out: every stat block read plays what it can, so `MonsterEntry.monster` is never null, `Assembly`
+shelves every stat block (one line), and `AdventureNames` no longer finds a monster an adventure names unplayed (only
+an entry of a kind not played). One printing actions of which none plays is fielded too, and still told whole
+(`NotPlayedYet("", "monster")`) besides each action, since it has nothing of its own to do. Saves: no new kind; every stat block
+that played before printed its played actions first, so their places and ids are unchanged.
+- Multiattack (oracle `<scratchpad>/m4/oracle-m4.ts`, `oracle.out`, every srd52 stat block's attacks and routines as
+  the old rules read them; `compare.py` against a dump of Kotlin's, `kotlin-dump.txt` from `ZzDumpTest.kt.txt`, not
+  committed): the sentence is read against every printed attack costing the action alone, played or left out (the old
+  rules' list: an attack whose cost is the action and nothing else), and a step naming one left out is the chosen
+  attack again, which is the old rules' own handling of a step a creature cannot make (a shape-shifter's routine naming
+  an attack its shape lacks). Of srd52's 332, every played stat block's routines and Multiattack equal the old rules'
+  so mapped, 0 differing. The reader tests' made-up stat blocks (a spell attack left out, a save named as an attack, a
+  rolled Rake spending a use) agree with the oracle too (`oracle-m4-snippets.ts`).
+- Policy: a stat block none of whose actions plays is fielded, not refused (the builder tells it whole instead). It ends
+  its turn as any creature with nothing chosen (`finishedTurn`, D20c's shared finish): it Dodges beside a foe, and
+  otherwise does not walk, as the old policy's step toward a foe needs an offensive action to measure its reach
+  (`stepToward`). Oracle (`<scratchpad>/m4/oracle-m4-policy.ts`, a goblin warrior made up with no actions, beside the
+  fighter and 60 feet off): the old policy passes in both. Not walking agrees; the Dodge beside a foe is D20c's finish,
+  which the monsters' turn took then (deliberate since D20c: the old monster policy ends a turn with nothing to attack
+  on its last option, the pass, where any creature here Dodges beside a foe). In srd52 such a stat block is the
+  vampire, werebear and wereboar (each action printed for some of their shapes, `shapes` told) and the seahorse (its
+  Bubble Dash).
+- Counts: srd52 312 played and 20 told whole before; all 332 play after, 159 every printed action, 169 some, 4 none,
+  those 4 told whole (`MonstersTest`). Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4259
+  before, 4243 after (20 `monster` tells before, 4 after). Check-pack over the 45 plugins with the books (scratch
+  worktree, books hard-linked, removed after): 8 issues before, 6 after: rats-run's vampire infernalist and
+  ravenloft-barovia's wereraven are fielded (the wereraven plays its action at place 1; the vampire infernalist plays
+  none, its Hellfire Claw printed for its vampire shape, so it is told whole, fielded); 19555 told pieces before, 19503
+  after (74 `monster` tells before, 22 after). The 6 left are scene effects (D42/D43). The monster
+  manual's dracolich, told whole before, plays its first action; deadfall's Szass Tam already played. Deadfall is still
+  refused for its `sceneDamage`, so neither is fielded yet. The shipped foes play as before, so `SmartPlayParityTest`
+  keeps 132/130/128 and `dndBot --check` is unchanged against this slice's base (goblin-ambush 0.0/1.0/5.0%,
+  haunted-house 0/0/0%, no failures, before and after).
+- Tests: `MonsterPrintedPlacesTest` (7), `MonsterToldActionsTest` (4: the Scimitar used twice a day after a Roar left
+  out, offered, spent and limited at place 1, and a goblin with no action Dodging beside the fighter),
+  `MonsterMultiattackReadTest` (3); `MonsterActionsTest`'s five told-whole cases with an action that plays now pin
+  places, `MonstersTest` counts how much of each stat block plays and names the four told whole,
+  `AssemblyFindingsTest`'s green hag and seahorse are fielded, and `ShippedRulebookTest`'s green hag is in the rulebook
+  with its Claw at place 0. `LimitedUseFixture.kt` adds `test:monster/roaring-twice-a-day`.
+- Mutation (`<scratchpad>/m4/mut/`, `mutate.py`, `mutants.py`, `mut.out`): 32 and a control, counted in the slice's
+  classes (the three new ones with `MonstersTest`, `MonsterActionsTest`, `AssemblyFindingsTest`, `MonsterNotPlayedTest`
+  and `MonsterLimitedUsesReadTest`); all 32 killed, the control survived (three rounds; the third for the whole tell of
+  a stat block playing none, restored after review, and two earlier mutants rerun against it). Three needed a test first: a played attack of
+  limited use read into the sentence, a stat block with no action left off the rulebook, and the step's stand-in being
+  the first played attack rather than the chosen one. One mutant that would not compile was rewritten (`m01b`). The
+  view's lookup is a call of `action(place)`, which `MonsterPrintedPlacesTest` pins.
+- Owed: an action's `shapes` (the old game starts a shape-shifter in its first shape and plays the actions printed for
+  it; here each is told, which leaves the vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire,
+  werebear and wereboar unplayed) and the stat block's `shapes`, with a slice of their own; the actions told for their
+  kind wait on M5 to M8 and D39.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

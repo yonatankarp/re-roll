@@ -23,7 +23,7 @@ private val TWO_D4_PIERCING = DamageSeen(DamageType.Piercing, listOf(4, 4), 2)
 
 /** Each part of [damage] as it is rolled by [entry]'s stat block. */
 private fun seenOn(entry: MonsterEntry, damage: (Monster.Action) -> List<Damage>?) =
-    entry.monster?.let { monster -> damage(monster.actions.single())?.map { it.seen(monster.stats()) } }
+    entry.monster.let { monster -> damage(monster.actions.single())?.map { it.seen(monster.stats()) } }
 
 class MonsterAltDamageReadTest {
     @Test

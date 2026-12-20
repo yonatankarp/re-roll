@@ -28,7 +28,7 @@ class MonsterLimitedUsesReadTest {
 
         // When
         val read = aMonsterWith("actions: [${aBiteSpendingAUse("recharge: 5,")}]")
-        val actual = read.monster?.actions?.map { it.uses } to read.notPlayed
+        val actual = read.monster.actions.map { it.uses } to read.notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -41,7 +41,7 @@ class MonsterLimitedUsesReadTest {
 
         // When
         val read = aMonsterWith("actions: [${aBiteSpendingAUse("perDay: 3,")}]")
-        val actual = read.monster?.actions?.map { it.uses } to read.notPlayed
+        val actual = read.monster.actions.map { it.uses } to read.notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -54,7 +54,7 @@ class MonsterLimitedUsesReadTest {
 
         // When
         val read = aMonsterWith("actions: [${aBiteSpendingAUse("")}]")
-        val actual = read.monster?.actions?.map { it.uses } to read.notPlayed
+        val actual = read.monster.actions.map { it.uses } to read.notPlayed
 
         // Then
         assertEquals(expected, actual)

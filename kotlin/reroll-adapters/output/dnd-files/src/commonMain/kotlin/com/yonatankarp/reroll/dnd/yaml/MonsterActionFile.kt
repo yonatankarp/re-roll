@@ -20,21 +20,18 @@ private const val NEAREST = 5
 private const val LOWEST_RECHARGE = 2
 
 /**
- * One action a stat block prints, at its place: the action the rules play of it, or null where it is left out, and
- * whether it is an attack that costs the action, which a Multiattack may make, played or not.
+ * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
+ * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
+ * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
+ * printed bonus to hit and its damage, and nothing on a hit or a miss. One that also spends a use of a pool is of
+ * limited use: it recharges on its printed `recharge` number, or else is used its `perDay` times (once where it prints
+ * neither); a `recharge` or `perDay` with no pool to count it in is told and the action left out, as is one printing
+ * both, whose pool would both recharge and count down. A rider on a hit or a miss, which only adds to what the attack
+ * does, is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
+ * at a time. Any other action, and one with any other piece the rules do not play, is left out, and each piece told.
+ * Its name may be anything but empty.
  */
-internal class PrintedAction(val played: Monster.Action?, val attackWithTheAction: Boolean)
-
-/**
- * A stat block's action, as the rules play it: an attack that costs the action, at one foe within a number of feet and
- * with Disadvantage past its normal range where it prints one, with its printed bonus to hit and its damage, and nothing
- * on a hit or a miss. One that also spends a use of a pool is of limited use: it recharges on its printed `recharge`
- * number, or else is used its `perDay` times (once where it prints neither); a `recharge` or `perDay` with no pool to
- * count it in is told and the action left out, as is one printing both, whose pool would both recharge and count down. A rider on a hit or a miss, which only adds to what the attack does, is told and left off, and the
- * attack plays without it, as it does without keeping those riders on one creature at a time. Any other action, and one
- * with any other piece the rules do not play, is left out, and each piece told. Its name may be anything but empty.
- */
-internal val PRINTED_ACTION: Reads<PrintedAction> = Keys.map {
+internal val PRINTED_ACTION: Reads<Monster.Printed> = Keys.map {
     val toldBefore = told
     val name = required("name", ACTION_NAME)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
@@ -54,7 +51,7 @@ internal val PRINTED_ACTION: Reads<PrintedAction> = Keys.map {
         }
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
-    name?.let { PrintedAction(plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied) }, withTheAction) }
+    name?.let { plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied) } ?: Monster.Told(name, withTheAction) }
 }
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, and the

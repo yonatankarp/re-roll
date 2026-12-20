@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 class MonsterPassivesTest {
     // What 10 damage of each of [types] comes to for the stat block.
     private fun MonsterEntry.tenOf(vararg types: DamageType) =
-        types.associateWith { type -> monster?.damageResponse?.taken(10, type) }
+        types.associateWith { type -> monster.damageResponse.taken(10, type) }
 
     @Test
     fun `resistance vulnerability immunity and absorbing each change the damage of their type`() {
@@ -53,12 +53,11 @@ class MonsterPassivesTest {
     @Test
     fun `a resistance or immunity only against nonmagical attacks is told and the monster plays taking full damage`() {
         // Given
-        val expected = Triple(
+        val expected = Pair(
             listOf(
                 NotPlayedYet("passives.0.modifier.nonmagical", "nonmagical"),
                 NotPlayedYet("passives.1.modifier.nonmagical", "nonmagical"),
             ),
-            true,
             mapOf(DamageType.Slashing to DamageTaken.Hurt(10), DamageType.Piercing to DamageTaken.Hurt(10)),
         )
 
@@ -67,7 +66,7 @@ class MonsterPassivesTest {
             "passives: [{ kind: modifier, modifier: { kind: resistance, damage: slashing, nonmagical: true } }, " +
                 "{ kind: modifier, modifier: { kind: immunity, damage: piercing, nonmagical: true } }]",
         )
-        val actual = Triple(read.notPlayed, read.monster != null, read.tenOf(DamageType.Slashing, DamageType.Piercing))
+        val actual = Pair(read.notPlayed, read.tenOf(DamageType.Slashing, DamageType.Piercing))
 
         // Then
         assertEquals(expected, actual)
@@ -98,7 +97,7 @@ class MonsterPassivesTest {
         // When
         val actual = aMonsterWith(
             "passives: [{ kind: bonusTactics, tactics: [disengage, hide] }, { kind: bonusTactics, tactics: [dash] }]",
-        ).monster?.bonusTactics
+        ).monster.bonusTactics
 
         // Then
         assertEquals(expected, actual)
@@ -111,7 +110,7 @@ class MonsterPassivesTest {
 
         // When
         val read = aMonsterWith("passives: [{ kind: bonusTactics, tactics: [dash], half: true }]")
-        val actual = read.notPlayed to read.monster?.bonusTactics
+        val actual = read.notPlayed to read.monster.bonusTactics
 
         // Then
         assertEquals(expected, actual)
@@ -123,7 +122,7 @@ class MonsterPassivesTest {
         val expected = DiceExpression.of("2d4")
 
         // When
-        val actual = aMonsterWith("passives: [{ kind: extraDamage, dice: 2d4, when: advantage }]").monster?.advantageDamage
+        val actual = aMonsterWith("passives: [{ kind: extraDamage, dice: 2d4, when: advantage }]").monster.advantageDamage
 
         // Then
         assertEquals(expected, actual)
@@ -136,7 +135,7 @@ class MonsterPassivesTest {
 
         // When
         val read = aMonsterWith("passives: [{ kind: extraDamage, dice: 1d4, when: advantage, oncePerTurn: true }]")
-        val actual = read.notPlayed to read.monster?.advantageDamage
+        val actual = read.notPlayed to read.monster.advantageDamage
 
         // Then
         assertEquals(expected, actual)
@@ -151,7 +150,7 @@ class MonsterPassivesTest {
         val read = aMonsterWith(
             "passives: [{ kind: extraDamage, dice: 1d4, when: advantage }, { kind: extraDamage, dice: 1d6, when: advantage }]",
         )
-        val actual = read.notPlayed to read.monster?.advantageDamage
+        val actual = read.notPlayed to read.monster.advantageDamage
 
         // Then
         assertEquals(expected, actual)

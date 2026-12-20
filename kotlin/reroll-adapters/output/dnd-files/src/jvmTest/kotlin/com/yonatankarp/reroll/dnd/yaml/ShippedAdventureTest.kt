@@ -127,7 +127,7 @@ class ShippedAdventureTest {
 
         // When
         val actual = when (val read = goblinAmbush.second) {
-            is Content.Read -> listOfNotNull(read.library.entry(chief)).filterIsInstance<MonsterEntry>().single().monster?.let(::seen)
+            is Content.Read -> listOfNotNull(read.library.entry(chief)).filterIsInstance<MonsterEntry>().single().monster.let(::seen)
             is Content.Refused -> error("Refused: ${read.issues}")
         }
 

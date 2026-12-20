@@ -19,13 +19,14 @@ import kotlin.jvm.JvmInline
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its
- * Multiattack makes, its actions in the order printed, each an attack, its [text] as printed, which its
+ * Multiattack makes, its actions in the order printed ([printed]), its [text] as printed, which its
  * Multiattack sentence and its senses are read from, its printed [initiative], which need not be its Dexterity
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
- * it is immune to ([conditionImmunities]).
+ * it is immune to ([conditionImmunities]). Each printed action keeps its place, one the rules leave out ([Told]) as
+ * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
     private val armorClass: Int,
@@ -33,7 +34,7 @@ class Monster(
     private val abilities: AbilityScores,
     private val proficiency: Int,
     private val multiattack: Int,
-    actions: List<Action>,
+    printed: List<Printed>,
     private val text: String?,
     val initiative: Int,
     val speed: Int,
@@ -44,8 +45,10 @@ class Monster(
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
 ) {
-    /** Its printed actions, in the order printed. */
-    val actions: List<Action> = actions.toList()
+    private val printed: List<Printed> = printed.toList()
+
+    /** The printed actions it plays, in the order printed. */
+    val actions: List<Action> = this.printed.filterIsInstance<Action>()
 
     val bonusTactics: Set<Tactic> = bonusTactics.toSet()
 
@@ -64,10 +67,25 @@ class Monster(
      */
     fun stats(): Stats {
         // Every attack a stat block prints costs its action, and one of limited use one of its uses too.
-        val known = actions.mapIndexed { index, action ->
-            val cost = if (action.uses == null) KnownAction.Cost.Action else KnownAction.Cost.ActionAndUse
-            KnownAction(KnownAction.Id.Printed(index), action.attack, cost)
+        val known = printed.mapIndexedNotNull { place, action ->
+            (action as? Action)?.let {
+                val cost = if (it.uses == null) KnownAction.Cost.Action else KnownAction.Cost.ActionAndUse
+                KnownAction(KnownAction.Id.Printed(place), it.attack, cost)
+            }
         }
+        // A Multiattack routine is read against every attack printed with the action alone, played or not, the attacks
+        // of limited use left out; a step that names one left out is the chosen attack again.
+        val routineAttacks = printed.mapIndexedNotNull { place, action ->
+            val routine = when (action) {
+                is Action -> action.uses == null
+                is Told -> action.attackWithTheAction
+            }
+            (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
+        }
+        val played = known.map { it.id }.toSet()
+        val routines = multiattackRoutines(text, multiattack, routineAttacks)
+            ?.filterKeys { it in played }
+            ?.mapValues { (chosen, steps) -> steps.map { if (it in played) it else chosen } }
         return Stats(
             abilities = abilities,
             proficiency = proficiency,
@@ -75,13 +93,12 @@ class Monster(
             armorClass = maxOf(armorClass, UNARMORED + abilities[Ability.Dexterity].modifier),
             actions = known,
             multiattack = multiattack,
-            // A Multiattack routine is made of the attacks of unlimited use alone.
-            routines = multiattackRoutines(
-                text, multiattack,
-                known.zip(actions).filter { (_, printed) -> printed.uses == null }.map { (action, printed) -> action.id to printed.name },
-            ),
+            routines = routines,
         )
     }
+
+    /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
+    fun action(place: Int): Action? = printed.getOrNull(place) as? Action
 
     /** What it adds to a saving throw of [ability]: the ability's modifier, and its proficiency bonus where it prints the save. */
     fun saveModifier(ability: Ability): Int = abilities[ability].modifier + if (ability in saves) proficiency else 0
@@ -96,8 +113,8 @@ class Monster(
      */
     fun actionsAt(current: Int): List<KnownAction> {
         val bloodied = current * 2 <= hp
-        return stats().actions.zip(actions) { known, printed ->
-            val unbloodied = printed.unbloodiedDamage
+        return stats().actions.zip(actions) { known, played ->
+            val unbloodied = played.unbloodiedDamage
             if (unbloodied == null || bloodied) known else KnownAction(known.id, known.attack.dealing(unbloodied), known.cost)
         }
     }
@@ -135,13 +152,34 @@ class Monster(
         Undead(Skill.Religion),
     }
 
+    /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */
+    sealed interface Printed {
+        /** What it is called, which its Multiattack sentence names. */
+        val name: String
+    }
+
     /**
-     * One of its printed actions: what it is called, which its Multiattack sentence names, the attack it makes, how
+     * A printed action the rules leave out, each piece of it told: what it is called, and whether it is an attack that
+     * costs the action alone ([attackWithTheAction]), which a Multiattack sentence may name.
+     */
+    class Told(override val name: String, val attackWithTheAction: Boolean) : Printed {
+        init {
+            require(name.isNotEmpty()) { "An action has a name" }
+        }
+    }
+
+    /**
+     * One of its printed actions that plays: what it is called, which its Multiattack sentence names, the attack it makes, how
      * often it can be used where that is limited ([uses]; null for an action it can take every turn), and the damage
      * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same).
      */
-    class Action(val name: String, val attack: Attack, val uses: Uses? = null, unbloodiedDamage: List<Damage>? = null) {
+    class Action(
+        override val name: String,
+        val attack: Attack,
+        val uses: Uses? = null,
+        unbloodiedDamage: List<Damage>? = null,
+    ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
         init {
