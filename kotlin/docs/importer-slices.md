@@ -413,13 +413,32 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   later line needs), and 1 equivalent (numbering a particular reading's later actions: both readings that give
   several name them).
 
+- The general readers: a saving throw (`parseSave`, newer or older, with `parseSaveFrom`, `newerSave`, the
+  target's gates by condition, size and creature type, the immunity a success leaves, a second failure, either result
+  and a Hit Point maximum drain) and an attack (`parseAttack`, with the save a hit sets off, newer or older), and the
+  readers they share: damage and its limits (`DamageReading.kt`: `damageIn`, `limitOn`, `noteLaterDamage`,
+  `largestIn`, `withoutSizeLimits`, `sentencesOf`) and the effects a failure or a hit leaves
+  (`EffectReading.kt`: `conditionsIn`, `ongoingDamage`, `modifiersIn`, `actionLimitIn`, `nextAttackIn`). They are
+  what `monsters.ts` hands the reactions and one-off readers as `Readers`. A condition that lasts as long as another
+  takes that one's duration as the very same value, so a draft refers back to it as the oracle's does. Tested on
+  invented saves and attacks (`kotlin/testing/importer/readers/`) against the oracle's reads (a scratch copy of the
+  oracle exporting its attack reader, which it keeps private). Mutation pass: all 42 planted defects killed.
+  - **The empty check.** The flavour the parsers are written in refuses a repetition of a group whose body matched
+    nothing (ECMAScript's RepeatMatcher: an iteration past the minimum that ends where it began fails), where Java
+    takes it. `JsRegex` does not model it, so a group under `?`, `*` or `+` whose body can match nothing may match
+    differently. The parity runs found one such pattern so far, the save's area (`(?:,?[^.]*?)?` before the
+    shape, so "a 15-foot cone of fire or a line" is the line, as the oracle reads it): it is written so its body
+    cannot match nothing (`(?:,[^.]*?|[^.]+?)?`), which Java then reads as the oracle does. Each parser slice's parity
+    run is what finds the rest.
+
 **Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
 into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
 gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
 JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. `riderEffects` 2,990,
 `eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical.
 `oneOffAction` 3,406 (118 read) and `oneOffLegendary` 60 (15 read), each with its recorded calls into the save and
-attack readers: all identical. The comparison is of values, not of
+attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where `monsters.ts`
+calls them: all identical once the save's area was written for the empty check (one save differed before). The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next
