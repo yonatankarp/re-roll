@@ -20,6 +20,26 @@ class Battlemap private constructor(
 ) {
     enum class Side { Party, Monsters }
 
+    /**
+     * The squares a map marks: its [walls], [difficult] terrain, [half] and [threeQuarters] cover, and the squares of
+     * [dim] light and of [dark]ness. Every other square is open ground in bright light.
+     */
+    class Marks(
+        walls: Set<Square>,
+        difficult: Set<Square>,
+        half: Set<Square>,
+        threeQuarters: Set<Square>,
+        dim: Set<Square>,
+        dark: Set<Square>,
+    ) {
+        val walls: Set<Square> = walls.toSet()
+        val difficult: Set<Square> = difficult.toSet()
+        val half: Set<Square> = half.toSet()
+        val threeQuarters: Set<Square> = threeQuarters.toSet()
+        val dim: Set<Square> = dim.toSet()
+        val dark: Set<Square> = dark.toSet()
+    }
+
     /** Something wrong with a map as it was written. */
     sealed interface Finding {
         /** A map is 2 to 60 squares across. */
@@ -28,14 +48,7 @@ class Battlemap private constructor(
         /** A map is 2 to 60 squares down. */
         data class RowsOutOfRange(val rows: Int) : Finding
 
-        /** The row at [row], counted from 0, uses a code that is none of # . ~ h t d x w. */
-        data class UnknownCode(val row: Int) : Finding
-
         data class NoStarts(val side: Side) : Finding
-
-        data class WrongRowCount(val written: Int, val rows: Int) : Finding
-
-        data class WrongRowLength(val row: Int, val written: Int, val columns: Int) : Finding
 
         /** A start square that is off the map or in a wall. */
         data class StartNotOpen(val side: Side, val square: Square) : Finding
@@ -61,48 +74,40 @@ class Battlemap private constructor(
 
     companion object {
         /**
-         * Reads a map from one string per row and one code per square: # a wall, ~ difficult terrain, h half cover,
-         * t three-quarters cover, d Dim Light, x Darkness, and . w ground that is open as far as walking and cover go (d
-         * and x too), cropped from [picture] if it has one. Gives the map, or everything wrong with it, in the order it is
-         * checked. Whether the party can walk to the monsters is asked only of a map 2 to 60 squares each way.
+         * The map [columns] by [rows] squares with the squares it [marks], the party's starts and the monsters', cropped
+         * from [picture] if it has one. Gives the map, or everything wrong with it, in the order it is checked. Whether
+         * the party can walk to the monsters is asked only of a map 2 to 60 squares each way. A square marked off the map
+         * is no part of it.
          */
         fun of(
             columns: Int,
             rows: Int,
-            codes: List<String>,
+            marks: Marks,
             party: List<Square>,
             monsters: List<Square>,
             picture: Picture? = null,
         ): Result {
-            fun open(square: Square) =
-                square.x < columns && square.y < rows && codes.getOrNull(square.y)?.getOrNull(square.x) != '#'
+            fun open(square: Square) = square.x < columns && square.y < rows && square !in marks.walls
             val findings = buildList {
                 if (columns !in SIZES) add(Finding.ColumnsOutOfRange(columns))
                 if (rows !in SIZES) add(Finding.RowsOutOfRange(rows))
-                codes.forEachIndexed { row, text -> if (!text.all { it in CODES }) add(Finding.UnknownCode(row)) }
                 if (party.isEmpty()) add(Finding.NoStarts(Side.Party))
                 if (monsters.isEmpty()) add(Finding.NoStarts(Side.Monsters))
-                if (codes.size != rows) add(Finding.WrongRowCount(codes.size, rows))
-                codes.forEachIndexed { row, text ->
-                    if (text.length != columns) add(Finding.WrongRowLength(row, text.length, columns))
-                }
                 party.filterNot(::open).forEach { add(Finding.StartNotOpen(Side.Party, it)) }
                 monsters.filterNot(::open).forEach { add(Finding.StartNotOpen(Side.Monsters, it)) }
-                // A map of the wrong size is not walked: squares past the written rows count as open, so one far
-                // too big would be walked for ever.
+                // A map of the wrong size is not walked: one far too big would be walked for ever.
                 val first = party.firstOrNull().takeIf { columns in SIZES && rows in SIZES }
                 if (first != null && open(first) && !besideAny(walkable(first, ::open), monsters)) {
                     add(Finding.MonstersOutOfReach)
                 }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            fun marked(code: Char) = codes.flatMapIndexed { y, text ->
-                text.mapIndexedNotNull { x, cell -> if (cell == code) Square(x, y) else null }
-            }.toSet()
+            val grid = GridSize(columns, rows)
+            fun onTheMap(marked: Set<Square>) = marked.filterTo(mutableSetOf()) { it in grid }
             val terrain = Terrain(
-                GridSize(columns, rows), Walls(marked('#'), emptySet()),
-                difficult = marked('~'), half = marked('h'), threeQuarters = marked('t'), dim = marked('d'),
-                dark = marked('x'),
+                grid, Walls(onTheMap(marks.walls), emptySet()),
+                difficult = onTheMap(marks.difficult), half = onTheMap(marks.half),
+                threeQuarters = onTheMap(marks.threeQuarters), dim = onTheMap(marks.dim), dark = onTheMap(marks.dark),
             )
             return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture))
         }
@@ -110,7 +115,6 @@ class Battlemap private constructor(
 }
 
 private val SIZES = 2..60
-private const val CODES = "#.~htdxw"
 
 /** Every square that can be walked to from [first] through open squares, corners and all. */
 private fun walkable(first: Square, open: (Square) -> Boolean): Set<Square> {

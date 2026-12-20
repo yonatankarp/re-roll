@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -20,9 +21,9 @@ class ShippedSpellsTest {
             "mass healing word heals six allies by two d4 and one more a slot" to ("srd52:spell/mass-healing-word" to (seen(
                 Spell(
                     spellId("mass-healing-word"), Spell.Level.of(3), 60,
-                    Spell.Resolution.Automatic(
-                        Spell.Side.Allies, Spell.Targets.Creatures(6), null, emptyList(),
-                        healing = Spell.Resolution.Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("1d4")),
+                    Spell.Resolution.Automatic.Gives(
+                        Spell.Side.Allies, Spell.Targets.Creatures(6),
+                        Spell.Resolution.Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("1d4")),
                     ),
                     Spell.CastingTime.BonusAction,
                 ),
@@ -61,12 +62,71 @@ class ShippedSpellsTest {
                     Spell.Resolution.Attack(DiceExpression.of("1d12"), DamageType.Poison, DiceExpression.of("1d12")),
                 ),
             ))),
-            "vicious mockery is a wisdom save against a d6 of psychic, its disadvantage left off" to ("srd52:spell/vicious-mockery" to (seen(
+            "ray of sickness is an attack of 2d8 poison that leaves the target poisoned" to ("srd52:spell/ray-of-sickness" to (seen(
+                Spell(
+                    spellId("ray-of-sickness"), Spell.Level.of(1), 60,
+                    Spell.Resolution.Attack(
+                        DiceExpression.of("2d8"), DamageType.Poison, null, DiceExpression.of("1d8"),
+                        onHit = Spell.Resolution.Attack.OnHit.Afflicts(Condition.Poisoned),
+                    ),
+                ),
+            ))),
+            "entangle is a strength save in a cube of rough ground round a point within 90 feet, restraining until broken free with athletics, held a minute" to ("srd52:spell/entangle" to (seen(
+                Spell(
+                    spellId("entangle"), Spell.Level.of(1), 90,
+                    Spell.Resolution.Save(
+                        Ability.Strength,
+                        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
+                        Spell.Resolution.Save.RoughCube(20),
+                    ),
+                    concentration = 1,
+                ),
+            ))),
+            "thunderwave is a constitution save in a cube from its caster against 2d8 thunder, halved on a success, pushing 10 feet on a failure, a d8 more a slot" to ("srd52:spell/thunderwave" to (seen(
+                Spell(
+                    spellId("thunderwave"), Spell.Level.of(1), 15,
+                    Spell.Resolution.Save(
+                        Ability.Constitution,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("2d8"), DamageType.Thunder, null, Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway(10),
+                            DiceExpression.of("1d8"), halved = true,
+                        ),
+                        Spell.Resolution.Save.Cube(15),
+                    ),
+                ),
+            ))),
+            "dissonant whispers is a wisdom save against 3d6 psychic, halved on a success, fleeing on a failure, a d6 more a slot" to ("srd52:spell/dissonant-whispers" to (seen(
+                Spell(
+                    spellId("dissonant-whispers"), Spell.Level.of(1), 60,
+                    Spell.Resolution.Save(
+                        Ability.Wisdom,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("3d6"), DamageType.Psychic, null, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction,
+                            DiceExpression.of("1d6"), halved = true,
+                        ),
+                    ),
+                ),
+            ))),
+            "inflict wounds is a constitution save at a touch against 2d10 necrotic, halved on a success, a d10 more a slot" to ("srd52:spell/inflict-wounds" to (seen(
+                Spell(
+                    spellId("inflict-wounds"), Spell.Level.of(1), 5,
+                    Spell.Resolution.Save(
+                        Ability.Constitution,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("2d10"), DamageType.Necrotic, null, upcast = DiceExpression.of("1d10"), halved = true,
+                        ),
+                    ),
+                ),
+            ))),
+            "vicious mockery is a wisdom save against a d6 of psychic that leaves disadvantage on the next attack" to ("srd52:spell/vicious-mockery" to (seen(
                 Spell(
                     spellId("vicious-mockery"), Spell.Level.of(0), 60,
                     Spell.Resolution.Save(
                         Ability.Wisdom,
-                        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6")),
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6"),
+                            Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
+                        ),
                     ),
                 ),
             ))),
@@ -87,6 +147,45 @@ class ShippedSpellsTest {
 
         // When
         val actual = shipped<SpellEntry>("srd52:spell/hideous-laughter").notPlayed.drop(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel`() {
+        // Given
+        val expected = seen(
+            Spell(
+                spellId("command"), Spell.Level.of(1), 60,
+                Spell.Resolution.Save(
+                    Ability.Wisdom,
+                    Spell.Resolution.Save.OnFail.Commanded(
+                        listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
+                    ),
+                ),
+            ),
+        )
+
+        // When
+        val actual = seen(shipped<SpellEntry>("srd52:spell/command"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `command's approach, flee and drop and its added target for each higher slot are told`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activation.resolution.onFail.3.modifier", "compelled"),
+            NotPlayedYet("activation.resolution.onFail.4.modifier", "compelled"),
+            NotPlayedYet("activation.resolution.onFail.5", "drop"),
+            NotPlayedYet("upcast.perSlotLevel", "addTargets"),
+        )
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/command").notPlayed.drop(2)
 
         // Then
         assertEquals(expected, actual)

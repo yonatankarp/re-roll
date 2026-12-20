@@ -24,6 +24,15 @@ enum class Condition {
     /** It leaves the creature no speed: Grappled, Restrained, or any condition that incapacitates. */
     val holdsInPlace: Boolean get() = this == Grappled || this == Restrained || incapacitates
 
+    /** Attack rolls against a creature with it have Advantage: Paralyzed, Petrified, Restrained, Stunned or Unconscious. */
+    val opensToAttacks: Boolean get() = this in OPENING
+
+    /**
+     * A creature with it has Disadvantage on its attack rolls: Poisoned, Prone or Restrained. Being Frightened does too
+     * only while the creature sees what it fears, and being Blinded only past its Blindsight, so neither is one.
+     */
+    val hampersAttacks: Boolean get() = this in HAMPERING
+
     companion object {
         /** Every condition, from the one that hampers a creature most to the one that hampers it least. */
         val worstFirst: List<Condition> = listOf(
@@ -40,3 +49,13 @@ private val INCAPACITATING = setOf(
     Condition.Stunned,
     Condition.Unconscious,
 )
+
+private val OPENING = setOf(
+    Condition.Paralyzed,
+    Condition.Petrified,
+    Condition.Restrained,
+    Condition.Stunned,
+    Condition.Unconscious,
+)
+
+private val HAMPERING = setOf(Condition.Poisoned, Condition.Prone, Condition.Restrained)

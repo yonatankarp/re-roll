@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.version.CaretRange
 import com.yonatankarp.reroll.kernel.version.Version
 import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 
 /** A rule system for these tests, whose plugins hold cards, in `cards/`, and tokens, in `tokens/`. */
@@ -45,7 +46,7 @@ internal fun Storage.content(
         is Selection.Selected -> selection
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
-    return readContent(folder, catalog, selected, files, D6Story())
+    return readContent(Folders(folder), catalog, selected, files, D6Story())
 }
 
 /**

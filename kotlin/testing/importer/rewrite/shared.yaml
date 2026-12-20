@@ -1,0 +1,6 @@
+- id: ashfall-bestiary:monster/twin-hounds
+  name: Twin Hounds
+  reach: &reach
+    normal: 5
+  bite:
+    reach: *reach

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.ui.frame
 
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.window.core.layout.WindowSizeClass
@@ -25,7 +25,7 @@ enum class WidthClass {
 
         /** The width class of the window the game is shown in, read by the frame. */
         @Composable
-        fun current(): WidthClass = of(currentWindowAdaptiveInfo().windowSizeClass)
+        fun current(): WidthClass = of(currentWindowAdaptiveInfoV2().windowSizeClass)
     }
 }
 

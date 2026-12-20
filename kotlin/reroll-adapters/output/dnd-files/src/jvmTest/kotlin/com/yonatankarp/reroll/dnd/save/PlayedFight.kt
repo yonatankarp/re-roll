@@ -53,7 +53,7 @@ fun played(point: FightPoint, steps: Int = MOST_STEPS): Played {
         }
         when (val top = stack.first()) {
             is Stacked.Waiting -> {
-                val chosen = THE_RULES.decidePolicy(top.decision, state, noDice())
+                val chosen = THE_RULES.policy(top.decision, state, noDice())
                 log += "> ${top.decision.actor.value}: ${chosen.value}"
                 stack = listOf(Stacked.System(top.decision.answered(chosen))) + stack.drop(1)
             }

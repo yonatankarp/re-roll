@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -24,6 +26,7 @@ import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.summaryOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
@@ -37,7 +40,7 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is ShopChoice -> stall(resume, state)
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is TurnOf, is MissedAttack,
-            is InitiativeSwap, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
+            is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
             -> null
         }
     }
@@ -47,9 +50,15 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
         val player = state.actors[ActorId.PLAYER]
         val numbers = player?.numbers(rulebook)
         val sold = state.shopBought[shop.merchant].orEmpty()
-        // The options come leaving first, then each ware bought, then each thing sold, in the order of each list.
-        val buying = choice.buys.zip(choice.options.drop(1)) { offer, option -> offer.item to option.id }.toMap()
-        val selling = choice.options.drop(1 + choice.buys.size)
+        val buying = mutableMapOf<ContentId, Option.Id>()
+        val selling = mutableListOf<Pair<ShopChoice.Offer, Option.Id>>()
+        for ((trade, option) in choice.offered) {
+            when (trade) {
+                ShopChoice.Trade.Leave -> Unit
+                is ShopChoice.Trade.Buy -> buying[trade.offer.item] = option.id
+                is ShopChoice.Trade.Sell -> selling += trade.offer to option.id
+            }
+        }
         val buy = shop.stock.map { stock ->
             val option = buying[stock.item]
             val left = stock.quantity?.let { quantity -> quantity - sold.count { it == stock.item } }
@@ -62,14 +71,14 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
             Shop.Ware(names.nameOf(stock.item), summary(stock.item, numbers), price?.let(::coins).orEmpty(), note, option)
         }
         val carried = player?.inventory?.items.orEmpty()
-        val sell = choice.sells.zip(selling) { offer, option ->
+        val sell = selling.map { (offer, option) ->
             val count = carried.count { it == offer.item }
             Shop.Ware(
                 offer.name, summary(offer.item, numbers), coins(offer.price), "You have $count".takeIf { count > 1 },
-                option.id,
+                option,
             )
         }
-        return Shop(shop.merchant.toString(), coins(state.gold), buy, sell, choice.options.first().id)
+        return Shop(shop.merchant.toString(), coins(state.gold), buy, sell, choice.offered.first { it.what == ShopChoice.Trade.Leave }.option.id)
     }
 
     private fun summary(item: ContentId, numbers: Numbers?): String = numbers?.let { rulebook.summaryOf(item, it) }.orEmpty()

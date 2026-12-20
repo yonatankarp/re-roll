@@ -459,7 +459,7 @@
     of a powerful monster in the area, the locations of bodies of water, and the
     locations of any towns."
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -667,7 +667,9 @@
     creature takes half as much damage. A creature can swim away from the
     whirlpool only if it first takes an action to pull away and succeeds on a
     Strength (Athletics) check against your spell save DC.
-  automation: full
+  automation: partial
+  # shortcut: it clears one water obstacle between scenes; its flood, trench, redirected flow and whirlpool (and its
+  # 2d8 Bludgeoning) don't play in a fight.
   activation:
     cost:
       - action
@@ -798,7 +800,7 @@
     blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet
     of lead.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -884,7 +886,7 @@
     once before finishing a Long Rest, there is a cumulative 25 percent chance
     for each casting after the first that you get no answer.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -934,7 +936,7 @@
     take your own Reaction to do so. Using a Higher-Level Spell Slot. Your
     Concentration can last longer with a level 9 spell slot (up to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -1284,7 +1286,7 @@
     This spell reveals that a trap is present but not its location. You do learn
     the general nature of the danger posed by a trap you sense.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -1471,8 +1473,9 @@
     If you use a level 7 or 8 spell slot, the duration is 365 days. If you use a
     level 9 spell slot, the spell lasts until it is ended by one of the spells
     mentioned above.
-  # no rules effect in a fight: what it does is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the Charmed condition on a failed Wisdom save and the 5d10 Psychic for acting against the
+  # command are the story's.
   outOfCombat: castingTime
 - id: srd52:spell/glyph-of-warding
   name: Glyph of Warding
@@ -1524,7 +1527,7 @@
     for each spell slot level above 3. If you create a spell glyph, you can
     store any spell of up to the same level as the spell slot you use for the
     Glyph of Warding.
-  automation: full
+  automation: partial
   # shortcut: the glyph is an explosive rune of Fire on the first foe as the next fight here starts.
   scene:
     cost: [action, slot]
@@ -1656,7 +1659,7 @@
     other creature in the area even if they don’t share a common language.
     Vulnerability. Creatures of any types you choose have Vulnerability to one
     damage type of your choice while in the area."
-  automation: full
+  automation: partial
   # shortcut: it bars all five types round its caster as the next fight here starts; its extra effect doesn't play.
   scene:
     cost: [action, slot]
@@ -2001,7 +2004,7 @@
     famous thing you chose isn’t actually famous, you hear sad musical notes
     played on a trombone, and the spell fails.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -2038,7 +2041,7 @@
     plant. You learn the direction and distance to the closest creature or plant
     of that kind within 5 miles, if any are present.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -2285,6 +2288,8 @@
   level: 2
   school: illusion
   classes:
+    - srd52:class/bard
+    - srd52:class/sorcerer
     - srd52:class/wizard
   castingTime: Action
   ritual: false
@@ -2310,7 +2315,7 @@
     such a phantasm can deal 2d8 Psychic damage to the target if it is in the
     phantasm’s area or within 5 feet of the phantasm. The target perceives the
     damage as a type appropriate to the illusion.
-  automation: full
+  automation: partial
   # shortcut: the phantasm's damage comes as the target's turns start, wherever it stands; monsters never Study it.
   activation:
     {
@@ -2368,7 +2373,7 @@
     existence, this spell can take you to that circle. If the teleportation
     circle is too small to hold all the creatures you transported, they appear
     in the closest unoccupied spaces next to the circle.
-  automation: full
+  automation: partial
   # shortcut: only its willing travellers play: the party gets away where it may flee.
   activation:
     cost: [action, slot]
@@ -2813,7 +2818,7 @@
     a location you have seen. When you do so, the sensor appears at that
     location and doesn’t move.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -3156,7 +3161,8 @@
     Dexterity Saving Throw: DC equals your spell save DC, each creature in a
     30-foot Cone. Failure: 2d6 damage of a type this spirit has Resistance to
     (your choice when you cast the spell). Success: Half damage."
-  automation: full
+  automation: partial
+  # shortcut: the caster's Shared Resistance is the type of the form picked, which is also its breath's.
   activation:
     cost:
       - action
@@ -3174,6 +3180,9 @@
             minutes: 60
           range: 60
           form: Acid
+        - kind: modifier
+          modifier: { kind: resistance, damage: acid }
+          duration: *a1
     shapes:
       - name: Acid
       - name: Cold
@@ -3183,6 +3192,9 @@
             duration: *a1
             range: 60
             form: Cold
+          - kind: modifier
+            modifier: { kind: resistance, damage: cold }
+            duration: *a1
       - name: Fire
         effects:
           - kind: summon
@@ -3190,6 +3202,9 @@
             duration: *a1
             range: 60
             form: Fire
+          - kind: modifier
+            modifier: { kind: resistance, damage: fire }
+            duration: *a1
       - name: Lightning
         effects:
           - kind: summon
@@ -3197,6 +3212,9 @@
             duration: *a1
             range: 60
             form: Lightning
+          - kind: modifier
+            modifier: { kind: resistance, damage: lightning }
+            duration: *a1
       - name: Poison
         effects:
           - kind: summon
@@ -3204,6 +3222,9 @@
             duration: *a1
             range: 60
             form: Poison
+          - kind: modifier
+            modifier: { kind: resistance, damage: poison }
+            duration: *a1
 - id: srd52:spell/telepathic-bond
   name: Telepathic Bond
   level: 5
@@ -3297,8 +3318,9 @@
     the creature has no memory of time spent in this form after the spell ends
     and it returns to normal.
   # shortcut: a creature made an object is gone from the fight; an object made a creature is the story's.
-  automation: full
-  # shortcut: a creature into another creature only; objects wait on re-roll#144.
+  automation: partial
+  # shortcut: a creature turned into an object is shut away while Concentration lasts; an object into a creature waits
+  # on re-roll#144.
   activation:
     cost:
       - action
@@ -3335,7 +3357,15 @@
           damage: *a8
           onSuccessDamage: none
           onFail:
-            - kind: sendAway
+            - kind: applyCondition
+              condition: incapacitated
+              duration: &a10
+                concentration: true
+                minutes: 60
+            - kind: modifier
+              modifier:
+                kind: sealed
+              duration: *a10
           onSuccess: *a9
 - id: srd52:spell/unseen-servant
   name: Unseen Servant
@@ -3867,7 +3897,7 @@
     you control over that storm instead of creating a new one. Under such
     conditions, the spell’s damage increases by 1d10. Using a Higher-Level Spell
     Slot. The damage increases by 1d10 for each spell slot level above 3.
-  automation: full
+  automation: partial
   # shortcut: no fight is fought out in a storm it could take over, so it never deals the storm's extra die.
   activation:
     cost: [action, slot]
@@ -4156,7 +4186,7 @@
     damage and have the Incapacitated condition until you finish a Long Rest. A
     Greater Restoration spell cast on you ends this effect.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -4339,7 +4369,7 @@
     school of magic. The spell is blocked by 1 foot of stone, dirt, or wood; 1
     inch of metal; or a thin sheet of lead.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -4383,7 +4413,7 @@
     creation of magical force. If such a target is Huge or larger, this spell
     disintegrates a 10-foot-Cube portion of it. Using a Higher-Level Spell Slot.
     The damage increases by 3d6 for each spell slot level above 6.
-  automation: full
+  automation: partial
   # shortcut: a creature turned to dust can still be raised, and objects aren't tracked.
   activation:
     cost:
@@ -4479,7 +4509,7 @@
     Concentration can last longer with a spell slot of level 6 (up to 10
     minutes), 7 (up to 1 hour), or 8+ (up to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -4924,14 +4954,24 @@
     berry restores 1 Hit Point, and the berry provides enough nourishment to
     sustain a creature for one day. Uneaten berries disappear when the spell
     ends.
-  automation: full
-  # shortcut: the berries are eaten as they're made, one Hit Point each to whoever needs it most.
+  automation: partial
+  # shortcut: only the caster hands out the berries, each a Bonus Action of theirs; they don't last past the fight,
+  # and nourishment has no rules here.
   activation:
     cost: [action, slot]
-    targeting: { creatures: 10, range: touch, side: ally }
+    targeting: { self: true }
     resolution:
       kind: automatic
-      effects: [{ kind: heal, amount: { bonus: { base: 10 } }, divided: true }]
+      effects:
+        - kind: modifier
+          modifier: { kind: grantedAction, uses: 10 }
+          duration: { minutes: 1440 }
+  granted:
+    cost: [bonusAction]
+    targeting: { creatures: 1, range: touch, side: ally }
+    resolution:
+      kind: automatic
+      effects: [{ kind: heal, amount: { bonus: { base: 1 } } }]
 
 - id: srd52:spell/guards-and-wards
   name: Guards and Wards
@@ -4974,7 +5014,7 @@
     in one corridor or room (the wind blows continuously while the spell lasts)
     • Suggestion in one 5-foot square; any creature that enters that square
     receives the suggestion mentally"
-  automation: full
+  automation: partial
   # shortcut: its warded area fills with Fog round its caster as the next fight here starts; its locks, webs and confusion don't play.
   scene:
     cost: [action, slot]
@@ -5290,7 +5330,7 @@
     defeating a specific monster. A Dispel Magic spell can end the spell only if
     it is cast with a level 9 spell slot, targeting either the prison or the
     component used to create it."
-  automation: full
+  automation: partial
   # shortcut: whatever its form, the prisoner is sent away for good.
   activation:
     cost: [action, slot]
@@ -5301,6 +5341,11 @@
       dc: { base: 0, add: [{ kind: spellSaveDc }] }
       onFail:
         - { kind: sendAway }
+      # shortcut: the 24-hour immunity is to this caster's Imprisonment only; another caster's can still be tried (stronger)
+      onSuccess:
+        - kind: modifier
+          modifier: { kind: areaImmunity }
+          duration: { minutes: 1440 }
   outOfCombat: castingTime
 - id: srd52:spell/irresistible-dance
   name: Irresistible Dance
@@ -5452,7 +5497,7 @@
     This spell can’t locate a creature if any thickness of lead blocks a direct
     path between you and the creature.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -5502,46 +5547,61 @@
     direction, preventing a creature of the specified type from leaving the
     Cylinder and protecting targets outside it. Using a Higher-Level Spell Slot.
     The duration increases by 1 hour for each spell slot level above 3."
-  automation: full
-  # shortcut: the circle bars all five types, round its caster as the next fight here starts.
+  automation: partial
+  # shortcut: the circle bars all five types, round its caster as the next fight here starts, and possession isn't held off.
   scene:
     cost: [action, slot]
     targeting: { self: true }
     resolution:
       kind: automatic
       effects:
-        - {
-            kind: modifier,
-            modifier:
-              {
-                kind: prepared,
-                activation:
-                  {
-                    cost: [],
-                    targeting: { self: true },
-                    resolution:
-                      {
-                        kind: automatic,
-                        effects:
-                          [
-                            {
-                              kind: zone,
-                              zone: area,
-                              radius: 10,
-                              duration: { minutes: 480 },
-                            },
-                          ],
-                      },
-                    area:
-                      {
+        - kind: modifier
+          modifier:
+            kind: prepared
+            activation:
+              cost: []
+              targeting: { self: true }
+              resolution:
+                kind: automatic
+                effects:
+                  - {
+                      kind: zone,
+                      zone: area,
+                      radius: 10,
+                      part: 0,
+                      duration: { minutes: 60 },
+                    }
+                  - {
+                      kind: zone,
+                      zone: area,
+                      radius: 10,
+                      part: 1,
+                      duration: { minutes: 60 },
+                    }
+              areas:
+                - {
+                    creatureTypes: [celestial, elemental, fey, fiend, undead],
+                    barrier: true,
+                  }
+                - places:
+                    - {
+                        kind: disadvantage,
+                        on: attacksAgainst,
+                        attackers: [celestial, elemental, fey, fiend, undead],
+                      }
+                    - {
+                        kind: conditionImmunity,
+                        condition: charmed,
                         creatureTypes:
                           [celestial, elemental, fey, fiend, undead],
-                        barrier: true,
-                      },
-                  },
-              },
-            duration: { minutes: 60 },
-          }
+                      }
+                    - {
+                        kind: conditionImmunity,
+                        condition: frightened,
+                        creatureTypes:
+                          [celestial, elemental, fey, fiend, undead],
+                      }
+          duration: { minutes: 60 }
   outOfCombat: castingTime
 - id: srd52:spell/magnificent-mansion
   name: Magnificent Mansion
@@ -5620,7 +5680,7 @@
     duration is longer with a spell slot of level 7 (10 days), 8 (30 days), or 9
     (366 days).
   # shortcut: the suggestion is always to stop fighting, which leaves the target out of the fight.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -6037,8 +6097,9 @@
     the target is already possessed, Charmed, or Frightened by such a creature,
     the target has Advantage on any new saving throw against the relevant
     effect.
-  automation: full
-  # shortcut: possession isn't held off, and the Advantage holds on saves against Charmed or Frightened from any source.
+  automation: partial
+  # shortcut: possession isn't held off, and the Advantage on new saves against a Charmed or Frightened those types
+  # already gave doesn't play: nothing limits it to them.
   activation:
     cost: [action, slot, { gold: 25 }]
     targeting: { creatures: 1, range: touch, side: ally }
@@ -6077,12 +6138,6 @@
                 creatureTypes:
                   [aberration, celestial, elemental, fey, fiend, undead],
               },
-            duration: { concentration: true, minutes: 10 },
-          }
-        - {
-            kind: modifier,
-            modifier:
-              { kind: advantage, on: saves, conditions: [charmed, frightened] },
             duration: { concentration: true, minutes: 10 },
           }
 - id: srd52:spell/ray-of-frost
@@ -6162,7 +6217,8 @@
     Speed. Similarly, the globe can be picked up and moved by other creatures. A
     Disintegrate spell targeting the globe destroys it without harming anything
     inside.
-  automation: full
+  automation: partial
+  # shortcut: only a foe can be sealed in the sphere; shielding a willing ally, or an object, doesn't play.
   activation:
     cost:
       - action
@@ -6209,7 +6265,7 @@
     up to eight Medium or smaller creatures. Attacks, spells, and other effects
     can’t pass into or out of the space, but creatures inside it can see through
     the portal. Anything inside the space drops out when the spell ends.
-  automation: full
+  automation: partial
   # shortcut: between scenes it keeps the place's harm from a rest.
   scene:
     cost: [action, slot]
@@ -6378,8 +6434,9 @@
     the repair. The simulacrum lasts until it drops to 0 Hit Points, at which
     point it reverts to snow and melts away. If you cast this spell again, any
     simulacrum you created with this spell is instantly destroyed.
-  # no rules effect in play: a duplicate of a creature is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the Construct copy at half Hit Points that obeys the caster and fights on their turn
+  # isn't made.
   outOfCombat: castingTime
 - id: srd52:spell/spare-the-dying
   name: Spare the Dying
@@ -6604,7 +6661,7 @@
     east; 2, southeast; 3, south; 4, southwest; 5, west; 6, northwest; 7, north;
     or 8, northeast. On Target. You and your group (or the target object) appear
     where you intended."
-  automation: full
+  automation: partial
   # shortcut: in a fight the party gets away where it may flee; between scenes it crosses a gap, climb, wall or chase,
   # with a 13 percent mishap on a very familiar place.
   activation:
@@ -6658,7 +6715,7 @@
     (no action required). The Emanation is opaque from the outside and of any
     color you choose, but it’s transparent from the inside. The spell ends early
     if you leave the Emanation or if you cast it again.
-  automation: full
+  automation: partial
   # shortcut: in a fight it changes nothing; between scenes it keeps the place's harm from a rest.
   scene:
     cost: [action, slot]
@@ -6993,7 +7050,7 @@
     first form into which it shape-shifts. These Temporary Hit Points vanish if
     any remain when the spell ends. The transformation lasts for the duration or
     until the target ends it as a Bonus Action.
-  automation: full
+  automation: partial
   # shortcut: the targets keep their first forms for the spell's duration.
   activation:
     {
@@ -7048,8 +7105,9 @@
     no longer affected by the target. A creature that successfully saves against
     this effect is immune to it for 1 minute, after which it can be affected
     again."
-  # no rules effect in a fight: what it does is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the Frightened or Charmed condition on a failed Wisdom save, and the moving it forces,
+  # are the story's.
   outOfCombat: castingTime
 - id: srd52:spell/arcanist-s-magic-aura
   name: Arcanist’s Magic Aura
@@ -7327,8 +7385,9 @@
     creatures of your choice that it’s Hostile toward. This indifference ends if
     the target takes damage or witnesses its allies taking damage. When the
     spell ends, the creature’s attitude returns to normal."
-  # shortcut: the calm takes its targets' Charmed and Frightened away rather than suppressing them.
-  automation: full
+  # shortcut: the calm gives Immunity to new Charmed and Frightened conditions but doesn't suppress those already
+  # there.
+  automation: partial
   activation:
     cost:
       - action
@@ -7356,12 +7415,6 @@
             minutes: 1
           endsOnDamage: true
           option: Indifferent
-        - kind: removeCondition
-          condition: charmed
-          option: Calm
-        - kind: removeCondition
-          condition: frightened
-          option: Calm
         - kind: modifier
           modifier:
             kind: conditionImmunity
@@ -7497,7 +7550,7 @@
     route. After moving in this way, a target repeats the save, ending the spell
     on itself on a success.
   # shortcut: the direction is always away from the caster, set as it's cast, with no Bonus Action to pick another.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -7825,7 +7878,7 @@
     kind of poison, creature, or contagion in each case. The spell is blocked by
     1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -7870,8 +7923,9 @@
     succeed on a Charisma saving throw or be sent back to its home plane if it
     isn’t there already. If they aren’t on their home plane, Undead are sent to
     the Shadowfell, and Fey are sent to the Feywild.
-  automation: full
-  # shortcut: Break Enchantment ends Charmed and Frightened whatever caused them, and possession isn't played.
+  automation: partial
+  # shortcut: Break Enchantment isn't offered: nothing limits ending Charmed or Frightened to those the five types
+  # gave. Possession isn't played.
   activation:
     cost: [action, slot]
     targeting: { self: true }
@@ -7902,19 +7956,6 @@
   spheres:
     count: 1
     actions:
-      - label: Break Enchantment
-        cost: [action]
-        dismisses: true
-        targeting: { creatures: 1, range: touch, side: ally }
-        resolution:
-          {
-            kind: automatic,
-            effects:
-              [
-                { kind: removeCondition, condition: charmed },
-                { kind: removeCondition, condition: frightened },
-              ],
-          }
       - label: Dismissal
         cost: [action]
         dismisses: true
@@ -8096,8 +8137,9 @@
     you or your companions are fighting automatically succeeds on this save. On
     a failed save, a target has a −10 penalty to Wisdom (Perception) checks and
     Passive Perception until the spell ends.
-  # no rules effect in a fight, where every foe succeeds; the Perception penalty is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: in a fight every foe succeeds, as printed, and the -10 to Perception of the creatures not
+  # fought is the story's.
   outOfCombat: utility
 - id: srd52:spell/faerie-fire
   name: Faerie Fire
@@ -8180,7 +8222,7 @@
     space anything it was wearing or carrying. One Familiar Only. You can’t have
     more than one familiar at a time. If you cast this spell while you have a
     familiar, you instead cause it to adopt a new eligible form."
-  automation: full
+  automation: partial
   # shortcut: the familiar is an owl unless a feature picks another form, and it joins every fight once known.
   outOfCombat: castingTime
   familiar: { "form": "srd52:monster/owl" }
@@ -8786,7 +8828,7 @@
     turn there. A creature makes this save only once per turn. The cloud moves
     10 feet away from you in a direction you choose at the start of each of your
     turns.
-  automation: full
+  automation: partial
   # shortcut: the cloud drifts away from its caster rather than the way it chooses.
   activation:
     cost:
@@ -8953,7 +8995,7 @@
     jewelry, furniture, tool, or weapon. This spell can’t locate an object if
     any thickness of lead blocks a direct path between you and the object.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -9014,11 +9056,28 @@
     the creature’s soul returns to its body if the body is alive and within 100
     feet. Otherwise, that creature dies. When the spell ends, the container is
     destroyed.
-  automation: full
-  # shortcut: the possession is cast as an action in a fight, as if the soul already waited in its container; the host fights for the caster until the fight ends, and the caster's own body still acts.
+  automation: partial
+  # A minute's casting: in a fight, ten turns' actions in a row, ending in the attempt to possess; the caster's body
+  # then lies catatonic for the hour while the host fights for it.
+  # shortcut: a resisted attempt leaves the soul in its container with no second try, and the host's death, the
+  # 24-hour lockout and the return to the body aren't played.
+  castRounds: 10
   activation:
     {
       "cost": ["action", "slot"],
+      "alsoSelf":
+        [
+          {
+            "kind": "applyCondition",
+            "condition": "incapacitated",
+            "duration": { "minutes": 60 },
+          },
+          {
+            "kind": "modifier",
+            "modifier": { "kind": "actionLimit", "speed": "none" },
+            "duration": { "minutes": 60 },
+          },
+        ],
       "targeting":
         {
           "creatures": 1,
@@ -9079,7 +9138,7 @@
     through the image, and its other sensory qualities become faint to the
     creature. Using a Higher-Level Spell Slot. The spell lasts until dispelled,
     without requiring Concentration, if cast with a level 4+ spell slot.
-  automation: full
+  automation: partial
   # shortcut: a level 4+ slot doesn't make it last without Concentration.
   outOfCombat: utility
   activation:
@@ -9210,7 +9269,7 @@
     up to twice your Speed and make it gesture, speak, and behave in whatever
     way you choose. It is intangible and invulnerable. You can see through its
     eyes and hear through its ears as if you were located where it is.
-  automation: full
+  automation: partial
   # shortcut: the double fools no one into attacking it; its eyes let the caster see from where it stands.
   activation:
     {
@@ -9284,8 +9343,8 @@
     (see “Monsters”), except it has a Speed of 100 feet and can travel 13 miles
     in an hour. When the spell ends, the steed gradually fades, giving the rider
     1 minute to dismount. The spell ends early if the steed takes any damage.
-  # no rules effect in play: the steed carries the party between scenes.
-  automation: full
+  automation: partial
+  # shortcut: the steed carries the party between scenes only; it isn't a mount in a fight.
   outOfCombat: castingTime
 - id: srd52:spell/poison-spray
   name: Poison Spray
@@ -9624,7 +9683,7 @@
     feature, you retain it too. Upon shape-shifting, you determine whether your
     equipment drops to the ground or changes in size and shape to fit the new
     form while you’re in it.
-  automation: full
+  automation: partial
   # shortcut: it keeps the caster's spellcasting and mind but not its other proficiencies.
   activation:
     {
@@ -9809,7 +9868,7 @@
     locations and monsters, including whatever it has perceived within the past
     day.
   # shortcut: it helps one check with an animal, as talking with it does, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -10065,7 +10124,7 @@
     language can understand it if that creature can hear the speech or see the
     signing.
   # shortcut: it's cast on the caster.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -10152,7 +10211,7 @@
       onFail:
         - kind: modifier
           duration:
-            until: yourNextTurnEnd
+            until: itsNextTurnEnd
           modifier:
             kind: disadvantage
             on: attacks
@@ -10431,7 +10490,7 @@
     barrier blocks the eye’s movement, but the eye can pass through an opening
     as small as 1 inch in diameter.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -10766,7 +10825,7 @@
     and takes no action or Bonus Action. Using a Higher-Level Spell Slot. You
     can affect one additional creature for each spell slot level above 1."
   # shortcut: Drop lets go of what's held as the save fails, not on the target's turn.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -10979,7 +11038,7 @@
     spell at a time. If you cast this spell again, the effect of another
     Contingency spell on you ends. Also, Contingency ends on you if its material
     component is ever not on your person.
-  automation: full
+  automation: partial
   # shortcut: its stored spell is Stoneskin, going off on its caster as the next fight here starts.
   scene:
     cost: [action, slot]
@@ -11126,7 +11185,7 @@
     flammable objects in the explosion that aren’t being worn or carried start
     burning. Using a Higher-Level Spell Slot. The base damage increases by 1d6
     for each spell slot level above 7.
-  automation: full
+  automation: partial
   # Its caster sets the bead off by ending the spell, its damage grown by a die each round since it formed.
   # shortcut: it goes off only that way, not when Concentration breaks or the minute runs out, and no creature
   # touches or throws the bead.
@@ -11199,7 +11258,7 @@
     Intelligence (Arcana) check against your spell save DC, ending the spell on
     a success.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -11370,8 +11429,8 @@
     the messenger can deliver a message of no more than ten words, and then the
     target makes a Wisdom saving throw. On a failed save, the target gains no
     benefit from its rest, and it takes 3d6 Psychic damage when it wakes up.
-  # no rules effect in play: what it says, sends or tells is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the terrifying messenger's 3d6 Psychic and lost rest are the story's.
   outOfCombat: castingTime
 - id: srd52:spell/enhance-ability
   name: Enhance Ability
@@ -11446,7 +11505,7 @@
     Higher-Level Spell Slot. You can target up to three willing creatures
     (including yourself) for each spell slot level above 7. The creatures must
     be within 10 feet of you when you cast the spell.
-  automation: full
+  automation: partial
   # shortcut: on the Ethereal Plane it's out of the fight until it comes back with an action.
   activation:
     cost: [action, slot]
@@ -11481,8 +11540,10 @@
     hound attempts to bite one enemy within 5 feet of it. That enemy must
     succeed on a Dexterity saving throw or take 4d8 Force damage. On your later
     turns, you can take a Magic action to move the hound up to 30 feet.
-  automation: full
+  automation: partial
   # Readied before a fight here, it barks (the party isn't surprised) and bites as it starts.
+  # shortcut: the hound stays where it's made; moving it 30 feet with a Magic action, and the spell ending when the
+  # caster is over 300 feet from it, don't play.
   scene:
     cost: [action, slot]
     targeting: { self: true }
@@ -11603,7 +11664,7 @@
     60 feet away from itself. Healing Touch (Celestial Only; Recharges after a
     Long Rest). One creature within 5 feet of the steed regains a number of Hit
     Points equal to 2d8 plus the spell’s level."
-  automation: full
+  automation: partial
   # shortcut: the steed stays between fights until it dies, and it's the one form its stat block plays.
   activation:
     {
@@ -11758,7 +11819,7 @@
     overlap with the area of another Forbiddance spell. If you cast Forbiddance
     every day for 30 days in the same location, the spell lasts until it is
     dispelled, and the Material components are consumed on the last casting."
-  automation: full
+  automation: partial
   # shortcut: it harms Fiends and Undead with Radiant, round its caster as the next fight here starts; teleporting into it isn't stopped.
   scene:
     cost: [action, slot]
@@ -11836,7 +11897,7 @@
     dropped, used, or otherwise interacted with. Finally, the target can’t
     attack or cast spells. Using a Higher-Level Spell Slot. You can target one
     additional creature for each spell slot level above 3.
-  automation: full
+  automation: partial
   # shortcut: its walking Speed stays, and it doesn't pass through others' spaces.
   activation:
     {
@@ -12521,6 +12582,7 @@
   level: 2
   school: divination
   classes:
+    - srd52:class/sorcerer
     - srd52:class/warlock
     - srd52:class/wizard
   castingTime: Action
@@ -12540,8 +12602,9 @@
     if it has the Invisible condition, it gains no benefit from that condition
     against you. Using a Higher-Level Spell Slot. The damage increases by 1d8
     for each spell slot level above 2.
-  # shortcut: no creature can see the target as Invisible, not only the caster.
-  automation: full
+  # shortcut: knowing the target's location doesn't play: nothing limits ignoring its Invisible condition to the
+  # caster alone, so no one ignores it.
+  automation: partial
   activation:
     cost:
       - action
@@ -12561,13 +12624,7 @@
             dice: 3d8
           type: psychic
       onSuccessDamage: half
-      onFail:
-        - kind: modifier
-          modifier:
-            kind: outlined
-          duration:
-            concentration: true
-            minutes: 60
+      onFail: []
   upcast:
     perSlotLevel:
       addDice: 1d8
@@ -12677,8 +12734,8 @@
     creature returns to its home plane after reporting back to you if possible.
     If you are unable to agree on a price for the creature’s service, the
     creature immediately returns to its home plane."
-  # no rules effect in play: which creature answers and its price are the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the creature that answers doesn't join a fight, and its price is the story's.
   outOfCombat: castingTime
 - id: srd52:spell/polymorph
   name: Polymorph
@@ -13321,7 +13378,7 @@
     if it takes damage or if someone takes an action to shake it awake.
     Stunning. Each target must succeed on a Wisdom saving throw or have the
     Stunned condition for 1 minute."
-  automation: full
+  automation: partial
   # shortcut: the glyph is Death, set off by the first foe as the next fight here starts.
   scene:
     cost: [action, slot]
@@ -13381,7 +13438,8 @@
     raven, or ominous whispers. Tremors. You cause harmless tremors in the
     ground for 1 minute.
   outOfCombat: utility
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: Booming Voice's Advantage on Intimidation checks doesn't; the other wonders are the story's.
 - id: srd52:spell/transport-via-plants
   name: Transport via Plants
   level: 6
@@ -13675,7 +13733,7 @@
     the spell and can avoid answering questions to which it would normally
     respond with a lie. Such a creature can be evasive yet must be truthful.
   # shortcut: it helps one Insight check, as a creature that can't lie does, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -13727,8 +13785,9 @@
     of the type in parentheses instead of dealing the normal damage for your
     Unarmed Strike, and you use your spellcasting ability modifier for the
     attack and damage rolls rather than using Strength.
-  automation: full
-  # shortcut: Natural Weapons strike with a spell attack of their own, and the option stays until the spell ends.
+  automation: partial
+  # shortcut: Natural Weapons strike with a spell attack that Extra Attack repeats rather than an Unarmed Strike, and
+  # the option stays until the spell ends.
   activation:
     {
       "cost": ["action", "slot"],
@@ -13774,6 +13833,7 @@
   lasting:
     {
       "cost": ["action"],
+      "withExtraAttack": true,
       "whileAspect": "Natural Weapons",
       "targeting": { "creatures": 1, "range": 5, "side": "enemy" },
       "resolution":
@@ -14086,7 +14146,7 @@
     finishing a Long Rest, there is a cumulative 25 percent chance for each
     casting after the first that you get no answer.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -14301,7 +14361,7 @@
     sensor (such as a creature benefiting from See Invisibility or Truesight)
     sees a luminous orb about the size of your fist.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -14344,7 +14404,7 @@
     a cumulative 25 percent chance for each casting after the first that you get
     no answer.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -14548,7 +14608,8 @@
     within range. Using a Higher-Level Spell Slot. You create or destroy 10
     additional gallons of water, or the size of the Cube increases by 5 feet,
     for each spell slot level above 1."
-  automation: full
+  automation: partial
+  # shortcut: only the water supply plays; rain putting out flames or fog destroyed in a Cube doesn't.
   activation:
     cost:
       - action
@@ -14630,7 +14691,7 @@
     spell. Additionally, if you know the nature and contents of a demiplane
     created by a casting of this spell by another creature, you can connect the
     shadowy door to that demiplane instead.
-  automation: full
+  automation: partial
   # shortcut: only its shelter plays; its door to a place made before doesn't.
   scene:
     cost: [action, slot]
@@ -14668,7 +14729,7 @@
     space occupied by a creature or completely filled by one or more objects,
     you and any creature traveling with you each take 4d6 Force damage, and the
     teleportation fails.
-  automation: full
+  automation: partial
   # shortcut: landing in an occupied space doesn't play.
   activation:
     cost: [action, slot]
@@ -14769,7 +14830,7 @@
     with a spell slot of level 5 (up to 10 minutes), 6 (up to 1 hour), or 7+ (up
     to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -14855,7 +14916,7 @@
     Strength saving throws. The target’s attacks with its reduced weapons or
     Unarmed Strikes deal 1d4 less damage on a hit (this can’t reduce the damage
     below 1).
-  automation: full
+  automation: partial
   # shortcut: only creatures, not objects.
   activation:
     {
@@ -15010,7 +15071,7 @@
     Whenever you face a choice of paths along the way there, you know which path
     is the most direct.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -15380,7 +15441,7 @@
     area. It causes protected flames, such as those of lanterns, to dance wildly
     and has a 50 percent chance to extinguish them. As a Bonus Action on your
     later turns, you can change the direction in which the Line blasts from you.
-  automation: full
+  automation: partial
   # shortcut: the Line keeps the direction it was cast in as its caster moves; it isn't turned with a Bonus Action.
   # Candles and lanterns it snuffs change nothing in a fight.
   activation:
@@ -15573,7 +15634,7 @@
     If you instead touch a creature throughout the casting, you learn which
     ongoing spells, if any, are currently affecting it.
   # shortcut: what it reveals helps one check about it, then ends.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -15887,7 +15948,7 @@
     chest—it must be no larger than a 5-foot Cube. The image can’t create sound,
     light, smell, or any other sensory effect. Physical interaction with the
     image reveals it to be an illusion, since things can pass through it.
-  automation: full
+  automation: partial
   # shortcut: only the image plays; a sound changes nothing on the grid.
   outOfCombat: utility
   activation:
@@ -16066,8 +16127,8 @@
     where you bound it and remains there until the spell ends. Using a
     Higher-Level Spell Slot. The duration increases with a spell slot of level 6
     (10 days), 7 (30 days), 8 (180 days), and 9 (366 days).
-  # no rules effect in a fight: what it does is the story's.
-  automation: full
+  automation: partial
+  # shortcut: nothing plays: the Charisma save and the bound creature's service are the story's.
   outOfCombat: castingTime
 - id: srd52:spell/power-word-heal
   name: Power Word Heal
@@ -16331,7 +16392,7 @@
     spell save DC. If a creature discerns the illusion for what it is, the
     creature can see through the image, and any noise it makes sounds hollow to
     the creature.
-  automation: full
+  automation: partial
   # shortcut: the copy appears within 120 feet of the caster, and damage doesn't end it.
   outOfCombat: utility
   activation:
@@ -16773,8 +16834,9 @@
     about, but they can move their branches, tendrils, and stalks for you. If a
     Plant creature is in the area, you can communicate with it as if you shared
     a common language.
-  # no rules effect in play: no map marks which Difficult Terrain is plant growth, and what plants tell is the story's.
-  automation: full
+  automation: partial
+  # shortcut: no map marks which Difficult Terrain is plant growth, so turning plants to normal or Difficult Terrain
+  # doesn't play; what plants tell is the story's.
   outOfCombat: utility
 - id: srd52:spell/starry-wisp
   name: Starry Wisp
@@ -16852,7 +16914,7 @@
     the suggested activity can be completed in a shorter time, the spell ends
     for the target upon completing it.
   # shortcut: the suggestion is always to stop fighting, which leaves the target out of the fight.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -16912,8 +16974,10 @@
     up to 30 feet in any direction within the spell’s range. You can exert fine
     control on objects with your telekinetic grip, such as manipulating a simple
     tool,
-  automation: full
-  # A creature is moved straight away from its caster, not lifted; no object on a battle map is worth moving.
+  automation: partial
+  # A creature is moved straight away from its caster, not lifted, or the object it carries is pulled from its grip.
+  # shortcut: the object pulled away is the weapon it holds, dropped as Disarming Attack's is; no loose object on a
+  # battle map is worth moving.
   activation:
     cost: [action, slot]
     targeting: { creatures: 1, range: 60, side: enemy }
@@ -16929,6 +16993,15 @@
             duration: { until: yourNextTurnEnd },
           }
       onSuccess: []
+    shapes:
+      - name: Creature
+      - name: Object
+        resolution:
+          kind: save
+          ability: str
+          dc: { add: [{ kind: spellSaveDc }] }
+          onFail: [{ kind: disarm }]
+          onSuccess: []
   lasting:
     cost: [action]
     targeting: { creatures: 1, range: 60, side: enemy }
@@ -16944,6 +17017,15 @@
             duration: { until: yourNextTurnEnd },
           }
       onSuccess: []
+    shapes:
+      - name: Creature
+      - name: Object
+        resolution:
+          kind: save
+          ability: str
+          dc: { add: [{ kind: spellSaveDc }] }
+          onFail: [{ kind: disarm }]
+          onSuccess: []
 - id: srd52:spell/thunderwave
   name: Thunderwave
   level: 1
@@ -17038,15 +17120,9 @@
     another 5 feet of movement. If you have no movement left, you appear within
     5 feet of the tree you entered. You can use this transportation ability only
     once on each of your turns. You must end each turn outside a tree.
-  automation: full
-  # shortcut: any tree will do, as the map holds none.
-  activation:
-    cost: [action, slot]
-    targeting: { self: true }
-    resolution:
-      kind: automatic
-      effects:
-        - { kind: escape }
+  automation: partial
+  # shortcut: it isn't cast in a fight, where no map marks trees; between scenes it helps one gap, climb or chase,
+  # taking the trees as there.
   scene:
     cost: [action, slot]
     targeting: { self: true }
@@ -17095,7 +17171,7 @@
     though, the creature must succeed on a Strength (Athletics) check against
     your spell save DC to move at all. If it fails the check, it can’t move. A
     creature that moves out of the wall falls to the ground.
-  automation: full
+  automation: partial
   # A minute's casting: in a fight, ten turns' actions in a row (Longer Casting Times, re-roll#205). Cast across the
   # point aimed at, the wave then rolls 50 feet away from its caster as each of its turns starts.
   # shortcut: a creature caught in it is held (Restrained) until it breaks free with Athletics, rather than checking to
@@ -17289,7 +17365,7 @@
     amount of damage. The spell ends if you drop to 0 Hit Points or if you and
     the target become separated by more than 60 feet. It also ends if the spell
     is cast again on either of the connected creatures.
-  automation: full
+  automation: partial
   # shortcut: it doesn't end when the two are more than 60 feet apart.
   activation:
     cost: [action, slot]
@@ -17420,7 +17496,7 @@
     target is in cloud form and flying when the effect ends, the target descends
     60 feet per round for 1 minute until it lands, which it does safely. If it
     can’t land after 1 minute, it falls the remaining distance.
-  automation: full
+  automation: partial
   # shortcut: between scenes its flight crosses a gap, climb, chase or water.
   scene:
     cost: [action, slot]

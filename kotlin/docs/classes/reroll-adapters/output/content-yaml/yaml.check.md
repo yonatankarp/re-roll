@@ -6,20 +6,16 @@ The classes of `com.yonatankarp.reroll.yaml.check`, in `reroll-adapters/output/c
 
 ```mermaid
 classDiagram
-    class `Credits` {
-        <<sealed interface>>
-        +of(credits: Yaml?)$ Credits
-    }
-    class `Credits.Malformed` {
-        +at: String
-        +problem: String
-    }
-    class `Credits.Read` {
-        +files: List#lt;String#gt;
-    }
     class `PackFinding` {
         <<sealed interface>>
         +issue: Issue
+    }
+    class `PackFinding.BookPictureMissing` {
+        <<data>>
+        +entry: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
     }
     class `PackFinding.Broken` {
         <<sealed interface>>
@@ -66,12 +62,6 @@ classDiagram
         +file: String
         +issue: Issue
         +plugin: PluginId
-    }
-    class `PackFinding.LibraryCoverage` {
-        <<data>>
-        +book: String
-        +folder: String
-        +issue: Issue
     }
     class `PackFinding.Lint` {
         <<data>>
@@ -138,6 +128,13 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.UnknownReference` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+        +reference: String
+    }
     class `PackFinding.UnplayedFolder` {
         <<data>>
         +folder: String
@@ -152,11 +149,15 @@ classDiagram
     }
     class `PackReport` {
         +checked: List#lt;PluginId#gt;
+        +coverage: CoverageReport
         +findings: List#lt;PackFinding#gt;
-        +unread: List#lt;PluginId#gt;
+        +manifests: ManifestReport?
     }
-    `Credits` <|.. `Credits.Malformed`
-    `Credits` <|.. `Credits.Read`
+    class `UnreadReference` {
+        +folder: String
+        +path: List#lt;String#gt;
+    }
+    `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
     `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`
@@ -171,7 +172,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.Scanned`
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.LibraryCoverage`
+    `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`

@@ -5,8 +5,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Values
 
-// The sizes a species may be, none of which the rules play yet.
-private val SIZES = setOf("tiny", "small", "medium", "large")
+// The sizes a species may be, Tiny to Large, none of which the rules play yet.
+private val SIZES = Words.sizes.slice(0..Words.sizes.indexOf("large")).toSet()
 
 /**
  * A species read from its file: its name, its speed, its traits and what it asks, its text and its size, one of four, kept

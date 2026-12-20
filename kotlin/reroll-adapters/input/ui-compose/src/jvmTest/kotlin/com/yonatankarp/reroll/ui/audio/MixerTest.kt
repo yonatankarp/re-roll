@@ -288,7 +288,7 @@ class MixerTest {
         val mixer = Mixer(volume = 1f)
         mixer.play(UnfinishedSource(), Bus.Narration)
         mixer.play(SteadySource(0.25f), Bus.Effects)
-        runCatching { mixer.render(10) }
+        val _ = runCatching { mixer.render(10) }
         val expected = 0.25f
 
         // When

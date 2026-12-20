@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.dice.RollBonus
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -18,7 +17,7 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
 
 /**
  * [this] creature's saving throw of [ability] against [dc]: one d20 plus the ability's modifier, the proficiency bonus
- * with a save its character is proficient in, 2 less for each level of Exhaustion, and what effects on it add to its
+ * with a save its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what effects on it add to its
  * saves, rolled after the d20. A Strength or Dexterity save
  * fails without a roll while it is Paralyzed, Petrified, Stunned or Unconscious. A Dexterity save has Advantage while it
  * is Dodging and Disadvantage while it is Restrained, and adds what its [cover] adds to Armor Class. A save of an ability
@@ -38,25 +37,22 @@ internal fun Actor.rollSave(
     val dexterity = ability == Ability.Dexterity
     val favoured = effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) }
     val edge = Edge.of(advantage = dexterity && dodging(rulebook) || favoured || advantage, disadvantage = dexterity && has(Condition.Restrained))
-    val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
     val covered = if (dexterity) cover.acBonus else 0
-    val total = natural.value + saveBonus(ability, rulebook) + rolledBonus(RollBonus.Roll.SavingThrows, dice) + covered
+    val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered, RollBonus.Roll.SavingThrows, dice)
     val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
     return SavingThrow(rolled.success, rolled)
 }
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
- * its character is proficient in, 2 less for each level of Exhaustion, and what its magic items add to saves.
+ * its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
  */
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
         build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0
     } else {
-        statBlock(rulebook).stats().abilities[ability].modifier
+        statBlock(rulebook).saveModifier(ability)
     }
-    return bonus - EXHAUSTION_PENALTY * exhaustion.levels + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
+    return bonus - exhaustion.d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }
-
-private const val EXHAUSTION_PENALTY = 2

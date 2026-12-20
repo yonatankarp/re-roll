@@ -42,6 +42,32 @@ class CombatTest {
     }
 
     @Test
+    fun `a board cannot have revealed a square it does not have`() {
+        // Given
+        val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 11)), seen = setOf(Combat.Square(0, 0)))
+        val expected = "Squares off a board of 16 by 11: [Square(x=0, y=11)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), fog = fog) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board cannot hide a square it does not have`() {
+        // Given
+        val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 0)), seen = setOf(Combat.Square(16, 0)))
+        val expected = "Squares off a board of 16 by 11: [Square(x=16, y=0)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), fog = fog) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fighter cannot stand past the boards last column`() {
         // Given
         val expected = "Fighters stand off the board: [Square(x=16, y=4)]"
@@ -200,6 +226,20 @@ class CombatTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Combat.Board.Spot(Combat.Square(4, 0), emptyList(), "20 ft", "20 ft", emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a walk cannot spend more than the turns whole movement`() {
+        // Given
+        val expected = "A walk spends a share of the turn's movement from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Board.Spot(Combat.Square(4, 0), listOf(Option.Id("move"), Option.Id("4,0")), "45 ft", "45 ft", emptyList(), spends = 1.5f)
+        }.message
 
         // Then
         assertEquals(expected, actual)

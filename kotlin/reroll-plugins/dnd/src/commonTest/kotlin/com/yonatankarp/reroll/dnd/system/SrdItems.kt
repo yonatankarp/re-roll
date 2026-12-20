@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.treasure.Coins
 
 /**
@@ -52,7 +53,7 @@ object SrdItems {
             "Ring of Protection", null, null, attunement = true,
             bonuses = listOf(Item.Bonus(Item.Bonus.To.ArmorClass, 1), Item.Bonus(Item.Bonus.To.SavingThrows, 1)),
         ),
-        scrollOfMagicMissile to Item("Spell Scroll (Magic Missile)", null, null),
+        scrollOfMagicMissile to Item("Spell Scroll (Magic Missile)", null, null, spell = MAGIC_MISSILE),
         greatsword to Item("Greatsword", Coins.of(5000), null),
         greataxe to Item("Greataxe", Coins.of(3000), null),
         lightCrossbow to Item("Light Crossbow", Coins.of(2500), null),

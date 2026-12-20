@@ -24,11 +24,20 @@ class Area private constructor(
             }
         }
 
-        /** A cube [side] feet across, centred on the point aimed at. */
+        /**
+         * A cube [side] feet across, its [squares] each way, round the square aimed at: centred on it for an odd number
+         * of squares, and for an even number with the square aimed at the north-west of its four middle squares.
+         */
         data class Cube(val side: Int) : Shape {
             init {
                 requireSize(side)
             }
+
+            /** How many squares it spans each way. */
+            val squares: Int get() = side / SQUARE_FEET
+
+            /** The first of its squares along a row or a column through [aim]: its other squares follow it. */
+            fun firstFrom(aim: Int): Int = aim - (squares - 1) / 2
         }
 
         /** Every square within [radius] of where it comes from, wherever it is aimed. */
@@ -71,7 +80,7 @@ class Area private constructor(
 
     operator fun contains(point: Square): Boolean = when (shape) {
         is Shape.Sphere -> feetFromAim(point) <= shape.radius
-        is Shape.Cube -> feetFromAim(point) * 2 <= maxOf(SQUARE_FEET * 2, shape.side)
+        is Shape.Cube -> point.x - shape.firstFrom(aimX) in 0 until shape.squares && point.y - shape.firstFrom(aimY) in 0 until shape.squares
         is Shape.Emanation -> origin.feetTo(point) <= shape.radius
         is Shape.Ring -> feetFromAim(point) == shape.radius
         is Shape.Wall -> onWall(point, shape)
@@ -122,15 +131,24 @@ class Area private constructor(
         fun aimedAt(shape: Shape, origin: Square, aim: Square): Area = Area(shape, origin, aim.x, aim.y)
 
         /**
-         * An area that starts at its caster, aimed [toward] one of its neighbours. A cube sits just past the caster
-         * that way: its middle is one square out for each 10 feet of its side.
+         * An area that starts at its caster, aimed [toward] one of its neighbours. A cube lies just past the caster that
+         * way, touching it, and across the way it is aimed it is centred on the caster's row or column (for an even
+         * number of squares, the caster's is the north-west of the two middle ones).
          */
-        fun fromSelf(shape: Shape, origin: Square, toward: Direction): Area {
-            val out = when (shape) {
-                is Shape.Cube -> maxOf(1, (shape.side + 9) / 10)
-                is Shape.Sphere, is Shape.Emanation, is Shape.Ring, is Shape.Wall, is Shape.Cone, is Shape.Line -> 1
-            }
-            return Area(shape, origin, origin.x + toward.dx * out, origin.y + toward.dy * out)
+        fun fromSelf(shape: Shape, origin: Square, toward: Direction): Area = when (shape) {
+            is Shape.Cube -> Area(shape, origin, origin.x + shape.pastBy(toward.dx), origin.y + shape.pastBy(toward.dy))
+            is Shape.Sphere, is Shape.Emanation, is Shape.Ring, is Shape.Wall, is Shape.Cone, is Shape.Line ->
+                Area(shape, origin, origin.x + toward.dx, origin.y + toward.dy)
+        }
+
+        /**
+         * How far from its caster, along one axis, the square a cube from it is aimed at lies, for a step of [step]
+         * (-1, 0 or 1) that way: so far that its first or last square is the caster's neighbour, or none across.
+         */
+        private fun Shape.Cube.pastBy(step: Int): Int = when {
+            step > 0 -> 1 + (squares - 1) / 2
+            step < 0 -> -1 - squares / 2
+            else -> 0
         }
     }
 }

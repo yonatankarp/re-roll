@@ -239,10 +239,20 @@
 //   reroll-tools/architecture
 //                     Generates docs/classes and the generated parts of docs/architecture.md from every other module,
 //                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
+//   reroll-tools/importer
+//                     The importer, which turns a book the owner bought into rules files, with no rule system named:
+//                     the pattern flavour the book's parsers are written in (JsRegex), and the JSON and YAML writers
+//                     its files are printed with, the library cut from a book's page, and the drafts written from
+//                     what a rule system parses. Depends on the kernel. Nothing that ships depends on a tool.
+//   reroll-tools/importer-dnd
+//                     The importer for D&D, and its command line: ./gradlew -q :reroll-tools:importer-dnd:import
+//                     --args="<command> …". Depends on reroll-tools/importer.
 //   third-party/concentus
 //                     Concentus, the Java port of libopus, vendored unmodified from lostromb/concentus at the commit its
 //                     README pins, under its BSD licence; the UI's desktop code decodes Opus with it.
 pluginManagement {
+    // The convention plugins every module applies: toolchain, targets and tests, set once.
+    includeBuild("build-logic")
     repositories {
         gradlePluginPortal()
         mavenCentral()
@@ -280,4 +290,6 @@ include(":reroll-app:installed")
 include(":reroll-app:headless")
 include(":reroll-app:desktop")
 include(":reroll-tools:architecture")
+include(":reroll-tools:importer")
+include(":reroll-tools:importer-dnd")
 include(":third-party:concentus")

@@ -149,8 +149,10 @@ export function parseTablesFromHtml(
   return result;
 }
 
+// Only keys a book looks a row up by. A plain "Name" or "Item" heads rosters and price lists too, so those need a
+// telling column (below), and no rule takes any captioned table: that would draft every class, gear and NPC table.
 const LOOKUP_KEY =
-  /^(?:CR|Theme|Challenge|Character Level|Level\/CR|Trap Danger|Trap Level|Check Total|Rarity|Item Rarity|DC|Spell Level|Result|Type|Cost|Size|Deity|Activity)$/i;
+  /^(?:CR|Theme|Challenge|Character Level|Level\/CR|Trap Danger|Trap Level|Check Total|Rarity|Item Rarity|DC|Spell Level|Result|Type|Cost|Size|Deity|Activity|Monster Size|Natural Hazard|Card|Round|(?:Flame |Pool )?Color|Cell|Terrain|District|Familiarity|Pieces of Evidence|Failed Checks|Slowest Character Speed|Average Civilian Deaths\/Group|Tithe Game)$/i;
 
 const isRollTable = (table: string): boolean => {
   const parsed = parseRollTable(table);
@@ -169,11 +171,15 @@ export function parseLookupsFromHtml(
     const [header = [], ...after] = cellsOf(match[0]);
     // A label spanning the columns, as "— Encounter Difficulty —", puts their own headings on the next row.
     const grouped = header.some((cell) => /^[—–-].*[—–-]$/.test(cell));
-    // The key's own heading is on that row too when the label row leaves its cell empty.
-    const [keyedBy = "", ...printed] =
-      grouped && header[0] === "" ? (after[0] ?? []) : header;
+    // When the label is over the key column too, as "— 1d100 Roll —" over a roll for each level band, the label
+    // says what the key is.
+    const label = grouped && /^[—–-]/.test(header[0] ?? "") ? header[0] : "";
+    // The key's own heading is on that row too when the label row leaves its cell empty, or labels it.
+    const keyRow =
+      grouped && (header[0] === "" || label) ? (after[0] ?? []) : header;
+    const [keyedBy = "", ...printed] = keyRow;
     const columns = grouped
-      ? (header[0] === "" ? printed : (after[0] ?? [])).filter(
+      ? (keyRow === header ? (after[0] ?? []) : printed).filter(
           (cell) => cell !== "",
         )
       : printed;
@@ -181,11 +187,14 @@ export function parseLookupsFromHtml(
     const keyed =
       LOOKUP_KEY.test(keyedBy) ||
       (keyedBy === "Level" && columns.some((cell) => /\bXP\b/.test(cell))) ||
-      (keyedBy === "Item" && columns.includes("Attune?")) ||
+      (keyedBy === "Item" &&
+        (columns.includes("Attune?") || columns.includes("Evolved Item"))) ||
+      (keyedBy === "Name" && columns.includes("Represents")) ||
+      /\b\d*d(?:\d+|%)\b/i.test(label ?? "") ||
       // A roll with a modifier or an open end, as "2 or lower", which no die alone picks from.
       (/^\d*d(?:\d+|%)\b/i.test(keyedBy) && !isRollTable(match[0]));
     if (!keyed || columns.length === 0) return [];
-    const body = rows.filter((row) => row.length === header.length && row[0]);
+    const body = rows.filter((row) => row.length === keyRow.length && row[0]);
     if (body.length === 0) return [];
     const before = headings.filter((item) => item.start < match.index).at(-1);
     const name = captionOf(match[0]) || (before?.title ?? "Table");
@@ -326,10 +335,27 @@ function parseDangers(
   const result: ParsedImport[] = [];
   for (const heading of headings) {
     const body = bodyOf(html, headings, heading);
-    const withoutTables = body.replace(/<table\b[\s\S]*?<\/table>/g, "");
+    // The scaling table becomes rows of its own; any other table, as a d20 table of effects, stays in the text.
+    const withoutTables = body.replace(/<table\b[\s\S]*?<\/table>/g, (table) =>
+      cellsOf(table)[0]?.[0] === "Levels" ? "" : table,
+    );
     const [label = "", ...lines] = blockText(withoutTables).split("\n");
     const head = first.exec(label);
-    const levels = bands(head?.[2] ?? "");
+    // "Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)" is one band of each.
+    const pairs = [
+      ...label.matchAll(
+        new RegExp(`\\b(Nuisance|Deadly) ${noun} \\((.*?)\\)`, "gi"),
+      ),
+    ];
+    const levels =
+      pairs.length > 1
+        ? pairs.flatMap((pair) =>
+            bands(pair[2] ?? "").map((band) => ({
+              ...band,
+              severity: (pair[1] ?? "").toLowerCase(),
+            })),
+          )
+        : bands(head?.[2] ?? "");
     if (!head || levels.length === 0 || lines.length === 0) continue;
     const labelled = (name: string): string | undefined =>
       lines

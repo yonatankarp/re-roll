@@ -71,10 +71,10 @@ class PartyWardTest {
     }
 
     @Test
-    fun `mage armor where another's holds is still weighed, at the goblin's lesser round against armor class 15`() {
+    fun `mage armor where another's holds is worth nothing, as its armor class counts once`() {
         // Given
         val fight = theWizardBeforeAGoblin(aWizardCompanion(listOf(mageArmorFrom(ActorId.PLAYER))))
-        val expected = -0.490875
+        val expected = 0.0
 
         // When
         val actual = fight.worthOfTheTurns(mageArmorOn(ALLY, 8))

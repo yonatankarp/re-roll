@@ -1,0 +1,103 @@
+{
+  "plugin": "ashfall-bestiary",
+  "title": "The Ashfall Bestiary",
+  "entries": [
+    {
+      "path": [
+        "The Ashfall Bestiary"
+      ],
+      "anchor": "",
+      "file": "0001-the-ashfall-bestiary.md",
+      "words": 11,
+      "kind": "other"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Creatures of the Ash",
+        "Cinder Hound"
+      ],
+      "anchor": "cinder-hound",
+      "file": "0002-cinder-hound.md",
+      "words": 23,
+      "kind": "monster"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Creatures of the Ash",
+        "Ember Veil"
+      ],
+      "anchor": "ember-veil",
+      "file": "0003-ember-veil.md",
+      "words": 17,
+      "kind": "spell"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Creatures of the Ash",
+        "Soot Lantern"
+      ],
+      "anchor": "soot-lantern",
+      "file": "0004-soot-lantern.md",
+      "words": 12,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Villains of the Wastes",
+        "The Grey Matron"
+      ],
+      "anchor": "the-grey-matron",
+      "file": "0005-the-grey-matron.md",
+      "words": 13,
+      "kind": "npc"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Villains of the Wastes",
+        "Arrival"
+      ],
+      "anchor": "arrival",
+      "file": "0006-arrival.md",
+      "words": 7,
+      "kind": "npc"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Villains of the Wastes",
+        "Séré Crossing — Où l’on Paie le Péage des Cendres et Plus Encore"
+      ],
+      "anchor": "sere",
+      "file": "0007-sere-crossing-ou-l-on-paie-le-peage-des-cendres-.md",
+      "words": 19,
+      "kind": "npc"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "Villains of the Wastes",
+        " ~~~ "
+      ],
+      "anchor": "symbols",
+      "file": "0008-section.md",
+      "words": 5,
+      "kind": "npc"
+    },
+    {
+      "path": [
+        "The Ashfall Bestiary",
+        "An Empty Heading",
+        "Appendix: Tables"
+      ],
+      "anchor": "appendix",
+      "file": "0009-appendix-tables.md",
+      "words": 15,
+      "kind": "rules"
+    }
+  ]
+}

@@ -185,6 +185,8 @@ internal data class BoundSession<
     override val ending: String?
         get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
 
+    override val credits: List<String> get() = table.credits
+
     // shortcut: the whole log is told again once for each session, as the story is; carry the tally on from the
     // session before if a long campaign shows it.
     override val tally: List<String> by lazy {

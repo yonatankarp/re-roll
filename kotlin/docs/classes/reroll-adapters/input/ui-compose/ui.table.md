@@ -35,6 +35,7 @@ classDiagram
         +closing: Closing?
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
         +levelUp: Creation?
@@ -45,6 +46,7 @@ classDiagram
         +offered: List#lt;Sheet.Answer#gt;
         +offers(choice: ChoiceGroup.Choice) Boolean
         +party: List#lt;Sheet#gt;
+        +prompt: String?
         +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +shop: Shop?
@@ -53,12 +55,12 @@ classDiagram
         +undoable: Boolean
     }
     class `PlayHolder` {
+        +beginCue(place: Int) Unit
         +camp() Unit
         +choose(choice: ChoiceGroup.Choice) Unit
         +close() Unit
         +endHere() Unit
         +giveAnswer(answer: Sheet.Answer) Unit
-        +hear(cue: Cue) Unit
         +leave() Unit
         +lookAt(making: Making) Unit
         +name(text: String, then: Option.Id?) Unit
@@ -73,6 +75,7 @@ classDiagram
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
         +showDetails(choice: Creation.Choice) Unit
+        +showMap() Unit
         +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
         +showWares(tab: ShopTab) Unit
@@ -101,10 +104,10 @@ classDiagram
     }
     class `PlayIntents` {
         <<interface>>
+        +beginCue(place: Int)* Unit
         +choose(choice: ChoiceGroup.Choice)* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
-        +hear(cue: Cue)* Unit
         +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
         +putAwayTheCues()* Unit
@@ -119,6 +122,7 @@ classDiagram
     }
     class `PlayScreen` {
         <<data>>
+        +acting: Combat.Fighter?
         +adventure: AdventureCard
         +aimed: List#lt;ChoiceGroup#gt;?
         +asking: Boolean
@@ -132,6 +136,7 @@ classDiagram
         +leadsSeen: Int
         +listed: List#lt;ChoiceGroup#gt;
         +making: Making
+        +mapped: Boolean
         +newLeads: Boolean
         +note: PlayScreen.Note?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
@@ -141,6 +146,8 @@ classDiagram
         +pickedFighter: Combat.Fighter?
         +picture: ImageBitmap?
         +pieces: Map#lt;PicturePath, ImageBitmap#gt;
+        +playing: Int?
+        +prompt: String?
         +refusal: String?
         +run: PlayScreen.Run
         +sheet: ActorId?
@@ -148,6 +155,7 @@ classDiagram
         +tab: PlayScreen.JournalTab
         +takes(option: Option.Id) Boolean
         +thrown: List#lt;Roll#gt;
+        +turnLeft: Combat.Turn?
         +typed: String?
         +underWay: Boolean
         +unkept: Boolean

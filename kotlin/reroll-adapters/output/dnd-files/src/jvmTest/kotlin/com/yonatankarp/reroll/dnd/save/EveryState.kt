@@ -103,7 +103,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
  * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
  * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now, then Innate
  * Sorcery's, then Hideous Laughter's Prone, saved against again with no worse condition and on damage, then a mark held
- * with Concentration, as Hunter's Mark leaves.
+ * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
+ * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
+ * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -132,17 +134,44 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.Source.of("spell:srd52:spell/hunter-s-mark"), THE_GOBLIN,
     ActiveEffect.What.Changes(Modifier.Marked(DiceExpression.of("2d4"), DamageType.Force)), ActiveEffect.Lasts.WhileConcentrating,
     ActiveEffect.RunsOut(THE_GOBLIN, 601),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/command"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Halted),
+    ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(THE_GOBLIN, 3, atItsTurnEnd = true),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/divine-favor"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Favored(DiceExpression.of("1d4"), DamageType.Radiant)), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 11),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.DisadvantageOnChecksWith(Ability.Wisdom)),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 601),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/entangle"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.RoughGround(Square(12, 5), 20)),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(ActorId.PLAYER, 11),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/entangle"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Restrained),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 11), escape = ActiveEffect.Escape(Skill.Athletics, Dc.of(13)),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/entangle"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.RoughGround(Square(3, 4), 15)),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 12),
 )
+
+/** An environmental effect whose exposure asks saves, and one whose ice breaks. */
+val EXTREME_COLD = requireNotNull(ContentId.parse("test:environmental-effect/extreme-cold"))
+val THIN_ICE = requireNotNull(ContentId.parse("test:environmental-effect/thin-ice"))
+
+/** A supernatural gift a story grants. */
+val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-health"))
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned], going by [name].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted].
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
     effects: List<ActiveEffect> = EVERY_EFFECT,
     attuned: List<ContentId> = emptyList(),
     name: String? = null,
+    granted: List<ContentId> = emptyList(),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -150,13 +179,16 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name,
+    pregen = pregen, attuned = attuned, name = name, granted = granted,
 )
 
-/** The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero. */
+/**
+ * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
+ * granted a gift.
+ */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
-    "Dara Wynn",
+    "Dara Wynn", listOf(A_GIFT),
 )
 
 /** The wood elf thief beside the cleric. */
@@ -200,8 +232,8 @@ val THE_FIGHT = Combat(
     listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
 )
 
-/** A state holding something of every kind it keeps, its creatures [actors]. */
-private fun aStateOfEveryKind(actors: List<Actor>) = DndState(
+/** A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient]. */
+private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList()) = DndState(
     actors,
     Coins.of(12345),
     Difficulty.Hard,
@@ -211,10 +243,11 @@ private fun aStateOfEveryKind(actors: List<Actor>) = DndState(
     surprise = Actor.Side.Enemy,
     revealed = mapOf(THE_PICTURE.id to setOf(Square(1, 1), Square(2, 2))),
     xp = Xp.of(450),
+    ambient = ambient,
 )
 
 /** A state holding something of every kind it keeps. */
-val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR))
+val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD))
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

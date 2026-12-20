@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
 
 // Conditions a failed save gives, as Hideous Laughter's: several at once, each held with Concentration and saved against
 // again at the end of each turn and, with Advantage, when damage hurts; Prone the creature cannot end by standing plays
-// beside Incapacitated from the same save. Conditions held or ended otherwise than each other are told.
+// beside Incapacitated from the same save; one saved against again with nothing else ending it, as Hold Person's, plays
+// too. Conditions held or ended otherwise than each other are told.
 
 /** A level 1 spell held for a minute, whose Wisdom save's failure gives the [onFail] conditions. */
 private fun aSpellFailing(onFail: String): SpellEntry = aSpellWith(
@@ -18,6 +19,10 @@ private fun aSpellFailing(onFail: String): SpellEntry = aSpellWith(
 /** [condition] held for the minute and saved against again, at the end of each turn and with Advantage on damage, then [more]. */
 private fun laughing(condition: String, more: String = ""): String =
     "{ kind: applyCondition, condition: $condition, duration: { concentration: true, minutes: 1 }, repeatSave: true, saveOnDamage: advantage$more }"
+
+/** Prone held for the minute and saved against again at the end of each turn, then [more]. */
+private fun holding(more: String): String =
+    "{ kind: applyCondition, condition: prone, duration: { concentration: true, minutes: 1 }, repeatSave: true, $more }"
 
 class SpellAfflictionReadTest {
     @Test
@@ -100,12 +105,44 @@ class SpellAfflictionReadTest {
     }
 
     @Test
-    fun `a condition saved against again with neither damage nor a shake ending it is told`() {
+    fun `a condition saved against again with nothing else ending it plays, as a hold`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Paralyzed))
+
+        // When
+        val actual = aSpellFailing(laughing("paralyzed").replace(", saveOnDamage: advantage", ""))
+            .let { it.notPlayed.drop(2) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition saved against again and ended some way a hold is not is told`() {
+        // Given
+        val rows = mapOf(
+            "ended by damage alone" to holding("endsOnDamage: true"),
+            "worse on a second failure alone" to
+                holding("secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true }"),
+            "prone the creature cannot stand from alone" to holding("cantStand: true"),
+        )
+        val expected = rows.mapValues { listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null }
+
+        // When
+        val actual = rows.eachRead { row -> aSpellFailing(row).let { it.notPlayed.drop(2) to it.spell } }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a condition saved against again that a shake ends but damage does not is told`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
 
         // When
-        val actual = aSpellFailing(laughing("prone").replace(", saveOnDamage: advantage", "")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing(laughing("prone", ", shake: true").replace(", saveOnDamage: advantage", ""))
+            .let { it.notPlayed.drop(2) to it.spell }
 
         // Then
         assertEquals(expected, actual)

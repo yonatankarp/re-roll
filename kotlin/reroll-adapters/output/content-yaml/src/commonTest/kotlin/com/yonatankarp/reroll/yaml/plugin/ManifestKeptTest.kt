@@ -45,10 +45,10 @@ class ManifestKeptTest {
     }
 
     @Test
-    fun `an edition and an attribution are accepted and not kept`() {
+    fun `an edition is accepted and not kept`() {
         // Given
         val manifests = listOf(
-            TOME + "edition: \"\"\nattribution: Someone\n",
+            TOME + "edition: \"\"\n",
             tomeWith("kind", "kind: adventure") + "edition: \"2024\"\n",
         )
         val expected = listOf(
@@ -58,6 +58,31 @@ class ManifestKeptTest {
 
         // When
         val actual = manifests.map(::keptOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attribution is kept as written for about`() {
+        // Given
+        val manifest = TOME + "attribution: >-\n  This tome draws on the Lantern Codex\n  by Imaginary Press.\n"
+        val expected = "This tome draws on the Lantern Codex by Imaginary Press."
+
+        // When
+        val actual = attributionOf(manifest)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a manifest that writes no attribution asks for none`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = attributionOf(TOME)
 
         // Then
         assertEquals(expected, actual)

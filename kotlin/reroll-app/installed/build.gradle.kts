@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("reroll.kotlin-multiplatform")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         // The rule systems the game is installed with, wired once for every composition root: the generic line that
         // binds a rule system into a content source whose tables save as JSON, and D&D's line over it. It names no
@@ -18,8 +16,8 @@ kotlin {
             implementation(project(":reroll-adapters:output:dnd-files"))
             implementation(project(":reroll-adapters:output:dnd-view"))
         }
-        jvmTest.dependencies { implementation(kotlin("test")) }
     }
 }
 
-tasks.withType<Test> { useJUnitPlatform() }
+// The repository, whose plugins/rules holds the SRD 5.2 a test reads its content beside.
+testsReadRepository("plugins/rules")

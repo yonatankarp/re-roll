@@ -1,0 +1,14 @@
+sourceHash: 89c7c6868e14ab57c2199de9cfee4a6e
+status: encoded
+notes: []
+entry:
+  id: ashfall-bestiary:monster/cinder-hound
+  name: Cinder Hound
+  cr: 0.5
+  attacks:
+    - name: Bite
+      reach: &a1
+        normal: 5
+        unit: feet
+    - name: Claw
+      reach: *a1

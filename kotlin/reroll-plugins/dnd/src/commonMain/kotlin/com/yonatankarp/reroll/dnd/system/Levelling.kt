@@ -75,7 +75,7 @@ internal fun DndState.levelPolicy(asked: LevelChoice, rulebook: Rulebook, dice: 
     val build = checkNotNull(actors.getValue(asked.actor).build) { "${asked.actor.value} has no character to advance" }
     val ahead = checkNotNull(rulebook.pickAhead(build, asked.answered)) { "${asked.actor.value} has no pick ahead" }
     val pick = rulebook.policyPick(ahead, build.lastClass, dice)
-    return asked.options[ahead.picks.indexOf(pick)].id
+    return asked.offered.first { it.what == pick }.option.id
 }
 
 private fun DndState.playerLevel(): Level =

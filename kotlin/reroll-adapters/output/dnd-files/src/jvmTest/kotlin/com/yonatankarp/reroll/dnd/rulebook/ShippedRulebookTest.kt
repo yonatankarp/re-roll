@@ -206,7 +206,7 @@ class ShippedRulebookTest {
         val expected: Monster? = null
 
         // When
-        val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/ghoul")))
+        val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/green-hag")))
 
         // Then
         assertEquals(expected, actual)

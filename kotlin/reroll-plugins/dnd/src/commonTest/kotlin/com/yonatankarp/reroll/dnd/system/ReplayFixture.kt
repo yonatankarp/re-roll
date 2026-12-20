@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -80,15 +82,18 @@ enum class Playing {
 fun replayed(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): List<String> =
     replayedRun(replay, playing, on).first
 
-/** [replay] played as [replayed] plays it, [on] the fixtures unless told otherwise: its log, and the run once it stops. */
+/**
+ * [replay] played as [replayed] plays it, [on] the fixtures unless told otherwise, from the share of damage it was
+ * recorded at: its log, and the run once it stops.
+ */
 fun replayedRun(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): Pair<List<String>, DndState> {
-    var state = aFightBegun(replay, on)
+    var state = aFightBegun(replay, on).weighedAt(PartyShare.of(replay.share))
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()
     fun answer(decision: Decision<DndFrame, DndResume>, asked: Boolean): DndFrame {
         val chosen = if (playing.byPolicy(decision.actor)) {
-            on.rules.decidePolicy(decision, state, noDice())
+            on.rules.policy(decision, state, noDice())
         } else {
             state.scripted(decision)
         }
@@ -150,8 +155,8 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.BudgetSpent -> "spent ${event.actor.value} ${event.part.name.replaceFirstChar(Char::lowercase)}"
         is DndEvent.OncePerTurnUsed -> "once ${event.actor.value} ${event.mark}"
         is DndEvent.DamageShareLowered -> "share ${event.share.fraction}"
-        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.EffectExtended,
-        is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended,
+        is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved,
@@ -159,7 +164,19 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
-        is DndEvent.XpAwarded,
+        is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
         -> null
     }
+}
+
+/** The same fight weighed at its start at [share] of the party's damage. */
+fun DndState.weighedAt(share: PartyShare): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(
+        actors.values.toList(), gold, difficulty,
+        Combat(
+            combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
+            combat.options, combat.loot, combat.calmRounds, emptyMap(), share, combat.dropped, combat.picture,
+        ),
+    )
 }

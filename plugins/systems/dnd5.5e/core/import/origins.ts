@@ -35,36 +35,70 @@ interface SpeciesSection {
   readonly rest: string;
 }
 
+// The headings a heading sits under, nearest first.
+function ancestorsOf(
+  headings: readonly Heading[],
+  heading: Heading,
+): readonly Heading[] {
+  const chain: Heading[] = [];
+  for (const item of headings.toReversed()) {
+    if (
+      item.start < heading.start &&
+      item.tag < (chain.at(-1) ?? heading).tag
+    ) {
+      chain.push(item);
+    }
+  }
+  return chain;
+}
+
 // Found by its "X Traits" heading under a heading named X, wherever a book puts its species. A heading can hold
-// several, as Genasi holds "Air Genasi Traits" and the rest, which share its introduction.
+// several, as Genasi holds "Air Genasi Traits" and the rest, which share its introduction. World of Warcraft puts the
+// traits a level down, under "X Renown", and prints Mechagnome's under "Gnome Traits" in the Gnome section, where a
+// "Mechagnome" heading introduces it.
 function speciesSections(html: string): readonly SpeciesSection[] {
   const headings = headingsIn(html);
   return headings.flatMap((heading) => {
     const name = /^(.*) Traits$/.exec(heading.title)?.[1];
-    const parent = headings.findLast(
-      (item) => item.start < heading.start && item.tag < heading.tag,
-    );
+    if (name === undefined) return [];
     const traits = bodyOf(html, headings, heading);
-    if (
-      name === undefined ||
-      parent === undefined ||
-      (parent.title !== name && !name.endsWith(` ${parent.title}`)) ||
-      labelled(traits, "Creature Type") === ""
-    ) {
-      return [];
-    }
+    // Only its own text: "Gnome Traits" sends a Mechagnome on to the traits under it, and isn't a species itself.
+    const ownTraits = bodyOf(
+      html,
+      headings,
+      heading,
+      (next) => next.tag <= heading.tag || next.title.endsWith(" Traits"),
+    );
+    if (labelled(ownTraits, "Creature Type") === "") return [];
+    const ancestors = ancestorsOf(headings, heading);
+    const sectionIn = (item: Heading): Heading | undefined =>
+      headingsUnder(headings, item).find(
+        (under) => under.title === name && under.start < heading.start,
+      );
+    const parent = ancestors.find(
+      (item) =>
+        item.title === name ||
+        name.endsWith(` ${item.title}`) ||
+        sectionIn(item) !== undefined,
+    );
+    if (parent === undefined) return [];
     const body = bodyOf(html, headings, parent);
     const under = headingsUnder(headings, parent);
     const variants = under.filter((item) => item.title.endsWith(" Traits"));
     const own = parent.title === name;
+    const section = own ? undefined : sectionIn(parent);
     const next = variants.find((item) => item.start > heading.start);
+    const shared = html.slice(
+      parent.end,
+      own ? heading.start : (under[0]?.start ?? heading.start),
+    );
     return [
       {
         name,
-        intro: html.slice(
-          parent.end,
-          own ? heading.start : (under[0]?.start ?? heading.start),
-        ),
+        intro:
+          section === undefined
+            ? shared
+            : shared + bodyOf(html, headings, section),
         traits,
         // Anything printed after the traits, such as a table of origins.
         rest: body.slice(
@@ -122,24 +156,26 @@ function traitsIn(
   const italic = [
     ...html.matchAll(/<p\b[^>]*>\s*<strong><em>([\s\S]*?)<\/em><\/strong>/g),
   ];
+  const reversed = [
+    ...html.matchAll(/<p\b[^>]*>\s*<em><strong>([\s\S]*?)<\/strong><\/em>/g),
+  ];
   // A 2014 book prints every trait, its creature type and size among them, in italic bold the other way round.
   const older = html.includes("<em><strong>Creature Type.</strong></em>")
-    ? [
-        ...html.matchAll(
-          /<p\b[^>]*>\s*<em><strong>([\s\S]*?)<\/strong><\/em>/g,
-        ),
-      ].filter(
+    ? reversed.filter(
         (label) =>
           !NOT_A_TRAIT.test(plainText(label[1] ?? "").replace(/\.$/, "")),
       )
     : [];
-  // Plain bold labels sub-options in most books, so it only names traits in a section with no bold italics.
+  // World of Warcraft prints its traits that way round too, with its creature type and size in plain bold. Plain bold
+  // labels sub-options in most books, so it only names traits in a section with no bold italics.
   const labels =
     older.length > 0
       ? older
       : italic.length > 0
         ? italic
-        : [...html.matchAll(/<p\b[^>]*>\s*<strong>([^<]*\.)<\/strong>/g)];
+        : reversed.length > 0
+          ? reversed
+          : [...html.matchAll(/<p\b[^>]*>\s*<strong>([^<]*\.)<\/strong>/g)];
   return labels.map((label, index) => ({
     name: plainText(label[1] ?? "").replace(/\.$/, ""),
     text: blockText(

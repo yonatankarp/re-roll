@@ -71,7 +71,7 @@ class SpellTest {
         val actual = table.map { (spell, _) ->
             tiers.map { tier ->
                 val dice = SeededDice(RngState.fromSeed("roll-0"))
-                spell.damageAt(tier).amount.roll(FakeNumbers(), dice, times = 1)
+                spell.attack.damageAt(tier).amount.roll(FakeNumbers(), dice, times = 1)
                 dice.rolls.joinToString(",") { "d${it.below}" }
             }
         }

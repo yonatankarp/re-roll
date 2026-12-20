@@ -58,7 +58,7 @@ class PartyLaughterTest {
     fun `hideous laughter at an unhurt goblin is worth most of its round for the rounds it likely lasts`() {
         // Given
         val fight = theWizardBeforeAGoblin()
-        val expected = 1.4449180145733174
+        val expected = 1.4365402734375001
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(laughterAt(goblinNumbered(1))))

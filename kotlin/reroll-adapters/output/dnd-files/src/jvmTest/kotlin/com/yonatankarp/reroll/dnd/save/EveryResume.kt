@@ -15,6 +15,8 @@ import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -31,6 +33,8 @@ import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
@@ -196,13 +200,49 @@ private val ATTUNING = GearChoice(
 /** A turn offering to extend what a feature left, asked since the first golden save. */
 private val EXTENDING = TurnOf(PLAYER, listOf(TurnChoice.Extend(PLAYER, SECOND_WIND.id, 1, "Second Wind"), TurnChoice.Pass))
 
+/** A turn offering to cast a spell without a slot, asked since the first golden save. */
+private val CASTING_FREELY =
+    TurnOf(PLAYER, listOf(TurnChoice.Cast(GUIDING_BOLT.id, TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP), free = true), TurnChoice.Pass))
+
+/** A turn offering to move a mark, asked since the first golden save. */
+private val MOVING_A_MARK = TurnOf(PLAYER, listOf(TurnChoice.MoveMark(GUIDING_BOLT.id, THE_GOBLIN, AT_SEVEN_HP), TurnChoice.Pass))
+
+/** A turn offering to break free of what holds the creature, asked since the first golden save. */
+private val BREAKING_FREE = TurnOf(
+    PLAYER,
+    listOf(TurnChoice.BreakFree(THE_GOBLIN, ActiveEffect.Source.of("spell:srd52:spell/entangle"), Skill.Athletics, Dc.of(13)), TurnChoice.Pass),
+)
+
+/** A turn offering to read a Spell Scroll, each way its darts may go, and where they go, asked since the first golden save. */
+private val READING = listOf(
+    TurnOf(
+        PLAYER,
+        listOf(
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP)),
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.Choose(Spell.Targets.Darts(3))),
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.LowestHitPoints),
+            TurnChoice.Pass,
+        ),
+    ),
+    PickTargets(PLAYER, Picking.OfScroll(A_SCROLL), listOf(PickTargets.Candidate(THE_GOBLIN, 7)), 3, true, listOf(THE_GOBLIN)),
+)
+
+/** A choice of skills and one of Expertise under the ids their classes write, asked by those ids since the first golden save. */
+private val WRITTEN_IDS = listOf(
+    CharacterClass.Choice.Skills(1, listOf(Skill.Insight), "primal-knowledge"),
+    CharacterClass.Choice.Expertise(1, listOf(Skill.Arcana), "scholar"),
+).map { LevelChoice(PLAYER, emptyList(), Level.of(2), it, EVERY_PICK, 0) }
+
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
  * hit die and every look of a hurt foe among them.
  */
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
-        EVERY_RESUME_OF_EVERY_NAME
+        EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +
+        ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
+        ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK +
+        BREAKING_FREE + READING + WRITTEN_IDS
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
@@ -218,10 +258,23 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
     DndEffect.Drink(srdItem("potion-of-healing")),
 )
 
-/** Every effect a story can make the rules do, then those added since the first golden save: a change of gear. */
+/**
+ * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
+ * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
+ * minutes, and a gift granted.
+ */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
     DndEffect.ChangeGear(GearChoice.Change.Stow(srdItem("shield"), "Shield")),
+    DndEffect.SceneDamage(
+        DiceExpression.of("4d6"), 0, DndEffect.SceneDamage.Hits.Rolled(1, 3), DamageType.Poison, DndEffect.SceneDamage.Whom.Player,
+        DndEffect.SceneDamage.Save(Ability.Dexterity, Dc.of(15), half = false),
+    ),
+    DndEffect.SceneDamage(
+        DiceExpression.of("5d8"), -1, DndEffect.SceneDamage.Hits.Fixed(2), DamageType.Force, DndEffect.SceneDamage.Whom.Party, null,
+    ),
+    DndEffect.Environment(listOf(EXTREME_COLD, THIN_ICE), hours = 2, minutes = 30),
+    DndEffect.GrantOption(A_GIFT),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -10,18 +11,19 @@ import kotlin.test.assertEquals
 // each step read whole where a screen draws it.
 class RecordedCreationTest {
     @Test
-    fun `the ways in read an answer to the question asked behind one and the answer the other gives at once`() {
+    fun `the ways in read an answer to the question asked behind one and the answer the other gives at once, each with its picture`() {
         // Given
         val expected = Creation.Question.Answer(
             "Up close", "In the thick of the fight.",
             listOf(
-                Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", "Dwarf Fighter. Tough, armored, and good with every weapon.", null, selected = false, recommended = true),
-                Creation.Choice(Option.Id("ready:srd52:class/barbarian"), "Grenna Stormhide", "Goliath Barbarian. Shrugs off blows and hits back twice as hard.", null, selected = false, recommended = false),
-                Creation.Choice(Option.Id("ready:srd52:class/paladin"), "Tamsin Hale", "Human Paladin. A holy knight who guards friends and smites foes.", null, selected = false, recommended = false),
+                Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", "Dwarf Fighter. Tough, armored, and good with every weapon.", null, selected = false, recommended = true, icon = Icon.CrossedSwords),
+                Creation.Choice(Option.Id("ready:srd52:class/barbarian"), "Grenna Stormhide", "Goliath Barbarian. Shrugs off blows and hits back twice as hard.", null, selected = false, recommended = false, icon = Icon.Axe),
+                Creation.Choice(Option.Id("ready:srd52:class/paladin"), "Tamsin Hale", "Human Paladin. A holy knight who guards friends and smites foes.", null, selected = false, recommended = false, icon = Icon.Helm),
             ),
+            Icon.SwordAndShield,
         ) to Creation.Door(
             "Build it myself", "Every choice is yours, and each starts on a good one.", Option.Id("build"), emptyList(),
-            null,
+            null, Icon.Anvil,
         )
 
         // When

@@ -7,14 +7,16 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A save against the spell save DC plays with its damage or the condition it gives; what a failure leaves besides and who saves otherwise are told and left off; anything else is told and the spell does not play.
+// A save against the spell save DC plays with its damage or the condition it gives; what a failure leaves besides beyond
+// the rider the rules play (SaveRiderReadTest) and who saves otherwise are told and left off; anything else is told and
+// the spell does not play.
 class SpellSaveReadTest {
     @Test
     fun `each part of a save the rules do not play is told`() {
         // Given
         val rows = mapOf(
             "a save against a set dc is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { base: 13 }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.resolution.dc", "dc")) to null)),
-            "half the damage on a success is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: half }" to (listOf(NotPlayedYet("activation.resolution.onSuccessDamage", "half")) to null)),
+            "all the damage on a success is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: full }" to (listOf(NotPlayedYet("activation.resolution.onSuccessDamage", "full")) to null)),
             "something a success does besides is told and the spell does not play" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [{ kind: modifier }] }" to (listOf(NotPlayedYet("activation.resolution.onSuccess", "onSuccess")) to null)),
             "a save with advantage is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], advantage: true }" to (listOf(NotPlayedYet("activation.resolution.advantage", "advantage")) to null)),
             "a save of two damages is told at its damage" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }, { amount: { dice: 1d4 }, type: fire }] }" to (listOf(NotPlayedYet("activation.resolution.damage", "damage")) to null)),
@@ -55,7 +57,7 @@ class SpellSaveReadTest {
     @Test
     fun `what a failure leaves beside its damage is told and the spell plays without it`() {
         // Given
-        val expected = Triple(listOf(NotPlayedYet("activation.resolution.onFail", "onFail")), true, Ability.Dexterity)
+        val expected = Triple(listOf(NotPlayedYet("activation.resolution.onFail.0", "stabilize")), true, Ability.Dexterity)
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onFail: [{ kind: stabilize }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }

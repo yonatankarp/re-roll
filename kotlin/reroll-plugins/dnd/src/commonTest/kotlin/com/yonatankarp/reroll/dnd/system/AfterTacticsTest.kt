@@ -11,8 +11,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// After an action the turn also goes on while the creature has its Bonus Action and a tactic it may take with it, as a
-// goblin's Nimble Escape, and while a Dash leaves it somewhere to move. A goblin warrior on 5,4 held in place by the
+// After an action the turn also goes on while the creature has its Bonus Action and a tactic it may take with it now, as
+// a goblin's Nimble Escape, and while a Dash leaves it somewhere to move. A goblin warrior on 5,4 held in place by the
 // fighter beside it on 5,5, its turn, unless the test says otherwise.
 
 private val PLAYER = ActorId.PLAYER
@@ -41,10 +41,10 @@ class AfterTacticsTest {
     }
 
     @Test
-    fun `a goblin that already disengaged still goes on with its bonus action left`() {
+    fun `a goblin that already disengaged, with nothing left its bonus action allows, ends its turn`() {
         // Given
         val disengaged = held(aGoblin()).let { it.copy(effects = it.effects + tookThe(Tactic.Disengage, by = GOBLIN)) }
-        val expected = GOES_ON
+        val expected = ENDS
 
         // When
         val actual = aGoblinTurn(disengaged).afterActionOf(GOBLIN)
@@ -108,6 +108,19 @@ class AfterTacticsTest {
 
         // When
         val actual = aGoblinTurn(held(aSwiftGoblin())).afterActionOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin held in place that may dash or dodge with its bonus action, having dodged, ends its turn`() {
+        // Given
+        val dodged = held(aSwiftGoblin()).let { it.copy(effects = it.effects + tookThe(Tactic.Dodge, by = GOBLIN)) }
+        val expected = ENDS
+
+        // When
+        val actual = aGoblinTurn(dodged).afterActionOf(GOBLIN)
 
         // Then
         assertEquals(expected, actual)

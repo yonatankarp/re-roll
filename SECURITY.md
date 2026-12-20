@@ -8,9 +8,7 @@ Please report it privately through **Report a vulnerability** on this repository
 
 The game loads content other people write, so these are the boundaries that matter:
 
-- **Data plugins can't run code.** The loader accepts only YAML, text, image and audio files, rejects symlinks and SVG, and keeps asset paths inside the plugin folder. Text renders as text, never as HTML.
-- **The desktop app's page writes only through its own commands**, which reach nothing but the app-data `saves` folder and, for **Install from a zip**, the content folder, with every path checked again in Rust.
-- **Store tokens** stay in the system keychain and are sent only to `api.github.com`, for the repo they belong to.
-- **The Tauri CSP** lets the page connect only to itself, the app's IPC and the narration model's Hugging Face hosts.
+- **Data plugins can't run code.** The game reads plugins only as data (YAML, text, pictures and sounds), refuses symlinks when it scans them, and keeps picture and sound paths inside the plugin folder. Text renders as text, never as HTML.
+- **Install from a zip** writes only into the game's content folder, and refuses a zip with a path that climbs out of it.
 
 A way past any of these is a vulnerability. So is a save or a plugin that crashes or hangs the app on load. A cheat that only changes your own single-player game is not.

@@ -1,0 +1,354 @@
+# The importer in Kotlin (#282)
+
+The importer turns a book the owner bought into rules files: its saved page into a library of sections, the sections
+into drafts, the drafts into approved rules. The TypeScript importer (`npm run import`, `import:world`, `import:eval`,
+`app/cli/webp.ts`) is the oracle and is frozen. The port plan, with the inventory, the slices, the parity method and the
+risks, is `audit/importer-port-plan.md` in the books repository, since it measures the books; this page records what
+each slice built and every deliberate difference, so no Kotlin source has to.
+
+Expected values in tests come from the TypeScript at the tag `ts-final` (cc1526809), which keeps it after the
+TypeScript is deleted, from `yaml` 2.9.1's `stringify` and from
+JavaScript's own `RegExp`, `JSON.stringify` and `Number` run in Node 26 over invented inputs. Tests never read `books/`.
+
+## Modules
+
+- `reroll-tools/importer`: names no rule system. Packages by subdomain: `importer.page` (`JsRegex`), `importer.value`
+  (`Value`, `numberText`), `importer.json` (`jsonText`), `importer.yaml` (slice 1).
+- `reroll-tools/importer-dnd`: D&D's part and the command line, `./gradlew -q :reroll-tools:importer-dnd:import
+  --args="<command> [--books <folder>] …"`, run from the repository.
+
+The architecture check has a Tools layer: a module under `reroll-tools/` may depend on the domain, the rule systems,
+the adapters, third-party code and another tool; no layer lists the tools, so nothing that ships depends on one. The
+importer is on the serialization allowlist (the drafts it reads back, a model's replies). The check now reads a Kotlin
+JVM module's `src/main`, which it skipped before, so the importer is held to every text rule.
+
+## Slice 0: ground
+
+- **The command line.** `ImportCommandLine` takes `<command>` and `--books <folder>` (or `--books=<folder>`, default
+  `books` under the folder it runs from). No command, an unknown one, or `--books` with no folder print the usage and
+  exit 2, as before. A command not ported yet is refused with exit 2. `--books` is new: the TypeScript hard-codes
+  `books/import`, `books/library` and `books/rules`, and the parity run needs other roots. The commands keep their
+  names; `import:world` becomes `world`, `import:eval` becomes `eval`, and `webp` joins them.
+- **`hashText`** is public in the kernel (`kernel.dice`): cyrb128 of the text's UTF-16 units as four words of eight
+  lower-case hex digits. It was private to `RngState`, which seeds from the same hash.
+- **`JsRegex`** compiles a pattern in JavaScript's flavour (no `u` flag) to a Java pattern that matches the same text.
+  It reads the pattern itself rather than handing it to Java with flags, because the flags do not line up:
+  - `\s` and `\S`, in a class or out of one, are JavaScript's whitespace set: the Unicode spaces, NBSP among them, the
+    line and paragraph separators and the BOM, never U+0085.
+  - `.` excludes `\n`, `\r`, U+2028 and U+2029 only (Java's also excludes U+0085); under `s` it is anything.
+  - `$` without `m` is the end of the text (Java's also matches before a final line break); `^` and `$` under `m`
+    use the same four line breaks.
+  - `i` is applied by the translation, not by Java's case flag: each literal letter becomes the class of every UTF-16
+    unit with the same upper case, where the upper case is one unit and a unit outside ASCII never maps into ASCII,
+    and each class is closed the same way. So the long s is not an `s`, the Kelvin sign not a `k`, dotless i not an
+    `I`; Java's `CASE_INSENSITIVE | UNICODE_CASE` would take all three.
+  - A `{` that starts no count, a lone `}` or `]`, `[]` (nothing) and `[^]` (anything) are read; `\v` is the vertical
+    tab (Java's is a class); a `-` after a class escape in a class is itself.
+  - Replacement is JavaScript's: without `g` the first match, with it every one, and `$$`, `$&`, `` $` ``, `$'`,
+    `$1` to `$99` and `$<name>` read as JavaScript reads them; a backslash is itself. Kotlin's `replace` with a string
+    reads Java's `$` and `\` syntax and replaces every match, so the port never uses it on a pattern.
+  - Refused rather than read another way, until a slice needs them: the `u`, `y`, `d` and `v` flags, a back reference
+    under `i` (JavaScript compares it ignoring case, Java's would not without its flag) or past `\9`, octal escapes,
+    `\c` without a letter, and group names that are not ASCII letters and digits (Java refuses `_`).
+  - Under the `u` flag (slice 3) a character outside the BMP is one character, which is how Java matches anyway, and
+    `\p{…}` and `\P{…}` name a general category, in a class or out of one. `i` with `u` is refused.
+  - The validator's review of slices 0 and 1 found four more, now matched: a global replace also takes the empty
+    match at the very end of the text (`JsRegex` finds and replaces by its own loop, each next search where the last
+    ended or one past an empty match); `\b` and `\B` stand between ASCII word characters and the rest, a combining
+    mark being no word character (Java's take it as part of a word); a back reference to a group that took no part
+    matches the empty text (Java's fails; the group is followed by an empty marker group, and the reference is the
+    group's text or, where the marker took no part, nothing); `\8` and `\9` with no such group are the digits.
+    Because marker groups shift Java's numbers, callers read matches through `JsRegex`'s own `test`, `find`,
+    `findAll` and `split` and its `JsMatch`, groups numbered as written; `split` puts each match's groups between the
+    pieces.
+  - Refused since the validator's second look: a group that may repeat more than once (`*`, `+`, `{n,}`, `{n,m}` with
+    m of 2 or more) holding a capture inside it. The flavour clears the captures inside a repeated group at each
+    repetition (`/(?:(a)|b)+/` on `ab` leaves group 1 unset), which Java's matcher cannot do. None of the importer's
+    patterns has the shape: the 20 with a capture inside a group all repeat it at most once (`?`), which reads alike.
+  - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
+    pair where JavaScript takes one unit, and under `m` the `^` written as a look-behind can match between the two
+    halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
+    `audit/importer-review-0-1.md`). Book pages carry few characters outside the BMP, and the parity run will show
+    any that matter.
+  - Every one of the 723 distinct patterns in the TypeScript importer, D&D's import code and `yaml`'s stringify was
+    compiled through it once: all but the five with `u` compile.
+- **`Value`** is what the writers print: text, a number (a `Double`), a flag, null, a sequence or a mapping. A mapping
+  lists names that are array indexes (`0`, or digits without a leading zero, below 2^32 − 1) first in number order,
+  then the rest as given, which is the order a JavaScript object's keys come in. Sequences and mappings are compared
+  by identity, since the YAML writer prints a value placed twice once and refers back to it.
+- **`numberText`** writes a finite number in the fewest digits that read back as it, plain from 10^-6 to 10^21 and
+  with a signed exponent outside, negative zero as `0`. Java's own `Double.toString` writes at least two significant
+  digits (`4.9E-324` for the smallest subnormal), so a one-digit form that reads back is taken first.
+- **`jsonText`** writes `JSON.stringify(value, null, 2)`: two spaces a level, `[]` and `{}` for empty ones, `null` for a
+  number not finite, and only `"`, `\`, the controls below U+0020 (short forms where JSON has them, else `\u00xx`) and
+  lone surrogates escaped; U+007F and U+2028 are written as they are.
+
+## Slice 1: the YAML writer
+
+`yamlText(value, lineWidth = 80)` in `importer.yaml` prints a `Value` byte for byte as `yaml` 2.9.1's default
+`stringify` does, the way every draft, approved base and rules file the importer writes is printed (`lineWidth` 0 is
+the world step's). It is a port of that package's stringify functions one by one, keeping their order of decisions,
+since a writer rebuilt from the YAML spec would print validly and differently:
+
+- block style throughout, two spaces a level, a sequence indented under its name, an empty sequence or mapping `[]` or
+  `{}` on its name's line;
+- text plain where plain reads back as the same text, else in single quotes where it holds a double quote and no
+  single one, else in double quotes; double quotes where it holds a control character or a lone surrogate, with
+  YAML's short escapes (`\a`, `\v`, `\e`, `\0`) and `\x` for the rest, a line break written as two past 40
+  characters, and a space beside a break escaped;
+- text over several lines as a block: literal when every line fits, folded when one does not (falling back to literal
+  where folding overflows), with the chomping indicator from its trailing breaks and an indent indicator where it starts
+  with a space;
+- folding at 80 columns between words, a plain value from where its name leaves off;
+- numbers as JavaScript writes them, `-0` for negative zero, `.nan`, `.inf` and `-.inf`;
+- a sequence or mapping placed more than once is written in full where first met under `&aN` and as `*aN` after,
+  numbered in the order the later places are met. The anchor also moves on the column the rest of its sequence's items
+  fold from (the package keeps the anchor's width in the context its siblings share), so text after an anchored item
+  folds sooner; the writer keeps that.
+
+Comments are not written yet: approve's rewrite of a rules file keeps them (slice 6).
+
+**Checked over the books.** A local run (not a test, never committed) read each of the 6,751 drafts and 756
+`.approved` bases under `books/import/` with snakeyaml-engine-kmp's core schema, anchors coming back as the same
+value, and printed it again with `yamlText`: all 7,507 came out identical to their bytes, the 284 with anchors among
+them. The rules files under `books/rules/` are slice 6's: approve rewrites them through a reader that keeps comments
+and hand formatting, and the baseline it is measured against (how many of them the package's own document round trip
+prints back unchanged) was not measured here.
+
+## Slice 2: a page to blocks
+
+`blocksOf(html)` in `importer.page` reads a saved page into a `Page`: its title and its `Block`s (`Heading` with its
+level and id, `Paragraph`, `ListItem`, `Table` with its caption and rows), by its tags alone through one tokenizing
+pattern, with no document model (the plan says why). `decodeEntities` reads numeric references and the named ones a
+saved page uses; `tableMarkdown` and `render` write a block as Markdown. Every pattern goes through `JsRegex`, and the
+trim at the end of the text tidy is JavaScript's (`\s` at either end), since Kotlin's `trim` takes U+001C to U+001F
+and leaves the BOM.
+
+What the reader does that a document model would not, kept for parity and pinned by the fixture page
+`kotlin/testing/importer/pages/mirefen-hollow.html` (invented text, its expected blocks beside it from the oracle):
+
+- a `<` that starts no tag is dropped, with nothing of it in the text (`<!DOCTYPE html>` leaves `!DOCTYPE html>` as a
+  paragraph);
+- a heading's id is the first attribute ending in `id="…"`, so `data-content-chunk-id` counts;
+- an item of a list in a read-aloud box is not quoted itself (its own frame says not), though the box's paragraphs are;
+- a heading inside a table only names the table, breaking none of the caption's text.
+
+**Checked over the books.** A local run (not a test, never committed) read the 32 saved pages under
+`books/sources/html/` with the oracle and with `blocksOf`, writing each block's kind, level, id and quote mark and its
+Markdown: all 32 came out identical.
+
+## Slice 3: the library
+
+`buildLibrary(html, systemKind)` in `importer.library` cuts a page's blocks into sections at each heading of level 3
+or above, one Markdown file each (`0001-<slug>.md`), the text before the first heading a section under the book's
+title (or `Front matter`), and leaves out a section with no words but its headings, which stays in the paths below.
+Each entry's kind is the rule system's word on its body where it gives one, else its own heading's words, then its
+last three headings', else `adventure` for a read-aloud box, else `other` (`kindOf`). `wordCount` counts runs of
+letters and digits with their apostrophes and hyphens; `slugOf` takes accents off (NFKD) and keeps lower-case ASCII
+letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/library/<id>` with the files and an
+`index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
+again from a library's sections, for `--library`, which `parse` takes (wired when `parse` is ported).
+
+D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
+class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
+600 characters names an item's type then its rarity. Another `--system` gives no word, as before.
+
+**The command.** `library --plugin <id> --input <page> [--system <id>] [--books <folder>]` writes the library and
+prints `<id>: <n> sections, <w> words {"<kind>":<n>,…}`, kinds in the order first met. An id that is not lower-case
+letters, digits and dashes, or a missing `--plugin` or `--input`, prints the usage and exits 2. The command line now
+reads every option the old one took (`--plugin`, `--kind`, `--input`, `--library`, `--system`, `--requires`,
+`--slugs`, `--server`, `--encodings`, `--output`, `--base`, and the flags `--all`, `--allow-remote`, `--dry-run`), with
+or without `=`, defaults `--system dnd5.5e`, `--requires srd52` and `--server http://127.0.0.1:8181`. Deliberate
+difference: an unknown option or one with no value prints the usage and exits 2, where the old one stopped with an
+uncaught error (exit 1).
+
+Fixtures: `kotlin/testing/importer/pages/ashfall-bestiary.html` (invented: a stat block, a spell, an item, villains,
+a read-aloud box, a heading with nothing under it, a long accented heading, one of symbols, a captioned table and one
+under a heading) and `mirefen-hollow.html`, each with its library, its printed line and its page made again from the
+library, all from the oracle, under `kotlin/testing/importer/library/`. The coverage reader in `content-yaml`
+(`headingsOf`) reads the headings of the library the command writes.
+
+**Checked over the books.** A local run (not committed) wrote the library of each of the 32 saved pages with the
+oracle and with the Kotlin command into two empty folders: all 10,520 files are identical, and so are the 32 printed
+lines. The libraries committed under `books/library/` differ from both in 30 books, so they come from older runs of
+the importer or later edits, not from what it writes now; running `library` again over a book would change them.
+
+## Slice 4: drafts (in part)
+
+`importer.draft` holds the draft file and the seam a rule system fills:
+
+- `DraftFile` is what a draft's file holds, printed with `yamlText`: `sourceHash`, `status` (`encoded`, or `textOnly`
+  for an entry whose `automation` is `text`), `notes` and `entry`.
+- `ImportSystem` is a rule system to the importer: its id, its `HtmlParser`s by content folder (each giving a
+  `ParsedEntry`: slug, entry, notes) and `accepts(folder, entry)`, its check of an entry.
+- `importParsed(books, system, plugin, folder, html)` writes each parsed entry as a draft under
+  `<books>/import/<plugin>/<folder>/<slug>.yaml`, each known by the hash of the whole page (the kernel's `hashText`),
+  written whole or not at all. A slug met again is a duplicate before it is checked; an entry the system does not
+  accept, or a slug not safe as a file name, is invalid; the summary counts the drafts written and their notes. A
+  plugin id or folder not safe as a file name, or a folder with no parser, is refused with the old messages.
+
+Tested with a rule system made up for the tests (`BestiarySystem`), its drafts and summary from the oracle's
+`importParsed` over the same parser and check (`kotlin/testing/importer/drafts/`).
+
+Not in this slice, each for a reason:
+
+- D&D's `accepts` is to read the printed draft back through `content-yaml`'s reader and `DndFiles.entry`. That needs
+  a public way to read YAML text into `Yaml` (request R9; the reader is internal) and the folder to kind map (R3). It
+  lands when they do; until then D&D has no parser in Kotlin, so nothing calls it.
+- Resume by `sourceHash` and `report.md` belong to `importSource`, the `draft` command, which needs an import kind,
+  the run's content (R2) and the model. They move to slice 23, with the first real kind.
+- The `parse` command, with `--requires` and `--library` (which reads a library back through `libraryHtml`), is wired
+  with D&D's first parser (slice 14): with none, it would refuse every folder.
+
+## Slice 5: the three-way merge
+
+`mergeEntry(base, draft, current)` in `importer.approve` merges a re-imported entry: the base is the draft the
+approved entry came from (null where there is none), the draft the new one, the current entry what the book holds,
+hand edits included. What the draft changed comes in, what a person changed stays, and where both changed one value
+the person's stays and its path is a conflict (`.speed.walk`, `.actions[Bite]`, `.dice[1]`, `.` for the whole).
+Mappings merge name by name (with no base, against nothing); lists whose items all have a `name` merge by name, the
+nth of a name with the nth, an item the draft dropped going unless a person edited it (then a conflict), and an item
+the draft added going after the draft's item before it, or at the end; other lists of one length merge item by item,
+the rest as sets. `same(a, b)` compares values as the merge does: numbers as numbers (negative zero is zero, a number
+that is not one equals nothing), mappings whatever their order.
+
+Tests: thirteen cases, each a base, a draft and a current entry written as YAML text, with the merged entry printed
+and its conflicts from the oracle's `mergeEntry`. The tests read their YAML through snakeyaml-engine-kmp in test
+scope only.
+
+**Checked over the books.** A local run (not committed) merged each of the 756 approved entries that has a recorded
+base (`books/import/<id>/.approved/`), its draft and its rules file, with the oracle and with `mergeEntry`: all 756
+merged entries print the same and give the same conflicts (none). Those merges are mostly the easy ones, the draft
+unchanged since its base; the test cases hold the rest.
+
+## Slice 6: approve
+
+`readYamlValue(text)` in `importer.yaml` reads a YAML document back as a value with YAML 1.2's core schema, through
+snakeyaml-engine-kmp's composer and the core schema's own forms: plain `~`, `null`, `true`, `0o17`, `0x1F`, `-0` (its
+sign kept), `1e3`, `.inf` and the rest as the package reads them; quoted and block scalars are text; a mapping's names
+are text (a null name the empty text); `<<` is an ordinary name; an alias is the very value its anchor names. A
+mapping that gives one name twice (`a` twice, or `0x1` and `1`) is refused with the package's message, `Map keys must
+be unique at line L, column C`: a duplicate in book data is a mistake to surface. Tested on
+`kotlin/testing/importer/yaml/forms.yaml` against the oracle's `JSON.stringify(parse(text), null, 2)`.
+
+`approveImport(request, rewrite)` in `importer.approve` approves drafts into `<books>/rules/<plugin>/<folder>`: the
+drafts found (links left out, in path order), the slugs asked for or all of them, the missing ones told; the manifest
+written where there is none (`kind: rules`, `version: 1.0.0`, `sdk: ^1`, `system: <system>@^1`, the `--requires`
+plugin, `distribution: private`); a new entry written whole as `[draft]`; one already its draft only recorded; one
+that differs with no base (recorded under `import/<plugin>/.approved/<folder>`, or read from `--base`) kept and told;
+otherwise merged three ways, the conflicts told, the file rewritten where the merge changed it (told as approved where
+the file still held its base, else as merged), and each draft recorded as the next base. `--dry-run` works it all out
+and writes nothing. Tested over an invented books tree, `kotlin/testing/importer/approve/before`, against the tree and
+result the oracle's `approveImport` leaves (`after`, `all.result.json`, `dry.result.json`, and `with-base` for an
+older draft given by `--base`).
+
+**Deliberate difference: the rewrite keeps the file's own text.** The oracle writes a merged entry back by printing the
+whole file again through the package's document model, which keeps comments but normalises the rest: its round trip
+changes 2,870 of the 9,420 rules files (flow collections, quoting, block scalars, where comments sit). The books do
+not need that, so `rewriteEntry` (`importer.yaml`) writes only the values the merge changed, in place, and leaves every
+other character as it was: comments, blank lines, quoting, block text and flow collections. A name taken away goes
+with its line, its comment included; a name added goes on a line after the mapping's last, after that line's comment;
+a changed value is written again with its name in block style; a list of another length is written again whole. A
+change it cannot place in place (inside a flow collection, under an anchor or an alias, a name added after an alias,
+or taking away the first name of a list's item) leaves the file as it is, is told as a conflict at its path, and the
+draft is not recorded, so the next approve tries again; so is any rewrite that would not read back as the merged
+entry. Fixtures: `kotlin/testing/importer/rewrite/` (comments before names and after values, double and single quotes,
+folded and literal blocks, flow collections, lists, an anchor), with each rewrite expected under `expected/`.
+A local stress run (not committed) added a name and changed `name` in every one of the 9,420 rules files: 9,068
+changed only those lines, 316 also folded a `name` grown past 80 columns, and 3 were refused, each ending in an alias.
+
+**Deliberate difference: check-pack is the harness's.** The oracle ran check-pack after `approve` and exited 1 on an
+issue. D&D's check is `reroll-app/installed`'s `dndCheck`, which binds each adventure through the installed game, and
+a tool may not depend on `reroll-app/`; whether to allow that one module is with the owner. Until then `approve` ends
+by saying `check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins` and exits 0.
+
+**The command.** `approve --plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]
+[--requires <id>] [--books <folder>]` prints what the old one printed (`Dry run: nothing written.`, `Approved: n`,
+`Not found: …`, `Merged, keeping their hand edits: …`, `Kept as they are, with no earlier draft to merge against (pass
+--base): …`, the conflicts and each one's slug and path), then the check-pack line above. No `--kind`, neither `--all`
+nor `--slugs`, or a system but D&D prints the usage and exits 2.
+
+**Checked over the books.** `readYamlValue` read every one of the 16,927 YAML files under `books/import/` and
+`books/rules/` exactly as the oracle's `parse` does (compared as JSON, local run).
+
+## Slice 12: pictures to WebP
+
+`convertBooks(books, codec, log)` in `importer.picture` converts a books folder's PNG and JPEG pictures to WebP and
+crops each battle map to the part its fights use, as the oracle does: references found in YAML, JSON and Markdown and
+resolved against the file's folder and its plugin's root; a picture in two old formats skipped; a battle map a scene
+also shows kept whole; the crop the union of its fights' crops (`Crop.union`), each fight's crop measured again from
+the union's corner (`Crop.rebased`); a picture past 4096 on a side shrunk to fit, its art index told its new size; a
+picture past WebP's 16383 left; maps and faces written at quality 95 with sharp subsampling, the rest at 85; the old
+files taken away; then the self-check, which stops on a battle map whose file is not its size or a reference this run
+left behind, and gives the references to pictures the books never had.
+
+The encoder is a seam, `PictureCodec` (a picture's size, its pixels, a picture written as WebP). `CwebpCodec` is
+libwebp's own `cwebp` and `dwebp` on the PATH (as the books' earlier picture work used), a WebP's size read from its
+header; cropping and shrinking are Java2D's (bicubic). The tests use a codec that writes PNG under the WebP name, so
+nothing in CI needs `cwebp`. The command is `webp [--books <folder>]`, the folder a flag like the other commands' where
+the old one took it as its argument, printing what the old one printed.
+
+Kept as the oracle has it: a battle map past WebP's limit whose fights crop it is reframed in its YAML though its
+picture is not written, so the self-check then stops. The fixture keeps that map uncropped.
+
+Tests: `kotlin/testing/importer/webp/before` (pictures made by sharp, invented YAML, an art index, Markdown), with
+the oracle's texts after (`after`), the files left (`files.txt`), each WebP's size (`sizes.txt`) and its report.
+
+**Checked with the real encoder.** A local run (not committed) rebuilt three adventures' pictures as PNG (37, among
+them 28 battle-map references), once as they are and once with one map's three fights cropped to a corner and one
+picture scaled to 5000 on its long side, and converted each with the oracle and with the Kotlin command and
+`cwebp`. Both times the texts (references rewritten, crops reframed), the files left, every picture's size and the
+printed report are the same. Pixels: with no crop or shrink they are identical; with them, the worst picture differs
+by 0.764 levels of 255 per channel on average and has 0.005% of its pixels off by more than 16, where Java2D's
+resampling meets libvips'. The threshold the parity run holds a picture to: at most 2 levels on average and at most
+0.1% of pixels off by more than 16.
+
+## Slice 22, first part: extract
+
+`spellTextFromHtml(html)` in `reroll-tools/importer-dnd` turns a saved book page into the plain text spells are split
+and drafted from, with its helpers `plainText`, `slugOf` and `isStatBlockTitle`: each 2024 spell block (or a plain
+group whose first lines hold a Casting Time) as the spell's name, the block's lines and the lines after it to the next
+heading as high, a stat block's title inside the spell not counting as one; then each 2014 spell, headed as a newer
+book heads it, its classes gathered from the page's class spell lists (links, lines, or a table of spells and
+classes), a ritual told on its Casting Time line, and `2014 rules.` last.
+
+**The command.** `extract --kind <folder> --output <file> (--input <page> | --library <book>) [--books <folder>]`
+writes the text and prints `Wrote <file>`; with `--library` it reads the book's page made again from its library
+(`libraryHtml`), for a book whose saved page is gone. `--kind` is required though unread, as before. No `--output`,
+no `--kind`, or neither `--input` nor a library prints the usage and exits 2; a page that cannot be read prints `Can't
+read <file>` and exits 1.
+
+Fixture: `kotlin/testing/importer/pages/cinder-grimoire.html` (invented spells in a book's markup), its text and the
+text read from its library, both from the oracle.
+
+**Checked over the books.** A local run gave the same text from all 32 saved pages, oracle and Kotlin (870 KB).
+
+`split` comes with slice 23, where the import source and its facts are ported.
+
+## Slice 10, first part: families, links and the SRD's originals
+
+D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
+(slice 11), so their tests are their readers for now:
+
+- `familyLinks(book, headings, look)`: each of the book's monster families' members and lairs' owners, by entity id.
+  A family holds the stat blocks below it that no nearer family holds, or else those its text lists by name, a line
+  `Name (all)` naming a family; a lair named for someone (`Name's Lair`) is theirs, a monster before a person; else a
+  family's or a monster's it sits under; else the stat blocks below it; narrowed to those that print in-lair numbers
+  where any do.
+- `linksIndex(headings, links, elsewhere)`: for each section file, the sections of its family, members, lair and
+  owners, both ways within the book but not within one file, one way to another book's section (`Elsewhere`).
+- `srdOriginals(ids, owners)` and `srdOwners(classes, subclasses)`: the 2024 core books' entries an SRD entry copies,
+  behind the class and subclass names the core books' ids carry.
+
+Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings. Skills (slice 10's
+last part) wait on R5, the names of D&D's closed sets.
+
+## Next
+
+- Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
+  world step (11) on R9's library members and R2.
+- Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
+  the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
+- Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
+  folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
+- Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.

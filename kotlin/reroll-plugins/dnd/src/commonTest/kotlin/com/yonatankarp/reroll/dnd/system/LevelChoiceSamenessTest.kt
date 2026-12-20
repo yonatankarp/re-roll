@@ -96,6 +96,21 @@ class LevelChoiceSamenessTest {
     }
 
     @Test
+    fun `a choice of skills asked under another id is not the same`() {
+        // Given
+        val picks = listOf(Pick.Proficiency(Skill.Athletics))
+        val expected = LevelChoice(ActorId.PLAYER, emptyList(), Level.of(3), CharacterClass.Choice.Skills(1, listOf(Skill.Athletics)), picks)
+
+        // When
+        val actual = LevelChoice(
+            ActorId.PLAYER, emptyList(), Level.of(3), CharacterClass.Choice.Skills(1, listOf(Skill.Athletics), "primal-knowledge"), picks,
+        )
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
     fun `a spell choice offering another spell is not the same`() {
         // Given
         val expected = aSpellChoiceOffering(SLEEP)

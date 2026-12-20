@@ -14,7 +14,7 @@ class FileTextTest {
         val expected = FileText.Missing
 
         // When
-        val actual = fileText(storage.folder, "p/adventures/tale/adventure.yaml\u0000.yaml")
+        val actual = fileText(Folders(storage.folder), "p/adventures/tale/adventure.yaml\u0000.yaml")
 
         // Then
         assertEquals(expected, actual)
@@ -27,7 +27,7 @@ class FileTextTest {
         val expected = "16777216 bytes read"
 
         // When
-        val actual = fileText(storage.folder, "p/adventures/tale/assets/cover.png").told
+        val actual = fileText(Folders(storage.folder), "p/adventures/tale/assets/cover.png").told
 
         // Then
         assertEquals(expected, actual)
@@ -40,7 +40,7 @@ class FileTextTest {
         val expected = "failed: larger than 16777216 bytes: p/adventures/tale/assets/cover.png"
 
         // When
-        val actual = fileText(storage.folder, "p/adventures/tale/assets/cover.png").told
+        val actual = fileText(Folders(storage.folder), "p/adventures/tale/assets/cover.png").told
 
         // Then
         assertEquals(expected, actual)
@@ -53,7 +53,7 @@ class FileTextTest {
         val expected = "failed: larger than 16777216 bytes: p/adventures/tale/assets/cover.png"
 
         // When
-        val actual = fileText(storage.folder, "p/adventures/tale/assets/cover.png").told
+        val actual = fileText(Folders(storage.folder), "p/adventures/tale/assets/cover.png").told
 
         // Then
         assertEquals(expected, actual)

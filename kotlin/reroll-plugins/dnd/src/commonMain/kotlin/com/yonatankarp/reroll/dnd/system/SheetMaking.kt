@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.TextAnswer
@@ -111,12 +112,13 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         val taken = picks[slot].orEmpty()
         val pick = draft.picks[slot]?.firstOrNull { it in ahead.picks && it !in taken } ?: recommended(ahead, characterClass)
         picks[slot] = taken + pick
-        offers.getOrPut(slot) { ahead.picks }
+        if (slot !in offers) offers[slot] = ahead.picks
         answers += pick.answer
     }
     val classAnswers = answers.toList()
     val originPicks = linkedMapOf<String, List<OriginPick>>()
     val originOffers = linkedMapOf<String, List<OriginPick>>()
+    val originOwners = linkedMapOf<String, ContentId>()
     while (true) {
         val ahead = nextOriginPick(answers.drop(classAnswers.size)) { answering(classAnswers + it) } ?: break
         val feats = listOfNotNull(background.feat) + originPicks.values.flatten().mapNotNull { it.feat }
@@ -125,12 +127,25 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         // An origin choice never offers what it took, so the first wanted on offer is one not taken yet.
         val pick = draft.originPicks[slot]?.firstOrNull { it in ahead.picks } ?: recommendedOrigin(ahead, characterClass)
         originPicks[slot] = taken + pick
-        originOffers.getOrPut(slot) { ahead.picks }
+        if (slot !in originOffers) originOffers[slot] = ahead.picks
+        if (slot !in originOwners) originOwners[slot] = originOwner(ahead.choice, species, feats)
         answers += pick.answer
     }
     return Sheet(
-        at, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers, answers,
-        draft.name,
+        at = at,
+        method = method,
+        characterClass = characterClass,
+        species = species,
+        background = background,
+        base = base,
+        increase = increase,
+        picks = picks,
+        originPicks = originPicks,
+        offers = offers,
+        originOffers = originOffers,
+        originOwners = originOwners,
+        answers = answers,
+        name = draft.name,
     )
 }
 

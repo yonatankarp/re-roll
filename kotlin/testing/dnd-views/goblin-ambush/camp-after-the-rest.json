@@ -2,6 +2,7 @@
   "decision": {
     "id": "scene:camp",
     "actor": "player",
+    "prompt": "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire.",
     "options": [
       "0",
       "1",
@@ -1375,7 +1376,7 @@
             },
             {
               "label": "Rock Gnome",
-              "value": "In play",
+              "value": "Partly in play",
               "detail": "You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
               "note": null,
               "marked": false,

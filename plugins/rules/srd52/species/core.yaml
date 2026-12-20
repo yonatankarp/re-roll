@@ -3,6 +3,7 @@
   text: "Found throughout the multiverse, Humans are as varied as they are adaptable."
   creatureType: Humanoid
   size: medium
+  # shortcut: Medium only, as a species holds one size; the Small size the book lets a player choose isn't asked.
   speed: 30
   traits: ["srd52:feature/human-traits"]
   choices:

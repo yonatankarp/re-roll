@@ -13,7 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Acid Arrow's acid as the goblin's turn ends: its dice dealt, the acid gone, and the turn's end goes on after a look at
-// the fight; nothing as anyone else's turn ends. The wizard on 5,9, the goblin with the acid on 5,1, another on 9,1.
+// the fight; nothing as anyone else's turn ends, and nothing in the rest of the turn's end that follows the acid. The
+// wizard on 5,9, the goblin with the acid on 5,1, another on 9,1.
 
 private val ACID_ENDED: Occurrence<DndEvent> = Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ACID_BURNING, null))
 
@@ -89,10 +90,10 @@ class AcidArrowTurnEndTest {
     }
 
     @Test
-    fun `as another goblin's turn ends the acid waits`() {
+    fun `as another goblin's turn ends the acid waits, lasting to the end of the wizard's turn now begun`() {
         // Given
         val fight = theBurningGoblin(whose = GOBLIN_2)
-        val expected = listOf(THE_TURN_PASSES)
+        val expected = listOf(THE_TURN_PASSES, Occurrence.Own(DndEvent.EffectNarrowed(GOBLIN, acidFrom())))
 
         // When
         val actual = fight.played(DndFrame.EndTurn).events
@@ -105,7 +106,9 @@ class AcidArrowTurnEndTest {
     fun `a sleeping goblin's acid wakes it before it would save again`() {
         // Given
         val fight = theBurningGoblin(listOf(putToSleep(), acidFrom()))
-        val expected = listOf(damagedBy(GOBLIN, 5, DamageType.Acid), ACID_ENDED, THE_TURN_PASSES)
+        val expected = listOf(
+            damagedBy(GOBLIN, 5, DamageType.Acid), Occurrence.Own(DndEvent.EffectRanOut(GOBLIN, putToSleep())), ACID_ENDED, THE_TURN_PASSES,
+        )
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 2, 3).events
@@ -125,6 +128,19 @@ class AcidArrowTurnEndTest {
 
         // When
         val actual = fight.played(DndFrame.EndTurn, 2, 3, 15).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rest of the turn's end, run with the acid still on the goblin, passes the turn and leaves the acid be`() {
+        // Given
+        val fight = theBurningGoblin()
+        val expected = listOf(THE_TURN_PASSES)
+
+        // When
+        val actual = fight.played(DndFrame.FinishTurn).events
 
         // Then
         assertEquals(expected, actual)

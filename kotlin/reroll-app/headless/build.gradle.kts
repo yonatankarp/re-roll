@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("reroll.kotlin-multiplatform")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         // The composition root: the one place that names use cases, adapters and a rule system together. It wires d6,
         // the test rule system, so this program is a harness for the engine and never ships.
@@ -20,7 +18,6 @@ kotlin {
             implementation(project(":reroll-fixtures:system-d6-files"))
         }
         jvmTest.dependencies {
-            implementation(kotlin("test"))
             // D&D's own types, which the tests of its runs read.
             implementation(project(":reroll-adapters:output:dnd-files"))
             implementation(project(":reroll-adapters:output:dnd-view"))
@@ -33,12 +30,10 @@ kotlin {
 // The repository, whose kotlin/testing/d6 holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the recorded
 // black-box cases, whose kotlin/testing/bot holds the dice its bot's runs rolled, and whose kotlin/testing/dnd-views holds the D&D views recorded.
 val repository: File = rootDir.parentFile
-
-tasks.withType<Test> {
-    useJUnitPlatform()
-    systemProperty("reroll.repository", repository.path)
-    listOf("kotlin/testing/d6/rules", "kotlin/testing/d6/adventures", "plugins/rules", "plugins/adventures", "kotlin/testing/blackbox", "kotlin/testing/bot", "kotlin/testing/dnd-views").forEach { inputs.dir(repository.resolve(it)) }
-}
+testsReadRepository(
+    "kotlin/testing/d6/rules", "kotlin/testing/d6/adventures", "plugins/rules", "plugins/adventures", "kotlin/testing/blackbox",
+    "kotlin/testing/bot", "kotlin/testing/dnd-views",
+)
 
 // The random bot over the d6 packs: ./gradlew :reroll-app:headless:bot --args="[runs] [adventure] [--seed-prefix=<prefix>]".
 tasks.register<JavaExec>("bot") {

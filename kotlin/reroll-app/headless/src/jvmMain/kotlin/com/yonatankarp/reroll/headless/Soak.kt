@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Files
 import java.nio.file.Path
@@ -63,7 +64,7 @@ internal fun soak(storage: Path, written: String?, random: Int, smart: Int, book
         err(refused.message.orEmpty())
         return 2
     }
-    var code = if (rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }.isEmpty()) 0 else 1
+    var code = if (rootsOutside(Folders(storage), roots).onEach { err(outsideNotice(it)) }.isEmpty()) 0 else 1
     val shipped = ListAdventuresService(dndAdventures(storage, listOf(DND_PLUGINS)))().map { it.id }.toSet()
     val saves = Files.createTempDirectory("soak")
     try {

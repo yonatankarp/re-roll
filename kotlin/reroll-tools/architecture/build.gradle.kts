@@ -1,12 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-}
-
-kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
+    id("reroll.kotlin-jvm")
 }
 
 // Every other module with a build file is described, so a module added to settings.gradle.kts needs no change here.
@@ -17,7 +14,6 @@ val docs = rootDir.resolve("docs")
 dependencies {
     described.forEach { implementation(project(it.path)) }
     implementation(libs.kotlin.reflect)
-    testImplementation(kotlin("test"))
 }
 
 tasks.register<JavaExec>("generate") {
@@ -29,10 +25,10 @@ tasks.register<JavaExec>("generate") {
 }
 
 // Each described module's main code as Gradle's own model holds it, rather than as the build file's text: what each Kotlin
-// Multiplatform target's "main" compilation, or else a Java module's main source set, compiles and runs against. Read
-// are the project dependencies declared on those classpaths, those of the configurations they extend included, however
-// they are spelled (project(…), findProject(…), a variable), without resolving anything, and the Kotlin or Java source
-// directories compiled. A dependency added another way (withDependencies, a dependency substitution, files() or a task
+// Multiplatform target's "main" compilation, or else a Java or Kotlin JVM module's main source set, compiles and runs
+// against. Read are the project dependencies declared on those classpaths, those of the configurations they extend
+// included, however they are spelled (project(…), findProject(…), a variable), without resolving anything, and the
+// Kotlin or Java source directories compiled. A dependency added another way (withDependencies, a dependency substitution, files() or a task
 // output of another module) is not seen; review holds those. A module with no main code to read fails the build rather
 // than reading as nothing.
 // shortcut: no module has a runtime-only project dependency, so no test shows the runtime classpaths are read; give the
@@ -49,7 +45,8 @@ val mainCode = provider {
                 listOfNotNull(it.compileDependencyConfigurationName, it.runtimeDependencyConfigurationName)
             } to compilations.flatMap { compilation -> compilation.allKotlinSourceSets.flatMap { it.kotlin.srcDirs } }
             java != null -> listOf(java.compileClasspathConfigurationName, java.runtimeClasspathConfigurationName) to
-                java.java.srcDirs
+                java.java.srcDirs + module.extensions.findByType<KotlinJvmProjectExtension>()?.sourceSets?.findByName("main")
+                    ?.kotlin?.srcDirs.orEmpty()
             else -> throw GradleException("${module.path} has no main Kotlin compilation or Java source set to read")
         }
         val edges = classpaths.flatMap { name ->
@@ -77,7 +74,6 @@ val moduleEdges = tasks.register("moduleEdges") {
 }
 
 tasks.test {
-    useJUnitPlatform()
     systemProperty("architecture.root", rootDir.path)
     systemProperty("architecture.modules", modules)
     systemProperty("architecture.edges", edgesFile.get().asFile.path)
@@ -86,10 +82,11 @@ tasks.test {
     // The drift and rules tests read these, so a hand edit to a page or an import that changes no class reruns them.
     inputs.dir(docs)
     described.forEach { inputs.dir(it.projectDir.resolve("src")) }
-    // The build's scripts are read for an opt-in only the use cases may take, every one buildScripts reads.
+    // The build's scripts are read for an opt-in only the use cases may take, every one buildScripts reads, and
+    // build-logic's Kotlin with them.
     inputs.files(
         fileTree(rootDir) {
-            include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties")
+            include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties", "build-logic/**")
             exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
         },
     )

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -50,7 +51,7 @@ class RageDurationTest {
         val expected = TAKEN_THIS_TURN.map { it.lasts }
 
         // When
-        val actual = theBarbarianRaging(TAKEN_THIS_TURN).apply(DndEvent.TurnAdvanced).rageLasting()
+        val actual = theBarbarianRaging(TAKEN_THIS_TURN).turnPassed().rageLasting()
 
         // Then
         assertEquals(expected, actual)
@@ -59,11 +60,11 @@ class RageDurationTest {
     @Test
     fun `a rage taken last turn lasts until the end of this one as it starts`() {
         // Given
-        val goblinsTurn = theBarbarianRaging(TAKEN_THIS_TURN).apply(DndEvent.TurnAdvanced)
+        val goblinsTurn = theBarbarianRaging(TAKEN_THIS_TURN).turnPassed()
         val expected = DUE_TO_END.map { it.lasts }
 
         // When
-        val actual = goblinsTurn.apply(DndEvent.TurnAdvanced).rageLasting()
+        val actual = goblinsTurn.turnPassed().rageLasting()
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +76,7 @@ class RageDurationTest {
         val expected = emptyList<ActiveEffect.Lasts>()
 
         // When
-        val actual = theBarbarianRaging(DUE_TO_END).apply(DndEvent.TurnAdvanced).rageLasting()
+        val actual = theBarbarianRaging(DUE_TO_END).turnPassed().rageLasting()
 
         // Then
         assertEquals(expected, actual)
@@ -100,7 +101,7 @@ class RageDurationTest {
         val expected = TAKEN_THIS_TURN.map { it.lasts }
 
         // When
-        val actual = raging.after(raging.swung()).apply(DndEvent.TurnAdvanced).rageLasting()
+        val actual = raging.after(raging.swung()).turnPassed().rageLasting()
 
         // Then
         assertEquals(expected, actual)
@@ -221,7 +222,7 @@ class RageDurationTest {
         // When
         val actual = raging.savedAgainst(
             barbarian, Ability.Dexterity, fire, SavedDamage.Half, GOBLIN, SRD_RULEBOOK, ScriptedDice(listOf(4)),
-        )[1]
+        ).events[1]
 
         // Then
         assertEquals(expected, actual)

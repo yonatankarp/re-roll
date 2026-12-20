@@ -50,7 +50,8 @@ class Invocation(val feature: Feature, val prerequisite: Prerequisite, val tells
                 is Spell -> when (val resolves = spell.resolves) {
                     is Spell.Resolution.Attack -> true
                     is Spell.Resolution.Save -> this == Damage && resolves.onFail is Spell.Resolution.Save.OnFail.Damages
-                    is Spell.Resolution.Automatic -> this == Damage && resolves.damage != null
+                    is Spell.Resolution.Automatic.Darts -> this == Damage
+                    is Spell.Resolution.Automatic.Gives -> false
                 }
             }
         }

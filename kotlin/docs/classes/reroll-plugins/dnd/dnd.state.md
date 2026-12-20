@@ -11,6 +11,7 @@ classDiagram
         value Source(name: String)
         +caster: ActorId
         +endsOnDamage: Boolean
+        +escape: ActiveEffect.Escape?
         +extendable: Boolean
         +lasts: ActiveEffect.Lasts
         +modifier: Modifier?
@@ -20,6 +21,11 @@ classDiagram
         +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
+    }
+    class `ActiveEffect.Escape` {
+        <<data>>
+        +dc: Dc
+        +skill: Skill
     }
     class `ActiveEffect.Lasts` {
         <<enum>>
@@ -38,7 +44,26 @@ classDiagram
     class `ActiveEffect.RunsOut` {
         <<data>>
         +actor: ActorId
+        +atItsTurnEnd: Boolean
         +round: Int
+    }
+    class `ActiveEffect.Source.Origin` {
+        <<sealed interface>>
+    }
+    class `ActiveEffect.Source.Origin.Entry` {
+        <<data>>
+        +id: ContentId
+    }
+    class `ActiveEffect.Source.Origin.Mastery` {
+        <<data>>
+        +word: String
+    }
+    class `ActiveEffect.Source.Origin.Tactic` {
+        <<data>>
+        +word: String
+    }
+    class `ActiveEffect.Source.Origin.Unnamed` {
+        <<data object>>
     }
     class `ActiveEffect.What` {
         <<sealed interface>>
@@ -69,6 +94,7 @@ classDiagram
         +deathSaves: Actor.DeathSaves
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
+        +granted: List#lt;ContentId#gt;
         +has(condition: Condition) Boolean
         +heroicInspiration: Boolean
         +hiddenAt: Dc?
@@ -77,8 +103,10 @@ classDiagram
         +inventory: Actor.Inventory
         +isDead: Boolean
         +isDown: Boolean
+        +isHamperedInAttacks: Boolean
         +isHeldInPlace: Boolean
         +isIncapacitated: Boolean
+        +isOpenToAttacks: Boolean
         +isStable: Boolean
         +isUnconscious: Boolean
         +monster: Monster.Id?
@@ -146,6 +174,7 @@ classDiagram
     class `Actor.TurnMark` {
         <<sealed interface>>
         value Named(name: String)
+        +MARK_DROPPED: Actor.TurnMark$
         +of(name: String)$ Actor.TurnMark
         +parse(name: String)$ Actor.TurnMark?
     }
@@ -257,6 +286,7 @@ classDiagram
         +actor: ActorId
         +amount: Int
         +critical: Boolean
+        +deathSaves: Actor.DeathSaves?
         +massive: Boolean
         +type: DamageType?
     }
@@ -282,6 +312,19 @@ classDiagram
         +actor: ActorId
         +source: ActiveEffect.Source
     }
+    class `DndEvent.EffectNarrowed` {
+        <<data>>
+        +actor: ActorId
+        +effect: ActiveEffect
+    }
+    class `DndEvent.EffectRanOut` {
+        <<data>>
+        +actor: ActorId
+        +effect: ActiveEffect
+    }
+    class `DndEvent.EnvironmentEntered` {
+        +effects: List#lt;ContentId#gt;
+    }
     class `DndEvent.ExhaustedToDeath` {
         <<data>>
         +actor: ActorId
@@ -300,10 +343,20 @@ classDiagram
         <<data>>
         +gold: Coins
     }
+    class `DndEvent.HaltEnded` {
+        <<data>>
+        +actor: ActorId
+        +caster: ActorId
+    }
     class `DndEvent.Healed` {
         <<data>>
         +actor: ActorId
         +amount: Int
+    }
+    class `DndEvent.HitPointsLowered` {
+        <<data>>
+        +actor: ActorId
+        +hp: Int
     }
     class `DndEvent.InitiativeSwapped` {
         <<data>>
@@ -339,6 +392,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +mark: Actor.TurnMark
+    }
+    class `DndEvent.OptionGranted` {
+        <<data>>
+        +actor: ActorId
+        +option: ContentId
     }
     class `DndEvent.ReactionRegained` {
         <<data>>
@@ -477,6 +535,7 @@ classDiagram
     }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
+        +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
         +combat: Combat?
         +difficulty: Difficulty
@@ -492,86 +551,142 @@ classDiagram
     }
     class `Modifier` {
         <<sealed interface>>
+        +summary: ModifierSummary
     }
     class `Modifier.Adds` {
         <<data>>
         +bonus: RollBonus
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnChecksWith` {
         <<data>>
         +ability: Ability
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnSavesWith` {
         <<data>>
         +ability: Ability
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnSpellAttacksOf` {
         <<data>>
         +characterClass: CharacterClass.Id
+        +summary: ModifierSummary
     }
     class `Modifier.ArmorClassBase` {
         <<data>>
         +base: Int
+        +summary: ModifierSummary
     }
     class `Modifier.ArmorClassBonus` {
         <<data>>
         +bonus: Int
+        +summary: ModifierSummary
     }
     class `Modifier.CannotMove` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.DamageAtTurnEnd` {
         <<data>>
         +dice: DiceExpression
+        +summary: ModifierSummary
         +type: DamageType
     }
     class `Modifier.DamageBonus` {
         <<data>>
         +ability: Ability
         +bonus: Int
+        +summary: ModifierSummary
+    }
+    class `Modifier.DisadvantageOnChecksWith` {
+        <<data>>
+        +ability: Ability
+        +summary: ModifierSummary
     }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
+    }
+    class `Modifier.Favored` {
+        <<data>>
+        +dice: DiceExpression
+        +summary: ModifierSummary
+        +type: DamageType
+    }
+    class `Modifier.Halted` {
+        <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
+        +summary: ModifierSummary
         +type: DamageType
     }
     class `Modifier.MaxHpBonus` {
         <<data>>
         +bonus: Int
+        +summary: ModifierSummary
     }
     class `Modifier.NoHealing` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.NoOpportunityAttacks` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.NoSpells` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.OpenToTheNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.Resists` {
         <<data>>
+        +summary: ModifierSummary
         +type: DamageType
+    }
+    class `Modifier.RoughGround` {
+        <<data>>
+        +at: Square
+        +side: Int
+        +summary: ModifierSummary
     }
     class `Modifier.Slowed` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.SpellSaveDcBonusFor` {
         <<data>>
         +bonus: Int
         +characterClass: CharacterClass.Id
+        +summary: ModifierSummary
     }
+    class `ModifierSummary` {
+        <<data>>
+        +NOTHING: ModifierSummary$
+        +armorClassBase: Int?
+        +armorClassBonus: Int?
+        +maxHpBonus: Int?
+        +resists: DamageType?
+        +rolls: RollBonus?
+    }
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Tactic`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Unnamed`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
@@ -602,14 +717,19 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectExtended`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectNarrowed`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectRanOut`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.HaltEnded`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
+    `DndEvent.ToActor` <|.. `DndEvent.HitPointsLowered`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
     `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
+    `DndEvent.ToActor` <|.. `DndEvent.OptionGranted`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
@@ -622,6 +742,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
+    `DndEvent` <|.. `DndEvent.EnvironmentEntered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
@@ -645,7 +766,10 @@ classDiagram
     `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DamageBonus`
+    `Modifier` <|.. `Modifier.DisadvantageOnChecksWith`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.Favored`
+    `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
@@ -653,11 +777,13 @@ classDiagram
     `Modifier` <|.. `Modifier.NoSpells`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Resists`
+    `Modifier` <|.. `Modifier.RoughGround`
     `Modifier` <|.. `Modifier.Slowed`
     `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
+    `ActiveEffect` *-- `ActiveEffect.Escape` : escape
     `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
@@ -676,9 +802,12 @@ classDiagram
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
+    `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.EffectExtended` ..> `ActiveEffect` : source
+    `DndEvent.EffectNarrowed` --> `ActiveEffect` : effect
+    `DndEvent.EffectRanOut` --> `ActiveEffect` : effect
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
@@ -691,4 +820,30 @@ classDiagram
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
+    `Modifier.Adds` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnChecksWith` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnChecks` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnItsNextAttack` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnSavesWith` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnSpellAttacksOf` --> `ModifierSummary` : summary
+    `Modifier.ArmorClassBase` --> `ModifierSummary` : summary
+    `Modifier.ArmorClassBonus` --> `ModifierSummary` : summary
+    `Modifier.CannotMove` --> `ModifierSummary` : summary
+    `Modifier.DamageAtTurnEnd` --> `ModifierSummary` : summary
+    `Modifier.DamageBonus` --> `ModifierSummary` : summary
+    `Modifier.DisadvantageOnChecksWith` --> `ModifierSummary` : summary
+    `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Favored` --> `ModifierSummary` : summary
+    `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Marked` --> `ModifierSummary` : summary
+    `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
+    `Modifier.NoHealing` --> `ModifierSummary` : summary
+    `Modifier.NoOpportunityAttacks` --> `ModifierSummary` : summary
+    `Modifier.NoSpells` --> `ModifierSummary` : summary
+    `Modifier.OpenToTheNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Resists` --> `ModifierSummary` : summary
+    `Modifier.RoughGround` --> `ModifierSummary` : summary
+    `Modifier.Slowed` --> `ModifierSummary` : summary
+    `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
+    `Modifier` --> `ModifierSummary` : summary
 ```

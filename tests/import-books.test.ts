@@ -100,6 +100,31 @@ describe("subclasses printed alone in a book", () => {
     ).toContain("artificer-bone-binder-bind");
   });
 
+  it('reads a heading that adds "Subclass" after the class', () => {
+    const [blade] = parseSubclassesFromHtml(
+      `<h2>Paladin</h2>
+       <h3>Oath of the Grey Blade (Paladin Subclass)</h3>
+       <h4>Level 1: Cold Coil</h4><p>A coil.</p>
+       <h4>Level 3: Runes</h4><p>Runes.</p>`,
+      "my-book",
+      ["phb:class/paladin"],
+    );
+    expect(blade?.entry).toMatchObject({
+      name: "Oath of the Grey Blade",
+      class: "phb:class/paladin",
+      levels: [
+        {
+          level: 1,
+          grants: ["my-book:feature/paladin-oath-of-the-grey-blade-cold-coil"],
+        },
+        {
+          level: 3,
+          grants: ["my-book:feature/paladin-oath-of-the-grey-blade-runes"],
+        },
+      ],
+    });
+  });
+
   it("doesn't mistake a chapter heading for a subclass", () => {
     expect(
       parseSubclassesFromHtml(subclassPage, "my-book", knownClasses).map(
@@ -351,6 +376,57 @@ describe("origins in other books", () => {
       ],
       ["text", []],
     ]);
+  });
+
+  it("finds traits a level under a heading such as renown, with italic bold labels", () => {
+    const page = `
+      <h2>Bog Folk</h2><p>Folk of the bog.</p>
+      <h3>Bog Folk Renown</h3><p>Your renown begins at 3.</p>
+      <h4>Bog Folk Traits</h4>
+      <div class="condensed-group">
+        <p><strong>Creature Type:</strong> Humanoid</p>
+        <p><strong>Size:</strong> Small</p><p><strong>Speed:</strong> 30 feet</p>
+      </div>
+      <p><em><strong>Webbed Feet. </strong></em>You swim.</p>
+      <p><em><strong>Bog Lineage.</strong></em> Choose one:</p>
+      <p><strong>Mire Folk.</strong> You hide in mud.</p>`;
+    const [folk, ...others] = parseSpeciesFromHtml(page, "my-book");
+    expect(others).toEqual([]);
+    expect(folk?.entry).toMatchObject({
+      name: "Bog Folk",
+      creatureType: "Humanoid",
+      size: "small",
+      traits: [
+        "my-book:feature/bog-folk-webbed-feet",
+        "my-book:feature/bog-folk-bog-lineage",
+      ],
+    });
+    expect(
+      parseSpeciesTraits(page, "my-book").map((item) => item.slug),
+    ).toEqual(["bog-folk-webbed-feet", "bog-folk-bog-lineage"]);
+  });
+
+  it("names a species by the heading that introduces it, not the traits that send it on", () => {
+    const [species, ...others] = parseSpeciesFromHtml(
+      `<h2>Gnome</h2><p>Gnomes tinker.</p>
+       <h3>Clockgnome</h3><p>Some gnomes are clockwork.</p>
+       <h3>Gnome Traits</h3>
+       <p>You have the Gnome traits from the Player's Handbook. If you are a Clockgnome, you instead have the traits below.</p>
+       <h4>Clockgnome Traits</h4>
+       <p><strong>Creature Type:</strong> Construct</p>
+       <p><strong>Size:</strong> Small</p><p><strong>Speed:</strong> 30 feet</p>
+       <p><em><strong>Wound Up.</strong></em> You tick.</p>
+       <h2>Goblin</h2>`,
+      "my-book",
+    );
+    expect(others).toEqual([]);
+    expect(species?.entry).toMatchObject({
+      id: "my-book:species/clockgnome",
+      name: "Clockgnome",
+      creatureType: "Construct",
+      text: "Gnomes tinker.\nSome gnomes are clockwork.",
+      traits: ["my-book:feature/clockgnome-wound-up"],
+    });
   });
 
   it("uses the name when a species prints nothing before its traits", () => {

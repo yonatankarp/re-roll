@@ -126,10 +126,13 @@ internal fun sceneGearActions(state: DndState, rulebook: Rulebook): List<SceneAc
         .map { SceneAction(it.option, DndEffect.ChangeGear(it), needsRest = it.takesARest) }
     val hurt = player.hp < player.maxHp(rulebook)
     val drinks = player.inventory.items.distinct().filter { hurt && rulebook.item(it)?.healing != null }.map { potion ->
-        SceneAction(Option(Option.Id("drink:$potion"), "Drink ${rulebook.itemNamed(potion).name}"), DndEffect.Drink(potion))
+        SceneAction(Option(drinking(potion), "Drink ${rulebook.itemNamed(potion).name}"), DndEffect.Drink(potion))
     }
     return changes + drinks
 }
+
+/** The answer, between a scene's choices, that has the player drink [potion]. */
+fun drinking(potion: ContentId): Option.Id = Option.Id("drink:$potion")
 
 /** The pack once [item] is taken out of it and put on: putting on armour or a shield stows whatever of it was worn. */
 internal fun Actor.stowedAfterEquipping(item: ContentId, rulebook: Rulebook): List<ContentId> {

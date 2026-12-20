@@ -12,11 +12,30 @@ private val ITS_NEXT_TURN_START = Lasts.Until("itsNextTurnStart")
 
 /**
  * What a hit of a spell attack leaves on its target, as the rules play it: until its caster's next turn ends, the next
- * attack roll against it has Advantage, or it regains no Hit Points; damage of dice alone once, at the end of its next
- * turn; or no Opportunity Attacks until its own next turn starts. Any other effect is told and left off, and the spell
+ * attack roll against it has Advantage, it regains no Hit Points, or it has a condition; damage of dice alone once, at
+ * the end of its next turn; or no Opportunity Attacks until its own next turn starts. Any other effect is told and left off, and the spell
  * plays without it.
  */
-internal val ON_HIT: Reads<OnHit> = kinded(mapOf("modifier" to { modifierEffect(HIT_MODIFIER) }), KnownKinds.effects)
+internal val ON_HIT: Reads<OnHit> = kinded(
+    mapOf("modifier" to { modifierEffect(HIT_MODIFIER) }, "applyCondition" to { afflicting() }),
+    KnownKinds.effects,
+)
+
+// A condition given until the caster's next turn ends, with nothing else to how it lasts or ends; else it is told.
+private fun Keys.afflicting(): OnHit? {
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    val lasts = optional("duration", LASTS)
+    val other = tells {
+        notPlayed(
+            "repeatSave", "shake", "endsOnDamage", "saveOnDamage", "cantStand", "secondFailure", "endSave", "hpAtMost",
+            "hpAbove", "option", "flee", "actionSave", "escape", "failExhaustion", "clings", "web", "maxSize", "endsOnSpell",
+            "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish",
+        )
+    }
+    if (!has("duration")) tellWhole("applyCondition")
+    if (lasts != null && lasts != NEXT_TURN_END) tellAt("duration", "duration")
+    return if (condition != null && lasts == NEXT_TURN_END && !other) OnHit.Afflicts(condition) else null
+}
 
 private val HIT_MODIFIER: Reads<(Lasts) -> OnHit?> = kinded(
     mapOf(

@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
  * Where a party member steps when it sees no foe but the fight goes on: along the shortest walk to the nearest square
- * the party doesn't see now, as far as it can go this turn. Null in a fight with no fog, for a monster, with no foe
+ * the party doesn't see now, through difficult terrain and the ground a spell roughened, as far as it can go this turn. Null in a fight with no fog, for a monster, with no foe
  * standing, or with nowhere left to look.
  */
 internal fun DndState.searchStep(actor: Actor, rulebook: Rulebook): Square? {
@@ -18,7 +18,7 @@ internal fun DndState.searchStep(actor: Actor, rulebook: Rulebook): Square? {
     if (combat.order.map(actors::getValue).none { it.side != actor.side && !it.isDown }) return null
     val seen = partySight(rulebook).squares
     val walls = combat.terrain.walls.squares
-    val nearest = combat.terrain.reachable(here, Int.MAX_VALUE, walls, emptySet(), squeeze = false, jump = null)
+    val nearest = ground.reachable(here, Int.MAX_VALUE, walls, emptySet(), squeeze = false, jump = null)
         .filter { it.square !in seen }
         .minByOrNull { it.feet } ?: return null
     val moves = actor.squaresToMove(this, rulebook).map { it.reach.square }.toSet()

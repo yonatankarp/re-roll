@@ -25,6 +25,10 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
     fun doubledAverage(numbers: Numbers): Int =
         (rolled?.doubledAverage(numbers) ?: 0) + 2 * (bonus?.evaluate(numbers) ?: 0)
 
+    /** What it comes to on average for the creature with [numbers], its dice rolled [times] over, never its bonus. */
+    fun averageAt(numbers: Numbers, times: Int): Double =
+        (rolled?.averageAt(numbers, times) ?: 0.0) + (bonus?.evaluate(numbers) ?: 0)
+
     /** The dice it rolls for the creature with [numbers]: none when it rolls none, as when its scaling number counts none. */
     fun diceFor(numbers: Numbers): DiceExpression? = rolled?.diceFor(numbers)
 
@@ -36,6 +40,10 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
         internal fun roll(numbers: Numbers, dice: Dice, times: Int): Int = diceFor(numbers)?.roll(dice, times) ?: 0
 
         internal fun doubledAverage(numbers: Numbers): Int = diceFor(numbers)?.let { it.count * (it.die.sides + 1) } ?: 0
+
+        /** What its dice come to on average for the creature with [numbers], rolled [times] over. */
+        internal fun averageAt(numbers: Numbers, times: Int): Double =
+            diceFor(numbers)?.let { it.count * times * (it.die.sides + 1) / 2.0 } ?: 0.0
 
         /** The dice rolled for the creature with [numbers]; none when its scaling number counts fewer than one. */
         internal fun diceFor(numbers: Numbers): DiceExpression? {

@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // Hiding in a fight: who may try, the Stealth check, and giving oneself away.
 
 /** What the Hide's effects come from, whether it was taken with the action or the Bonus Action. */
-internal val HIDE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:hide")
+internal val HIDE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.ofTactic("hide")
 
 /**
  * Whether [this] creature may Hide: not when it is hidden already, and only when each foe still standing is Blinded

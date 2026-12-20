@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -14,8 +15,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
-// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
-// of Faith, which a cleric may learn; and the ranger's Hunter's Mark.
+// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
+// Thunderwave, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -35,6 +37,23 @@ fun spellAttack(
     onHit: Spell.Resolution.Attack.OnHit? = null,
     halvesOnAMiss: Boolean = false,
 ) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
+
+/** The spell attack [this] spell makes. */
+val Spell.attack: Spell.Resolution.Attack
+    get() = when (val resolves = resolves) {
+        is Spell.Resolution.Attack -> resolves
+        is Spell.Resolution.Save, is Automatic -> error("$id makes no spell attack")
+    }
+
+/** The damage a failed save against [this] spell takes. */
+val Spell.failedSaveDamage: Spell.Resolution.Save.OnFail.Damages
+    get() = when (val resolves = resolves) {
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
+            is Spell.Resolution.Save.OnFail.Damages -> failed
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
+        }
+        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
+    }
 
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
@@ -96,12 +115,37 @@ val SACRED_FLAME = Spell(
     ),
 )
 
+/**
+ * A cantrip, 60 feet: one foe makes a Wisdom save or takes 1d6 Psychic, 1d6 more at each tier, and its next attack roll
+ * before the end of the caster's next turn has Disadvantage.
+ */
+val VICIOUS_MOCKERY = Spell(
+    spellId("vicious-mockery"), Spell.Level.of(0), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6"),
+            Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
+        ),
+    ),
+)
+
+/**
+ * Level 1, 60 feet: a spell attack of 2d8 Poison, 1d8 more for each higher slot, and a hit leaves the target Poisoned
+ * until the end of the caster's next turn.
+ */
+val RAY_OF_SICKNESS = spellAttack(
+    spellId("ray-of-sickness"), Spell.Level.of(1), DiceExpression.of("2d8"), DamageType.Poison, null, range = 60,
+    upcast = DiceExpression.of("1d8"),
+    onHit = Spell.Resolution.Attack.OnHit.Afflicts(Condition.Poisoned),
+)
+
 /** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
 val CURE_WOUNDS = Spell(
     spellId("cure-wounds"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        healing = Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
     ),
 )
 
@@ -111,9 +155,9 @@ val CURE_WOUNDS = Spell(
  */
 val HEALING_WORD = Spell(
     spellId("healing-word"), Spell.Level.of(1), 60,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        healing = Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
     ),
     Spell.CastingTime.BonusAction,
 )
@@ -131,23 +175,85 @@ val FLAT_BOLT =
 /** Level 1, 120 feet: three darts of 1d4 + 1 Force at foes, one more for each higher slot level. */
 val MAGIC_MISSILE = Spell(
     spellId("magic-missile"), Spell.Level.of(1), 120,
-    Automatic(
-        Spell.Side.Foes, Spell.Targets.Darts(3),
+    Automatic.Darts(
+        Spell.Targets.Darts(3),
         Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
-        emptyList(), moreTargets = 1,
+        moreTargets = 1,
     ),
 )
 
 /** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
 val BLESS = Spell(
     spellId("bless"), Spell.Level.of(1), 30,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(3), null,
-        listOf(
-            RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
-            RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(3),
+        Automatic.Bonuses(
+            listOf(
+                RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
+                RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+            ),
         ),
         moreTargets = 1,
+    ),
+    concentration = 1,
+)
+
+/**
+ * Level 1, from the caster: every creature in a cube of 15 feet beside it makes a Constitution save, taking 2d8 Thunder
+ * and pushed 10 feet away on a failure, half on a success; 1d8 more for each level of a higher slot.
+ */
+val THUNDERWAVE = Spell(
+    spellId("thunderwave"), Spell.Level.of(1), 15,
+    Spell.Resolution.Save(
+        Ability.Constitution,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("2d8"), DamageType.Thunder, null, Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway(10),
+            DiceExpression.of("1d8"), halved = true,
+        ),
+        Spell.Resolution.Save.Cube(15),
+    ),
+)
+
+/**
+ * Level 1, 60 feet: a foe makes a Wisdom save, taking 3d6 Psychic (1d6 more for each higher slot level) and fleeing from
+ * the caster with its Reaction on a failure, half on a success.
+ */
+val DISSONANT_WHISPERS = Spell(
+    spellId("dissonant-whispers"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("3d6"), DamageType.Psychic, null, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction,
+            DiceExpression.of("1d6"), halved = true,
+        ),
+    ),
+)
+
+/**
+ * Level 1, a touch: a foe makes a Constitution save, taking 2d10 Necrotic (1d10 more for each higher slot level) on a
+ * failure, half on a success.
+ */
+val INFLICT_WOUNDS = Spell(
+    spellId("inflict-wounds"), Spell.Level.of(1), 5,
+    Spell.Resolution.Save(
+        Ability.Constitution,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("2d10"), DamageType.Necrotic, null, upcast = DiceExpression.of("1d10"), halved = true,
+        ),
+    ),
+)
+
+/**
+ * Entangle: a cube of 20 feet round a point within 90 feet whose ground is Difficult Terrain while its caster
+ * concentrates, every creature in it but the caster making a Strength save or Restrained for as long, until it breaks
+ * free with a Strength (Athletics) check; a minute at most.
+ */
+val ENTANGLE = Spell(
+    spellId("entangle"), Spell.Level.of(1), 90,
+    Spell.Resolution.Save(
+        Ability.Strength,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
+        Spell.Resolution.Save.RoughCube(20),
     ),
     concentration = 1,
 )
@@ -181,12 +287,26 @@ val HIDEOUS_LAUGHTER = Spell(
     concentration = 1,
 )
 
+/**
+ * Level 1, 60 feet: a foe makes a Wisdom save or follows the command its caster picks on its next turn: to halt, or to
+ * grovel.
+ */
+val COMMAND = Spell(
+    spellId("command"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Commanded(
+            listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
+        ),
+    ),
+)
+
 /** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
 val SHIELD = Spell(
     spellId("shield"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        ward = Automatic.Ward.RaisedArmorClass(5),
+    Automatic.Gives(
+        Spell.Side.Itself, Spell.Targets.Creatures(1),
+        Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
 )
@@ -194,9 +314,9 @@ val SHIELD = Spell(
 /** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        ward = Automatic.Ward.BaseArmorClass(13),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Ward.BaseArmorClass(13),
     ),
 )
 
@@ -206,15 +326,15 @@ val MAGE_ARMOR = Spell(
  */
 val AID = Spell(
     spellId("aid"), Spell.Level.of(2), 30,
-    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList(), toughness = Automatic.Toughness(5)),
+    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(3), Automatic.Toughness(5)),
 )
 
 /** Level 2, a touch, the Bonus Action: one of the caster's side is rid of Blinded, Deafened, Paralyzed or Poisoned. */
 val LESSER_RESTORATION = Spell(
     spellId("lesser-restoration"), Spell.Level.of(2), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        cure = Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
     ),
     Spell.CastingTime.BonusAction,
 )
@@ -222,7 +342,7 @@ val LESSER_RESTORATION = Spell(
 /** Level 1, 60 feet, the Bonus Action: one of the caster's side has an Armor Class 2 higher while the caster concentrates. */
 val SHIELD_OF_FAITH = Spell(
     spellId("shield-of-faith"), Spell.Level.of(1), 60,
-    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
+    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(1), Automatic.Ward.HeldArmorClass(2)),
     Spell.CastingTime.BonusAction,
     concentration = 10,
 )
@@ -233,10 +353,33 @@ val SHIELD_OF_FAITH = Spell(
  */
 val HUNTERS_MARK = Spell(
     spellId("hunter-s-mark"), Spell.Level.of(1), 90,
-    Automatic(
-        Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
-        mark = Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+    Automatic.Gives(
+        Spell.Side.Foes, Spell.Targets.Creatures(1),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force, moves = true),
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,
+)
+
+/**
+ * Level 1, a Bonus Action, 90 feet: one foe is cursed while its caster keeps Concentration, an hour at most; each hit its
+ * caster lands on it deals 1d6 Necrotic more, and its checks with the ability its caster picks have Disadvantage. The
+ * curse moves with the Bonus Action once no creature still standing bears it, on a turn after the one its bearer dropped
+ * on.
+ */
+val HEX = Spell(
+    spellId("hex"), Spell.Level.of(1), 90,
+    Automatic.Gives(
+        Spell.Side.Foes, Spell.Targets.Creatures(1),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true, laterTurn = true),
+    ),
+    Spell.CastingTime.BonusAction,
+    concentration = 60,
+)
+
+/** Level 1, a Bonus Action, on its caster alone: its hits with weapons deal 1d4 Radiant more for a minute, with no Concentration. */
+val DIVINE_FAVOR = Spell(
+    spellId("divine-favor"), Spell.Level.of(1), 5,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Favor(DiceExpression.of("1d4"), DamageType.Radiant, 1)),
+    Spell.CastingTime.BonusAction,
 )

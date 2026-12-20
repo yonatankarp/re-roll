@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Files
 import java.nio.file.Path
@@ -27,8 +28,8 @@ import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/** The repository, whose `plugins/rules/srd52` holds the SRD 5.2 as it ships. */
-private val SRD52: Path =
+/** The SRD 5.2 as it ships, the repository's `plugins/rules/srd52`. */
+internal val SRD52: Path =
     Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" }).resolve("plugins/rules/srd52")
 
 @OptIn(ExperimentalPathApi::class)
@@ -73,9 +74,9 @@ fun Path.content(
     story: StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> = DndFiles,
     adventure: String = "a",
 ): DndContent {
-    val catalog = scanPlugins(this, listOf("plugins"))
+    val catalog = scanPlugins(Folders(this), listOf("plugins"))
     return when (val selection = Selection.of(catalog.installed, PluginId.of(adventure), listOf(DEFINITION))) {
-        is Selection.Selected -> readContent(this, catalog, selection, RecordedEntries, story)
+        is Selection.Selected -> readContent(Folders(this), catalog, selection, RecordedEntries, story)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
 }

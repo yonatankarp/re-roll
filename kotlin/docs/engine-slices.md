@@ -2841,7 +2841,7 @@ Could not place, because each waits on something no slice here brings:
 - **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
   system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
   loads with no system.
-- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution` (`precedence` is kept since slice 33).
+- **Manifest fields nothing reads before milestone A**: `distribution`, `edition` (`precedence` is kept since slice 33, `attribution` since U12b, for About).
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
   passes two, an adventure and a book. `Selection.of` takes one.
@@ -2874,7 +2874,7 @@ Could not place, because each waits on something no slice here brings:
 - **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
   asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
   the game state.
-- **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), coverage (with world plugins and the library), the importer, narration.
+- **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), ~~coverage and the book manifest~~ (#281, section 57), the importer, narration.
 - **`suspend` ports**, when a browser target is added.
 - **`adapters/input/compose-ui`, `app/desktop`.**
 
@@ -2923,7 +2923,9 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
    move the packs under `kotlin/testing/`; two copies would drift. *Settled* (#244, the owner, 2026-12-08): the
    packs are copied byte for byte to `kotlin/testing/d6`, which every Kotlin test, the harness and the desktop game read,
-   so either implementation can be deleted without touching the other; the TypeScript keeps its own copy until it goes.
+   so either implementation can be deleted without touching the other. The TypeScript keeps its own copy in
+   `tests/fixtures/system-d6` for the loader tests left; nothing in Kotlin reads `../tests` (checked when the TS game
+   was deleted, 2026-12-19).
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.
@@ -4068,7 +4070,7 @@ first plugin, which are the same value by then (every plugin names one system).
 | 13 | `Library.of` reads plugins in `Selection.Selected.order`. |
 | 24 | The manifest's `kind` with the scan's check of it; the scan hands on every manifest in the order met, the later copies of an id included; a range or a version written with zeros before a number, and a number too large for an `Int`. |
 | 26 | Each finding as the TS issue (the table above; `InstalledTwice` with the first copy's folder); the scan's issues in place of `Missing` for a plugin whose manifest did not load, each time it is visited, and for each selected plugin after the load order's findings and before the SDK's. |
-| Later | `distribution`, `edition`, `attribution`, `precedence`; world plugins; several requested plugins. |
+| Later | `distribution`, `edition`, `precedence` (kept since slice 33); world plugins; several requested plugins. `attribution` is kept since U12b, for About. |
 
 ### For the D&D track, when it merges this
 
@@ -12089,6 +12091,54 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   folders of kinds not played, 31 libraries, 25 world plugins, 25 requirements of a world plugin), exit 1. Shipped plugins alone
   (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1
   at first, exit 0 since the validator round (both runs, books included, now exit 0).
+
+- **#281, library coverage, the book manifest, the books' pictures and the bundle guard (2026-12-19).** `yaml.library`
+  ports the coverage matcher and its report (`checkCoverage`, `CoverageReport`, `classifyBook`, `EntityIndex`,
+  `CoverageFile`) and the book manifest check (`checkManifests`, `ManifestReport`, `classifyItems`, `templateIds`),
+  over every plugin under the roots, world plugins' entries included, read as raw YAML (`shelf`); `checkPack` takes the
+  system's `CoverageSystem` (D&D's `dndCoverage` in `reroll-app/installed`) and the headless check prints the coverage
+  and manifest lines after the counts, on the error stream and exit 1 when either fails, "Library coverage: no books"
+  when there is no library. `PackFinding.LibraryCoverage` is gone. `bookPicturesOf` tells each `books/assets/…`
+  picture a plugin's own entry names that is not there (a lookup's `back` and rows' `art`), over the folders of kinds
+  not played too. The desktop's `BundledContentTest` adds what `check-bundle` guarded: every carried manifest
+  `distribution: shipped`, no `books` or `private` folder carried, no link in the shipped folders.
+  Differences, recorded: the values "the system plays" are the Kotlin rules' (14 conditions, 18 skills, 14 creature
+  types, 7 weapon properties, 8 masteries) with what the content writes beside them, exhaustion and the heavy, loading
+  and range properties, so the same 15 conditions and 10 properties as the old list must each name an entity; `\s` in the hand-written and the
+  coverage files' patterns stands for the spaces the old patterns matched, no-break space included; a pattern that is
+  no pattern is a flaw of its rule, not a crash; the coverage and manifest files' flaws are worded by the reader kit,
+  not by zod; the books' pictures are looked for in every own entry of every plugin, whether its run is read or not
+  (one needing a world plugin, or refused), in the folders of the system's kinds, the kinds not played and the world
+  kinds, and in every world plugin's entries. Measured against the owner's books: the coverage and manifest lines
+  (33 books, 19504 headings, 0 missing; 31 manifests, 0 missing, 0 unmapped) are the old check's, line for line, and
+  0 issues, as the old check. Tests: `yaml.library`'s `MatcherTest` (9), `ClassifyTest` (6), `CoverageReportTest` (7),
+  `ManifestTest` (7), from the old tests' cases; `BookPictureCheckTest` (4); `CheckPackProgramTest` (+2). Planted, each
+  killed: lore linked unasked, the always-structural wording dropped, world entries not their book's, a rule's `from`
+  ignored, a reprint of the same edition allowed, `-ies` singulars, loose keys reaching other books unasked, a family
+  with several stat blocks linked, the level-suffixed id tried second, repeated heading ids not numbered.
+- **#281, the plugins that need a world plugin read (2026-12-19).** No rule system reads world plugins' lore, so
+  `checkPack` drops each manifest's requirements on a world plugin before choosing its run, and tells each such
+  requirement once (`NeedsWorld`, not played yet); the rest of the plugin is read and checked as any other. The kernel,
+  `Selection` and the readers are unchanged. `PackReport.unread` is gone. On the owner's books this reads all 48
+  plugins, and the Kotlin readers refuse 154 things the old check read (P1's refusals and the story reader's gaps,
+  sent to the rules session as requests), so the check fails there until they are read.
+- **#281 C4, references of kinds not read (2026-12-19).** `checkPack` takes `UnreadReference`s, where entries of a
+  folder not read name other entries (D&D's: a sidekick class's `levels` then `features`), and tells each id one of
+  a loaded plugin's own entries names there that its run does not hold, "unknown reference", as the old loader's
+  reference check did. Difference, recorded: the old check also told a reference to a plugin not required
+  ("needs its plugin in requires"); this one does not, until the kind has a reader. On the owner's books: none.
+  Test: `ReferenceCheckTest` (1).
+- **#281, the review's findings (books `audit/checkpack-review.md`, 2026-12-19).** A row whose table is written empty
+  is told without brackets, as before; a template's `{pathN}` past any whole number names no heading rather than
+  throwing; the books' pictures are looked for in world plugins' entries and world-kind folders; the four played values
+  the first port dropped are held again; the bundle guard reads each carried manifest as YAML. A test now holds each of
+  the review's 16 surviving rules (sections inclusive at both ends, the suffix match's length guard and single hit, a
+  leading "the", every trailing group, family members told, a manifest rule's level, `from` by plugin id, heading
+  emphasis, a row's table, an adventure's entries without `library`, a coverage file's edition, a world plugin's first
+  owner, a refused coverage file told by the manifest check, a site's keyed areas); each planted again, each killed.
+  Left as recorded: `shelf` keeps a plugin whose manifest the scan refuses (the scan's finding fails the check all the
+  same); a picture path with a no-break space, a folder named like a picture, and a manifest file named only
+  `.manifest.yaml` differ from the old check at edges no book reaches.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

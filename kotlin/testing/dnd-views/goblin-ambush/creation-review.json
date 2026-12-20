@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:build:player:sheet",
     "actor": "player",
+    "prompt": "Make your hero.",
     "options": [
       "accept"
     ],

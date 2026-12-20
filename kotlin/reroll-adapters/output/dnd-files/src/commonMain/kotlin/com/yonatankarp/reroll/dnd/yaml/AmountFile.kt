@@ -4,7 +4,9 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -22,22 +24,45 @@ internal val FORMULA: Reads<Formula> = Keys.map {
 
 /**
  * How much an effect gives: `dice`, as many as a scaling number says where `diceCount` names one, a `bonus`, or both.
- * The other ways dice are rolled (a die size from a scaling number, rerolls, the highest faces, dice that explode or
- * count twice, half of them) are not played yet.
+ * The other ways dice are rolled (as many as an ability's modifier, a die size from a scaling number, rerolls, the
+ * highest faces, dice that explode or count twice, half of them) are not played yet. Dice as many as an ability's
+ * modifier leave the whole amount off, since one set of them would give less than is written.
  */
 internal val AMOUNT: Reads<Amount> = Keys.map {
     val dice = optional("dice", DICE)
-    val countFrom = optional("diceCount", SCALING_KEY)
+    val toldBeforeCount = told
+    val countFrom = optional("diceCount", DICE_COUNT)
+    val countedByModifier = told != toldBeforeCount
     val bonus = optional("bonus", FORMULA)
     notPlayed(*KnownKeys.rolled.without("dice", "diceCount"))
     val rolled = dice?.let { Amount.Rolled(it, countFrom) }
     when {
         countFrom != null && !has("dice") -> refuse("diceCount", Problem.InvalidInput)
         !has("dice") && !has("bonus") -> refuseWhole(Problem.InvalidInput)
-        rolled == null && bonus == null -> null
+        countedByModifier || rolled == null && bonus == null -> null
         else -> Amount(rolled, bonus)
     }
 }
+
+/** An amount that adds a `bonus` and rolls no dice; each way of rolling dice written is told. */
+internal val FLAT_AMOUNT: Reads<Formula> = Keys.map {
+    val bonus = required("bonus", FORMULA)
+    notPlayed(*KnownKeys.rolled)
+    bonus?.takeIf { allPlayed }
+}
+
+// As many dice as a scaling number says, by its key; as many as an ability's modifier, as `mod:wis`, is told.
+private val DICE_COUNT: Reads<ScalingKey> = { value, at, found ->
+    val written = (value as? Yaml.Text)?.text
+    val ability = written?.takeIf { it.startsWith(MODIFIER_COUNT) }?.removePrefix(MODIFIER_COUNT)
+    if (ability != null && ability in Words.abilities) {
+        null.also { found.notPlayed += NotPlayedYet(at, "diceCount") }
+    } else {
+        SCALING_KEY(value, at, found)
+    }
+}
+
+private const val MODIFIER_COUNT = "mod:"
 
 /** A scaling number's key, as sneakAttackD6. */
 internal val SCALING_KEY: Reads<ScalingKey> = { value, at, found ->

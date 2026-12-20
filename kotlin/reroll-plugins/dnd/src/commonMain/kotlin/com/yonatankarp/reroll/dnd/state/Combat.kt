@@ -61,52 +61,68 @@ class Combat(
      * The turn at [index] of [round], every round begun since this one a calm one so far, and the one whose turn it
      * now is yet to move.
      */
-    internal fun at(index: Int, round: Int) = Combat(
-        encounter, order, index, round, placement, terrain, options, loot, calmRounds + round - this.round,
-        moved - order[index], partyShare, dropped, picture,
+    internal fun at(index: Int, round: Int) = copy(
+        index = index,
+        round = round,
+        calmRounds = calmRounds + round - this.round,
+        moved = moved - order[index],
     )
 
     /** The same fight with its calm broken. */
-    internal fun hurt() =
-        Combat(encounter, order, index, round, placement, terrain, options, loot, 0, moved, partyShare, dropped, picture)
+    internal fun hurt() = copy(calmRounds = 0)
 
     /** The same fight with [actor] on [square], having moved [feet] more this turn. */
-    internal fun movedTo(actor: ActorId, square: Square, feet: Int) = Combat(
-        encounter, order, index, round, Placement(placement.grid, placement.positions + (actor to square)), terrain,
-        options, loot, calmRounds, moved + (actor to moved(actor) + feet), partyShare, dropped, picture,
+    internal fun movedTo(actor: ActorId, square: Square, feet: Int) = copy(
+        placement = Placement(placement.grid, placement.positions + (actor to square)),
+        moved = moved + (actor to moved(actor) + feet),
     )
 
     /** The same fight with the party taking [share] of the damage it is dealt (null: the difficulty's own). */
-    internal fun sharing(share: PartyShare?) = Combat(
-        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, share, dropped, picture,
-    )
+    internal fun sharing(share: PartyShare?) = copy(partyShare = share)
 
     /** The same fight with [item] lying on [at], thrown by [by]. */
-    internal fun landed(item: ContentId, at: Square, by: ActorId) = Combat(
-        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, partyShare,
-        dropped + Dropped(item, at, by), picture,
-    )
+    internal fun landed(item: ContentId, at: Square, by: ActorId) = copy(dropped = dropped + Dropped(item, at, by))
 
     /** The same fight with the weapon at [place] among the dropped picked up. */
-    internal fun pickedUp(place: Int) = Combat(
-        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, partyShare,
-        dropped.filterIndexed { at, _ -> at != place }, picture,
-    )
+    internal fun pickedUp(place: Int) = copy(dropped = dropped.filterIndexed { at, _ -> at != place })
 
     /**
      * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
      * it is the other's turn now when it was one's.
      */
-    internal fun swapped(one: ActorId, other: ActorId) = Combat(
-        encounter,
-        order.map {
+    internal fun swapped(one: ActorId, other: ActorId) = copy(
+        order = order.map {
             when (it) {
                 one -> other
                 other -> one
                 else -> it
             }
         },
-        index, round, placement, terrain, options, loot, calmRounds, moved, partyShare, dropped, picture,
+    )
+
+    private fun copy(
+        order: List<ActorId> = this.order,
+        index: Int = this.index,
+        round: Int = this.round,
+        placement: Placement = this.placement,
+        calmRounds: Int = this.calmRounds,
+        moved: Map<ActorId, Int> = this.moved,
+        partyShare: PartyShare? = this.partyShare,
+        dropped: List<Dropped> = this.dropped,
+    ) = Combat(
+        encounter = encounter,
+        order = order,
+        index = index,
+        round = round,
+        placement = placement,
+        terrain = terrain,
+        options = options,
+        loot = loot,
+        calmRounds = calmRounds,
+        moved = moved,
+        partyShare = partyShare,
+        dropped = dropped,
+        picture = picture,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&

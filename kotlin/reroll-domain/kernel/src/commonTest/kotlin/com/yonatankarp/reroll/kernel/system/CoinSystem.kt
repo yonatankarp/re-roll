@@ -104,6 +104,7 @@ internal object CoinSystem : GameSystem<Coin, Toss, Nothing, Spin, Nothing, Noth
     // A toss changes no coin.
     override fun applyEvent(state: Coin, event: Landed) = state
 
+    // Asked to spin again, the coin answers with as many turns as it has faces, whatever it was offered.
     override fun decidePolicy(decision: Decision<Spin, Again>, state: Coin, dice: Dice): Option.Id =
-        decision.options.first().id
+        Option.Id(state.faces.size.toString())
 }

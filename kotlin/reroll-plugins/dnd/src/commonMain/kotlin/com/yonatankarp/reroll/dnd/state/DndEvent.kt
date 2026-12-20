@@ -32,9 +32,11 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] took [amount] damage of [type] after its defences. A [critical] hit fails two Death Saving Throws of a
-     * dying party member, not one; [massive] damage kills outright, as three failures. The [type] is null in a save
-     * from before damage kept its type.
+     * The [actor] took [amount] damage of [type] after its defences, as a [critical] hit or not, [massive] enough to kill
+     * outright or not, leaving its Death Saving Throws [deathSaves] when it changed them; null when it left them as they
+     * were. A save made before damage kept them has none, and since the rules, not the fold, work the failures out, such
+     * a save loads each hit on a dying party member without the Death Saving Throws it failed. The [type] is null in a
+     * save from before damage kept its type.
      */
     data class Damaged(
         override val actor: ActorId,
@@ -42,6 +44,7 @@ sealed interface DndEvent : SystemEvent {
         val critical: Boolean,
         val massive: Boolean,
         val type: DamageType? = null,
+        val deathSaves: Actor.DeathSaves? = null,
     ) : ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }
@@ -78,6 +81,30 @@ sealed interface DndEvent : SystemEvent {
         ToActor
 
     /**
+     * The [effect] on the [actor] ran out, every copy of it and nothing else: its time was up, or the creature took damage
+     * that ends it; told to no one.
+     */
+    data class EffectRanOut(override val actor: ActorId, val effect: ActiveEffect) : ToActor
+
+    /**
+     * The [effect] on the [actor], lasting until the end of its caster's next turn, lasts until the end of this one, as
+     * that turn has started.
+     */
+    data class EffectNarrowed(override val actor: ActorId, val effect: ActiveEffect) : ToActor {
+        init {
+            require(effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds) {
+                "Only an effect lasting until the end of its caster's next turn narrows, not one lasting ${effect.lasts}"
+            }
+        }
+    }
+
+    /**
+     * The halt [caster]'s command left on the [actor] ended, as the turn it held ended; anything else the command left,
+     * as a grovelling creature's Prone, stays.
+     */
+    data class HaltEnded(override val actor: ActorId, val caster: ActorId) : ToActor
+
+    /**
      * The effects [source] left on the [actor], which it extends turn by turn itself, as Rage, last until the end of its
      * next turn again.
      */
@@ -94,6 +121,16 @@ sealed interface DndEvent : SystemEvent {
 
     /** The [actor] gained [levels] of Exhaustion, or lost them when below 0. */
     data class ExhaustionChanged(override val actor: ActorId, val levels: Int) : ToActor
+
+    /**
+     * The [actor]'s Hit Points fell to [hp], its maximum, as what had raised that maximum ended with the fight; told to no
+     * one.
+     */
+    data class HitPointsLowered(override val actor: ActorId, val hp: Int) : ToActor {
+        init {
+            require(hp >= 0) { "Hit Points can't be $hp" }
+        }
+    }
 
     /** The sixth level of Exhaustion killed the [actor]. */
     data class ExhaustedToDeath(override val actor: ActorId) : ToActor
@@ -215,6 +252,20 @@ sealed interface DndEvent : SystemEvent {
     data class GoldSpent(val gold: Coins) : DndEvent
 
     /**
+     * The party is in the environmental [effects] from now on, as the story puts it there, and out of any it was in
+     * before: none leaves them otherwise.
+     */
+    class EnvironmentEntered(effects: List<ContentId>) : DndEvent {
+        val effects: List<ContentId> = effects.toList()
+
+        override fun equals(other: Any?): Boolean = other is EnvironmentEntered && other.effects == effects
+
+        override fun hashCode(): Int = effects.hashCode()
+
+        override fun toString(): String = "EnvironmentEntered($effects)"
+    }
+
+    /**
      * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
      * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
      * and in a save from before the pregen was kept. The [name] it goes by from now on; null for a hero whose class
@@ -265,6 +316,9 @@ sealed interface DndEvent : SystemEvent {
 
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
+
+    /** The story granted the [actor] the character [option], as a supernatural gift. */
+    data class OptionGranted(override val actor: ActorId, val option: ContentId) : ToActor
 
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor
@@ -359,7 +413,10 @@ sealed interface DndEvent : SystemEvent {
      */
     data object CombatEnded : DndEvent
 
-    /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
+    /**
+     * The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round, and that
+     * creature has its whole turn to spend. What runs out with it is logged after it ([EffectRanOut], [EffectNarrowed]).
+     */
     data object TurnAdvanced : DndEvent
 
     /** [actor] and [ally] traded places in the Initiative order, as Alert's Initiative Swap lets them. */

@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { z } from "zod";
 import { type Issue, zodIssues } from "../kernel/issues.ts";
 import type { Storage } from "../kernel/storage.ts";
-import type { GameSystem } from "../kernel/system.ts";
+import { ContentIdSchema, type GameSystem } from "../kernel/system.ts";
 import { WORLD_KINDS } from "../kernel/world.ts";
 import type { Catalog } from "../run/loader.ts";
 
@@ -28,6 +28,7 @@ export interface Entity {
   readonly edition: string;
   readonly library: readonly string[]; // heading ids the entity says it describes
   readonly about: readonly string[]; // a ruling's: the entity ids it rules on
+  readonly see?: string; // a world entry's: another book's fuller entry for the same thing
   readonly lore?: boolean; // a system's lore kind, such as a rules glossary term: linked only where a rule asks
   readonly reprint?: string; // an older entry's: its version in the edition the game plays
   readonly linkOnly?: boolean; // an adventure's own: linked only by its `library`, never matched by name
@@ -63,6 +64,8 @@ export const CoverageFileSchema = z.strictObject({
   links: z.record(z.string(), z.array(z.string())).optional(), // heading id -> entity ids
   // family id -> its stat blocks, where its section names them only in prose or in another book (#188)
   members: z.record(z.string(), z.array(z.string())).optional(),
+  // How to read the book's manifest of items: engine/tools/manifest.ts checks it.
+  manifest: z.unknown().optional(),
 });
 export type CoverageFile = z.infer<typeof CoverageFileSchema>;
 
@@ -429,6 +432,7 @@ export async function checkCoverage(
           name?: unknown;
           library?: unknown;
           about?: unknown;
+          see?: unknown;
           reprint?: unknown;
         } | null;
         if (typeof entry?.id !== "string") continue;
@@ -449,6 +453,7 @@ export async function checkCoverage(
           about: ids(entry.about),
           lore: lore.has(kind),
           ...(linkOnly ? { linkOnly } : {}),
+          ...(typeof entry.see === "string" ? { see: entry.see } : {}),
           ...(typeof entry.reprint === "string"
             ? { reprint: entry.reprint }
             : {}),
@@ -554,11 +559,21 @@ export async function checkCoverage(
         file: null,
         message: `${entity.id} rules on ${id}, which no entity has`,
       });
+    if (entity.see !== undefined && !index.byId.has(entity.see))
+      issues.push({
+        plugin: entity.plugin,
+        file: null,
+        message: `${entity.id} sees ${entity.see}, which no entity has`,
+      });
     const reprint =
       entity.reprint === undefined ? undefined : index.byId.get(entity.reprint);
+    // Another kind only by its whole id: a 2014 fighting style reprinted as a 2024 feat, Divine Smite as a spell.
+    const kindFits =
+      reprint?.kind === entity.kind ||
+      ContentIdSchema.safeParse(entity.reprint).success;
     if (
       entity.reprint !== undefined &&
-      (reprint?.kind !== entity.kind || reprint.edition === entity.edition)
+      (reprint === undefined || !kindFits || reprint.edition === entity.edition)
     )
       issues.push({
         plugin: entity.plugin,

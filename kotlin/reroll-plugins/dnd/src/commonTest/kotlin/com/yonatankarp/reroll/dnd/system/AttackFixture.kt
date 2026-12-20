@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
@@ -83,13 +84,15 @@ val IRONCLAD = Monster(
 )
 
 /**
- * A goblin warrior made up with [response] for its defences, [hp] Hit Points and a Scimitar dealing [damage], under
- * `test:monster/<name>`.
+ * A goblin warrior made up with [response] for its defences, [hp] Hit Points, a Scimitar dealing [damage], its
+ * [creatureType] and the saving throws it is proficient in ([saves]), under `test:monster/<name>`.
  */
 private fun aGoblinWarriorWith(
     response: DamageResponse = DamageResponse.None,
     hp: Int = 10,
     damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
+    creatureType: Monster.CreatureType? = Monster.CreatureType.Fey,
+    saves: Set<Ability> = emptySet(),
 ) = Monster(
     15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)))),
@@ -99,14 +102,15 @@ private fun aGoblinWarriorWith(
     damageResponse = response,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = creatureType,
+    saves = saves,
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
 
 private val SLASHING = setOf(DamageType.Slashing)
 
-/** Goblin warriors made up with defences or other damage, under their test ids. */
+/** Goblin warriors made up with defences, other damage or no creature type, under their test ids. */
 val MADE_UP_GOBLINS = mapOf(
     "two-part" to aGoblinWarriorWith(
         damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Poison)),
@@ -129,15 +133,17 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-resistant" to aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Radiant))),
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
+    "untyped" to aGoblinWarriorWith(creatureType = null),
+    "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
 
-/** The rules of a run with the SRD's pregens, monsters and gear, the ironclad, the Avatar of Death and goblins made up with defences. */
-val ARENA_RULES = DndSystem(
+/** The rulebook of a run with the SRD's pregens, monsters and gear, the ironclad, the Avatar of Death and goblins made up with defences. */
+val ARENA_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
             items = emptyMap(),
@@ -145,8 +151,10 @@ val ARENA_RULES = DndSystem(
     ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-    },
-)
+    }
+
+/** The rules of a run under [ARENA_RULEBOOK]. */
+val ARENA_RULES = DndSystem(ARENA_RULEBOOK)
 
 /** The player as [pregen], in its gear, with [effects] on it, at [hp] unless the test says otherwise. */
 fun thePlayer(

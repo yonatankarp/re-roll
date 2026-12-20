@@ -23,6 +23,10 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         is TurnChoice.HelpAttack -> tagged("helpAttack", "foe" to choice.foe.stored)
         is TurnChoice.HelpCheck -> tagged("helpCheck", "ally" to choice.ally.stored)
         is TurnChoice.Shake -> tagged("shake", "ally" to choice.ally.stored)
+        is TurnChoice.BreakFree -> tagged(
+            "breakFree", "caster" to choice.caster.stored, "source" to choice.source.toString().stored,
+            "skill" to choice.skill.name.stored, "dc" to choice.dc.value.stored,
+        )
         is TurnChoice.Stabilise -> tagged("stabilise", "ally" to choice.ally.stored)
         is TurnChoice.PickUp -> tagged("pickUp", "place" to choice.place.stored, "item" to choice.item.toString().stored)
         is TurnChoice.Grapple -> tagged("grapple", "foe" to choice.foe.stored, "dc" to choice.dc.value.stored)
@@ -44,6 +48,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             "extend", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
             "activation" to choice.activation.stored, "name" to choice.name.stored,
         )
+        is TurnChoice.MoveMark -> tagged(
+            "moveMark", "spell" to choice.spell.toString().stored, "target" to choice.target.stored, "looks" to choice.looks.stored,
+        )
         is TurnChoice.UseFeature -> tagged(
             "useFeature", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
             "activation" to choice.activation.stored, "name" to choice.name.stored,
@@ -58,18 +65,24 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             "slot" to choice.slot?.stored,
         )
         is TurnChoice.Cast -> tagged(
-            "cast", "spell" to choice.spell.toString().stored, "slot" to choice.slot?.stored,
-            "aim" to when (val aim = choice.aim) {
-                is TurnChoice.Cast.Aim.At -> tagged("at", "target" to aim.target.stored, "looks" to aim.looks.stored)
-                is TurnChoice.Cast.Aim.Choose -> when (val targets = aim.targets) {
-                    is Spell.Targets.Darts -> tagged("darts", "count" to targets.count.stored)
-                    is Spell.Targets.Creatures -> tagged("creatures", "count" to targets.count.stored)
-                }
-                TurnChoice.Cast.Aim.LowestHitPoints -> tagged("lowestHitPoints")
-                TurnChoice.Cast.Aim.Area -> tagged("area")
-            },
+            "cast", "spell" to choice.spell.toString().stored, "slot" to choice.slot?.stored, "aim" to choice.aim.stored,
+            "free" to choice.free.takeIf { it }?.stored,
+        )
+        is TurnChoice.Read -> tagged(
+            "read", "scroll" to choice.scroll.toString().stored, "name" to choice.name.stored, "aim" to choice.aim.stored,
         )
     }
+
+    private val TurnChoice.Cast.Aim.stored: Stored.Record
+        get() = when (this) {
+            is TurnChoice.Cast.Aim.At -> tagged("at", "target" to target.stored, "looks" to looks.stored)
+            is TurnChoice.Cast.Aim.Choose -> when (val targets = targets) {
+                is Spell.Targets.Darts -> tagged("darts", "count" to targets.count.stored)
+                is Spell.Targets.Creatures -> tagged("creatures", "count" to targets.count.stored)
+            }
+            TurnChoice.Cast.Aim.LowestHitPoints -> tagged("lowestHitPoints")
+            TurnChoice.Cast.Aim.Area -> tagged("area")
+        }
 
     fun read(fields: Fields): TurnChoice = fields.oneOf(READERS)
 
@@ -87,6 +100,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         "helpAttack" to { fields -> TurnChoice.HelpAttack(fields.actor("foe")) },
         "helpCheck" to { fields -> TurnChoice.HelpCheck(fields.actor("ally")) },
         "shake" to { fields -> TurnChoice.Shake(fields.actor("ally")) },
+        "breakFree" to { fields ->
+            TurnChoice.BreakFree(fields.actor("caster"), fields.value("source", ::storedSource), fields.value("skill", ::skill), fields.dc("dc"))
+        },
         "stabilise" to { fields -> TurnChoice.Stabilise(fields.actor("ally")) },
         "pickUp" to { fields -> TurnChoice.PickUp(fields.whole("place"), fields.value("item", item)) },
         "grapple" to { fields -> TurnChoice.Grapple(fields.actor("foe"), fields.dc("dc")) },
@@ -114,6 +130,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
                 fields.actor("user"), fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it },
             )
         },
+        "moveMark" to { fields ->
+            TurnChoice.MoveMark(fields.value("spell", ::spellId), fields.actor("target"), fields.record("looks") { it.looks() })
+        },
         "useFeature" to { fields ->
             TurnChoice.UseFeature(
                 fields.actor("user"), fields.value("feature", ::featureId), fields.whole("activation"),
@@ -127,7 +146,13 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             )
         },
         "cast" to { fields ->
-            TurnChoice.Cast(fields.value("spell", ::spellId), fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.slot())
+            TurnChoice.Cast(
+                fields.value("spell", ::spellId), fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.slot(),
+                fields.truthOrNull("free") ?: false,
+            )
+        },
+        "read" to { fields ->
+            TurnChoice.Read(fields.value("scroll", item), fields.value("name") { it }, fields.record("aim") { it.oneOf(CAST_AIMS) })
         },
     )
 

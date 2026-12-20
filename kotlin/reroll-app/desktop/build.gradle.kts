@@ -5,14 +5,10 @@ import org.gradle.maven.MavenPomArtifact
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.compose.multiplatform)
+    id("reroll.compose")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         // The composition root of the desktop game: the window, and the use cases over the adapters handed to the UI.
         jvmMain.dependencies {
@@ -28,12 +24,17 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
+            // ReRoll's time zone parameter, a kotlinx-datetime type, left to its default here.
+            implementation(libs.kotlinx.datetime)
         }
+        // The preferences' tests pass time with kotlinx.coroutines.test's experimental API.
+        jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
         jvmTest.dependencies {
-            implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
             // The preferences' moment of settling, passed in virtual time.
             implementation(libs.kotlinx.coroutines.test)
+            // The bundled plugins' manifests, read as YAML to see each is distributed as shipped.
+            implementation(libs.snakeyaml.engine.kmp)
         }
     }
 }
@@ -251,10 +252,9 @@ tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
     systemProperty("reroll.content", repository.path)
 }
 
+testsReadRepository(*shipped.toTypedArray())
+
 tasks.withType<Test> {
-    useJUnitPlatform()
-    systemProperty("reroll.repository", repository.path)
-    shipped.forEach { inputs.dir(repository.resolve(it)) }
     // What the installers bundle, so a test can see the notices go with the game.
     inputs.files(packs)
     systemProperty("reroll.bundled", packs.get().destinationDir.path)

@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 // Whom the player may Study with its action: each foe still standing that the party knows of, in the fight's order,
 // with the skill its creature type calls for: Arcana for a goblin (Fey), Nature for a giant fly (a Beast), Religion for
-// an avatar of death (Undead). The player on 5,5, its turn first.
+// an avatar of death (Undead), and History for a foe whose stat block prints no type. The player on 5,5, its turn first.
 
 private val FLY = ActorId("fly")
 
@@ -27,6 +27,19 @@ class StudyChoiceTest {
             aGoblin(AVATAR, statBlock = AVATAR_OF_DEATH) to Square(9, 1),
         )
         val expected = listOf(studyOption(GOBLIN), studyOption(FLY, "Nature"), studyOption(AVATAR, "Religion"))
+
+        // When
+        val actual = fight.studies()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a foe whose stat block prints no creature type is studied with history`() {
+        // Given
+        val fight = anArena(thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin(statBlock = testMonster("untyped")) to Square(5, 1))
+        val expected = listOf(studyOption(GOBLIN, "History"))
 
         // When
         val actual = fight.studies()

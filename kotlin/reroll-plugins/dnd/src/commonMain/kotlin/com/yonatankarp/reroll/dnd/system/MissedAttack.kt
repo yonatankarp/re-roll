@@ -17,15 +17,21 @@ data class MissedAttack(
     val withoutModifier: Boolean = false,
     val slot: Spell.Level? = null,
 ) : DndResume {
-    val options: List<Option> get() = listOf(REROLL, KEEP)
+    /** Rerolling first, then keeping the miss. */
+    val offered: List<Offering<Answer>> get() = listOf(Offering(Answer.Reroll, REROLL), Offering(Answer.Keep, KEEP))
 
-    override fun answered(answer: Option.Id): DndFrame = when (answer) {
-        REROLL.id -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot)
-        KEEP.id -> DndFrame.KeepTheMiss(attacker, target)
-        else -> throw Refusal("Not an answer to a reroll: $answer")
-    }
+    val options: List<Option> get() = offered.map { it.option }
 
-    private companion object {
+    override fun answered(answer: Option.Id): DndFrame =
+        when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not an answer to a reroll: $answer")) {
+            Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot)
+            Answer.Keep -> DndFrame.KeepTheMiss(attacker, target)
+        }
+
+    /** Spending Heroic Inspiration to roll again, or keeping the miss. */
+    enum class Answer { Reroll, Keep }
+
+    internal companion object {
         val REROLL = Option(Option.Id("reroll"), "Reroll with Heroic Inspiration")
         val KEEP = Option(Option.Id("decline"), "Keep the miss")
     }

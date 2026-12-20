@@ -1,26 +1,30 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The damage a round a creature is likely to deal with its best action: the chance to hit times the average damage as
 // the target takes it, a twentieth more for Critical Hits, a foe's scaled to the party's share. The fighter (longsword
-// +5, 1d8+3; unarmed strike +5, 4) on 5,5 and a goblin warrior far off on 5,15, at Normal.
+// +5, 1d8+3; shortbow +3, 1d6+1; unarmed strike +5, 4; Savage Attacker counting the higher of two rolls of a weapon's
+// first damage) on 5,5 and a goblin warrior far off on 5,15, at Normal.
 
 private val PLAYER = ActorId.PLAYER
 private const val UNARMED = 2.3100000000000005
+private const val SAVAGE_SHOT = 2.585625
 
 class ThreatDamageTest {
     @Test
     fun `the fighter's best is its longsword, the first of its actions`() {
         // Given
         val fight = theFighterFacing(aFarGoblin())
-        val expected = 4.331250000000001
+        val expected = 5.089218750000001
 
         // When
         val actual = fight.threatOf()
@@ -30,9 +34,23 @@ class ThreatDamageTest {
     }
 
     @Test
-    fun `at a goblin resisting slashing the fighter's best is its unarmed strike, the last of its actions`() {
+    fun `at a goblin resisting slashing the fighter's best is its shortbow, savage attacker lifting it over the unarmed strike`() {
         // Given
         val fight = theFighterFacing(aGoblin(statBlock = testMonster("slash-resistant")) to Square(5, 15))
+        val expected = SAVAGE_SHOT
+
+        // When
+        val actual = fight.threatOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at a goblin immune to slashing a fighter with only its longsword is best with its unarmed strike, the last of its actions`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER).copy(inventory = Actor.Inventory(listOf(srdItem("longsword")), emptyList()))
+        val fight = anArena(fighter to Square(5, 5), aGoblin(statBlock = testMonster("slash-immune")) to Square(5, 15))
         val expected = UNARMED
 
         // When
@@ -43,10 +61,24 @@ class ThreatDamageTest {
     }
 
     @Test
-    fun `at a goblin immune to slashing the fighter's best is its unarmed strike`() {
+    fun `at a goblin immune to slashing the fighter's best is its shortbow, savage attacker lifting it over the unarmed strike`() {
         // Given
         val fight = theFighterFacing(aGoblin(statBlock = testMonster("slash-immune")) to Square(5, 15))
-        val expected = UNARMED
+        val expected = SAVAGE_SHOT
+
+        // When
+        val actual = fight.threatOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter that used savage attacker this turn is likely to deal one roll of its longsword`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER).copy(usedThisTurn = listOf(SavageDamage.used))
+        val fight = anArena(fighter to Square(5, 5), aFarGoblin())
+        val expected = 4.331250000000001
 
         // When
         val actual = fight.threatOf()
@@ -59,7 +91,7 @@ class ThreatDamageTest {
     fun `a goblin vulnerable to slashing takes double from the longsword`() {
         // Given
         val fight = theFighterFacing(aGoblin(statBlock = testMonster("slash-vulnerable")) to Square(5, 15))
-        val expected = 8.662500000000001
+        val expected = 10.178437500000001
 
         // When
         val actual = fight.threatOf()
@@ -72,7 +104,7 @@ class ThreatDamageTest {
     fun `a goblin both resisting and vulnerable takes the halved damage doubled`() {
         // Given
         val fight = theFighterFacing(aGoblin(statBlock = testMonster("resist-and-vulnerable")) to Square(5, 15))
-        val expected = 3.4650000000000007
+        val expected = 4.620000000000001
 
         // When
         val actual = fight.threatOf()
@@ -85,7 +117,7 @@ class ThreatDamageTest {
     fun `a petrified goblin is likely to be hit with advantage for half the damage, rounded down`() {
         // Given
         val fight = theFighterFacing(aFarGoblin(given(Condition.Petrified, by = PLAYER)))
-        val expected = 2.5121250000000006
+        val expected = 3.3495000000000004
 
         // When
         val actual = fight.threatOf()
@@ -151,7 +183,7 @@ class ThreatDamageTest {
     fun `a fighter at two levels of exhaustion hits 4 less often in twenty`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER, exhaustion = 2) to Square(5, 5), aFarGoblin())
-        val expected = 2.7562499999999996
+        val expected = 3.23859375
 
         // When
         val actual = fight.threatOf()

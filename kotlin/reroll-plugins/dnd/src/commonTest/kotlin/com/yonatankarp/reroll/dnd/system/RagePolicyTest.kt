@@ -20,7 +20,7 @@ class RagePolicyTest {
     @Test
     fun `rage beside a goblin is worth its changes less the rage it spends`() {
         // Given
-        val expected = 0.48038976562500024
+        val expected = 0.43911836718750025
 
         // When
         val actual = aGoblinBesideTheBarbarian().worthOfTheTurns(RAGING)
@@ -36,7 +36,7 @@ class RagePolicyTest {
             aBarbarian() to Square(5, 5), aCompanion(ActorId("c1"), SRD_CLERIC) to Square(6, 6),
             aGoblin() to Square(5, 4), aGoblin(goblinNumbered(2)) to Square(9, 9),
         )
-        val expected = 0.4563702773437502
+        val expected = 0.41716244882812525
 
         // When
         val actual = fight.worthOfTheTurns(RAGING)
@@ -62,7 +62,7 @@ class RagePolicyTest {
     fun `a raging barbarian's longsword is weighed with its rage damage`() {
         // Given
         val raging = aGoblinBesideTheBarbarian(aBarbarian(*raged(103).toTypedArray(), budget = BONUS_ACTION_SPENT)).inRound(3)
-        val expected = 0.6366937500000002
+        val expected = 0.736745625
 
         // When
         val actual = raging.worthOfTheTurns(TurnChoice.Use(LONGSWORD, GOBLIN, UNHURT))
@@ -75,7 +75,7 @@ class RagePolicyTest {
     fun `the judge weighs a raging barbarian's shortbow without rage damage, as it goes by dexterity`() {
         // Given
         val raging = aGoblinBesideTheBarbarian(aBarbarian(*raged(103).toTypedArray(), budget = BONUS_ACTION_SPENT)).inRound(3)
-        val expected = 0.10046531250000003
+        val expected = 0.12217078125
 
         // When
         val actual = raging.worthOfTheTurns(TurnChoice.Use(SHORTBOW, GOBLIN, UNHURT))

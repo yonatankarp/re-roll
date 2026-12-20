@@ -144,6 +144,8 @@ import {
   LairSchema,
   MonsterFamilySchema,
   HazardSchema,
+  PuzzleSchema,
+  SidekickClassSchema,
   ItemSchema,
   MonsterSchema,
   LookupTableSchema,
@@ -405,6 +407,18 @@ export const dnd55e = defineSystem<DndState>({
     bastions: contentKind({ idPrefix: "bastion", schema: BastionEntrySchema }),
     traps: contentKind({ idPrefix: "trap", schema: TrapSchema }),
     hazards: contentKind({ idPrefix: "hazard", schema: HazardSchema }),
+    // Read by the DM, not played: lore, as their names are common words.
+    puzzles: contentKind({
+      idPrefix: "puzzle",
+      schema: PuzzleSchema,
+      lore: true,
+    }),
+    "sidekick-classes": contentKind({
+      idPrefix: "sidekick-class",
+      schema: SidekickClassSchema,
+      lore: true,
+      references: (item) => item.levels.flatMap((level) => level.features),
+    }),
     ...glossaryKinds({ curses: ENVIRONMENT_KINDS.curses }),
     "environmental-effects": contentKind({
       idPrefix: ENVIRONMENT_KINDS["environmental-effects"],

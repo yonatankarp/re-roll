@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -143,6 +144,18 @@ class MasteryQueuedTest {
 
         // When
         val actual = fight.hitting(GOBLIN, SCIMITAR, PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter's longsword hit on a goblin keeping concentration is followed by its save before the mastery`() {
+        // Given
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(GOBLIN, Dc.of(10))), mastery(LONGSWORD, 7), THEN_THE_END)
+
+        // When
+        val actual = thePlayerHitting(SRD_FIGHTER, LONGSWORD, goblin = aGoblin().copy(concentratingOn = BLESSING))
 
         // Then
         assertEquals(expected, actual)

@@ -109,10 +109,10 @@ class DrinkInFightTest {
     }
 
     @Test
-    fun `a wizard at full health with its action spent still waits while a potion is at hand`() {
+    fun `a wizard at full health with its action spent ends its turn, its potion not on offer`() {
         // Given
         val skirmish = aSkirmish(aHero(SRD_WIZARD, listOf(SrdItems.potionOfHealing)) { it.copy(budget = ACTION_SPENT) })
-        val expected = emptyList<Occurrence<DndEvent>>()
+        val expected = listOf(Occurrence.Own(DndEvent.TurnAdvanced))
 
         // When
         val actual = skirmish.running(DndFrame.AfterAction(PLAYER)).events

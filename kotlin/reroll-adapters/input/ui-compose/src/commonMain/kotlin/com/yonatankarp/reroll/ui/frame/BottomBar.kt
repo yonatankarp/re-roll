@@ -42,8 +42,9 @@ import com.yonatankarp.reroll.ui.look.focusRing
 
 /**
  * The phone's leather bar at its foot during a run, for moving about the game, never for acting in it: Story, the page
- * with nothing over it; Party and Journal, their drawers; and More, what the wider bar has beside them, resting and
- * saving. The one in view is gold under a gold rule, and pressing another goes there.
+ * with nothing over it; Party and Journal, their drawers; while a fight goes on, Map, its board alone; and More, what
+ * the wider bar has beside them, resting and saving. The one in view is gold under a gold rule, and pressing another
+ * goes there.
  */
 @Composable
 fun BottomBar(game: GameBar) {
@@ -60,10 +61,11 @@ fun BottomBar(game: GameBar) {
             .selectableGroup(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val story = open != GameBar.Opened.Party && open != GameBar.Opened.Journal && open != GameBar.Opened.More
-        Tab(Glyph.Story, "Story", story, game.shown, game.intents::close)
+        val page = open != GameBar.Opened.Party && open != GameBar.Opened.Journal && open != GameBar.Opened.More
+        Tab(Glyph.Story, "Story", page && game.map != true, game.shown, game.intents::close)
         Tab(Glyph.Party, "Party", open == GameBar.Opened.Party, game.party, game.intents::toggleParty)
         Tab(Glyph.Journal, "Journal", open == GameBar.Opened.Journal, game.shown, game.intents::toggleJournal)
+        game.map?.let { shown -> Tab(Glyph.Map, MAP, page && shown, enabled = true, game.intents::showMap) }
         Tab(Glyph.More, "More", open == GameBar.Opened.More, game.shown, game.intents::toggleMore)
     }
 }
@@ -101,3 +103,6 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
 }
 
 private const val FADED = 0.5f
+
+/** What the phone's tab that shows a fight's board alone is called. */
+internal const val MAP = "Map"

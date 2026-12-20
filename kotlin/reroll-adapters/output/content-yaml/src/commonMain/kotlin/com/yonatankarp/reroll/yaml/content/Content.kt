@@ -29,14 +29,17 @@ sealed interface Content<
      * that comes first in the run's precedence, then the next one's, and each plugin's by id, code unit by code unit.
      * The precedence is the adventure played, then the plugins its manifest's `precedence` names, in that order, then
      * the rest by the rule system's rank of each, lower first, and by id. Where entries of two plugins share a name,
-     * the first of them in this order is the one that wins.
+     * the first of them in this order is the one that wins. An entry the rule system makes from a declared one, as a
+     * version of an item, is found in the [library] by its id and held in [derived], in the same order, not in
+     * [entries].
      *
      * [notPlayed] holds each piece of the content its rule system reads and does not play yet: plugin by plugin as
      * they load, each one's entries file by file and item by item, then its adventure's story, in the order the system
      * is asked for its parts; then those of the entries that play as another, in the order they are read.
      *
      * [plugins] stamps each plugin of the run, in the order they load, worked out the first time it is asked for, as
-     * only a run that is played records them.
+     * only a run that is played records them, and [credits] the credit they ask to be given, plugin by plugin as they
+     * load, worked out the first time it is asked for, as only a run that is played shows it.
      */
     class Read<
         out T : ContentEntry,
@@ -49,13 +52,17 @@ sealed interface Content<
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
         presentations: Map<PluginId, Presentation>,
         entries: List<T>,
+        derived: List<T>,
         notPlayed: List<NotPlayed>,
         stamps: () -> List<PluginStamp>,
+        credits: () -> List<String>,
     ) : Content<T, E, P, C, N> {
         val plugins: List<PluginStamp> by lazy(stamps)
+        val credits: List<String> by lazy(credits)
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val entries: List<T> = entries.toList()
+        val derived: List<T> = derived.toList()
         val notPlayed: List<NotPlayed> = notPlayed.toList()
     }
 

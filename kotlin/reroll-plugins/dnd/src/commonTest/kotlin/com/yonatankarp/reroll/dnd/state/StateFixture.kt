@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.system.deathSavesHurt
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 val HERO = ActorId("hero")
@@ -63,6 +64,10 @@ fun foe(
 
 fun damaged(actor: ActorId, amount: Int, critical: Boolean = false, massive: Boolean = false) =
     DndEvent.Damaged(actor, amount, critical, massive)
+
+/** This creature after [amount] damage as the rules deal it, the Death Saving Throws it leaves worked out with it. */
+fun Actor.hurt(amount: Int, critical: Boolean = false, massive: Boolean = false): Actor =
+    after(DndEvent.Damaged(id, amount, critical, massive, deathSaves = deathSavesHurt(amount, critical, massive)))
 
 /** A party member at 0 Hit Points making Death Saving Throws, with no counts unless the test says otherwise. */
 fun aDyingHero(successes: Int = 0, failures: Int = 0, tempHp: Int = 0) =

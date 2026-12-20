@@ -13,7 +13,16 @@ const DangerShape = {
   severity: z
     .enum(["nuisance", "deadly", "setback", "moderate", "dangerous"])
     .optional(),
-  levels: z.array(LevelBandSchema).min(1).optional(), // the character levels it is meant for
+  // The character levels it is meant for. An entry printed "Deadly (Levels 1–4) or Nuisance (Levels 5–10)" gives
+  // each band its own severity; `severity` is then the first.
+  levels: z
+    .array(
+      LevelBandSchema.extend({
+        severity: z.enum(["nuisance", "deadly"]).optional(),
+      }),
+    )
+    .min(1)
+    .optional(),
   trigger: z.string().optional(),
   duration: z.string().optional(),
   // How the numbers change with character level, one row per band of the book's scaling table.

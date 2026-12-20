@@ -2,13 +2,15 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Who an attack roll is made at, and when none is made: a target already down is passed over for the attacker's
-// first foe in the Initiative order still standing; an attacker down or dead, or one outside a fight, makes none. A
+// first foe in the Initiative order it may attack (standing, one its side knows of, and not its charmer); an attacker down or dead, or one outside a fight, makes none. A
 // creature with no square stands 0 feet from everyone. The goblin warrior's Scimitar (+4) from 5,4 unless the test
 // says otherwise.
 
@@ -18,6 +20,11 @@ private val PLAYER = ActorId.PLAYER
 private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, ally, 13, A_HIT)), listOf(15))
 
 private val NOTHING = Attacked(emptyList(), emptyList())
+
+/** Whom the attack roll went to. */
+private fun Attacked.target(): ActorId = events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
+    .filterIsInstance<DndEvent.RollReported>().map { it.against }.filterIsInstance<DndEvent.RollReported.Against.Attack>()
+    .single().target
 
 class AttackRollTargetTest {
     @Test
@@ -58,6 +65,39 @@ class AttackRollTargetTest {
 
         // When
         val actual = table.map { attacked(it, GOBLIN, SCIMITAR, PLAYER, 15) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at a downed player passes over the ally that has the goblin charmed`() {
+        // Given
+        val charmed = aGoblin(effects = listOf(given(Condition.Charmed, by = ALLY)))
+        val fight = anArena(
+            charmed to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(20, 20),
+            anAlly(ALLY_2) to Square(21, 21),
+        )
+        val expected = aHitOnTheAlly(ALLY_2)
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in fog an attack at a downed goblin passes over the goblin the party does not see`() {
+        // Given: the second goblin past the room's wall, the third in sight
+        val fight = aFoggedFight(
+            thePlayer(SRD_FIGHTER) to Square(2, 3), aGoblin(hp = 0) to Square(2, 2), aGoblin(GOBLIN_2) to Square(9, 6),
+            aGoblin(GOBLIN_3) to Square(3, 2),
+        )
+        val expected = GOBLIN_3
+
+        // When
+        val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 15).target()
 
         // Then
         assertEquals(expected, actual)

@@ -537,7 +537,8 @@ function castingTableIn(html: string): readonly CastingLevel[] {
   return [];
 }
 
-const SUBCLASS_TITLE = /^(.+) \(([A-Z][a-z]+)\)$/;
+// World of Warcraft prints "Oath of the Ebon Blade (Paladin Subclass)".
+const SUBCLASS_TITLE = /^(.+) \(([A-Z][a-z]+)(?: Subclass)?\)$/;
 
 const CLASS_TITLE =
   /^(Barbarian|Bard|Cleric|Druid|Fighter|Monk|Paladin|Ranger|Rogue|Sorcerer|Warlock|Wizard)s?$/;

@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What a stat block's passive gives the monster, by its `kind`: Resistance, Vulnerability or Immunity to a type of
- * damage, damage it absorbs, tactics it can take with its Bonus Action, and dice it deals besides on a hit with
- * Advantage. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
+ * damage, damage it absorbs, Immunity to a condition, tactics it can take with its Bonus Action, and dice it deals
+ * besides on a hit with Advantage. An immunity held only while the monster is Bloodied is told and left out. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
  * kind the content knows of.
  */
 internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
@@ -22,6 +22,11 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
             required("damage", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true))
                 ?.let { MonsterTrait.Absorbs(it.toSet()) }
         },
+        "conditionImmunity" to {
+            val condition = required("condition", Values.oneOf(Words.conditions))
+            notPlayedWhenTrue("bloodied")
+            condition?.let(MonsterTrait::ImmuneToCondition)?.takeIf { allPlayed }
+        },
         "bonusTactics" to { tactics()?.let(MonsterTrait::BonusTactics) },
         "extraDamage" to { advantageDamage() },
     ),
@@ -29,11 +34,18 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
 )
 
 // Resistance, Vulnerability or Immunity to one type of damage; every other modifier is not played on a stat block yet.
+// One that holds only against nonmagical attacks (`nonmagical`) is told and left out, so the monster plays without it.
 private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
     mapOf(
-        "resistance" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::Resists) },
+        "resistance" to {
+            notPlayedWhenTrue("nonmagical")
+            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::Resists)
+        },
         "vulnerability" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::VulnerableTo) },
-        "immunity" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::ImmuneTo) },
+        "immunity" to {
+            notPlayedWhenTrue("nonmagical")
+            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::ImmuneTo)
+        },
     ),
     KnownKinds.modifiers,
 )
@@ -41,11 +53,10 @@ private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
 // Dice dealt besides on every hit whose attack roll had Advantage; any other extra damage is not played on a stat block.
 private fun Keys.advantageDamage(): MonsterTrait? {
     val dice = optional("dice", DICE)
-    notPlayed("diceCount", "dieSize", "bonus")
+    notPlayed(*KnownKeys.extraDamageRolled)
     optional("when", Values.oneOf(mapOf("advantage" to Unit), setOf("advantageOrAlly", "targetHurt", "always", "natural20")))
-    notPlayed("with", "type", "types")
-    notPlayedWhenTrue("oncePerTurn")
     notPlayed(*KnownKeys.extraDamage)
+    notPlayedWhenTrue("oncePerTurn")
     if (!has("dice") || !has("when")) tellWhole("extraDamage")
     return dice?.let(MonsterTrait::AdvantageDamage)?.takeIf { allPlayed }
 }

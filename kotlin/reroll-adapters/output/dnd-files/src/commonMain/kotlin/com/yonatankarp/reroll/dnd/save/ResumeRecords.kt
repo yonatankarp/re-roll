@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -70,6 +73,20 @@ internal class ResumeRecords(
                 fieldsOf("square" to it.square.stored, "caught" to texts(it.caught.map(ActorId::value)))
             },
         )
+        is ChooseCommand -> kinded(
+            "chooseCommand",
+            "caster" to resume.caster.stored,
+            "spell" to resume.spell.toString().stored,
+            "target" to resume.target.stored,
+            "commands" to texts(resume.commands.map { it.name }),
+        )
+        is ChooseHindrance -> kinded(
+            "chooseHindrance",
+            "caster" to resume.caster.stored,
+            "source" to resume.source.toString().stored,
+            "target" to resume.target.stored,
+            "abilities" to texts(resume.abilities.map { it.name }),
+        )
         is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, turnChoices::write))
         is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
         is ShopChoice -> kinded(
@@ -95,6 +112,7 @@ internal class ResumeRecords(
             "actor" to resume.actor.stored,
             "picking" to when (val picking = resume.picking) {
                 is Picking.OfSpell -> tagged("ofSpell", "spell" to picking.spell.toString().stored, "slot" to picking.slot?.stored)
+                is Picking.OfScroll -> tagged("ofScroll", "scroll" to picking.scroll.toString().stored)
                 is Picking.OfFeature -> tagged(
                     "ofFeature", "feature" to picking.feature.toString().stored, "activation" to picking.activation.stored,
                     "name" to picking.name.stored,
@@ -148,6 +166,22 @@ internal class ResumeRecords(
                 fields.whole("nth"),
             )
         },
+        "chooseCommand" to { fields ->
+            ChooseCommand(
+                fields.actor("caster"),
+                fields.value("spell", ::spellId),
+                fields.actor("target"),
+                fields.list("commands", Item.value { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) }),
+            )
+        },
+        "chooseHindrance" to { fields ->
+            ChooseHindrance(
+                fields.actor("caster"),
+                fields.value("source", ::storedSource),
+                fields.actor("target"),
+                fields.list("abilities", Item.value(::ability)),
+            )
+        },
         "aimArea" to { fields ->
             AimArea(
                 fields.actor("actor"),
@@ -177,7 +211,7 @@ internal class ResumeRecords(
         "pickTargets" to { fields ->
             PickTargets(
                 fields.actor("actor"),
-                fields.record("picking") { it.oneOf(PICKINGS) },
+                fields.record("picking") { it.oneOf(pickings(item)) },
                 fields.list("candidates", Item.record { PickTargets.Candidate(it.actor("id"), it.whole("hp")) }),
                 fields.whole("count"),
                 fields.truth("darts"),
@@ -200,8 +234,14 @@ internal class ResumeRecords(
         CharacterClass.Choice.Subclass -> tagged("subclass")
         is CharacterClass.Choice.Cantrips -> tagged("cantrips", "count" to choice.count.stored)
         is CharacterClass.Choice.Spells -> tagged("spells", "count" to choice.count.stored)
-        is CharacterClass.Choice.Skills -> tagged("skills", "count" to choice.count.stored, "from" to names(choice.from))
-        is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
+        is CharacterClass.Choice.Skills -> tagged(
+            "skills", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Skills.ID }?.stored,
+        )
+        is CharacterClass.Choice.Expertise -> tagged(
+            "expertise", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Expertise.ID }?.stored,
+        )
         is CharacterClass.Choice.WeaponMastery ->
             tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
         is CharacterClass.Choice.FightingStyle -> tagged(
@@ -220,8 +260,18 @@ internal class ResumeRecords(
         "subclass" to { _ -> CharacterClass.Choice.Subclass },
         "cantrips" to { fields -> CharacterClass.Choice.Cantrips(fields.whole("count")) },
         "spells" to { fields -> CharacterClass.Choice.Spells(fields.whole("count")) },
-        "skills" to { fields -> CharacterClass.Choice.Skills(fields.whole("count"), fields.list("from", Item.value(::skill))) },
-        "expertise" to { fields -> CharacterClass.Choice.Expertise(fields.whole("count"), fields.list("from", Item.value(::skill))) },
+        "skills" to { fields ->
+            CharacterClass.Choice.Skills(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Skills.ID,
+            )
+        },
+        "expertise" to { fields ->
+            CharacterClass.Choice.Expertise(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Expertise.ID,
+            )
+        },
         "weaponMastery" to { fields ->
             CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
         },
@@ -271,8 +321,10 @@ internal fun gearChanges(item: (String) -> ContentId?): Map<String, (Fields) -> 
     "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", item), fields.value("name") { it }) },
 )
 
-private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
+/** The readers of what a creature picks creatures for by its kind, each reading a scroll by [item]. */
+private fun pickings(item: (String) -> ContentId?): Map<String, (Fields) -> Picking> = mapOf(
     "ofSpell" to { fields -> Picking.OfSpell(fields.value("spell", ::spellId), fields.slot()) },
+    "ofScroll" to { fields -> Picking.OfScroll(fields.value("scroll", item)) },
     "ofFeature" to { fields ->
         Picking.OfFeature(fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it })
     },
