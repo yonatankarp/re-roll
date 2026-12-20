@@ -16,7 +16,8 @@ import kotlin.test.assertEquals
 
 // A wave as Thunderwave's, a cube of 15 feet beside the wizard on 5,5, whose failed save sends a creature fleeing with
 // its Reaction as Dissonant Whispers' does. The 2d8 come to 8, the goblin rolls 2 on its save, and the wizard's
-// Opportunity Attack as it goes rolls 1.
+// Opportunity Attack as it goes rolls 1. Down a corridor a square wide, two goblins caught flee one after the other,
+// the first past the second to the far end, the second as far as the first left it room.
 
 /** The wave, a Constitution save for 2d8 Thunder and the flight on a failure. */
 private val A_FLEEING_WAVE = Spell(
@@ -46,4 +47,30 @@ class DissonantWhispersAreaFleeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `of two goblins fleeing down a corridor, the second goes where the first left room`() {
+        // Given
+        val wizard = thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(A_FLEEING_WAVE)).built())
+        val fight = anArena(
+            wizard to Square(0, 7),
+            aGoblin(hp = 20) to Square(0, 5),
+            aGoblin(SECOND_GOBLIN, hp = 20) to Square(0, 4),
+            terrain = openGround(1, 8),
+        )
+        val expected = listOf(
+            Occurrence.Own(DndEvent.Moved(GOBLIN, Square(0, 0), 0)),
+            Occurrence.Own(DndEvent.Moved(SECOND_GOBLIN, Square(0, 1), 0)),
+        )
+
+        // When
+        val actual = fight.played(DndFrame.CastInArea(ActorId.PLAYER, A_FLEEING_WAVE.id, null, Square(0, 6)), 3, 5, 2, 2).events
+            .filter { (it as? Occurrence.Own)?.event is DndEvent.Moved }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+
+/** A goblin behind the first in the corridor. */
+private val SECOND_GOBLIN = ActorId("second-goblin")

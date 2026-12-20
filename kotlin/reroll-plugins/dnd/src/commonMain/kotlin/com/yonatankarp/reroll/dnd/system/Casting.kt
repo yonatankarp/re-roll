@@ -467,7 +467,8 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
  * ground ([roughGround]), and each creature the area catches
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
- * before it were left, and what any of them is still to do, as a flight, runs after them all.
+ * before it were left, and what any of them is still to do, as a flight, runs after them all, each chosen once
+ * those before it are done.
  */
 internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): Stepped {
     val caster = actors.getValue(frame.actor)

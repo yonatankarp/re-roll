@@ -7118,7 +7118,8 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   judge's threat, the row with `bot-144`). `bot-31` draws a new character (the parity driver). No recorded run's target
   fled. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
   ambush Story 0.0%, Normal 0.8%, Hard 3.8%, haunted house 0.0% at each, no failures, inside the bands.
-- Saves: no new kind (`BudgetSpent`, `Moved` and `EffectAdded` were there); the first golden is unchanged.
+- Saves: no new event kind (`BudgetSpent`, `Moved` and `EffectAdded` were there); one new step kind, `fleeFrom`, from
+  the second fix round; the first golden is unchanged.
 - Tests: `DissonantWhispersCastTest` (8), `DissonantWhispersFleeTest` (14), `DissonantWhispersOpportunityTest` (4),
   `DissonantWhispersAreaFleeTest` (1), `InflictWoundsCastTest` (3),
   `SaveSpellWorthTest` (14), `HoldTest` (7), `WhispersReadTest` (3), `SpellAfflictionReadTest` (a hold plays; three
@@ -7137,6 +7138,27 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   an area's flight by `DissonantWhispersAreaFleeTest`), three after the corridor, drag and fallen-fighter tests were
   added. One survives, equivalent: giving `squaresToMove` the turn's feet left instead of the full speed, since a
   creature's moved feet and Dash end with its own turn and the flight comes on another's.
+- Second fix round (the validator's): (1) Disengage counts only on the mover's own turn (glossary, Disengage: "for
+  the rest of the current turn"). The mark still lasts until the mover's next turn (`UntilCastersNextTurn`, which
+  offering Disengage reads), but `provoked` (`OpportunityAttacks.kt`, the one read of it for Opportunity Attacks, under
+  both walking and running from the fight) ignores it while `combat.current` is another creature, so a goblin that took
+  Nimble Escape on its turn and flees Dissonant Whispers on the wizard's provokes. The flight is the only move made off
+  the mover's turn that can provoke, and the old game's push provokes nothing, so no recorded run and no parity seed
+  moves; it is part of the flight's deliberate difference above. (2) Each flight is chosen when it runs: a failed save
+  leaves a new step, `DndFrame.FleeFrom(actor, from)` (saved as `fleeFrom`, added to every-dnd-kind after `usedUp`,
+  additions only), which plans the square and its Opportunity Attacks on the state as it then is (`fledFrom`). An area
+  spell's flights run after all its saves in the Initiative order, each after the attacks and move of the one before,
+  so two goblins no longer end on one square. One cast at one foe runs the same events in the same order as before.
+  Tests: `DissonantWhispersOpportunityTest` (a disengaged goblin fleeing on the wizard's turn provokes) and
+  `DissonantWhispersAreaFleeTest` (a corridor a square wide: the goblin on 0,5 passes the one on 0,4 to 0,0, which then
+  stops on 0,1). Mutation (`<scratchpad>/r3fix2/mutate.py`, `mutants.out`): a control and 39 mutants, each alone, the
+  earlier round's 28 that still apply and 11 new (the Disengage gate four ways, the frame's fields swapped, read from
+  the fleeing creature, not run, flights planned at save time, run last first, and the saved and read fields swapped),
+  against the Dissonant Whispers, Opportunity Attack, tactic, Cunning Action, movement, Prone, Entangle, grapple and
+  save tests; the control survived and 38 were killed (the Disengage gate by `DissonantWhispersOpportunityTest`,
+  `OpportunityAttackTest`, `OpportunityAttackerTest`, `MarksAmongOtherEffectsTest` and `OpportunityAttackPlayedTest`;
+  planning at save time and the order by the corridor test; the records by `DndSavedAsJsonTest`). The one survivor is
+  the earlier round's equivalent one, the turn's feet left.
 
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor

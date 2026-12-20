@@ -2998,6 +2998,14 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:fleeFrom",
+                        "actor": "rearguard:goblin-warrior-1",
+                        "from": "player"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -10,8 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A goblin beside the wizard failing its save against Dissonant Whispers flees out of the wizard's reach, its own move
-// with its Reaction, so the wizard makes an Opportunity Attack before it goes. The 3d6 come to 12 and the goblin rolls
-// 2 on its save.
+// with its Reaction, so the wizard makes an Opportunity Attack before it goes, even after a Disengage the goblin took
+// on its own turn, which lasted that turn only. The 3d6 come to 12 and the goblin rolls 2 on its save.
 
 /** The wizard's Reaction spent on its Opportunity Attack. */
 private val THE_WIZARDS_REACTION: Occurrence<DndEvent> =
@@ -46,6 +47,20 @@ class DissonantWhispersOpportunityTest {
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2, 19, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin that took the disengage on its own turn still provokes fleeing on the wizard's`() {
+        // Given
+        val disengaged = aGoblin(hp = 30, effects = listOf(tookThe(Tactic.Disengage, by = GOBLIN)))
+        val fight = theWhisperingWizardOn(Square(5, 10), disengaged to Square(5, 9))
+        val expected = theGoblinFleeingTo(Square(5, 3)).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
+
+        // When
+        val actual = fight.reactionsAndFlight(3, 4, 5, 2, 1)
 
         // Then
         assertEquals(expected, actual)

@@ -114,6 +114,7 @@ class DndSystem(private val rulebook: Rulebook) :
             .paidAround(frame.actor, state, state.castInArea(frame, rulebook, dice).thenDoneActing(frame.actor))
         is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame, rulebook))
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
+        is DndFrame.FleeFrom -> state.fledFrom(frame, rulebook)
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))
         is DndFrame.Move -> moveStarted(frame, state, rulebook)

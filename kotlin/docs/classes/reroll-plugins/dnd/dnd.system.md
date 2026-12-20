@@ -324,6 +324,11 @@ classDiagram
     class `DndFrame.FinishTurn` {
         <<data object>>
     }
+    class `DndFrame.FleeFrom` {
+        <<data>>
+        +actor: ActorId
+        +from: ActorId
+    }
     class `DndFrame.GearAtRest` {
         <<data>>
         +step: Int
@@ -1435,6 +1440,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.FinishRest`
     `DndFrame` <|.. `DndFrame.FinishTurn`
+    `DndFrame` <|.. `DndFrame.FleeFrom`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
     `DndFrame` <|.. `DndFrame.Hinder`
