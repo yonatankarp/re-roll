@@ -8510,7 +8510,10 @@ that played before printed its played actions first, so their places and ids are
   committed): the sentence is read against every printed attack costing the action alone, played or left out (the old
   rules' list: an attack whose cost is the action and nothing else), and a step naming one left out is the chosen
   attack again, which is the old rules' own handling of a step a creature cannot make (a shape-shifter's routine naming
-  an attack its shape lacks). Of srd52's 332, every played stat block's routines and Multiattack equal the old rules'
+  an attack its shape lacks). Deviation: this is the oracle's handling, not the rule's; the SRD's Multiattack
+  (`sources/srd52/text/11-monsters-and-animals.txt`) "details the attacks a creature can make", and the stand-in can
+  make a routine stronger than printed (one Bite and two Claws with the Claw left out makes three Bites). No srd52
+  routine reaches it today: no played stat block's sentence names an attack left out. Of srd52's 332, every played stat block's routines and Multiattack equal the old rules'
   so mapped, 0 differing. The reader tests' made-up stat blocks (a spell attack left out, a save named as an attack, a
   rolled Rake spending a use) agree with the oracle too (`oracle-m4-snippets.ts`).
 - Policy: a stat block none of whose actions plays is fielded, not refused (the builder tells it whole instead). It ends
@@ -8531,25 +8534,27 @@ that played before printed its played actions first, so their places and ids are
   after (74 `monster` tells before, 22 after). The 6 left are scene effects (D42/D43). The monster
   manual's dracolich, told whole before, plays its first action; deadfall's Szass Tam already played. Deadfall is still
   refused for its `sceneDamage`, so neither is fielded yet. The shipped foes play as before, so `SmartPlayParityTest`
-  keeps 132/130/128 and `dndBot --check` is unchanged against this slice's base (goblin-ambush 0.0/1.0/5.0%,
+  keeps 132/130/128 and `dndBot --check` is unchanged against this slice's base (goblin-ambush 0.0/0.8/3.8%,
   haunted-house 0/0/0%, no failures, before and after).
 - Tests: `MonsterPrintedPlacesTest` (7), `MonsterToldActionsTest` (4: the Scimitar used twice a day after a Roar left
   out, offered, spent and limited at place 1, and a goblin with no action Dodging beside the fighter),
   `MonsterMultiattackReadTest` (3); `MonsterActionsTest`'s five told-whole cases with an action that plays now pin
   places, `MonstersTest` counts how much of each stat block plays and names the four told whole,
   `AssemblyFindingsTest`'s green hag and seahorse are fielded, and `ShippedRulebookTest`'s green hag is in the rulebook
-  with its Claw at place 0. `LimitedUseFixture.kt` adds `test:monster/roaring-twice-a-day`.
+  with its Claw at place 0. `LimitedUseFixture.kt` adds `test:monster/roaring-twice-a-day`. After review,
+  `LeftOutActionLinesTest` (dnd-view, 1) names an action printed after one left out.
 - Mutation (`<scratchpad>/m4/mut/`, `mutate.py`, `mutants.py`, `mut.out`): 32 and a control, counted in the slice's
   classes (the three new ones with `MonstersTest`, `MonsterActionsTest`, `AssemblyFindingsTest`, `MonsterNotPlayedTest`
   and `MonsterLimitedUsesReadTest`); all 32 killed, the control survived (three rounds; the third for the whole tell of
   a stat block playing none, restored after review, and two earlier mutants rerun against it). Three needed a test first: a played attack of
   limited use read into the sentence, a stat block with no action left off the rulebook, and the step's stand-in being
   the first played attack rather than the chosen one. One mutant that would not compile was rewritten (`m01b`). The
-  view's lookup is a call of `action(place)`, which `MonsterPrintedPlacesTest` pins.
-- Owed: an action's `shapes` (the old game starts a shape-shifter in its first shape and plays the actions printed for
-  it; here each is told, which leaves the vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire,
-  werebear and wereboar unplayed) and the stat block's `shapes`, with a slice of their own; the actions told for their
-  kind wait on M5 to M8 and D39.
+  view's lookup reverted to the played list's index (`Names.kt`) is killed by `LeftOutActionLinesTest` (dnd-view: a
+  Scratch printed after a Bite left out is named, not "an action"), added after review.
+- Queued as the monster lane's next slice (the owner wants everything played): an action's `shapes` (the old game
+  starts a shape-shifter in its first shape and plays the actions printed for it; here each is told, which leaves the
+  vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire, werebear and wereboar unplayed) and the
+  stat block's `shapes`. Owed: the actions told for their kind wait on M5 to M8 and D39.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
