@@ -90,6 +90,10 @@ classDiagram
         Lair
         Owner
     }
+    class `Shapes` {
+        +cost: String
+        +shapes: List#lt;Value.Mapping#gt;
+    }
     class `SkillRow` {
         <<data>>
         +id: String

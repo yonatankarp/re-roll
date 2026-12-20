@@ -367,6 +367,18 @@ Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every funct
 (`hollow-menagerie.kit.txt`). Locally, the 32 saved pages read alike with the oracle and Kotlin: 18,127 headings,
 1,559 stat blocks with their companion flag, 4,377 tables, and the abilities named.
 
+## Slices 14 to 16: the monster parser (in progress)
+
+`monsters.ts` imports the shapes, reactions, spellcasting and one-off readers directly, so a monster draft only reaches
+parity once all five are ported (about 6,750 lines); each is ported and tested against the oracle on its own first.
+Spellcasting (`monster-spells.ts`) reads each spell through the run's content with its defaults (R2) and the rules'
+own `doesSomething` and `scaleActivation`, so it waits on R2.
+
+- `Shapes.kt`: a shapechanger's shapes (`shapesIn`), the forms a label is printed for (`formsOnly`) and one
+  Shape-Shift action a shape (`shapeShiftActions`), built as the entry's values. Tested on two invented stat blocks
+  (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
+  has) and two that name no shapes, against the oracle (`kotlin/testing/importer/shapes.json`).
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
