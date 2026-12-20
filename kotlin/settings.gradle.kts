@@ -246,7 +246,8 @@
 //                     what a rule system parses. Depends on the kernel. Nothing that ships depends on a tool.
 //   reroll-tools/importer-dnd
 //                     The importer for D&D, and its command line: ./gradlew -q :reroll-tools:importer-dnd:import
-//                     --args="<command> …". Depends on reroll-tools/importer.
+//                     --args="<command> …". Depends on reroll-tools/importer, D&D's files and reroll-app/installed,
+//                     whose check of the plugins approve runs; nothing that ships depends on it.
 //   third-party/concentus
 //                     Concentus, the Java port of libopus, vendored unmodified from lostromb/concentus at the commit its
 //                     README pins, under its BSD licence; the UI's desktop code decodes Opus with it.

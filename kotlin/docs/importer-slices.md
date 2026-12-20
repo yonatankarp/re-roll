@@ -190,11 +190,14 @@ the importer or later edits, not from what it writes now; running `library` agai
 Tested with a rule system made up for the tests (`BestiarySystem`), its drafts and summary from the oracle's
 `importParsed` over the same parser and check (`kotlin/testing/importer/drafts/`).
 
+D&D's part is `DndImportSystem` (`reroll-tools/importer-dnd`): an entry is accepted where D&D's own reader reads it
+as an entry of its folder, the entry printed as its file prints it and read back through `content-yaml`'s `readYaml`
+(R9, made public with the owner's approval, 2026-12-20) into `DndFiles.entry`. Its parsers come with their slices.
+Until R1 makes `DndFiles` refuse what an entry of each folder may not hold, it accepts some entries the oracle's
+schemas refused; the parity runs of the parser slices list them.
+
 Not in this slice, each for a reason:
 
-- D&D's `accepts` is to read the printed draft back through `content-yaml`'s reader and `DndFiles.entry`. That needs
-  a public way to read YAML text into `Yaml` (request R9; the reader is internal) and the folder to kind map (R3). It
-  lands when they do; until then D&D has no parser in Kotlin, so nothing calls it.
 - Resume by `sourceHash` and `report.md` belong to `importSource`, the `draft` command, which needs an import kind,
   the run's content (R2) and the model. They move to slice 23, with the first real kind.
 - The `parse` command, with `--requires` and `--library` (which reads a library back through `libraryHtml`), is wired
@@ -257,10 +260,11 @@ folded and literal blocks, flow collections, lists, an anchor), with each rewrit
 A local stress run (not committed) added a name and changed `name` in every one of the 9,420 rules files: 9,068
 changed only those lines, 316 also folded a `name` grown past 80 columns, and 3 were refused, each ending in an alias.
 
-**Deliberate difference: check-pack is the harness's.** The oracle ran check-pack after `approve` and exited 1 on an
-issue. D&D's check is `reroll-app/installed`'s `dndCheck`, which binds each adventure through the installed game, and
-a tool may not depend on `reroll-app/`; whether to allow that one module is with the owner. Until then `approve` ends
-by saying `check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins` and exits 0.
+**Check-pack after approve.** As before, `approve` (but a dry run) ends by checking the plugins: the installed game's
+`dndCheck` (`reroll-app/installed`) over `plugins` and the books folder beside it, each issue it finds broken on the
+error stream, `check-pack: N issues`, and exit 1 where there is any. The owner allowed a tool to depend on
+`reroll-app/installed`, and on no other composition root (2026-12-20); its issues are the ones the harness's
+`checkPack` counts (140 on the books today, the same lines), coverage and manifests staying the harness's.
 
 **The command.** `approve --plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]
 [--requires <id>] [--books <folder>]` prints what the old one printed (`Dry run: nothing written.`, `Approved: n`,
@@ -349,6 +353,5 @@ last part) wait on R5, the names of D&D's closed sets.
   world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
-  folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
-- Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.
+- `parse` is wired with the first D&D parser (slice 14).
+- The parser kit (slice 9) and skills (slice 10), on R5 (re-roll-60's `DndWords`, done on its branch, not yet on main).

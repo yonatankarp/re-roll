@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `DndImportSystem` {
+        <<object>>
+        +accepts(folder: String, entry: Value) Boolean
+        +id: String
+        +parsers: Map#lt;String, HtmlParser#gt;
+    }
     class `Elsewhere` {
         <<data>>
         +book: String
@@ -77,6 +83,7 @@ classDiagram
     }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
+    `ImportSystem` <|.. `DndImportSystem`
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
     `LinkRef` --> `Rel` : rel
 ```
