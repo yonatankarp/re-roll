@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 // all yetis, carries an areaImmunity on its success. The rules play no save action yet, so the action is told as before
 // and left out, and the stat block plays its attacks without it.
 class MonsterImmuneAfterSaveTest {
-    private fun MonsterEntry.playedPlaces() = monster?.stats()?.actions?.map { it.id }
+    private fun MonsterEntry.playedPlaces() = monster.stats().actions.map { it.id }
 
     private val immunity = "{ kind: modifier, modifier: { kind: areaImmunity, kin: true }, duration: { minutes: 60 } }"
 

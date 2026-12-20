@@ -354,7 +354,7 @@ classDiagram
     }
     class `MonsterEntry` {
         +id: ContentId
-        +monster: Monster?
+        +monster: Monster
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -471,10 +471,6 @@ classDiagram
         +characterClass: ContentId
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
-    }
-    class `PrintedAction` {
-        +attackWithTheAction: Boolean
-        +played: Monster.Action?
     }
     class `Resolved` {
         <<sealed interface>>

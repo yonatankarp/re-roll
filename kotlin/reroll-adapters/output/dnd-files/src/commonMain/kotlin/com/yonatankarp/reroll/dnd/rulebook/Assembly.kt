@@ -54,7 +54,7 @@ fun assembled(
         armour,
         weapons,
         shields,
-        shelf.monsters.values.mapNotNull { entry -> entry.monster?.let { Monster.Id(entry.id) to it } }.toMap(),
+        shelf.monsters.values.associate { entry -> Monster.Id(entry.id) to entry.monster },
         shelf.equipment.values.associate { entry -> entry.id to (entry.spell?.let(shelf::playedSpell)?.let(entry.item::holding) ?: entry.item) },
         offered,
         species,

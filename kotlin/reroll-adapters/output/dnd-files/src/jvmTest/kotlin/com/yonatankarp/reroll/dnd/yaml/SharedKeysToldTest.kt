@@ -16,7 +16,7 @@ class SharedKeysToldTest {
     private fun Map<String, String>.toldAt(place: String): Map<String, List<NotPlayedYet>> =
         mapValues { (_, key) -> listOf(NotPlayedYet("$place.$key", key)) }
 
-    // Each row told as [toldAt] says, and the stat block left out whole, since an action it prints is.
+    // Each row told as [toldAt] says, and the stat block told whole besides, since the one action it prints is left out.
     private fun Map<String, String>.toldOnAStatBlockAt(place: String) = toldAt(place).mapValues { (_, told) -> told + NotPlayedYet("", "monster") }
 
     private fun aMonsterAttackingWith(activation: String) = aMonsterWith("actions: [${anAttack(activation = activation)}]").notPlayed

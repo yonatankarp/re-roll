@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
@@ -201,12 +202,12 @@ class ShippedRulebookTest {
     }
 
     @Test
-    fun `a stat block told whole is not in the rulebook`() {
+    fun `a stat block with an attack left out is in the rulebook with its claw at its place`() {
         // Given
-        val expected: Monster? = null
+        val expected = listOf(KnownAction.Id.Printed(0))
 
         // When
-        val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/green-hag")))
+        val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/green-hag")))?.stats()?.actions?.map { it.id }
 
         // Then
         assertEquals(expected, actual)

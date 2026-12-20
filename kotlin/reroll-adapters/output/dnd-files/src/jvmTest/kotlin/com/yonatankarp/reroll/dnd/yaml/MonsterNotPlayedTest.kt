@@ -10,11 +10,11 @@ class MonsterNotPlayedTest {
     @Test
     fun `a tiny stat block is told by its size and still plays`() {
         // Given
-        val expected = listOf(NotPlayedYet("size", "tiny")) to true
+        val expected = listOf(NotPlayedYet("size", "tiny")) to 1
 
         // When
-        val read = aMonsterWith("size: tiny")
-        val actual = read.notPlayed to (read.monster != null)
+        val read = aMonsterWith("size: tiny, actions: [$A_CLAW]")
+        val actual = read.notPlayed to read.monster.actions.size
 
         // Then
         assertEquals(expected, actual)

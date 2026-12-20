@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.monster.Monster
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,13 +13,14 @@ private const val GREEN_HAG = "srd52:monster/green-hag"
 /** The SRD's seahorse, whose one action, a Bubble Dash, the rules do not play yet. */
 private const val SEAHORSE = "srd52:monster/seahorse"
 
-// What the rules do not play keeps a run from playing where something names it, each found once where it is named.
+// What the rules do not play keeps a run from playing where something names it, each found once where it is named; a
+// stat block plays whatever of it is left out.
 class AssemblyFindingsTest {
     @Test
-    fun `an encounter fielding a monster whose stat block is told whole keeps the run from playing`() {
+    fun `an encounter fielding a monster with an attack left out keeps nothing from playing`() {
         // Given
         val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$GREEN_HAG' }] }"))
-        val expected = listOf(Assembled.Finding.NotPlayed(id(GREEN_HAG), null))
+        val expected = emptyList<Assembled.Finding>()
 
         // When
         val actual = findingsWith(files)
@@ -27,13 +30,13 @@ class AssemblyFindingsTest {
     }
 
     @Test
-    fun `an encounter fielding a monster none of whose actions plays keeps the run from playing`() {
+    fun `an encounter fielding a monster none of whose actions plays fields its stat block`() {
         // Given
         val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$SEAHORSE', count: 2 }] }"))
-        val expected = listOf(Assembled.Finding.NotPlayed(id(SEAHORSE), null))
+        val expected = emptyList<KnownAction>()
 
         // When
-        val actual = findingsWith(files)
+        val actual = rulebookWith(files).monster(Monster.Id(id(SEAHORSE)))?.stats()?.actions
 
         // Then
         assertEquals(expected, actual)

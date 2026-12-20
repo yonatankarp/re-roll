@@ -37,7 +37,7 @@ class MonsterFlawsTest {
         val expected = Monster.CreatureType.Fey
 
         // When
-        val actual = aMonsterWith(creatureType = "Fey").monster?.creatureType
+        val actual = aMonsterWith(creatureType = "Fey").monster.creatureType
 
         // Then
         assertEquals(expected, actual)
@@ -61,11 +61,10 @@ class MonsterFlawsTest {
     @Test
     fun `a stat block that prints no creature type is read without one`() {
         // Given
-        val expected = true to null
+        val expected = null
 
         // When
-        val monster = readOf<MonsterEntry>("monsters/m.yaml", "a:monster/x", aStatBlock().replace(", creatureType: beast", "")).monster
-        val actual = (monster != null) to monster?.creatureType
+        val actual = readOf<MonsterEntry>("monsters/m.yaml", "a:monster/x", aStatBlock().replace(", creatureType: beast", "")).monster.creatureType
 
         // Then
         assertEquals(expected, actual)
@@ -137,7 +136,7 @@ class MonsterFlawsTest {
         val expected = 1
 
         // When
-        val actual = aMonsterWith("actions: [${A_CLAW.replace("name: Claw", "name: ' '")}]").monster?.stats()?.actions?.size
+        val actual = aMonsterWith("actions: [${A_CLAW.replace("name: Claw", "name: ' '")}]").monster.stats().actions.size
 
         // Then
         assertEquals(expected, actual)
