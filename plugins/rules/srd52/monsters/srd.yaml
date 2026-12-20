@@ -9793,6 +9793,8 @@
       condition: restrained
     - kind: conditionImmunity
       condition: unconscious
+    # shortcut: Fire Aura's burning (creatures and flammable objects in the Emanation start burning) is left out
+    # (weaker): no field for burning.
     - kind: aura
       name: Fire Aura
       zone: area
@@ -9834,6 +9836,8 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out: no field for
+    # moving in water or water splashed on it.
     - name: Burn
       activation:
         cost:
@@ -9930,13 +9934,14 @@
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 240
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 11
+            normalRange: 60
           damage:
             - amount:
                 dice: 3d10
@@ -9947,7 +9952,17 @@
             - amount:
                 dice: 1d8
               type: fire
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 15
+              direction: away
+            - kind: modifier
+              modifier:
+                kind: disadvantage
+                on: attacks
+                once: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
   text: |-
     Huge Giant, Lawful Evil
@@ -10114,13 +10129,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 9
+            normalRange: 150
           damage:
             - amount:
                 dice: 2d10
@@ -10131,7 +10147,18 @@
             - amount:
                 dice: 2d6
               type: cold
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: bonus
+                to: speed
+                amount:
+                  bonus:
+                    base: 10
+                    add: []
+                subtract: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
     - name: War Cry
       recharge: 5
@@ -10394,18 +10421,58 @@
               type: acid
           onHit: []
           onMiss: []
+    # shortcut: Engulf takes one Large or smaller creature within 5 feet, held one at a time (oneTarget), where the book
+    # moves the cube up to its Speed without Opportunity Attacks through each space it enters and holds one Large or
+    # four Medium or Small creatures; the cube doesn't move (weaker). Total Cover inside the cube, suffocation and the
+    # Verbal-component ban aren't played (the accepted engulf exception), the acid lands at the end of the target's
+    # turns rather than the start of the cube's (the same number of times, as an escape ends it first), and the hold
+    # lasts at most 1 minute. The escape (DC 12 Strength (Athletics), by the
+    # target or a creature within 5 feet) is played; the puller's 3d6 Acid, the success's move out, Ooze Cube's
+    # entering creatures and Transparent are left out.
     - name: Engulf
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
-          self: true
+          creatures: 1
+          range: 5
+          side: enemy
+          maxSize: large
         resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: dash
-            - kind: disengage
+          kind: save
+          ability: dex
+          dc:
+            base: 12
+            add: []
+          damage:
+            - amount:
+                dice: 3d6
+              type: acid
+          onSuccessDamage: half
+          onFail:
+            - kind: applyCondition
+              condition: restrained
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+                dc: 12
+            - kind: modifier
+              modifier:
+                kind: lingeringDamage
+                when: turnEnd
+                damage:
+                  - amount:
+                      dice: 3d6
+                    type: acid
+                once: false
+              duration:
+                minutes: 1
+          onSuccess: []
   text: |-
     Large Ooze, Unaligned
     AC 6 Initiative -4
@@ -10539,7 +10606,7 @@
               - kind: applyCondition
                 condition: paralyzed
                 duration:
-                  until: yourNextTurnStart
+                  until: itsNextTurnEnd
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
@@ -10708,7 +10775,10 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
-    # shortcut: the immunity a failure gives starts at the failed save, not when the possession ends, so a second use can't renew it (weaker)
+    # shortcut: immune-renewed-on-end: the immunity a failure gives starts at the failed save, not when the possession
+    # ends, so a second use can't renew it (weaker). The possession is the target's Incapacitated for at most 1 minute:
+    # the ghost doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's
+    # Speed or physical modifiers (weaker). Etherealness is left out (weaker).
     - name: Possession
       recharge: 6
       activation:
@@ -32644,6 +32714,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's extra 2d6 Piercing and Prone on a Large or smaller target after a 20-foot straight move
+    # is left out (weaker).
     - name: Gore
       activation:
         cost:
