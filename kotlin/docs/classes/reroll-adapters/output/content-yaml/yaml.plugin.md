@@ -349,6 +349,7 @@ classDiagram
     class `Yaml.Mapping` {
         +entries: List#lt;Pair#lt;String, Yaml#gt;#gt;
         +get(key: String) Yaml?
+        +of(entries: List#lt;Pair#lt;String, Yaml#gt;#gt;)$ Yaml.Mapping
         +shape: Shape
     }
     class `Yaml.Nothing` {
@@ -362,6 +363,7 @@ classDiagram
     }
     class `Yaml.Sequence` {
         +items: List#lt;Yaml#gt;
+        +of(items: List#lt;Yaml#gt;)$ Yaml.Sequence
         +shape: Shape
     }
     class `Yaml.Text` {

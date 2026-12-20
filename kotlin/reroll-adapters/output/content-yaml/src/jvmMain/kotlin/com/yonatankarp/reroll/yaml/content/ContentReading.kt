@@ -42,8 +42,9 @@ private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
  * adventure, from the story files in its own folder, its rule system's parts read through [story]. Plugins are read
  * in the order they load, each one's files in the order the scan listed them, and each file's items in the order
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
- * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin]. What is
- * wrong with the precedence the plugins' manifests set is told before all that reading the files finds.
+ * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin], and after
+ * it each entry the system makes for content named and declared nowhere, as a version of an item. What is wrong with
+ * the precedence the plugins' manifests set is told before all that reading the files finds.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
     storage: Folders,
@@ -83,6 +84,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val twinsTold = twinsRead(twins, told, selected, files)
     told += twinsTold
     notPlayed += notPlayedOf(twinsTold)
+    val derivedTold = derivedRead(told, named, precedence, selected.system.contentKinds, files)
+    told += derivedTold
+    notPlayed += notPlayedOf(derivedTold)
     val handed = told.mapNotNull { each ->
         when (each) {
             is Told.Handed -> each

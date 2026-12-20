@@ -36,6 +36,7 @@ classDiagram
     }
     class `SystemFiles`~out T : ContentEntry~ {
         <<interface>>
+        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Yaml.Mapping?
         +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
         +rank(plugin: PluginId) Int
     }
@@ -54,6 +55,7 @@ classDiagram
         +file: String
         +kind: ContentKind
         +notPlayed: List#lt;NotPlayedYet#gt;
+        +place: Int
         +plugin: PluginId
         +written: Yaml
     }

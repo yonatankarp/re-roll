@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.yaml.content
 
 import com.yonatankarp.reroll.kernel.content.ContentEntry
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -22,4 +23,13 @@ interface SystemFiles<out T : ContentEntry> {
      * are named by its `precedence`; those of one rank go by id. Every plugin ranks alike unless the system says.
      */
     fun rank(plugin: PluginId): Int = 0
+
+    /**
+     * The entry [id] names, written as YAML, when no plugin declares it and the system makes it from entries that are
+     * declared, as one version of an item that has several; null when it makes none, as by default. [written] gives
+     * the entry playing under an id as its file writes it, or null for an id nothing declares; [ids] are the ids that
+     * play under their own, ranked as the system ranks its plugins and then by id. The entry is read through [entry]
+     * as one of the folder of its kind, in the file of the entry its id begins with.
+     */
+    fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Yaml.Mapping? = null
 }

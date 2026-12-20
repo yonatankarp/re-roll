@@ -8432,6 +8432,53 @@ lamordia-adventure's one each. The check-pack refused each as a check not writte
   with a check (the oracle's `featureCheck` falls back to one, a Mirage's), when that kind is read; finding a check
   against no feature as the run is put together (a kernel or story change, owner's call).
 
+**A7: a version of a magic item named by its id (2026-12-20).** From `re-roll-coord/REMAINING.md`'s priority block
+and RQ3's A7. Red Wizard's Gambit's loot names three items no plugin declares: `dmg:item/dagger-of-venom--1--dagger`,
+`dmg:item/potions-of-healing--2` and `dmg:item/weapon-1-2-or-3--2--longsword`. The oracle's equipment kind derives such
+an item from the one it is a version of (`deriveItem`), found by id and never listed.
+
+- The seam (owner's approval of the exact change, 2026-12-19): content-yaml's `SystemFiles.derived(id, written, ids)`,
+  null by default; `readContent` asks it, after the twins, for each id the entries and the adventures name that no
+  plugin declares, each once in the order first named, and reads what it gives through `entry` as an entry of its
+  kind's folder, in the file and at the place of the declared entry its id begins with, the longest such
+  (`Derived.kt`; `Told.Handed` keeps its item's place for that). The entries handed to it are those each plugin
+  declares under its own ids, as the one replacing each plays, and the ids ranked by precedence, then by id. The
+  library is unchanged: a derived entry is declared as any other, so it reaches `assembled()`'s listing; nothing lists
+  every item, so the oracle's "found, not listed" changes nothing here. `Yaml.Mapping.of` and `Yaml.Sequence.of` let a
+  system make YAML, copying what they are given. No kernel or story edit.
+- D&D (`DerivedItem.kt`, `DndFiles.derived`): `<item>--<n>` is the item's nth version, counted from 1 (no `0`, no
+  leading zero), and `<item>--<n>--<plain>` that version made as the plain item named `<plain>`; an item with no versions
+  is its own first, with its name and bonuses, only made as a plain one. The version takes its name, rarity, bonuses,
+  healing and the like; a version with a rarity of its own adds its magic lists to the item's. Its name is its own,
+  else the item's with its bonus where the item's name prints `, +1` ("Blade, +2"), else the item's with its rarity
+  ("Plain Charm (Uncommon)"). Made as a plain item, it is the first of the ranked ids of that name whose type the item
+  may be made as (a weapon for a magic weapon, staff or wand; armour or a shield for magic armour), with no price,
+  named "+2 Longsword", "Ward Coat (light, Chain Mail)" or "Venom Blade (Dagger)", the bonuses its own or the item's,
+  the item's magic, and for a weapon `baseWeapon` and the item's riders. It is then read as written, so what the rules
+  do not play of it (a weapon's attack bonus, `baseWeapon`) is told at the item's place.
+- Deliberate differences: no version is made of an item writing `boundSpell` (the oracle's Enspelled Staff, a spell
+  named in place of the number), `evolving`, `damageType`, `addProperties`, `thrown`, `hitDamage`, `natural20`,
+  `sworn` or `noStrength`, nor of a version writing `hitDamage`, so such an id stays an unknown reference; no
+  reference-checked id of the books needs one. A derived entry keeps nothing of `replaces` or `playsAs`, which the
+  oracle's derived entries carry and never act on.
+- Oracle (`<scratchpad>/a7/oracle.ts`, `.out`): made-up items over SRD-shaped plain ones, each shape and each id that
+  names nothing. Tests: `DerivedItemsTest` (13), each expected item the oracle's output written out in full and read,
+  compared with its tells (`DerivedItems.kt`'s `ItemSeen`): the versions by number, a name printing its bonus, a
+  weapon and the plain item of the plugin that leads, an item with no versions, armour as armour and as a shield, a
+  bracketed name, a name of its rarity, a staff, fourteen ids naming nothing, the items not made yet, a version named
+  twice made once, and the tells at the item's place.
+- Mutation (`<scratchpad>/zero/mut/a7.py`, `a7.out`): 35 mutants and a control, counted in `DerivedItemsTest`; 34
+  killed. Equivalent: the check that the item is a magic item, since an item the reader takes that is not one has no
+  versions and no category a plain item is made for. A check that the id is an item's was dropped from
+  `DndFiles.derived` as equivalent: the id's first part carries its kind. Killed once tests were added: the item's
+  versions kept, and attunement dropped (the tells compared), and the declared entry of the shortest id prefix taken
+  (an item whose id begins another's).
+- Check-pack over the 45 plugins with the books: 11 issues before, 8 after (the three references). The told lines are
+  unchanged (19793): Red Wizard's Gambit is still refused for its `sceneDamage` and `grantOption` (A10). The shipped
+  plugins name no version, so `SmartPlayParityTest` keeps 132/130/128.
+- Owed: the versions not made (above), with the families that play those keys (D33/D36 magic items); the spell bound
+  into an item (D36).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
