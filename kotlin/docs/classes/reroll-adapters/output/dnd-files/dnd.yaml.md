@@ -484,6 +484,18 @@ classDiagram
     class `RoughZone` {
         +radius: Int
     }
+    class `Shapes` {
+        <<sealed interface>>
+        +of(written: Yaml?)$ Shapes
+        +reach(printedFor: List#lt;String#gt;)* Boolean
+    }
+    class `Shapes.None` {
+        <<data object>>
+        +reach(printedFor: List#lt;String#gt;) Boolean
+    }
+    class `Shapes.StartingIn` {
+        +reach(printedFor: List#lt;String#gt;) Boolean
+    }
     class `SpeciesEntry` {
         +id: ContentId
         +name: String
@@ -695,6 +707,8 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `Shapes` <|.. `Shapes.None`
+    `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
