@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
+import com.yonatankarp.reroll.dnd.check.FeatureCheck
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
@@ -8,6 +9,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
+import com.yonatankarp.reroll.dnd.yaml.DungeonFeatureEntry
 import com.yonatankarp.reroll.dnd.yaml.EquipmentEntry
 import com.yonatankarp.reroll.dnd.yaml.FeatEntry
 import com.yonatankarp.reroll.dnd.yaml.FeatureEntry
@@ -36,6 +38,9 @@ internal class Shelf(entries: List<DndEntry>) {
     val monsters = LinkedHashMap<ContentId, MonsterEntry>()
     val pregens = LinkedHashMap<ContentId, PregenEntry>()
 
+    /** The check each dungeon feature that asks one asks, by the feature's id. */
+    val featureChecks = LinkedHashMap<ContentId, FeatureCheck>()
+
     /** The entries of the kinds the rules do not play at all. */
     val unplayed = mutableSetOf<ContentId>()
 
@@ -57,6 +62,7 @@ internal class Shelf(entries: List<DndEntry>) {
                 is SpellEntry -> spells[entry.id] = entry
                 is MonsterEntry -> monsters[entry.id] = entry
                 is PregenEntry -> pregens[entry.id] = entry
+                is DungeonFeatureEntry -> entry.check?.let { featureChecks[entry.id] = it }
                 is UnplayedEntry -> unplayed += entry.id
             }
         }

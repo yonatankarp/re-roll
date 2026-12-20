@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,6 +107,31 @@ class ChecksTest {
 
         // When
         val actual = checking("{ feature: x, dc: 12 }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check against a dungeon feature names the feature and the dc it is made against`() {
+        // Given
+        val expected: List<DndCheck> =
+            listOf(DndCheck.AgainstFeature(requireNotNull(ContentId.parse("dmg:dungeon-feature/secret-doors")), Dc.of(18)))
+
+        // When
+        val actual = checking("{ feature: 'dmg:dungeon-feature/secret-doors', dc: 18 }").parts().checks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check against a dungeon feature needs a dc of 1 or more`() {
+        // Given
+        val expected = listOf("start.check.dc: must be at least 1")
+
+        // When
+        val actual = checking("{ feature: 'dmg:dungeon-feature/secret-doors', dc: 0 }").told()
 
         // Then
         assertEquals(expected, actual)

@@ -5,6 +5,6 @@ val DndEntry.automation: FeatureEntry.Automation?
     get() = when (this) {
         is FeatureEntry -> automation
         is BackgroundEntry, is ClassEntry, is EquipmentEntry, is FeatEntry, is MonsterEntry, is PregenEntry,
-        is SpeciesEntry, is SpellEntry, is SubclassEntry, is UnplayedEntry,
+        is SpeciesEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry, is UnplayedEntry,
         -> null
     }

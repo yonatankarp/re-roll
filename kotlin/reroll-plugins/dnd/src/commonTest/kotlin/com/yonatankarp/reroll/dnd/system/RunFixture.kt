@@ -132,7 +132,7 @@ fun checkedOn(state: DndState, check: DndCheck, vararg faces: Int): Checked {
 }
 
 /** The player's roll for [check] as the log keeps it. */
-fun rolled(check: DndCheck, natural: Int, total: Int): Occurrence<DndEvent> {
+fun rolled(check: DndCheck.Rolled, natural: Int, total: Int): Occurrence<DndEvent> {
     val made = when (check) {
         is DndCheck.OfSkill -> DndEvent.RollReported.Against.Check.Made.WithSkill(check.skill)
         is DndCheck.OfAbility -> DndEvent.RollReported.Against.Check.Made.OfAbility(check.ability)

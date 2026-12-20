@@ -50,13 +50,12 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `a dungeon features check and a check with a tool are not played yet`() {
+    fun `a check with a tool is not played yet`() {
         // Given
-        val expected = listOf("start.check: not written in any way allowed here", "start.check: not written in any way allowed here")
+        val expected = listOf("start.check: not written in any way allowed here")
 
         // When
-        val actual = checking("{ feature: 'srd52:hazard/locked-door', dc: 12 }").told() +
-            checking("{ tool: 'srd52:item/thieves-tools', dc: 12, needs: true }").told()
+        val actual = checking("{ tool: 'srd52:item/thieves-tools', dc: 12, needs: true }").told()
 
         // Then
         assertEquals(expected, actual)

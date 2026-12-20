@@ -43,10 +43,12 @@ private val ofAbility: Reads<DndCheck> = Keys.map {
     if (ability != null && dc != null) DndCheck.OfAbility(ability, dc) else null
 }
 
-// What a check acts on, one word or more of those the content knows: a lock, a climb, a chase and the rest. It only
-// helps through what deals with it, a tool's proficiency or a spell's or an item's aid, which the rules do not play
-// and tell where each is written, so the check plays as written and only what it acts on is told here.
-private fun Keys.about() {
+/**
+ * What a check acts on, one word or more of those the content knows: a lock, a climb, a chase and the rest. It only
+ * helps through what deals with it, a tool's proficiency or a spell's or an item's aid, which the rules do not play
+ * and tell where each is written, so the check plays as written and only what it acts on is told here.
+ */
+internal fun Keys.about() {
     if (optional("about", Values.list(Values.oneOf(OBSTACLES), atLeastOne = true)) != null) tellAt("about", "about")
 }
 
@@ -55,11 +57,11 @@ private val OBSTACLES = listOf(
     "lore", "way",
 ).associateWith { }
 
-// A dungeon feature's check, not played yet.
+// A check against a dungeon feature, made as the feature asks against the DC written here.
 private val ofFeature: Reads<DndCheck> = Keys.map {
-    required("feature", Values.contentId)
-    required("dc", Values.whole())
-    tellWhole("feature")
+    val feature = required("feature", Values.contentId)
+    val dc = required("dc", difficulty)
+    if (feature != null && dc != null) DndCheck.AgainstFeature(feature, dc) else null
 }
 
 // A check with a tool, not played yet.

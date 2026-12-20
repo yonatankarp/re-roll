@@ -59,7 +59,7 @@ internal fun Rulebook.spellOfScroll(scroll: ContentId): Spell = checkNotNull(ite
  * slot it has: of its spellcasting ability against 10 plus the spell's level. Null for a spell of a level it has a slot
  * of.
  */
-internal fun Actor.readingCheck(spell: Spell, rulebook: Rulebook): DndCheck? {
+internal fun Actor.readingCheck(spell: Spell, rulebook: Rulebook): DndCheck.Rolled? {
     val highest = build?.spellSlots?.counts.orEmpty().indexOfLast { it > 0 } + 1
     if (spell.level.value <= highest) return null
     val ability = checkNotNull(spellAbility(rulebook)) { "${id.value} casts no spells" }

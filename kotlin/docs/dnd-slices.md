@@ -8384,6 +8384,54 @@ the fighter). Saves: no change (content, never stored).
 - Owed: the told occasions (a Bloodied target, Advantage, a charge) with their families (M9 edges, D40 movement), once
   data carries them.
 
+**A9: a scene's check against a dungeon feature (2026-12-19).** From `re-roll-coord/REMAINING.md`'s priority block
+(the Kotlin check-pack over the books at 0 issues) and RQ3's A9. Five book checks name a dungeon feature in place of a
+skill (`check: { feature: dmg:dungeon-feature/secret-doors, dc: 18 }`): deadfall's three, frozen-sick's and
+lamordia-adventure's one each. The check-pack refused each as a check not written in any allowed way.
+
+- Read: the `dungeon-features` folder is now a kind the rules read (`dungeon-feature`), out of `UNPLAYED_FOLDERS`
+  and into `CONTENT_KINDS` and so `DndFiles.folderKinds` (RQ4a's public API: one folder moves from the one set to the
+  other). `DungeonFeatureEntry` keeps the feature's `FeatureCheck`, or none: its skill where it names one of its own
+  ability (`WithSkill`), else its ability's plain check (`OfAbility`). Its name, source, page, library, text and
+  automation are checked and not kept, since no reader needs them; it names no other entry, as the oracle's kind
+  names none. A scene's check `{ feature, dc }` reads as `DndCheck.AgainstFeature`, with a DC of at least 1.
+- Played: `DndCheck` splits into `Rolled` (`OfSkill`, `OfAbility`) and `AgainstFeature`. The rulebook holds each
+  feature's check (`Rulebook.of(featureChecks = ...)`, put together from the shelf), and `decideCheck` rolls
+  `rulebook.rolled(asked)`: a feature's check against the scene's DC, reported as that skill's or ability's check, so
+  no event or save changes. The rolling code (`rollCheck`, `checkedInAFight`, `readingCheck`) takes `Rolled` only, so
+  its `when`s stay exhaustive without a feature case. Oracle (`<scratchpad>/a9/oracle.ts`, `.out`): the oracle's
+  `featureCheck` turns a feature with Perception and Wisdom into `{ skill, ability, dc }` (the skill's check, as its
+  ability is the skill's own), one with Constitution alone into `{ ability, dc }`, and one with no check, or an id no
+  content holds, throws.
+- Told, deliberate differences: a feature's `about` is told at `check.about` and the check plays without it, as A8
+  tells a scene's. Its `tool` is told at `check.tool` and the check plays as its skill's: the oracle makes it a tool
+  check (`needs: true`), failed outright with no roll (`toolMissing`) when the character has no such tool, and with
+  the tool's proficiency (its bonus, or Advantage with the skill's too) when it has. The rules have no tool checks or
+  tool proficiencies yet (D42), so frozen-sick's locked door is Sleight of Hand at DC 15 for every character
+  (owner's call, 2026-12-20: kept until D42's tool checks replace it). A skill
+  beside another ability than its own (none in the books) is told at `check.skill` and the ability's plain check
+  played, as the oracle plays it without the Skills with Different Abilities variant rule.
+- Same as the oracle, recorded: a scene's check names no content (the kernel's `Check` has no references, and the
+  adventure keeps its checks inside the story module), so a check against a feature the content does not hold, or
+  one with no check, is found only when it is rolled, and `rolled` throws there, as the oracle's `featureCheck` does.
+  Finding it as the run is put together needs the story module to show its checks, a kernel or story change.
+- Tests: `DungeonFeaturesTest` (11: each check shape, none, the paired skill, `about` and `tool` told, the refusals of
+  a missing ability, an unknown obstacle, a wrong automation and a missing source and text, a whole feature told
+  nothing), `ChecksTest` (2 more: the feature and DC read, a DC of 0 refused), `StoryPartsNotPlayedTest` (a check with a
+  tool alone is still refused), `FolderKindsTest` and `DndDefinitionTest` (the map gains the folder), `FeatureCheckTest` in the rules (4: the
+  fighter's Perception at the scene's DC and one above it, a Constitution check, a feature with no check throws, each
+  roll from the seeds of `SceneCheckTest` and `ArmourCheckTest`), `FeatureChecksAssembledTest` (1: a feature in an
+  adventure's own folder, put together and rolled, is the skill's check on the same dice).
+- Mutation (`<scratchpad>/zero/mut/`, `mutate2.py`, `a9.py`, `a9.out`): 28 mutants and a control, counted in the
+  slice's classes. All 28 were killed and the control survived. One more survived and was removed from the code: a
+  check of a feature's own check read well, which the reader's flaws already refuse.
+- Check-pack over the 45 plugins with the books: 16 issues before, 11 after (the five feature checks). The told
+  lines change only in dmg: the folder's one line becomes the locked door's `about` and `tool` and the portcullis'
+  `about`. The shipped plugins hold no dungeon feature, so `SmartPlayParityTest` keeps 132/130/128.
+- Owed: the tool check (D42), which must start reading a feature's `tool`; a check against an environmental effect
+  with a check (the oracle's `featureCheck` falls back to one, a Mirage's), when that kind is read; finding a check
+  against no feature as the run is put together (a kernel or story change, owner's call).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
