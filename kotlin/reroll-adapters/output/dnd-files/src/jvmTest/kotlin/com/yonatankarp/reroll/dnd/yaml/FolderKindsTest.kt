@@ -22,6 +22,7 @@ class FolderKindsTest {
             "pregens" to "pregen",
             "conditions" to "condition",
             "companions" to "companion",
+            "dungeon-features" to "dungeon-feature",
         )
 
         // When

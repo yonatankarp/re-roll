@@ -115,6 +115,12 @@ classDiagram
         +sizes: List#lt;String#gt;
         +spellSchools: List#lt;String#gt;
     }
+    class `DungeonFeatureEntry` {
+        +check: FeatureCheck?
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
         +id: ContentId
@@ -612,6 +618,7 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DungeonFeatureEntry`
     `DndEntry` <|.. `EquipmentEntry`
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`

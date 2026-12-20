@@ -59,7 +59,10 @@ class DndSystem(private val rulebook: Rulebook) :
         return DndState(party, difficulty = difficulty)
     }
 
-    /** A check of a scene is made by the player's character, which must have been chosen. */
+    /**
+     * A check of a scene is made by the player's character, which must have been chosen; one against a dungeon feature
+     * is the check the feature asks.
+     */
     override fun decideCheck(
         asked: DndCheck,
         state: DndState,
@@ -67,7 +70,7 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(asked, state, rulebook, dice)
+        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice)
         if (rolled.report.success) return CheckResult(SUCCESS, rolled.events)
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }

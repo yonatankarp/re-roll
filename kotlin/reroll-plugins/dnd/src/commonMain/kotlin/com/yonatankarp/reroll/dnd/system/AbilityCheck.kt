@@ -30,7 +30,7 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
  * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
  */
 internal fun Actor.rollCheck(
-    check: DndCheck,
+    check: DndCheck.Rolled,
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
@@ -81,7 +81,7 @@ internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val total: 
  */
 internal fun DndState.checkedInAFight(
     actor: Actor,
-    check: DndCheck,
+    check: DndCheck.Rolled,
     rulebook: Rulebook,
     dice: Dice,
     made: DndEvent.RollReported.Against.Check.Made = check.made,
@@ -124,7 +124,7 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
 
 /** What a check is made with, as its report tells it when nothing more is told. */
-private val DndCheck.made: DndEvent.RollReported.Against.Check.Made
+private val DndCheck.Rolled.made: DndEvent.RollReported.Against.Check.Made
     get() = when (this) {
         is DndCheck.OfSkill -> DndEvent.RollReported.Against.Check.Made.WithSkill(skill)
         is DndCheck.OfAbility -> DndEvent.RollReported.Against.Check.Made.OfAbility(ability)

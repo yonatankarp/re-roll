@@ -5,6 +5,6 @@ val DndEntry.weight: Double?
     get() = when (this) {
         is EquipmentEntry -> weight
         is BackgroundEntry, is ClassEntry, is FeatEntry, is FeatureEntry, is MonsterEntry, is PregenEntry,
-        is SpeciesEntry, is SpellEntry, is SubclassEntry, is UnplayedEntry,
+        is SpeciesEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry, is UnplayedEntry,
         -> null
     }

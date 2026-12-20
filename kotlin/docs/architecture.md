@@ -1468,7 +1468,7 @@ desktop -> application.port.input.update, application.port.output, application.u
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,
                  dnd.spellcasting, kernel.content
-dnd.check -> dnd.ability, kernel.check
+dnd.check -> dnd.ability, kernel.check, kernel.content
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content
 dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice

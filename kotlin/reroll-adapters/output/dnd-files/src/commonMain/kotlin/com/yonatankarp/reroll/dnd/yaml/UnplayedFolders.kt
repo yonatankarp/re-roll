@@ -7,7 +7,7 @@ package com.yonatankarp.reroll.dnd.yaml
  */
 val UNPLAYED_FOLDERS: Set<String> = setOf(
     "tables", "lookups", "bastions", "traps", "hazards", "curses", "environmental-effects", "diseases",
-    "dungeon-features", "poisons", "budgets", "rule-terms", "actions", "senses", "skills", "creature-types",
+    "poisons", "budgets", "rule-terms", "actions", "senses", "skills", "creature-types",
     "areas-of-effect", "weapon-properties", "weapon-masteries", "attitudes", "monster-families", "lairs",
     "downtime-activities", "lifestyles", "services", "renown-tracks", "group-patrons", "marks-of-prestige",
     "bastion-orders", "vehicle-upgrades", "supernatural-gifts", "epic-destinies", "survivor-talents",

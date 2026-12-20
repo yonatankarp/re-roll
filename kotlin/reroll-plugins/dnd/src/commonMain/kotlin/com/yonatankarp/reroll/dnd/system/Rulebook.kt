@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.check.FeatureCheck
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -20,7 +22,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * them, the armour among its items, the weapons and shields among them, its monsters, every item as a merchant and a
  * pack see it, and the [classes], [species] and [backgrounds] a companion is made from, each in the content's order,
  * as the items are, with every class, species and background the content holds, offered or not, which a build may
- * name by id. Built only by [Rulebook.of].
+ * name by id, and the check each dungeon feature asks. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
@@ -35,6 +37,7 @@ class Rulebook private constructor(
     everyClass: List<CharacterClass>,
     everySpecies: List<Species>,
     everyBackground: List<Background>,
+    featureChecks: Map<ContentId, FeatureCheck>,
 ) : SensesOf {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -69,6 +72,8 @@ class Rulebook private constructor(
 
     private val items: Map<ContentId, Item> = items.toMap()
 
+    private val featureChecks: Map<ContentId, FeatureCheck> = featureChecks.toMap()
+
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
     fun isGear(item: ContentId): Boolean = item in armour || item in weapons || item in shields
 
@@ -99,6 +104,17 @@ class Rulebook private constructor(
     /** The background under [id], offered or not, or null when the content has none. */
     fun background(id: ContentId): Background? = everyBackground.find { it.id == id }
 
+    /**
+     * The roll [check] asks for: itself where it says so, and for a check against a dungeon feature, the check the
+     * feature asks against the check's DC. It throws for a feature the content holds no check for.
+     */
+    internal fun rolled(check: DndCheck): DndCheck.Rolled = when (check) {
+        is DndCheck.Rolled -> check
+        is DndCheck.AgainstFeature ->
+            checkNotNull(featureChecks[check.feature]) { "No dungeon feature ${check.feature} with a check in the content" }
+                .against(check.dc)
+    }
+
     /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
     override fun sensesOf(actor: Actor): Senses = actor.senses(this)
 
@@ -122,7 +138,8 @@ class Rulebook private constructor(
         /**
          * The rulebook, or everything wrong with the content: no pregen and nothing to make a hero from, then each
          * pregen id given again, once. The [classes], [species] and [backgrounds] are those offered; [everyClass],
-         * [everySpecies] and [everyBackground] all the content holds, the offered ones unless told otherwise.
+         * [everySpecies] and [everyBackground] all the content holds, the offered ones unless told otherwise; and
+         * [featureChecks] the check each dungeon feature asks, by the feature's id.
          */
         fun of(
             pregens: List<Pregen>,
@@ -137,6 +154,7 @@ class Rulebook private constructor(
             everyClass: List<CharacterClass> = classes,
             everySpecies: List<Species> = species,
             everyBackground: List<Background> = backgrounds,
+            featureChecks: Map<ContentId, FeatureCheck> = emptyMap(),
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty() && !makesHeroes(classes, species, backgrounds)) add(Finding.NoPregen)
@@ -146,7 +164,7 @@ class Rulebook private constructor(
             return Result.Built(
                 Rulebook(
                     pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds,
-                    everyClass, everySpecies, everyBackground,
+                    everyClass, everySpecies, everyBackground, featureChecks,
                 ),
             )
         }

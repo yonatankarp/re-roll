@@ -61,6 +61,7 @@ classDiagram
         +equipment: LinkedHashMap#lt;ContentId, EquipmentEntry#gt;
         +feats: LinkedHashMap#lt;ContentId, FeatEntry#gt;
         +feature(id: ContentId, from: ContentId) Feature?
+        +featureChecks: LinkedHashMap#lt;ContentId, FeatureCheck#gt;
         +features: LinkedHashMap#lt;ContentId, FeatureEntry#gt;
         +findings: List#lt;Assembled.Finding#gt;
         +listedSpell(id: ContentId) ListedSpell?

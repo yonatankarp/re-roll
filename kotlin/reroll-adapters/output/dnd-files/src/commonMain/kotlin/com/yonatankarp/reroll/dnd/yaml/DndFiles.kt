@@ -42,6 +42,7 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "monsters" -> readMonster(item)
         "pregens" -> readPregen(item)
         "conditions" -> readCondition(item)
+        "dungeon-features" -> readDungeonFeature(item)
         // Kinds the rules do not play.
         else -> readUnplayed(item)
     }
