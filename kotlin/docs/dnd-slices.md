@@ -8720,7 +8720,50 @@ that played before printed its played actions first, so their places and ids are
 - Queued as the monster lane's next slice (the owner wants everything played): an action's `shapes` (the old game
   starts a shape-shifter in its first shape and plays the actions printed for it; here each is told, which leaves the
   vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire, werebear and wereboar unplayed) and the
-  stat block's `shapes`. Owed: the actions told for their kind wait on M5 to M8 and D39.
+  stat block's `shapes`. Built in M4b. Owed: the actions told for their kind wait on M5 to M8 and D39.
+
+**M4b: shape-changers play their first shape's actions (2026-12-20).** M4's queued slice. The old rules start a
+shape-changer in the first shape its stat block prints (`currentShape`: no shape effect on it is the first) and offer
+only the actions printed for that shape; an action printed for some shapes on a stat block that prints none is offered
+too (`usableIn` with no shape). The reader does the same once, as the creature never changes shape here (below):
+`Shapes`, read from the stat block's `shapes` before its actions, puts an action printed for some shapes in reach where
+the first shape is among them, or always where the stat block prints none; one out of reach is told by its `shapes`
+and left out at its place, as M4 leaves any action out, so a Multiattack step naming it is the chosen attack again
+(the old rules' `mapRoutines` over the usable set). The stat block's `shapes` stay told whole: each shape is read for
+its name, the rest left unread. A shape with no name, an action printed for no shape and an empty `shapes` are refused,
+as the old schema refuses them. No domain, save, view or policy change.
+- Oracle (`<scratchpad>/m4b/`): `oracle-shapes.ts` (every srd52 shape-changer as a fresh actor: the actions it can use
+  and its routines), `oracle-shapes-snippets.ts` and `oracle-shapes-refused.ts` (the reader tests' made-up stat blocks),
+  `oracle-gain.ts` and `oracle-gain-books.ts` (what each other shape adds to its best Action, as the old policy weighs a
+  Shape-Shift), and M4's `oracle-m4.ts` and `compare.py` rerun against a dump of Kotlin's (`ZzDumpTest.kt.txt`, not
+  committed): all 332 srd52 stat blocks' played routines equal the old rules', 0 differing, and every shape-changer's
+  actions told for their shapes are exactly the ones the old rules hold out of reach (werebear and wereboar 0 and 3;
+  wererat, weretiger and werewolf 0). The first shape's size, speed, passives and Multiattack are left unread: a survey
+  of srd52 and the books finds every first shape's equal to its stat block's (size, speed), with no passives and its
+  Multiattack, so the old rules' first shape changes nothing else.
+- Deviation, the shape never changes: Shape-Shift is a Bonus Action and its `shapeShift` effect is not played, so it is
+  told and the creature keeps its first shape. The old policy shifts only where another shape's attacks deal more at
+  once (`shapeGain` > 0, its averages, no foe needed): no srd52 shape-changer ever gains (every other shape adds 0 or
+  less), nor does any book one but ravenloft-horrors-within's Harkon Lukas, whose first shape plays no attack (best 0)
+  and whose hybrid and dire wolf add 32 each, so the old game shifts him on his first turn and attacks after. Here he is
+  still told whole (`monster`), fielded with nothing to do. Queued for D38 (forms) on the coordinator's decision of
+  2026-12-20, with these numbers: monster Bonus Actions and the shape as state on the creature (its event, Shape-Shift
+  and the policy's weighing), and with them the other shapes' size, passives and Multiattack. A `shapes` of one shape is read (the old schema asks for two); none is printed.
+- Counts: srd52 159 play every printed action, 172 some, 1 none (the seahorse, told whole) after; 169 and 4 before
+  (`MonstersTest`). The vampire plays its Grave Strike, the werebear and wereboar their Handaxes and Javelins at places
+  1 and 2, and the wererat, weretiger and werewolf their Hand Crossbow or Longbow at place 2. Not played over the shipped
+  plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4243 before, 4231 after (3 whole tells and 9 `shapes`). Over the 45
+  plugins with the books (scratch worktree, books cloned, removed after): 0 issues before and after; 19845 told before,
+  19761 after (`monster` tells 22 to 8, `shapes` 177 to 107); the vampire infernalist now plays its Hellfire Claw. No
+  shipped foe is a shape-changer, so `SmartPlayParityTest` keeps 132/130/128 and `dndBot --check` is unchanged
+  (goblin-ambush 0.0/0.8/3.8%, haunted-house 0/0/0%, no failures).
+- Tests: `MonsterShapesReadTest` (8: the first shape's action plays and another's does not, the tells, a first shape
+  between others, a stat block printing no shapes, a Multiattack naming another shape's attack, and the three
+  refusals); `MonstersTest`'s counts and the one stat block told whole.
+- Mutation (`<scratchpad>/m4b/mut/`, `mutate.py`, `mutants.py`, `mut.out`): 30 and a control, counted in
+  `MonsterShapesReadTest`, `MonstersTest`, `MonsterActionsTest`, `MonsterNotPlayedTest`, `MonsterMultiattackReadTest`,
+  `MonsterFlawsTest` and `SharedKeysToldTest`; all 30 killed, the control survived. One that would not compile was
+  rewritten (`m29b`).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
@@ -8735,7 +8778,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D35 | Smites, strikes, projectiles, miss riders, weapon riders, ranged smite | `attack/{smite,strike-options,projectile,miss,riders,hit-features,hit-saves}.ts`, `strikes.ts`, `weapon-riders.ts`, `ranged-smite.ts`, `spell-riders.ts` | L (3) | D17 |
 | D36 | Magic items: attunement (its smallest part built with S10) and its save, charges, curses, variants, replicate, study, coat, store spell | `gear.ts` rest, `stats/items.ts`, `variants.ts`, `effects/magic-items.ts`, `actions/items.ts` | L (3) | D22 |
 | D37 | Summons, familiars, feature companions, retinue | `summon.ts`, `companions.ts`, `familiar.ts`, `stats/{companions,monsters}.ts` summon parts | L (3) | D21 |
-| D38 | Forms: Wild Shape, Polymorph, shape-shifting | `forms.ts`, `form-choice.ts` | M-L | D21 |
+| D38 | Forms: Wild Shape, Polymorph, shape-shifting (queued by M4b: monster Bonus Actions and a stat block's shape as state, so Harkon Lukas shifts as the old policy does, `shapeGain` 32) | `forms.ts`, `form-choice.ts` | M-L | D21 |
 | D39 | Legendary and lair actions, legendary resistance, multi-headed, swallow | `legendary.ts`, `heads.ts`, `swallow.ts` | L (3) | D21 |
 | D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
 | D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |

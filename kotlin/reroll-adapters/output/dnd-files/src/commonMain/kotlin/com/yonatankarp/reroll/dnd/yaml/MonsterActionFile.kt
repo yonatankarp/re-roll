@@ -28,15 +28,18 @@ private const val LOWEST_RECHARGE = 2
  * neither); a `recharge` or `perDay` with no pool to count it in is told and the action left out, as is one printing
  * both, whose pool would both recharge and count down. A rider on a hit or a miss, which only adds to what the attack
  * does, is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
- * at a time. Any other action, and one with any other piece the rules do not play, is left out, and each piece told.
- * Its name may be anything but empty.
+ * at a time. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
+ * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
+ * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal val PRINTED_ACTION: Reads<Monster.Printed> = Keys.map {
+internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     val toldBefore = told
-    val name = required("name", ACTION_NAME)
+    val name = required("name", PRINTED_NAME)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
-    notPlayed("shapes", "rolled")
+    val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
+    if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
+    notPlayed("rolled")
     val attack = required("activation", ATTACK_ACTIVATION)
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = when {
@@ -58,7 +61,8 @@ internal val PRINTED_ACTION: Reads<Monster.Printed> = Keys.map {
 // damage it deals while its monster is not Bloodied, where it prints more then.
 private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?, val unbloodied: List<Damage>?)
 
-private val ACTION_NAME: Reads<String> = { value, at, found ->
+// The name of a printed action or shape, which may be anything but empty.
+internal val PRINTED_NAME: Reads<String> = { value, at, found ->
     Values.text(value, at, found)?.let { if (it.isEmpty()) null.also { found.flaws += Flaw(at, Problem.TooShort(1)) } else it }
 }
 
