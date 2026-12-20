@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.precedence
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.content.Derived
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -52,7 +53,7 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
     override fun rank(plugin: PluginId): Int = precedence(plugin)
 
     /** An item's version, as a +2 Longsword, made from the item and the plain one it names; nothing else is made. */
-    override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Yaml.Mapping? =
+    override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? =
         derivedItem(id, written, ids)
 
     override fun effect(name: String, args: Yaml): Decoded<DndEffect>? = readStoryEffect(name, args)

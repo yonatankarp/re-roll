@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.content.Derived
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -25,7 +26,7 @@ object RecordedEntries : SystemFiles<DndEntry> {
 
     override fun rank(plugin: PluginId): Int = DndFiles.rank(plugin)
 
-    override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Yaml.Mapping? =
+    override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? =
         DndFiles.derived(id, written, ids)
 
     /** The pieces of [entry] told as not played yet when it was read. */

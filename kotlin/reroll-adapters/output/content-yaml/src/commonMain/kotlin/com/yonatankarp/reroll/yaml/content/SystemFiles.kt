@@ -25,11 +25,11 @@ interface SystemFiles<out T : ContentEntry> {
     fun rank(plugin: PluginId): Int = 0
 
     /**
-     * The entry [id] names, written as YAML, when no plugin declares it and the system makes it from entries that are
-     * declared, as one version of an item that has several; null when it makes none, as by default. [written] gives
-     * the entry playing under an id as its file writes it, or null for an id nothing declares; [ids] are the ids that
-     * play under their own, ranked as the system ranks its plugins and then by id. The entry is read through [entry]
-     * as one of the folder of its kind, in the file of the entry its id begins with.
+     * The entry [id] names when no plugin declares it and the system makes it from an entry that is declared, as one
+     * version of an item that has several; null when it makes none, as by default. [written] gives the entry playing
+     * under an id as its file writes it, or null for an id nothing declares; [ids] are the ids that play under their
+     * own, ranked as the system ranks its plugins and then by id. What it makes is read through [entry] as one of the
+     * folder of its kind, told in the file and at the place of the entry it is made from.
      */
-    fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Yaml.Mapping? = null
+    fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? = null
 }

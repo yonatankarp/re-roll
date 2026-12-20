@@ -99,7 +99,7 @@ classDiagram
     class `DndFiles` {
         <<object>>
         +check(check: Yaml) Decoded#lt;DndCheck#gt;
-        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Yaml.Mapping?
+        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +effect(name: String, args: Yaml) Decoded#lt;DndEffect#gt;?
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;

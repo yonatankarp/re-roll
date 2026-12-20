@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.yaml.content.Derived
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 private const val SEPARATOR = "--"
@@ -33,12 +34,13 @@ private val PLUS_ONE_ON = Regex(", \\+1\\b.*$")
  * version made as the plain weapon, armour or shield of that name, as a +2 Longsword. An item with no versions is its
  * own first, made as a plain one. The item is found by [written], as the entry playing under its id is written, and
  * the plain one as the first of [ids] of that name whose type the item may be made as: a weapon for a magic weapon,
- * staff or wand, armour or a shield for magic armour. Null where [id] names no such version.
+ * staff or wand, armour or a shield for magic armour; it is made from the item. Null where [id] names no such version.
  */
-internal fun derivedItem(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Yaml.Mapping? {
+internal fun derivedItem(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? {
     val parts = "$id".split(SEPARATOR)
     if (parts.size !in 2..3 || !VERSION.matches(parts[1])) return null
-    val parent = ContentId.parse(parts[0])?.let(written) ?: return null
+    val parentId = ContentId.parse(parts[0]) ?: return null
+    val parent = written(parentId) ?: return null
     val number = parts[1].toIntOrNull() ?: return null
     val plain = parts.getOrNull(2)
     if (parent.text("type") != "magicItem" || NOT_DERIVED.any { parent[it] != null }) return null
@@ -51,7 +53,8 @@ internal fun derivedItem(id: ContentId, written: (ContentId) -> Yaml.Mapping?, i
     if (version["hitDamage"] != null) return null
     val made = Version(parent, version)
     val name = made.name ?: return null
-    return if (plain == null) made.asItem(id, name) else made.asPlain(id, name, plain, written, ids)
+    val item = if (plain == null) made.asItem(id, name) else made.asPlain(id, name, plain, written, ids)
+    return item?.let { Derived(parentId, it) }
 }
 
 /** The [version] of the magic item [parent]. */

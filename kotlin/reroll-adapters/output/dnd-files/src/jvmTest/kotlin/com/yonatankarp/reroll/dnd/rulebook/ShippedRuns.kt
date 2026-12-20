@@ -15,7 +15,7 @@ fun assembledShipped(adventure: String): Assembled = repository.content(adventur
 
 /** What D&D makes of this run's content, read for [adventure]. */
 fun DndContent.assembled(adventure: String): Assembled = when (this) {
-    is Content.Read -> assembled(entries, requireNotNull(adventures[PluginId.of(adventure)]) { "No adventure $adventure" })
+    is Content.Read -> assembled(entries, requireNotNull(adventures[PluginId.of(adventure)]) { "No adventure $adventure" }, derived)
     is Content.Refused -> error("Refused: $issues")
 }
 

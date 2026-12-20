@@ -888,9 +888,10 @@ classDiagram
         +everySpecies: List#lt;Species#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
+        ~listed(item: ContentId) Boolean
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         ~rolled(check: DndCheck) DndCheck.Rolled
         ~scrollSpell(spell: Spell.Id) Spell?
