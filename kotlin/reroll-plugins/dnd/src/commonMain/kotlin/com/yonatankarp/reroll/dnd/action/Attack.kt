@@ -13,6 +13,9 @@ class Attack(val bonus: Int, damage: List<Damage>, val range: Range) {
         require(this.damage.isNotEmpty()) { "An attack deals at least one kind of damage" }
     }
 
+    /** The same attack dealing [damage] in place of its own. */
+    fun dealing(damage: List<Damage>): Attack = Attack(bonus, damage, range)
+
     /**
      * How far an attack reaches: out to [feet], and with a long range past [normal] feet, where it has Disadvantage.
      * One that reaches 10 feet or less is a melee attack, any other a ranged one.

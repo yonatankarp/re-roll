@@ -14,8 +14,8 @@ private enum class Side { Ally, Foe }
 
 /**
  * Whom an activation reaches, as the rules play it: the one using it, one creature of its side or one foe within a
- * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet. An area, and every other
- * way of picking creatures, is told as not played.
+ * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet. An area, a range of 0 feet
+ * or of a word, and every other way of picking creatures, is told as not played.
  */
 internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
     val form = when (value) {
@@ -43,10 +43,11 @@ private val AREA: Reads<Feature.Activation.Reach> = Keys.map {
 
 private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
     val count = required("creatures", Values.whole(least = 1))
-    val feet = when (written("range")) {
+    val feet = when (val range = written("range")) {
         is Yaml.Text -> null.also { notPlayed("range") }
-        null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
-            required("range", Values.whole(least = 1))
+        // A range of 0 feet reaches no farther than the user's own space.
+        is Yaml.Number -> if (range.value == 0.0) null.also { notPlayed("range") } else required("range", ANY_RANGE)
+        null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.TrueOrFalse, Yaml.Nothing -> required("range", ANY_RANGE)
     }
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
@@ -56,6 +57,8 @@ private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     reach?.takeIf { allPlayed }
 }
+
+private val ANY_RANGE = Values.whole(least = 1)
 
 private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean): Feature.Activation.Reach? = when {
     bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count).takeIf { side == Side.Ally }

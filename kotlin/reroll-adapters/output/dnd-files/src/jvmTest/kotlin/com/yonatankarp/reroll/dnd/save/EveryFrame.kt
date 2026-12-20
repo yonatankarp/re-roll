@@ -125,6 +125,9 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
 /** The hero being made, named "Ash" by the player, as the rules then ask about it. */
 val A_HERO_NAMED: MakeHero = asked(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Name("Ash")))
 
+/** A Spell Scroll, read since the first golden save. */
+internal val A_SCROLL = srdItem("spell-scroll-magic-missile")
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -137,4 +140,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Name("Bram the Bold")),
     ) + EVERY_FRAME_OF_EVERY_NAME + DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.ChooseOriginPicks("origin", EVERY_ORIGIN_PICK)) +
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
-        DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma)
+        DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
+        DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER)
+

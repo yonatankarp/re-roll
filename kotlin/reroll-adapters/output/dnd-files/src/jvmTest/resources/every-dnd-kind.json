@@ -680,7 +680,10 @@
                                         "srd52:item/ring-of-protection",
                                         "srd52:item/cloak-of-protection"
                                     ],
-                                    "name": "Dara Wynn"
+                                    "name": "Dara Wynn",
+                                    "granted": [
+                                        "test:supernatural-gift/blessing-of-health"
+                                    ]
                                 },
                                 {
                                     "id": "ally",
@@ -962,7 +965,10 @@
                                     ]
                                 }
                             ],
-                            "xp": 450
+                            "xp": 450,
+                            "ambient": [
+                                "test:environmental-effect/extreme-cold"
+                            ]
                         }
                     }
                 },
@@ -2962,6 +2968,45 @@
                         "source": "spell:srd52:spell/hex",
                         "target": "rearguard:goblin-warrior-1",
                         "ability": "Charisma"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:chooseReadTargets",
+                        "actor": "player",
+                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                        "picked": [
+                            "rearguard:goblin-warrior-1"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:readAt",
+                        "actor": "player",
+                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                        "picked": [
+                            "rearguard:goblin-warrior-1",
+                            "rearguard:goblin-warrior-1"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:usedUp",
+                        "actor": "player",
+                        "item": "srd52:item/spell-scroll-magic-missile"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:fleeFrom",
+                        "actor": "rearguard:goblin-warrior-1",
+                        "from": "player"
                     }
                 },
                 {
@@ -5902,6 +5947,224 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-39",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "at",
+                                            "target": "rearguard:goblin-warrior-1",
+                                            "looks": {
+                                                "is": "hitPoints",
+                                                "hp": 7
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "darts",
+                                            "count": 3
+                                        }
+                                    },
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "lowestHitPoints"
+                                        }
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-40",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:pickTargets",
+                                "actor": "player",
+                                "picking": {
+                                    "is": "ofScroll",
+                                    "scroll": "srd52:item/spell-scroll-magic-missile"
+                                },
+                                "candidates": [
+                                    {
+                                        "id": "rearguard:goblin-warrior-1",
+                                        "hp": 7
+                                    }
+                                ],
+                                "count": 3,
+                                "darts": true,
+                                "picked": [
+                                    "rearguard:goblin-warrior-1"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-41",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 2,
+                                "choice": {
+                                    "is": "skills",
+                                    "count": 1,
+                                    "from": [
+                                        "Insight"
+                                    ],
+                                    "id": "primal-knowledge"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "subclass",
+                                        "subclass": "srd52:subclass/life-domain"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/guiding-bolt"
+                                    },
+                                    {
+                                        "is": "proficiency",
+                                        "skill": "Medicine"
+                                    },
+                                    {
+                                        "is": "expertise",
+                                        "skill": "Stealth"
+                                    },
+                                    {
+                                        "is": "mastery",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    {
+                                        "is": "fightingStyle",
+                                        "feat": "srd52:feat/defense"
+                                    },
+                                    {
+                                        "is": "variant",
+                                        "feature": "srd52:feature/divine-order",
+                                        "variant": "thaumaturge"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-42",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 2,
+                                "choice": {
+                                    "is": "expertise",
+                                    "count": 1,
+                                    "from": [
+                                        "Arcana"
+                                    ],
+                                    "id": "scholar"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "subclass",
+                                        "subclass": "srd52:subclass/life-domain"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/guiding-bolt"
+                                    },
+                                    {
+                                        "is": "proficiency",
+                                        "skill": "Medicine"
+                                    },
+                                    {
+                                        "is": "expertise",
+                                        "skill": "Stealth"
+                                    },
+                                    {
+                                        "is": "mastery",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    {
+                                        "is": "fightingStyle",
+                                        "feat": "srd52:feat/defense"
+                                    },
+                                    {
+                                        "is": "variant",
+                                        "feature": "srd52:feature/divine-order",
+                                        "variant": "thaumaturge"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -6060,6 +6323,79 @@
                                     "item": "srd52:item/shield",
                                     "name": "Shield"
                                 }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:sceneDamage",
+                                "dice": "4d6",
+                                "bonus": 0,
+                                "hits": {
+                                    "is": "rolled",
+                                    "count": 1,
+                                    "sides": 3
+                                },
+                                "type": "Poison",
+                                "whom": "Player",
+                                "save": {
+                                    "ability": "Dexterity",
+                                    "dc": 15,
+                                    "half": false
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:sceneDamage",
+                                "dice": "5d8",
+                                "bonus": -1,
+                                "hits": {
+                                    "is": "fixed",
+                                    "count": 2
+                                },
+                                "type": "Force",
+                                "whom": "Party"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:environment",
+                                "effects": [
+                                    "test:environmental-effect/extreme-cold",
+                                    "test:environmental-effect/thin-ice"
+                                ],
+                                "hours": 2,
+                                "minutes": 30
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:grantOption",
+                                "option": "test:supernatural-gift/blessing-of-health"
                             }
                         ]
                     }
@@ -6972,6 +7308,18 @@
                         "shaken": false,
                         "extendable": true
                     }
+                },
+                {
+                    "kind": "dnd5.5e:environmentEntered",
+                    "effects": [
+                        "test:environmental-effect/extreme-cold",
+                        "test:environmental-effect/thin-ice"
+                    ]
+                },
+                {
+                    "kind": "dnd5.5e:optionGranted",
+                    "actor": "player",
+                    "option": "test:supernatural-gift/blessing-of-health"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

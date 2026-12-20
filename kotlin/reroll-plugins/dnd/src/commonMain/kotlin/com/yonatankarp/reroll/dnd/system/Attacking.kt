@@ -10,14 +10,14 @@ import com.yonatankarp.reroll.dnd.state.DndState
 
 /**
  * The attacks this creature can make on its turn: each action it knows that it can afford with the action it still
- * has, at each foe in the Initiative order still standing, within the action's reach or range, not behind Total Cover,
+ * has (and of one of limited use, a use left), at each foe in the Initiative order still standing, within the action's reach or range, not behind Total Cover,
  * and not one that has it Charmed; action by action in the order known, foe by foe. A levelled spell is offered at
  * every foe with the slot it would spend, then at every foe again with each higher slot left, when that adds to it.
  */
 internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     if (!budget.action) return emptyList()
     return knownActions(rulebook)
-        .filter(::canAfford)
+        .filter { canAfford(it, rulebook) }
         .flatMap { action ->
             val reached = foesInReach(action, state, rulebook)
             val upcasts = spellOf(action.id)?.let(::upcastSlots).orEmpty()

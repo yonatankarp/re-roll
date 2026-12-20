@@ -7,8 +7,11 @@ import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -123,6 +126,34 @@ class StartingGearTest {
 
         // When
         val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(WIZARD, abilityScores(strength = 10, dexterity = 12))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `plate armour found only by the id that names it is never a fighter's, priceless as it is`() {
+        // Given
+        val foundPlate = requireNotNull(ContentId.parse("a:item/ward-plate--1--plate-armor"))
+        val rulebook = when (
+            val result = Rulebook.of(
+                listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
+                EVERY_SRD_ARMOUR + (foundPlate to SrdEquipment.plateArmor),
+                EVERY_SRD_WEAPON,
+                SRD_SHIELDS,
+                SRD_MONSTERS,
+                SRD_PRICES + (foundPlate to Item("+1 Plate Armor", null, null)),
+                classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
+                unlisted = setOf(foundPlate),
+            )
+        ) {
+            is Rulebook.Result.Built -> result.rulebook
+            is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+        }
+        val expected = listOf("battleaxe", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(FIGHTER, strong)
 
         // Then
         assertEquals(expected, actual)

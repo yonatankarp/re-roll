@@ -54,7 +54,7 @@ internal sealed interface TurnCost {
  * whose creatures or area are chosen next costs nothing until they are, and is paid then ([castingCost],
  * [Feature.Activation.Cost.turnCost]), so going back from the choice spends nothing.
  */
-internal fun TurnChoice.cost(taker: Actor): TurnCost = when (this) {
+internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when (this) {
     TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee -> TurnCost.Free
     is TurnChoice.StandUp -> TurnCost.Movement(feet)
     is TurnChoice.Dash -> TurnCost.Part(spending.part)
@@ -74,6 +74,10 @@ internal fun TurnChoice.cost(taker: Actor): TurnCost = when (this) {
     is TurnChoice.Cast -> when (aim) {
         is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.Area -> TurnCost.Free
         is TurnChoice.Cast.Aim.At, TurnChoice.Cast.Aim.LowestHitPoints -> taker.castingCost(spell)
+    }
+    is TurnChoice.Read -> when (aim) {
+        is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.Area -> TurnCost.Free
+        is TurnChoice.Cast.Aim.At, TurnChoice.Cast.Aim.LowestHitPoints -> rulebook.readingCost(scroll)
     }
 }
 

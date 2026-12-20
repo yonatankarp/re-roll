@@ -36,7 +36,7 @@ internal class Heading private constructor(val title: String, private val rank: 
             }
             is TurnChoice.Cast -> ofSpell(level(choice.spell))
             is TurnChoice.MoveMark -> ofSpell(level(choice.spell))
-            is TurnChoice.Drink -> ITEMS
+            is TurnChoice.Drink, is TurnChoice.Read -> ITEMS
             is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
             is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.Study, is TurnChoice.HelpAttack,
             is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Stabilise, is TurnChoice.Grapple,
@@ -50,6 +50,7 @@ internal class Heading private constructor(val title: String, private val rank: 
         /** Whether [choice] is one of the creature's own actions, which a turn is grouped by. */
         fun isAction(choice: TurnChoice): Boolean = when (choice) {
             is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.MoveMark, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Drink,
+            is TurnChoice.Read,
             -> true
             TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
             is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search,

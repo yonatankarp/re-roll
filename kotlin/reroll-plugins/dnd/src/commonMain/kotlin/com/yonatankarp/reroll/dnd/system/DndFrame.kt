@@ -181,6 +181,33 @@ sealed interface DndFrame : SystemFrame {
         override fun toString(): String = "UseFeatureOn(actor=$actor, feature=$feature, activation=$activation, picked=$picked)"
     }
 
+    /** [actor] chooses, one by one, where the darts of the Spell Scroll [scroll] it reads go, having [picked] those so far. */
+    class ChooseReadTargets(val actor: ActorId, val scroll: ContentId, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ChooseReadTargets && other.actor == actor &&
+            other.scroll == scroll && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, scroll, picked).hashCode()
+
+        override fun toString(): String = "ChooseReadTargets(actor=$actor, scroll=$scroll, picked=$picked)"
+    }
+
+    /** [actor] reads the Spell Scroll [scroll], its darts at the creatures it [picked]. */
+    class ReadAt(val actor: ActorId, val scroll: ContentId, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ReadAt && other.actor == actor && other.scroll == scroll &&
+            other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, scroll, picked).hashCode()
+
+        override fun toString(): String = "ReadAt(actor=$actor, scroll=$scroll, picked=$picked)"
+    }
+
+    /** [actor]'s [item], whose spell is done, used up. */
+    data class UsedUp(val actor: ActorId, val item: ContentId) : DndFrame
+
     /** [actor] aims its [spell]'s area, cast with the higher [slot] chosen or else the lowest that will do. */
     data class AimingArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?) : DndFrame
 
@@ -194,6 +221,12 @@ sealed interface DndFrame : SystemFrame {
         val target: ActorId,
         val command: Spell.Resolution.Save.OnFail.Commanded.Command,
     ) : DndFrame
+
+    /**
+     * [actor], having failed its save against [from]'s spell, flees from it with its Reaction, its way chosen where the
+     * creatures stand once those that fled before it have moved.
+     */
+    data class FleeFrom(val actor: ActorId, val from: ActorId) : DndFrame
 
     /** [caster]'s mark from [source] on [target] hinders its checks with the [ability] picked. */
     data class Hinder(val caster: ActorId, val source: ActiveEffect.Source, val target: ActorId, val ability: Ability) : DndFrame

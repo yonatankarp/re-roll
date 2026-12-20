@@ -22,11 +22,17 @@ private val PLAYER = ActorId.PLAYER
 /** Whether [actor] saved, its roll as the log keeps it, and the d20s it took. */
 data class Saved(val saved: Boolean, val rolled: DndEvent.RollReported?, val rolls: List<Int>)
 
-/** [actor]'s save of [ability] against [dc], on d20s showing [faces]. */
-fun saving(actor: Actor, ability: Ability, dc: Int, vararg faces: Int): Saved {
+/** [actor]'s save of [ability] against [dc], on d20s showing [faces], under [rulebook]. */
+fun saving(
+    actor: Actor,
+    ability: Ability,
+    dc: Int,
+    vararg faces: Int,
+    rulebook: Rulebook = rulebookOf(SRD_FIGHTER, SRD_WIZARD),
+): Saved {
     val dice = ScriptedDice(faces.toList())
     val state = anArena(actor to Square(5, 5))
-    val save = state.actors.getValue(actor.id).rollSave(ability, Dc.of(dc), rulebookOf(SRD_FIGHTER, SRD_WIZARD), dice)
+    val save = state.actors.getValue(actor.id).rollSave(ability, Dc.of(dc), rulebook, dice)
     return Saved(save.saved, save.rolled, faces.take(faces.size - dice.left.size))
 }
 

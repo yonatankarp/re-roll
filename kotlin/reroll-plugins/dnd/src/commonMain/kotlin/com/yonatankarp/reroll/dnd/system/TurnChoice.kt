@@ -170,6 +170,14 @@ sealed interface TurnChoice {
     }
 
     /**
+     * Read the Spell Scroll [scroll] it has at hand, named [name], casting its spell without a slot as [aim] says, the
+     * scroll used up.
+     */
+    data class Read(val scroll: ContentId, val name: String, val aim: Cast.Aim) : TurnChoice {
+        override val option get() = Option(Option.Id("item:$scroll|${aim.id}"), "Read $name: ${aim.words}")
+    }
+
+    /**
      * Move the mark of [spell], which the one choosing keeps up with Concentration and which no creature still standing
      * bears, to [target], which [looks] as it does to the one choosing, with its Bonus Action.
      */

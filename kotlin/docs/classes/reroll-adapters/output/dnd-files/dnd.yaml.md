@@ -99,11 +99,34 @@ classDiagram
     class `DndFiles` {
         <<object>>
         +check(check: Yaml) Decoded#lt;DndCheck#gt;
+        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +effect(name: String, args: Yaml) Decoded#lt;DndEffect#gt;?
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
+        +folderKinds: Map#lt;String, String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+    }
+    class `DndWords` {
+        <<object>>
+        +abilities: List#lt;String#gt;
+        +conditions: List#lt;String#gt;
+        +creatureTypes: List#lt;String#gt;
+        +damageTypes: List#lt;String#gt;
+        +sizes: List#lt;String#gt;
+        +spellSchools: List#lt;String#gt;
+    }
+    class `DungeonFeatureEntry` {
+        +check: FeatureCheck?
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `EnvironmentalEffectEntry` {
+        +environment: Environment
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
     }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
@@ -111,6 +134,7 @@ classDiagram
         +item: Item
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +spell: ContentId?
         +text: String?
         +tool: Boolean
         +weight: Double?
@@ -305,6 +329,29 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `MapRows` {
+        +findings: List#lt;MapRows.Finding#gt;
+        +marks: Battlemap.Marks
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+    }
+    class `MapRows.Finding` {
+        <<sealed interface>>
+    }
+    class `MapRows.Finding.UnknownCode` {
+        <<data>>
+        +row: Int
+    }
+    class `MapRows.Finding.WrongRowCount` {
+        <<data>>
+        +rows: Int
+        +written: Int
+    }
+    class `MapRows.Finding.WrongRowLength` {
+        <<data>>
+        +columns: Int
+        +row: Int
+        +written: Int
+    }
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
@@ -330,6 +377,10 @@ classDiagram
     class `MonsterTrait.ImmuneTo` {
         <<data>>
         +type: DamageType
+    }
+    class `MonsterTrait.ImmuneToCondition` {
+        <<data>>
+        +condition: Condition
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -529,6 +580,11 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
+    class `SupernaturalGiftEntry` {
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `UnplayedEntry` {
         +id: ContentId
         +references: List#lt;ContentId#gt;
@@ -555,10 +611,13 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
+        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
+        +spellSchools: List#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
@@ -571,6 +630,8 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DungeonFeatureEntry`
+    `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`
@@ -579,6 +640,7 @@ classDiagram
     `DndEntry` <|.. `SpeciesEntry`
     `DndEntry` <|.. `SpellEntry`
     `DndEntry` <|.. `SubclassEntry`
+    `DndEntry` <|.. `SupernaturalGiftEntry`
     `DndEntry` <|.. `UnplayedEntry`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
@@ -612,9 +674,13 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`
     `MonsterTrait` <|.. `MonsterTrait.Absorbs`
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
@@ -655,6 +721,7 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
+    `MapRows` *-- `MapRows.Finding` : findings
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers

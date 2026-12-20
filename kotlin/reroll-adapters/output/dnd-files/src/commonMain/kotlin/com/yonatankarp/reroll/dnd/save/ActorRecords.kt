@@ -40,6 +40,8 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         // Written only once it is attuned to something, so a save from before attunement played reads the same.
         "attuned" to texts(actor.attuned).takeIf { actor.attuned.isNotEmpty() },
         "name" to actor.name?.stored,
+        // Written only once a story granted it something, so a save from before granting played reads the same.
+        "granted" to texts(actor.granted).takeIf { actor.granted.isNotEmpty() },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -61,6 +63,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.valueOrNull("pregen", ::pregen),
         fields.listOrNull("attuned", Item.value(::item)).orEmpty(),
         fields.valueOrNull("name", ::name),
+        fields.listOrNull("granted", Item.value(ContentId::parse)).orEmpty(),
     )
 
     /** A name [text] gives, which is never blank. */

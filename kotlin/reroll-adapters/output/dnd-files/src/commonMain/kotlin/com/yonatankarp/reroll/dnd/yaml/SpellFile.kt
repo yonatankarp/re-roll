@@ -9,10 +9,6 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit)
 
-private val SCHOOLS = setOf(
-    "abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation",
-)
-
 private val LEVEL: Reads<Spell.Level> = { value, at, found ->
     Values.whole(least = 0, most = 9)(value, at, found)?.let(Spell.Level::of)
 }
@@ -29,7 +25,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val name = required("name", Values.words)
     val level = required("level", LEVEL)
     // The school is told as not played, and kept as written to be read.
-    required("school", Values.oneOf(emptyMap<String, Unit>(), SCHOOLS))
+    required("school", Values.oneOf(emptyMap<String, Unit>(), Words.spellSchools.toSet()))
     val school = writtenText("school")
     val classes = required("classes", Values.list(Values.contentId))
     val castingTime = required("castingTime", Values.words)

@@ -20,6 +20,7 @@ classDiagram
     class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
         +credits: List#lt;String#gt;
+        +derived: List#lt;T#gt;
         +entries: List#lt;T#gt;
         +library: Library#lt;T#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;
@@ -29,6 +30,10 @@ classDiagram
     class `Content.Refused` {
         +issues: List#lt;Issue#gt;
     }
+    class `Derived` {
+        +from: ContentId
+        +written: Yaml.Mapping
+    }
     class `Precedence` {
         +issues: List#lt;Issue#gt;
         +of(catalog: Catalog, selected: Selection.Selected, files: SystemFiles#lt;*#gt;)$ Precedence
@@ -36,6 +41,7 @@ classDiagram
     }
     class `SystemFiles`~out T : ContentEntry~ {
         <<interface>>
+        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
         +rank(plugin: PluginId) Int
     }

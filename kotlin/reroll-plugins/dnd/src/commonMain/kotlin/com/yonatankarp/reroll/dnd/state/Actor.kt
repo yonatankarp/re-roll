@@ -46,11 +46,15 @@ class Actor(
     attuned: List<ContentId> = emptyList(),
     /** What the party calls it: a character's name, a companion's from the party it joined; null for a monster. */
     val name: String? = null,
+    granted: List<ContentId> = emptyList(),
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
     /** The magic items it is attuned to, in the order it attuned to them. */
     val attuned: List<ContentId> = attuned.toList()
+
+    /** The character options a story granted it, as a supernatural gift, in the order granted. */
+    val granted: List<ContentId> = granted.toList()
 
     /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
@@ -77,6 +81,7 @@ class Actor(
         pregen: Pregen.Id? = this.pregen,
         attuned: List<ContentId> = this.attuned,
         name: String? = this.name,
+        granted: List<ContentId> = this.granted,
     ) = Actor(
         id = id,
         side = side,
@@ -96,6 +101,7 @@ class Actor(
         pregen = pregen,
         attuned = attuned,
         name = name,
+        granted = granted,
     )
 
     enum class Side { Party, Enemy }
@@ -369,18 +375,18 @@ class Actor(
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
-        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name
+        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name,
+        heroicInspiration, monster, concentratingOn, pregen, name, granted,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name)"
+            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

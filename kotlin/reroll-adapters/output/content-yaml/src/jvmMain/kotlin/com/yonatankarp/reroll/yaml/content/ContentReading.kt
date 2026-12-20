@@ -42,8 +42,9 @@ private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
  * adventure, from the story files in its own folder, its rule system's parts read through [story]. Plugins are read
  * in the order they load, each one's files in the order the scan listed them, and each file's items in the order
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
- * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin]. What is
- * wrong with the precedence the plugins' manifests set is told before all that reading the files finds.
+ * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin], and after
+ * it each entry the system makes for content named and declared nowhere, as a version of an item. What is wrong with
+ * the precedence the plugins' manifests set is told before all that reading the files finds.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
     storage: Folders,
@@ -55,6 +56,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val precedence = Precedence.of(catalog, selected, files)
     val told = mutableListOf<Told<T>>()
     val twins = mutableListOf<Twin>()
+    val places = mutableMapOf<ContentId, Int>()
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     val presentations = linkedMapOf<PluginId, Presentation>()
@@ -62,7 +64,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
         val documents = linkedMapOf<StoryFile, Yaml?>()
-        val own = plugin.files.flatMap { file -> told(storage, plugin, file, selected.system, files, documents, twins) }
+        val own = plugin.files.flatMap { file -> told(storage, plugin, file, selected.system, files, documents, twins, places) }
         told += own
         notPlayed += notPlayedOf(own)
         if (plugin.folder != KindFolder.Adventures) continue
@@ -83,6 +85,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val twinsTold = twinsRead(twins, told, selected, files)
     told += twinsTold
     notPlayed += notPlayedOf(twinsTold)
+    val derivedTold = derivedRead(told, named, precedence, selected.system.contentKinds, files) { places[it] }
+    told += derivedTold
+    notPlayed += notPlayedOf(derivedTold)
     val handed = told.mapNotNull { each ->
         when (each) {
             is Told.Handed -> each
@@ -95,7 +100,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             val issues = precedence.issues + issuesOf(told, emptyList())
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
-                library.library, adventures, presentations, entriesOf(library.library, handed, precedence), notPlayed,
+                library.library, adventures, presentations,
+                entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
+                entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
             ) { creditsOf(storage, catalog, selected.order) }
         }
@@ -125,7 +132,8 @@ private fun <T : ContentEntry> entriesOf(
 }
 
 // What one file of [plugin] gives: its entries, or what is wrong with it. A story file of an adventure is read into
-// [documents], null where it cannot be read, and an item that plays as another entry into [twins].
+// [documents], null where it cannot be read, an item that plays as another entry into [twins], and the place of each
+// item in its file, by the id it writes, into [places].
 private fun <T : ContentEntry> told(
     storage: Folders,
     plugin: Catalog.Plugin,
@@ -134,6 +142,7 @@ private fun <T : ContentEntry> told(
     files: SystemFiles<T>,
     documents: MutableMap<StoryFile, Yaml?>,
     twins: MutableList<Twin>,
+    places: MutableMap<ContentId, Int>,
 ): List<Told<T>> {
     val folder = file.substringBefore('/', missingDelimiterValue = "")
     val path = "${plugin.root}/$file"
@@ -151,7 +160,7 @@ private fun <T : ContentEntry> told(
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
         kind == null -> listOf(Told.UnknownFolder(id, path, folder, system.id))
         extensionOf(file) != YAML -> listOf(Told.NotYaml(id, path))
-        else -> items(storage, plugin, path, folder, kind, files, twins)
+        else -> items(storage, plugin, path, folder, kind, files, twins, places)
     }
 }
 
@@ -170,7 +179,7 @@ private fun yamlOf(storage: Folders, path: String, plugin: PluginId, found: Muta
 }
 
 // The entries of one content file, or why it has none; an item that plays as another, written as text, is put in
-// [twins] to be read last.
+// [twins] to be read last; each item's place in the file is put in [places] under the id it writes, the first kept.
 private fun <T : ContentEntry> items(
     storage: Folders,
     plugin: Catalog.Plugin,
@@ -179,6 +188,7 @@ private fun <T : ContentEntry> items(
     kind: ContentKind,
     files: SystemFiles<T>,
     twins: MutableList<Twin>,
+    places: MutableMap<ContentId, Int>,
 ): List<Told<T>> {
     val id = plugin.manifest.id
     val found = mutableListOf<Told.Found>()
@@ -186,6 +196,7 @@ private fun <T : ContentEntry> items(
     val items = yaml.sequence() ?: return listOf(Told.NotAList(id, path))
     return items.flatMapIndexed { place, item ->
         val written = item.mapping()
+        written?.get("id")?.text()?.let(ContentId::parse)?.let { places.putIfAbsent(it, place) }
         val playsAs = written?.get("playsAs")?.text()
         if (written != null && playsAs != null) {
             twins += Twin(id, path, folder, kind, place, written, playsAs)

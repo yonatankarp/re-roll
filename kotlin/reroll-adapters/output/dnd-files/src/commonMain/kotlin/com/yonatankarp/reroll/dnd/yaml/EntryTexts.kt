@@ -11,5 +11,7 @@ val DndEntry.text: String?
         is SpellEntry -> text
         is FeatEntry -> text
         is SpeciesEntry -> text
-        is BackgroundEntry, is ClassEntry, is MonsterEntry, is PregenEntry, is SubclassEntry, is UnplayedEntry -> null
+        is BackgroundEntry, is ClassEntry, is MonsterEntry, is PregenEntry, is SubclassEntry, is DungeonFeatureEntry,
+        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
+        -> null
     }

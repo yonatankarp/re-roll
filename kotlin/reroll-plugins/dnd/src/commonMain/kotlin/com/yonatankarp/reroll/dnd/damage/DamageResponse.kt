@@ -32,6 +32,9 @@ class DamageResponse(
             absorbs = absorbs,
         )
 
+    /** Whether it has Resistance or Immunity to damage of [type]. */
+    fun resistsOrIsImmuneTo(type: DamageType): Boolean = type in resistances || type in immunities
+
     /**
      * What [amount] damage of [type] comes to. Absorbing heals by the whole amount and Immunity takes none; otherwise
      * the adjustments come first and can't take it below 0, then Resistance halves it rounded down, then

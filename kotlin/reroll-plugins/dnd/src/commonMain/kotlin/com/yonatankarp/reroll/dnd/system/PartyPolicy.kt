@@ -17,13 +17,13 @@ import com.yonatankarp.reroll.kernel.decision.Option
  *   of its own side still standing.
  * - It picks up a weapon lying within reach, which is free.
  * - With its action left, it walks to a better attack when there is one (see [approach]).
- * - Then it takes what the judge weighs worth most among its attacks, spells, potions and features, and the Dodge
- *   action: a choice that is free first; otherwise it plans its action and its Bonus Action together, as only one of
- *   them may spend a spell slot: the best action with the best Bonus Action spending none, or the best action spending
- *   none with the best Bonus Action, whichever pair is worth more (the first on a tie). It takes the action first when
- *   that spends the slot, else the Bonus Action, else the action (a turn offers only what is left of it). A slot is
- *   spent only on a fresh turn, and a healer with one slot left keeps it for healing. The first offered among equals,
- *   and nothing worth nothing. A spell that begins Concentration is not weighed while what the caster concentrates on
+ * - Then it takes what the judge weighs worth most among its attacks, spells, potions, scrolls and features, and the
+ *   Dodge action: a choice that is free first; otherwise it plans its action and its Bonus Action together, as only one
+ *   of them may spend a spell slot: the best action with the best Bonus Action spending none, or the best action
+ *   spending none with the best Bonus Action, whichever pair is worth more (the first on a tie). It takes the action
+ *   first when that spends the slot, else the Bonus Action, else the action (a turn offers only what is left of it). A
+ *   slot is spent only on a fresh turn, and a healer with one slot left keeps it for healing. The first offered among
+ *   equals, and nothing worth nothing. A spell that begins Concentration is not weighed while what the caster concentrates on
  *   still holds a creature up and about, and is worth half to a caster under two fifths of its Hit Points. An area is
  *   weighed only where it catches more foes than it costs friends.
  * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
@@ -78,7 +78,7 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     val shaky = actor.hp < SHAKY * actor.maxHp(rulebook)
     val weighed = choices.filterNot { holding && actor.concentrates(it) || aimedForNothing(actor, it, rulebook) }.mapNotNull { choice ->
         val worth = judge.worth(actor, choice)?.let { if (shaky && actor.concentrates(choice)) it * HALVED else it }
-        val spends = spends(actor, choice)
+        val spends = spends(actor, choice, rulebook)
         if (worth == null || spends == null) null else Weighed(choice, worth, spends)
     } + listOfNotNull(dodging)
     val fresh = actor.budget.action && actor.budget.bonusAction
@@ -147,10 +147,15 @@ private fun DndState.holdingConcentration(actor: Actor): Boolean {
     return actors.values.any { !it.isDown && it.effects.any { effect -> effect.source == spell && effect.caster == actor.id } }
 }
 
-/** What [choice] spends of [actor]'s turn, for one of its attacks, potions or features; null for any other. */
-private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
+/** What [choice] spends of [actor]'s turn, for one of its attacks, spells, potions, scrolls or features; null for any other. */
+private fun spends(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Spends? = when (choice) {
     is TurnChoice.Use -> Spends.Action
     is TurnChoice.Cast -> when (checkNotNull(actor.spellOf(KnownAction.Id.Cast(choice.spell))).castingTime) {
+        Spell.CastingTime.Action -> Spends.Action
+        Spell.CastingTime.BonusAction -> Spends.BonusAction
+        Spell.CastingTime.Reaction -> null
+    }
+    is TurnChoice.Read -> when (rulebook.spellOfScroll(choice.scroll).castingTime) {
         Spell.CastingTime.Action -> Spends.Action
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null
@@ -183,6 +188,7 @@ private val TurnChoice.isTactic: Boolean
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
         is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Read,
         -> false
     }
 
@@ -203,7 +209,7 @@ private fun Actor.spellChosen(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, TurnChoice.Pass,
-    TurnChoice.DeathSave, TurnChoice.Search,
+    TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.Read,
     -> null
 }
 
@@ -214,6 +220,6 @@ private fun Actor.spellCast(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use,
-    TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+    TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.Read,
     -> null
 }

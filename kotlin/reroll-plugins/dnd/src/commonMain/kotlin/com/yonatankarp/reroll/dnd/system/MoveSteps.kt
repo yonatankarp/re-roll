@@ -1,0 +1,83 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// The steps of moving in a fight: where to, the Opportunity Attacks the walk provokes, the walk finished, and the
+// escape that ends a run from the fight.
+
+/**
+ * Where [actor] moves: the squares beside its nearest standing foe its side knows of first, then the
+ * cheapest, or nowhere. A foe with no square stands 0 feet from every square, so then the cheapest come first.
+ */
+internal fun whereTo(state: DndState, actor: ActorId, rulebook: Rulebook): Decision<DndFrame, DndResume> {
+    val mover = state.actors.getValue(actor)
+    val combat = checkNotNull(state.combat) { "Moving outside a fight" }
+    val foes = state.knownFoes(mover.side, rulebook)
+        .map { combat.placement.positions[it.id] }
+    val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
+    val walks = mover.squaresToMove(state, rulebook)
+        .sortedWith(compareBy({ nearest(it.reach.square) }, { it.reach.feet }))
+    val choice = MoveTo(actor, walks)
+    return Decision(
+        "dnd5.5e:moveTo:${actor.value}:${combat.moved(actor)}",
+        actor,
+        "Where does ${actor.value} move?",
+        choice.options,
+        choice,
+    )
+}
+
+/**
+ * [frame]'s creature sets out for the square it chose: the Opportunity Attacks come before the move, so one that drops
+ * the mover stops it where it stood.
+ */
+internal fun moveStarted(frame: DndFrame.Move, state: DndState, rulebook: Rulebook): Stepped {
+    val mover = state.actors.getValue(frame.actor)
+    val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
+        "${frame.actor.value} can't reach ${frame.to}"
+    }
+    val attacks = state.provokedByWalking(mover, walk, rulebook)
+    return SystemResult(
+        events = attacks.map { reactionSpent(it) },
+        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
+            Next.Run(DndFrame.FinishMove(frame.actor, frame.to, walk.reach.feet, walk.dragged)) +
+            Next.Run(DndFrame.CheckCombatEnd),
+    )
+}
+
+/**
+ * [frame]'s walk ends on its square, with whoever it drags along, unless the fight ended, the walker went down or
+ * died, or it has no movement left for a walk that costs some.
+ */
+internal fun moveFinished(frame: DndFrame.FinishMove, state: DndState, rulebook: Rulebook): Stepped {
+    val walker = state.actors[frame.actor]
+    val stopped = state.combat == null || walker == null || walker.isDown || walker.isDead ||
+        (frame.feet > 0 && walker.feetLeft(state, rulebook) <= 0)
+    return if (stopped) {
+        SystemResult()
+    } else {
+        val moves = listOf(DndEvent.Moved(frame.actor, frame.to, frame.feet)) + state.draggedAlong(frame.dragged, frame.actor)
+        SystemResult(events = moves.map { Occurrence.Own(it) })
+    }
+}
+
+/**
+ * [frame]'s runner gets away from the fight, after the Opportunity Attacks its run provoked: nothing outside a fight,
+ * and its turn ends where one of them dropped it.
+ */
+internal fun escapeMade(frame: DndFrame.Escape, state: DndState, rulebook: Rulebook): Stepped {
+    val combat = state.combat
+    val runner = state.actors[frame.actor]
+    return when {
+        combat == null || runner == null -> SystemResult()
+        runner.isDown -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
+        else -> SystemResult(events = fled(state, rulebook))
+    }
+}

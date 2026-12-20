@@ -4,9 +4,12 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.precedence
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.content.Derived
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -15,13 +18,21 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * How D&D is read from YAML files: each entry of a content folder into what the rules play of it, with every piece they
  * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
  * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
- * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind the rules
- * do not play (conditions and companions) is kept by its id and told whole as not played yet. An adventure's effects,
- * predicates, checks and encounters are read into D&D's own: one the rules cannot play at all is refused, and a piece
- * they do not play yet of one whose rest plays as written is told. The books rank as the rules rank them where entries
- * of two share a name.
+ * that plays as another reaches D&D only once the reader has filled it from that entry, and a version of a magic item
+ * that something names, as a +2 Longsword, is made from the item and read as written. An entry of a kind the rules
+ * do not play (companions, and conditions other than those the rules build in) is kept by its id and told whole as not
+ * played yet. An adventure's effects, predicates, checks and encounters are read into D&D's own: one the rules cannot
+ * play at all is refused, and a piece they do not play yet of one whose rest plays as written is told. The books rank as
+ * the rules rank them where entries of two share a name.
  */
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
+    /**
+     * Each content folder whose entries are read, with the kind its entries' ids carry (`spells` holds `spell`), as
+     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_FOLDERS] holds a kind the
+     * readers do not read, and has no kind here.
+     */
+    val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
+
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
         "classes" -> readClass(item)
         "subclasses" -> readSubclass(item)
@@ -33,11 +44,19 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "spells" -> readSpell(item)
         "monsters" -> readMonster(item)
         "pregens" -> readPregen(item)
+        "conditions" -> readCondition(item)
+        "dungeon-features" -> readDungeonFeature(item)
+        "environmental-effects" -> readEnvironmentalEffect(item)
+        "supernatural-gifts" -> readSupernaturalGift(item)
         // Kinds the rules do not play.
         else -> readUnplayed(item)
     }
 
     override fun rank(plugin: PluginId): Int = precedence(plugin)
+
+    /** An item's version, as a +2 Longsword, made from the item and the plain one it names; nothing else is made. */
+    override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? =
+        derivedItem(id, written, ids)
 
     override fun effect(name: String, args: Yaml): Decoded<DndEffect>? = readStoryEffect(name, args)
 

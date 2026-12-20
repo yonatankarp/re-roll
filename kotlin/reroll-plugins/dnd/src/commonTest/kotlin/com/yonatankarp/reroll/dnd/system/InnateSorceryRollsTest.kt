@@ -229,7 +229,7 @@ class InnateSorceryRollsTest {
         val actual = unleashedBeside.savedAgainst(
             active(), Ability.Dexterity, mapOf(DamageType.Fire to 6), SavedDamage.Half, GOBLIN, SRD_RULEBOOK, ScriptedDice(listOf(4)),
             FIRE_BOLT.id,
-        ).first()
+        ).events.first()
 
         // Then
         assertEquals(expected, actual)
@@ -246,7 +246,7 @@ class InnateSorceryRollsTest {
         // When
         val actual = unleashedBeside.savedAgainst(
             active(), Ability.Dexterity, mapOf(DamageType.Fire to 6), SavedDamage.Half, GOBLIN, SRD_RULEBOOK, ScriptedDice(listOf(4)),
-        ).first()
+        ).events.first()
 
         // Then
         assertEquals(expected, actual)

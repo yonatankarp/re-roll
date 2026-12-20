@@ -131,8 +131,19 @@ classDiagram
         +potion: ContentId
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.Environment` {
+        +effects: List#lt;ContentId#gt;
+        +hours: Int
+        +minutes: Int
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.GrantInspiration` {
         <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.GrantOption` {
+        <<data>>
+        +option: ContentId
         +references: List#lt;ContentId#gt;
     }
     class `DndEffect.LevelUp` {
@@ -142,6 +153,42 @@ classDiagram
     class `DndEffect.LongRest` {
         <<data object>>
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.SceneDamage` {
+        <<data>>
+        +bonus: Int
+        +dice: DiceExpression
+        +hits: DndEffect.SceneDamage.Hits
+        +references: List#lt;ContentId#gt;
+        +save: DndEffect.SceneDamage.Save?
+        +type: DamageType
+        +whom: DndEffect.SceneDamage.Whom
+    }
+    class `DndEffect.SceneDamage.Hits` {
+        <<sealed interface>>
+        +count(dice: Dice)* Int
+    }
+    class `DndEffect.SceneDamage.Hits.Fixed` {
+        <<data>>
+        +count(dice: Dice) Int
+        +count: Int
+    }
+    class `DndEffect.SceneDamage.Hits.Rolled` {
+        <<data>>
+        +count(dice: Dice) Int
+        +count: Int
+        +sides: Int
+    }
+    class `DndEffect.SceneDamage.Save` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+        +half: Boolean
+    }
+    class `DndEffect.SceneDamage.Whom` {
+        <<enum>>
+        Player
+        Party
     }
     class `DndEffect.ShortRest` {
         <<data object>>
@@ -257,6 +304,11 @@ classDiagram
         +feature: Feature.Id
         +picked: List#lt;ActorId#gt;
     }
+    class `DndFrame.ChooseReadTargets` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +scroll: ContentId
+    }
     class `DndFrame.ChooseSomethingElse` {
         <<data object>>
     }
@@ -319,6 +371,11 @@ classDiagram
     class `DndFrame.FinishTurn` {
         <<data object>>
     }
+    class `DndFrame.FleeFrom` {
+        <<data>>
+        +actor: ActorId
+        +from: ActorId
+    }
     class `DndFrame.GearAtRest` {
         <<data>>
         +step: Int
@@ -373,6 +430,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +to: Square
+    }
+    class `DndFrame.ReadAt` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +scroll: ContentId
     }
     class `DndFrame.Reroll` {
         <<data>>
@@ -442,6 +504,11 @@ classDiagram
         +actor: ActorId
         +feature: Feature.Id
         +picked: List#lt;ActorId#gt;
+    }
+    class `DndFrame.UsedUp` {
+        <<data>>
+        +actor: ActorId
+        +item: ContentId
     }
     class `DndPredicate` {
         <<sealed interface>>
@@ -650,8 +717,37 @@ classDiagram
         +ally: ActorId
     }
     class `Judge` {
+        +AN_ITEM: Double$
+        +A_USE: Double$
+        +BARE_HANDED: Double$
+        +CHEAPEST_SLOT: Double$
+        +DEAREST_SLOT: Double$
+        +DODGED: Double$
+        +FRIENDLY_FIRE: Double$
+        +HALF: Double$
+        +HARDER_HITTING: Double$
+        +KEPT_ANYWAY: Double$
+        +MOST_ROUNDS: Double$
+        +PLAYER_WEIGHT: Double$
+        +QUARTER: Double$
+        +RISKIEST: Double$
+        +SLOT_PRICE: Double$
+        +THROWN_ONE_OF_MORE: Double$
+        +THROWN_THE_LAST: Double$
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
         +dodgeWorth(actor: Actor) Double
+        ~friendHurtWorth(friend: Actor, dealt: Double) Double
+        ~healWorth(target: Actor, amount: Amount) Double
+        ~healWorth(target: Actor, healed: Double) Double
+        ~horizon: Double
+        ~hurtWorth(target: Actor, dealt: Double) Double
+        ~meanFoeThreat: Double
+        ~rate: Double
+        ~reference(actor: Actor) Double
+        ~rulebook: Rulebook
+        ~slotPrice: Double
+        ~state: DndState
+        ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
     }
     class `LevelChoice` {
@@ -783,6 +879,14 @@ classDiagram
         +key: String
         +name: String
     }
+    class `Picking.OfScroll` {
+        <<data>>
+        +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +done(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +key: String
+        +name: String
+        +scroll: ContentId
+    }
     class `Picking.OfSpell` {
         <<data>>
         +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
@@ -826,15 +930,19 @@ classDiagram
         +backgrounds: List#lt;Background#gt;
         +characterClass(id: CharacterClass.Id) CharacterClass?
         +classes: List#lt;CharacterClass#gt;
+        ~environment(id: ContentId) Environment
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
         +everySpecies: List#lt;Species#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
+        ~listed(item: ContentId) Boolean
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
+        ~rolled(check: DndCheck) DndCheck.Rolled
+        ~scrollSpell(spell: Spell.Id) Spell?
         +sensesOf(actor: Actor) Senses
         +shield(item: ContentId) Shield?
         ~shields: Map#lt;ContentId, Shield#gt;
@@ -1191,6 +1299,13 @@ classDiagram
         +option: Option
         +place: Int
     }
+    class `TurnChoice.Read` {
+        <<data>>
+        +aim: TurnChoice.Cast.Aim
+        +name: String
+        +option: Option
+        +scroll: ContentId
+    }
     class `TurnChoice.Search` {
         <<data object>>
         +option: Option
@@ -1331,12 +1446,17 @@ classDiagram
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
+    `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
+    `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Drink`
+    `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndEffect` <|.. `DndEffect.GrantOption`
     `DndEffect` <|.. `DndEffect.LevelUp`
     `DndEffect` <|.. `DndEffect.LongRest`
+    `DndEffect` <|.. `DndEffect.SceneDamage`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
     `DndEffect` <|.. `DndEffect.Surprise`
@@ -1362,6 +1482,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.ChooseFeatureTargets`
+    `DndFrame` <|.. `DndFrame.ChooseReadTargets`
     `DndFrame` <|.. `DndFrame.ChooseSomethingElse`
     `DndFrame` <|.. `DndFrame.ChooseTargets`
     `DndFrame` <|.. `DndFrame.ChoosingGear`
@@ -1374,6 +1495,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishMove`
     `DndFrame` <|.. `DndFrame.FinishRest`
     `DndFrame` <|.. `DndFrame.FinishTurn`
+    `DndFrame` <|.. `DndFrame.FleeFrom`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
     `DndFrame` <|.. `DndFrame.Hinder`
@@ -1383,6 +1505,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
     `DndFrame` <|.. `DndFrame.ShopStep`
@@ -1397,6 +1520,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndFrame` <|.. `DndFrame.Unattune`
     `DndFrame` <|.. `DndFrame.UseFeatureOn`
+    `DndFrame` <|.. `DndFrame.UsedUp`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
@@ -1446,6 +1570,7 @@ classDiagram
     `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
     `PickTargets.Offered` <|.. `PickTargets.Offered.TakeBack`
     `Picking` <|.. `Picking.OfFeature`
+    `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
@@ -1504,6 +1629,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.OffHand`
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.PickUp`
+    `TurnChoice` <|.. `TurnChoice.Read`
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
@@ -1526,6 +1652,9 @@ classDiagram
     `ChooseCommand` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
@@ -1582,6 +1711,7 @@ classDiagram
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.MoveMark` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.Read` --> `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.UseFeature.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Aim` : aim

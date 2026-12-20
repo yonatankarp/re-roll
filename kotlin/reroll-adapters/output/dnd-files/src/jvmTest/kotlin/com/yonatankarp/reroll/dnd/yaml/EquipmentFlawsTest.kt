@@ -3,7 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Each thing wrong with an item is told at its place in its file, every one of them, in the order read.
+// Each thing wrong with an item is told at its place in its file, every one of them, in the order read. A weapon that
+// fires ammunition may print no range; one thrown may not.
 class EquipmentFlawsTest {
     private val file = "equipment/e.yaml"
 
@@ -34,12 +35,36 @@ class EquipmentFlawsTest {
     }
 
     @Test
-    fun `a weapon that fires ammunition needs a range`() {
+    fun `a weapon that fires ammunition and prints no range is read`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [ammunition]"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown weapon needs a range`() {
         // Given
         val expected = listOf("0.range: not written in any way allowed here")
 
         // When
-        val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [ammunition]"))
+        val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [thrown]"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown weapon that fires ammunition too needs a range`() {
+        // Given
+        val expected = listOf("0.range: not written in any way allowed here")
+
+        // When
+        val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [ammunition, thrown]"))
 
         // Then
         assertEquals(expected, actual)

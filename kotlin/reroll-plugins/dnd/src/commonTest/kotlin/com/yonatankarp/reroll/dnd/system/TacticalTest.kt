@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
@@ -17,7 +18,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 // The decisions the policy plays well enough to stand in for the player, as a bot that plays sensibly asks it to: all of
-// a fight's and of making and growing a hero, and the gear between fights; never the choice of character nor a shop.
+// a fight's (but the ability a mark hinders) and of making and growing a hero, and the gear between fights; never the
+// choice of character nor a shop.
 class TacticalTest {
     private val goblin = ActorId("goblin")
 
@@ -36,6 +38,8 @@ class TacticalTest {
             asked(InitiativeSwap(ActorId.PLAYER, listOf(ActorId("companion-1")))) to true,
             asked(PickTargets(ActorId.PLAYER, Picking.OfSpell(MAGIC_MISSILE.id, null), listOf(PickTargets.Candidate(goblin, 10)), 3, true, emptyList())) to true,
             asked(AimArea(ActorId.PLAYER, SLEEP.id, null, emptyList())) to true,
+            asked(CHOOSING_THE_GOBLINS_COMMAND) to true,
+            asked(ChooseHindrance(ActorId.PLAYER, HEXING, goblin, Ability.entries)) to false,
             aRunAs(SRD_FIGHTER).gearAtRestAsked() to true,
             aRunAs(SRD_FIGHTER).shownWares() to false,
             aRunAs(SRD_FIGHTER).withPlayerAt(1).shortRestAsked() to true,

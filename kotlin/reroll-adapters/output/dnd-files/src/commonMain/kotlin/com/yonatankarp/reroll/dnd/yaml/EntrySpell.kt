@@ -5,6 +5,7 @@ val DndEntry.asSpell: SpellEntry?
     get() = when (this) {
         is SpellEntry -> this
         is BackgroundEntry, is ClassEntry, is EquipmentEntry, is FeatEntry, is FeatureEntry, is MonsterEntry,
-        is PregenEntry, is SpeciesEntry, is SubclassEntry, is UnplayedEntry,
+        is PregenEntry, is SpeciesEntry, is SubclassEntry, is DungeonFeatureEntry,
+        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
         -> null
     }

@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * slot adds, and the content's own text, each a paragraph; or what one of the actions anyone can take does. Null for
  * an option that says nothing more.
  */
-internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, private val actor: Actor) {
+internal class SmallPrint(private val rulebook: Rulebook, private val words: ContentWords, private val actor: Actor) {
     private val numbers: Numbers = actor.numbers(rulebook)
     private val actions: List<KnownAction> = actor.knownActions(rulebook)
     private val spells: List<Spell> = actor.spells(rulebook)
@@ -36,6 +36,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
         is TurnChoice.UseFeature -> feature(choice)
         is TurnChoice.Extend -> EXTEND
         is TurnChoice.Drink -> drink(choice.potion)
+        is TurnChoice.Read -> read(choice.scroll)
         is TurnChoice.Dash -> choice.spending.only(DASH)
         is TurnChoice.Disengage -> choice.spending.only(DISENGAGE)
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
@@ -153,6 +154,9 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
 
     /** Drinking [potion]: nothing to roll, then the potion's text. */
     fun drink(potion: ContentId): String = paragraphs(NO_ROLL, words.text(potion))
+
+    /** A Spell Scroll read: how its spell lands, then the scroll's text. Null for an item that holds no spell. */
+    private fun read(scroll: ContentId): String? = rulebook.item(scroll)?.spell?.let { paragraphs(resolution(it), words.text(scroll)) }
 
     /** A spell learned for the story only, which the rules don't cast: nothing to roll, then its text. */
     fun story(spell: ContentId): String = paragraphs(NO_ROLL, words.text(spell))

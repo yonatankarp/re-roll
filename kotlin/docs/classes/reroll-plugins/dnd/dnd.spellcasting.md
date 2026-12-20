@@ -206,6 +206,9 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction` {
+        <<data object>>
+    }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway` {
         <<data>>
         +feet: Int
@@ -268,6 +271,7 @@ classDiagram
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`

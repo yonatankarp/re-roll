@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 val JUDGE_RULEBOOK: Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-        SRD_MONSTERS + TACTIC_GOBLINS + MADE_UP_GOBLINS + (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath),
+        SRD_MONSTERS + TACTIC_GOBLINS + MADE_UP_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath),
         items = emptyMap(),
     )
 ) {

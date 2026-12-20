@@ -25,10 +25,10 @@ class NotPlayedToldTest {
     @Test
     fun `an entry of a kind the rules do not play is told whole by its kind at its item`() {
         // Given
-        val expected = listOf("0: condition", "1: condition")
+        val expected = listOf("0: companion", "1: companion")
 
         // When
-        val actual = toldIn("conditions/core.yaml").take(2)
+        val actual = toldIn("companions/core.yaml").take(2)
 
         // Then
         assertEquals(expected, actual)

@@ -252,6 +252,20 @@ sealed interface DndEvent : SystemEvent {
     data class GoldSpent(val gold: Coins) : DndEvent
 
     /**
+     * The party is in the environmental [effects] from now on, as the story puts it there, and out of any it was in
+     * before: none leaves them otherwise.
+     */
+    class EnvironmentEntered(effects: List<ContentId>) : DndEvent {
+        val effects: List<ContentId> = effects.toList()
+
+        override fun equals(other: Any?): Boolean = other is EnvironmentEntered && other.effects == effects
+
+        override fun hashCode(): Int = effects.hashCode()
+
+        override fun toString(): String = "EnvironmentEntered($effects)"
+    }
+
+    /**
      * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
      * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
      * and in a save from before the pregen was kept. The [name] it goes by from now on; null for a hero whose class
@@ -302,6 +316,9 @@ sealed interface DndEvent : SystemEvent {
 
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
+
+    /** The story granted the [actor] the character [option], as a supernatural gift. */
+    data class OptionGranted(override val actor: ActorId, val option: ContentId) : ToActor
 
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor

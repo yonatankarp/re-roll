@@ -55,6 +55,7 @@ val SHIPPED_NAMES = mapOf(
     "srd52:item/longsword" to "Longsword",
     "srd52:item/mace" to "Mace",
     "srd52:item/potion-of-healing" to "Potion of Healing",
+    "srd52:item/spell-scroll-magic-missile" to "Spell Scroll (Magic Missile)",
     "srd52:item/ring-of-protection" to "Ring of Protection",
     "srd52:item/scale-mail" to "Scale Mail",
     "srd52:item/shield" to "Shield",

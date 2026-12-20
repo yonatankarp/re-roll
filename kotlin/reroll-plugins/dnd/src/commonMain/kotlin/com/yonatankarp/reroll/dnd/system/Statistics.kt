@@ -47,9 +47,9 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
     return checkNotNull(rulebook.monster(statBlock)) { "No stat block for $statBlock" }
 }
 
-/** The actions it knows: its character's with its gear at hand, or its stat block's. */
+/** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).stats().actions
+    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp)
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
@@ -82,6 +82,9 @@ internal val Actor.criticalFrom: D20Face
 /** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
 fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
 
+/** Whether [this] creature is a character in armour it is trained with, as one casting a spell must be. */
+internal fun Actor.trainedInItsArmour(rulebook: Rulebook): Boolean = character(rulebook)?.untrainedArmor == false
+
 /** [this] creature's spellcasting ability: null for one without a character, or with no spells to cast. */
 fun Actor.spellAbility(rulebook: Rulebook): Ability? = character(rulebook)?.spellAbility
 
@@ -109,15 +112,16 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */
-fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook)?.numbers ?: statBlock(rulebook).stats()
+fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBlock(rulebook).stats()
 
 /**
- * The attacks one choice of [action] makes: a stat block's Multiattack routine for it, or its Multiattack's count of
- * it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
+ * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
+ * for it, or its Multiattack's count of it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
  * one target.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> {
     if (build != null) return List(beamsOf(action)) { action }
+    limitedRoutineOf(action, rulebook)?.let { return it }
     val stats = statBlock(rulebook).stats()
     return stats.routines?.get(action) ?: List(stats.multiattack) { action }
 }

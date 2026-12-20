@@ -112,6 +112,7 @@ internal class ResumeRecords(
             "actor" to resume.actor.stored,
             "picking" to when (val picking = resume.picking) {
                 is Picking.OfSpell -> tagged("ofSpell", "spell" to picking.spell.toString().stored, "slot" to picking.slot?.stored)
+                is Picking.OfScroll -> tagged("ofScroll", "scroll" to picking.scroll.toString().stored)
                 is Picking.OfFeature -> tagged(
                     "ofFeature", "feature" to picking.feature.toString().stored, "activation" to picking.activation.stored,
                     "name" to picking.name.stored,
@@ -210,7 +211,7 @@ internal class ResumeRecords(
         "pickTargets" to { fields ->
             PickTargets(
                 fields.actor("actor"),
-                fields.record("picking") { it.oneOf(PICKINGS) },
+                fields.record("picking") { it.oneOf(pickings(item)) },
                 fields.list("candidates", Item.record { PickTargets.Candidate(it.actor("id"), it.whole("hp")) }),
                 fields.whole("count"),
                 fields.truth("darts"),
@@ -233,8 +234,14 @@ internal class ResumeRecords(
         CharacterClass.Choice.Subclass -> tagged("subclass")
         is CharacterClass.Choice.Cantrips -> tagged("cantrips", "count" to choice.count.stored)
         is CharacterClass.Choice.Spells -> tagged("spells", "count" to choice.count.stored)
-        is CharacterClass.Choice.Skills -> tagged("skills", "count" to choice.count.stored, "from" to names(choice.from))
-        is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
+        is CharacterClass.Choice.Skills -> tagged(
+            "skills", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Skills.ID }?.stored,
+        )
+        is CharacterClass.Choice.Expertise -> tagged(
+            "expertise", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Expertise.ID }?.stored,
+        )
         is CharacterClass.Choice.WeaponMastery ->
             tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
         is CharacterClass.Choice.FightingStyle -> tagged(
@@ -253,8 +260,18 @@ internal class ResumeRecords(
         "subclass" to { _ -> CharacterClass.Choice.Subclass },
         "cantrips" to { fields -> CharacterClass.Choice.Cantrips(fields.whole("count")) },
         "spells" to { fields -> CharacterClass.Choice.Spells(fields.whole("count")) },
-        "skills" to { fields -> CharacterClass.Choice.Skills(fields.whole("count"), fields.list("from", Item.value(::skill))) },
-        "expertise" to { fields -> CharacterClass.Choice.Expertise(fields.whole("count"), fields.list("from", Item.value(::skill))) },
+        "skills" to { fields ->
+            CharacterClass.Choice.Skills(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Skills.ID,
+            )
+        },
+        "expertise" to { fields ->
+            CharacterClass.Choice.Expertise(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Expertise.ID,
+            )
+        },
         "weaponMastery" to { fields ->
             CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
         },
@@ -304,8 +321,10 @@ internal fun gearChanges(item: (String) -> ContentId?): Map<String, (Fields) -> 
     "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", item), fields.value("name") { it }) },
 )
 
-private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
+/** The readers of what a creature picks creatures for by its kind, each reading a scroll by [item]. */
+private fun pickings(item: (String) -> ContentId?): Map<String, (Fields) -> Picking> = mapOf(
     "ofSpell" to { fields -> Picking.OfSpell(fields.value("spell", ::spellId), fields.slot()) },
+    "ofScroll" to { fields -> Picking.OfScroll(fields.value("scroll", item)) },
     "ofFeature" to { fields ->
         Picking.OfFeature(fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it })
     },

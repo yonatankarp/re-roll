@@ -37,9 +37,9 @@ class EquipmentNotPlayedTest {
     }
 
     @Test
-    fun `a magic rings category and rarity are not played yet while its attunement and bonuses are`() {
+    fun `a magic ring tells nothing, its sort and rarity kept to be read`() {
         // Given
-        val expected = listOf("category", "rarity").map { NotPlayedYet(it, it) }
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").notPlayed
@@ -56,7 +56,7 @@ class EquipmentNotPlayedTest {
         // When
         val actual = readOf<EquipmentEntry>(
             file, "a:item/x",
-            "{ id: 'a:item/x', name: X, type: magicItem, text: Shines., bonuses: [{ to: attack, amount: 1 }, { to: savingThrows, amount: 2 }] }",
+            "{ id: 'a:item/x', name: X, type: magicItem, category: ring, rarity: rare, text: Shines., bonuses: [{ to: attack, amount: 1 }, { to: savingThrows, amount: 2 }] }",
         ).let { it.notPlayed to it.item.bonuses }
 
         // Then
@@ -71,7 +71,7 @@ class EquipmentNotPlayedTest {
         // When
         val actual = readOf<EquipmentEntry>(
             file, "a:item/x",
-            "{ id: 'a:item/x', name: X, type: magicItem, text: Shines., bonuses: [{ to: ac, amount: 1, weapons: [longbow] }] }",
+            "{ id: 'a:item/x', name: X, type: magicItem, category: ring, rarity: rare, text: Shines., bonuses: [{ to: ac, amount: 1, weapons: [longbow] }] }",
         ).let { it.notPlayed to it.item.bonuses }
 
         // Then
@@ -96,7 +96,7 @@ class EquipmentNotPlayedTest {
     @Test
     fun `the pieces a gear item does not play are told in the order read whatever order they are written in`() {
         // Given
-        val expected = listOf("weightLb", "category", "activation", "uses").map { NotPlayedYet(it, it) }
+        val expected = listOf("weightLb", "activation", "uses").map { NotPlayedYet(it, it) }
 
         // When
         val actual = readOf<EquipmentEntry>(

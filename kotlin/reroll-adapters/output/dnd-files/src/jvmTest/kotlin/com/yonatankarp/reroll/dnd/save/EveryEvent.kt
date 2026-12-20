@@ -135,7 +135,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
 /**
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
- * it left, a hold that ran out, and a Rage narrowed to the turn it started.
+ * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
+ * and a supernatural gift granted.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -145,7 +146,10 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.Damaged(PLAYER, 4, critical = false, massive = false, type = DamageType.Slashing, deathSaves = Actor.DeathSaves(1, 2)),
     DndEvent.EffectRanOut(THE_GOBLIN, HOLD_PERSON),
     DndEvent.EffectNarrowed(PLAYER, RAGING),
+    DndEvent.EnvironmentEntered(listOf(EXTREME_COLD, THIN_ICE)),
+    DndEvent.OptionGranted(PLAYER, A_GIFT),
 )
+
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then

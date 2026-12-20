@@ -9,7 +9,7 @@ class ItemPlusTest {
 
     private fun aShieldOf(bonus: String) = "{ id: 'a:item/x', name: X, type: shield, bonus: $bonus }"
 
-    private fun aRingOf(amount: String) = "{ id: 'a:item/x', name: X, type: magicItem, text: Shines., bonuses: [{ to: ac, amount: $amount }] }"
+    private fun aRingOf(amount: String) = "{ id: 'a:item/x', name: X, type: magicItem, category: ring, rarity: rare, text: Shines., bonuses: [{ to: ac, amount: $amount }] }"
 
     @Test
     fun `a plus of no more than nothing is refused on a shield and on a magic item alike`() {

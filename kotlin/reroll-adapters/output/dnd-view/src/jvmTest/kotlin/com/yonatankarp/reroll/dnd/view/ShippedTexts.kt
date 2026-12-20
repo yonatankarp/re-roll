@@ -21,4 +21,5 @@ val SHIPPED_TEXTS = mapOf(
     "srd52:feature/preserve-life" to "As a Magic action, use Channel Divinity to divide healing among Bloodied creatures near you.",
     "srd52:feature/second-wind" to "As a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest.",
     "srd52:item/potion-of-healing" to "A vial of red liquid. Drinking it takes a Bonus Action and heals 2d4 + 2 Hit Points.",
+    "srd52:item/spell-scroll-magic-missile" to "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
 )

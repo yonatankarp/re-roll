@@ -95,6 +95,29 @@ class ShippedSpellsTest {
                     ),
                 ),
             ))),
+            "dissonant whispers is a wisdom save against 3d6 psychic, halved on a success, fleeing on a failure, a d6 more a slot" to ("srd52:spell/dissonant-whispers" to (seen(
+                Spell(
+                    spellId("dissonant-whispers"), Spell.Level.of(1), 60,
+                    Spell.Resolution.Save(
+                        Ability.Wisdom,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("3d6"), DamageType.Psychic, null, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction,
+                            DiceExpression.of("1d6"), halved = true,
+                        ),
+                    ),
+                ),
+            ))),
+            "inflict wounds is a constitution save at a touch against 2d10 necrotic, halved on a success, a d10 more a slot" to ("srd52:spell/inflict-wounds" to (seen(
+                Spell(
+                    spellId("inflict-wounds"), Spell.Level.of(1), 5,
+                    Spell.Resolution.Save(
+                        Ability.Constitution,
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("2d10"), DamageType.Necrotic, null, upcast = DiceExpression.of("1d10"), halved = true,
+                        ),
+                    ),
+                ),
+            ))),
             "vicious mockery is a wisdom save against a d6 of psychic that leaves disadvantage on the next attack" to ("srd52:spell/vicious-mockery" to (seen(
                 Spell(
                     spellId("vicious-mockery"), Spell.Level.of(0), 60,

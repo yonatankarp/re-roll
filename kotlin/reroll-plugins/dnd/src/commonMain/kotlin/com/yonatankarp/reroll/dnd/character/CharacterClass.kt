@@ -114,34 +114,51 @@ class CharacterClass(
             }
         }
 
-        /** Proficiency in skills of [from] the character isn't proficient in. */
-        class Skills(override val count: Int, from: List<Skill>) : Choice {
+        /**
+         * Proficiency in skills of [from] the character isn't proficient in, told apart from the level's other choices by
+         * its [id], as the class writes it.
+         */
+        class Skills(override val count: Int, from: List<Skill>, val id: String = ID) : Choice {
             val from: List<Skill> = from.toList()
 
             init {
                 require(count >= 1) { "A choice asks at least one pick, not $count" }
             }
 
-            override fun equals(other: Any?): Boolean = other is Skills && other.count == count && other.from == from
+            override fun equals(other: Any?): Boolean = other is Skills && other.count == count && other.from == from && other.id == id
 
-            override fun hashCode(): Int = listOf(count, from).hashCode()
+            override fun hashCode(): Int = listOf(count, from, id).hashCode()
 
-            override fun toString(): String = "Skills($count of $from)"
+            override fun toString(): String = "Skills($id, $count of $from)"
+
+            companion object {
+                /** The id of a choice of skills a class writes none other for. */
+                const val ID: String = "skills"
+            }
         }
 
-        /** Expertise in skills of [from] the character is proficient in and has no expertise in yet. */
-        class Expertise(override val count: Int, from: List<Skill>) : Choice {
+        /**
+         * Expertise in skills of [from] the character is proficient in and has no expertise in yet, told apart from the
+         * level's other choices by its [id], as the class writes it, as the Wizard's Scholar.
+         */
+        class Expertise(override val count: Int, from: List<Skill>, val id: String = ID) : Choice {
             val from: List<Skill> = from.toList()
 
             init {
                 require(count >= 1) { "A choice asks at least one pick, not $count" }
             }
 
-            override fun equals(other: Any?): Boolean = other is Expertise && other.count == count && other.from == from
+            override fun equals(other: Any?): Boolean =
+                other is Expertise && other.count == count && other.from == from && other.id == id
 
-            override fun hashCode(): Int = listOf(count, from).hashCode()
+            override fun hashCode(): Int = listOf(count, from, id).hashCode()
 
-            override fun toString(): String = "Expertise($count of $from)"
+            override fun toString(): String = "Expertise($id, $count of $from)"
+
+            companion object {
+                /** The id of a choice of Expertise a class writes none other for. */
+                const val ID: String = "expertise"
+            }
         }
 
         /**
