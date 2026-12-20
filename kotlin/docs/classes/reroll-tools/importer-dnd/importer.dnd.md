@@ -76,6 +76,11 @@ classDiagram
         +named: Function1#lt;String, String?#gt;
         +people: List#lt;Pair#lt;String, String#gt;#gt;
     }
+    class `OneOff` {
+        +actions: List#lt;Value#gt;
+        +notes: List#lt;String#gt;
+        +passives: List#lt;Value#gt;
+    }
     class `ParsedAction` {
         +resolution: Value.Mapping
         +targeting: Value

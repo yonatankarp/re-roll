@@ -389,10 +389,21 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   Mutation pass: 23 of 24 planted defects killed; the survivor (a save at the very start of the response read as a
   lead first) is equivalent, since an empty lead reads nothing.
 
+- One-offs, first part: the riders a failed save or a hit brings (`riderEffects`, `eitherEffects`), the traits
+  (`oneOffTrait`, with `NO_COMBAT_ONE_OFF` and `VARIANT`, which `monsters.ts` reads) and the reactions
+  (`oneOffReaction`) only one creature or a few have, with the words they share (`OneOffWords.kt`: a damage type, a
+  condition, a count, an amount, a turn's edge, a mark). A value the oracle builds once and places in several spots
+  (the bearer as its own target, one duration shared by two effects) is built once here too, so a draft refers back
+  to it as the oracle's does. Tested on invented entries (`kotlin/testing/importer/oneoffs/riders.json`,
+  `traits.json`, `reactions.json`) against the oracle's reads beside them. Mutation pass: 22 of 24 killed; of the
+  two left, an empty text read for riders is equivalent (it reads none either way), and a minus sign in an amount is
+  printed only by the actions the second part reads, whose tests hold it.
+
 **Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
 into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
 gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
-JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. The comparison is of values, not of
+JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. `riderEffects` 2,990,
+`eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical. The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next
