@@ -47,6 +47,9 @@ internal fun countOf(word: String?): Double? = when {
     else -> null
 }
 
+/** Targeting the bearer itself, one value however often an entry places it. */
+internal val SELF_TARGET: Value.Mapping = mapping("self" to true.flag)
+
 /** A resolution that lands without a roll. */
 internal fun automaticOf(effects: List<Value>, damage: List<Value> = emptyList()): Value.Mapping =
     mapping("kind" to "automatic".text, "damage" to Value.Sequence(damage), "effects" to Value.Sequence(effects))

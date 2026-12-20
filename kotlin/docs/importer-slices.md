@@ -379,7 +379,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
   has) and two that name no shapes, against the oracle (`kotlin/testing/importer/shapes.json`).
 - `Reactions.kt`: a Reactions entry read into its trigger, targeting and resolution (`reactionOf`), with what it
-  leaves out. Its saving throws are read through `SaveReader`, the seam `monsters.ts` fills with its own save reader
+  leaves out. Its saving throws are read through an `ActionReader`, the seam `monsters.ts` fills with its own save reader
   (passed in as the oracle passes it, so the piece is tested and measured before that reader is ported); its result
   is a `ParsedAction`. `EntryValues.kt` holds the small builders and readers of an entry's values the parsers share.
   Two parameters the oracle passes and never reads (whether the reaction lands before the hit, and the save reader
@@ -398,12 +398,28 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   `traits.json`, `reactions.json`) against the oracle's reads beside them. Mutation pass: 22 of 24 killed; of the
   two left, an empty text read for riders is equivalent (it reads none either way), and a minus sign in an amount is
   printed only by the actions the second part reads, whose tests hold it.
+- One-offs, second part: the actions and Bonus Actions (`oneOffAction`: moves, a known attack after a Bloodied
+  hit, Temporary Hit Points (`boonOf`), going unseen (`invisibleOf`), killing saves (`slayingSave`), the particular
+  wordings (`particularAction`), uses taken in order, a roll for one of several effects (`rolledOptions`) and a
+  failure of the monster's choice (`chosenOptions`, with `optionsOf`, which `monsters.ts` reads)) and the legendary
+  actions (`oneOffLegendary`) only a few creatures have. They read saves and attacks through `Readers`, the general
+  save and attack readers `monsters.ts` hands them, and `ParsedAction` now keeps
+  all a reader gives (`fields`), since a legendary action's activation carries a reader's thrown ranges and dice with
+  Advantage along with its targeting and resolution, and a wound's ranged copy reads the thrown range. One parameter
+  the oracle passes and never reads (the label, to the roll for one of several effects) is left out. Tested on
+  invented entries (`actions.json`, `legendary.json`) with fake readers answering from `action-saves.json`,
+  `action-attacks.json` and `legendary-saves.json`, the same fakes run in the oracle. Mutation pass: of 36 planted
+  defects 30 killed (the minus sign of the first part's among them), 5 refused by the compiler (each dropped a check a
+  later line needs), and 1 equivalent (numbering a particular reading's later actions: both readings that give
+  several name them).
 
 **Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
 into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
 gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
 JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. `riderEffects` 2,990,
-`eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical. The comparison is of values, not of
+`eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical.
+`oneOffAction` 3,406 (118 read) and `oneOffLegendary` 60 (15 read), each with its recorded calls into the save and
+attack readers: all identical. The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next

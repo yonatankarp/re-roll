@@ -30,6 +30,33 @@ class OneOffEntries(file: String) {
         ),
     )
 
+    /** A reader answering from the reads listed in [name]. */
+    fun answers(name: String): FakeActionReader = FakeActionReader((read(name) as Value.Sequence).items.filterIsInstance<Value.Mapping>())
+
+    /** The actions named, each read with [readers], under its name, written as JSON. */
+    fun readActions(names: List<String>, readers: Readers): String = jsonText(
+        Value.Mapping(
+            names.map { name ->
+                val entry = entries[name] as Value.Mapping
+                fun text(field: String) = (entry[field] as Value.Text).text
+                val known = (entry["known"] as Value.Sequence).items
+                name to valueOf(oneOffAction(text("label"), text("text"), text("section"), known, readers, (entry["speed"] as Value.Number).number, text("block")))
+            },
+        ),
+    )
+
+    /** The legendary actions named, each read with [readers], under its name, written as JSON. */
+    fun readLegendary(names: List<String>, readers: Readers): String = jsonText(
+        Value.Mapping(
+            names.map { name ->
+                val entry = entries[name] as Value.Mapping
+                val actionNames = (entry["actionNames"] as Value.Sequence).items.map { (it as Value.Text).text }
+                val read = oneOffLegendary((entry["text"] as Value.Text).text, actionNames, readers)
+                name to (read?.let { Value.Mapping(listOf("activation" to it.activation, "left" to Value.Sequence(it.left.map(Value::Text)))) } ?: Value.Null)
+            },
+        ),
+    )
+
     companion object {
         /** A one-off as the oracle's reader gives it: its actions, passives and notes, or null. */
         fun valueOf(oneOff: OneOff?): Value = oneOff?.let {

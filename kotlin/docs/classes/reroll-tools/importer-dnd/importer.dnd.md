@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `ActionReader` {
+        <<interface>>
+        +read(text: String, left: List#lt;String#gt;)* ParsedAction?
+    }
     class `BookHeading` {
         <<data>>
         +attributes: String
@@ -14,6 +18,11 @@ classDiagram
         +start: Int
         +tag: Int
         +title: String
+    }
+    class `Boon` {
+        +effects: List#lt;Value#gt;
+        +left: List#lt;String#gt;
+        +targeting: Value
     }
     class `DndImportSystem` {
         <<object>>
@@ -26,6 +35,10 @@ classDiagram
         +book: String
         +file: String
         +heading: String
+    }
+    class `EntryOption` {
+        +name: String
+        +text: String
     }
     class `Granting` {
         +id: String
@@ -64,6 +77,10 @@ classDiagram
         +flags: Set#lt;String#gt;
         +options: Map#lt;String, String#gt;
     }
+    class `LegendaryAction` {
+        +activation: Value.Mapping
+        +left: List#lt;String#gt;
+    }
     class `LinkRef` {
         <<data>>
         +book: String?
@@ -81,9 +98,18 @@ classDiagram
         +notes: List#lt;String#gt;
         +passives: List#lt;Value#gt;
     }
+    class `OwnEffect` {
+        +effect: Value.Mapping
+        +left: List#lt;String#gt;
+    }
     class `ParsedAction` {
+        +fields: Value.Mapping
         +resolution: Value.Mapping
         +targeting: Value
+    }
+    class `ParticularActions` {
+        +actions: List#lt;Value.Mapping#gt;
+        +left: List#lt;String#gt;
     }
     class `Placed` {
         +body: String
@@ -98,16 +124,21 @@ classDiagram
         +targeting: Value
         +trigger: Value.Mapping
     }
+    class `ReadSave` {
+        +left: List#lt;String#gt;
+        +resolution: Value.Mapping
+        +targeting: Value
+    }
+    class `Readers` {
+        +attack: ActionReader
+        +save: ActionReader
+    }
     class `Rel` {
         <<enum>>
         Family
         Member
         Lair
         Owner
-    }
-    class `SaveReader` {
-        <<interface>>
-        +read(text: String, left: List#lt;String#gt;)* ParsedAction?
     }
     class `Shapes` {
         +cost: String
@@ -124,4 +155,5 @@ classDiagram
     `ImportSystem` <|.. `DndImportSystem`
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
     `LinkRef` --> `Rel` : rel
+    `Readers` --> `ActionReader` : attack, save
 ```

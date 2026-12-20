@@ -14,7 +14,7 @@ object ReactionEntries {
 
     private val entries = read("entries.json") as Value.Mapping
     private val reads = read("read.json") as Value.Mapping
-    private val saves = FakeSaveReader((read("saves.json") as Value.Sequence).items.filterIsInstance<Value.Mapping>())
+    private val saves = FakeActionReader((read("saves.json") as Value.Sequence).items.filterIsInstance<Value.Mapping>())
 
     private fun reaction(read: ReadReaction?): Value = read?.let {
         Value.Mapping(

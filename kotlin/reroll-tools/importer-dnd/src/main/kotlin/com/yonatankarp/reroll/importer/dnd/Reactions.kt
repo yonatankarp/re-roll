@@ -8,13 +8,22 @@ import com.yonatankarp.reroll.importer.value.Value
 // A stat block's Reactions entry, "Trigger: … Response: …", read into an activation whose trigger the game answers.
 // What it leaves out is said in `left`, and null means it reads none of it.
 
-/** An action's targeting and resolution, as a reader of an entry's text gives them. */
-class ParsedAction(val targeting: Value, val resolution: Value.Mapping)
+/**
+ * An action as a reader of an entry's text gives it: its [targeting] and [resolution], among the [fields] that also
+ * tell a thrown weapon's ranges, which an activation built from it carries along.
+ */
+class ParsedAction(val fields: Value.Mapping) {
+    val targeting: Value = fields["targeting"] ?: Value.Null
+    val resolution: Value.Mapping = requireNotNull(fields["resolution"] as? Value.Mapping) { "An action read has a resolution" }
+}
 
-/** A reader of a saving throw's text, telling what it leaves out in the list it is handed. */
-fun interface SaveReader {
+/** A reader of an action's text, a save's or an attack's, telling what it leaves out in the list it is handed. */
+fun interface ActionReader {
     fun read(text: String, left: MutableList<String>): ParsedAction?
 }
+
+/** The general readers of a saving throw's text and of an attack's. */
+class Readers(val save: ActionReader, val attack: ActionReader)
 
 /** A reaction read: when it is taken, at whom, what it does, and each part of its text it leaves out. */
 class ReadReaction(val trigger: Value.Mapping, val targeting: Value, val resolution: Value.Mapping, val left: List<String>)
@@ -180,7 +189,7 @@ private fun strike(action: String, advantage: Boolean, approach: Boolean): Value
     mapping("kind" to "strike".text, "action" to action.text, "advantage" to advantage.flag, "approach" to approach.flag)
 
 // What the bearer does, read from the response's sentences. Each sentence it can't read goes to `left`.
-private fun responseOf(response: String, trigger: Value.Mapping, save: SaveReader, left: MutableList<String>): Response? {
+private fun responseOf(response: String, trigger: Value.Mapping, save: ActionReader, left: MutableList<String>): Response? {
     // A save in the response, as "Response—Constitution Saving Throw: DC 16, each creature … Failure: …".
     val saveAt = saveHead.find(response)?.range?.first ?: -1
     if (saveAt > 0) {
@@ -307,7 +316,7 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: SaveReade
 }
 
 // A response that is a saving throw: one whose failure turns the hit aside, or one the save reader reads.
-private fun savedResponse(response: String, save: SaveReader, left: MutableList<String>): Response? {
+private fun savedResponse(response: String, save: ActionReader, left: MutableList<String>): Response? {
     // "Failure: The attack roll misses …": the save turns the hit aside.
     val misses = attackMisses.find(response)
     if (misses == null) {
@@ -452,7 +461,7 @@ private val bloodiedSplit = JsRegex(
 private val ANSWERED_BEFORE_THE_HIT = setOf("reduceDamage", "acAgainstHit", "teleport")
 
 /** The reaction [input] describes, its saving throws read by [save]; null where none of it can be read. */
-fun reactionOf(input: String, save: SaveReader): ReadReaction? {
+fun reactionOf(input: String, save: ActionReader): ReadReaction? {
     val left = mutableListOf<String>()
     val text = spaces.replace(curlyApostrophe.replace(input, "'"), " ")
     val parts = triggerAndResponse.find(text.trimmed()) ?: return olderOf(text, left)
