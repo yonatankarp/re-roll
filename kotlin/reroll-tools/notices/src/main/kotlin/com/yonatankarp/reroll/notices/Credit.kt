@@ -18,7 +18,10 @@ data class Credit(
     val changes: String,
 )
 
-/** The credits the `credits.json` at [file], a path from the [repository], lists, each file named from the repository. */
+/**
+ * The credits the `credits.json` at [file], a path from the [repository], lists, each file named from the repository. A
+ * credit whose fields are not text, or that leaves one out (but its changes, which may be missing or null), is refused.
+ */
 fun creditsIn(repository: Path, file: String): List<Credit> {
     val folder = file.substringBeforeLast('/')
     val listed = readYaml(repository.resolve(file).readText()) as? Yaml.Sequence ?: error("$file is not a list of credits")
@@ -32,7 +35,9 @@ fun creditsIn(repository: Path, file: String): List<Credit> {
             author = required("author"),
             source = required("source"),
             licence = required("licence"),
-            changes = field("changes").orEmpty(),
+            changes = credit["changes"].let { changes ->
+                if (changes == null || changes == Yaml.Nothing) "" else (changes as? Yaml.Text)?.text ?: error("$file lists a credit whose changes are not text")
+            },
         )
     }
 }

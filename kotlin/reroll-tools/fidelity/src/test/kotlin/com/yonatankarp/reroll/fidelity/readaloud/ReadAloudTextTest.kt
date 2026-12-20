@@ -23,6 +23,19 @@ class ReadAloudTextTest {
     }
 
     @Test
+    fun `a paragraph is trimmed of a byte order mark and keeps a file separator as the TypeScript filler did`() {
+        // Given
+        val page = """<h2 id="A">A</h2><aside class="text--quote-box"><p>&#xFEFF;Trailing &#28;</p></aside>"""
+        val expected = "Trailing \u001C"
+
+        // When
+        val actual = readAloudText(page, ReadAloudSource("A", listOf(0), null))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a box a paragraph or a heading that is not there and an unknown entity are refused`() {
         // Given
         val cases = listOf(

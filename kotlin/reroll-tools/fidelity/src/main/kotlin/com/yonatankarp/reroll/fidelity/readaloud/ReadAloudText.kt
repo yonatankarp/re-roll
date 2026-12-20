@@ -8,6 +8,7 @@ private val PARAGRAPH = JsRegex("""<p[\s>][\s\S]*?<\/p>""", "g")
 private val TAG = JsRegex("<[^>]+>", "g")
 private val ENTITY = JsRegex("""&(#x?[0-9a-f]+|\w+);""", "gi")
 private val SPACE = JsRegex("""\s+""", "g")
+private val OUTER_SPACE = JsRegex("""^\s+|\s+$""", "g")
 private val DIGITS = Regex("^[0-9]*")
 private val HEX_DIGITS = Regex("^[0-9a-fA-F]*")
 
@@ -50,5 +51,5 @@ private fun plainText(html: String): String {
             ENTITIES[code] ?: throw IllegalArgumentException("Unknown entity &$code;")
         }
     }
-    return SPACE.replace(decoded, " ").trim()
+    return OUTER_SPACE.replace(SPACE.replace(decoded, " "), "")
 }

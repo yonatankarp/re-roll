@@ -48,6 +48,56 @@ class FillScenesTest {
     }
 
     @Test
+    fun `a flow map scene an anchored scene an indented list and windows line ends are filled as the TypeScript filler filled them`() {
+        // Given
+        val files = listOf(
+            "# Scenes\n- {id: a, text: old}\n# After a\n- id: b\n  text: kept\n",
+            "- &first\n  id: a\n  text: old\n- id: b\n  text: kept\n",
+            "# Scenes\n  - id: a\n    text: old\n  - id: b\n    text: kept\n",
+            "# Scenes\r\n- id: a\r\n  text: old\r\n- id: b\r\n  text: kept\r\n",
+        )
+        val filled = jsonText(readYamlValue("""[{"id":"a","text":"One & done—truly.\n\nTwo's here, \"now\"."},{"id":"b","text":"kept"}]"""))
+        val expected = List(files.size) { filled }
+
+        // When
+        val actual = files.map { jsonText(readYamlValue(fillScenes(SAVED_PAGE, it, mapOf("a" to ReadAloudSource("First", listOf(1), null))))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene written again whole keeps the comments after it and a file written again whole the comments before it`() {
+        // Given
+        val files = listOf(
+            "# Scenes\n- {id: a, text: old}\n# After a\n- id: b\n  text: kept\n",
+            "# Scenes\n  - id: a\n    text: old\n  - id: b\n    text: kept\n",
+        )
+        val expected = listOf(listOf("# Scenes", "# After a"), listOf("# Scenes"))
+
+        // When
+        val actual = files.map { file ->
+            fillScenes(SAVED_PAGE, file, mapOf("a" to ReadAloudSource("First", listOf(1), null))).lines().filter { it.startsWith("#") }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `windows line ends come out as the line ends of unix`() {
+        // Given
+        val scenes = "# Scenes\r\n- id: a\r\n  text: old\r\n- id: b\r\n  text: kept\r\n"
+        val expected = false
+
+        // When
+        val actual = '\r' in fillScenes(SAVED_PAGE, scenes, mapOf("a" to ReadAloudSource("First", listOf(1), null)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a scene the file has not and a file that is not a list are refused`() {
         // Given
         val cases = listOf(SCENES to mapOf("missing" to ReadAloudSource("Next", listOf(0), null)), "id: a\n" to emptyMap())

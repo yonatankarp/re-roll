@@ -24,9 +24,6 @@ class ReadAloudCommandLine(private val folder: Path, private val out: Appendable
         } catch (refused: IllegalArgumentException) {
             err.appendLine(refused.message)
             1
-        } catch (unplaced: IllegalStateException) {
-            err.appendLine(unplaced.message)
-            1
         }
     }
 }

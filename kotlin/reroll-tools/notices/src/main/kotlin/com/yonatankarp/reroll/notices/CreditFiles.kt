@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.notices
 
+import java.nio.file.FileVisitOption
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
@@ -17,13 +18,16 @@ private val PASSED_OVER = setOf("build", ".gradle")
 
 /**
  * Every `credits.json` under the [repository]'s plugins, then under its Kotlin game, each a path from the repository
- * with forward slashes, in code-unit order within its folder; build outputs are passed over.
+ * with forward slashes, in code-unit order within its folder, folders linked to followed; build outputs are passed
+ * over.
  */
 fun creditFiles(repository: Path): List<String> = CREDITED.filter { repository.resolve(it).exists() }.flatMap { folder ->
     val top = repository.resolve(folder)
     val found = mutableListOf<String>()
     Files.walkFileTree(
         top,
+        setOf(FileVisitOption.FOLLOW_LINKS),
+        Int.MAX_VALUE,
         object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
                 if (dir != top && dir.name in PASSED_OVER) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE

@@ -10,6 +10,10 @@ data class Heading(val id: String, val book: String, val file: String, val level
 private val HEADING = pattern("""^(#{1,6})\s+(.+?)\s*#*\s*$""", ignoreCase = false)
 private val EMPHASIS = Regex("[*_`]")
 
+// The spaces and line ends at either end of a body, as the text check reads them: Unicode's spaces, the line ends and the
+// byte order mark, never the other controls.
+private val OUTER_SPACE = Regex("\\A[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+|[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+\\z")
+
 /** The headings of the Markdown [markdown] of a [book]'s library [file], in the order written. */
 fun headingsOf(book: String, file: String, markdown: String): List<Heading> {
     val stem = file.removeSuffix(".md")
@@ -34,5 +38,5 @@ fun headingsOf(book: String, file: String, markdown: String): List<Heading> {
         seen += id
         found += Heading(id, book, file, match.groupValues[1].length, text, "")
     }
-    return found.mapIndexed { at, heading -> heading.copy(body = bodies[at].joinToString("\n").trim()) }
+    return found.mapIndexed { at, heading -> heading.copy(body = OUTER_SPACE.replace(bodies[at].joinToString("\n"), "")) }
 }
