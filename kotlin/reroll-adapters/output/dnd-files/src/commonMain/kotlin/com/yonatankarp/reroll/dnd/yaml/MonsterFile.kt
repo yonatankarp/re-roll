@@ -23,13 +23,12 @@ private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
  * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
  * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, Multiattack, actions and
- * printed text. Its other speeds, a size the rules do not play, its features, shapes, legendary and lair actions, and
- * every passive and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
- * told, as they only add to what it does. An action left out shifts the place every later one is known by, and an
- * attack left out changes what a Multiattack makes, so a stat block with either is told whole and plays nothing, as is
- * one printing actions of which none plays, which would otherwise be fielded with nothing to do. A stat block plays
- * when every action left out follows those that play, no attack costing the action is left out, and it plays an action
- * or prints none.
+ * printed text. A shape-changer plays the actions of the first shape it prints, as it starts in that one and keeps it.
+ * Its other speeds, a size the rules do not play, its features, shapes, legendary and lair actions, and every passive
+ * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
+ * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
+ * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
+ * fielded with nothing to do but move and take the actions any creature takes, so it is told whole besides.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -47,23 +46,19 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val actions = optional("actions", Values.list(PRINTED_ACTION)).orEmpty()
-    notPlayed("shapes", "legendary", "legendaryResistance", "lairActions")
+    val actions = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
+    notPlayed("legendary", "legendaryResistance", "lairActions")
     val text = optional("text", Values.text)
-    val played = actions.takeWhile { it.played != null }.mapNotNull { it.played }
-    val leftOut = actions.drop(played.size)
-    val keepsPlaces = leftOut.all { it.played == null }
-    val keepsAttacks = leftOut.none { it.attackWithTheAction }
-    val acts = played.isNotEmpty() || actions.isEmpty()
-    if (!keepsPlaces || !keepsAttacks || !acts) tellWhole("monster")
+    if (actions.isNotEmpty() && actions.none { it is Monster.Action }) tellWhole("monster")
     val defences = Defences().apply { traits.forEach { take(it) } }
     if (defences.advantageDamage.size > 1) tellAt("passives", "extraDamage")
-    val monster = if (
-        keepsPlaces && keepsAttacks && acts && armorClass != null && hp != null && speed != null && abilities != null &&
+    if (
+        id != null && name != null && armorClass != null && hp != null && speed != null && abilities != null &&
         proficiency != null && initiative != null && (creatureType != null || !has("creatureType"))
     ) {
-        Monster(
-            armorClass, hp, abilities, proficiency, multiattack, played, text,
+        val monster = Monster(
+            armorClass, hp, abilities, proficiency, multiattack, actions, text,
             initiative = initiative,
             speed = speed,
             damageResponse = defences.response(),
@@ -73,10 +68,17 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
         )
+        MonsterEntry(id, replaces, name, monster)
     } else {
         null
     }
-    if (id != null && name != null) MonsterEntry(id, replaces, name, monster) else null
+}
+
+// A shape a shape-changer prints, named; what it changes is the first shape's alone, as it never takes another, so the
+// shapes are told whole.
+private val SHAPE: Reads<Unit> = Keys.map {
+    required("name", PRINTED_NAME)
+    leaveTheRest()
 }
 
 // A walking speed is the stat block's own; its other speeds are not played yet.

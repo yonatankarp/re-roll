@@ -237,6 +237,7 @@ classDiagram
         +attacker: ActorId
         +critical: Boolean
         +edge: Edge
+        +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
@@ -252,6 +253,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
@@ -410,6 +412,14 @@ classDiagram
         +attacker: ActorId
         +target: ActorId
     }
+    class `DndFrame.Leap` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +from: ActorId
+        +leapt: List#lt;ActorId#gt;
+        +slot: Spell.Level?
+    }
     class `DndFrame.LeaveShop` {
         <<data object>>
     }
@@ -440,6 +450,7 @@ classDiagram
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
+        +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
@@ -780,6 +791,7 @@ classDiagram
         +action: KnownAction.Id
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +options: List#lt;Option#gt;
         +slot: Spell.Level?
@@ -1146,6 +1158,10 @@ classDiagram
         <<data>>
         +die: CharacterClass.HitDie
     }
+    class `Struck` {
+        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
+        +leaps: Boolean
+    }
     class `Toward` {
         <<data>>
         +foe: Actor
@@ -1501,6 +1517,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Hinder`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
+    `DndFrame` <|.. `DndFrame.Leap`
     `DndFrame` <|.. `DndFrame.LeaveShop`
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`

@@ -130,6 +130,7 @@ internal class ResumeRecords(
             "target" to resume.target.stored,
             "withoutModifier" to resume.withoutModifier.stored,
             "slot" to resume.slot?.stored,
+            "leapt" to leapt(resume.leapt),
         )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
@@ -225,6 +226,7 @@ internal class ResumeRecords(
                 fields.actor("target"),
                 fields.truth("withoutModifier"),
                 fields.slot(),
+                fields.leapt(),
             )
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },

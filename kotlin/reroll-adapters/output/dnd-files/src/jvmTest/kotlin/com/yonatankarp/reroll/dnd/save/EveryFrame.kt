@@ -128,6 +128,14 @@ val A_HERO_NAMED: MakeHero = asked(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet,
 /** A Spell Scroll, read since the first golden save. */
 internal val A_SCROLL = srdItem("spell-scroll-magic-missile")
 
+/** A spell attack leaping on from the goblin, and its roll, hit and reroll at the next creature, since the first golden save. */
+private val LEAPING_FRAMES: List<DndFrame> = listOf(
+    DndFrame.Leap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, listOf(THE_ROGUE)),
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
+    DndFrame.ApplyHit(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, false, Edge.None, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -142,5 +150,6 @@ val EVERY_FRAME: List<DndFrame> =
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
-        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER)
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES
+
 

@@ -44,7 +44,7 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
 
     /** What [actor]'s action [id] is called at [state]: its weapon, its spell, the stat block's own action, or a bare hand. */
     fun actionOf(actor: ActorId, id: KnownAction.Id, state: DndState): String = when (id) {
-        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.actions?.getOrNull(id.index)
+        is KnownAction.Id.Printed -> state.actors[actor]?.monster?.let(rulebook::monster)?.action(id.index)
             ?.name ?: "an action"
         is KnownAction.Id.Wielded -> nameOf(id.weapon)
         is KnownAction.Id.Thrown -> "Throw ${nameOf(id.weapon)}"

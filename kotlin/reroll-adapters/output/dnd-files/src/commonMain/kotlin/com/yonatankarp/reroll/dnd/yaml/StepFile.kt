@@ -19,11 +19,16 @@ internal sealed interface Step {
     class AddTargets(val count: Int) : Step {
         override val word: String get() = "addTargets"
     }
+
+    /** [bonus] more of a flat number, as Aid's Hit Points. */
+    class AddBonus(val bonus: Int) : Step {
+        override val word: String get() = "addBonus"
+    }
 }
 
 /**
- * A step: dice added, or targets added. Dice added only every so many levels, up to a most, or with anything else, and
- * every other step (a bonus, a wider area, a slot alone, longer durations), are told.
+ * A step: dice added, targets added, or a flat bonus added alone. Dice or a bonus added only every so many levels, up
+ * to a most, or with anything else, and every other step (a wider area, a slot alone, longer durations), are told.
  */
 internal val STEP: Reads<Step> = Keys.map {
     when {
@@ -33,8 +38,13 @@ internal val STEP: Reads<Step> = Keys.map {
             val other = tells { notPlayed("every", "max", "addBonus", "at", "initial", "hitDice") }
             dice?.takeIf { !other }?.let(Step::AddDice)
         }
+        has("addBonus") -> {
+            val bonus = required("addBonus", Values.whole(least = 1))
+            val other = tells { notPlayed("every", "max", "at", "initial", "hitDice") }
+            bonus?.takeIf { !other }?.let(Step::AddBonus)
+        }
         else -> {
-            notPlayed("addBonus", "every", "max", "at", "initial", "hitDice", "addRadius", "slotOnly", "durations")
+            notPlayed("every", "max", "at", "initial", "hitDice", "addRadius", "slotOnly", "durations")
             null
         }
     }

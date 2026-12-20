@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * an action by its printed place); null for any other.
  */
 private fun Actor.usesOf(action: KnownAction.Id, rulebook: Rulebook): Monster.Action.Uses? = when (action) {
-    is KnownAction.Id.Printed -> statBlock(rulebook).actions.getOrNull(action.index)?.uses
+    is KnownAction.Id.Printed -> statBlock(rulebook).action(action.index)?.uses
     is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
 }
 

@@ -41,12 +41,16 @@ internal class FrameRecords(
         is DndFrame.Stay -> kinded("stay", "actor" to frame.actor.stored)
         is DndFrame.AttackRoll -> kinded(
             "attackRoll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
-            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
         )
         is DndFrame.ApplyHit -> kinded(
             "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "critical" to frame.critical.stored, "edge" to frame.edge.name.stored,
-            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+        )
+        is DndFrame.Leap -> kinded(
+            "leap", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "from" to frame.from.stored,
+            "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
         )
         is DndFrame.ThrowWeapon -> kinded(
             "throwWeapon", "thrower" to frame.thrower.stored, "weapon" to frame.weapon.toString().stored,
@@ -54,7 +58,7 @@ internal class FrameRecords(
         )
         is DndFrame.Reroll -> kinded(
             "reroll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
-            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
         )
         is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
         is DndFrame.ApplyMiss -> kinded(
@@ -154,14 +158,20 @@ internal class FrameRecords(
         "attackRoll" to { fields ->
             DndFrame.AttackRoll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(),
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(),
             )
         },
         "applyHit" to { fields ->
             DndFrame.ApplyHit(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("critical"), fields.value("edge") { named(Edge.entries, it) }, fields.truth("withoutModifier"),
-                fields.slot(),
+                fields.slot(), fields.leapt(),
+            )
+        },
+        "leap" to { fields ->
+            DndFrame.Leap(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("from"), fields.slot(),
+                fields.leapt(),
             )
         },
         "throwWeapon" to { fields ->
@@ -170,7 +180,7 @@ internal class FrameRecords(
         "reroll" to { fields ->
             DndFrame.Reroll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(),
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(),
             )
         },
         "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
@@ -307,6 +317,12 @@ internal fun Fields.actor(key: String): ActorId = value(key, ::storedActorId)
 
 /** The ids of the creatures picked, in the list under "picked". */
 internal fun Fields.picked(): List<ActorId> = list("picked", Item.value(::storedActorId))
+
+/** The creatures a leaping attack struck before, written only where it struck any, so earlier saves read as they did. */
+internal fun leapt(struck: List<ActorId>): Stored? = struck.takeIf { it.isNotEmpty() }?.let { texts(it.map(ActorId::value)) }
+
+/** The creatures a leaping attack struck before under "leapt", none where it is not written. */
+internal fun Fields.leapt(): List<ActorId> = listOrNull("leapt", Item.value(::storedActorId)).orEmpty()
 
 internal val Spell.Level.stored get() = value.stored
 

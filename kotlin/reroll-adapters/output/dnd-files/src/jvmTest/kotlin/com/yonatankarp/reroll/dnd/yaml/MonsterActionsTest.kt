@@ -5,11 +5,11 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block's action plays when it is a plain attack that costs the action; any other is told and left out, and a
-// stat block whose actions would play out of their printed places is told whole.
+// A stat block's action plays when it is a plain attack that costs the action; any other is told and left out at its
+// printed place, so the actions after it keep theirs. A stat block none of whose printed actions plays is told whole too.
 class MonsterActionsTest {
-    // The places of the actions a stat block plays, or null where it plays nothing.
-    private fun MonsterEntry.playedPlaces() = monster?.stats()?.actions?.map { it.id }
+    // The places of the actions a stat block plays.
+    private fun MonsterEntry.playedPlaces() = monster.stats().actions.map { it.id }
 
     @Test
     fun `an action that is no attack is told and the attack before it plays`() {
@@ -25,9 +25,9 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an action left out before one that plays leaves the stat block told whole`() {
+    fun `an action left out before one that plays keeps its place so the attack plays at the second`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to null
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save")) to listOf(KnownAction.Id.Printed(1))
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR, $A_CLAW]")
@@ -38,9 +38,9 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack left out after one that plays leaves the stat block told whole`() {
+    fun `an attack left out after one that plays is told and the first still plays`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.attack.type", "spell"), NotPlayedYet("", "monster")) to null
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.attack.type", "spell")) to listOf(KnownAction.Id.Printed(0))
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${anAttack("Fire Bolt", FIRE_BOLT)}]")
@@ -51,13 +51,12 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an action that plays among those left out leaves the stat block told whole`() {
+    fun `an action that plays among those left out plays at its own place`() {
         // Given
         val expected = listOf(
             NotPlayedYet("actions.0.activation.resolution", "save"),
             NotPlayedYet("actions.2.activation.resolution", "save"),
-            NotPlayedYet("", "monster"),
-        ) to null
+        ) to listOf(KnownAction.Id.Printed(1))
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR, $A_CLAW, $A_ROAR]")
@@ -68,17 +67,16 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack left out among other actions left out leaves the stat block told whole`() {
+    fun `attacks that play keep their places around those left out`() {
         // Given
         val expected = listOf(
             NotPlayedYet("actions.1.activation.resolution", "save"),
             NotPlayedYet("actions.2.activation.resolution.attack.type", "spell"),
             NotPlayedYet("actions.3.activation.resolution", "save"),
-            NotPlayedYet("", "monster"),
-        ) to null
+        ) to listOf(KnownAction.Id.Printed(0), KnownAction.Id.Printed(4))
 
         // When
-        val read = aMonsterWith("actions: [$A_CLAW, $A_ROAR, ${anAttack("Fire Bolt", FIRE_BOLT)}, $A_ROAR]")
+        val read = aMonsterWith("actions: [$A_CLAW, $A_ROAR, ${anAttack("Fire Bolt", FIRE_BOLT)}, $A_ROAR, $A_CLAW]")
         val actual = read.notPlayed to read.playedPlaces()
 
         // Then
@@ -86,9 +84,9 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `a stat block whose every action is left out is told whole`() {
+    fun `a stat block whose every action is left out plays with none and is told whole`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to null
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to emptyList<KnownAction.Id>()
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR]")
@@ -172,7 +170,7 @@ class MonsterActionsTest {
     @Test
     fun `an attack that recharges with no pool to count its use in is told and left out`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge"), NotPlayedYet("", "monster")) to null
+        val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge"), NotPlayedYet("", "monster")) to emptyList<KnownAction.Id>()
 
         // When
         val read = aMonsterWith("actions: [{ name: Claw, recharge: 5, activation: ${clawResolvedBy(CLAW_ATTACK)} }]")
@@ -219,7 +217,7 @@ class MonsterActionsTest {
 
         // When
         val read = aMonsterWith("actions: [${anAttack("Longbow", bow)}]")
-        val actual = read.notPlayed to read.monster?.actions?.map { it.attack.range.feet to it.attack.range.normal }
+        val actual = read.notPlayed to read.monster.actions.map { it.attack.range.feet to it.attack.range.normal }
 
         // Then
         assertEquals(expected, actual)
@@ -284,7 +282,7 @@ class MonsterActionsTest {
         val actual = aMonsterWith("actions: [${anAttack("Pincer", grab)}]").playedPlaces()
 
         // Then
-        assertEquals(null, actual)
+        assertEquals(emptyList(), actual)
     }
 
     @Test
@@ -300,7 +298,7 @@ class MonsterActionsTest {
         val actual = aMonsterWith("actions: [${anAttack("Slam", both)}]").playedPlaces()
 
         // Then
-        assertEquals(null, actual)
+        assertEquals(emptyList(), actual)
     }
 
     @Test
@@ -320,10 +318,10 @@ class MonsterActionsTest {
     @Test
     fun `an attack plays with a rider left off as it plays with none`() {
         // Given
-        val expected = aMonsterWith("actions: [${anAttack("Trip", clawResolvedBy(TRIP_ATTACK_ALONE))}]").monster?.let(::seen)
+        val expected = aMonsterWith("actions: [${anAttack("Trip", clawResolvedBy(TRIP_ATTACK_ALONE))}]").monster.let(::seen)
 
         // When
-        val actual = aMonsterWith("actions: [${anAttack("Trip", TRIP)}]").monster?.let(::seen)
+        val actual = aMonsterWith("actions: [${anAttack("Trip", TRIP)}]").monster.let(::seen)
 
         // Then
         assertEquals(expected, actual)
@@ -363,7 +361,7 @@ class MonsterActionsTest {
     fun `an attack on a sworn enemy is told and left out`() {
         // Given
         val sworn = clawResolvedBy(CLAW_ATTACK.dropLast(2) + ", sworn: { item: 'a:item/oathbow' } }")
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.sworn", "sworn"), NotPlayedYet("", "monster")) to null
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.sworn", "sworn"), NotPlayedYet("", "monster")) to emptyList<KnownAction.Id>()
 
         // When
         val read = aMonsterWith("actions: [${anAttack("Oathbow", sworn)}]")

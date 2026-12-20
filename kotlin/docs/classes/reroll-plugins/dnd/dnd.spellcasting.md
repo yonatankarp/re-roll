@@ -27,6 +27,7 @@ classDiagram
         +acts: Boolean
         +averageDamageAt(tier: CantripTier) Double
         +beamsAt(tier: CantripTier) Int
+        +beamsAt(tier: CantripTier, levelsAbove: Int) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +id: Spell.Id
@@ -53,10 +54,17 @@ classDiagram
         +damageWith(levelsAbove: Int) Damage
         +halvesOnAMiss: Boolean
         +laterDamageWith(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +leap: Spell.Resolution.Attack.Leap?
         +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
+        +types: List#lt;DamageType#gt;
         +upcast: DiceExpression?
+        +upcastBeams: Int
         ~upgrade: DiceExpression?
+    }
+    class `Spell.Resolution.Attack.Leap` {
+        <<data>>
+        +feet: Int
     }
     class `Spell.Resolution.Attack.OnHit` {
         <<sealed interface>>
@@ -141,6 +149,8 @@ classDiagram
         <<data>>
         +lingers: Boolean
         +points: Int
+        +pointsAbove(levelsAbove: Int) Int
+        +upcast: Int
     }
     class `Spell.Resolution.Automatic.Ward` {
         <<sealed interface>>
@@ -166,7 +176,9 @@ classDiagram
         value Sphere(radius: Int)
         +ability: Ability
         +area: Spell.Resolution.Save.Area?
+        +moreTargets: Int
         +onFail: Spell.Resolution.Save.OnFail
+        +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
     }
     class `Spell.Resolution.Save.Area` {
         <<sealed interface>>
@@ -282,6 +294,7 @@ classDiagram
     `Spell.Targets` <|.. `Spell.Targets.Creatures`
     `Spell.Targets` <|.. `Spell.Targets.Darts`
     `ListedSpell` ..> `Spell` : id, level
+    `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.Leap` : leap
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic.Darts` --> `Spell.Side` : side
     `Spell.Resolution.Automatic.Darts` --> `Spell.Targets.Darts` : targets

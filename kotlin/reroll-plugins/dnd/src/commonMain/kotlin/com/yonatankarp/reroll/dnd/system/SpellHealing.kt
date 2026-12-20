@@ -42,7 +42,7 @@ private fun Actor.slotHealing(slot: Spell.Level?, rulebook: Rulebook): Int {
 
 /**
  * [target] toughened by [caster]'s [spell] cast with the [slot] spent: its Hit Point maximum rises by the [toughness]'s
- * points until the fight ends, then it regains as many, and what the caster's features add to healing cast with a slot,
+ * points at that slot until the fight ends, then it regains as many, and what the caster's features add to healing cast with a slot,
  * at most the room the raised maximum leaves (a dying one's from 0), reported even when there is none. A creature that
  * can't regain Hit Points has its maximum raised all the same.
  */
@@ -55,10 +55,11 @@ internal fun DndState.toughened(
     rulebook: Rulebook,
 ): List<DndEvent> {
     val source = ActiveEffect.Source.ofSpell(spell.id)
-    val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.MaxHpBonus(toughness.points)), ActiveEffect.Lasts.UntilEnded)
+    val points = toughness.pointsAbove(slot?.let(spell::levelsAbove) ?: 0)
+    val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.MaxHpBonus(points)), ActiveEffect.Lasts.UntilEnded)
     val raised = DndEvent.EffectAdded(target, effect)
     val toughened = apply(raised).actors.getValue(target)
     if (toughened.cannotHeal) return listOf(raised)
     val room = maxOf(0, toughened.maxHp(rulebook) - maxOf(toughened.hp, 0))
-    return listOf(raised, DndEvent.Healed(target, minOf(toughness.points + caster.slotHealing(slot, rulebook), room)))
+    return listOf(raised, DndEvent.Healed(target, minOf(points + caster.slotHealing(slot, rulebook), room)))
 }
