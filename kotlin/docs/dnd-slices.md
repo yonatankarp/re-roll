@@ -8462,8 +8462,10 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   `activations`, `resources`, `spells`, `freeCast`, `castsOnly`, `variants`, `choices`, `beasts`, `underwater`). A
   grant's `from` and `party` refuse the part. Both moves change no shipped plugin, which holds neither kind.
 - Deliberate differences: an exposure's saves are made on the character as the last failure left it, with the
-  Exhaustion it gave (the oracle rolls every save on the creature as the scene began, so a second hour's save ignores the
-  first hour's level). Thin ice's `breaks` is told, not played: the oracle draws 3d10 for each living character and
+  Exhaustion it gave, and each effect's on the party as the effects before it left it, so a later effect's saves count
+  an earlier one's Exhaustion and skip a character it killed (the oracle rolls every save, across hours and across
+  effects, on the creature as the scene began, so a second hour's or a second effect's save ignores the levels gained
+  before it; the SRD's Exhaustion takes 2 from each D20 Test at once). Thin ice's `breaks` is told, not played: the oracle draws 3d10 for each living character and
   sends those heavier than the roll times 10 into frigid water for the scene's minutes, and the rules have no creature
   size or carried weight yet (D45). In the books' only use (frozen-sick, one minute) the oracle's events are the same,
   since frigid water lets as many minutes pass as the Constitution score first; only its dice stream differs, and only
@@ -8473,16 +8475,17 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
 - Saves, additions only: the effects `sceneDamage`, `environment` and `grantOption`, the events `environmentEntered`
   and `optionGranted`, the state's `ambient` and an actor's `granted`, each of the last two written only when not
   empty. `every-dnd-kind.json` gains 93 lines and two lines a comma; the first golden save is byte-identical.
-- Tests: `SceneDamageTest` (18), `EnvironmentTest` (12), `GrantOptionTest` (4) in the rules, each value from the oracle
+- Tests: `SceneDamageTest` (18), `EnvironmentTest` (14), `GrantOptionTest` (4) in the rules, each value from the oracle
   but the deliberate difference; `SceneDamageReadTest` (7), `EnvironmentalEffectsTest` (9), `SupernaturalGiftsTest` (4),
   `EnvironmentAndGrantReadTest` (7), `EnvironmentsAssembledTest` (1); `StoryPartsNotPlayedTest`, `FolderKindsTest` and
   `DndDefinitionTest` follow the moves.
-- Mutation (`<scratchpad>/d42/mut/`, `run.py`, `m.py`, `m.out`): 42 mutants and a control, counted in the slice's
-  classes. 41 killed, the control survived. One is equivalent: absorbed scene damage healing, since only characters are
+- Mutation (`<scratchpad>/d42/mut/`, `run.py`, `m.py` and `m2.py`, `m.out` and `m2.out`): 43 mutants and a control,
+  counted in the slice's classes. 42 killed (the validator's scene-start mutant by the two across-effects tests), the
+  control survived. One is equivalent: absorbed scene damage healing, since only characters are
   caught and no character absorbs damage.
 - Check-pack over the 45 plugins with the books: 11 issues before, 7 after. The six A10 refusals are gone; deadfall's
   scenes now read, so its encounters show two stat blocks the rules do not play (`monster-manual:monster/dracolich`,
-  `deadfall:monster/szass-tam`), like A6's and A8's two. Left: those four and A7's three. Told lines 19778 to 19883, as
+  `deadfall:monster/szass-tam`), like A6's and A8's two. Left: those four and A7's three. Told lines 19753 to 19883, as
   the two folders' lines become their entries' told pieces and the newly read adventures' own pieces are told. The
   shipped plugins are unchanged (0 issues, 4259 told), so `SmartPlayParityTest` keeps 132/130/128 and the bot's bands
   are as before (`dndBot --check`, 500 runs: goblin-ambush 0.0, 0.8 and 3.8%; haunted-house 0, 0 and 0%).
@@ -8490,7 +8493,9 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   a granted option does (its features, resources, activations and picks), and a grant's `from` and `party`, with D43b's
   story-granted options; what the party's environment does in a fight, to a rest and to its passives, which must start
   reading `DndState.ambient`; an effect's weather calmed by Control Weather, its tables, and an exposure's Swim Speed,
-  armour and water; a check against an environmental effect (A9's owed); a Thief's Thimble taking a trap's damage.
+  armour and water; a check against an environmental effect (A9's owed); a Thief's Thimble taking a trap's damage; an environment naming
+  an id that is no environmental effect, which the content holds as another kind, is found only as it plays
+  (`Rulebook.environment` throws) and should be refused as the run is put together.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

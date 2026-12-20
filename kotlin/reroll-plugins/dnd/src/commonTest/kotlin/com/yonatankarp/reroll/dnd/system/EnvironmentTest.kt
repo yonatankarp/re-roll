@@ -236,6 +236,35 @@ class EnvironmentTest {
     }
 
     @Test
+    fun `a later effect's saves are made with the Exhaustion an earlier one gave`() {
+        // Given
+        val run = theParty(alone = true)
+        val expected = listOf(entered(COLD, COLD), conSave(PLAYER, 2, 6, 10), tired(PLAYER), conSave(PLAYER, 7, 9, 10), tired(PLAYER))
+
+        // When
+        val actual = run.spending(DndEffect.Environment(listOf(COLD, COLD), hours = 1), 2, 7).first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character an earlier effect killed makes no save in a later one`() {
+        // Given
+        val run = theParty(exhaustion = 5, alone = true)
+        val expected = listOf(
+            entered(COLD, COLD), conSave(PLAYER, 1, -5, 10), tired(PLAYER), Occurrence.Own(DndEvent.ExhaustedToDeath(PLAYER)),
+            Occurrence.Told(NarrativeEvent.ActorDefeated(PLAYER)),
+        ) to listOf(1)
+
+        // When
+        val actual = run.spending(DndEffect.Environment(listOf(COLD, COLD), hours = 1), 1, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the party stays in the effects until the story puts it in others, or in none`() {
         // Given
         val run = theParty(alone = true)
