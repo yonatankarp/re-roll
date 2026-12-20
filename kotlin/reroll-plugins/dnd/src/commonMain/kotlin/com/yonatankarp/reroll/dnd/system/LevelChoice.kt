@@ -65,8 +65,8 @@ internal val CharacterClass.Choice.key: String
         CharacterClass.Choice.Subclass -> "subclass"
         is CharacterClass.Choice.Cantrips -> "cantrips"
         is CharacterClass.Choice.Spells -> "spells"
-        is CharacterClass.Choice.Skills -> "skills"
-        is CharacterClass.Choice.Expertise -> "expertise"
+        is CharacterClass.Choice.Skills -> id
+        is CharacterClass.Choice.Expertise -> id
         is CharacterClass.Choice.WeaponMastery -> "weapon-mastery"
         is CharacterClass.Choice.FightingStyle -> id
         is CharacterClass.Choice.Variant -> "variant:${feature.id}"

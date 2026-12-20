@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What a stat block's passive gives the monster, by its `kind`: Resistance, Vulnerability or Immunity to a type of
- * damage, damage it absorbs, tactics it can take with its Bonus Action, and dice it deals besides on a hit with
- * Advantage. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
+ * damage, damage it absorbs, Immunity to a condition, tactics it can take with its Bonus Action, and dice it deals
+ * besides on a hit with Advantage. An immunity held only while the monster is Bloodied is told and left out. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
  * kind the content knows of.
  */
 internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
@@ -21,6 +21,11 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
         "absorb" to {
             required("damage", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true))
                 ?.let { MonsterTrait.Absorbs(it.toSet()) }
+        },
+        "conditionImmunity" to {
+            val condition = required("condition", Values.oneOf(Words.conditions))
+            notPlayedWhenTrue("bloodied")
+            condition?.let(MonsterTrait::ImmuneToCondition)?.takeIf { allPlayed }
         },
         "bonusTactics" to { tactics()?.let(MonsterTrait::BonusTactics) },
         "extraDamage" to { advantageDamage() },

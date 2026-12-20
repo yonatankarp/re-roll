@@ -16,8 +16,8 @@ private const val STARTING_ITEM_MAX_CP = 7500
 private const val UNARMOURED = 10
 
 /**
- * The gear a character of [characterClass] with [abilities] starts with, each item costing at most Chain Mail's price
- * (an item with no price costs nothing): the melee weapon it is proficient with that hits hardest on average, counting
+ * The gear a character of [characterClass] with [abilities] starts with, each item the content lists costing at most
+ * Chain Mail's price (an item with no price costs nothing): the melee weapon it is proficient with that hits hardest on average, counting
  * twice the modifier it attacks with (a Two-Handed one only without a shield), the hardest hitting ranged weapon it is
  * proficient with, the armour of a type it is trained with that gives the highest Armor Class, if that beats 10 plus
  * its Dexterity modifier, and the first shield, if it is trained with shields. On a tie, the first in the content's
@@ -26,7 +26,7 @@ private const val UNARMOURED = 10
 internal fun Rulebook.startingGear(characterClass: CharacterClass, abilities: AbilityScores): List<ContentId> {
     val dexterity = abilities[Ability.Dexterity].modifier
     val strength = abilities[Ability.Strength].modifier
-    fun affordable(id: ContentId) = (item(id)?.cost?.copper ?: 0) <= STARTING_ITEM_MAX_CP
+    fun affordable(id: ContentId) = listed(id) && (item(id)?.cost?.copper ?: 0) <= STARTING_ITEM_MAX_CP
     val armourWorn = armour.filter { (id, armor) -> affordable(id) && characterClass.armorTraining.covers(armor) }
         .maxByOrNull { (_, armor) -> armor.armorClass(dexterity) }
         ?.takeIf { (_, armor) -> armor.armorClass(dexterity) > UNARMOURED + dexterity }

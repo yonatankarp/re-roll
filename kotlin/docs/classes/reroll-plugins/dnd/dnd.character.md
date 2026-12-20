@@ -28,11 +28,13 @@ classDiagram
         +tool: ContentId?
     }
     class `Character` {
+        +abilities: AbilityScores
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +armorClassUnarmored(base: Int) Int?
-        +numbers: Numbers
+        +classLevel(characterClass: ContentId) Int
         +proficiency: Int
+        +scaling(key: ScalingKey) Int?
         +speed: Int
         +spellAbility: Ability?
         +spellAttackBonus: Int
@@ -217,8 +219,10 @@ classDiagram
         +count: Int
     }
     class `CharacterClass.Choice.Expertise` {
+        +ID: String$
         +count: Int
         +from: List#lt;Skill#gt;
+        +id: String
     }
     class `CharacterClass.Choice.FightingStyle` {
         +ID: String$
@@ -231,8 +235,10 @@ classDiagram
         +from: List#lt;Invocation#gt;
     }
     class `CharacterClass.Choice.Skills` {
+        +ID: String$
         +count: Int
         +from: List#lt;Skill#gt;
+        +id: String
     }
     class `CharacterClass.Choice.Spells` {
         <<data>>
@@ -405,6 +411,7 @@ classDiagram
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Subclass`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Variant`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.WeaponMastery`
+    `Numbers` <|.. `Character`
     `OriginPick` <|.. `OriginPick.Lineage`
     `OriginPick` <|.. `OriginPick.OriginFeat`
     `OriginPick` <|.. `OriginPick.Proficiency`

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -38,7 +39,7 @@ private val BONUS_TO = mapOf(
 
 private fun Keys.bonus(): List<Passive>? {
     val to = required("to", Values.oneOf(BONUS_TO, setOf("attacks", "saves", "attacksAgainst", "spellDc")))
-    val checkBonus = if (to == BonusTo.Checks) required("amount", FLAT_AMOUNT) else null
+    val checkBonus = if (to == BonusTo.Checks) required("amount", CHECK_AMOUNT) else null
     val amount = if (to == BonusTo.Checks) null else required("amount", Values.checked(AMOUNT))
     val skill = optional("skill", Values.oneOf(Words.skills))
     val inArmor = optional("armor", Values.oneOf(mapOf("any" to Unit), setOf("heavy"))) != null
@@ -64,6 +65,15 @@ private fun Keys.bonus(): List<Passive>? {
         }
     }
     return passive?.let(::listOf)?.takeIf { allPlayed }
+}
+
+// What a bonus to checks adds: a `bonus` that rolls no dice. Dice, rolled alone or with a bonus, are told, which leaves
+// the modifier out; an amount that writes neither misses its bonus.
+private val CHECK_AMOUNT: Reads<Formula> = Keys.map {
+    val rolls = KnownKeys.rolled.any(::has)
+    val bonus = if (rolls) optional("bonus", FORMULA) else required("bonus", FORMULA)
+    notPlayed(*KnownKeys.rolled)
+    bonus
 }
 
 private val ON_CHECKS = mapOf("checks" to Unit)

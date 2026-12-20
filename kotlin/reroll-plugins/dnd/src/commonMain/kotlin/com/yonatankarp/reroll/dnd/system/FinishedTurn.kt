@@ -64,13 +64,13 @@ private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen
 }
 
 /**
- * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack, or a spell cast or
- * a feature used with the action on any but the dying one. A spell cast with the Bonus Action, as Healing Word, or one
+ * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack, a scroll read, or
+ * a spell cast or a feature used with the action on any but the dying one. A spell cast with the Bonus Action, as Healing Word, or one
  * aimed at the dying friend, as Cure Wounds on it, is kept.
  */
 private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boolean =
     when (choice) {
-        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use -> true
+        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Read -> true
         is TurnChoice.Cast -> checkNotNull(spellOf(KnownAction.Id.Cast(choice.spell))).castingTime == Spell.CastingTime.Action &&
             when (val aim = choice.aim) {
                 is TurnChoice.Cast.Aim.At -> aim.target != dying
@@ -98,7 +98,7 @@ private val TurnChoice.offHand: TurnChoice.OffHand?
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
-        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }
 
@@ -110,6 +110,6 @@ private val TurnChoice.stabilising: TurnChoice.Stabilise?
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
-        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }

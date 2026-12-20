@@ -79,7 +79,7 @@ internal fun featureUsed(
         }
         is Feature.Activation.Effect.SaveDamage -> {
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
-            state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice)
+            state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice).events
         }
         is Feature.Activation.Effect.SharedHeal -> error("${use.feature} is shared among creatures chosen one by one")
         Feature.Activation.Effect.ExtraAction ->

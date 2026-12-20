@@ -17,7 +17,7 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
 
 /**
  * [this] creature's saving throw of [ability] against [dc]: one d20 plus the ability's modifier, the proficiency bonus
- * with a save its character is proficient in, 2 less for each level of Exhaustion, and what effects on it add to its
+ * with a save its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what effects on it add to its
  * saves, rolled after the d20. A Strength or Dexterity save
  * fails without a roll while it is Paralyzed, Petrified, Stunned or Unconscious. A Dexterity save has Advantage while it
  * is Dodging and Disadvantage while it is Restrained, and adds what its [cover] adds to Armor Class. A save of an ability
@@ -45,14 +45,14 @@ internal fun Actor.rollSave(
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
- * its character is proficient in, 2 less for each level of Exhaustion, and what its magic items add to saves.
+ * its character is proficient in or its stat block prints, 2 less for each level of Exhaustion, and what its magic items add to saves.
  */
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
         build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0
     } else {
-        statBlock(rulebook).stats().abilities[ability].modifier
+        statBlock(rulebook).saveModifier(ability)
     }
     return bonus - exhaustion.d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }

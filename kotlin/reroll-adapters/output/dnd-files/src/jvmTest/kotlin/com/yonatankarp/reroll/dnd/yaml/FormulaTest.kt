@@ -92,6 +92,45 @@ class FormulaTest {
     }
 
     @Test
+    fun `as many dice as an ability's modifier is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("healing.diceCount", "diceCount"))
+
+        // When
+        val actual = notPlayedOf("{ dice: 1d6, diceCount: 'mod:wis' }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `healing of dice as many as an ability's modifier is left off, its bonus too`() {
+        // Given
+        val expected = listOf(null, null)
+
+        // When
+        val actual = listOf(
+            healing("{ dice: 1d6, diceCount: 'mod:wis' }"),
+            healing("{ dice: 1d6, diceCount: 'mod:wis', bonus: { base: 2 } }"),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `as many dice as the modifier of no ability is refused`() {
+        // Given
+        val expected = listOf("0.healing.diceCount: not written in any way allowed here")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:item/x', name: X, type: gear, healing: { dice: 1d6, diceCount: 'mod:luck' } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the ways of rolling dice the rules do not play are told`() {
         // Given
         val expected = listOf("dieSize", "reroll", "times").map { NotPlayedYet("healing.$it", it) }

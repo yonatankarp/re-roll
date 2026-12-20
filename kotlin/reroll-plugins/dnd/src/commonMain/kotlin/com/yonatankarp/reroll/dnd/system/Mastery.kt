@@ -41,7 +41,8 @@ private val NOTHING = MasteryPlayed(emptyList(), emptyList())
  *   from the same mastery is still unused.
  * - Slow, when the hit dealt damage, takes 10 feet off a target's speed while it is up and not Slowed already, until the
  *   attacker's next turn.
- * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone.
+ * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone,
+ *   unless it is immune to being Prone.
  * - Push pushes a target still up 10 feet straight away from the attacker.
  * - Cleave, with a melee weapon and once a turn, makes an attack without the ability modifier's damage at the foe it may
  *   attack ([foesOf]) with the fewest Hit Points (the first in the order among equals) that is within 5 feet of the
@@ -83,7 +84,7 @@ internal fun DndState.masteryHit(
         }
         Weapon.Mastery.Topple -> if (!hit.isDown && !hit.has(Condition.Prone)) {
             val save = hit.rollSave(Ability.Constitution, hitting.masteryDc(action, rulebook), rulebook, dice)
-            val toppled = if (save.saved) {
+            val toppled = if (save.saved || hit.immuneTo(Condition.Prone, rulebook)) {
                 emptyList()
             } else {
                 listOf(

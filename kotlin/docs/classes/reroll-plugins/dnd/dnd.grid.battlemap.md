@@ -8,7 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.grid.battlemap`, in `reroll-plugins/d
 classDiagram
     class `Battlemap` {
         ~monsterStarts: List#lt;Square#gt;
-        +of(columns: Int, rows: Int, codes: List#lt;String#gt;, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?)$ Battlemap.Result
+        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?)$ Battlemap.Result
         +picture: Picture?
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain
@@ -36,20 +36,13 @@ classDiagram
         +side: Battlemap.Side
         +square: Square
     }
-    class `Battlemap.Finding.UnknownCode` {
-        <<data>>
-        +row: Int
-    }
-    class `Battlemap.Finding.WrongRowCount` {
-        <<data>>
-        +rows: Int
-        +written: Int
-    }
-    class `Battlemap.Finding.WrongRowLength` {
-        <<data>>
-        +columns: Int
-        +row: Int
-        +written: Int
+    class `Battlemap.Marks` {
+        +dark: Set#lt;Square#gt;
+        +difficult: Set#lt;Square#gt;
+        +dim: Set#lt;Square#gt;
+        +half: Set#lt;Square#gt;
+        +threeQuarters: Set#lt;Square#gt;
+        +walls: Set#lt;Square#gt;
     }
     class `Battlemap.Result` {
         <<sealed interface>>
@@ -91,9 +84,6 @@ classDiagram
     `Battlemap.Finding` <|.. `Battlemap.Finding.NoStarts`
     `Battlemap.Finding` <|.. `Battlemap.Finding.RowsOutOfRange`
     `Battlemap.Finding` <|.. `Battlemap.Finding.StartNotOpen`
-    `Battlemap.Finding` <|.. `Battlemap.Finding.UnknownCode`
-    `Battlemap.Finding` <|.. `Battlemap.Finding.WrongRowCount`
-    `Battlemap.Finding` <|.. `Battlemap.Finding.WrongRowLength`
     `Battlemap.Result` <|.. `Battlemap.Result.Built`
     `Battlemap.Result` <|.. `Battlemap.Result.Refused`
     `Battlemap.Finding.NoStarts` --> `Battlemap.Side` : side

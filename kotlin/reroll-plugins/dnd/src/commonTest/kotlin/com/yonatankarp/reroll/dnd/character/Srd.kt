@@ -267,6 +267,7 @@ val CLERIC = characterClass(
 val SCHOLAR = CharacterClass.Choice.Expertise(
     1,
     listOf(Skill.Arcana, Skill.History, Skill.Investigation, Skill.Medicine, Skill.Nature, Skill.Religion),
+    "scholar",
 )
 
 /**

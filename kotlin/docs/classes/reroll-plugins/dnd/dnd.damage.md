@@ -14,6 +14,7 @@ classDiagram
         +None: DamageResponse$
         +resisting(types: Set#lt;DamageType#gt;) DamageResponse
         +resistingAll() DamageResponse
+        +resistsOrIsImmuneTo(type: DamageType) Boolean
         +taken(amount: Int, type: DamageType) DamageTaken
         ~takenOnAverage(amount: Double, type: DamageType) Double
     }

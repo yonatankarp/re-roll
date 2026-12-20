@@ -45,9 +45,9 @@ class MonsterNotPlayedTest {
     }
 
     @Test
-    fun `saving throws and features are told`() {
+    fun `features are told and saving throws are not`() {
         // Given
-        val expected = listOf(NotPlayedYet("saves", "saves"), NotPlayedYet("features", "features"))
+        val expected = listOf(NotPlayedYet("features", "features"))
 
         // When
         val actual = aMonsterWith("saves: [dex], features: ['srd52:feature/x']").notPlayed

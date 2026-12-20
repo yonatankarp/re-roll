@@ -37,17 +37,20 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     ) {
         val picture = if (columns >= 1 && rows >= 1) Picture.of(image, crop, columns, rows) else null
         val pastTheEdge = crop.x.toLong() + crop.width > width || crop.y.toLong() + crop.height > height
-        when (val result = Battlemap.of(columns, rows, codes, party, monsters, picture)) {
-            is Battlemap.Result.Built -> result.battlemap.takeUnless { pastTheEdge }
-                .also { if (pastTheEdge) refuseWhole(Problem.InvalidInput) }
-            is Battlemap.Result.Refused -> {
-                val (ofKeys, ofTheWhole) = result.findings.partition(::isOfAKey)
-                ofKeys.forEach { refuse(it) }
-                if (pastTheEdge) refuseWhole(Problem.InvalidInput)
-                ofTheWhole.forEach { refuse(it) }
-                null
-            }
+        val written = MapRows.of(codes, columns, rows)
+        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture)) {
+            is Battlemap.Result.Built -> result.battlemap to emptyList()
+            is Battlemap.Result.Refused -> null to result.findings
         }
+        val (ofKeys, ofTheWhole) = found.partition(::isOfAKey)
+        val (sizes, starts) = ofKeys.partition(::isOfTheSize)
+        sizes.forEach { refuse(it) }
+        written.findings.filterIsInstance<MapRows.Finding.UnknownCode>().forEach { refuse("walls.${it.row}", Problem.InvalidInput) }
+        starts.forEach { refuse(it) }
+        if (pastTheEdge) refuseWhole(Problem.InvalidInput)
+        written.findings.filterNot { it is MapRows.Finding.UnknownCode }.forEach { refuseWhole(Problem.InvalidInput) }
+        ofTheWhole.forEach { refuse(it) }
+        battlemap.takeIf { written.findings.isEmpty() && !pastTheEdge }
     } else {
         null
     }
@@ -75,23 +78,22 @@ private val square: Reads<Square> = { value, at, found ->
 
 // Whether a finding is about one key's value, as a key the map reads finds it, rather than about how keys fit together.
 private fun isOfAKey(finding: Battlemap.Finding): Boolean = when (finding) {
-    is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange, is Battlemap.Finding.UnknownCode,
-    is Battlemap.Finding.NoStarts,
-    -> true
-    is Battlemap.Finding.WrongRowCount, is Battlemap.Finding.WrongRowLength, is Battlemap.Finding.StartNotOpen,
-    Battlemap.Finding.MonstersOutOfReach,
-    -> false
+    is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange, is Battlemap.Finding.NoStarts -> true
+    is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> false
+}
+
+// Whether a finding is about the map's size, which is told before its rows' codes.
+private fun isOfTheSize(finding: Battlemap.Finding): Boolean = when (finding) {
+    is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange -> true
+    is Battlemap.Finding.NoStarts, is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> false
 }
 
 private fun Keys.refuse(finding: Battlemap.Finding) {
     when (finding) {
         is Battlemap.Finding.ColumnsOutOfRange -> refuse("columns", sizeProblem(finding.columns))
         is Battlemap.Finding.RowsOutOfRange -> refuse("rows", sizeProblem(finding.rows))
-        is Battlemap.Finding.UnknownCode -> refuse("walls.${finding.row}", Problem.InvalidInput)
         is Battlemap.Finding.NoStarts -> refuse(sideKey(finding.side), Problem.TooFew(1))
-        is Battlemap.Finding.WrongRowCount, is Battlemap.Finding.WrongRowLength, is Battlemap.Finding.StartNotOpen,
-        Battlemap.Finding.MonstersOutOfReach,
-        -> refuseWhole(Problem.InvalidInput)
+        is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> refuseWhole(Problem.InvalidInput)
     }
 }
 

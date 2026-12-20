@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -8,7 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A level two Fighter using Action Surge once its action is spent: a use spent, the action back, and the surge marked
-// for the turn. The fighter stands beside a goblin with nowhere to move.
+// for the turn. The fighter stands beside a goblin with nowhere to move. As a companion, what the party's judge weighs the
+// surge worth: a round of what the fighter deals, at what a point of damage on an average foe is worth, less the use.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -78,5 +81,18 @@ class ActionSurgeTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `to a companion whose action is spent the surge is worth a round of what it deals at an average foe's rate`() {
+        // Given
+        val fight = theCompanionAmong(aCompanion(build = A_LEVEL_TWO_FIGHTER, budget = ACTION_SPENT), aGoblin() to Square(5, 4))
+        val expected = 0.7494510761718751
+
+        // When
+        val actual = fight.worthOfTheTurns(TurnChoice.UseFeature(ALLY, ACTION_SURGE.id, 0, "Action Surge"))
+
+        // Then
+        assertEquals(expected, checkNotNull(actual), 1e-12)
     }
 }

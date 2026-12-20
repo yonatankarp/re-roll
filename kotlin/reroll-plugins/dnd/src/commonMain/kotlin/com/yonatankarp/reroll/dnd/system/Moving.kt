@@ -23,7 +23,7 @@ internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
 }
 
 /**
- * Every square this creature can move to this turn, each at its cheapest. Walls and the creatures it can't pass
+ * Every square this creature can move to this turn, or with the feet it has [left] to move, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
  * Incapacitated one, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
  * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
@@ -34,7 +34,7 @@ internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
  * Grappling, it drags those it holds wherever it ends more than 5 feet from any of them, at double the cost (triple
  * while Prone), and walks farther, or where they have no room, only by letting go.
  */
-internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk> {
+internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Int = feetLeft(state, rulebook)): List<Walk> {
     val combat = state.combat ?: return emptyList()
     val from = combat.placement.positions[id] ?: return emptyList()
     val others = state.actors.values.filter { it.id != id && !it.isDead }
@@ -46,7 +46,6 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk
     val costly = others.filter { (other, _) -> other.side != side && passable(other) }.map { it.second }.toSet()
     val ground = if (costly.isEmpty()) state.ground else state.ground.withDifficult(costly)
     val crawl = if (has(Condition.Prone)) 1 else 0
-    val left = feetLeft(state, rulebook)
     val jump = longJump(rulebook)
     val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
     val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null

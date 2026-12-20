@@ -4,7 +4,8 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block the rules cannot hold is refused, each thing wrong with it told at its place.
+// A stat block the rules cannot hold is refused, each thing wrong with it told at its place; one that prints no creature
+// type is not, as the rules study it without one.
 class MonsterFlawsTest {
     @Test
     fun `a stat block with no hit points is refused`() {
@@ -58,9 +59,22 @@ class MonsterFlawsTest {
     }
 
     @Test
-    fun `a stat block with no creature type is refused`() {
+    fun `a stat block that prints no creature type is read without one`() {
         // Given
-        val expected = listOf("0.creatureType: missing, expected text")
+        val expected = true to null
+
+        // When
+        val monster = readOf<MonsterEntry>("monsters/m.yaml", "a:monster/x", aStatBlock().replace(", creatureType: beast", "")).monster
+        val actual = (monster != null) to monster?.creatureType
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block that prints no creature type is told nothing of it`() {
+        // Given
+        val expected = emptyList<String>()
 
         // When
         val actual = toldOf("monsters/m.yaml", aStatBlock().replace(", creatureType: beast", ""))

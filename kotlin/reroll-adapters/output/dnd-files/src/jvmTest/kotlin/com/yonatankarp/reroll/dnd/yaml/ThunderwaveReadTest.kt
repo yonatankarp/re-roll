@@ -7,8 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A save in a cube that starts at its caster, catching every creature in it, its damage halved on a success, and a
-// push on a failure: what Thunderwave needs. Any other cube from the caster, half on a save at one foe, and a push of
-// another kind are told.
+// push on a failure: what Thunderwave needs. Any other cube from the caster and a push of another kind are told.
 
 private const val A_SAVE = "resolution: { kind: save, ability: con, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d8 }, type: thunder }]"
 
@@ -91,18 +90,6 @@ class ThunderwaveReadTest {
         val actual = listOf("onSuccessDamage: half", "onSuccessDamage: none", "onFail: []").map {
             (aWave(resolution = it).save()?.onFail as? Spell.Resolution.Save.OnFail.Damages)?.halved
         }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `half on a success at one foe is told and the spell does not play`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onSuccessDamage", "half")) to null
-
-        // When
-        val actual = aWave(targeting = "targeting: { creatures: 1, range: 60, side: enemy }").let { it.notPlayed.drop(2) to it.spell }
 
         // Then
         assertEquals(expected, actual)

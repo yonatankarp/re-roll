@@ -12,9 +12,25 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 // The effects a story may ask of D&D that the rules do not play yet.
 private val UNPLAYED = setOf(
-    "castBetween", "changeGear", "coat", "contagion", "environment", "grantOption", "pickItemSkill", "replicate",
-    "replicateMenu", "sceneDamage", "storeSpell", "study", "swap",
+    "castBetween", "changeGear", "coat", "contagion", "pickItemSkill", "replicate", "replicateMenu", "storeSpell",
+    "study", "swap",
 ).map { "$DND:$it" }.toSet()
+
+// The environmental effects the party is in from now on, and the hours and minutes it spends in them, none unless
+// written.
+private val environment: Reads<DndEffect.Environment> = Keys.map {
+    val effects = required("effects", Values.list(Values.contentId))
+    val hours = optional("hours", Values.whole(least = 0)) ?: 0.takeUnless { has("hours") }
+    val minutes = optional("minutes", Values.whole(least = 0)) ?: 0.takeUnless { has("minutes") }
+    if (effects != null && hours != null && minutes != null) DndEffect.Environment(effects, hours, minutes) else null
+}
+
+// The option granted the player's character. A choice among options and a grant to the whole party are not played
+// yet, and refuse the part.
+private val grant: Reads<DndEffect.GrantOption> = Keys.map {
+    refusingNotPlayed("from", "party")
+    required("option", Values.contentId)?.let(DndEffect::GrantOption)
+}
 
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
 
@@ -33,6 +49,9 @@ internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = wh
     "$DND:awardXp" -> storyPart(args, Keys.map { required("amount", Values.whole(least = 1))?.let(DndEffect::AwardXp) })
     "$DND:levelUp" -> storyPart(args, Keys.map { DndEffect.LevelUp })
     "$DND:drink" -> storyPart(args, Keys.map { required("item", Values.contentId)?.let(DndEffect::Drink) })
+    "$DND:sceneDamage" -> storyPart(args, sceneDamage)
+    "$DND:environment" -> storyPart(args, environment)
+    "$DND:grantOption" -> storyPart(args, grant)
     in UNPLAYED -> notPlayedPart(name)
     else -> null
 }

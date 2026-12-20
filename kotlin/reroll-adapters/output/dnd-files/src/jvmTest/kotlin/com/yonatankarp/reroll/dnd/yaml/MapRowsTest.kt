@@ -1,15 +1,15 @@
-package com.yonatankarp.reroll.dnd.grid.battlemap
+package com.yonatankarp.reroll.dnd.yaml
 
-import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.UnknownCode
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.WrongRowCount
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.WrongRowLength
-import com.yonatankarp.reroll.dnd.grid.findings
+import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding
+import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding.UnknownCode
+import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding.WrongRowCount
+import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding.WrongRowLength
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class BattlemapWrittenRowsTest {
+// A map's rows as its file writes them: one code a square, of those the rules know, a row for each row and a code for
+// each column.
+class MapRowsTest {
     @Test
     fun `a row with a code the rules do not know is refused`() {
         // Given
@@ -17,12 +17,10 @@ class BattlemapWrittenRowsTest {
             "..?",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(UnknownCode(row = 0))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -36,8 +34,6 @@ class BattlemapWrittenRowsTest {
             ".b.",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(
             UnknownCode(row = 0),
             UnknownCode(row = 1),
@@ -45,7 +41,7 @@ class BattlemapWrittenRowsTest {
         )
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -58,12 +54,10 @@ class BattlemapWrittenRowsTest {
             "#.~",
             "htd",
         )
-        val party = listOf(Square(1, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -76,12 +70,10 @@ class BattlemapWrittenRowsTest {
             "xw.",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -94,12 +86,10 @@ class BattlemapWrittenRowsTest {
             ".. ",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(UnknownCode(row = 0))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -112,12 +102,10 @@ class BattlemapWrittenRowsTest {
             "..H",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(UnknownCode(row = 0))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -127,12 +115,10 @@ class BattlemapWrittenRowsTest {
     fun `a map with fewer rows written than it has is refused`() {
         // Given
         val written = listOf("...")
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 0))
         val expected = listOf<Finding>(WrongRowCount(written = 1, rows = 2))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -146,12 +132,10 @@ class BattlemapWrittenRowsTest {
             "...",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(WrongRowCount(written = 3, rows = 2))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -165,15 +149,13 @@ class BattlemapWrittenRowsTest {
             "..",
             "....",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 2))
         val expected = listOf<Finding>(
             WrongRowLength(row = 1, written = 2, columns = 3),
             WrongRowLength(row = 2, written = 4, columns = 3),
         )
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 3, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 3).findings
 
         // Then
         assertEquals(expected, actual)
@@ -186,12 +168,10 @@ class BattlemapWrittenRowsTest {
             "..",
             "...",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(WrongRowLength(row = 0, written = 2, columns = 3))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -204,12 +184,10 @@ class BattlemapWrittenRowsTest {
             "...",
             "....",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(WrongRowLength(row = 1, written = 4, columns = 3))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)
@@ -222,15 +200,33 @@ class BattlemapWrittenRowsTest {
             "",
             "",
         )
-        val party = listOf(Square(0, 0))
-        val monsters = listOf(Square(2, 1))
         val expected = listOf<Finding>(
             WrongRowLength(row = 0, written = 0, columns = 3),
             WrongRowLength(row = 1, written = 0, columns = 3),
         )
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row too many is found before a row of the wrong length`() {
+        // Given
+        val written = listOf(
+            "...",
+            "..",
+            "...",
+        )
+        val expected = listOf<Finding>(
+            WrongRowCount(written = 3, rows = 2),
+            WrongRowLength(row = 1, written = 2, columns = 3),
+        )
+
+        // When
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
 
         // Then
         assertEquals(expected, actual)

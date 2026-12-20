@@ -81,6 +81,7 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         val what = when (val picking = resume.picking) {
             is Picking.OfSpell -> names.nameOf(picking.spell.content)
             is Picking.OfFeature -> picking.name
+            is Picking.OfScroll -> "Read ${names.nameOf(picking.scroll)}"
         }
         return worded(resume.offered) { offered ->
             when (offered) {

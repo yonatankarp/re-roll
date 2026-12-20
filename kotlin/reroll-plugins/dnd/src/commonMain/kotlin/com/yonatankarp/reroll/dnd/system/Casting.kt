@@ -209,7 +209,8 @@ internal fun DndState.cast(
                 val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
-                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) })
+                val struck = chosenTargets().map { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) }
+                SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
@@ -297,9 +298,10 @@ internal fun DndState.hindered(frame: DndFrame.Hinder): List<Occurrence<DndEvent
 
 /**
  * What [frame]'s command leaves on its target: halting, it takes no action or Bonus Action and does not move until its
- * next turn ends; grovelling, it falls Prone first, until it stands, then halts the same way.
+ * next turn ends; grovelling, it falls Prone first, until it stands, unless it is immune to being Prone, then halts the
+ * same way.
  */
-internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<DndEvent>> {
+internal fun DndState.commanded(frame: DndFrame.GiveCommand, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val source = ActiveEffect.Source.ofSpell(frame.spell)
     val halted = ActiveEffect(
         source, frame.caster, ActiveEffect.What.Changes(Modifier.Halted), ActiveEffect.Lasts.UntilEnded,
@@ -308,7 +310,8 @@ internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<Dn
     val prone = ActiveEffect(source, frame.caster, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded)
     val effects = when (frame.command) {
         Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> listOf(halted)
-        Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> listOf(prone, halted)
+        Spell.Resolution.Save.OnFail.Commanded.Command.Grovel ->
+            listOfNotNull(prone.takeUnless { actors.getValue(frame.target).immuneTo(Condition.Prone, rulebook) }, halted)
     }
     return effects.map { Occurrence.Own(DndEvent.EffectAdded(frame.target, it)) }
 }
@@ -413,8 +416,9 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 
 /**
  * [frame]'s dart strikes: at the creature it was aimed at, or once that is down at the caster's first foe in the
- * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage is
- * rolled and dealt as any is; with no such foe left it strikes nothing.
+ * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage, that
+ * of the spell the caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no such foe
+ * left it strikes nothing.
  */
 internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
@@ -423,7 +427,8 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
         is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown } ?: foes.firstOrNull()
         DndFrame.Dart.Aimed.LowestHitPoints -> foes.filter { coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
     } ?: return emptyList()
-    val damage = checkNotNull(caster.automatic(frame.spell).second as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
+    val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
+    val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }
@@ -462,9 +467,10 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
  * ground ([roughGround]), and each creature the area catches
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
- * before it were left.
+ * before it were left, and what any of them is still to do, as a flight, runs after them all, each chosen once
+ * those before it are done.
  */
-internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): Stepped {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
@@ -476,19 +482,22 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
             val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
             val runsOut = runsOutAfter(caster, area.spell)
             val roughened = roughGround(caster, source, area.area, frame.square, runsOut)
-            paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
-                afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
-            }
+            SystemResult(
+                events = paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
+                    afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
+                },
+            )
         }
         is Spell.Resolution.Save.OnFail.Damages -> {
             val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
             val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
             val onSuccess = caster.savedDamageOf(area.spell)
             var now = this
-            paid + caught.flatMap { creature ->
+            val struck = caught.map { creature ->
                 now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
-                    .also { now = now.afterOwn(it) }
+                    .also { now = now.afterOwn(it.events) }
             }
+            SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
     }
@@ -517,7 +526,7 @@ private fun roughGround(
 
 /**
  * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
- * [afflicts] with, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
+ * [afflicts] with that the target is not immune to, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
  * its check against the same DC.
  */
@@ -537,7 +546,7 @@ private fun DndState.afflicted(
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
-    return saved + afflicts.conditions.map { condition ->
+    return saved + afflicts.conditions.filterNot { target.immuneTo(it, rulebook) }.map { condition ->
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,

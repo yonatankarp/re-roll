@@ -334,7 +334,7 @@ class TurnCostTest {
         val expected = List(choices.size) { TurnCost.Part(Actor.Budget.Part.BonusAction) }
 
         // When
-        val actual = choices.map { it.cost(taker) }
+        val actual = choices.map { it.cost(taker, SRD_RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)
@@ -348,7 +348,7 @@ class TurnCostTest {
         val expected = List(choices.size) { TurnCost.Free }
 
         // When
-        val actual = choices.map { it.cost(taker) }
+        val actual = choices.map { it.cost(taker, SRD_RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)

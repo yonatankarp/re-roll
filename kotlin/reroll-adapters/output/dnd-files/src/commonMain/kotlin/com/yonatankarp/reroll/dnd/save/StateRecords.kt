@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.save.record.Stored
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, and the player's Experience Points. A fight whose order is not everyone in it once, or that holds
+ * each picture, the player's Experience Points, and the environmental effects the party is in, written only when there
+ * are any. A fight whose order is not everyone in it once, or that holds
  * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
@@ -33,6 +34,7 @@ internal class StateRecords(private val actors: ActorRecords) {
             fieldsOf("picture" to picture.toString().stored, "cells" to squares(cells))
         },
         "xp" to state.xp.value.stored,
+        "ambient" to state.ambient.takeIf { it.isNotEmpty() }?.let(::texts),
     )
 
     fun read(fields: Fields): DndState = DndState(
@@ -45,6 +47,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.valueOrNull("surprise", ::side),
         fields.list("revealed", Item.record { it.value("picture", ::pictureId) to it.squares("cells").toSet() }).toMap(),
         Xp.of(fields.whole("xp")),
+        fields.listOrNull("ambient", Item.value(ContentId::parse)).orEmpty(),
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }

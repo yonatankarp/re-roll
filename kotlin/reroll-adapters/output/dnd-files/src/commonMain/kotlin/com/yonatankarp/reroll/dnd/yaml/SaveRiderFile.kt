@@ -9,13 +9,22 @@ private val ITS_NEXT_TURN_END = Lasts.Until("itsNextTurnEnd")
 
 /**
  * What a failed save against a damaging spell leaves on the creature besides the damage, as the rules play it: its next
- * attack roll before the end of its own next turn has Disadvantage, or it is pushed straight away from the caster. Any
- * other effect is told and left off, and the spell plays without it.
+ * attack roll before the end of its own next turn has Disadvantage, it is pushed straight away from the caster, or it
+ * flees from the caster with its Reaction. Any other effect is told and left off, and the spell plays without it.
  */
 internal val SAVE_RIDER: Reads<Rider> = kinded(
-    mapOf("modifier" to { modifierEffect(FAIL_MODIFIER) }, "forcedMove" to { pushed() }),
+    mapOf("modifier" to { modifierEffect(FAIL_MODIFIER) }, "forcedMove" to { pushed() }, "reactionMove" to { fled() }),
     KnownKinds.effects,
 )
+
+// A move with the creature's Reaction as far away from the caster as its Speed takes it; a move toward its nearest foe,
+// or of only half its Speed, is told.
+private fun Keys.fled(): Rider? {
+    val away = optional("away", Values.trueOrFalse) == true
+    val other = tells { notPlayedWhenTrue("half") }
+    if (!away) tellWhole("reactionMove")
+    return Rider.FleesWithItsReaction.takeIf { away && !other }
+}
 
 // A push of a whole number of feet, at least 5, straight away from the caster, whatever the creature's size; a pull, a
 // push of some sizes only, from an object or picked as an option, is told.

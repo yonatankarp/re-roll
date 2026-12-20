@@ -24,30 +24,44 @@ internal fun readCheck(check: Yaml): Decoded<DndCheck> {
     return Decoded.Refused(stillOfItsShape.singleOrNull()?.second?.flaws ?: listOf(Flaw("", Problem.InvalidInput)))
 }
 
-// A check with a skill against a DC. Paired with another ability, said to act on something or made with a creature,
-// it is not played yet, and does not play, since each changes the roll.
+// A check with a skill against a DC. Paired with another ability or made with a creature, it is not played yet, and does
+// not play, since each changes the roll. What it acts on is told, and it plays (see `about`).
 private val withSkill: Reads<DndCheck> = Keys.map {
     val skill = required("skill", Values.oneOf(Words.skills))
     optional("ability", Values.oneOf(Words.abilities))?.let { refuseAt("ability", "ability") }
     val dc = required("dc", difficulty)
-    refusingNotPlayed("about", "with")
+    about()
+    refusingNotPlayed("with")
     if (skill != null && dc != null) DndCheck.OfSkill(skill, dc) else null
 }
 
-// A plain check of an ability against a DC. Said to act on something, which what deals with it helps, it is not played
-// yet and does not play.
+// A plain check of an ability against a DC. What it acts on is told, and it plays (see `about`).
 private val ofAbility: Reads<DndCheck> = Keys.map {
     val ability = required("ability", Values.oneOf(Words.abilities))
     val dc = required("dc", difficulty)
-    refusingNotPlayed("about")
+    about()
     if (ability != null && dc != null) DndCheck.OfAbility(ability, dc) else null
 }
 
-// A dungeon feature's check, not played yet.
+/**
+ * What a check acts on, one word or more of those the content knows: a lock, a climb, a chase and the rest. It only
+ * helps through what deals with it, a tool's proficiency or a spell's or an item's aid, which the rules do not play
+ * and tell where each is written, so the check plays as written and only what it acts on is told here.
+ */
+internal fun Keys.about() {
+    if (optional("about", Values.list(Values.oneOf(OBSTACLES), atLeastOne = true)) != null) tellAt("about", "about")
+}
+
+private val OBSTACLES = listOf(
+    "lock", "stuck", "wall", "climb", "water", "gap", "trap", "heavy", "chase", "influence", "truth", "beast", "hidden",
+    "lore", "way",
+).associateWith { }
+
+// A check against a dungeon feature, made as the feature asks against the DC written here.
 private val ofFeature: Reads<DndCheck> = Keys.map {
-    required("feature", Values.contentId)
-    required("dc", Values.whole())
-    tellWhole("feature")
+    val feature = required("feature", Values.contentId)
+    val dc = required("dc", difficulty)
+    if (feature != null && dc != null) DndCheck.AgainstFeature(feature, dc) else null
 }
 
 // A check with a tool, not played yet.
@@ -64,4 +78,4 @@ private val withTool: Reads<DndCheck> = Keys.map {
 private val SHAPES = listOf(withSkill, ofAbility, ofFeature, withTool)
 
 // A Difficulty Class: a whole number of 1 or more.
-private val difficulty: Reads<Dc> = { value, at, found -> Values.whole(least = 1)(value, at, found)?.let(Dc::of) }
+internal val difficulty: Reads<Dc> = { value, at, found -> Values.whole(least = 1)(value, at, found)?.let(Dc::of) }

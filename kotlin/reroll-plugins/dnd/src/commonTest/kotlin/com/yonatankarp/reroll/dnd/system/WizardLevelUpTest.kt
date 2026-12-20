@@ -27,7 +27,7 @@ class WizardLevelUpTest {
         // Given
         val party = aPartyOf(thePlayerAsPregen(SRD_WIZARD))
         val expected = Triple(
-            "dnd5.5e:build:player:2:expertise-0",
+            "dnd5.5e:build:player:2:scholar-0",
             "Choose a skill.",
             listOf(
                 Option(Option.Id("arcana"), "Arcana"),
@@ -106,7 +106,7 @@ class WizardLevelUpTest {
         // Given
         val party = aPartyOf(thePlayerAsPregen(SRD_WIZARD))
         val expected = listOf(
-            "dnd5.5e:build:player:2:expertise-0",
+            "dnd5.5e:build:player:2:scholar-0",
             "dnd5.5e:build:player:3:subclass-0",
             "dnd5.5e:build:player:3:spells-0",
         ) to listOf(
