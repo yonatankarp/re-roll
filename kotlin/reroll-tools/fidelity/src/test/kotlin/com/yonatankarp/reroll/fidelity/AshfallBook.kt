@@ -7,7 +7,7 @@ import kotlin.io.path.writeText
 
 /**
  * A made-up book, Ashfall, under `books`: its rules with a spell that names two library headings, its world plugin
- * with a god, a chapter whose first heading's body has a quote, a tab and a backslash, a god's heading, a place no
+ * with a god, a chapter whose first heading's body has a quote, a tab and a backslash, a god's heading over two lines, a place no
  * entity has, and its coverage rules.
  */
 fun anAshfallStorage(): Path = Files.createTempDirectory("ashfall").also { storage ->
@@ -25,7 +25,7 @@ fun anAshfallStorage(): Path = Files.createTempDirectory("ashfall").also { stora
         "- id: ashfall:spell/cinder-bolt\n  name: Cinder Bolt\n  library: [ashfall/0002-spells#cinder-bolt, ashfall/0002-spells]\n",
     )
     file("books/worlds/ashfall-world/deities/all.yaml", "- id: ashfall-world:deity/the-ember\n  name: The Ember\n")
-    file("books/library/ashfall/0001-intro.md", "# Chapter 1: Ashfall\n\nThe sky \"burns\"\tat dusk.\\\n## The Ember\nA god of coals.\n## Old Roads\n")
+    file("books/library/ashfall/0001-intro.md", "# Chapter 1: Ashfall\n\nThe sky \"burns\"\tat dusk.\\\n## The Ember\nA god of coals.\nHis altars smoke.\n## Old Roads\n")
     file("books/library/ashfall/0002-spells.md", "# Spells\n### Cinder Bolt\nA bolt of cinders.\n")
     file("books/coverage/ashfall.yaml", "rules:\n  - { levels: [2], heading: \"Roads\", is: place }\n  - { is: structural }\n")
 }

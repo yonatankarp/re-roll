@@ -30,7 +30,7 @@ class Repository(val folder: Path) {
 
 /**
  * Two adventures' art and sounds credited, one credit with a pipe in its title and one with no changes, the UI's
- * sounds credited, a build's copy of a credits file, the fonts' two licence files (one with Windows line ends and
+ * sounds credited, a build's and Gradle's copies of a credits file, the fonts' two licence files (one with Windows line ends and
  * a fence of backticks inside) beside a file not named as a licence, and Concentus with no licence file.
  */
 fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
@@ -46,6 +46,7 @@ fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
         "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json",
         """[{"file":"dice.ogg","title":"Dice","author":"A Sound Maker","source":"https://example.org/dice","licence":"CC0-1.0","changes":"trimmed"}]""" + "\n",
     )
+    file("kotlin/.gradle/credits.json", """[{"file":"y.ogg","title":"Cached","author":"y","source":"y","licence":"y"}]""" + "\n")
     file("kotlin/reroll-app/desktop/build/credits.json", """[{"file":"x.ogg","title":"Built","author":"x","source":"x","licence":"x"}]""" + "\n")
     fontsFile("LICENSE.txt", "Font licence\r\nUse ``` with care\r\n\r\n")
     fontsFile("COPYING", "Copying terms\n")
