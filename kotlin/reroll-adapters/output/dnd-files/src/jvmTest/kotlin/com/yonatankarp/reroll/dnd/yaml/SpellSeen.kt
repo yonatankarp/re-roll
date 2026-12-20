@@ -39,6 +39,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.halvesOnAMiss,
         resolves.types,
         resolves.leap,
+        slots(spell).map { spell.beamsAt(CantripTier.BelowFive, spell.levelsAbove(it)) },
     )
     is Spell.Resolution.Save -> listOf(
         "save",
@@ -53,6 +54,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
                 failed.halved,
             )
         },
+        (0..HIGHER).map(resolves::targetsAbove),
     )
     is Spell.Resolution.Automatic.Darts -> listOf(
         "darts",

@@ -62,16 +62,14 @@ class Spell(
     /** Whether a higher slot adds anything to it: dice to its damage or healing, or targets. */
     val upcasts: Boolean
         get() = when (resolves) {
-            is Resolution.Attack -> resolves.upcast != null
-            is Resolution.Save -> (resolves.onFail as? Resolution.Save.OnFail.Damages)?.upcast != null
-            is Resolution.Automatic -> resolves.moreTargets > 0 || when (resolves) {
-                is Resolution.Automatic.Darts -> false
-                is Resolution.Automatic.Gives -> when (resolves.gift) {
-                    is Resolution.Automatic.Healing -> true
-                    is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Toughness,
-                    is Resolution.Automatic.Cure, is Resolution.Automatic.Mark, is Resolution.Automatic.Favor,
-                    -> false
-                }
+            is Resolution.Attack -> resolves.upcast != null || resolves.upcastBeams > 0
+            is Resolution.Save -> (resolves.onFail as? Resolution.Save.OnFail.Damages)?.upcast != null || resolves.moreTargets > 0
+            is Resolution.Automatic -> resolves.moreTargets > 0 || when (val gift = (resolves as? Resolution.Automatic.Gives)?.gift) {
+                is Resolution.Automatic.Healing -> true
+                is Resolution.Automatic.Toughness -> gift.upcast > 0
+                is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
+                is Resolution.Automatic.Favor, null,
+                -> false
             }
         }
 
@@ -82,6 +80,15 @@ class Spell(
     fun beamsAt(tier: CantripTier): Int = when (resolves) {
         is Resolution.Attack -> resolves.beams + resolves.moreBeams * tier.upgrades
         is Resolution.Save, is Resolution.Automatic -> 1
+    }
+
+    /**
+     * How many beams its spell attack makes at [tier] cast [levelsAbove] its own level: those it makes at the tier and
+     * [Resolution.Attack.upcastBeams] more for each level of a higher slot. One for any other spell.
+     */
+    fun beamsAt(tier: CantripTier, levelsAbove: Int): Int = beamsAt(tier) + when (resolves) {
+        is Resolution.Attack -> resolves.upcastBeams * levelsAbove
+        is Resolution.Save, is Resolution.Automatic -> 0
     }
 
     /** What its spell attack's dice come to on average at [tier], over all its beams. Nothing for any other spell. */
@@ -133,7 +140,8 @@ class Spell(
          * damage, rounded down, when it [halvesOnAMiss]. It makes [beams] attack rolls, each its own beam, and a cantrip
          * [moreBeams] more each time it grows. Where its caster picks the damage's type from [types], a hit deals the
          * one of them its target takes the most from, whatever type it is written with; and where it [leap]s, a hit
-         * whose dice show the same number twice goes on to another creature.
+         * whose dice show the same number twice goes on to another creature. A levelled spell's beams grow by
+         * [upcastBeams] for each level of a higher slot.
          */
         class Attack(
             private val dice: DiceExpression,
@@ -146,6 +154,7 @@ class Spell(
             val moreBeams: Int = 0,
             types: List<DamageType> = emptyList(),
             val leap: Leap? = null,
+            val upcastBeams: Int = 0,
         ) : Resolution {
             /** The damage types its caster picks from, in the order written; none where it deals the one it is written with. */
             val types: List<DamageType> = types.toList()
@@ -154,7 +163,8 @@ class Spell(
                 require(beams >= 1) { "A spell attack makes at least one beam, not $beams" }
                 require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
                 require(this.types.distinct() == this.types) { "Each damage type a caster may pick is offered once" }
-                require(leap == null || beams == 1 && moreBeams == 0) { "A spell attack that leaps makes one attack roll" }
+                require(leap == null || beams == 1 && moreBeams == 0 && upcastBeams == 0) { "A spell attack that leaps makes one attack roll" }
+                require(upcastBeams >= 0) { "A higher slot adds no fewer beams, not $upcastBeams" }
             }
 
             /**
@@ -206,10 +216,19 @@ class Spell(
         }
 
         /**
-         * A saving throw of [ability] against the caster's spell save DC, made by one foe, or by every creature an [area]
-         * catches: a failure does what [onFail] says, a success nothing unless the failure's damage is [OnFail.Damages.halved].
+         * A saving throw of [ability] against the caster's spell save DC, made by one foe, and by [moreTargets] more for
+         * each level of a higher slot, each chosen by the caster; or by every creature an [area] catches: a failure does
+         * what [onFail] says, a success nothing unless the failure's damage is [OnFail.Damages.halved].
          */
-        class Save(val ability: Ability, val onFail: OnFail, val area: Area? = null) : Resolution {
+        class Save(val ability: Ability, val onFail: OnFail, val area: Area? = null, val moreTargets: Int = 0) : Resolution {
+            init {
+                require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
+                require(area == null || moreTargets == 0) { "An area catches whom it catches; a higher slot adds no target to it" }
+            }
+
+            /** Whom it strikes cast [levelsAbove] its own level: one foe, and [moreTargets] more for each level. */
+            fun targetsAbove(levelsAbove: Int): Targets.Creatures = Targets.Creatures(1 + moreTargets * levelsAbove)
+
             /** What a failed save does. */
             sealed interface OnFail {
                 /**
@@ -440,14 +459,19 @@ class Spell(
 
             /**
              * Its Hit Point maximum rises by [points] until the fight ends, and it regains [points] Hit Points, more
-             * with its caster's features for healing cast with a slot, as Aid gives.
+             * with its caster's features for healing cast with a slot, as Aid gives; [upcast] more of both for each
+             * level of a higher slot.
              */
-            data class Toughness(val points: Int) : Gift {
+            data class Toughness(val points: Int, val upcast: Int = 0) : Gift {
                 init {
                     require(points >= 1) { "Toughness raises Hit Points by 1 or more, not $points" }
+                    require(upcast >= 0) { "A higher slot raises Hit Points by no less, not $upcast" }
                 }
 
                 override val lingers: Boolean get() = false
+
+                /** The points it gives cast [levelsAbove] its own level. */
+                fun pointsAbove(levelsAbove: Int): Int = points + upcast * levelsAbove
             }
 
             /**

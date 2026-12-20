@@ -16,13 +16,19 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
     /** The targets each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
     fun upcastTargets(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, null -> 0
+        is Step.AddDice, is Step.AddBonus, null -> 0
+    }
+
+    /** The flat bonus each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
+    fun upcastBonus(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
+        is Step.AddBonus -> step.bonus.also { taken += step }
+        is Step.AddDice, is Step.AddTargets, null -> 0
     }
 
     /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
     fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, null -> 0
+        is Step.AddDice, is Step.AddBonus, null -> 0
     }
 
     /** The dice a cantrip adds each time it grows, taken. */
@@ -36,7 +42,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
     private fun dice(step: Step?): DiceExpression? = when (step) {
         is Step.AddDice -> step.dice.also { taken += step }
-        is Step.AddTargets, null -> null
+        is Step.AddTargets, is Step.AddBonus, null -> null
     }
 }
 
@@ -94,10 +100,11 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
             !oneFoe -> misaimed(darted)
             // Only a levelled spell's single attack leaps, as often as the level of its slot.
             resolved.leap != null && (level.isCantrip || darted) -> tellAt("activation.resolution.leap", "leap")
+            // A levelled spell's darts grow by the targets a higher slot adds, as Scorching Ray's rays.
             else -> Spell.Resolution.Attack(
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), steps.upcastDice(level), resolved.onHit,
                 resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
-                resolved.damage.types, resolved.leap,
+                resolved.damage.types, resolved.leap, if (cast.darts != null) steps.upcastTargets(level) else 0,
             )
         }
         is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null || cube != null) && !darted) {
@@ -105,7 +112,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
                 resolved.halved,
             )
-            Save(resolved.ability, damages, sphere ?: cube)
+            Save(resolved.ability, damages, sphere ?: cube, if (oneFoe) steps.upcastTargets(level) else 0)
         } else {
             misaimed(darted)
         }
@@ -115,11 +122,11 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 darted -> misaimed(true)
                 resolved.roughZone != null -> tellAt("activation.resolution.onFail", "zone")
                 cast.roughGround -> tellAt("activation.area", "area")
-                oneFoe || sphere != null -> Save(resolved.ability, resolved.afflicts, sphere)
+                oneFoe || sphere != null -> Save(resolved.ability, resolved.afflicts, sphere, if (oneFoe) steps.upcastTargets(level) else 0)
                 else -> misaimed(false)
             }
         }
-        is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded) else misaimed(darted)
+        is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
 }
@@ -154,7 +161,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         }
         is Gift.Bonuses -> Automatic.Bonuses(gift.bonuses)
         is Gift.Wards -> gift.ward
-        is Gift.Toughens -> gift.toughness
+        is Gift.Toughens -> gift.toughness.copy(upcast = steps.upcastBonus(level))
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
         is Gift.Favors -> gift.favor

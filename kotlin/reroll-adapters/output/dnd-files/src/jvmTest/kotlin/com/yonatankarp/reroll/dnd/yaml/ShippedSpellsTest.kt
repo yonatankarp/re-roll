@@ -34,6 +34,7 @@ class ShippedSpellsTest {
                     Spell.Resolution.Save(
                         Ability.Wisdom,
                         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
+                        moreTargets = 1,
                     ),
                     concentration = 1,
                 ),
@@ -151,19 +152,7 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `hideous laughter's added target for each higher slot is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("upcast.perSlotLevel", "addTargets"))
-
-        // When
-        val actual = shipped<SpellEntry>("srd52:spell/hideous-laughter").notPlayed.drop(2)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel`() {
+    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel, at a foe more for each higher slot`() {
         // Given
         val expected = seen(
             Spell(
@@ -173,6 +162,7 @@ class ShippedSpellsTest {
                     Spell.Resolution.Save.OnFail.Commanded(
                         listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
                     ),
+                    moreTargets = 1,
                 ),
             ),
         )
@@ -185,13 +175,12 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `command's approach, flee and drop and its added target for each higher slot are told`() {
+    fun `command's approach, flee and drop are told`() {
         // Given
         val expected = listOf(
             NotPlayedYet("activation.resolution.onFail.3.modifier", "compelled"),
             NotPlayedYet("activation.resolution.onFail.4.modifier", "compelled"),
             NotPlayedYet("activation.resolution.onFail.5", "drop"),
-            NotPlayedYet("upcast.perSlotLevel", "addTargets"),
         )
 
         // When

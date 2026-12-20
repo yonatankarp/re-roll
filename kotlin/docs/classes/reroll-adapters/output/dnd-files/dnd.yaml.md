@@ -559,6 +559,10 @@ classDiagram
         <<sealed interface>>
         +word: String
     }
+    class `Step.AddBonus` {
+        +bonus: Int
+        +word: String
+    }
     class `Step.AddDice` {
         +dice: DiceExpression
         +word: String
@@ -571,6 +575,7 @@ classDiagram
         +cantripDice(level: Spell.Level) DiceExpression?
         +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
+        +upcastBonus(level: Spell.Level) Int
         +upcastDice(level: Spell.Level) DiceExpression?
         +upcastTargets(level: Spell.Level) Int
     }
@@ -706,6 +711,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
