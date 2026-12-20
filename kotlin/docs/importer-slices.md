@@ -378,6 +378,22 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   Shape-Shift action a shape (`shapeShiftActions`), built as the entry's values. Tested on two invented stat blocks
   (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
   has) and two that name no shapes, against the oracle (`kotlin/testing/importer/shapes.json`).
+- `Reactions.kt`: a Reactions entry read into its trigger, targeting and resolution (`reactionOf`), with what it
+  leaves out. Its saving throws are read through `SaveReader`, the seam `monsters.ts` fills with its own save reader
+  (passed in as the oracle passes it, so the piece is tested and measured before that reader is ported); its result
+  is a `ParsedAction`. `EntryValues.kt` holds the small builders and readers of an entry's values the parsers share.
+  Two parameters the oracle passes and never reads (whether the reaction lands before the hit, and the save reader
+  handed to the older prose forms) are left out. Tested on invented entries
+  (`kotlin/testing/importer/reactions/entries.json`) with a fake save reader answering from `saves.json`, the same
+  fake run in the oracle, every trigger, response clause, save form, split and older form against its `read.json`.
+  Mutation pass: 23 of 24 planted defects killed; the survivor (a save at the very start of the response read as a
+  lead first) is equivalent, since an empty lead reads nothing.
+
+**Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
+into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
+gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
+JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. The comparison is of values, not of
+YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next
 

@@ -76,6 +76,10 @@ classDiagram
         +named: Function1#lt;String, String?#gt;
         +people: List#lt;Pair#lt;String, String#gt;#gt;
     }
+    class `ParsedAction` {
+        +resolution: Value.Mapping
+        +targeting: Value
+    }
     class `Placed` {
         +body: String
         +entity: String?
@@ -83,12 +87,22 @@ classDiagram
         +level: Int
         +text: String
     }
+    class `ReadReaction` {
+        +left: List#lt;String#gt;
+        +resolution: Value.Mapping
+        +targeting: Value
+        +trigger: Value.Mapping
+    }
     class `Rel` {
         <<enum>>
         Family
         Member
         Lair
         Owner
+    }
+    class `SaveReader` {
+        <<interface>>
+        +read(text: String, left: List#lt;String#gt;)* ParsedAction?
     }
     class `Shapes` {
         +cost: String
