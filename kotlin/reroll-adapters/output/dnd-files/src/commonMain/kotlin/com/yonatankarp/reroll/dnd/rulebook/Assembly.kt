@@ -18,10 +18,10 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * The rulebook a run of [adventure] plays by, put together from the [entries] it read, by precedence and then by id:
  * every item, with the armour, weapons and shields among them; every stat block the rules play; the classes, species
  * and backgrounds a hero is made of, the first the rules play of each name; the pregens, each with the content it
- * names; and the check each dungeon feature asks. Or everything that keeps the rules from playing the content, in the
- * order found: what the entries name that the rules do not play as what it is named for, as the classes, species,
- * backgrounds and pregens are made, with each pregen's build the rules refuse; then what the adventure names; then
- * what the rules find wrong with the whole.
+ * names; the check each dungeon feature asks; and what each environmental effect does. Or everything that keeps the
+ * rules from playing the content, in the order found: what the entries name that the rules do not play as what it is
+ * named for, as the classes, species, backgrounds and pregens are made, with each pregen's build the rules refuse;
+ * then what the adventure names; then what the rules find wrong with the whole.
  */
 fun assembled(entries: List<DndEntry>, adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>): Assembled {
     val shelf = Shelf(entries)
@@ -58,6 +58,7 @@ fun assembled(entries: List<DndEntry>, adventure: Adventure<DndEffect, DndPredic
         origins.playedSpecies,
         origins.playedBackgrounds,
         shelf.featureChecks,
+        shelf.environments,
     )
     return when (rulebook) {
         is Rulebook.Result.Built -> if (shelf.findings.isEmpty()) Assembled.Built(rulebook.rulebook) else Assembled.Refused(shelf.findings)

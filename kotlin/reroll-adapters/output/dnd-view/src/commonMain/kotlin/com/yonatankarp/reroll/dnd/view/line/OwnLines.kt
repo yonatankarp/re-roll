@@ -54,6 +54,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
+        // An environment entered and an option granted are silent, as the story tells them.
+        is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
         -> null
     }
 

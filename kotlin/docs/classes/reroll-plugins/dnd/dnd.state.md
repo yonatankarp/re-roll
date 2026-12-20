@@ -94,6 +94,7 @@ classDiagram
         +deathSaves: Actor.DeathSaves
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
+        +granted: List#lt;ContentId#gt;
         +has(condition: Condition) Boolean
         +heroicInspiration: Boolean
         +hiddenAt: Dc?
@@ -321,6 +322,9 @@ classDiagram
         +actor: ActorId
         +effect: ActiveEffect
     }
+    class `DndEvent.EnvironmentEntered` {
+        +effects: List#lt;ContentId#gt;
+    }
     class `DndEvent.ExhaustedToDeath` {
         <<data>>
         +actor: ActorId
@@ -388,6 +392,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +mark: Actor.TurnMark
+    }
+    class `DndEvent.OptionGranted` {
+        <<data>>
+        +actor: ActorId
+        +option: ContentId
     }
     class `DndEvent.ReactionRegained` {
         <<data>>
@@ -526,6 +535,7 @@ classDiagram
     }
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
+        +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
         +combat: Combat?
         +difficulty: Difficulty
@@ -719,6 +729,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
     `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
+    `DndEvent.ToActor` <|.. `DndEvent.OptionGranted`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
@@ -731,6 +742,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
+    `DndEvent` <|.. `DndEvent.EnvironmentEntered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`

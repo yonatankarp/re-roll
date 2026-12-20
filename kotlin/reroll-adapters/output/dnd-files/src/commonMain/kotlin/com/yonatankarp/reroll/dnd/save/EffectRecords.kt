@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
@@ -30,6 +32,12 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         DndEffect.LevelUp -> Kinded("levelUp", fieldsOf().fields)
         is DndEffect.Drink -> Kinded("drink", fieldsOf("potion" to effect.potion.toString().stored).fields)
         is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
+        is DndEffect.SceneDamage -> Kinded("sceneDamage", effect.stored.fields)
+        is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
+        is DndEffect.Environment -> Kinded(
+            "environment",
+            fieldsOf("effects" to texts(effect.effects), "hours" to effect.hours.stored, "minutes" to effect.minutes.stored).fields,
+        )
     }
 
     fun read(name: String, fields: Fields): DndEffect? = READERS[name]?.invoke(fields)
@@ -48,8 +56,41 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "levelUp" to { _ -> DndEffect.LevelUp },
         "drink" to { fields -> DndEffect.Drink(fields.value("potion", item)) },
         "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },
+        "sceneDamage" to { fields -> fields.sceneDamage() },
+        "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
+        "environment" to { fields ->
+            DndEffect.Environment(fields.list("effects", Item.value(ContentId::parse)), fields.whole("hours"), fields.whole("minutes"))
+        },
     )
 }
+
+/** A trap's or a hazard's damage as a save holds it: its dice, bonus, hits, type, whom it catches and its save. */
+private val DndEffect.SceneDamage.stored: Stored.Record
+    get() = fieldsOf(
+        "dice" to dice.stored,
+        "bonus" to bonus.stored,
+        "hits" to when (val hits = hits) {
+            is DndEffect.SceneDamage.Hits.Fixed -> tagged("fixed", "count" to hits.count.stored)
+            is DndEffect.SceneDamage.Hits.Rolled -> tagged("rolled", "count" to hits.count.stored, "sides" to hits.sides.stored)
+        },
+        "type" to type.name.stored,
+        "whom" to whom.name.stored,
+        "save" to save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "half" to it.half.stored) },
+    )
+
+private fun Fields.sceneDamage(): DndEffect.SceneDamage = DndEffect.SceneDamage(
+    value("dice", DiceExpression::parse),
+    whole("bonus"),
+    record("hits") { it.oneOf(HITS) },
+    value("type") { named(DamageType.entries, it) },
+    value("whom") { named(DndEffect.SceneDamage.Whom.entries, it) },
+    recordOrNull("save") { DndEffect.SceneDamage.Save(it.value("ability", ::ability), it.dc("dc"), it.truth("half")) },
+)
+
+private val HITS: Map<String, (Fields) -> DndEffect.SceneDamage.Hits> = mapOf(
+    "fixed" to { fields -> DndEffect.SceneDamage.Hits.Fixed(fields.whole("count")) },
+    "rolled" to { fields -> DndEffect.SceneDamage.Hits.Rolled(fields.whole("count"), fields.whole("sides")) },
+)
 
 /** A shop as a save holds it: its merchant, what it stocks, at what price and how many, and its discount. */
 internal val Shop.stored: Stored.Record

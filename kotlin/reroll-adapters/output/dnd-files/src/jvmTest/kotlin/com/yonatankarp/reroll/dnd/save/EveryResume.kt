@@ -15,6 +15,8 @@ import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -256,10 +258,23 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
     DndEffect.Drink(srdItem("potion-of-healing")),
 )
 
-/** Every effect a story can make the rules do, then those added since the first golden save: a change of gear. */
+/**
+ * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
+ * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
+ * minutes, and a gift granted.
+ */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
     DndEffect.ChangeGear(GearChoice.Change.Stow(srdItem("shield"), "Shield")),
+    DndEffect.SceneDamage(
+        DiceExpression.of("4d6"), 0, DndEffect.SceneDamage.Hits.Rolled(1, 3), DamageType.Poison, DndEffect.SceneDamage.Whom.Player,
+        DndEffect.SceneDamage.Save(Ability.Dexterity, Dc.of(15), half = false),
+    ),
+    DndEffect.SceneDamage(
+        DiceExpression.of("5d8"), -1, DndEffect.SceneDamage.Hits.Fixed(2), DamageType.Force, DndEffect.SceneDamage.Whom.Party, null,
+    ),
+    DndEffect.Environment(listOf(EXTREME_COLD, THIN_ICE), hours = 2, minutes = 30),
+    DndEffect.GrantOption(A_GIFT),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

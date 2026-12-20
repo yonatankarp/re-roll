@@ -84,6 +84,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.RestFinished -> Kinded("restFinished", fieldsOf("rest" to event.rest.name.stored, "hours" to event.hours.stored).fields)
         is DndEvent.SurpriseSet -> Kinded("surpriseSet", fieldsOf("caught" to event.caught.name.stored).fields)
         is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
+        is DndEvent.EnvironmentEntered -> Kinded("environmentEntered", fieldsOf("effects" to texts(event.effects)).fields)
         is DndEvent.CharacterChosen -> kinded(
             "characterChosen", event.actor, "build" to builds.write(event.build), "inventory" to texts(event.inventory),
             "hp" to event.hp.stored, "pregen" to event.pregen?.toString()?.stored, "name" to event.name?.stored,
@@ -92,6 +93,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
         is DndEvent.XpAwarded -> Kinded("xpAwarded", fieldsOf("amount" to event.amount.stored).fields)
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
+        is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -220,6 +222,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "restFinished" to { fields -> DndEvent.RestFinished(fields.value("rest", ::rest), fields.whole("hours")) },
         "surpriseSet" to { fields -> DndEvent.SurpriseSet(fields.value("caught", ::side)) },
         "goldSpent" to { fields -> DndEvent.GoldSpent(fields.coins("gold")) },
+        "environmentEntered" to { fields -> DndEvent.EnvironmentEntered(fields.list("effects", Item.value(ContentId::parse))) },
         "characterChosen" to { fields ->
             DndEvent.CharacterChosen(
                 fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(actors::item)),
@@ -231,6 +234,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "xpAwarded" to { fields -> DndEvent.XpAwarded(fields.whole("amount")) },
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
+        "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(

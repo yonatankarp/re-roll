@@ -174,6 +174,9 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         is DndEffect.VisitShop -> SystemResult(next = listOf(Next.Run(DndFrame.ShopStep(0, effect.shop))))
         is DndEffect.Drink -> SystemResult(events = drunk(effect.potion, state, rulebook, dice))
+        is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
+        is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
+        is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))

@@ -17,12 +17,13 @@ internal fun readDungeonFeature(item: Yaml): Decoded<DungeonFeatureEntry> = Keys
     val source = required("source", Values.words)
     optional("page", Values.whole(least = 1))
     val text = required("text", Values.text)
-    optional("automation", Values.oneOf(AUTOMATION))
+    optional("automation", Values.oneOf(GLOSSARY_AUTOMATION))
     val check = optional("check", CHECK)
     if (id != null && name != null && source != null && text != null) DungeonFeatureEntry(id, replaces, check) else null
 }
 
-private val AUTOMATION = listOf("full", "partial", "text").associateWith { }
+/** How much of an entry of a glossary's shape the rules play, as its file writes it: checked and not kept. */
+internal val GLOSSARY_AUTOMATION = listOf("full", "partial", "text").associateWith { }
 
 /**
  * A dungeon feature's check: with its skill, or of its ability where it names no skill. A skill named beside another

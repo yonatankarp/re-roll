@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
+import com.yonatankarp.reroll.dnd.environment.Environment
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
 import com.yonatankarp.reroll.dnd.yaml.DungeonFeatureEntry
+import com.yonatankarp.reroll.dnd.yaml.EnvironmentalEffectEntry
 import com.yonatankarp.reroll.dnd.yaml.EquipmentEntry
 import com.yonatankarp.reroll.dnd.yaml.FeatEntry
 import com.yonatankarp.reroll.dnd.yaml.FeatureEntry
@@ -17,6 +19,7 @@ import com.yonatankarp.reroll.dnd.yaml.MonsterEntry
 import com.yonatankarp.reroll.dnd.yaml.PregenEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
 import com.yonatankarp.reroll.dnd.yaml.SpellEntry
+import com.yonatankarp.reroll.dnd.yaml.SupernaturalGiftEntry
 import com.yonatankarp.reroll.dnd.yaml.SubclassEntry
 import com.yonatankarp.reroll.dnd.yaml.UnplayedEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -41,6 +44,9 @@ internal class Shelf(entries: List<DndEntry>) {
     /** The check each dungeon feature that asks one asks, by the feature's id. */
     val featureChecks = LinkedHashMap<ContentId, FeatureCheck>()
 
+    /** What each environmental effect does, by its id. */
+    val environments = LinkedHashMap<ContentId, Environment>()
+
     /** The entries of the kinds the rules do not play at all. */
     val unplayed = mutableSetOf<ContentId>()
 
@@ -63,6 +69,8 @@ internal class Shelf(entries: List<DndEntry>) {
                 is MonsterEntry -> monsters[entry.id] = entry
                 is PregenEntry -> pregens[entry.id] = entry
                 is DungeonFeatureEntry -> entry.check?.let { featureChecks[entry.id] = it }
+                is EnvironmentalEffectEntry -> environments[entry.id] = entry.environment
+                is SupernaturalGiftEntry -> Unit
                 is UnplayedEntry -> unplayed += entry.id
             }
         }

@@ -121,6 +121,12 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
+    class `EnvironmentalEffectEntry` {
+        +environment: Environment
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
         +id: ContentId
@@ -573,6 +579,11 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
+    class `SupernaturalGiftEntry` {
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `UnplayedEntry` {
         +id: ContentId
         +references: List#lt;ContentId#gt;
@@ -619,6 +630,7 @@ classDiagram
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
     `DndEntry` <|.. `DungeonFeatureEntry`
+    `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`
@@ -627,6 +639,7 @@ classDiagram
     `DndEntry` <|.. `SpeciesEntry`
     `DndEntry` <|.. `SpellEntry`
     `DndEntry` <|.. `SubclassEntry`
+    `DndEntry` <|.. `SupernaturalGiftEntry`
     `DndEntry` <|.. `UnplayedEntry`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`

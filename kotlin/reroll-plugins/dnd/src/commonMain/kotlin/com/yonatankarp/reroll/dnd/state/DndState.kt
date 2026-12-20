@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
- * Long Rest, and the player's [xp].
+ * Long Rest, the player's [xp], and the environmental effects the story put the party in.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -34,8 +34,12 @@ class DndState(
     revealed: Map<Picture.Id, Set<Square>> = emptyMap(),
     /** The Experience Points the player's character has earned. */
     val xp: Xp = Xp.of(0),
+    ambient: List<ContentId> = emptyList(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** The environmental effects the story last put the party in, which it stays in until the story says otherwise. */
+    val ambient: List<ContentId> = ambient.toList()
 
     /** The cells of each battle map picture the party has ever seen, kept from fight to fight. */
     val revealed: Map<Picture.Id, Set<Square>> = revealed.mapValues { it.value.toSet() }
@@ -78,6 +82,7 @@ class DndState(
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
         // The surprise was for this fight, so it is spent as the fight begins.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
@@ -168,6 +173,7 @@ class DndState(
         surprise: Actor.Side? = this.surprise,
         revealed: Map<Picture.Id, Set<Square>> = this.revealed,
         xp: Xp = this.xp,
+        ambient: List<ContentId> = this.ambient,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -178,6 +184,7 @@ class DndState(
         surprise = surprise,
         revealed = revealed,
         xp = xp,
+        ambient = ambient,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -250,6 +257,7 @@ class DndState(
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
             is DndEvent.Healed -> actor.healed(event.amount)
+            is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
@@ -337,14 +345,14 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp
+        other.xp == xp && other.ambient == ambient
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient)"
 }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.
