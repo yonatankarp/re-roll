@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
-// Thunderwave, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
+// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -382,4 +382,18 @@ val DIVINE_FAVOR = Spell(
     spellId("divine-favor"), Spell.Level.of(1), 5,
     Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Favor(DiceExpression.of("1d4"), DamageType.Radiant, 1)),
     Spell.CastingTime.BonusAction,
+)
+
+/**
+ * Level 1, 90 feet: a spell attack of 3d8 of Acid, Cold, Fire, Lightning, Poison or Thunder, whichever the target takes
+ * the most from, 1d8 more for each higher slot level; a hit whose dice show the same number twice leaps to another
+ * creature within 30 feet of the one hit, as often as the slot's level.
+ */
+val CHROMATIC_ORB = Spell(
+    spellId("chromatic-orb"), Spell.Level.of(1), 90,
+    Spell.Resolution.Attack(
+        DiceExpression.of("3d8"), DamageType.Acid, null, DiceExpression.of("1d8"),
+        types = listOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+        leap = Spell.Resolution.Attack.Leap(30),
+    ),
 )

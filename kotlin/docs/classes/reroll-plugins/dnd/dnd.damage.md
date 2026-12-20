@@ -12,6 +12,7 @@ classDiagram
     }
     class `DamageResponse` {
         +None: DamageResponse$
+        +mostTakenOf(types: List#lt;DamageType#gt;) DamageType?
         +resisting(types: Set#lt;DamageType#gt;) DamageResponse
         +resistingAll() DamageResponse
         +resistsOrIsImmuneTo(type: DamageType) Boolean

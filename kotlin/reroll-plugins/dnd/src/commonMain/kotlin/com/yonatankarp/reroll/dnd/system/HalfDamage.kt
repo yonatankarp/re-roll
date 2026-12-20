@@ -50,8 +50,11 @@ internal fun DndState.missDealt(
 ): List<Occurrence<DndEvent>> {
     val missing = actors.getValue(attacker)
     val numbers = missing.numbers(rulebook)
-    val damages = slot?.let { listOf(missing.spellAttackDamage(action, it)) }
-        ?: missing.knownActions(rulebook).single { it.id == action }.attack.damage
+    val damages = missing.typedAgainst(
+        action, actors.getValue(target),
+        slot?.let { listOf(missing.spellAttackDamage(action, it)) } ?: missing.knownActions(rulebook).single { it.id == action }.attack.damage,
+        rulebook,
+    )
     val byType = linkedMapOf<DamageType, Int>()
     damages.forEach { damage ->
         byType[damage.type] = (byType[damage.type] ?: 0) + damage.amount.roll(numbers, dice, 1) / 2

@@ -90,13 +90,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
     if (cast.roughGround && cast.resolved !is SpellResolved.SaveAffliction) return tellAt("activation.area", "area")
     return when (val resolved = cast.resolved) {
         // Darts of a spell attack are its beams, each its own attack roll, and only they grow with a cantrip's tier.
-        is SpellResolved.Attack -> if (oneFoe) {
-            Spell.Resolution.Attack(
+        is SpellResolved.Attack -> when {
+            !oneFoe -> misaimed(darted)
+            // Only a levelled spell's single attack leaps, as often as the level of its slot.
+            resolved.leap != null && (level.isCantrip || darted) -> tellAt("activation.resolution.leap", "leap")
+            else -> Spell.Resolution.Attack(
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), steps.upcastDice(level), resolved.onHit,
                 resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
+                resolved.damage.types, resolved.leap,
             )
-        } else {
-            misaimed(darted)
         }
         is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null || cube != null) && !darted) {
             val damages = Save.OnFail.Damages(

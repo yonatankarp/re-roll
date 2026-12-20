@@ -53,10 +53,16 @@ classDiagram
         +damageWith(levelsAbove: Int) Damage
         +halvesOnAMiss: Boolean
         +laterDamageWith(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +leap: Spell.Resolution.Attack.Leap?
         +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
+        +types: List#lt;DamageType#gt;
         +upcast: DiceExpression?
         ~upgrade: DiceExpression?
+    }
+    class `Spell.Resolution.Attack.Leap` {
+        <<data>>
+        +feet: Int
     }
     class `Spell.Resolution.Attack.OnHit` {
         <<sealed interface>>
@@ -282,6 +288,7 @@ classDiagram
     `Spell.Targets` <|.. `Spell.Targets.Creatures`
     `Spell.Targets` <|.. `Spell.Targets.Darts`
     `ListedSpell` ..> `Spell` : id, level
+    `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.Leap` : leap
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic.Darts` --> `Spell.Side` : side
     `Spell.Resolution.Automatic.Darts` --> `Spell.Targets.Darts` : targets

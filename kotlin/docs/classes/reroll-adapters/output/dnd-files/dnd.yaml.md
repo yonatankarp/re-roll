@@ -92,6 +92,7 @@ classDiagram
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType
+        +types: List#lt;DamageType#gt;
     }
     class `DndEntry` {
         <<sealed interface>>
@@ -533,6 +534,7 @@ classDiagram
     class `SpellResolved.Attack` {
         +damage: DiceDamage
         +halvesOnAMiss: Boolean
+        +leap: Spell.Resolution.Attack.Leap?
         +onHit: Spell.Resolution.Attack.OnHit?
     }
     class `SpellResolved.Automatic` {

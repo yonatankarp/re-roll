@@ -36,6 +36,9 @@ class Spell(
         }
         require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
+        require((resolves as? Resolution.Attack)?.leap == null || !level.isCantrip) {
+            "Only a levelled spell's attack leaps, as often as the level of its slot"
+        }
         require(concentration == null || concentration >= 1) { "A spell held with Concentration lasts a minute or more" }
         require((concentration != null) == lingers) {
             "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
@@ -128,7 +131,9 @@ class Spell(
          * grows with its caster's level, for a levelled spell the dice it adds for each level of a higher slot, to the
          * hit and to what it leaves alike. Dice of another die than its own add nothing. A miss deals half the hit's
          * damage, rounded down, when it [halvesOnAMiss]. It makes [beams] attack rolls, each its own beam, and a cantrip
-         * [moreBeams] more each time it grows.
+         * [moreBeams] more each time it grows. Where its caster picks the damage's type from [types], a hit deals the
+         * one of them its target takes the most from, whatever type it is written with; and where it [leap]s, a hit
+         * whose dice show the same number twice goes on to another creature.
          */
         class Attack(
             private val dice: DiceExpression,
@@ -139,10 +144,28 @@ class Spell(
             val halvesOnAMiss: Boolean = false,
             val beams: Int = 1,
             val moreBeams: Int = 0,
+            types: List<DamageType> = emptyList(),
+            val leap: Leap? = null,
         ) : Resolution {
+            /** The damage types its caster picks from, in the order written; none where it deals the one it is written with. */
+            val types: List<DamageType> = types.toList()
+
             init {
                 require(beams >= 1) { "A spell attack makes at least one beam, not $beams" }
                 require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
+                require(this.types.distinct() == this.types) { "Each damage type a caster may pick is offered once" }
+                require(leap == null || beams == 1 && moreBeams == 0) { "A spell attack that leaps makes one attack roll" }
+            }
+
+            /**
+             * Where two or more of a hit's damage dice show the same number, the attack leaps to another creature within
+             * [feet] of the one it hit, never one this casting struck before, with an attack roll and a damage roll of its
+             * own; as often as the level of the slot it was cast with.
+             */
+            data class Leap(val feet: Int) {
+                init {
+                    require(feet >= TOUCH) { "An attack leaps at least $TOUCH feet, not $feet" }
+                }
             }
 
             /** The damage a hit deals at [tier]: the upgrade's dice added once for each time it has grown. */

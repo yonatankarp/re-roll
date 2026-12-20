@@ -37,6 +37,8 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         slots(spell).map { resolves.laterDamageWith(spell.levelsAbove(it)) },
         resolves.onHit,
         resolves.halvesOnAMiss,
+        resolves.types,
+        resolves.leap,
     )
     is Spell.Resolution.Save -> listOf(
         "save",

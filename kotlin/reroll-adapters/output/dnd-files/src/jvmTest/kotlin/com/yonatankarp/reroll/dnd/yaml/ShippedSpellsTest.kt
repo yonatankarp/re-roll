@@ -56,6 +56,16 @@ class ShippedSpellsTest {
                     ),
                 ),
             ))),
+            "chromatic orb is an attack of 3d8 of a type picked, a d8 more a slot, leaping 30 feet on matching dice" to ("srd52:spell/chromatic-orb" to (seen(
+                Spell(
+                    spellId("chromatic-orb"), Spell.Level.of(1), 90,
+                    Spell.Resolution.Attack(
+                        DiceExpression.of("3d8"), DamageType.Acid, null, DiceExpression.of("1d8"),
+                        types = listOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+                        leap = Spell.Resolution.Attack.Leap(30),
+                    ),
+                ),
+            ))),
             "poison spray is a cantrip attack of a d12 of poison from thirty feet" to ("srd52:spell/poison-spray" to (seen(
                 Spell(
                     spellId("poison-spray"), Spell.Level.of(0), 30,
