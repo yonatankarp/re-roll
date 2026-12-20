@@ -65,7 +65,7 @@ class PartyHealTest {
         // Given
         val fight = theCompanionAmong(aCleric(), aCompanion(ActorId("f"), hp = 0) to Square(6, 5), THE_GOBLIN)
         val cure = TurnChoice.Cast(CURE_WOUNDS.id, TurnChoice.Cast.Aim.At(ActorId("f"), TurnChoice.Use.Looks.HitPoints(0)))
-        val expected = 4.0876171875
+        val expected = 4.8455859375
 
         // When
         val actual = fight.worthOfTheTurns(cure)
@@ -79,7 +79,7 @@ class PartyHealTest {
         // Given
         val fight = theClericWithThePlayerAt(hp = 0)
         val word = TurnChoice.Cast(HEALING_WORD.id, TurnChoice.Cast.Aim.At(PLAYER, TurnChoice.Use.Looks.HitPoints(0)))
-        val expected = 8.516700000000002
+        val expected = 10.032637500000002
 
         // When
         val actual = fight.worthOfTheTurns(word)
@@ -171,7 +171,7 @@ class PartyHealTest {
         // Given
         val fight = theClericWithThePlayerAt(hp = 2)
         val word = TurnChoice.Cast(HEALING_WORD.id, TurnChoice.Cast.Aim.At(PLAYER, TurnChoice.Use.Looks.HitPoints(2)))
-        val expected = 5.130872404399671
+        val expected = 6.064641677706283
 
         // When
         val actual = fight.worthOfTheTurns(word)

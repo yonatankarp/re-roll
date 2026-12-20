@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -26,9 +27,10 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * An item read from its file, by its `type`: a weapon, armour, a shield, gear, a tool or a magic item. Every item has
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
- * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight is kept to be
- * read. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its other bonuses, curses,
- * charges and activations, and all of these on magic gear, are not played yet.
+ * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
+ * item is kept to be read. Its weight is kept to be read, and so are gear's sort and a magic item's sort and rarity,
+ * which change nothing in play. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -39,20 +41,21 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     notPlayed("weightLb")
     val type = required("type", Values.oneOf(TYPES))
     val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
-    val (gear, text) = when (type) {
-        Type.Weapon -> GearAndText(weapon()?.let(EquipmentEntry.Gear::Wielded), null)
-        Type.Armor -> GearAndText(armor()?.let(EquipmentEntry.Gear::Worn), null)
-        Type.Shield -> GearAndText(shield()?.let(EquipmentEntry.Gear::Held), null)
-        Type.Gear -> GearAndText(null, gear())
-        Type.Tool -> GearAndText(null, tool())
-        Type.MagicItem -> GearAndText(null, magicItem())
-        null -> GearAndText(null, null)
+    val (gear, described) = when (type) {
+        Type.Weapon -> GearAndWords(weapon()?.let(EquipmentEntry.Gear::Wielded), Described.NOTHING)
+        Type.Armor -> GearAndWords(armor()?.let(EquipmentEntry.Gear::Worn), Described.NOTHING)
+        Type.Shield -> GearAndWords(shield()?.let(EquipmentEntry.Gear::Held), Described.NOTHING)
+        Type.Gear -> GearAndWords(null, gear())
+        Type.Tool -> GearAndWords(null, Described(tool(), null, null))
+        Type.MagicItem -> GearAndWords(null, magicItem())
+        null -> GearAndWords(null, Described.NOTHING)
     }
     val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
+    val spell = if (type == Type.MagicItem) scrollSpell() else null
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        val item = Item(name, cost, healing, magic.attunement, magic.bonuses)
-        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, text, weight)
+        val item = Item(name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity)
+        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
         null
     }
@@ -60,8 +63,30 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
 
 private enum class Type { Weapon, Armor, Shield, Gear, Tool, MagicItem }
 
-// What an item is when worn or wielded, and its rules text: armour, a shield and a weapon have no text, the rest no gear.
-private data class GearAndText(val gear: EquipmentEntry.Gear?, val text: String?)
+// What an item is when worn or wielded, and what is written of it: armour, a shield and a weapon have no words, the rest no gear.
+private data class GearAndWords(val gear: EquipmentEntry.Gear?, val described: Described)
+
+// An item's rules text, and the sort and rarity its file gives it, each null where none is written.
+private data class Described(val text: String?, val category: Item.Category?, val rarity: Item.Rarity?) {
+    companion object {
+        val NOTHING = Described(null, null, null)
+    }
+}
+
+// The sorts of gear, and of magic item, an item's file may name.
+private val GEAR_CATEGORIES = categories(
+    Item.Category.Adventuring, Item.Category.Ammunition, Item.Category.Explosive, Item.Category.Focus,
+    Item.Category.Mount, Item.Category.Pack, Item.Category.Tack, Item.Category.Treasure, Item.Category.Vehicle,
+)
+
+private val MAGIC_CATEGORIES = categories(
+    Item.Category.Armor, Item.Category.Potion, Item.Category.Ring, Item.Category.Rod, Item.Category.Scroll,
+    Item.Category.Staff, Item.Category.Wand, Item.Category.Weapon, Item.Category.WondrousItem,
+)
+
+private fun categories(vararg categories: Item.Category) = categories.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
+
+private val RARITIES = Item.Rarity.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
 private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
@@ -75,13 +100,19 @@ private fun Keys.weapon(): Weapon? {
     notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
     notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
     val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
-    if (has("range") != reachesFar) return refuse("range", Problem.InvalidInput)
-    return if (category != null && damage != null && mastery != null && (range != null || !reachesFar)) {
-        Weapon(category, damage, properties, range, mastery)
+    val unprinted = !has("range") && Weapon.Property.Ammunition in properties && Weapon.Property.Thrown !in properties
+    if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
+    val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
+    return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
+        Weapon(category, damage, properties, reach, mastery)
     } else {
         null
     }
 }
+
+// A weapon that fires ammunition and prints no range fires out to 80 feet, with no long range beyond it. A thrown one
+// that prints none is refused, as it would be thrown as far.
+private val UNPRINTED_RANGE = Weapon.Range(80, 80)
 
 // A weapon's damage: either dice or a flat number, of one type.
 private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
@@ -126,16 +157,17 @@ private fun Keys.armor(): Armor? {
 }
 
 private fun Keys.shield(): Shield? {
-    val bonus = required("bonus", Values.whole(least = 1))
+    val bonus = required("bonus", PLUS_N)
     notPlayed("bonuses", "attunement", "curse", "attuneBy", "passives", *CHARGED)
     return bonus?.let(::Shield)
 }
 
-// Gear's text, if it has any: an empty one says nothing.
-private fun Keys.gear(): String? {
+// Gear's text, if it has any (an empty one says nothing), and its sort, if written.
+private fun Keys.gear(): Described {
     val text = optional("text", Values.text)?.takeIf(String::isNotEmpty)
-    notPlayed("category", "activation", "uses")
-    return text
+    val category = optional("category", Values.oneOf(GEAR_CATEGORIES))
+    notPlayed("activation", "uses")
+    return Described(text, category, null)
 }
 
 private fun Keys.tool(): String? {
@@ -144,18 +176,36 @@ private fun Keys.tool(): String? {
     return text
 }
 
-private fun Keys.magicItem(): String? {
+private fun Keys.magicItem(): Described {
     val text = required("text", Values.words)
     optional("automation", Values.text)
+    val category = required("category", Values.oneOf(MAGIC_CATEGORIES))
+    val rarity = required("rarity", Values.oneOf(RARITIES))
     notPlayed(
-        "category", "rarity", "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
+        "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
         "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
-        "untilLongRest", "unknownSpell", "spell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
+        "untilLongRest", "unknownSpell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
         *WEAPON_RIDERS, *CHARGED,
     )
-    return text
+    return Described(text, category, rarity)
 }
+
+/**
+ * The spell a Spell Scroll holds: a magic item's `spell` when nothing else of it casts the spell, neither its bound spell,
+ * its own activation nor a potion's healing; otherwise its `spell` is told as not played. A scroll's spell is told too,
+ * as read: the rules read only a spell that makes darts, and only in a fight, which this file cannot see.
+ */
+private fun Keys.scrollSpell(): ContentId? {
+    if (has("boundSpell") || has("activation") || has("healing")) {
+        notPlayed("spell")
+        return null
+    }
+    return optional("spell", Values.contentId)?.also { tellAt("spell", "spell") }
+}
+
+/** An item's +N, as a shield's +2 to Armor Class or a magic item's +1: a whole number, at least 1. */
+private val PLUS_N: Reads<Int> = Values.whole(least = 1)
 
 // What a magic item's magic does that plays: whether it needs attunement, and its bonuses.
 private data class Magic(val attunement: Boolean, val bonuses: List<Item.Bonus>)
@@ -168,7 +218,7 @@ private fun Keys.magic(): Magic = Magic(
 // A magic item's bonus: to Armor Class or saving throws plays; one to anything else is told as not played and left out.
 private val BONUS: Reads<Item.Bonus> = Keys.map {
     val to = required("to", Values.oneOf(BONUS_TO, UNPLAYED_BONUS_TO))
-    val amount = required("amount", Values.whole(least = 1))
+    val amount = required("amount", PLUS_N)
     notPlayed("unarmored", "class", "weapons")
     if (to != null && amount != null && allPlayed) Item.Bonus(to, amount) else null
 }

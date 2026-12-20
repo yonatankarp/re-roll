@@ -1,0 +1,149 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// The steps of an attack in a fight: the roll, the reroll or the kept miss, the hit or the miss dealt, the mastery after
+// it, and a thrown weapon landing.
+
+/**
+ * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
+ * from it with its Reaction, when it misses after all; the player missing with Heroic Inspiration is asked whether
+ * to spend it on a reroll.
+ */
+internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
+    val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
+        ?: return SystemResult()
+    val report = rolled.report
+    // An attack roll against a foe extends what the attacker keeps up turn by turn.
+    val reported = (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val against = when (val against = report.against) {
+        is DndEvent.RollReported.Against.Attack -> against
+        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
+            error("An attack roll is reported against its target")
+    }
+    val spent = reported + rolled.spent.map { Occurrence.Own(it) }
+    val attacker = state.actors.getValue(frame.attacker)
+    when (val outcome = against.outcome) {
+        is AttackOutcome.Hit -> {
+            val warded = state.actors.getValue(rolled.target)
+                .wardedFrom(report.total, against.armorClass, outcome.critical, rulebook)
+            if (warded.isNotEmpty()) {
+                return SystemResult(events = spent + warded.map { Occurrence.Own(it) }, next = missFollowUps(attacker, frame, rolled.target, rulebook))
+            }
+            val hit = DndFrame.ApplyHit(
+                frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
+                frame.slot,
+            )
+            return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+        }
+        AttackOutcome.Miss -> Unit
+    }
+    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame, rolled.target, rulebook))
+    }
+    // Asked whether to reroll, nothing the roll would spend is spent yet.
+    // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
+    val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot)
+    val asked = Decision(
+        "dnd5.5e:inspiration:${attacker.id.value}",
+        attacker.id,
+        "${attacker.id.value} misses. Spend Heroic Inspiration to reroll?",
+        missed.options,
+        missed,
+    )
+    return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
+}
+
+/**
+ * What [attacker]'s miss at [target] still sets off: half its damage when a miss deals that, then a mastered
+ * weapon's mastery, as Graze's.
+ */
+private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: ActorId, rulebook: Rulebook): List<Next.Run<DndFrame>> {
+    val halved = if (attacker.halvesItsMiss(frame.action)) {
+        listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, target, frame.slot)))
+    } else {
+        emptyList()
+    }
+    val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
+        listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, target)))
+    } else {
+        emptyList()
+    }
+    return halved + mastery
+}
+
+/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again. */
+internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
+    events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
+    next = listOf(
+        Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot)),
+    ),
+)
+
+/**
+ * Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
+ * openings, though not the attacker's hiding.
+ */
+internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
+    val spent = state.actors[frame.attacker]?.nextAttackSpent().orEmpty() +
+        state.actors[frame.target]?.openingsSpent().orEmpty()
+    return SystemResult(events = spent.map { Occurrence.Own(it) })
+}
+
+/**
+ * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then a look at the
+ * fight.
+ */
+internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val dealt = state.hit(
+        frame.attacker, frame.action, frame.target, frame.critical, frame.edge, frame.withoutModifier, frame.slot,
+        rulebook, dice,
+    )
+    val damage = dealt.damageTo(frame.target)
+    val mastered = state.actors.getValue(frame.attacker).masteryOf(frame.action, rulebook) != null
+    val mastery = if (mastered) {
+        listOf(Next.Run(DndFrame.MasteryHit(frame.attacker, frame.action, frame.target, damage)))
+    } else {
+        emptyList()
+    }
+    // Keeping Concentration through the hit comes before the hit's mastery.
+    val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
+    return SystemResult(events = dealt, next = kept + mastery + Next.Run(DndFrame.CheckCombatEnd))
+}
+
+/** A mastered weapon's mastery on the hit [frame] tells of. */
+internal fun masteryHitPlayed(frame: DndFrame.MasteryHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val played = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook, dice)
+    return SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
+}
+
+/** The damage a miss deals, then a look at the fight. */
+internal fun missApplied(frame: DndFrame.ApplyMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = SystemResult(
+    events = state.missDealt(frame.attacker, frame.action, frame.target, frame.slot, rulebook, dice),
+    next = listOf(Next.Run(DndFrame.CheckCombatEnd)),
+)
+
+/** A mastered weapon's mastery on the miss [frame] tells of, and a look at the fight when it grazed. */
+internal fun masteryMissPlayed(frame: DndFrame.MasteryMiss, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val grazed = state.masteryMiss(frame.attacker, frame.action, frame.target, rulebook, dice)
+    return if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+}
+
+/** [frame]'s thrown weapon landing, nothing when its thrower is gone. */
+internal fun weaponThrown(frame: DndFrame.ThrowWeapon, state: DndState): Stepped {
+    val thrower = state.actors[frame.thrower]
+    return if (thrower == null) {
+        SystemResult()
+    } else {
+        SystemResult(events = state.thrown(thrower, frame.weapon, frame.target).map { Occurrence.Own(it) })
+    }
+}

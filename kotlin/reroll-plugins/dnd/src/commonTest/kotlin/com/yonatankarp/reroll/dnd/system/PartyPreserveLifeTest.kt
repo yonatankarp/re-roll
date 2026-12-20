@@ -54,14 +54,14 @@ private fun threeStandingBloodied() = anArena(
 
 /** What the rules pick next for the player choosing whom Preserve Life heals, having [picked] those. */
 private fun DndState.picking(picked: List<ActorId> = emptyList()): Option.Id =
-    PARTY_RULES.decidePolicy(askedBy(choosingWhomToPreserve(picked)), this, noDice())
+    PARTY_RULES.policy(askedBy(choosingWhomToPreserve(picked)), this, noDice())
 
 class PartyPreserveLifeTest {
     @Test
     fun `with itself and the player bloodied it is worth each healed by all of it, less the use`() {
         // Given
         val fight = theFight(aClericCompanion(hp = 8, spent = SLOTS_SPENT), playerHp = 3)
-        val expected = 4.998562500000001
+        val expected = 5.857552734375001
 
         // When
         val actual = fight.worthOfTheTurns(THE_COMPANIONS_PRESERVE_LIFE)
@@ -87,7 +87,7 @@ class PartyPreserveLifeTest {
     fun `with only the player bloodied it is worth healing the player by all of it, less the use`() {
         // Given
         val fight = theFight(playerHp = 3)
-        val expected = 4.811062500000001
+        val expected = 5.670052734375001
 
         // When
         val actual = fight.worthOfTheTurns(THE_COMPANIONS_PRESERVE_LIFE)
@@ -126,7 +126,7 @@ class PartyPreserveLifeTest {
     fun `with the player down it is worth getting it back up, as the spark is`() {
         // Given
         val fight = theFight(playerHp = 0)
-        val expected = 8.54555625
+        val expected = 10.06149375
 
         // When
         val actual = fight.worthOfTheTurns(THE_COMPANIONS_PRESERVE_LIFE)
@@ -183,7 +183,7 @@ class PartyPreserveLifeTest {
     fun `with the player dying beside it preserving life is worth more than sparking it`() {
         // Given
         val fight = theFight(aClericCompanion(hp = 8, spent = SLOTS_SPENT), playerHp = 0)
-        val expected = 8.73305625
+        val expected = 10.24899375
 
         // When
         val actual = fight.worthOfTheTurns(THE_COMPANIONS_PRESERVE_LIFE)
@@ -215,7 +215,7 @@ class PartyPreserveLifeTest {
     fun `with the player at exactly half it is worth what the spark on it is`() {
         // Given
         val fight = theFight(playerHp = 6)
-        val expected = 0.9248906250000005
+        val expected = 1.1038007812500008
 
         // When
         val actual = fight.worthOfTheTurns(THE_COMPANIONS_PRESERVE_LIFE)

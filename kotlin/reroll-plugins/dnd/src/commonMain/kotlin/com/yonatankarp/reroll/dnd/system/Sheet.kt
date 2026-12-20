@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * The one sheet a new hero is made on, always complete: the [characterClass], [species] and [background], the [base]
@@ -29,6 +30,7 @@ class Sheet internal constructor(
     originPicks: Map<String, List<OriginPick>>,
     offers: Map<String, List<Pick>>,
     originOffers: Map<String, List<OriginPick>>,
+    originOwners: Map<String, ContentId>,
     answers: List<CharacterBuild.Answer>,
     /** The name the player gave the hero; null while they have typed none. */
     val name: String? = null,
@@ -44,6 +46,9 @@ class Sheet internal constructor(
 
     /** What each origin choice offered at its first pick, by its key. */
     val originOffers: Map<String, List<OriginPick>> = originOffers.mapValues { (_, offered) -> offered.toList() }
+
+    /** Who asks each origin choice, by its key: the species, or the origin feat whose choice it is. */
+    val originOwners: Map<String, ContentId> = originOwners.toMap()
 
     /** The picks as the build takes them, one answer each, in the order asked. */
     internal val answers: List<CharacterBuild.Answer> = answers.toList()
@@ -67,8 +72,20 @@ class Sheet internal constructor(
     internal fun draft(): Draft = Draft(characterClass, species, background, base, increase, picks, originPicks, name)
 
     internal fun lookingAt(section: Section): Sheet = Sheet(
-        section, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers,
-        answers, name,
+        at = section,
+        method = method,
+        characterClass = characterClass,
+        species = species,
+        background = background,
+        base = base,
+        increase = increase,
+        picks = picks,
+        originPicks = originPicks,
+        offers = offers,
+        originOffers = originOffers,
+        originOwners = originOwners,
+        answers = answers,
+        name = name,
     )
 
     /** What the offers and answers follow from is compared; they are the same whenever the rest is. */

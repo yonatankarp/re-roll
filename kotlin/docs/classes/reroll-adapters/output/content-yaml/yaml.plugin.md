@@ -241,6 +241,11 @@ classDiagram
         +options: List#lt;String#gt;
         +stops: Boolean
     }
+    class `Problem.NotPlayedWithoutReason` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
     class `Problem.NotPluginId` {
         <<data object>>
         +message: String
@@ -255,6 +260,11 @@ classDiagram
         <<data>>
         +message: String
         +received: Shape
+        +stops: Boolean
+    }
+    class `Problem.NotSectionRange` {
+        <<data object>>
+        +message: String
         +stops: Boolean
     }
     class `Problem.NotSlug` {
@@ -339,6 +349,7 @@ classDiagram
     class `Yaml.Mapping` {
         +entries: List#lt;Pair#lt;String, Yaml#gt;#gt;
         +get(key: String) Yaml?
+        +of(entries: List#lt;Pair#lt;String, Yaml#gt;#gt;)$ Yaml.Mapping
         +shape: Shape
     }
     class `Yaml.Nothing` {
@@ -352,6 +363,7 @@ classDiagram
     }
     class `Yaml.Sequence` {
         +items: List#lt;Yaml#gt;
+        +of(items: List#lt;Yaml#gt;)$ Yaml.Sequence
         +shape: Shape
     }
     class `Yaml.Text` {
@@ -407,9 +419,11 @@ classDiagram
     `Problem` <|.. `Problem.NotCaretRange`
     `Problem` <|.. `Problem.NotContentId`
     `Problem` <|.. `Problem.NotOneOf`
+    `Problem` <|.. `Problem.NotPlayedWithoutReason`
     `Problem` <|.. `Problem.NotPluginId`
     `Problem` <|.. `Problem.NotPositive`
     `Problem` <|.. `Problem.NotRecord`
+    `Problem` <|.. `Problem.NotSectionRange`
     `Problem` <|.. `Problem.NotSlug`
     `Problem` <|.. `Problem.NotSystemRequirement`
     `Problem` <|.. `Problem.NotVersion`

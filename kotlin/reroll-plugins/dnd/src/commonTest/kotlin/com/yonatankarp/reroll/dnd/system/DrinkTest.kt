@@ -80,6 +80,20 @@ class DrinkTest {
     }
 
     @Test
+    fun `a potion drunk above the maximum heals nothing and takes nothing away`() {
+        // Given
+        val run = aFighterWithTwoPotions(hp = 14)
+        val expected = Pair(drunk(0), 14)
+
+        // When
+        val events = run.applying(DRINK, ScriptedDice(listOf(4, 4))).events
+        val actual = Pair(events, run.after(events).player.hp)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a dying character that drinks is up again with its death saving throws cleared`() {
         // Given
         val run = aFighterWithTwoPotions(hp = 0, deathSaves = Actor.DeathSaves(1, 2))

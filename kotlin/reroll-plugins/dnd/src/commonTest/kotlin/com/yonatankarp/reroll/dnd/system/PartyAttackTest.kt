@@ -201,7 +201,7 @@ class PartyAttackTest {
         val harmless = aGoblin(ActorId("h"), statBlock = HARMLESS)
         val fight = theCompanionAmong(aCompanion(), aGoblin() to Square(5, 4), harmless to Square(6, 4))
         val swing = TurnChoice.Use(KnownAction.Id.Wielded(SrdItems.longsword), harmless.id, TurnChoice.Use.Looks.Hurt(Wounds.Unhurt))
-        val expected = 0.09379863281250003
+        val expected = 0.11021339355468752
 
         // When
         val actual = fight.worthOfTheTurns(swing)

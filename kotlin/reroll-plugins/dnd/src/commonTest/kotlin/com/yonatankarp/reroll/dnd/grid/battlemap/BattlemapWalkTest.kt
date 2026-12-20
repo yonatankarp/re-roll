@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.MonstersOutOf
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.StartNotOpen
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Side
 import com.yonatankarp.reroll.dnd.grid.findings
+import com.yonatankarp.reroll.dnd.grid.marksOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -23,7 +24,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -42,7 +43,7 @@ class BattlemapWalkTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 3, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 3, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -60,7 +61,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -78,7 +79,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -96,7 +97,7 @@ class BattlemapWalkTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -114,7 +115,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -132,7 +133,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -151,7 +152,7 @@ class BattlemapWalkTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 3, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 3, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -170,7 +171,7 @@ class BattlemapWalkTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 5, rows = 3, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 5, rows = 3, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -188,7 +189,7 @@ class BattlemapWalkTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -206,7 +207,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(StartNotOpen(Side.Party, Square(0, 0)))
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -225,7 +226,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 3, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 3, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -244,7 +245,7 @@ class BattlemapWalkTest {
         val expected = listOf<Finding>(MonstersOutOfReach)
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 3, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 3, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)

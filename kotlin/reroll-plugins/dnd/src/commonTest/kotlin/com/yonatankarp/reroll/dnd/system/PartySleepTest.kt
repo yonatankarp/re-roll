@@ -94,7 +94,7 @@ class PartySleepTest {
     fun `sleep on two goblins side by side is worth both their saves`() {
         // Given
         val fight = theWizardBefore(Square(5, 1), Square(6, 1))
-        val expected = 1.8355627764968205
+        val expected = 1.941655082768071
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -107,7 +107,7 @@ class PartySleepTest {
     fun `sleep on three goblins in a row is worth all three`() {
         // Given
         val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1))
-        val expected = 2.235106215379564
+        val expected = 2.321772183115367
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -133,7 +133,7 @@ class PartySleepTest {
     fun `three goblins too far apart for one sphere are worth one`() {
         // Given
         val fight = theWizardBefore(Square(1, 1), Square(5, 1), Square(9, 1))
-        val expected = 0.6484312817858133
+        val expected = 0.65400833145521
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -148,7 +148,7 @@ class PartySleepTest {
         val fight = theCompanionAmong(
             A_WIZARD, aGoblin(goblinNumbered(1)) to Square(5, 1), aGoblin(ActorId("h"), statBlock = HARMLESS) to Square(6, 1),
         )
-        val expected = 0.9866234754962757
+        val expected = 1.0511569824077163
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -161,7 +161,7 @@ class PartySleepTest {
     fun `a goblin already incapacitated by sleep adds nothing`() {
         // Given
         val fight = theWizardBefore(Square(5, 1), Square(6, 1), effects = mapOf(1 to theWizardsSleep(Condition.Incapacitated)))
-        val expected = 0.6455565763015075
+        val expected = 0.6908321940229536
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -174,7 +174,7 @@ class PartySleepTest {
     fun `the second of two goblins already incapacitated by sleep adds nothing`() {
         // Given
         val fight = theWizardBefore(Square(5, 1), Square(6, 1), effects = mapOf(2 to theWizardsSleep(Condition.Incapacitated)))
-        val expected = 0.6455565763015075
+        val expected = 0.6908321940229536
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -187,7 +187,7 @@ class PartySleepTest {
     fun `the middle of three goblins already incapacitated by sleep adds nothing`() {
         // Given
         val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1), effects = mapOf(2 to theWizardsSleep(Condition.Incapacitated)))
-        val expected = 1.4417687485826884
+        val expected = 1.4878902572852886
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)
@@ -200,7 +200,7 @@ class PartySleepTest {
     fun `an unconscious goblin still counts, as it is not incapacitated by name`() {
         // Given
         val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1), effects = mapOf(1 to theWizardsSleep(Condition.Unconscious)))
-        val expected = 2.309181691295844
+        val expected = 2.5629341070502125
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)

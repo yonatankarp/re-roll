@@ -71,11 +71,26 @@ fun battlemapOf(rows: List<String>): Battlemap = battlemapOf(
     squaresOf(rows, "abcdefghi"),
 )
 
+/**
+ * The squares a map drawn by [rows] marks: # walls, ~ difficult terrain, h half cover, t three-quarters cover, d Dim
+ * Light and x Darkness; anything else is open ground.
+ */
+fun marksOf(rows: List<String>) = Battlemap.Marks(
+    walls = squaresOf(rows, "#").toSet(), difficult = squaresOf(rows, "~").toSet(), half = squaresOf(rows, "h").toSet(),
+    threeQuarters = squaresOf(rows, "t").toSet(), dim = squaresOf(rows, "d").toSet(), dark = squaresOf(rows, "x").toSet(),
+)
+
 fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>, picture: Picture? = null): Battlemap =
-    when (val result = Battlemap.of(codes.first().length, codes.size, codes, party, monsters, picture)) {
+    when (val result = Battlemap.of(codes.first().length, codes.size, marksOf(codes), party, monsters, picture)) {
         is Battlemap.Result.Built -> result.battlemap
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }
+
+/** The map built; a test of something else fails here when the map is refused. */
+fun Battlemap.Result.built(): Battlemap = when (this) {
+    is Battlemap.Result.Built -> battlemap
+    is Battlemap.Result.Refused -> error("The test's map is refused: $findings")
+}
 
 /** What was found wrong with a map as written: nothing when it was built. */
 fun Battlemap.Result.findings(): List<Battlemap.Finding> = when (this) {

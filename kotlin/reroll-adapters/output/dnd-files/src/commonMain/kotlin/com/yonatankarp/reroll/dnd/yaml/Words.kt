@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.monster.Monster
 
 /** The words the content writes for the rules' closed sets, each set in the order the content lists it. */
 internal object Words {
@@ -24,6 +25,15 @@ internal object Words {
     val damageTypes: Map<String, DamageType> = DamageType.entries.associateBy { it.name.lowercase() }
 
     val conditions: Map<String, Condition> = Condition.entries.associateBy { it.name.lowercase() }
+
+    val spellSchools: List<String> = listOf(
+        "abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation",
+    )
+
+    /** The sizes of a creature, smallest first. */
+    val sizes: List<String> = listOf("tiny", "small", "medium", "large", "huge", "gargantuan")
+
+    val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
 
     val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
 

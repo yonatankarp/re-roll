@@ -16,17 +16,30 @@ class ChooseCharacter(pregens: List<Pregen>, classes: List<CharacterClass> = emp
     /** The classes a ready hero is offered of, in the order offered. */
     val classes: List<CharacterClass> = classes.toList()
 
-    /** The options: one for each pregen, in the order given, then a ready hero of each class and building one. */
-    val options: List<Option>
-        get() = pregens.map { Option(it.option, it.name) } +
-            classes.map { Option(it.ready, "Ready hero: ${it.id}") } +
-            listOfNotNull(Option(BUILD, "Build a hero yourself").takeIf { classes.isNotEmpty() })
+    /** One for each pregen, in the order given, then a ready hero of each class and building one. */
+    val offered: List<Offering<Way>>
+        get() = pregens.map { Offering(Way.OfPregen(it), Option(it.option, it.name)) } +
+            classes.map { Offering(Way.Ready(it), Option(it.ready, "Ready hero: ${it.id}")) } +
+            listOfNotNull(Offering(Way.Build, Option(BUILD, "Build a hero yourself")).takeIf { classes.isNotEmpty() })
+
+    val options: List<Option> get() = offered.map { it.option }
 
     override fun answered(answer: Option.Id): DndFrame {
-        pregens.find { it.option == answer }?.let { return DndFrame.CharacterChosen(it) }
-        classes.find { it.ready == answer }?.let { return DndFrame.StartSheet(it) }
-        if (answer != BUILD || classes.isEmpty()) throw Refusal("Not a character on offer: $answer")
-        return DndFrame.StartSheet(null)
+        val way = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a character on offer: $answer")
+        return when (way) {
+            is Way.OfPregen -> DndFrame.CharacterChosen(way.pregen)
+            is Way.Ready -> DndFrame.StartSheet(way.characterClass)
+            Way.Build -> DndFrame.StartSheet(null)
+        }
+    }
+
+    /** A way into the run: playing a [OfPregen.pregen], a ready hero of a [Ready.characterClass], or building one. */
+    sealed interface Way {
+        data class OfPregen(val pregen: Pregen) : Way
+
+        data class Ready(val characterClass: CharacterClass) : Way
+
+        data object Build : Way
     }
 
     override fun equals(other: Any?): Boolean =

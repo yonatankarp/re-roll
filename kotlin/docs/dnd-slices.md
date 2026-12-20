@@ -502,10 +502,11 @@ Owed by later slices (from the D4b review):
   own shape. It also needs `alongLine`, now private inside `Area`'s wall, and the "blast" half of `lineFrom`.
 - Decided: `Battlemap.of` stays in the domain for now, because it is the map's only constructor and five of its
   eight findings are the domain's rules (the size, a side with no start, a start off the map or in a wall, monsters
-  out of reach). Reading the `#.~htdxw` alphabet is adapter-shaped, and its three findings (`UnknownCode`,
+  out of reach). ~~Reading the `#.~htdxw` alphabet is adapter-shaped, and its three findings (`UnknownCode`,
   `WrongRowCount`, `WrongRowLength`) are about the written form. When the YAML adapter slice lands, the alphabet and
   those three findings move there, and `Battlemap.of` takes the size and typed sets of squares (walls, difficult,
-  half, three-quarters) in place of rows of codes; the five domain findings and their order stay.
+  half, three-quarters) in place of rows of codes; the five domain findings and their order stay.~~ Settled by T2
+  part 4: `MapRows` in `dnd-files`, `Battlemap.Marks` in the rules.
 - When sight, fog or zones land, split the package: `grid` (`Square`, `GridSize`, `Direction`), `grid.ground`
   (`Walls`, `Terrain`, `Terrain.Reach`, `Cover`), `grid.area` (`Area`), `grid.battlemap` (`Battlemap`, `Placement`),
   with battlemap reading ground, ground reading grid, and area reading grid, and nothing the other way.
@@ -714,7 +715,7 @@ Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd
   skills, as TS.
 - D5's `Term.ClassLevel` and `Numbers.classLevel` still take a `ContentId`; retyping them to `CharacterClass.Id`
   would make `formula` read `character` with no reader here, so it is left to D9a, where `Stats` implements
-  `Numbers`.
+  `Numbers`. (T2 part 5: `Character` implements `Numbers`; the retyping is not done, by the coordinator's call, see T2.)
 - Mutation: 41 mutants, all killed, none equivalent.
 
 After review (D7, round 1):
@@ -917,12 +918,12 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   inventory's (TS `equipped`, the inventory without the stowed, one copy per stowed entry): the caller hands over
   what is equipped. Gear that is no weapon, armour or shield (thieves' tools) is not handed over.
 - `Species(speed)`: the walking speed only; traits arrive with the first trait that moves a number.
-- The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
+- ~~The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
   scaling tables, and `ScalingKey` refuses TS's `mod:<ability>` keys); its weapons' damage reads only ability
-  modifiers. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
-  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both stay owed.
-- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; it defaults to null so
-  the D6 tests the engine track is reworking need no change. Only chain mail asks Strength in
+  modifiers.~~ Settled by T2 part 5: `Character` implements `Numbers`. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
+  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both settled: the retyping is not done, by the coordinator's call (T2 part 5).
+- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; ~~it defaults to null so
+  the D6 tests the engine track is reworking need no change~~ (its default settled by T2 part 3: none). Only chain mail asks Strength in
   the shipped srd52 equipment (13).
 - Test fixtures: `CharacterClass` fixtures carry every transcribed class's weapon and armour training; the fighter
   pregen answers Defense, the rogue pregen answers its expertise as `Expertise`. D7's `Pregens.kt`, `Srd.kt` and
@@ -955,7 +956,8 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   - `Item` and `Item.Id`, the Rulebook's lookups by id with `Background.Id` and `Monster.Id`: the YAML adapter slice
     or D14, whichever first resolves an id.
   - `armorDexMax` passives, `acFormula`s (Mage Armor, Unarmored Defense) and other flat AC bonuses: the slice that plays
-    the first feature or effect granting one (D21 for Mage Armor).
+    the first feature or effect granting one (D21 for Mage Armor). Unarmored Defense: done ("Unarmored Defense",
+    2026-12-12).
   - Armour and weapon training from feats (Lightly/Moderately/Heavily Armored, Martial Weapon Training): the slice
     that models those feats.
   - Armour training from a class feature: Divine Order's Protector, which trains a cleric with heavy armour, is not
@@ -966,13 +968,14 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
     third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
     Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
-  - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
-    `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
+  - D5: ~~`Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers`~~ (settled by T2 part 5; the
+    retyping is not done, by the coordinator's call)
+    (class scaling tables, `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
     reader: D24b, the rogue's class features (it was once owed to the slice that plays extra damage on a hit).
   - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
     and proficiency): D13.
-  - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
-    when those tests next change.
+  - ~~`Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
+    when those tests next change.~~ Settled by T2 part 3.
   - The `Subclass` answer: the slice that plays the first subclass feature changing a number (a subclass's spells or
     features in D21, or the Champion's Improved Critical with the attack roll, D13). The background's feat (Savage
     Attacker for the Soldier, Alert for the Criminal's Versatile pick aside): the slice that models feats a build
@@ -2096,8 +2099,8 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
   - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
     advantage" (the goblin warrior's 1d4) is rolled first, only when the roll kept Advantage, and added to the first
     part. Savage Attacker (the fighter's Soldier feat, the rogue's Versatile feat) marks `savage-attacker` once a turn
-    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too, and never on a
-    spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
+    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too (no longer: see
+    #261 N2, Savage Attacker skips the Unarmed Strike), and never on a spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
   - Each type meets the target's defences (D3's `DamageResponse`; Petrified adds Resistance to all), absorbed damage
     heals up to the maximum unless the creature can't heal, then a party member takes the share (`max(1,
     round(x * share))`), then `damaged(amount, critical, massive)`. An enemy dropping from above 0 is
@@ -3208,7 +3211,8 @@ Deviations (D21d as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles
 - Durations (TS `lastsFor`, `expiredEvents` at a turn's start): ten rounds a minute, running out as the caster's turn
   in that round starts, or as any later round starts once its turn was passed over. TS names the creature whose turn
   it is rather than the caster; they are the same for every cast played (no reaction casts yet). The fold of
-  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events. Bless's effects now
+  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events (since T15 step 4 the
+  rules log that ending with `EffectRanOut`, still untold). Bless's effects now
   carry it (`blessedBy`'s default, `BlessCastTest`); Concentration is kept once they run out, as TS keeps it.
 - Areas (TS `turnOptions`' area branch, `aimFrame`, `runAimArea`, `aimsFor`, `caughtBy`, `aimScore`, `describeCaught`,
   `resolveTargets`' area branch): offered as `|aim` while the slot and the action are left and a foe is in reach, as
@@ -3301,6 +3305,8 @@ Deviations (D21e as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles
   (13 plus Dexterity, the shield's bonus as ever); in armour the base is ignored (the rogue in leather keeps 14); then
   each raise is added. TS adds a raise once per source; no source played leaves two raises on one creature (a second
   Shield needs a Reaction the first's turn gives back only as it ends), so the sum is plain (its mutant was equivalent).
+  Corrected by #261 item 13 below: two clerics' Shield of Faith on one creature are two raises from one source, and
+  Armor Class now counts a source once.
   The attack roll, the threat and the gear policy all read it, so foes' threat and every worth follow a ward (TS too).
 - Mage Armor (TS `castAction`, leaf `modifier`): offered and cast as Cure Wounds is, a touch at each of the caster's side
   in reach, the dying included, armoured or already warded or not (TS checks neither), no higher slot offered. It
@@ -3672,9 +3678,10 @@ Owed by later slices (from D24a):
 - Passed on from the blocks that owed "the slice that plays features' uses" or "the feature-actions slice": Healing
   Word keeping a turn open (D17b): D21a, with slots; Channel Divinity's uses, Divine Spark's dice and the
   `mod:<ability>` scaling keys of Sear Undead (D17a): D24c; Arcane Recovery's wizard level (D17a, D23): D24d; Steady
-  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. The character's `Numbers` is
+  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. ~~The character's `Numbers` is
   still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
-  it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
+  it stays owed~~ (settled by T2 part 5: `Character` implements it) with `Term.ClassLevel` on `CharacterClass.Id` (D5,
+  D9a), which is not done, by the coordinator's call (T2 part 5).
 
 Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
 `oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
@@ -3717,7 +3724,7 @@ outputs `mutate-dnd-d24b-1.out` to `-3.out`):
   - Sneak Attack's mark is `sneak-attack`; TS's is `extra:<index>`, the passive's place in a list Kotlin does not keep.
     The replay oracle prints `sneak-attack` for it.
   - TS ends Steady Aim's effects at the turn's end with an `effectEnded`; Kotlin's turn advance ends them silently, as
-    every effect lasting until its caster's turn ends.
+    every effect lasting until its caster's turn ends (since T15 step 4 logged with an untold `EffectRanOut`).
   - Fast Hands is not played: no gear is used with an action yet (potions already take a Bonus Action). Thieves' Cant's
     language has no reader. A Climb Speed is read only for crossing difficult terrain: no square has a height or is
     climbed to, as in TS, and a climber up a wall (`aloftMode`) is not played.
@@ -4051,7 +4058,7 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
   (`Modifier.MaxHpBonus(5)`, lasting until the fight ends, as Mage Armor's 8 hours) and `Healed` of 5 plus Disciple of Life's
   2 and the slot's level, at most the room the raised maximum leaves (an unhurt ally of 12 regains 5); one that can't regain
   Hit Points is raised only. `Actor.maxHp` adds each source's raise once (TS: aided twice stays 17). The fight's end clears
-  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp. Its higher slots (TS `addBonus: 5`) are
+  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp (since T15 step 2 they fall to it). Its higher slots (TS `addBonus: 5`) are
   not modelled: no fixture cleric has a level 3 slot (rule 5). Aid counts as a healing spell for the last slot the party's
   healer keeps (TS `heals`: a `heal` leaf).
 - Lesser Restoration (TS leaf `cure`, `cureFor`): a touch (5 feet) at each of the cleric's side, the dying included,
@@ -5106,11 +5113,14 @@ Owed by later slices (from D29b2a):
 - D30: the table callback, `assembled(content.entries, adventure)` then `Opened.Ready(BoundTable(..., DndView))` or
   `Opened.Refused(refused.issues(id))`; where `Content.Read.notPlayed` is shown or counted (`check-pack`, built in T22, `engine-slices.md` section 57).
 - D44: always-prepared spells of a feature's later levels.
-- A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
+- ~~A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
   for themselves and nothing reads the written gain; telling it needs a place for what the assembly finds that refuses
-  nothing.
+  nothing.~~ Coordinator's call (T2): not told for now. Only the assembly can compare the two, and telling it needs an
+  engine change (`reroll-app`'s installed content); moved to D46, the lint.
 - Reprinted entries left out of what plays, owed by D29b1a: `reprint` is checked and not kept, and srd52 and the
-  shipped adventures have none; it waits for content that has them.
+  shipped adventures have none. T2 pins today's behaviour (`ReprintPlayedTest`: a reprint is read as an id, one that
+  is not an id is refused, and the entry still plays); leaving reprinted entries out of what plays is owed to the
+  books slices, whose content has them.
 
 Deviations (D29b as built, part 2b, D29b2b: shipped fights replayed on the rulebook read from content; the expected logs
 are the TS oracle's of the earlier fight slices, `ShippedFightReplays.kt`, `FighterFightReplays.kt` and
@@ -5149,10 +5159,9 @@ damage, a targeting of creatures, the `advantage` and `actionLimit` modifiers, a
 `modifier` and extra damage, each reader leaving out (`without`) those it reads itself, as a cast reads
 `projectiles` for its darts; a `bonusTactics` passive is read once (`tactics`) for characters and monsters. What each
 reader accepts, tells and refuses is as before, but for one order: a feature's choice of no kind the content knows
-lists the kinds with `feat` third rather than last, as a class's does. Left as they are, for the owner: a `bonus`
-modifier's keys, since a spell's (`armor`, `concentration`) and a passive's differ from an activation's, which refuses
-both; and an activation's `modifier` effect, whose duration is read its own way (`MINUTES`, `DURATION`) rather than
-as `modifierEffect` reads one (`LASTS`), so only its keys are shared.
+lists the kinds with `feat` third rather than last, as a class's does. The two left here for the owner (a `bonus`
+modifier's keys, and an activation's `modifier` effect reading its duration its own way) were settled by #261 item 1,
+one content format, below N3.
 
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
@@ -6145,6 +6154,375 @@ companion's Command picked Halt), `oracle-dnd-d30l-laughter.ts` (`.out`: the sce
   Sleep's (whose path this changes); the control survived, all 34 were killed, three after new tests (four goblins,
   where the rounds the saves take fall short of the fight; two conditions each with a worse condition).
 
+D30l2, Command (as built, 2026-12-12). Oracles in `<scratchpad>/d30l/`: `census.ts` and `census2-normal.out` (D30l's:
+every companion's Command picked Halt, none with a higher slot), `oracle-dnd-d30l-command.ts` (`.out`: the cast, the
+pick, the halted goblin's turn and its end, and the party's price of each command, a goblin with no attack among
+them); mutants `mutate-dnd-d30l2.py` (`mutants-d30l2-{a,b,c,d}.out`).
+- Command plays as a save spell at one foe whose failure leaves a command to pick (`Save.OnFail.Commanded`, read from
+  an `onFail` whose effects each carry an `option`): the caster pays, the foe makes its Wisdom save, and for each foe
+  that failed the caster is asked which command it follows (`ChooseCommand`, decision `dnd5.5e:option:<target>`, asked
+  after any darts and before the fight is looked at), answered as `GiveCommand`. Halt leaves `Modifier.Halted` until
+  the end of the foe's next turn (`RunsOut.atItsTurnEnd`): on that turn it may only end it, though it may still react.
+  Grovel leaves Prone first, then the same halt. The party policy and the bots pick the first offered, Halt, as every
+  companion of the old game did.
+- The party policy prices the command it would pick (owner's decision, a deliberate difference): the chance the save
+  fails times, for Halt, 0.9 of the foe's round for the one turn of the fight's likely rounds, nothing where the
+  caster's own Command already holds it; for Grovel, that and Prone's share of the greater of the foe's round and a
+  quarter of an average foe's, for half a round, nothing on a foe already Prone. The old game summed every command the
+  spell lists, so it priced Command at about six times its worth (3.81 against 0.59 at an unhurt goblin). Its halt
+  price has no floor, so a foe with no attack is worth nothing to halt.
+- Deliberate differences (old-engine bugs, the owner's standing rule):
+  - Grovel's Prone stays until the creature stands. The old game ended it with the halt at the end of the creature's
+    turn, since it ended every effect of the spell at once; the rule says the creature falls Prone, nothing ends it.
+    The test's expected value (`a grovelling goblin stays prone once its halt ends`) comes from the rule's text.
+  - The pricing above.
+- The halt's end is told by an event of its own (the owner, 2026-12-12, after the fold first ended it silently):
+  `HaltEnded`, made by the rules as the halted creature's turn ends, after the saves it makes again and before the turn
+  passes (where the old game told its `effectEnded`), for each halt on it held until its turn's end in this round or
+  an earlier one (its turn then passed over). It ends the caster's halt only, where the old `effectEnded` ends every
+  effect of the source, Prone too. The fold no longer ends an effect that runs out at its turn's end.
+- Deliberate differences (how it is told): the halted creature's turn spends nothing: it is offered only the end of its turn, where
+  the old game spent its action and Bonus Action as the turn began (`budgetSpent`, its reaction kept). Play is the same;
+  the log has those events fewer. DndView words the picks by what they do ("Halt: Goblin Warrior 1 neither moves nor
+  acts", "Grovel: … falls prone and does nothing more") where the old game showed the bare names, and tells the effect
+  as "is halted".
+- Owed: Approach, Flee and Drop (owner's decision: only Halt and Grovel offered). Each is told under its name
+  (`NotPlayedYet`) and left off, and the spell plays with the rest; Approach and Flee need a `compelled` move toward
+  or away, Drop the dropping of what is held. Command's added target for each higher slot is told, as for every save
+  spell; the census shows no upcast.
+- Saves: new kinds `giveCommand` (frame), `chooseCommand` (resume) and `haltEnded` (event: the actor and the caster),
+  the modifier `halted`, and a run-out's `atItsTurnEnd`, written only when true. The golden JSON gains them only; the first golden save reads as before.
+- Measured: defeats, 200 smart runs (`dndBot --check`, `RE_ROLL_ROOTS=plugins`, `d30l/kt-bot-check-d30l2.out`):
+  goblin ambush Story 0%, Normal 0.5%, Hard 4.5%, haunted house 0% at each, no failures, inside the bands.
+- Tests: `CommandCastTest` (11), `CommandedTest` (11), `PartyCommandTest` (10), `CommandReadTest` (8), `CommandChoicesTest`,
+  `EffectLinesTest` (halted); `ShippedSpellsTest` (Command as read), and the save tests (`EveryKind*`,
+  `StateSavedTest`, `EveryNameSavedTest`, `DndSavedAsJsonTest`). Mutation: a control and 38 mutants against these
+  classes; the control survived, all 38 were killed, two after new tests (a foe with no attack, where the halt has no
+  floor; a foe held in place by the same spell but not halted). The save mutants (stored names, the run-out's turn
+  end, the halted modifier) were killed by the save tests named. The halt's end (`mutate-dnd-d30l2b.py`,
+  `mutants-d30l2-{e,f}.out`): a control and 15 mutants; the control survived, 13 were killed, one after a new test (a
+  halted turn passed over, ended with the creature's next). Two survive as equivalent: ending a halt with no run-out
+  (every halt cast in a fight has one) and ending any change that has run out (every other run-out ends as its turn
+  starts, so none is left at its end). Three first-round survivors were removed with the code they mutated: checks of
+  the run-out's turn end and holder, which every halt meets, and the event's source, which only Command gives.
+
+D30l3, Hex and Divine Favor (as built, 2026-12-13), on Hunter's Mark's mark (D30j4 part 3a) and with the mark's move
+D30j4 owed. Oracles in `<scratchpad>/d30l3/`: `census.ts` (`census-{story,normal,hard}.out`: every cast of the two
+spells, every move of a mark and every ability picked by the old smart bot's party and player, 200 runs from `bot-0`),
+`oracle.ts` (`.out`: the scenes the tests play, the judge's values, with Hex's options cut to Strength alone where the
+pricing below differs, and the old judge's internals), `evs.ts` and `firstdiff.py` (a seed's events and first
+difference against the recorded traces). Mutants `mutate.py` (`mutants-*.out`).
+- Divine Favor plays as a new gift, `Spell.Resolution.Automatic.Favor` (dice, a type and whole minutes, no
+  Concentration), read from a `hitDamage` modifier `dealtBy: bearer` with `weaponOnly: true` lasting minutes; a bearer's
+  damage on every hit, a caster's only on weapon hits, the bearer's side's, or a favor held with Concentration are told.
+  A spell `targeting: { self: true }` now strikes `Spell.Side.Itself`, its caster alone (it was one of its side within a
+  touch), so Divine Favor is offered on the paladin alone; Shield's side follows, which changes nothing it does. Cast,
+  it spends the Bonus Action and the slot and leaves `Modifier.Favored` on the caster until its turn comes round ten
+  rounds on. Each hit of the bearer's with a weapon, wielded or thrown (its Unarmed Strike, a spell attack or a stat
+  block's attack none), rolls the favor's dice after the attack's own, twice over on a Critical Hit, once a source, and deals them
+  after the attack's damage and before any mark the attacker left on the target, as the old game's riders are ordered.
+  The judge: an attack's likely damage adds each favor its hit carries; casting it is worth a fifth of the caster's own
+  round, nothing where its same spell already holds it, less the slot.
+- Hex plays as Hunter's Mark's `Mark` with the abilities it `hinders`: read from the mark and six `disadvantage` on
+  `checks` of one ability, each under the `option` of the ability's own name and held as long. Any other option, a
+  hindrance under no option or of another roll, or with no ability, is told. Cast, the mark lands as Hunter's Mark's,
+  then the caster is asked which ability (`ChooseHindrance`, decision `dnd5.5e:option:<target>`, after any darts and
+  before the fight is looked at, as Command's), answered as `Hinder`: `Modifier.DisadvantageOnChecksWith` on the target
+  for as long as the mark. A check of that ability (a goblin hiding with Stealth, a grapple's escape) rolls two d20s
+  and keeps the lower. The policy picks the first ability, Strength, as every old companion did; for the player the pick
+  is no tactic (`isTactical` false), so a bot draws it with its own die as the old bot drew it (the census: Constitution
+  and Intelligence for players, Strength for every companion).
+- Moving a mark (owed since D30j4): a spell whose `lasting` action says `remark: true` and moves the same mark with the
+  Bonus Action, no slot, to whom the spell reaches reads as the mark `moves`; any other `lasting` is told as before. A
+  caster keeping such a spell up with Concentration, cast with a slot or without one, with its Bonus Action left and no
+  creature but itself still standing bearing an effect of that Concentration, is offered `TurnChoice.MoveMark` (option
+  `lasting:<spell>|<target>`) at each foe in range, after the spell's casts. Taken, the mark lands on the new foe from the
+  same Concentration's source for the spell's minutes from now, and Hex asks its ability again. The judge weighs it as
+  the mark on that foe with no slot; the policy halves it for a caster under two fifths of its Hit Points, as a spell
+  held with Concentration, and plans it as a Bonus Action. Hunter's Mark and Hex both move; Hex's curse only on a later
+  turn than the one its bearer dropped on, as its text says. Damage that drops a creature bearing the mark of the
+  creature whose turn it is marks that turn (`OncePerTurnUsed` with `Actor.TurnMark.MARK_DROPPED`, after the damage and
+  its defeat; no new kind, the fold untouched), and the mark waits for the next. The file says so in words alone, so the
+  reader knows Hex by its name (`hex`), the one place it is named: a coordinator's decision (2026-12-13), as D30j2 names
+  Rage by its pool, since a content key would need a schema change in the content format.
+- Deliberate differences (old-engine bugs, the owner's standing rule; the validator's round, 2026-12-13):
+  - Divine Favor adds nothing to the Unarmed Strike: its text says "attacks with weapons", where the SRD writes "weapon
+    or Unarmed Strike" when it means both. The old game added it (`oracle.out`: 3 Radiant on an Unarmed Strike).
+  - Hex's curse moves only on a later turn than its bearer dropped on; the old game offers its move on the same turn.
+    Hunter's Mark keeps no such limit. The tests' expected values come from the rules' text.
+  - The judge prices Hex's hindrance once, for the ability the policy would pick (a tenth of the target's round), where
+    the old judge summed all six options (six tenths), the old-engine bug the owner ruled on for Command (D30l2). The
+    measure is the same seeds either way (both were run, on the final code too). The tests' expected values come from the oracle with Hex's
+    options cut to Strength alone.
+  - The old game offered moving a free Hunter's Mark while its first target still stood (its check of a mark still
+    borne ignores the free cast's source), and its judge priced that move as a fresh mark; its policy never took it
+    there, as its Concentration was still held. Here it is offered only once no creature still standing bears the mark,
+    for a slot's cast and a free one alike (`MarkMoveTest`, from the rule's text).
+  - A moved mark keeps its Concentration's source (`spell:<id>`, or `spell:<id>:free`), where the old game wrote
+    `lasting:<id>`: so the moved mark counts as held Concentration, and the policy weighs no new Concentration spell
+    while its bearer stands. The old policy doesn't see the moved mark as held, nor as already there: a level 2 warlock
+    with a slot left and its moved Hex on a standing goblin casts Hex again at that goblin (2.31 against Poison Spray's
+    1.50, `oracle.out`, "a moved hex on a standing goblin"), an old-engine bug.
+- Not modelled: the old game's `castLeveled` turn mark (read only by Quickened Spell, D34), as for Hunter's Mark.
+- Owed: Hex's and Hunter's Mark's longer hours from a higher slot (`upcast.perSlotLevel.durations`, told); Divine
+  Favor's option words name the caster ("Divine Favor: <name> (12 HP)") where the old game showed the bare name.
+- Saves: new kinds `hinder` (frame), `chooseHindrance` (resume), the turn choice `moveMark`, the modifiers `favored`
+  and `disadvantageOnChecksWith`. The golden JSON gains them only (113 lines added, none lost); the first golden save
+  is byte-identical. DndView: the abilities by their names; the move as "<spell>: <target> (<looks>)"; the effects as
+  any other ("<goblin> is affected by Hex.").
+- Measured: smart parity (`SmartPlayParityTest`, pins moved with this slice) Story 119 to 122 (`bot-23`, Divine Favor;
+  `bot-55`, Hex moved; `bot-92`, the player's Hex), Normal 118 to 121 (`bot-55`, `bot-92`, `bot-162`, Hex cast and
+  moved), Hard 117 to 120 (`bot-26`, Hunter's Mark moved; `bot-92`; `bot-162`); none lost. The census seeds still
+  apart differ later, for causes outside this slice: `bot-80` at the player's Shield (a decision in the old game, none
+  here), `bot-176` at the paladin's Shield of Faith (the old judge weighs it on an ally at 1.24, on the paladin at
+  0.03), `bot-71` at a barbarian companion's first move, `bot-67` at the monk player's Martial Arts. Defeats, 200
+  smart runs (`dndBot --check`, `RE_ROLL_ROOTS=plugins`): goblin ambush Story 0%, Normal 0.5% to 1.0%, Hard 4.0% to
+  3.5%, haunted house 0% at each, no failures, inside the bands. `DndBlackBoxPartsTest`'s pins hold.
+- Tests: `HexCastTest` (8), `HexedCheckTest` (2), `DivineFavorTest` (11), `HexPolicyTest` (6), `MarkMoveTest` (16),
+  `MarkDroppedTest` (7),
+  `HexAndFavorReadTest` (14), `HindranceChoicesTest` (1), a `TurnWordsTest` case; `MarkReadTest`, `SpellsTest`,
+  `SpellGiftReadTest`, `ShippedSpellListsTest` and the save tests updated. Mutation (`mutate.py`, `mutants-{1,2}.out`):
+  a control and 49 mutants against these classes; the control survived both rounds, all 49 were killed, five after
+  tests added for them (the pick's decision id and asker, a caster concentrating on another spell, a mark that doesn't
+  move, a shaky warlock drinking before moving its curse, a hindrance lasting otherwise than the curse). The
+  validator's fixes (`mutate-fix.py`, `mutants-fix-{1,2}.out`; then, with the turn marked by the damage rule,
+  `mutate-fix2.py`, `mutants-fix-3.out`): a control and 14 mutants; the control survived, all 14 were killed (the mark
+  kept past the turn's start, the turn's marks replaced, a hit that doesn't drop, another's mark or turn, any effect of
+  the caster's, the favor on a thrown weapon or a stat block's attack, among them).
+  No parity seed moved with the fixes, and the defeats stayed inside the bands (below).
+
+D30n, the smart-bot parity measure (as built, 2026-12-12). Since S10 the measure read 0 of 200 (26 with the options
+set aside), where D30l read 108. The cause was the measuring driver, not the bot: at a scene's choice the driver drew
+among every option, the rests and the sheet's gear actions S10 added among them, while the old bot (its trace oracle
+`<scratchpad>/parity/oracle-trace.ts`, D30c's) and `RandomBot` here both set those aside. Drawing as they do, no bot
+or rules change, it reads Story 119, Normal 118, Hard 116 (`<scratchpad>/parity/cmp-*.txt`). No seed matched at
+D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`, `-28`, `-38`, `-46`, `-130`,
+`-137`, `-149` and more) differed at the short rest's gear or the camp after the rest, which S10 plays.
+- `SmartPlayParityTest` (dnd-files) keeps the measure: two hundred smart runs from `bot-0` at each difficulty, the
+  character drawn among the old list of 18 (pregens, making one, then the ready heroes; a run that draws making one
+  stops, as this bot doesn't build), each run digested (its start dice; each decision, the options drawn among except
+  at a tactical one, the answer and the dice after it; its end) and compared with the recorded run's digest
+  (`smart-play/goblin-ambush-*.txt`, made by `<scratchpad>/parity/digest.py` from the oracle's traces). It pins the
+  set of seeds that match, so a gain or a loss both fail it; the pin is updated with the slice that moves it. About 10
+  s a difficulty. Unarmored Defense adds Hard seed 150 (Hard 117).
+  D30o and D30l3 together: Story 123, Normal 122, Hard 121, each slice's gains kept (D30o's Story and Normal 7 and
+  Hard 117; D30l3's Story 23, 55 and 92, Normal 55, 92 and 162, Hard 26, 92 and 162).
+  D30q part 1: Normal 121, `bot-46` lost to a second caster's Bless weighed as nothing.
+  D30q part 5: Normal 122, `bot-151` gained, a free Hunter's Mark off a fresh turn.
+  D30p (Thunderwave): Story 126, Normal 125, Hard 122 against that base (its gains and losses under D30p).
+  D30q and D30p together: Story 126, Normal 125, Hard 122, each slice's changes kept (D30q's Normal -46 and +151;
+  D30p's Story and Normal +20, 69, 97 and 117 and -7, Hard +69 and 130 and -106).
+  D30r (Entangle): Story 127, Normal 126, Hard 123, `bot-191` gained at each.
+- First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
+  doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
+  Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
+  dice after a fight starts, 11, 12, 8, and after the player passes a bonus action, 8, 12, 11, both companions acting
+  otherwise in their first turns (spot-checked on Normal, `<scratchpad>/parity/ts-ev-*.out` against `kt-events.out`:
+  `bot-7`'s bard casts Vicious Mockery there and shoots here, `bot-1`'s wizard Ray of Frost against a crossbow,
+  `bot-10`'s sorcerer a crossbow against Fire Bolt, `bot-67`'s paladin Divine Favor and `bot-80`'s warlock Hex, both
+  owed with the mark mechanic (since D30l3 both play, and `bot-80` next differs at the player's Shield);
+  `bot-0` rolls a seventh d20 as the rearguard starts there, not traced yet); then
+  Alert's Initiative swap, 7, 5, 5.
+- Mutation (`<scratchpad>/parity/mutate.py`, `mutants-{1..5}.out`): a control and 30 mutants against
+  `SmartPlayParityTest`; the control survived, 21 were killed (every driver mutant: rests or actions drawn, making a
+  character drawn elsewhere or not at all, tactics ignored, each part of the digest, the bot's dice; and ability
+  modifiers, armour's Dexterity, the critical range, hitting at the AC, cover, the short rest's die and gear, the
+  short rest's tactics, the character list's order). Nine survive, explained: rests offered never, a drink offered at
+  full health, and no gear actions are set aside by design, as the old traces hold none; a natural 1 hitting is
+  equivalent on these runs (no natural 1 there reaches the AC); halving damage, long range's and a close Prone
+  target's edges, a death save's item bonus and initiative's edge are not reached in the 12 to 15 matching runs with
+  fights (66 to 97 player turns), so this measure can't see them.
+
+D30o, companion tactics (as built, 2026-12-13). Oracles in `<scratchpad>/d30o/`: `worths.ts` (every option's worth
+as the old party judge weighs it, at each turn of a seed's smart run, companions' turns too), `replay.ts` (the same
+along a black-box case's answers), `oracle-vm.ts` (`.out`: Vicious Mockery cast, the mocked goblin's attack and the
+judge's worth of it); the Kotlin side was traced with a throwaway hook, not kept. Of D30n's first differences, each
+was traced to the option worths on both sides at that state.
+- Part 1, Vicious Mockery's Disadvantage (the most frequent cause: the player's turn on Normal `bot-21`, `-69`, `-115`,
+  `-128`, `-140`, `-196`, and `bot-7`'s bard companion). The old judge weighs a failed save's rider beside its damage:
+  the chance the save fails times Disadvantage on the next attack roll, 0.35 of the foe's round for the one round it
+  lasts of the fight's likely rounds, nothing where the caster's same spell already holds it. Here the rider was told
+  and left off, so Vicious Mockery came to half its old worth at a goblin of 10 Hit Points and lost to Poison Spray.
+  Weighing the rider alone would not keep runs alike, since the old game plays it (the goblin's next attack rolls two
+  d20s), so the rider now plays too (decision: a rules change made so the scoring can match). A damaging save's
+  `onFail` is read for its rider (`Save.OnFail.Damages.rider`, `SaveRiderFile.kt`): `disadvantage` `on: attacks`,
+  `once`, until the creature's own next turn ends (see the fix below); any other rider is told where it is written and the spell plays without
+  it (Contagion's two now tell each piece, where the whole `onFail` was told). A failure leaves
+  `Modifier.DisadvantageOnItsNextAttack` (Sap's), from the spell, until its own next turn ends, after the damage, on a
+  goblin the damage drops too, as the old game left it; the creature's next attack roll spends it, hit or miss.
+- Saves: no new kind. The effect is an existing modifier and duration.
+- Fix (validator on 92a29e8e, owner's decision 2026-12-13): the 2024 text ends the Disadvantage "before the end of its
+  next turn", the creature's, where the content said `until: yourNextTurnEnd`, the caster's. The content now says
+  `until: itsNextTurnEnd` (`plugins/rules/srd52/spells/core.yaml`), which the old engine already reads and plays (its
+  `lastsFor` runs it out as the creature's turn in that round ends; oracle `oracle-vm2.ts`, `.out`: the effect ends as
+  the goblin's turn ends, in round 1 when its turn comes after the caster's, in round 2 when before;
+  `tests/combat-mechanics.test.ts` passes on it). Here the reader takes `itsNextTurnEnd` (any other moment is told), and
+  a failure leaves the effect `UntilEnded` with `RunsOut(<creature>, <its next turn's round>, atItsTurnEnd = true)`,
+  which existed (Command's halt); `endingWithTheTurn` (`TurnEndRunOut.kt`) ends such an effect, a halt apart (its own
+  `HaltEnded`), as its bearer's turn in that round or a later one ends, `EffectEnded` by source and caster, after the
+  saves again and the halts, before the turn passes, as the old game ends it. No new save kind: the run-out's
+  `atItsTurnEnd` is saved and sampled already. Recorded as a content fix of the old game's data, not a difference: both
+  games now play the rule as written. Parity: none moved (120/119/118); the old traces regenerated on the new content
+  digest the same on all 600 runs (`d30o/dg-new-*.txt`), as no mocked creature attacked between its turn's end and
+  the caster's. `dndBot --check` unchanged from part 2 (Story 0.0%, Normal 0.5%, Hard 5.0%, haunted house 0.0%).
+  Tests: `ViciousMockeryTest` (3 more: the mockery ends as the goblin's next turn ends, a goblin before the caster
+  stays mocked to round 2, a companion's mockery is the companion's), `TurnEndRunOutTest` (3), `SaveRiderReadTest` (3
+  more rows: `on: attacksAgainst`, `except`, the caster's next turn's end told). Mutation (`mutate3.py`,
+  `mutants-3*.out`): a control and 11 mutants; the control survived, all 11 killed but one, the run-out's bearer
+  checked against the turn's creature, which every such effect names, so the check was removed as unread. The
+  validator's round added three `TurnEndRunOutTest` cases (a start run-out left alone, a passed-over turn ended at the
+  next, the halt's end before the mockery's), each killing its mutant (`mutants-3c.out`).
+  - ~~Owed: an effect held to the end of its bearer's turn, on a creature whose turn is skipped (a Stable character),
+    lasts here to the end of its next real turn; the old game also ends it as a later round starts.~~ Settled by T15
+    step 1: it ends as a later round's first turn starts.- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
+- Measured: smart parity Story 120, Normal 119, Hard 118, none lost. Gained: `bot-7` on Story and Normal (its bard
+  companion mocks the goblin in its first turn, where it shot before) and `bot-117` on Hard (its bard companion,
+  `companion-1`, mocks in round 1, as traced on Normal; on Story and Normal that seed now goes out of step later, at
+  the cleric companion's Thunderwave).
+  Each mockery seed above now goes out of step later (Normal): `bot-21` and `-115` at a ranger's Hunter's Mark moved
+  to a new foe (not played here), `bot-69` at Ray of Sickness (below), `bot-128` and `-140` at later turns,
+  `bot-196` at the rogue's Expertise (D30d's deliberate difference). `bot-193` still mocks in the old game where Poison Spray is cast here: its judge's horizon
+  differs, the old party's threat counting spells this game does not play (Thunderwave and the like).
+- Traced and kept as they are (no code change):
+  - Ray of Frost's slow (`bot-1`, `-139`): the old judge prices a Speed penalty as a die off the target's rolls
+    (its `bonus ... subtract` branch, meant for Bane, lets `to: speed` through), 0.12 of the foe's round. Speed is no
+    roll, so this is an old-engine bug; here the slow is told, not played, and worth nothing. Deliberate difference.
+  - A sorcerer's attack after Innate Sorcery (`bot-10`, `-102`): the old judge leaves out a modifier with
+    `spellAttacks` when it estimates a hit, though the roll then has Advantage, so it shot a crossbow (and stayed put)
+    where Fire Bolt (or walking up to a touch cantrip) is worth more here. Old-engine bug, kept fixed here.
+  - A raging barbarian moving to its Battleaxe (`map-move`, `save-load-in-combat` step 5; `bot-32`, `-81`, `-167`):
+    D30j2's deliberate difference. The old estimate adds Rage's damage bonus to the Heavy Crossbow (0.578 from where
+    it stands at `map-move`'s step 5, and 1.2 times that, 0.694, beats the Battleaxe's 0.642 beside the chief, so it
+    shoots); here the crossbow gets no bonus (0.517 before raging, about 0.442 once the chief's threat drops with
+    Rage's Resistance), and 0.642 beats 1.2 times that, so it walks to the axe.
+  - A bard companion's Command (`random-hard-bot-45` step 4; `bot-184`, `bot-94`): D30l2's deliberate difference, the
+    old judge summing every command (10.1 against 1.26 here).
+  - Not traced to the end: Shield of Faith's target (`bot-144`, `-176`; at `bot-176` the old judge weighs it at 1.24 on
+    `companion-1` and 0.03 on the caster, only the old side dumped) and `bot-193`'s mockery. The likely cause is the
+    threat each creature is weighed by, which in the old game counts spells not played here (`bot-21`'s bard: 14.4
+    there, from Thunderwave, against 3.75 here); an inference, not a result.
+  - Not tactics: spells and features not played here (Thunderwave, `bot-117` on Normal and `bot-97`; Hex and Divine
+    Favor, the other lane's; Entangle, Dissonant Whispers, False Life, a Goliath's ancestry, a Spell Scroll), and
+    Hunter's Mark moved to a new foe.
+- Part 2, Ray of Sickness's Poisoned (`bot-69`, `-131` on Normal: a wizard or sorcerer companion shot its crossbow
+  where the old one cast the ray). Oracle `oracle-rs.ts` (`.out`). The old judge weighs a hit's condition as it weighs
+  any: the chance the ray hits times the condition's share of the target's round (Poisoned a quarter), of the greater
+  of its round and a quarter of an average foe's, for the one round it lasts of the fight's likely rounds, nothing on
+  a target that has the condition already, whoever gave it. Here the condition was told and left off. A spell attack's
+  `onHit` `applyCondition` until the caster's next turn ends now reads as `OnHit.Afflicts` (any other duration, none,
+  or any other piece of it is told, and the spell plays without it); of the shipped spells only Ray of Sickness reads
+  so. A hit gives the condition from the spell, `UntilCastersNextTurnEnds`, after the damage, on a target the damage
+  drops and on one poisoned already by something else, as the old game gave it.
+  - Measured: smart parity unchanged, 120/119/118 (none gained, none lost). `bot-69` now casts the ray as recorded
+    and goes out of step later, at a turn where the old companion casts Thunderwave (not played here); `bot-131` and
+    Story and Normal `bot-20` go out of step later too. `dndBot --check` after part 2: goblin ambush Story 0.0%,
+    Normal 0.5%, Hard 5.0%, haunted house 0.0% at each, no failures.
+  - Tests: `RayOfSicknessTest` (3), `RayOfSicknessWorthTest` (5), `HitConditionReadTest` (2, one a table of 3);
+    `ShippedSpellsTest` (Ray of Sickness read with its Poisoned). Mutation (`mutate2.py`, `mutants-2.out`): two controls and 25 mutants,
+    each alone, kills counted only by these classes (and `HitRiderReadTest`): both controls survived, 24 killed. One
+    survives as equivalent: dropping the judge's "the caster's same spell already holds it" check, which for a condition
+    the "has it already" check covers (the spell's effect is the condition); the other riders' tests hold it.
+- `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`): before, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.0%,
+  haunted house 0.0% at each; after, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.5%, haunted house 0.0% at each,
+  no failures. Normal stays far under the 15-45% target (reported, not tuned).
+- Tests: `ViciousMockeryTest` (4), `ViciousMockeryWorthTest` (5), `SaveRiderReadTest` (2, one a table of 6);
+  `ShippedSpellsTest` (Vicious Mockery read with its rider), `SpellSaveReadTest` (a rider not played, told at its
+  piece), `SmartPlayParityTest` re-pinned. Mutation (`mutate1.py`, `mutants-1.out`): two controls and 28 mutants,
+  each alone, kills counted only by the slice's own test classes; both controls survived and all 28 were killed (the reader's eleven by
+  `SaveRiderReadTest`, `SpellSaveReadTest` and `ShippedSpellsTest`; the play's eight by `ViciousMockeryTest`; the
+  judge's nine by `ViciousMockeryWorthTest`).
+
+D30q, party-policy parity causes (as built, 2026-12-14). Measured with `SmartPlayParityTest`'s seeds and a first
+difference by action (`<scratchpad>/d30q/`: `tsacts.ts`, each decision and action of the old smart bot's runs;
+`actdiff.py` against the Kotlin side's, traced with a throwaway hook that was not kept; `worths-areas.ts`, the old
+judge's worths, threats and each creature's area actions at every turn). One commit per cause.
+- Part 1, a second caster's Shield of Faith and Bless (#261 item 13's owed note). Since item 13 a creature's Armor Class
+  and roll bonuses count each spell once, however many cast it, so a second cleric's Shield of Faith or Bless on a
+  creature another's already holds adds nothing. The judge still weighed it, as the old judge does (its `modifier` case
+  skips only the caster's own). `Judge.worthOn` now weighs a spell's bonuses and held Armor Class as nothing on a
+  creature anyone's same spell holds, slotted or free; its base Armor Class, toughness, mark and favor keep the
+  caster's own check. Deliberate difference (old-judge bug, the owner's standing rule). Oracle `oracle-a.ts` (`.out`),
+  the cleric companion knowing Shield of Faith beside a goblin, a wizard player: Shield of Faith on the player another
+  cleric wards, 0.935 there (0.309 with the fighter), nothing here; Bless chosen with the player blessed by another,
+  3.230 there, as if no one were, and 0.710 here, the cleric's own blessing alone (the old value of Bless at the
+  cleric alone in that fight). The old game's own picking already skips anyone's blessed, so it weighed blessings it
+  then didn't give.
+  - Measured: smart parity Story 123, Normal 122 to 121, Hard 121. Lost: Normal `bot-46`, that very bug. The player
+    cleric's turn: the old judge weighs Bless 3.095, counting the two allies the cleric companion already blessed, the
+    pick then adds only `companion-2` and casts; here Bless is 1.265 and the player heals `companion-3` (2 Hit Points)
+    with Healing Word, 1.613, beside Sacred Flame. Gained none. `dndBot --check` (200 smart runs, `RE_ROLL_ROOTS=plugins`)
+    before and after: goblin ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no failures.
+  - Traced, no change: Shield of Faith on another ally (`bot-144`, `bot-176`, `bot-97`) comes from the old threat each
+    target is weighed by, which counts area actions not played here, each twice (two foes caught): at `bot-176` the
+    player bard and the druid companion at 14.4 (Thunderwave), 3.75 here, so the old paladin wards the druid (1.24)
+    where this one casts Divine Favor; at `bot-97` the player at 14.4 (Thunderwave), so the old cleric wards it with its
+    Bonus Action (1.38) beside its crossbow (0.81) rather than cast Guiding Bolt (1.58), which this one casts; at `bot-144` the dragonborn cleric at 8.25 (its Breath Weapon, halving to 4.125
+    as a goblin drops), 3.36 here, so it wards itself (0.61) where this one wards the wizard. This settles D30o's
+    inference. Owed with those actions (Thunderwave's lane; the Breath Weapon).
+  - ~~Owed: Aid's raised maximum is weighed nothing only where the caster's own Aid holds, though a creature's maximum
+    also counts each spell once; and Mage Armor on a creature another's holds is weighed (`PartyWardTest`).~~ Settled
+    by part 4.
+  - Tests: `PartyClericSpellsTest` (5: Shield of Faith on a player another cleric wards, on a wizard player another
+    cleric blesses, on a cleric player its own Bless holds; Bless with the player blessed by another, and by no one).
+    Mutation (`mutate-a.py`, `mutants-a-*.out`): a control and 27 mutants, each alone; the control survived, 20 killed
+    by `PartyClericSpellsTest`, six by the earlier judge tests (the floor at half an average foe's round and the ranking
+    by `PartyCastTest`, the caster's own check by `PartyWardTest`, the free cast by `FreeHuntersMarkPolicyTest`,
+    `mutants-a-others.out`, `mutants-a-free.out`), one equivalent (a negative worth summed: a gift is never worth less
+    than nothing).
+- Part 2, Alert's Initiative swap (D30n's 7, 5 and 5 seeds), traced, no change: the digest's first difference is the
+  dice after the player declines the swap, as the companions' turns run inside that step. By action, every such seed
+  plays the same Initiative order and goes out of step at a companion's choice, each a cause recorded elsewhere:
+  `bot-62` a sorcerer's crossbow after Innate Sorcery (D30o), `bot-138` and `bot-153` Entangle and `bot-156` a
+  Goliath's ancestry (not played here), `bot-181` Dissonant Whispers (not played), and on Story `bot-144` Ray of
+  Sickness against Hideous Laughter (not traced) and `bot-186` Command (D30l2).
+- Part 3, the player's Shield, measured, not built: the old game asks the player (`dnd5.5e:reaction:player`) in 3, 6
+  and 6 of the 200 runs (Story, Normal, Hard), where here it is taken unasked (D21e's deliberate difference). With each
+  ask folded into the step before it in the old digests (`shieldgain.py`), no seed matches: each goes out of step
+  elsewhere first or later, `bot-163` at Ray of Frost against Fire Bolt (D30o), `bot-133` at Innate Sorcery, `bot-96`
+  and `bot-83` at the Spell Scroll, `bot-100` at Ray of Frost, `bot-80` and `bot-142` at a companion's dice before the
+  ask, Hard `bot-194` making a character. Asking would gain no seed now, add a decision and a resume kind, and change
+  the random bot's draws, so it stays owed with D21e's item (asking the player before a reaction).
+- Part 4, a second caster's Mage Armor and Aid, part 1's bug in the judge's other two once-a-source gifts: a creature's
+  base Armor Class from a spell and its Hit Point maximum count each spell once (#261 item 13), so another's Mage Armor
+  or Aid already holding it leaves nothing to add. `Judge.worthOn` now weighs a ward's base Armor Class, and the raised
+  maximum of a spell's toughness, as nothing where anyone's same spell holds the creature; Aid's healing is weighed as
+  before, as it still heals up to the maximum. Deliberate difference (old-judge bug). Oracle `oracle-aid.ts` (`.out`),
+  the level 3 Life cleric companion with its level 1 slots and Channel Divinity spent beside a goblin: Aid with a wizard
+  player another cleric's Aid raises, at its raised maximum of 13, is -0.397 there (as if no one had aided it) and
+  -0.556 here, the old value of Aid at the cleric alone in that fight; no one aiding it, -0.397 on both. Mage Armor on a
+  wizard another's holds was weighed -0.491 there and is nothing here (`PartyWardTest`, its expected value from the
+  rule, as the cast is then worth nothing and pays no slot).
+  - Measured: smart parity unchanged (Story 123, Normal 121, Hard 121), none gained or lost. `dndBot --check`: goblin
+    ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no failures, as before.
+  - Tests: `PartyClericSpellsTest` (2: Aid with the wizard player another's Aid raises, and with no one's),
+    `PartyWardTest` (Mage Armor where another's holds, now nothing). Mutation (`mutate-b.py`, `mutants-b-*.out`): a
+    control and 27 mutants, each alone, kills counted by these two classes; the control survived, 26 were killed, one
+    equivalent (a negative worth summed, as in part 1).
+- Part 5, Hunter's Mark cast with a use of Favored Enemy off a fresh turn (`bot-0`, `-63`, `-151`, `-197`, `-199`). The
+  census of first differences by action after part 4 (`ad2-*.txt`), largest first: a companion barbarian walking to
+  its axe where the old one shoots (`bot-32`, `-71`, `-81`, `-88`, `-126`, `-167`, each difficulty: D30j2's deliberate
+  difference), the player's Spell Scroll (7, 5, 5: owed to D36), then this, beside Entangle (`bot-138`, `-153`, `-191`),
+  Dissonant Whispers (`bot-181`) and Command (D30l2). The policy counted a levelled spell cast without a slot as
+  spending one, so a ranger whose action was spent (Cure Wounds first, at `bot-197`) or that was keeping its last
+  slot for healing never marked with its use; the old policy counts a slot only where the cast costs one. Now a cast
+  `free` spends no slot (`PartyPolicy.spendsASlot`). A Kotlin bug alone, no difference. Oracle `oracle-free.ts`
+  (`.out`), the old policy in `bot-197`'s state at the ranger companion's first turn: with its action spent, the mark
+  with a use (with one slot left too); fresh with the player unhurt and one slot left, the mark with a use; with its
+  action spent and no use left, it passes.
+  - `bot-0`, `-63` and `-199` still differ there: the old ranger casts the mark with a use again on a foe already
+    bearing its moved mark, D30l3's deliberate difference (the moved mark counts as held here).
+  - Measured: smart parity Story 123, Normal 121 to 122 (`bot-151` gained, its ranger now marking with its action
+    spent), Hard 121; none lost. `bot-197` and Hard `bot-151` now go out of step later (the Spell Scroll; the player's
+    Dodge). `dndBot --check`: goblin ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no
+    failures, as before.
+  - Tests: `FreeHuntersMarkPolicyTest` (3: its action spent it marks with a use; knowing Cure Wounds with its last
+    slot it still does; with no use left it spends no slot and passes). Mutation (`mutate-c.py`, `mutants-c-*.out`): a
+    control and 26 mutants of the party policy's slot planning; the control survived, 12 killed by
+    `FreeHuntersMarkPolicyTest`, 13 by the earlier policy tests (`mutants-c-others-*.out`: `PartyCastTest`,
+    `PartyHealTest`, `PartySpellTest`, `PartyClericSpellsTest` and others). One survives: the plan without a slot
+    finding no free cast among its Bonus Actions, which shows only where a slotted action's worth falls between the
+    weapon's and the weapon's with the mark; no test sets that up.
+
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
 early end and no extending, so those tests take their expected values from the rule's text.
@@ -6257,6 +6635,48 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
   (`mutate-hm-a.py`, `mutants-hm-a{1,2,3}.out`): 28 and two controls, all killed, four after tests added for them (a
   mark of the weapon's type, two effects of one source, a foe resisting Force, the stored dice). Measured: parity 108,
   108, 109 (the free cast, 133 of the old 139 casts, is part 3b); defeats Story 0, Normal 2, Hard 8, no failures.
+- Part 3b, Favored Enemy's free Hunter's Mark. Oracles `oracle-hm.ts` (`.out`, the casts and the judge) and
+  `oracle-free.ts` (`.out`, what is offered, the rests, and a second spell known). The feature reader plays
+  `freeCast: { resource: <id> }` when the id is the feature's own resource: its spells, the playable ones of its first
+  level as for its prepared spells, gain `Passive.FreeCasts` (the pool and the spells). `true`, `shortRest`, `atWill`,
+  a spell-by-spell map, a map without `resource` (Ascendant Step's `self`) and the keys `minutes`, `slotLevel`, `self`,
+  `perLevel`, `whileIn`, `bonusAction` and `count` are told, as is another feature's pool. Offered: on its turn, for a
+  spell cast without an attack roll or a saving throw at one creature, one `TurnChoice.Cast(free = true)` at each
+  creature in reach, while a use is left, the part of the turn the spell takes is left and no effect bars spells; all
+  of them before every other spell's choices, as the old game's actions list them; a slot spent this turn does not stop
+  it. Cast, it spends the part of the turn and one use (`ResourceSpent`, the pool's name), gives the caster's hiding
+  away, and its Concentration and mark come from `spell:<id>:free`, as the old game's. The judge prices a use at 0.15
+  of the reference in place of the slot. Option ids and the save's choice record follow the old game's
+  (`spell:<id>:free|<target>`; `free` written only when true, read as false when absent). DndView words: "Hunter's
+  Mark (free): <target>"; the log's "<ranger> uses favored enemy." comes from the resource's name. A Short Rest gives
+  back no use (the rest's event carries the one spent), a Long Rest all.
+  - Deliberate difference (an old-engine bug, fixed here): the old judge counts a foe as already marked only by the
+    same way of casting, so on the next turn it weighs marking the goblin it marked with a use, cast again with a slot
+    (1.557), as much as a fresh foe, and the other way round (1.427). Here a mark of the same spell, cast either way,
+    makes casting it on that foe worth nothing (`FreeHuntersMarkPolicyTest`).
+  - Not modelled: the old game's `castLeveled` turn mark, read only by Quickened Spell (D34).
+  - Owed: moving the mark to another foe once its bearer drops (the old `lasting:` action, an effect moved without a
+    new cast, which the old ranger takes where this one casts again; since D30l3 it plays, "Moving a mark" there);
+    the sheet's "Hunter's Mark (free)" spell row and
+    its concentration tag, still set aside in `RecordedMomentsTest` (an app test); a free cast of a spell of more than
+    one target, an area, an attack or a save (none ships with a resource).
+  - #237: the black-box cases now agree past the step-6 cast ("Sera uses favored enemy."): smart story, normal and hard
+    bot-0 first differ at "Ivy keeps up Rage." (D30j2's deliberate difference), random-normal-bot-21 agrees to its
+    end, smart-normal-bot-1 agrees through its ranger's free cast and first differs at a companion's Ray of Frost (its
+    party agrees to step 14). `DndBlackBoxPartsTest`'s pins move with it (the owner approved that edit in the app
+    module), each with its new first difference: Extend Rage (D30j2's deliberate difference) at bot-0's three, then
+    the old ranger moving its mark, owed above; the recorded wizard companion's Ray of Frost where Bram shoots his
+    Light Crossbow here (companion tactics, the D&D track's) at smart-normal-bot-1. On `u8a`, companion-3's
+    short-rest `rested` now carries `favored-enemy: 1`.
+  - Tests: `FreeHuntersMarkTest` (10), `FreeHuntersMarkPolicyTest` (9), `FavoredEnemyRestTest` (2), `FreeCastReadTest`
+    (6), `ShippedFavoredEnemyTest` (1), a `TurnWordsTest` case; the golden kinds gain a turn offering a free cast
+    (39 lines added, none lost; the first golden is byte-identical). Mutation (`mutate-free.py`,
+    `mutants-free-{1,1b,2,3,4,5}.out`): 31 and three controls, all killed, one after a test added for it (any spell
+    cast with the use, killed by a ranger knowing Cure Wounds too); the controls survived. Measured against the base
+    (`base/` and `c3b/` traces): 190, 185 and 185 of 200 smart runs unchanged, every change a ranger's free cast; the
+    TS parity count read 26 of 200 at each difficulty with options set aside, a misreading corrected by D30n (the
+    measuring driver drew S10's rests and gear actions, which the bot never draws); defeats Story 0, Normal 2, Hard 9,
+    no failures.
 
 D30m, a variant's Fighting Style feat (as built, 2026-12-10), a companion gap U10a's trace found. Oracle
 `<scratchpad>/vf/u8-trace.ts` (`u8a-ts.out`, the U8a trace driver with its `advanced` printout of each level-up's
@@ -6314,6 +6734,1829 @@ answers): seed `u8a` of the goblin ambush through camp.
   ability told again, and an ability read unchecked. All killed, sameness and the order after the tests added for them;
   the control survived.
 
+Potion healing cap (as built, 2026-12-12), from the Kotlin audit of 2026-12-10 (#237). Oracle
+`<scratchpad>/potcap/oracle.ts` (the fighter's potion drunk between choices at 14, 13, 12, 11, 0, -3 and -20 of its 12
+Hit Points, and at 5 with 5 Temporary Hit Points). No main code changes.
+- What the oracle shows: at 0 to the maximum, the old game and this one heal the same, capped at the Hit Points missing.
+  Hit Points below 0 count as 0 in the old game, and can't happen here (`Actor` keeps them at 0 or more). Temporary Hit
+  Points play no part in either. Both cap against the maximum with what effects raise it by.
+- Deliberate difference (an old-engine bug, fixed here): above the maximum, the old game's potion drunk between choices
+  heals a negative amount (`healed` of -2 at 14 of 12), and its fold then lowers the drinker to its maximum, so a potion
+  of healing takes Hit Points away. Its own healing in a fight (the effects' `heal`) keeps the amount at 0 or more, as
+  this game's one cap does for both ways of drinking (`healedBy`): here it heals 0, keeps the drinker at 14, and the
+  potion is still used up. The old game offers that drink hidden, so an answer to the hidden option reaches the bug;
+  here it is not offered at all (D22, "Drink at full health"), so only the effect applied directly reaches it. Here Hit
+  Points can stand above the maximum only once an effect that raised it ends, as the
+  fold doesn't lower them then; that is not this slice's (settled by T15 step 2).
+- Tests: `DrinkTest` gains "a potion drunk above the maximum heals nothing and takes nothing away". Mutation
+  (`potcap/mutate.py`, `mutants-{1,2}.out`): 26 and a control against `DrinkTest` alone; 22 killed, one did not compile,
+  and three survived, explained: two are equivalent (Hit Points floored at 0, or kept to the maximum, before the room
+  is taken: here they are never below 0, and above the maximum the floor at 0 gives the same), and the fold keeping the
+  higher of the Hit Points and the healing is killed by the fold's own `HealingTest`. Removing the floor at 0, which
+  every earlier `DrinkTest` case let live, is now killed. The control survived.
+
+Unarmored Defense (as built, 2026-12-12), the AC formulas D9a left owed, for the Barbarian's and the Monk's. Oracles
+`<scratchpad>/unarmored/oracle.ts` (`.out`: the old game's `bestAc` with the shipped features' passives, in and out of
+armour, with a shield trained and not, a low Constitution or Wisdom, Mage Armor beside it, and the test's own numbers)
+and `camp.ts` (`camp.out`: s10f's party at the camp).
+- Read: a feature's `acFormula` modifier with `unarmored: true` plays as `Passive.UnarmoredDefense(base, added,
+  withShield)`, its base and the abilities whose modifiers it adds; `noShield` makes `withShield` false. Any term but
+  an ability modifier and a `min` are told, and the modifier left out whole; one without `unarmored` (Armor of Shadows,
+  Draconic Resilience) is told whole, as before.
+- Played: wearing no armour, a character's Armor Class is the best of 10 plus Dexterity and each Unarmored Defense, the
+  Monk's only with no shield held, the Barbarian's with one; a trained shield's bonus is added to either. In armour the
+  armour's, however good the formula would be. Effects' bases (Mage Armor) are still weighed against it.
+- Deliberate difference (an old-engine bug, fixed here): the old game applies an `acFormula` written without
+  `unarmored` over armour too (its own "shortcut" note: Mage Armor's rule is not checked). Seed s10f's companion-1, Sera,
+  a level 2 warlock in studded leather with Armor of Shadows, has 15 there (13 plus Dexterity) where the armour gives
+  14; here 14, and the invocation is still told, not played (the D30 note above). This was #237's "s10f camp
+  companion-1 AC 14 vs 15", not the monk's.
+- The level 2 wizard's Armor Class on smart-hard-bot-0 (12 against 13) already agrees since S10's Ring of Protection;
+  its party pin is null.
+- #237: the monk companion's Armor Class is 15, as recorded, so the party agrees to the end in answer-forms,
+  not-a-choice, rest-and-sheet, haunted-house random-hard-bot-2 and restart, and in random-normal-bot-2, map-move and
+  save-load-in-combat it first differs only after the log does (steps 14, 7 and 9).
+- Tests: `CharacterUnarmoredDefenseTest` (8), `UnarmoredDefenseReadTest` (4). Mutation (`unarmored/mutate.py`,
+  `mutants-{1,2}.out`): 26 and a control against those two classes alone, all killed, the base after a test added for
+  it (a base other than 10); the control survived. Two guards in the reader that the passive reader's own `allPlayed`
+  already holds were taken out.
+
+D30p, Thunderwave (as built, 2026-12-14). Oracles in `<scratchpad>/d30p/`: `census.ts` (`census-{story,normal,hard}.out`:
+every Thunderwave the old smart bot's party cast, 200 runs from `bot-0`: all with a level 1 slot, each catching the
+chief alone, no friend caught, some pushes blocked), `oracle.ts` to `oracle6.ts` (`.out`: offers, the aim decision,
+casts, pushes, an upcast, friends caught, the judge's worths and threats, the policy's picks and aims), `judge-at.ts`
+and `case-at.ts` (the old judge's values along a seed's run or a black-box case's answers). Mutants `mutate.py`
+(`mutants.out`, `mutants-2.out`).
+- Model: `Spell.Resolution.Save.area` is a sealed `Area`: the `Sphere` it was (Sleep's) or a `Cube(side)` that starts
+  at its caster and catches every creature in it, the caster's side too. `OnFail.Damages` gains `upcast` (dice each
+  higher slot adds; `Spell.upcasts` reads it) and `halved` (half the damage, rounded down, on a success), and its
+  `Rider` gains `PushedAway(feet)`. The spell's range is the cube's side, so it is offered while a foe the side knows
+  of stands within 15 feet, not behind Total Cover, with each higher slot left as its own choice (`|aim|2`).
+- Reader: a `cube` from `range: self` reads as the cube (`AimFile`); of the caster's choice it is told whole, any other
+  shape from the caster at its shape. `onSuccessDamage: half` reads as halved where the spell is aimed at an area; at
+  one foe it is still told (`activation.resolution.onSuccessDamage`) and the spell does not play, so Dissonant Whispers,
+  Inflict Wounds and the like stay unplayed (Owed). A damaging save takes its `upcast.perSlotLevel.addDice`. A failure's
+  `forcedMove` `away` of whole feet reads as the push; a pull, a random move, `maxSize`, `largerBy`, `option` and
+  `fromObject` are told and the spell plays without it.
+- Aiming: the eight neighbours of the caster on the map, clockwise from north, each with whom the cube there catches
+  (`Area.fromSelf`) among those the side knows of, each foe scoring 1 and each friend 2 against, the best first and the
+  first of equals first; the rules' aim takes the first while it scores above 0, else turns back. The caster never
+  stands in its own cube, so the old score of 3 against for it is not modelled.
+- Cast: the slot is paid, 2d8 (1d8 more a level above 1) rolled once, then each living creature in the cube, of either
+  side, in the Initiative order, not behind Total Cover from the square aimed at (the caster's neighbour, as the old
+  game measures it), makes its Constitution save: a failure takes it all and is pushed 10 feet straight away from the
+  caster, a square at a time on each axis, stopped by the map's edge, a wall or another living creature, even when the
+  damage dropped it; a success takes half. A friend takes the party's share of it, as of any damage.
+- Judge: aimed as the rules aim it, each foe caught is worth what it likely loses (half on a success), each friend
+  caught costs 1.5 times its share of Hit Points lost times the greater of its round and an average foe's, nothing on a
+  friend already down (the old judge's friendly fire; its extra for the judging creature itself is unreachable, as the
+  caster is never caught). The push is worth nothing. A creature's round counts an area's damage on two foes while two
+  are left (`AREA_CATCHES`), as the old judge counts it. The party policy never takes an area whose best aim scores 0
+  or less, whatever it is worth.
+- View: a cube from its caster names each neighbour by its way ("North-east"), and every area's options name the
+  caster's own side apart ("catches Goblin Warrior, and also Hollis Brand", "catches only your side: Hollis Brand").
+- Deliberate difference (old-engine bug, the owner's standing rule): the old game works every push of one cast out
+  from the board as it stood before the cast, so a creature is stopped by the square a creature pushed before it has
+  just left. Here each push sees where the earlier ones were left (`ThunderwavePushTest`'s "pushed first leaves the
+  way open" and "a friend behind a goblin"; expected values from the rule's text). The census shows no cast where it
+  matters.
+- Not modelled, as in the old game: the boom heard 300 feet off and unsecured objects pushed. Out of a fight the spell
+  reads as before (its `scene` aid).
+- Owed: half damage on a success at one foe (above); a push only of some sizes or picked as an option; a pull; the
+  Dragonborn Breath Weapon (behind the lost Hard `bot-106`) and Chromatic Orb (behind the lost `bot-7`), still unplayed.
+- Saves: no new kind. The aim's square and whom it caught are `AimArea`'s and `CastInArea`'s as they were.
+- Measured: smart parity (`SmartPlayParityTest`, re-pinned) Story 123 to 126, Normal 122 to 125, Hard 121 to 122.
+  Gained: `bot-69` (all three) and `bot-97` (Story, Normal), the player casting Thunderwave as recorded; `bot-117`
+  (Story, Normal), a companion's Thunderwave pushing the chief from 6,3 to 7,2 as recorded, after which the barbarian
+  player shoots its crossbow as recorded where it walked to its battleaxe; `bot-130` (Hard), a companion's Thunderwave
+  as recorded; `bot-20` (Story, Normal), the gnome wizard companion firing Fire Bolt in round 2 as recorded where it
+  spent a slot on Ray of Sickness, as the party's round, now counting its Thunderwave, lowers the fight's pressure and
+  raises the slot's price. Lost: `bot-7` (Story, Normal), the wizard companion casts Thunderwave at the chief in round 2
+  where the old one cast Chromatic Orb, not played here (before, its Poison Spray missed and drew the dice the old orb's
+  miss drew); `bot-106` (Hard), the bard companion, its round now counting Thunderwave (14.4), cures itself (3.996)
+  rather than the dying wizard (3.989), where the old judge weighs the wizard's cure at 6.78, its round 7.98 with its
+  Dragonborn Breath Weapon, not played here (5.20 without it, as here). `DndBlackBoxPartsTest`: random-hard-bot-45's
+  party now first differs at step 4, not 5 (owner approved): Bram, knowing Thunderwave, mocks a goblin in round 1 where
+  it shot its crossbow, and the goblin then misses Oren, recorded down there; its log already differed at step 4.
+  `RecordedHeroBuiltTest`'s story-only spells lose Thunderwave. Defeats, `dndBot --smart --check` (500 runs,
+  `RE_ROLL_ROOTS=plugins`), before and after: goblin ambush Story 0.0% and 0.0%, Normal 0.6% and 0.8%, Hard 3.8% and
+  3.8%, haunted house 0.0% at each, no failures, inside the bands.
+- Tests: `ThunderwaveCastTest` (8), `ThunderwavePushTest` (10), `ThunderwaveAimTest` (10), `ThunderwaveWorthTest`
+  (15), `ThunderwaveReadTest` (9), `AreaChoicesTest` (2 more), `ShippedSpellsTest` (Thunderwave as read; `SpellSeen`
+  now sees a save's slot damage and its half), `SpellStepsTest` and `SpellsNotPlayedTest` (a save's added dice and
+  Fireball's half no longer told). Mutation: three controls and 40 mutants, each alone, kills counted only by these
+  classes; the controls survived and all 40 were killed, four after tests added for them (cover from the square aimed
+  at, not the caster; the far corner of the map; a friend dealing less than an average foe; a sphere beside its caster
+  named as on the map).
+
+Even-sided areas cover their true size (as built, 2026-12-19; owner's decision, the standing rule on bugs the old game
+shares). The old game, and `grid/area/Area.kt` after it since D4b, play a cube as every square within half its side of
+the square aimed at, never less than one square each way: a 20-foot cube spans 5 by 5 squares (25 feet), a 10-foot one
+3 by 3 (15 feet) and a 5-foot one 3 by 3 too. A cube now spans its side in whole squares (`Area.Shape.Cube.squares`):
+an odd number centred on the square aimed at, as before for 15 and 25 feet; an even number with the square aimed at the
+north-west of its four middle squares (`firstFrom`), so a 20-foot cube aimed at 7,3 spans columns 6 to 9 and rows 2 to
+5. A cube from its caster touches the caster the way it is aimed and is centred across it, the caster's row or column
+the north-west of the two middle ones for an even number (`fromSelf`); Thunderwave's 15 feet lie as before. The rule
+keeps every placement reachable by aiming at a square, as the 2024 rules let a cube's point of origin lie anywhere, and
+the policy aims it as any area, at each square in range.
+- Even-sided areas the game plays: none yet on this base (Thunderwave, the one cube played, is 15 feet); Entangle's 20-
+  foot cube (D30r) is the first, and the reader plays no other cube round a point. Spheres, emanations, cones, lines,
+  rings and walls are measured otherwise and are unchanged.
+- Deliberate difference: the old game's cubes of 5, 10, 20, 30 and 40 feet cover more squares (expected values in
+  `AreaCubeTest` from the rule's text). Parity: no seed moved (Story 126, Normal 125, Hard 122), no black-box pin moved;
+  nothing played had an even-sided area. Mutation (`mutate-area.py`, `mutants-area.out`): a control and 7 mutants, the
+  control survived and all 7 were killed by `AreaCubeTest` (and the Thunderwave tests).
+D30r, Entangle (as built, 2026-12-19). Oracles in `<scratchpad>/d30r/` (copies in the coordination folder's `d30r/`):
+`census.ts` (`census-{story,normal,hard}.out`: every Entangle the old smart bot's party cast in 200 runs from `bot-0`,
+the same five seeds at each difficulty, `bot-99`, `-138`, `-153`, `-191` and `-194`, each catching one or two goblins
+and no friend, and no creature ever breaking free), `positions.ts`, `trace.ts` (a seed's run, each answer and its
+events), `oracle-cast.ts`, `oracle-aim.ts`, `oracle-free.ts`, `oracle-held.ts`, `oracle-move.ts`, `oracle-search.ts`,
+`oracle-search2.ts`, `oracle-wall.ts` and `oracle-worth.ts` (`.out` each), over `lib.ts` (an open arena, the pregens,
+a scripted die and the frame loop). The Kotlin side was traced with a throwaway test, not kept.
+- Model: `Spell.Resolution.Save.RoughCube(side)`, a cube round a point in range whose ground is Difficult Terrain while
+  its caster concentrates and which catches every creature in it as it is cast but the caster. `OnFail.Afflicts` gains
+  `breaksFree`, a skill: such a condition is saved against no more, and the creature can take its action to make a
+  check with the skill against the caster's spell save DC instead. An effect gains `escape` (`ActiveEffect.Escape`,
+  the skill and the DC); `Modifier.RoughGround(at, side)`, on the caster, is the ground. `TurnChoice.BreakFree`
+  (`tactic:collect|<caster>|<source>`, "Break free (Strength (Athletics), DC 13)") is offered after the Dodge and any
+  shake to a creature an escape holds, one for each such effect.
+- Size: the cube spans its true 4 by 4 squares, the square aimed at the north-west of its middle four, both whom it
+  catches and its ground ("Even-sided areas cover their true size", the commit before this one; the owner's decision
+  of 2026-12-19). The old game plays it as the 5 by 5 squares within 10 feet of the square aimed at, so the expected
+  values of every test that depends on its size come from the oracles run against a copy of the old rules with the
+  cube's and the ground's squares set to the true size (`<scratchpad>/tsmod`, its `grid.ts` cube and `zones.ts` ground
+  only; `true/*.out`), the rest from the old rules as they are.
+- Reader: a cube round a point in range (`range` a number, `area.shape: cube`) reads as `Aim.CubeAt`; it plays only as
+  Entangle's, a failed save's `zone` of kind `area` held with Concentration whose radius is half the cube's side, and
+  the activation's `area` of `terrain: ground` and nothing else (`RoughGroundFile.kt`). A failed save's pieces are
+  read as conditions or that zone (`FailureFile.kt`). A condition's `escape` of an ability and a skill of it reads as
+  `breaksFree`, beside no `repeatSave`, shake, damage ending or second failure. Told and not played: a cube round a
+  point without the zone or the ground, a zone of another size, kind or duration, ground of ice or ground that does
+  anything else, an escape with its own DC, free, or of another ability, a zone beside any other area, ground beside a
+  damaging save, and a cube round a point at a damaging save (Fire Storm stays unplayed). Black Tentacles, Web and
+  Grease stay unplayed at their ground's other keys.
+- Aiming: every square on the map within the spell's 90 feet, row by row, each with whom the cube there catches among
+  those the side knows of, each foe counting 1 and each of the caster's side 2 against, the best first and the first of
+  equals first; the rules aim at the first while it scores above 0, as for any area.
+- Cast: the slot is paid, the caster's Concentration begins (ending any it had), the ground is left on the caster
+  (`RoughGround` at the square aimed at), then each living creature in the cube, of either side, in the Initiative
+  order, not behind Total Cover from the square aimed at, saves with Strength: a failure leaves it Restrained while the
+  caster concentrates, at most a minute, with the escape; a success nothing. The ground is left whether anyone fails or
+  not, and ends with the caster's Concentration, as the hold does.
+- Ground: each square of it is Difficult Terrain to every walker, foe and friend (`RoughGround.kt`, `DndState.ground`):
+  in the squares a creature can move to, the walk still to go when it steps toward a foe and the square it prefers off
+  difficult ground, and the walk to the nearest unseen square when a party member searches in fog. A climber crosses
+  it at no extra cost, as it crosses the map's.
+- Breaking free: the creature's action, a check with the skill against the DC (an Athletics check, helped as any), a
+  success ending every effect of that source and caster on it (`EffectEnded`). The rules' policies never take it for a
+  creature they play, as the old tactics set every tactic but the Dodge aside before choosing (`EntangleBreakFreeTest`:
+  a held goblin shoots or strikes, a held wizard companion casts Magic Missile).
+- Judge: aimed as the rules aim it, each foe caught is worth the chance its save fails times Restrained's share of its
+  round (0.45) of the greater of its round and a quarter of an average foe's, for the whole fight (a held creature saves
+  no more), nothing on one Restrained already; and that chance times a twentieth of its round for the ground, held
+  already or not; a friend caught is worth nothing; less the slot's price. Entangle deals no damage, so no creature's
+  round counts it.
+- View: the ground is told "Entangle takes hold in a 10-foot radius." and a hold "Goblin Warrior 1 is restrained.", as
+  the old game tells them; the aim's squares are named as on the map, the caster's side apart; the break-free option
+  "Break free (Strength (Athletics), DC 13)".
+- Deliberate differences: (1) the caster is never caught in its own cube ("each creature (other than you)"), where the
+  old game restrains a caster standing in it and scores it 3 against; (2) no ally beside a held creature is offered to
+  free it ("Free <ally> (Strength (Athletics), DC 13)" in the old game, its own check freeing the held one), as the
+  rule lets only the creature itself break free; (3) the check is told "Athletics check: rolled ..." where the old game
+  told "<creature> frees <creature> check: ...". None reaches the census: no cast caught its caster or a friend, and no
+  one broke free.
+- Saves: no new event or frame kind. Additions: the effect's `escape` (written only where there is one), the modifier
+  `roughGround` and the turn choice `breakFree`, each sampled in `every-dnd-kind.json` (74 lines added, none changed);
+  the first golden save is unchanged.
+- Measured: smart parity (`SmartPlayParityTest`, re-pinned) Story 126 to 127, Normal 125 to 126, Hard 122 to 123:
+  `bot-191` gained at each, a companion's Entangle catching the chief as recorded. The other casts go out of step
+  elsewhere: `bot-138` at its cast, as the true size cannot catch both the goblin on 10,2 and the chief on 6,3 that
+  the old 5 by 5 caught (with the old size it went on to the player's Spell Scroll of Magic Missile); `bot-153` later, at the
+  paladin companion's Lay on Hands, not played here; `bot-99` before its cast, at a companion's first walk; `bot-194`
+  makes a character. None lost. `DndBlackBoxPartsTest` unchanged. Defeats, `dndBot --check` (200 smart runs,
+  `RE_ROLL_ROOTS=plugins`), before and after: goblin ambush Story 0.0% and 0.0%, Normal 1.0% and 1.0%, Hard 4.5% and
+  4.5%, haunted house 0.0% at each, no failures.
+- Owed: Web, Grease and Black Tentacles (ground that acts on those entering or ending a turn in it); the Free option
+  of an ally if a later rule lets one free another; Fire Storm (a damaging cube round a point); the board drawing the
+  roughened ground (it draws the map's own difficult squares), and the caster's line in the party panel, which reads
+  "affected by Entangle" for the ground left on it.
+- The ground and the hold end with the fight, as every effect and Concentration do (`EntangleGroundTest`).
+- Tests: `EntangleCastTest` (7), `EntangleAimTest` (8), `EntangleBreakFreeTest` (9), `EntangleGroundTest` (12),
+  `EntangleWorthTest` (11), `EntangleReadTest` (14), `ShippedSpellsTest` (Entangle as read), `EffectLinesTest` (2 more),
+  `TurnWordsTest` (1 more), `AreaChoicesTest` (1 more), `DndSavedAsJsonTest` and `EveryKindSampledTest` (the
+  additions). Mutation (`mutate.py`, `mutants-*.out`): two controls and 38 mutants, each alone, kills counted only by
+  these classes; the controls survived and all 38 were killed (rerun on the true size), five after tests added for them
+  (the walk still to go through the ground, the search walk through it, a friend caught among eight goblins, a hold
+  lasting the whole of a long fight, a zone not held with Concentration).
+
+T1, `DndSystem.kt` and `Judge.kt` split by responsibility (as built, 2026-12-19). A move with no behaviour change, so
+the later lanes (party, monsters, spells, reactions) stop colliding in two files; it pays round 9's owed size note for
+those two (`CharacterBuild.kt` stays owed).
+- `DndSystem.kt` (708 to 337 lines) keeps the seam's overrides, the policy's dispatch and the definition; its frame
+  `when` is one line a frame, each delegating. Out of it: `TurnChoiceTaken.kt` (what a turn choice does, and what
+  follows acting), `AttackSteps.kt` (the roll, the reroll, the kept miss, the hit and miss dealt, the masteries, a thrown
+  weapon landing), `MoveSteps.kt` (where to, the walk, its end, the escape) and `TurnSteps.kt` (what a turn offers,
+  whether it goes on, the look at the fight, the turn's end). The members that read the rulebook take it as a parameter.
+- `Judge.kt` (611 to 197 lines) keeps the class, its figures in the same order, `worth`, attacks, Dodge, potions and the
+  shared measures (hurt, heal, a round's reference). Out of it, as `Judge` extensions: `SpellWorth.kt` (riders, saves,
+  areas, darts, gifts and marks, and how much a condition hampers) and `FeatureWorth.kt`. A weight used by one file now
+  lives in it; those used by two stay on `Judge`'s companion. Every expression is moved character for character.
+- Parity: no seed moved (Story 127, Normal 126, Hard 123), no black-box pin moved, golden saves and samples unchanged.
+- Tests: two added where a mutant showed an untested line: `MasteryQueuedTest`'s Concentration save before the
+  mastery, and `TacticalTest`'s rows for a spell's command (tactical) and a mark's hindrance (the player's). Mutation
+  (`<scratchpad>/t1/mutate.py`, `mutants.log`), a defect planted in each new file and in the dispatch kept: a control
+  and 15 mutants, each alone, kills counted by the dnd and dnd-files test classes. The control survived and all 15 were
+  killed, two only after the tests above were added.
+- Validator's fixes (2026-12-19). The eleven extensions used only in their own file (`saveRiderWorth`, `areaWorth`,
+  `afflictedWorth`, `commandWorth`, `spread`, `worthOn`, `dartDamage`, `sharedHealWorth`, `lastingWorth`,
+  `changesWorth`, `steadyAimWorth`) are private again. Four mutants the validator's round left alive now die, each to a
+  test added for it: the dispatch running the rest of a turn's end as the whole turn's end (`AcidArrowTurnEndTest`, the
+  rest run with the acid still on the goblin), Guiding Bolt's opening without the average foe's floor
+  (`PartyBoltOpeningTest`, a poisoned goblin beside an unhurt one), Action Surge without the average foe's rate
+  (`ActionSurgeTest`), and Preserve Life without its count (`PartyPreserveLifeCountTest`, 21 Bloodied in reach).
+  Oracle `<scratchpad>/t1fix/oracle.ts`/`.out`: the turn's end, the bolt and Preserve Life values are its own (no
+  fighter in those fights); Action Surge's is its value times 47/40, N2's Savage Attacker in the fighter's round.
+  Mutation (`<scratchpad>/t1fix/mutate.py`, `mutants.log`): the four and a control, kills counted by the dnd and
+  dnd-files test classes; all four killed, the control survived.
+
+R1, a Spell Scroll read in a fight (as built, 2026-12-19). Pays D30j4 part 2's owed scroll (the old player sorcerer
+reading the goblin ambush's Spell Scroll of Magic Missile in its first fight). Oracles in `<scratchpad>/r1/`
+(`oracle-read.ts`/`.out`, `oracle-armour.ts`, `oracle-five.ts`, `oracle-133.ts`, `trace.ts`).
+- Read: a magic item's `spell` is the spell a Spell Scroll holds (`EquipmentEntry.spell`), where nothing else of the
+  item casts it; beside a `boundSpell`, an `activation` or a potion's `healing` it is still told. Put together, the
+  item holds the spell (`Item.spell`, `Item.holding`) when the rules play that spell (`Shelf.playedSpell`); a scroll
+  of a spell not played holds none, its spell told on its own entry. Of the SRD's five, Magic Missile's holds its spell;
+  Disintegrate's (a spell not played yet), Teleport's, Detect Magic's and Magic Circle's (spells that do nothing in a
+  fight, never offered) hold none (`ShippedScrollsTest`). Every scroll's `spell` is still told as not played, its
+  spell read all the same (the owner's call, 2026-12-19): what the rules read of it (a darts spell, in a fight) depends
+  on the spell, another entry, and an entry's reader sees only its own item, with no way for the rulebook's assembly to
+  tell without refusing the run short of a kernel seam. So the equipment census keeps its `spell 5` and check-pack its
+  5050 not played; Magic Missile's tell stands for what of it is still owed (reading between fights).
+- Who reads (`system/Reading.kt`, `scrollsToRead`): a character in armour it is trained with whose classes list the
+  spell, the scroll at hand (one offer for several of a kind); a fighter, a cleric (no Magic Missile on the list), a
+  wizard in chain mail, a scroll in the pack, are offered none; a wizard who never learned the spell reads it. With
+  the part of the turn its casting time spends left, nothing barring spells (`Modifier.NoSpells`) and a foe within the
+  spell's range, it is offered as `TurnChoice.Read`, `item:<scroll>|<aim>`, "Read <scroll>: <aim>": all the darts at
+  each foe, chosen one by one, or each at the weakest, whatever slots are left. It is placed among the actions where
+  the scroll comes in what is at hand, as a potion is (`withDrinks`).
+- Reading: where the spell's level is above every slot the reader has (its slots as built, not those left), a check
+  of its spellcasting ability against 10 plus the spell's level comes first (`readingCheck`, told as a plain ability
+  check); a failure spends the action and the scroll. Otherwise the reader's hiding is given away, the darts strike
+  one at a time (a dart's spell is the one the caster knows or else the scroll's, `Rulebook.scrollSpell`), and the
+  scroll is used up once they have (`DndFrame.UsedUp`, after the last dart, as the old log has it). The action is
+  spent; no slot, and not the turn's one slot. Darts chosen one by one: `DndFrame.ChooseReadTargets` and `ReadAt`,
+  `Picking.OfScroll` (the decision `dnd5.5e:targets:<reader>:<round>|item:<scroll>|<count>|<picked>`), the action paid
+  once they are chosen.
+- Worth (`Judge.readWorth`): the darts as Magic Missile's at the same aim, less `AN_ITEM` (0.3, the potion's price,
+  renamed) of the reader's reference, never a slot's price; so with slots cheap (the slot price falls to 0.03 while
+  the party leads) Magic Missile with a slot can be worth more. Threat (`threat`): a scroll the creature can read counts
+  in every reckoning, Free too, while nothing bars its spells, so carrying it raises the reader's reference and the
+  price of its slots. The party policy spends the action on it and never a slot.
+- Deliberate: only a scroll whose spell makes darts is read; a scroll of any other spell the rules play (a save's or
+  an attack's, which would use the scroll's DC 13 and +5 by level, or a gift's) is offered nothing yet and is not told
+  (owed below). The class list is matched by the spell's id, as a class's spell list is built, where the old game
+  matched by the class's slug. The action is spent as the choice is taken, before a reading check is rolled, as every
+  choice's part of the turn is here; the old log spent it after the check (no dice move).
+- Parity (`SmartPlayParityTest`): unchanged at 127/126/123; no seed gained or lost. The named seeds now read the scroll
+  as recorded and go out of step later: bot-133 (all three), bot-83 (Normal), bot-96 (Story, Normal) and bot-197
+  (Hard) at the player's Shield asked as a reaction (D31a, taken unasked here); bot-197 (Story, Normal), bot-83 (Story,
+  Hard) and bot-96 (Hard) at the wizard's level 2 Scholar pick, which the old game asks as `build:player:2:scholar-0`
+  (the choice's written `id`), which the class reader drops and `LevelChoice`'s key names `expertise-0` (the cheapest next
+  parity fix); bot-138 (all three) earlier, at the druid companion's first turn, where the old one casts Entangle and
+  this one does not (its true size, deliberate).
+- Owed: a scroll of a spell with a save or an attack roll (the scroll's numbers), of a gift, and of a level the
+  reader's check makes for a skill (Use Magic Device's `anyScroll`); reading between fights (D43); the sheet's row
+  "Read Spell Scroll (Magic Missile) (1)" under Spells, still set aside in `RecordedMomentsTest`.
+- Decided (owner, 2026-12-19): no scroll goes silent. Telling only the scrolls the rules cannot read needs the spell's
+  entry while the item is read, which the reader seam (one entry at a time) does not give, so the fallback is taken:
+  `spell` is told on every scroll, read or not.
+- Saves: `TurnChoice.Read` (`read`), the frames `chooseReadTargets`, `readAt` and `usedUp`, and `Picking.OfScroll`
+  (`ofScroll`), sampled in the every-kind save as additions; the first golden is unchanged.
+- Tests: `ScrollReadOfferTest` (14), `ScrollReadTest` (14), `ScrollWorthTest` (9), `ScrollSpellReadTest` (5, the
+  shipped scroll's tell),
+  `ShippedScrollsTest` (1), `ScrollReadWordsTest` (4), and `TurnCostTest`'s cost read with the rulebook. Mutation
+  (`<scratchpad>/r1/mutate.py`, `mutants.out`): a control and 42 mutants, each alone, kills counted by these classes
+  and the save and drink tests; the control survived and all 42 were killed, three after tests added for them (a wizard
+  in untrained armour, the cost of darts chosen one by one, the darts of a spell the reader never learned).
+- Validator's fixes (2026-12-19): `ScrollWorthTest` (2 more): a wizard barred from spells counts no scroll in its
+  threat, and a hurt wizard with a potion and the scroll drinks first, reading being planned with the action. Oracle
+  `<scratchpad>/r1fix/oracle.ts`/`.out` (threat 0 barred; at 5 HP the potion before the scroll). Both mutants killed,
+  the control survived (`<scratchpad>/r1fix/mutants.out`).
+
+R1's follow-up, a choice of skills or Expertise keeps the id its class writes (as built, 2026-12-19). A level's
+question for a choice is named by the choice's `id` (`dnd5.5e:build:<actor>:<level>:<id>-<nth>`), which the class
+reader checked and dropped for skills and Expertise, so the wizard's Scholar was asked as `expertise-0` and the old
+game asks `scholar-0`; so too the ranger's Deft Explorer and the barbarian's Primal Knowledge.
+`CharacterClass.Choice.Skills` and `Expertise` carry their `id` (`skills` and `expertise` where none other is written),
+read by `ChoiceFile`, keyed by `LevelChoice` and the sheet, and part of their sameness. Saves: written only where it is
+not the default, read as the default where absent, so earlier saves read as they did; two samples added (Primal
+Knowledge, Scholar), additions only. Oracle: the old smart runs, traced in the pinned oracle worktree
+(`<scratchpad>/r1/trace-oracle.ts`).
+- Parity: Story 127 to 132 (bot-83, -141, -166, -173, -197), Normal 126 to 130 (bot-141, -166, -173, -197), Hard 123
+  to 128 (bot-0, -83, -141, -166, -173); none lost. Each gained run's wizard picks Scholar at level 2 (bot-166's
+  ranger Deft Explorer); bot-83 and bot-197 read R1's scroll before it.
+- Tests: `ShippedChoiceIdsTest` (1), `ChoiceIdKeyTest` (1), `LevelChoiceSamenessTest` (1 more), `WizardLevelUpTest`'s
+  ids, the save samples. Mutation (`<scratchpad>/scholar/mutate.py`, `mutants.out`): a control and 8 mutants; the
+  control survived and all 8 were killed, two after the key and sameness tests were added.
+
+R3, what a save spell does on a failure and on a success (as built, 2026-12-19). Pays D30p's owed half damage on a
+success at one foe. Oracles in `<scratchpad>/r3/`: `census.ts` (`census-{story,normal,hard}.out`: every spell the old
+smart party cast from a turn, 200 runs from `bot-0`; of the save spells not played, only Dissonant Whispers, on `bot-31`,
+`bot-181` and `bot-192`, the same at each difficulty, none upcast), `oracle-dw.ts`, `oracle-dw2.ts` (`.out`: offers,
+casts, the flight, an upcast, Inflict Wounds, the judge's worths, threats and picks), `oracle-hold.ts` (`.out`: a hold
+made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seeds traced in both).
+- Half on a success at one foe: the reader no longer tells `onSuccessDamage: half` at one foe. Casting, the judge's
+  worth and threat already read `halved` (`savedDamageOf`), so a success takes half, rounded down, as in an area.
+- Dissonant Whispers' flight (`Rider.FleesWithItsReaction`, read from `reactionMove` with `away: true`; taken from D40c
+  on the lead's call): once a failed save's damage is dealt, a target that still has its Reaction, is not down and is
+  not held in place spends its Reaction on its own move (`SpellSave.kt` `fled`), as on its own turn
+  (`squaresToMove`, given its full `walkSpeed` rather than the turn's feet left): it crawls at double cost while Prone,
+  passes its allies and creatures down or Incapacitated (a foe's square as difficult terrain), pays double for
+  difficult terrain, drags whom it grapples, and stays off squares nearer what frightens it. The spell's text ("as far
+  away from you as it can, using the safest route") picks the square: the one reachable farthest from the caster
+  (`feetTo`); of equals, the one whose way provokes the fewest Opportunity Attacks (the safest route, judged on each
+  square's cheapest path, not a search over every path to it), then the one nearest straight away from the caster
+  (cosine at the caster), then the cheapest, then the first found. A creature that can get no farther away stays and
+  keeps its Reaction. Leaving a foe's reach so provokes an Opportunity Attack (glossary: one leaving reach "using ...
+  its Reaction"), run before the move as a walk's are (`provokedByWalking`, `AttackRoll` frames, then `FinishMove` of 0
+  feet, which stops a mover the attack drops). `savedAgainst` now returns what is still to run next (`Stepped`), and
+  an area spell's flights run after all its saves. `half: true` is told, and a move toward the nearest foe (no `away`)
+  is told whole; the spell plays without it.
+- Deliberate differences (old-engine bugs, the owner's standing rule; expected values from the rule text, not the
+  oracle): the old game moves a target that cannot react or move, Paralyzed (`oracle-dw2` F9) or Grappled (F6, ending
+  the grapple), where here a creature held in place (a condition that leaves it no speed, every incapacitating one
+  among them) does not flee (Incapacitated: no Reactions). The old game pushes the target straight away as a forced
+  move (Thunderwave's `pushedTo`), provoking nothing; here it is the target's own move, so (1) leaving a foe's reach
+  provokes an Opportunity Attack (glossary, Opportunity Attacks), (2) it goes to the farthest square it can reach,
+  along an edge or round a creature, not straight away (the spell's "as far away from you as it can"), (3) Prone, it
+  only crawls (glossary, Prone), covering half, and (4) it passes allies and creatures down or Incapacitated and pays
+  double for difficult terrain, where a push stops at any living creature and ignores the ground.
+- Holds: a condition saved against again at the end of each turn, held with Concentration, with nothing else ending it
+  (no shake, damage, save on damage, second failure or Prone it cannot stand from) reads as `Afflicts` with no flags,
+  which the rules already played (a repeated save with no worse condition): Paralyzed until a save succeeds. A save on
+  damage, even one told for want of Advantage, keeps a condition from reading as a hold.
+- Judge and bot: no change. Fleeing is worth nothing, as the old judge weighs `reactionMove`; half damage on a success
+  counts through `likelySaveDamage`; a hold through `afflictedWorth`'s rounds its saves likely take. The bot picks the
+  target worth most, the first of equals first. The oracle's worths match to the last digit.
+- Census (`SpellCensusTest`): 20 whole, 13 in part, 306 not played before; 22, 17 and 300 after. Whole: Dissonant
+  Whispers and Inflict Wounds. In part: Befuddlement (`actionLimit` told), Blight (Sleep's `edges`), Harm
+  (`drainMaxHp`) and Hold Monster (`addTargets`). Mind Spike stays unplayed (Concentration with no lasting effect, told
+  at its duration). Check-pack: 5050 pieces not played before, 5034 after.
+- Owed to R3b: `creatureTypes` targeting (Hold Person, Animal Friendship, Charm Person, the Dominates), since the type is
+  `Monster.CreatureType` in `monster`, which reaches `spellcasting` through `action`, so a spell naming it would close a
+  package cycle; it needs the type moved out of `monster` (the monster lane's files), and a character's type from its
+  species. A save spell's added target for each higher slot (`addTargets`) stays in R2 (the lead, 2026-12-19).
+- Queued for R3b (the lead, 2026-12-19: everything is finished, so these have a slice, not only a debt): a failure's
+  `modifier` (Bane and some 30 more), a condition picked as an option (Blindness/Deafness), Sleep's `edges` (who saves
+  otherwise, #290), and `creatureTypes` targeting once its type is out of `monster`. No shipped cast reaches them.
+- Parity (`SmartPlayParityTest`): unchanged, Story 132, Normal 130, Hard 128; none gained or lost. `bot-181` (all three)
+  now plays both Dissonant Whispers casts of its first fight as recorded (the first drops its goblin, the second is
+  saved for half) and still parts, first where the old paladin player is asked its turn again after Bless (its Lay On
+  Hands as a Bonus Action, R7), then where the old companion casts Command again at the goblin it had commanded and
+  Kotlin's shoots (Command's price, D30l2's deliberate difference). `bot-192` parts at the rearguard's first round,
+  before any Dissonant Whispers, where the old rogue companion takes the Dodge and Kotlin's shoots the chief (the
+  judge's threat, the row with `bot-144`). `bot-31` draws a new character (the parity driver). No recorded run's target
+  fled. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
+  ambush Story 0.0%, Normal 0.8%, Hard 3.8%, haunted house 0.0% at each, no failures, inside the bands.
+- Saves: no new event kind (`BudgetSpent`, `Moved` and `EffectAdded` were there); one new step kind, `fleeFrom`, from
+  the second fix round; the first golden is unchanged.
+- Tests: `DissonantWhispersCastTest` (8), `DissonantWhispersFleeTest` (14), `DissonantWhispersOpportunityTest` (4),
+  `DissonantWhispersAreaFleeTest` (1), `InflictWoundsCastTest` (3),
+  `SaveSpellWorthTest` (14), `HoldTest` (7), `WhispersReadTest` (3), `SpellAfflictionReadTest` (a hold plays; three
+  ways a hold is not, and a shake without damage, told), `SpellSaveReadTest` (all the damage on a success told, where
+  half was), `ShippedSpellsTest` (Dissonant Whispers and Inflict Wounds as read), `ShippedSpellListsTest`,
+  `SpellCensusTest`; Thunderwave's test of half at one foe told is gone. Mutation
+  (`<scratchpad>/r3/mutate.py`, `mutants.out`): a control and 30 mutants, each alone, kills counted by these classes
+  and the Thunderwave, Vicious Mockery, Hideous Laughter and Entangle tests; the control survived and 29 were killed,
+  three of the reader's after the rows for a hold ended otherwise were added. One survives, explained: reading
+  Entangle's break-free shape as "no save on damage written" rather than "none played" differs only for an escape beside
+  a save on damage told for want of Advantage, which no content writes; that line is D30r's, unchanged here.
+  The flight as the target's own move (the validator's FIX): `<scratchpad>/r3fix/mutate.py`, `mutants.out`, a
+  control and 29 mutants, each alone, against the four Dissonant Whispers classes and the Thunderwave, Innate
+  Sorcery, Rage, movement, Prone, Entangle and grapple tests; the control survived and 28 were killed (the Slowed
+  speed by `DissonantWhispersFleeTest`, the safest route and the attack's order by `DissonantWhispersOpportunityTest`,
+  an area's flight by `DissonantWhispersAreaFleeTest`), three after the corridor, drag and fallen-fighter tests were
+  added. One survives, equivalent: giving `squaresToMove` the turn's feet left instead of the full speed, since a
+  creature's moved feet and Dash end with its own turn and the flight comes on another's.
+- Second fix round (the validator's): (1) Disengage counts only on the mover's own turn (glossary, Disengage: "for
+  the rest of the current turn"). The mark still lasts until the mover's next turn (`UntilCastersNextTurn`, which
+  offering Disengage reads), but `provoked` (`OpportunityAttacks.kt`, the one read of it for Opportunity Attacks, under
+  both walking and running from the fight) ignores it while `combat.current` is another creature, so a goblin that took
+  Nimble Escape on its turn and flees Dissonant Whispers on the wizard's provokes. The flight is the only move made off
+  the mover's turn that can provoke, and the old game's push provokes nothing, so no recorded run and no parity seed
+  moves; it is part of the flight's deliberate difference above. (2) Each flight is chosen when it runs: a failed save
+  leaves a new step, `DndFrame.FleeFrom(actor, from)` (saved as `fleeFrom`, added to every-dnd-kind after `usedUp`,
+  additions only), which plans the square and its Opportunity Attacks on the state as it then is (`fledFrom`). An area
+  spell's flights run after all its saves in the Initiative order, each after the attacks and move of the one before,
+  so two goblins no longer end on one square. One cast at one foe runs the same events in the same order as before.
+  Tests: `DissonantWhispersOpportunityTest` (a disengaged goblin fleeing on the wizard's turn provokes) and
+  `DissonantWhispersAreaFleeTest` (a corridor a square wide: the goblin on 0,5 passes the one on 0,4 to 0,0, which then
+  stops on 0,1). Mutation (`<scratchpad>/r3fix2/mutate.py`, `mutants.out`): a control and 39 mutants, each alone, the
+  earlier round's 28 that still apply and 11 new (the Disengage gate four ways, the frame's fields swapped, read from
+  the fleeing creature, not run, flights planned at save time, run last first, and the saved and read fields swapped),
+  against the Dissonant Whispers, Opportunity Attack, tactic, Cunning Action, movement, Prone, Entangle, grapple and
+  save tests; the control survived and 38 were killed (the Disengage gate by `DissonantWhispersOpportunityTest`,
+  `OpportunityAttackTest`, `OpportunityAttackerTest`, `MarksAmongOtherEffectsTest` and `OpportunityAttackPlayedTest`;
+  planning at save time and the order by the corridor test; the records by `DndSavedAsJsonTest`). The one survivor is
+  the earlier round's equivalent one, the turn's feet left.
+
+#261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
+(on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
+Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'
+foes, the attack roll's retarget, both dart aims, off-hand attacks, Grapple and Shove, Cleave and a party member's
+approach read `foeOf`; Opportunity Attacks read `charmedBy` the other way round (the foe making one, charmed by the
+mover). Threat, the judge, the pressure, outlasting, Help, Study, the turn's Dash and Dodge, stepping toward and the
+monsters' move order read `knownFoeOf`, unchanged. Left as they are on purpose: areas catch foes seen or not
+(`Areas.kt`), Hide, searching and the search step are about every foe, the fight's end counts everyone, and the ranged
+attack's crowded check (and `LikelyEdge`'s) is N2's.
+- Deliberate differences (the old engine has each gap, so no oracle value): the Charmed can't attack the charmer or
+  target it with damaging or magical effects (SRD 5.2 Charmed), so none of these goes to the charmer now: an off-hand
+  attack, a Grapple or Shove (each an Unarmed Strike, an attack), Cleave's attack, an Opportunity Attack, the attack
+  roll's retarget once its target is down, and a dart's retarget once its target is down. In fog, the attack roll's
+  retarget and both dart aims go only to a foe the party knows of (Magic Missile strikes creatures the caster can see).
+  A party member no longer walks up to attack a charmer it can't attack. `AttackTargetsTest`'s charmed fighter loses
+  its Grapple and Shove at the charmer.
+- Not changed: the attack roll's retarget still ignores the action's reach and cover, as before and as the old engine.
+- SmartPlayParityTest's pins are unchanged (no shipped fight charms or retargets in fog on those seeds).
+- Tests: added to `AttackRollTargetTest` (2), `MagicMissileCastTest` (3), `CleaveTest`, `OffHandOfferTest`,
+  `OpportunityAttackTest` (2), `PartyMoveTest`; `AttackTargetsTest` changed. Mutation (`<scratchpad>/n1/mutate.py`):
+  35 and a control against those classes and the existing ones that cover the refactored callers (fog, judge, policy,
+  help, study, threat, dodge, monster move, spell offers), all killed; the control survived.
+
+**N3 (#261, pattern audit): what a spell resolves to, as a sealed type.** A spell landing without a roll
+(`Spell.Resolution.Automatic`) is now sealed: `Darts` (`Targets.Darts`, their `Damage`, always at foes) or `Gives`
+(a side, `Targets.Creatures` and one `Gift`). `Gift` is sealed too: `Bonuses` (new, at least one), `Healing`, `Ward`
+(its three kinds), `Toughness`, `Cure` and `Mark`, each saying whether it `lingers` while its caster concentrates, which
+the spell's own Concentration check and the YAML reader's both read. The six nullable fields, the `damage` beside them
+and the `init` requiring exactly one are gone, and with them the tests of combinations that can no longer be written.
+A spell attack's damage is on `Resolution.Attack` (`damageAt(tier)`, `damageWith(levelsAbove)`,
+`laterDamageWith(levelsAbove)`) and a failed save's on `Save.OnFail.Damages` (`damageAt(tier)`); `Spell` no longer has
+members that throw for the wrong kind. `saveDamageOf` takes the `Damages`; hitting, missing and the judge's worth of an
+upcast spell attack read it through `spellAttackDamage`, which picks the attack out of the spell the action casts
+(`as?`, refused with a message otherwise), as the dart's strike picks `Darts` out of its spell: a slot is set on an
+attack only for a levelled spell attack, and a dart's frame only comes from a spell of darts, so neither refusal is
+reached.
+Every reader (casting, the dart, picking targets, the judge's worth and spread, threat, the party's healing check, the
+Reaction's ward, an invocation's cantrip prerequisite, the small print, the YAML reader) is an exhaustive `when` over
+the new types or reads a member. No save format changes: `Spell.Targets` and the stored aims are untouched.
+- No behaviour changed. The readers that seemed to disagree (casting took the first gift set, the judge added them all,
+  the party policy read two) could only ever see one gift, since the old `init` refused any other spell, so first,
+  sum and either-of agree on every spell that could be built; the judge's sum added exact zeros (`hurtWorth` of 0 is
+  0.0) to the one term, so its doubles are unchanged. Nothing to compare with the old engine, which has no such split;
+  the replay, black-box and oracle tests stay green and no dice are drawn in another order.
+- Tests: two rows in `InvocationOfferTest` for the invocation prerequisite, a cantrip of darts (meets a damage cantrip,
+  not an attack one) and a cantrip giving a cure (meets neither), on made-up cantrips since no SRD cantrip is either;
+  their expected values were read from the old engine's prerequisite filter (a cantrip's `resolution.damage` not
+  empty, and `kind: attack` for an attack cantrip), not run, as it sits inside the level-up's option list.
+  `SpellRowsTest` (dnd-view): Magic Missile's sheet row says `1d4+1 force` and Shield's nothing, as the recorded
+  `sheet-in-a-fight` view does. `SpellAutomaticTest`: bonuses of none cannot be built, and darts adding none keep
+  their count two levels up. Fourteen tests of combinations the types now refuse, and of the members that threw, were
+  removed.
+- Mutation (`n3/mutate.py`, `mutants.out`): 59 and a control. A refactor has no test classes of its own, so each was
+  run against its whole module's tests (the D&D module's, or the adapter's for the two adapters), on purpose. All
+  killed but one: Threat counting 1.0 for a spell that only gives is masked by `maxOf` with every creature's best
+  attack, which is always more (50.0 is killed). Darts growing by one a level survived until the row for darts adding
+  none, the invocation mutants until the two prerequisite rows, and the small print's darts summary emptied until
+  `SpellRowsTest` (the recorded views in `reroll-app/headless` kill it too).
+
+#261 N2, one rule exact and estimated together (as built, 2026-12-12). `system/EdgeRule.kt`: each rule that gives an
+attack roll Advantage or Disadvantage is one entry with `exact` (the roll as it is made) and `estimate` (as the judge
+weighs it before anyone moves), the estimate the exact unless the entry says otherwise, over an `EdgeRule.Roll` (the
+state, the attacker, the target, the action, the rulebook). `attackRoll` reads `EdgeRule.exact` and `likelyEdge`
+`EdgeRule.estimate`; the exact edge is the one it was in every state, so no draw moves. `Condition.opensToAttacks`
+(Paralyzed, Petrified, Restrained, Stunned, Unconscious) and `Condition.hampersAttacks` (Poisoned, Prone, Restrained),
+read through `Actor.isOpenToAttacks` and `Actor.isHamperedInAttacks`, replace the two pairs of lists; Frightened and
+Blinded stay out of them, as each depends on what the creature sees. `Foes.kt` gains `standingFoeOf(side)` (on the other
+side and standing, known of or not), which `knownFoeOf` builds on and the exact crowded check reads. `SavageDamage`
+holds Savage Attacker's turn mark, when it strikes, and its exact roll (the higher of two, drawn in the same order).
+- Deliberate differences (the old engine's judge has each gap; the oracle gives the roll's own edge and the value the
+  judge gives that edge from another rule): the judge's estimate now gives Disadvantage to a shot past the weapon's
+  normal range (a stat block's single range has none), and Disadvantage from Frightened only while the attacker sees
+  what it fears, as the roll does (no longer for a fear that is dead, without a square, or behind Total Cover).
+- Kept on purpose, estimate apart from exact: light (the judge leaves out who can see whose square, as positions will
+  change), a Prone target (a melee attack reaching 5 feet is taken to step beside it), and the crowded check, which
+  counts only foes the side knows of (in fog the party doesn't count an unseen foe beside its archer; the roll does).
+- Not a gap in play: the roll used to give Advantage at a creature at 0 Hit Points as Unconscious, the estimate only at
+  the condition. No roll goes at one (it passes it over for another foe), and no estimate is asked of one (threat,
+  the attack options and the approach weigh only standing foes), so both now read the condition; only the roll's
+  Critical Hit from within 5 feet still counts 0 Hit Points.
+- Attacks without the ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an
+  off-hand attack is worth nothing to it and Cleave rides on a hit), so an estimate would have no reader.
+- The estimate's Critical Hits were a twentieth more for any attack, while a hit from within 5 feet on a Paralyzed or
+  Unconscious target is always one on the roll; the owner called it a bug, closed below with Savage Attacker.
+- SmartPlayParityTest's pins are unchanged (119/118/117); `dndBot --check` is the same before and after (goblin-ambush
+  story 0.0%, normal 0.6%, hard 3.2%; haunted-house 0.0% at each).
+- Tests: `LikelyEdgeTest` (4), added to `ThreatAttackerEdgeTest` (2) and `AttackRollRangeTest` (1). Mutation
+  (`<scratchpad>/n2/mutate.py`): 66 and a control against those classes and the ones over the rules moved (attack roll
+  conditions, range, target, hit, cover, darkness, help, dodge, fear, Innate Sorcery, threat, fog judge, hit damage and
+  parts, sneak attack, mastery hit, grapple, rogue policy): 64 killed, the control survived; 2 equivalent survivors,
+  `isOpenToAttacks` also counting 0 Hit Points (no roll or estimate is asked of such a target) and Savage Attacker's
+  exact taking the second roll first (the same higher of the two, drawn in the same order).
+
+**#261 item 1: one D&D content format (as built, 2026-12-12).** The owner chose the format the content already
+writes (Option A): no YAML, TypeScript or books file changes, and the readers converge on it. The schema, as the
+readers now hold it:
+- *Duration*, one grammar (`LastsFile.kt`, `LASTS`): `instantaneous`, `{ concentration: true, minutes }`,
+  `{ until: <moment> }` (`yourNextTurnStart`, `yourNextTurnEnd`, `itsNextTurnStart`, `itsNextTurnEnd`, `turnEnd`, `rest`,
+  `longRest`), `{ minutes }` or `{ text }`. `Lasts.Minutes` now carries its minutes, and whole minutes of a fight are
+  `wholeMinutes` in the same file. A spell, what it leaves, a command and an activation's `modifier` effect all read
+  it; the effect's own `DURATION` and `MINUTES` are gone. The effect plays whole minutes (at least 1) and `turnEnd` as
+  before, and tells any other piece where it is written (`tellDuration`): `duration.concentration`, `duration.until`
+  (by its moment), `duration.minutes`, `duration.text`, or `duration` for an instant one.
+- *An added amount* is a formula (`{ base, add, min }`, `FORMULA`) everywhere; an amount that rolls no dice is
+  `{ bonus: <formula> }`, read once (`FLAT_AMOUNT`, `AmountFile.kt`) by a lasting `bonus` or `damageBonus` change and a
+  passive check bonus (the passive's own `CHECK_BONUS` is gone). The whole number of a flat amount, or one term alone,
+  stays `AmountShapes`.
+- *A `bonus` modifier* (`to`, `amount`) has its other keys and options in `KnownKeys.bonusModifier` (`skill`, `tool`,
+  `ability`, `modes`, `armor`) and `bonusModifierWhenTrue` (`once`, `subtract`, `melee`, `ranged`, `weapon`,
+  `concentration`), read by a spell's gift, an activation's lasting change and a passive, each leaving out what it
+  reads itself (a passive its `skill` and `armor`). What each plays of `to` stays its own.
+- *An item's +N* is a whole number of at least 1 (`PLUS_N`, `EquipmentFile.kt`): a shield's `bonus` and a magic item's
+  `bonuses[].amount`. It keeps its own keys, a different meaning from a modifier's bonus, as #261 allows.
+- *Extra damage* tells its keys in one order, `KnownKeys.extraDamageRolled` (`diceCount`, `dieSize`, `bonus`) then
+  `KnownKeys.extraDamage` (`with`, `type`, `types`, then when and against whom), for a feature's and a stat block's
+  alike; a stat block's `oncePerTurn` comes last.
+- By owner decision, `acAgainstHit.bonus` (a number or a formula) and `thrownDamage.bonus` (a number) stay as the
+  content writes them: the Kotlin rules read neither (both kinds are told as not played), and making them formulas
+  would mean editing the TypeScript schemas, readers and importer and 24 book files. Shipped `plugins/` and the books
+  need no migration: every duration and every added amount they write already fits the grammar above.
+- No play change. What the shipped SRD and both shipped adventures read (every entry, field by field, and every piece
+  told, in order) was dumped before and after the change and is byte-identical (a scratch reflection dump, not
+  committed). The first golden save and SmartPlayParityTest (119/118/117) are unchanged.
+- Deliberate differences, all on content the TypeScript schema refuses or none ships: an effect's duration of minutes
+  that are not whole, or under 1, was refused and is now told at its minutes, as a spell's is; one written as other
+  words than `instantaneous`, or as a list or a number, was told and is now refused, as everywhere else; words
+  (`{ text }`) were told twice (at `text` and at the duration) and are told once. A lasting spell save DC bonus with
+  `armor` or `concentration` was refused and is now told; a passive bonus's `weapon` is an option, as the other
+  readers read it, so `weapon: false` is no longer told and a value that is not true or false is refused.
+- Order: within one lasting effect the duration is told before the modifier's own pieces, as before. On the turn's
+  path the duration is now read (`LASTS`) before the modifier, so where both are refused the duration's flaw is listed
+  first; tells are unaffected, since that path tells its duration only after reading the modifier.
+- Tests: `EffectDurationsTest` (5), `ItemPlusTest` (4), and in `SharedKeysToldTest` the keys of a lasting bonus, a
+  passive bonus, a spell's bonus and a feature's extra damage, an amount with no bonus refused by both its readers, the passive's own `skill` and `armor`, and the two
+  fixed-order tests of extra damage; its stat block extra damage row now lists every key. Mutation
+  (`<scratchpad>/d261/mutate.py`, `mutants.txt`): 34 and a control (M0, no change), against these three test
+  classes, on the code as committed: all 34 killed, the control survived. A first pass found one equivalent mutant,
+  a turn's modifier played whatever its duration (any other duration is already told, so it never plays), and that
+  guard was taken out.
+
+**#261 item 2: a system's policy as a template method (as built, 2026-12-12).** `GameSystem.policy` is final, like
+`resolveCheck`: it asks the protected `decidePolicy` and refuses an answer that is none of the decision's options
+(`accepts`, so text the decision would take from the player is refused too), with the message the run's turn gave
+before ("Policy chose unknown option ..."). The run's turn (`run/turn/Policy.kt`) now calls `policy` and no longer
+checks for itself; d6's and D&D's overrides inherit `protected`; D&D's `tactical` and every test that asked a system's
+policy call `policy`. No play change: the check only moved.
+- `GameSystem.tactical` (open, null default) has no such guard. A suggestion that is none of the options is not played
+  by itself (the player still answers through the decision, which refuses it), so it is not wrapped here; D&D's
+  `tactical` is guarded now because it answers through `policy`. Wrapping `tactical` the same way is the owner's call.
+- Tests: `GameSystemTest` "a policy answers with one of the options of the decision it is asked" (the coin fixture now
+  answers with its count of faces: accepted by one decision, refused by another and by one that takes typed text);
+  `PolicyRefusedTest` unchanged. Mutation (`<scratchpad>/mut261/run.py`): 13 and a control, against `GameSystemTest`,
+  `PolicyRefusedTest` and `TacticalTest`: 12 killed, the control survived. One survivor: D&D's `tactical` answering
+  the decision's first option instead of its policy, since `TacticalTest`'s tactical answers are each a first option.
+  It is owed to the D&D tactics tests, not to this item.
+
+#261 N2, Savage Attacker and certain Critical Hits in the estimate (as built, 2026-12-12; the owner called both gaps
+bugs). `SavageDamage.estimate`
+is what the higher of two rolls of a weapon's first damage comes to on average (its bonus, and
+`DiceExpression.higherOfTwoAverage` over the dice's every total), and `likelyDamage` counts it for the first damage of a
+weapon attack by a creature with Savage Attacker that hasn't used it this turn, as the roll keeps it. A character's
+routine repeats only a spell's beams, which Savage Attacker never rolls, so it counts once a routine.
+- Deliberate difference (the old judge counts one roll): every SRD fighter pregen has Savage Attacker, so its threat
+  is 47/40 of what it was with a weapon whose damage is 1d8+3 (8.8125 for 7.5 on average, which the TypeScript's own hit
+  over every pair of faces gives; a 1d6+1 shortbow 5.47 for 4.5; 2d6 8.37 for 7). Pins moved to the Kotlin values,
+  each family checked by hand against those averages and the hit chances: the fighter's threat (0.55 x 8.8125 x 1.05 =
+  5.0892), with Advantage (0.7975), Disadvantage (0.3025), two levels of Exhaustion (0.35), vulnerable (double),
+  petrified (half, rounded down, with Advantage), and the shares weighed from it (every fighter fight's share 47/40 of
+  what it was: Normal's 0.6 to 0.705, 0.48 to 0.564, 0.75 to 0.88125, 0.12 to 0.141). In ThreatDamageTest, the WeighedShare,
+  ShareReweighed, FightStart and ReplayShare tests, the Party* policy tests, Rage, Fog judge and the Threat* tests;
+  in the view's ShownFightTest the fighter ends its hard rearguard on 2 Hit Points, not 3, at the higher share.
+- What it changes in play: a fighter at a goblin resisting or immune to slashing now likes its shortbow best, no longer
+  its Unarmed Strike (the "last of its actions" row of ThreatDamageTest now has a fighter carrying only its longsword); Lesser Restoration on a deafened
+  fighter is now worth a little more than its slot; a companion with a goblin on 3 Hit Points 35 feet off now stays to
+  shoot it, its shortbow likely enough to finish it (PartyMoveTest's three hurt-goblin rows now put it on 4, where the
+  old engine and this one both walk up to it, and a new row keeps the 3); ShareReweighedTest's "just above" row starts
+  at 0.1129 above the new 0.1128. Fighter fights start at a higher share of the party's damage, as the party is weighed
+  stronger.
+- The replays (`ShippedFightReplays`, the policy and party replays, `LoadedFightReplayTest`) now play on from the share
+  each was recorded at rather than the one the fight is weighed at today, so their logs stay the old engine's; the share
+  each fight begins at is `ReplayShareTest`'s and `FightStartTest`'s.
+- SmartPlayParityTest's pins are unchanged (119/118/117), and so is DndBlackBoxPartsTest. `dndBot --check` and
+  `dndBot --smart --check`, before and after: goblin-ambush story 0.0% and normal 0.6% both times, hard 3.2% before,
+  3.0% with Savage Attacker and 3.2% again with the certain Critical Hits; haunted-house 0.0% at each.
+- Certain Critical Hits: `CertainCritical` holds the rule that a hit from within 5 feet on a Paralyzed or Unconscious
+  target is a Critical Hit, `exact` for the roll (unchanged) and `estimate` for the judge, which takes a melee attack
+  reaching 5 feet to step beside it, as for Prone. Where it holds, `likelyDamage` counts every die twice over (the
+  weapon's, Savage Attacker's higher of two rolls of the doubled dice, a stat block's Advantage dice, Sneak Attack's,
+  each mark's), never the bonus, and no twentieth more. Deliberate difference (the old judge counts a twentieth more
+  for any attack): the fighter at a paralyzed or unconscious goblin far off is likely to deal 11.0419 a round, not
+  7.3794 (0.7975 x 13.8457, the TypeScript's own critical hit with Savage Attacker over every four faces of 2d8); a
+  goblin archer beside a paralyzed fighter 7.14, not 4.284 (its critical hit with Advantage 14 for 8 on average, over
+  every face); from far off it stays 4.284; the rogue beside a paralyzed goblin 14.6516 (0.7975 x 18.3719, its
+  critical with Savage Attacker and Sneak Attack); a goblin beside the paralyzed fighter it marked 10.71 (its critical
+  with its Advantage die and the mark, 21 for 11.5). Pins moved: those two of ThreatTargetEdgeTest, PartyClericSpellsTest's
+  paralyzed player, PartySleepTest's unconscious goblin. This part came as its own commit after the Savage one.
+  Mutation (`<scratchpad>/n2/mutate.py`, 75 to 87): 13 and a control, 12 killed; the survivor, the roll's own certain
+  Critical Hit asking whether a melee attack reaching 5 feet would step beside, is the same in play, as such an attack
+  is made only from beside its target.
+- Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn), `PartyMoveTest` (stays at 3 Hit
+  Points) and `ThreatTargetEdgeTest` (the archer far off and beside, the rogue's sneak attack, the goblin's mark). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
+  estimate on every damage part rather than the first, behaves the same on every weapon a character can wield: none deals a second part.
+
+#261 N2, Savage Attacker skips the Unarmed Strike (as built, 2026-12-12, from the validator's findings on the Savage
+commit). `SavageDamage.strikes` leaves out the Unarmed Strike, which is no weapon (SRD 5.2 Savage Attacker: "when you
+hit a target with a weapon"), for the roll and the estimate alike.
+- Deliberate difference (the old engine spends Savage Attacker on an Unarmed Strike, as the oracle shows, so a fighter
+  that punches and then, after Action Surge, hits with its longsword rolls the longsword once): the Unarmed Strike
+  leaves it unspent, and the longsword after it keeps the higher of two rolls. `HitDamageTest`'s unarmed row and
+  `SneakAttackWeaponsTest`'s rogue's unarmed row no longer spend it.
+- Tests: added to `HitDamageTest` (the punch, then the longsword) and `ThreatDamageTest` (a fighter carrying only its
+  longsword is best with its Unarmed Strike, the last of its actions, at a goblin immune to slashing, which restores
+  that row). Mutation: leaving the Unarmed Strike to Savage Attacker, and dropping the last action from the threat's
+  choice (which the new ThreatDamageTest row kills, among others), both killed.
+
+**#261 N4: answer ids made only by their owner (as built, 2026-12-12).** Each answer id built outside the decision
+that takes it now comes from that decision's factory, and the strings are unchanged, so saved answers still replay.
+`GearChoice`'s companion makes `equipping`, `stowing`, `attuning` and `unattuning` (its changes' options use them, and
+the sheet's attune and end-attunement buttons in `dnd-view/sheet/EquipmentRows.kt` call them instead of spelling
+"attune:" and "unattune:"); `ChangingGear.kt`'s `drinking` makes the between-choices drink, which the sheet's drink
+button calls too. `PickTargets` makes `adding` and `takingBack` and exposes `CAST` and `BACK` (internal), and
+`AimArea` exposes `BACK`, so `pickPolicy` and `aimPolicy` no longer rebuild "+", "cast" and "back". `pickPolicy`
+turns back with `PickTargets.BACK` where it took the last option, which is always that one.
+- Swept: the D&D plugin's other `Option.Id` literals are each made inside the decision that reads them (TurnChoice,
+  SheetChange, ShopChoice, ShortRestChoice, MissedAttack, InitiativeSwap, ChooseCharacter, LevelChoice, MoveTo).
+  dnd-files builds none. The view's other answers come from the decision's own options. `Names.sourceOf` parses an
+  effect's source, not an answer, and belongs to N8.
+- Left, by owner decision: `reroll-app/headless/DndDefeatBands.kt` keeps spelling the difficulty settings' option ids
+  ("story", "normal", "hard") that `DndSystem` owns, since headless main reaches D&D only through `installed`; taking
+  them from D&D is owed to the engine side. The bot (`BotCommandLine.kt`) and the blackbox
+  (`reroll-adapters/input/blackbox/PlayCommandLine.kt`) keep spelling the setting id "difficulty": they name no system,
+  and the flag is what the player types.
+- Tests: `AnswerIdsTest` pins each factory's exact string (and `Square.option`), and that each change of gear, each
+  option of picking and the drink between choices is offered with its factory's answer; `PolicyAnswersTest` pins what
+  the rules' picking and aiming send (a dart, casting, turning back from either). Mutation (`<scratchpad>/n4/mutate.py`):
+  30 and a control. 26 are killed by these two classes; the four on the sheet's buttons are killed by
+  `AttunementRowsTest` and `DrinkRowTest`, whose expected answers spell the strings. The control survived.
+
+#261 item 13, each source counts once for Armor Class and the spell save DC (as built, 2026-12-12). The rule, as the
+lead gave it from the 2024 rules on combining effects (the rules text is not in this repository: `plugins/rules/srd52`
+holds no rules glossary or chapter on it): the effects of different spells or features add together, but the same one
+cast or used more than once applies only once, its most potent. `armorClass` (`Statistics.kt`) and `spellSaveDc` (`ClassSpells.kt`) now count an effect's bonus once
+for each source, as `maxHp`, `damageBonus`, `rolledBonus` and `marksBy` already did, by the same means: the effects
+that give the bonus, `distinctBy` their source, summed. A magic item already counted once however many copies are
+carried (`itemBonus`), so two Rings of Protection add 1.
+- Armor Class was a Kotlin bug alone: the oracle (`<scratchpad>/once261/oracle2.ts`, `oracle2.out`) counts two
+  clerics' Shield of Faith on the fighter ally once (13, not 15) and a different source beside it in full (Shield of
+  Faith and Shield, 18). `Modifier.ArmorClassBonus`'s own doc already said once a source.
+- Deliberate difference (the old engine adds every spell save DC raise): Innate Sorcery on the sorcerer twice over
+  gives a spell save DC of 11, where the oracle gives 12; a raise from another source still adds (12, as the oracle).
+- Like the other four, the first effect of a source counts, not its most potent. What the readers can produce: an
+  Armor Class raise is a spell's fixed number (`GiftFile` to `Ward.RaisedArmorClass`/`HeldArmorClass`, `Wards.kt`), so
+  one source always gives the same; a spell save DC raise is a feature's formula over its user's numbers
+  (`FeatureUse.kt`), so one source gives two different raises only if the user's numbers changed between two uses
+  while the first still lasts (Innate Sorcery's is a flat 1). No test pins which of two different raises from one
+  source counts.
+- Owed, for the owner to decide (with the other four): the most potent effect of a source rather than its first.
+- ~~Owed (not this item): `Judge.worthOn` still values a second caster's Shield of Faith on a creature another's already
+  wards, as it does a second Bless.~~ Settled by D30q part 1.
+- Tests: added to `ShieldOfFaithTest` (two clerics' wards, 13; the ally's own Shield of Faith and Shield, 18; a
+  Haste-like source leaving another change before its raise, 13; that source and the cleric's ward, the same bonus held
+  as long, 15; one cleric's concentration ending leaves the other's ward, 13), `InnateSorceryRollsTest` (unleashed
+  twice, 11; another feature's raise too, 12) and `AttunementTest` (two rings, 13). Mutation
+  (`<scratchpad>/once261/mutate.py`, `mutants-4.out`): 31 and a control, against those three classes: 30 killed, the
+  control survived. From the validator's findings: counting the Armor Class once for each bonus or each duration, and
+  the DC once for each source's prefix, are killed. The survivor (its label corrected after the run to "source+what": the mutant counts
+  the DC once for each source and change, not each source) is the same in play for the reason above. Counting the DC
+  once for each source and caster was not run: it would survive, as Innate Sorcery is only ever on its own user (the
+  Armor Class's such mutant is killed by the two clerics). SmartPlayParityTest (119/118/117) and
+  DndBlackBoxPartsTest are unchanged; the full check passes (Android's compile left out, this Mac has no SDK).
+
+**#261 N8: offers carry their options (as built, 2026-12-12).** dnd-view no longer pairs a decision's options with what
+they do by position, parses an effect's source, or reads a label to tell picks apart. No port field was needed: every
+link reaches the view through the decision's resume or the state, both the plugin's own types, so `SystemView` and the
+engine modules are untouched.
+- `system/Offering.kt`: `Offering<T>(what, option)`, an option with what taking it does. `ShopChoice`
+  (`Trade`: `Leave`, `Buy`, `Sell`), `ChooseCharacter` (`Way`: `OfPregen`, `Ready`, `Build`), `LevelChoice` (its
+  `Pick`s), `MissedAttack` (`Answer`), `InitiativeSwap` (`Place`), `MoveTo` (`Step`), `PickTargets` (its `Offered`),
+  `ShortRestChoice` (`Next`), `ChooseCommand` (its commands) and `AimArea` (`Aimed`) each give `offered`, their
+  `options` are made from it, and `answered` finds the answer there. `GearChoice` exposes `done`; `MakeHero`'s and
+  `GearChoice`'s changes already carried their options. Option ids, labels and order are unchanged.
+- The view words each decision from `offered` (`AskedWords`, whose size check went), and `Stalls`, `Choices`, `WaysIn`
+  and `Creations` read wares, ways in and picks from it, not from `drop`, `zip`, `first` and `last`.
+- `ActiveEffect.Source.origin` (`Tactic`, `Mastery`, `Entry`, `Unnamed`) reads the source's name in the plugin, which
+  writes it; `Names.sourceOf` names the origin. The saved name is the same string.
+- `Sheet.originOwners`: who asks each origin choice (the species, or the feat), kept where `completed` makes the
+  choice's key; `PickGroups` names the group by it, not by the key's prefix. It is worked out again when a save is
+  loaded (`sheetOf`), so nothing new is saved. `PickGroups` folds the story-only spells by the pick
+  (`Pick.LearnedSpell` of a `StorySpell`), not by the " (story only)" its card's label ends with. Origin groups never
+  folded (no origin pick's card is marked) and are no longer passed through the fold.
+- The plugin's own positional reads, the same pattern: the policy rerolls a miss with `MissedAttack.REROLL` and keeps
+  its place with `InitiativeSwap.KEEP` (both were the first option), gives the first command offered from `offered`,
+  `levelPolicy` finds its pick's option in `offered` (it indexed the options by the pick's place), and `gearPolicy`
+  is done with `done` (it took the last option).
+- Deliberate difference: the `aura:` and `burst:` source names and the `:lethargy` suffix are no longer read. Nothing
+  in the Kotlin game writes them, and no golden save, fixture or every-kind sample holds them (grep); the test that
+  named a monster's aura by its trait went. A source of that form would now be "an effect".
+- Owed: `OwnLines` still words a resource pool by its name with "-", "_" and ":" turned to spaces ("uses second wind").
+  Naming the feature that counts in the pool would read "uses Second Wind", a change of wording, so it is left.
+- Saves: the new members are derived, records and `equals` are unchanged, and the golden saves and every-kind samples
+  load and write the same bytes.
+- Tests: `OfferedOptionsTest` (each resume's `what` under its option, in order), `OfferedPolicyTest` (reroll, keep the
+  place, the first command), `EffectSourceOriginTest`, `OriginOwnersTest`; in the view, `OfferedDrawnTest` (a stall's
+  sales and leaving, the ways in's cards and doors, a level's cards), `StoryPicksFoldedTest`, `OriginPickGroupsTest` and
+  `EffectSourceTagsTest`. The four view classes also pass against the view as it was before this change, so the words
+  and groups are unchanged. Mutation (`<scratchpad>/n8mut/mutate.py`, `muts.json`): 52 and two controls (both
+  survived). The plugin's 26 are run against the four plugin classes with `GearPolicyTest`, `LevelPolicyTest` and
+  `PickTargetsTest`, which kill the three on `gearPolicy`, `levelPolicy` and `PickTargets.answered`. The view's 26 are
+  run against dnd-view's tests. 51 are killed. The survivor swaps the two halves of an unfolded group, one of which is
+  always empty there, so it plays the same. SmartPlayParityTest (119/118/117) and DndBlackBoxPartsTest are unchanged;
+  the full check passes (Android's compile left out, this Mac has no SDK).
+- Effect sources made by typed factories (from the validator's finding, a second commit). `ActiveEffect.Source` makes
+  every source the game leaves: `ofSpell(spell, free)`, `ofFeature(feature, activation)`, `ofTactic(word)` and
+  `ofMastery(mastery)`, from the same constants `origin` reads them with. Every producer (casting, wards, healing,
+  riders, the judge's worth of a rider, a command, Bless and Hunter's Mark, a feature's use, help, hiding, grappling,
+  shoving, a tactic taken and a weapon's mastery) calls them instead of spelling "spell:", "feature:", "tactic:" and
+  "mastery:". A tactic's option and the source of the mark it leaves share `Spending.word`. The saved strings are the
+  same: `EffectSourceOriginTest` pins each factory's exact string and reads it back (factory, string, origin), and a
+  feature's second way of use. Mutation (`<scratchpad>/n8mut/mutate-src.py`, `muts-src.json`): 12 on the factories,
+  run against `EffectSourceOriginTest`, all killed; 7 on the producers, run against the plugin's tests, all killed (the
+  one on a feature's way of use after that test was added); the control survived.
+
+**#261 item 10: paying for a turn choice in one place (as built, 2026-12-12).** The part of the turn a choice spends was
+emitted by `DndSystem` for some choices and by the handler for others, and the movement Standing Up spends by its
+handler. `system/TurnCost.kt` now holds it: `TurnCost` (`Free`, `Part(part)`, `Movement(feet)`), `TurnChoice.cost(taker)`,
+one exhaustive `when` that every choice must declare a row in, and the template `TurnCost.paidAround(payer, state, done)`,
+which pays a part of the turn before what the choice did and movement after it, on the payer's square (none without
+one), and keeps what follows. `DndSystem` runs every `TakeAction` through it (`taken` holds the handlers, each returning
+a `SystemResult`), and so the three frames that finish a choice whose creatures or area are chosen next: `CastAt` and
+`CastInArea` pay `castingCost` (the spell's casting time), `UseFeatureOn` the activation's `Cost.turnCost`. No handler
+emits `BudgetSpent` for its chooser any more; the slot, a pool's use and the hiding given away stay with the cast and
+the feature, after the part of the turn, as before. The handlers' steps had four shapes (`List<DndEvent>` from
+`grappled`, `shoved` and `extended`, occurrences from the rest, a `Pair` from `offHand`, and `SpellCast` from `cast`).
+Now a step that only happens gives its occurrences, and one that also runs or asks something next (`offHand`'s attack,
+`cast`'s darts and commands) gives a `SystemResult`, the handlers' own shape; `SpellCast` went, and `thenDoneActing`
+adds what follows an action to either.
+
+| Choice | Costs | Paid before this change | Paid now |
+|---|---|---|---|
+| Pass, Death Save | nothing | nobody | template (`Free`) |
+| Move | nothing at the choice; the walk spends its feet (`Move`, `FinishMove`) | the walk | the same |
+| Stand Up | movement, after `ConditionRemoved`, only on a square | handler (`standUp`) | template (`Movement`) |
+| Dash, Disengage, Dodge | its `spending` (action or Bonus Action) | handler (`took`) | template |
+| Hide | its `spending` | `DndSystem` | template |
+| Search, Study | action | handler (`searched`, `studied`) | template |
+| Help (attack, check), Stabilise, Shake, Grapple, Shove, Escape | action | `DndSystem` (`spentAction`) | template |
+| Use (weapon, monster action, spell attack) | action | `DndSystem` (`spentAction`); slot in `DndSystem` | template; slot unchanged |
+| Off-hand attack | Bonus Action; with Nick nothing (Nick's once-a-turn mark is the attack's own) | handler (`offHand`) | template; Nick's mark stays in `offHand` |
+| Pick Up | nothing | nobody | template (`Free`) |
+| Flee | nothing for the runner (the foes left spend their Reactions) | Reactions in `DndSystem` | runner `Free`; Reactions unchanged |
+| Drink | Bonus Action | handler (`drunkInFight`) | template |
+| Extend | Bonus Action | handler (`extended`) | template |
+| Use Feature on itself or one creature | activation cost (action, Bonus Action or free) | handler (`paidFor`) | template |
+| Use Feature on creatures chosen next | nothing until chosen; then the activation cost in `UseFeatureOn` | `featureUsedOn` | template on `UseFeatureOn` |
+| Cast at one creature, darts at the weakest | casting time | handler (`cast`'s `paidFor`/`paidFreely`) | template |
+| Cast at creatures chosen next, or an area | nothing until chosen; then the casting time in `CastAt`/`CastInArea` | `cast`, `castInArea` | template on those frames |
+
+Not a turn choice, left where they are: a foe's Reaction on its Opportunity Attack (`Move`, `Flee`) and a Reaction spell
+cast as a ward (`Wards.kt`).
+- No double or missed charge was found, against the old game either: every choice paid exactly once before and does
+  now. Event order and content are unchanged. Proof: `runFrame`'s result for every `TakeAction`, `CastAt`,
+  `CastInArea`, `UseFeatureOn` and `ChooseSomethingElse` run by the plugin's, dnd-files' and headless's tests (26,219
+  runs, all choices, Nick and Bonus Action, free and slotted casts, every deferred path) was logged before and after
+  and is byte-identical (`<scratchpad>/pay261/before.txt`, `after.txt`); the golden saves, every-kind samples, fight
+  replays, `SmartPlayParityTest` (119/118/117) and `DndBlackBoxPartsTest` pass unchanged. Standing Up's movement is the
+  one payment after the handler's events; the template keeps it there, as before.
+- Checked and not reachable: a free cast (`free`) is offered only aimed at one creature (`Aim.At`, for a spell that
+  strikes one creature), so `CastAt`, `CastInArea` and the darts' `LowestHitPoints`, which do not carry `free`, never
+  meet one.
+- Owed: `Use` costs the action whatever the action is. A spell attack cast with a Bonus Action (the old game pays the
+  activation's own cost) would be paid with the action, and is offered only while the action is left. No shipped spell
+  loads as one (Spiritual Weapon and Produce Flame do not play yet); playing one needs both its offer and its cost.
+- Tests: `TurnCostTest` (each choice offered to the fighter, the cleric's and the wizard's spells, a goblin's turn, a
+  potion, help on a dying ally, escape, search, the off-hand with and without Nick, flee, Extend, Stand Up on and off
+  a square, each finishing frame, Back, Preserve Life before its creatures are chosen, the bonus tactics' and the free
+  choices' costs, and what follows kept), values from `<scratchpad>/pay261/oracle.ts` (`oracle.out`); Extend's from the
+  rule's text, as D30j2 records. Mutation (`<scratchpad>/pay261/mutate.py`, `mutants.out`): 37 and a control, run
+  against `TurnCostTest` alone; all 37 killed, the control survived. The event log was compared again after the shapes
+  were brought together (`after2.txt`), byte-identical.
+
+**#261 item 11: the turn goes on while it offers something (as built, 2026-12-13).** `keepsActing` listed what keeps
+a turn open apart from the choices the turn offers, and the two had drifted. `DndSystem.turnChoices(state, combat)` now
+builds the turn's choices besides ending it, for `nextDecision` and `AfterAction` alike, and the turn goes on after an
+action while the creature is up and that list holds anything but `Flee`. Running from the fight is on offer all fight
+long, whatever the turn has left, so counting it would keep every turn of a fight the party may flee open; the old game
+ends such a turn too. `hasPotionAtHand` went with the old rule. `TurnCost` does not help here: `PickUp` and `Flee` are
+both free, and only one holds the turn.
+
+Where the old rule and the offers disagreed, each checked against the oracle (`<scratchpad>/keep261/oracle.ts`,
+`oracle.out`), the creature's action spent unless the row says otherwise and held in place unless it says so:
+
+| Case | Old rule | Oracle | Now |
+|---|---|---|---|
+| A weapon within 5 feet, none picked up this turn | ends | ends, offering the pick-up | goes on |
+| The player in a fight it may flee, nothing else left | ends | ends, offering Flee | ends |
+| A goblin that already disengaged, Bonus Action left, no tactic it can take | goes on | goes on, offering only End turn | ends |
+| A potion at hand at full health, nothing else left | goes on | goes on, the potion hidden | ends |
+| A creature that prints no action, action left, Dodge and Escape offered | ends | ends, offering both | goes on |
+| Prone with no square, Stand Up offered | ends | ends, offering it | goes on |
+| A Favored Enemy ranger, Bonus Action left, its whole speed moved, the goblin out of Hunter's Mark's range | goes on | goes on, offering only End turn | ends |
+| Halted (a command), action and somewhere to move left | goes on | not checked (cannot act on its turn) | ends |
+| Second Wind at full health; a cleric's Healing Word with the Bonus Action left | goes on | goes on | goes on |
+
+- Deliberate differences, all shared by the old game: a turn that still offers picking up a weapon, Standing Up, or a
+  Dodge or Escape to a creature that prints no action no longer ends unasked; a turn that offers nothing but ending it
+  (a Bonus Action with no tactic it can take now, a potion hidden at full health, a Bonus Action spell with no creature
+  in range) ends instead of asking for it; no replay or parity run reaches the spell row. The halted row is not
+  reachable in play (a halted creature takes no action, so nothing runs `AfterAction` for it).
+- What moved: nothing outside the unit tests. A probe logging every `AfterAction` where the two rules disagreed, over
+  the plugin's, dnd-files', headless' and bot's tests, found 24: 21 a player whose only other offer was Flee
+  (`SmartPlayParityTest`, `SmartBotParityTest`, `DndBlackBoxCorpusTest`), which both rules end, and the three unit tests
+  below. `SmartPlayParityTest` (119/118/117), the fight replays, the golden saves and `DndBlackBoxPartsTest` pass
+  unchanged.
+- Earlier tests changed: `AfterActionTest`'s giant fly held in place now goes on (to Dodge or Escape);
+  `AfterTacticsTest`'s goblin that already disengaged now ends its turn; `DrinkInFightTest`'s wizard at full health with
+  a potion now ends its turn: the overturned pin was "a wizard at full health with its action spent still waits while a
+  potion is at hand", now "a wizard at full health with its action spent ends its turn, its potion not on offer" (the
+  lead confirmed it, 2026-12-13).
+- Tests: `TurnGoesOnTest` (9: nothing left, a dagger beside, 10 feet off, one already picked up, a fight it may flee,
+  prone with no square, the cleric's Healing Word, the ranger with no foe in Hunter's Mark's range, halted), and one each in `AfterActionTest` (a creature that prints no
+  action and cannot move, to Dodge) and `AfterTacticsTest` (a goblin that may Dash or Dodge with its Bonus Action,
+  having dodged, held). Mutation (`<scratchpad>/keep261/mutate.py`, `mutants.out`): 32 and a control, against
+  `TurnGoesOnTest`, `AfterActionTest`, `AfterTacticsTest` and `DrinkInFightTest`, the failing class recorded per run:
+  30 killed, the control survived, and two explained (M31 and M32, offering Hunter's Mark freely or with a slot at a foe
+  out of range, came with the ranger's test, which kills both): `tactics` skipping a creature that is down (M27) is not
+  observable here, as `keepsActing` and `nextDecision` both look at that first; dropping Escape (M28) is not observable
+  in whether the turn goes on, since Escape is offered only with the action left, when Dodge always is.
+
+**#261 N10: `Combat` rebuilt with a named `copy` (as built, 2026-12-12).** `Combat` gets a private `copy` over what
+its methods change (order, index, round, placement, calm rounds, moved, party share, dropped), which passes every
+constructor argument by name; `at`, `hurt`, `movedTo`, `sharing`, `landed`, `pickedUp` and `swapped` name only what
+they change, and `DndState` builds the fight a `CombatStarted` begins with named arguments. No behaviour or save
+change: the state folds to the same fight.
+- Swept, the plugin's other rebuilds by position with same-typed neighbours, now by name: `Actor.copy`'s body (`hp`,
+  `tempHp`), `DndState.copy`'s body, `Terrain`'s `with`, `withDifficult` and `withDifficultOnly` through a private
+  `copy` (`difficult`, `half`, `threeQuarters`, `dim`, `dark`), `DamageResponse.resisting` (four sets of damage
+  types), `Sheet.lookingAt` and the sheet `SheetMaking` completes (`picks` and `offers`, `originPicks` and
+  `originOffers`), and `Weapon`'s attacks (`range`, `normalRange`). Left: fresh builds whose same-typed arguments are
+  not neighbours or are already named (`freshMonster`, `freshMember`, `Draft`, frames built from frames).
+- Tests: `SheetChangesTest` gains `going to a part keeps what each choice offers`, since nothing read a sheet's
+  origin offers after a look. Mutation (`<scratchpad>/n10/mutate.py`): 33 and a control, aimed at swapped neighbours
+  and dropped arguments in each rebuild; 32 are killed by named test classes. The last, `Terrain`'s `with` ignoring
+  the walls it is given, sends the open-corners loop round for ever, so it is caught only as a hang. The control
+  survived.
+
+**#258: walls on the map's edge block sight and attacks (as built, 2026-12-12).** From the Kotlin audit of 2026-12-10
+(finding 04-F1); the owner decided on 2026-12-11 to fix it with the rules work. Oracles `<scratchpad>/n258/oracle-258.ts`
+(`ts-oracle.out`: the old game's `coverBetween` on each test map) and `oracle.py` (the same corner-to-corner rule, with
+and without the edge closed; its "without" column equals the old game's on every map).
+- Deliberate difference (an old-engine bug, fixed here): a line along the grid's outer border ran between a wall and
+  "nothing", which never stopped it, so a wall that meets the map's edge let sight and shots slip past it down the edge.
+  `Walls.stops` now takes the `GridSize`, and past the grid counts as wall for a line, so a line along the edge is
+  stopped where the square inside it is wall (the D4b `shortcut:` note is gone). The old game keeps the bug.
+- Only lines read this: `at` is private to `Walls` and asked by `alongWalls` and `throughPinch`. Where a creature can
+  stand, walk or be pushed, and which corners a fight opens, read `squares`, `cutsCorner` and the grid itself, so
+  movement and reach are unchanged. `throughPinch` asks only points strictly between a line's ends, always inside the
+  grid, so the edge never changes a pinch. The fog's flood (`lineOfSight`) cannot reach a square that only an edge line
+  saw, so what it changes there is whether a foe is seen (`Fog`: cover either way short of Total) and that foe's square.
+- Cover changes only for an attacker and target on the same edge row or column with a wall square on that edge between
+  them; the best corner then still wins, so a lone wall square on the edge leaves the squares past it Half Cover.
+- Pins moved, each by that cause: `PartySightTest` (the goblin on 9,0 behind the room's wall down column 6 is no longer
+  seen down the top edge, nor its square), `CoverOnTheRoadTest` (from the gap between the pines on 4,0, the top row
+  `2220000222222222` is now `T52000025TTTTTTT`), and two `CoverWallsTest` maps whose walls meet the top edge (the far
+  top square of a 2 by 2 block in the corner, and the square past a wall two long, now Total).
+- Tests: `CoverMapEdgeTest` (a wall meeting each of the four edges, the four corners, a lone wall square on each edge,
+  and a wall that stops short of the top and of the left edge; the controls agree with the old game's), `PartySightMapEdgeTest` (the bottom, left and right edges and the four
+  corners; the top is `PartySightTest`'s) and `AttackMapEdgeTest` (a goblin past a wall on each edge and from each
+  corner is no target, the goblin in the open still is).
+- SmartPlayParityTest is unchanged (119/118/117: no seed gained or lost), as are DndBlackBoxPartsTest,
+  `LoadedFightReplayTest`, the shipped, policy and party fight replays and `ReplayFogTest`: no recorded fight puts an
+  attacker and its target on one edge past a wall there. `dndBot --check` (`RE_ROLL_ROOTS=plugins`, `bot-check.log`):
+  goblin-ambush story 0.0%, normal 0.6%, hard 3.2%, haunted-house 0.0% at each, no failures, the numbers of the last
+  recorded run.
+- Mutation (`<scratchpad>/n258/mutate.py`, `mutants.out`, `mutants-2.out`): 31 and a control, against the four test
+  classes above alone; the control survived. 23 were killed at first. Six survived until the controls on each edge
+  were added (column 0 counted as wall; a line along a column stopped by either side, by one side only, or through its
+  end; a line along a row stopped by the square below alone), and are now killed. Two survive and are equivalent:
+  `throughPinch` reading the grid's outside as open, or a far larger grid, since it asks only points strictly inside.
+
+**#261 N5: the d20 roll as one template (as built, 2026-12-13).** `system/D20Test.kt`: `Actor.rollD20Test(edge,
+bonus, adds, dice)` is the one order every D20 Test is made in: the d20 with its edge, the bonus, then the dice that
+effects on the roller add to rolls of the kind `adds` (none when null), rolled after the d20; it returns the
+`D20Test`'s natural and total. Exhaustion's penalty is `Actor.Exhaustion.d20Penalty` (2 a level), the one place it is
+reckoned for a d20; the five private `EXHAUSTION_PENALTY` constants are gone. The bonus a site hands the template
+already takes the penalty off, because the same bonus is read outside a roll: `saveBonus` and `checkBonus` by the
+sheet, `Threat` and `Grappling`, and the new `Actor.attackBonus(attack)` by both `attackRoll` and `hitChance`, so the
+estimate and the roll cannot drift. Speed's 5 feet a level (`Moving.kt`) is another rule and stays where it is. No
+public signature changed, and no draw moved.
+
+Inventory of every d20 roll, as found and as built (each draws in the same order before and after):
+
+| Site | Edge | Draws, in order | Bonus (static) | Exhaustion | Hooks the template leaves to the site |
+|---|---|---|---|---|---|
+| Attack roll (`attackRoll`) | `EdgeRule.exact` | d20 (two with an edge), then each Attack Rolls bonus's dice (Bless) | `attackBonus`: the attack's bonus | in `attackBonus` | target choice before; the natural for a Critical Hit and a natural 1; the cover added to the Armor Class |
+| Saving throw (`rollSave`) | Dodging, Restrained, favoured ability, asked Advantage | d20(s), then each Saving Throws bonus's dice | `saveBonus` (modifier, proficiency, item bonus) plus cover on a Dexterity save | in `saveBonus` | a helpless Strength or Dexterity save fails before any draw |
+| Death Saving Throw (`deathSaving`) | none, always | one d20, then each Saving Throws bonus's dice | item bonus to saves | at the site, through `d20Penalty` | the outcome and defeat after the total |
+| Ability check (`rollCheck`) | effects, passives, Poisoned, Frightened, armour | d20(s), nothing after; a rescue's dice only after a failed total | `checkBonus` | in `checkBonus` | the rescue (Tactical Mind), drawn after the template returns |
+| Initiative (`startFight`) | Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
+
+- Not played yet, so in no row: a Lucky or Halfling reroll, Elven Accuracy's third die, Guidance's or a Bardic
+  Inspiration die. Two differences to settle when they are ported, reported and not changed: the old game adds
+  effects' dice to checks (its `rollBonus` of kind checks), which here has no kind yet and would go through `adds`;
+  and it rolls a low Initiative d20 again (Survivor's Hypervigilance, `start.ts`), a second draw between the d20 and
+  the bonus that the template cannot express as it stands.
+- Every site applied the penalty before, and the old game's saves (`saves.ts`), death saves, checks, attack rolls and
+  Initiative take it off too; no rules bug found. The old game also takes it off a monster's Initiative, which
+  changes nothing here since a monster joins a fight fresh.
+- No difference the template cannot express: the hooks above stay at their sites, each before the d20 or after the
+  template returns, so no draw is reordered.
+- Gate unchanged, no re-pins: golden saves (`DndSavedAsJsonTest`), the shipped, policy and party fight replays,
+  `ReplayFogTest`, SmartPlayParityTest 119/118/117, DndBlackBoxPartsTest.
+- Oracle `<scratchpad>/n5/oracle.ts`: the old game's `rollD20` on the faces of each `D20TestRollTest` row, with
+  Bless's d4 drawn after it. The script draws that d4 itself, so the order it shows is the old game's code read, not
+  run: `saves.ts` works out a save's base after its `rollD20`, `deathSaveEvents` totals after its `rollD20`, and
+  `checks.ts` takes its roll bonus after its `rollD20`; `BlessedRollTest`'s rows pin the same order. The two new site
+  tests expect exactly the values of rows already pinned (the prone check's 19 for 22, and the wizard's 10, 11 and 9).
+- Tests: `D20TestRollTest` (one d20 and the bonus, a natural 1 standing, Advantage and Disadvantage, Bless's d4 after
+  the d20 and after both with Advantage, and nothing drawn after for a roll of no kind), `ExhaustionPenaltyTest`, and
+  `a blessed character rolls no d4 for a check` (`CheckEdgeTest`) and `a blessed wizard rolls no d4 for initiative`
+  (`InitiativeTest`), each written when its mutant survived.
+- Mutation (`<scratchpad>/n5/mutate.py`, `results.txt`): 37 and a control, which passed. The kills are counted only
+  in named classes: the template's tests above, plus each converted site's own (`SavingThrowTest`, `SaveCoverTest`,
+  `DeathSavingTest`, `CheckEdgeTest`, `InitiativeTest`, `AttackRollBonusTest`, `BlessedRollTest`,
+  `TacticalMindTest`, `ThreatDamageTest`). Against that first set four survived. Two were killed by the two tests
+  written for them (a check and Initiative given Saving Throws dice). Two were killed only once a run of the whole
+  plugin's tests named the classes that hold them, which were then added to the set: the save's edge ignored
+  (`RageStrengthTest`, `SavingThrowFailedOutrightTest`) and the death save's item bonus dropped (`AttunementTest`).
+  All 37 are killed. Nine are on the template (dice before the d20, dice ignored or subtracted, the bonus dropped,
+  the edge ignored, rerolled ones, a third die, a kind assumed, the natural counted twice), three on the penalty, and
+  25 on the sites (the penalty, the kind of dice and the edge at each, the save's cover three ways, the death save's
+  item bonus, the check's and Initiative's bonus).
+- The coordinator's decisions on what N5 reported (2026-12-13), built in a second commit:
+  - `Dice.d20(edge)` now gives the `D20Face` that counts; its `rerollOnes` and `thirdDie` and the `D20Roll` that held
+    every die are gone. Nothing read them: no save record, frame or resume, no view, and of the tests only
+    `D20RollTest` and `D20RollSeededTest`, which lose their rows for rolling ones again and a third die and keep the
+    rest (the content keys and kinds named `rerollOnes` in `dnd-files` are words of the content format, not these).
+    The draws are unchanged. Halfling Luck or Elven Accuracy brings them back with its slice.
+  - The sheet's Initiative row was a display bug: it showed `build.initiative` without Exhaustion's penalty, which
+    the old game's sheet (`stats.initiative`) takes off. `Actor.initiativeBonus(build)` (`system/InitiativeBonus.kt`)
+    is now the one reckoning, read by the fight's start and by both rows that show it (`Sections.kt` and the hero
+    card in `HeroSheets.kt`). Oracle `<scratchpad>/n5/initiative-oracle.ts`: the fighter pregen's sheet Initiative is
+    +3, +1, -1 and -3 at 0 to 3 levels. Test: `InitiativeRowTest` (dnd-view), at no Exhaustion and at two levels.
+  - Mutation (`<scratchpad>/n5/mutate2.py`, `results2.txt`): 13 and a control, which passed, counted in
+    `D20RollTest`, `D20RollSeededTest`, `D20TestRollTest`, `InitiativeTest` and `InitiativeRowTest`. 12 are killed.
+    The one left, the hero card showing `build.initiative`, is equivalent: the hero a card shows is being made and
+    has no Exhaustion.
+- Owed, for the slices that port them (the owner, 2026-12-13: record, no change): Survivor's Hypervigilance rolls a
+  low Initiative d20 again, a second draw between the d20 and the bonus that `rollD20Test` cannot make as it stands;
+  and the old game adds effects' dice to ability checks (its `rollBonus` of kind checks, as Guidance), which needs a
+  `RollBonus.Roll` for checks handed to `rollCheck`'s `adds`.
+
+**#261 item 12: members on the type instead of repeated `when`s (as built, 2026-12-13).** Every exhaustive `when` over
+`CharacterBuild.Answer`, `Passive` and `Modifier` was found by adding a throwaway kind to each type and compiling the
+plugin: 38 `when`s had to name it (14 over `Answer`, 14 over `Passive`, 10 over `Modifier`), and four more in the
+adapters. Each type now answers one member, `summary`, abstract and overridden by every kind, so a new kind cannot
+compile without saying what it adds. The rule-side questions read that summary. A question that runs one kind's own
+rule on its own fields, read together, picks that kind out with `as?` or `filterIsInstance` instead, as rule 3 allows
+and as the plugin already does for Unarmored Defense, free casts and the membership checks (`Passive.ClimbSpeed in`,
+`it.modifier == Modifier.NoSpells`): a new kind is never that rule. The save records and the view's wording keep
+their `when`s, since those questions belong to their adapters and the domain does not learn them.
+
+The test for the line between the two: a summary field is one plain value that the creature's standing numbers fold
+over every passive, modifier or answer (an Armor Class, a speed, a sense, a resistance, a set of skills or spells), so
+a later kind could plausibly add to it too. A narrowed question reads several fields of one kind as one rule, or runs
+a mechanism only that kind has.
+
+| Site (before) | Over | What it computes | Decision |
+|---|---|---|---|
+| `CharacterBuild.kt:191` `skills` | Answer | skills answered, with expertise or not | `AnswerSummary.skills` |
+| `CharacterBuild.kt:204` `expertise` | Answer | skills answered with expertise | `AnswerSummary.expertise` |
+| `CharacterBuild.kt:217` `pickedVariants` | Answer | the variant picked | `AnswerSummary.variant` |
+| `LevelPicks.kt:73` `thenAsked` | Answer | what the variant picked asks besides | `AnswerSummary.variant` |
+| `CharacterBuild.kt:230` `feats` | Answer | feats taken | `AnswerSummary.feats` |
+| `OriginPicks.kt:28` `nextOriginPick` | Answer | feats taken among the origin's picks | `AnswerSummary.feats` |
+| `CharacterBuild.kt:243` `originSpellAbility` | Answer | the ability answered for the species' spells | `AnswerSummary.spellAbility` |
+| `CharacterBuild.kt:260` `masteredWeapons` | Answer | weapons whose mastery it uses | `AnswerSummary.weapons` |
+| `CharacterBuild.kt:336` `classGranting` | Answer | features a level grants through its class: the subclass's, the invocation's | `AnswerSummary.subclass`, `invocation` (feats and the lineage left out, as before) |
+| `CharacterBuild.kt:412` `features` | Answer | every feature an answer grants: feats', the subclass's, the lineage, the invocation's | `AnswerSummary.feats`, `subclass`, `lineage`, `invocation` |
+| `LevelPicks.kt:54` `thenAsked` | Answer | what the invocation taken asks besides | `AnswerSummary.invocation` |
+| `CharacterBuild.kt:545` `lineage` | Answer | the lineage picked, for the species' spells | `AnswerSummary.lineage` |
+| `CharacterBuild.kt:556` `spellsAnswered` | Answer | spells learned or prepared | `AnswerSummary.spells` |
+| `CharacterBuild.kt:470` `increases` | Answer | ability increases with their cap | narrowed (`as? Answer.Abilities`): the increases and their cap are one rule, read together by the build's findings and its scores |
+| `Character.kt:71` `armorClass` | Passive | Armor Class added in armour | `PassiveSummary.armorClassInArmor` |
+| `CharacterBuild.kt:287` `initiative` | Passive | the proficiency bonus added to Initiative | `PassiveSummary.proficiencyToInitiative` (the bonus stays the build's) |
+| `CharacterBuild.kt:532` `speedBonus` | Passive | feet of speed added | `PassiveSummary.speed` |
+| `CreatureSenses.kt:19` `darkvisionFeet` | Passive | Darkvision's reach | `PassiveSummary.darkvision` |
+| `Statistics.kt:194` `resisted` | Passive | the damage type resisted | `PassiveSummary.resists` |
+| `Statistics.kt:83` `criticalFrom` | Passive | the lowest d20 that lands a Critical Hit | `PassiveSummary.criticalFrom` |
+| `CharacterBuild.kt:506` `preparedSpells` | Passive | spells always prepared | `PassiveSummary.preparedSpells` |
+| `CharacterBuild.kt:519` `armourTrained` | Passive | armour types trained with (null, not empty, for none) | `PassiveSummary.armorTraining` |
+| `Tactics.kt:101` `bonusTactics` | Passive | tactics taken with the Bonus Action | `PassiveSummary.bonusTactics` |
+| `AbilityCheck.kt:130` `checkBonus` | Passive | a skill's check bonus, evaluated on the creature's numbers | narrowed (`filterIsInstance<Passive.CheckBonus>`): the skill and the formula are one rule |
+| `AbilityCheck.kt:67` `rescued` | Passive | the dice and pool that rescue a failed check | narrowed: Tactical Mind's own mechanism |
+| `SneakAttack.kt:57` `sneakAttack` | Passive | Sneak Attack's dice | narrowed: Sneak Attack's own mechanism |
+| `SlotRecovery.kt:39` `slotRecovery` | Passive | the budget and pool of slots recovered | narrowed: Arcane Recovery's own mechanism |
+| `SpellHealing.kt:68` `slotHealing` | Passive | what a slotted healing spell adds | narrowed: Disciple of Life's own mechanism |
+| `RollBonuses.kt:19` `bonusOf` | Modifier | dice added to rolls of a kind | `ModifierSummary.rolls` |
+| `Statistics.kt:149` `armorClassBase` | Modifier | an unarmoured base Armor Class | `ModifierSummary.armorClassBase` |
+| `Statistics.kt:160` `armorClassBonus` | Modifier | Armor Class added | `ModifierSummary.armorClassBonus` |
+| `Statistics.kt:171` `maxHpBonus` | Modifier | Hit Point maximum added | `ModifierSummary.maxHpBonus` |
+| `Statistics.kt:182` `resisted` | Modifier | the damage type resisted | `ModifierSummary.resists` |
+| `DamageBonus.kt:36` `addedDamage` | Modifier | weapon damage added for one ability | narrowed: the ability and the bonus are one rule, the source counted before the ability is matched |
+| `Marks.kt:17` `mark` | Modifier | a mark's dice and type for its caster's hits | narrowed: a mark's own mechanism |
+| `TurnEndDamage.kt:44` `dealtAtTurnEnd` | Modifier | damage dealt as the turn ends | narrowed: that effect's own mechanism, which ends it |
+| `ClassSpells.kt:28` `favouredClass` | Modifier | the class whose spell attacks have Advantage | narrowed: a rule on one class's spells (Innate Sorcery) |
+| `ClassSpells.kt:40` `raisedDc` | Modifier | the class whose spell save DC rises, and by how much | narrowed: the same rule, its class and bonus read together |
+| `dnd-files` `BuildRecords.kt:57` `write` | Answer | an answer's save record | stays: the save adapter's, one record per kind |
+| `dnd-files` `ActiveEffectRecords.kt:71` `stored` | Modifier | a modifier's save record | stays: the save adapter's, one record per kind |
+| `dnd-view` `words/Marks.kt:29` `mark` | Modifier | the word an effect marks its creature with | stays: the view's wording |
+| `dnd-view` `sheet/Sheets.kt:68` `subclassOf` | Answer | the subclass's name on the sheet | stays: the view's wording |
+
+- The summaries are `character/AnswerSummary.kt`, `feature/PassiveSummary.kt` and `state/ModifierSummary.kt`, data
+  classes of plain values with nothing as each default, beside their types in the same packages and importing nothing
+  the types did not. Every kind overrides `summary` with a getter, so no kind gains a field: equality, `toString` and
+  what the save tests walk by reflection are unchanged. The member is public because Kotlin allows no `internal`
+  member in an interface.
+- Forced edits, counted with a throwaway `Probe` kind added to each type and the plugin compiled
+  (`<scratchpad>/members261/probe-before.txt`, `probe-after.txt`): before, 38 exhaustive `when`s in the plugin had to
+  name it (14 `Answer`, 14 `Passive`, 10 `Modifier`); after, one error a type, at the kind itself, for the `summary`
+  it does not implement. The four adapter `when`s above still name every kind, as they must.
+- Behaviour kept exactly where a caller relied on a shape: Armor Class added is summed only while armour is worn;
+  armour training stays null, not empty, for a passive that trains with none, so no empty training joins the reduce;
+  a class's features (`classGranting`) still leave out the feats' and the lineage's, while every feature granted adds
+  them; the species' spells still read only the lineage's passives, not a feat's; the damage bonus still counts each
+  source before it matches the ability; a check bonus is evaluated only for its own skill.
+- Gate unchanged, no re-pins: golden saves, every-kind samples, fight replays, `ReplayFogTest`, SmartPlayParityTest
+  119/118/117, `DndBlackBoxPartsTest`, in the full check.
+- No oracle: nothing new is computed, and each summary's expected value is the kind's own field, as the removed
+  `when` returned it.
+- Tests: `PassiveSummaryTest` (each of the nine kinds that add, and the other nineteen adding nothing),
+  `ModifierSummaryTest` (each of the five that add, and the other seventeen), `AnswerSummaryTest` (each of the eleven
+  kinds). Mutation (`<scratchpad>/members261/mutate.py`, `results.txt`): 47 and a control, counted in those three
+  classes alone; all 47 are killed and the control survived. They empty each adding kind's summary, move its value to
+  another field or change it, make kinds that add nothing add something, and change what nothing is.
+
+**T15: rules in the fold (2026-12-13).** From the Kotlin audit of 2026-12-10, theme T15 (03-F10), #237's 12-11
+handoff item 4. The plan inventoried every place the D&D fold works an outcome out for itself (sixteen, in `DndState`'s
+`apply` and its helpers), what moving each would do to saves and replays, and which stay.
+Owner decisions (2026-12-13):
+- A clean break: a rule may leave the D&D fold outright, with no handler kept to derive it for older Kotlin saves.
+  The limit: a golden save or an every-kind sample that would fold differently or fail stops the work, and is reported
+  before any golden changes; no golden is ever regenerated.
+- New endings are saved and not told, as the old game ended them in its fold, so the black-box screens keep matching.
+- Steps 1 to 3 now, each its own commit; step 4 (the turn's expiry out of the fold, `endsOnDamage`) waits.
+- Step 4 approved after steps 1 to 3 (2026-12-14), as two commits: the turn's expiry, then `endsOnDamage`.
+
+Step 1, what runs out on a turn passed over (as built). Oracle: a script running the old game's turn passing
+on states built by hand (a dead goblin and a Stable player bearing an at-turn-end run-out, rounds 1 and 2, a stand-off): its
+`expiredEvents` at a turn's start ends each effect whose run-out round is before the round now begun, whoever bears it,
+and nothing when the turn passes into a stand-off.
+- `passedOverRunOuts` (`system/TurnEndRunOut.kt`): each effect held until the end of its bearer's turn in a round
+  before this one, that turn passed over (its bearer dead or Stable), ended as the turn passes, after `TurnAdvanced`:
+  a halt by `HaltEnded`, anything else by `EffectEnded` with its source and caster, each once, bearer by bearer. A
+  run-out at a turn's start is left to the fold, which ends it as that turn starts or as a later round does. `finishTurn` looks ahead through
+  the turn's end and its passing (the saves again and the endings first, so nothing ends twice); a stand-off ends the
+  fight and nothing before it. Existing kinds, the fold untouched, so no save changes. The endings are told, as the old
+  game told its `effectEnded` there.
+- Tests: `PassedOverRunOutTest` (7: a dead goblin's mockery ends as the next round starts, lasts while its round goes
+  on, held to round 2 lasts as round 2 starts; a dead goblin's halt ends as its own event; its grovelling, with no
+  run-out, stays; a Stable player's mark ends; a stand-off ends nothing before the fight). `TurnEndRunOutTest`'s
+  passed-over case still holds, though play no longer reaches it.
+- Mutation (one mutant at a time, each restored after its run): a control and 27 mutants against `PassedOverRunOutTest`
+  and `TurnEndRunOutTest`. The control survived; 25 were killed, one after the grovelling test was added (an effect with
+  no run-out ended). Two survived, explained: the turn-end check dropped is equivalent, since the fold has already ended a
+  run-out at a turn's start from a round before when the look-ahead reads it; the stand-off moved a round early is
+  `StandOffTest`'s, which kills it.
+- Gate: full check 9432 tests, 0 failed, 4 skipped, with the smart-play parity, golden saves, every-kind samples and
+  `DndBlackBoxPartsTest` unchanged.
+
+Step 2, Hit Points above a maximum that fell (as built). No oracle: the old game keeps them above it (Aid's note, "29
+of 24, as TS"), and the rule is that a creature has no more Hit Points than its maximum, so the expected values come
+from that.
+- Deliberate difference (an old-engine bug, fixed here): as a fight ends, however it ends (won, with or without loot,
+  fled, a stand-off, a defeat the story carries on from), each who stays with more Hit Points than its maximum, once
+  what raised it is gone, falls to it. The rules tell it, after `CombatEnded` and before any loot found, with a new kind
+  `HitPointsLowered(actor, hp)` worked out on the state after the fight's end (the fold has no rulebook for a
+  maximum). The fold sets the Hit Points and refuses a raise. It is told to no one (owner decision 2). Aid, until the
+  fight ends, is today the only raise; a raise ended any other way will call the same look ahead when one exists.
+- Saves: the new kind `hitPointsLowered` (the actor and `hp`); the second golden JSON gains it, by hand, beside the other
+  kinds added since the first golden save; the first golden save reads as before. No old save folds differently.
+- Parity: no seed moved (SmartPlayParityTest's 123/122/121 hold): the digests are decisions, options and dice, and the
+  Hit Points after a fight change none of them on these seeds.
+- Tests: `MaximumFallenTest` (10: falls at 17 and at 13, kept at 12, the party in its order, before the loot, fleeing,
+  a stand-off, and the fold's set, equal and refused raise). Mutation (one mutant at a time, each restored after its run): a
+  control and 28 mutants, counted in `MaximumFallenTest` and, for the records, `DndSavedAsJsonTest`. The control
+  survived; 26 were killed, one after the equal-lowering test was added. Two survived, equivalent: the defeat path
+  with no lowering (a defeat leaves the whole party down, and the downed get up at 1, never above a maximum), and the
+  stand-off worked out on the state before the turn's end instead of after (nothing between changes Hit Points or a
+  raise).
+- Gate: full check 9442 tests, 0 failed, 4 skipped.
+
+Step 3, the Death Saving Throws damage leaves, logged with it (as built). No new oracle: the rule moves unchanged from
+the fold to the rules, so every expected value is the one the fold's tests already held (`DamageWhileDownTest`,
+`DamageTest`, from the D3 and D11 oracles).
+- `Damaged` gains an optional `deathSaves`: the Death Saving Throws the damage left, when it changed them, worked out by
+  the rules where the hit is dealt (`Actor.deathSavesHurt`, `system/Hit.kt`): what gets past the Temporary Hit Points to
+  a dying party member fails one, two on a critical hit, a Stable one counts again from nothing, and massive damage is
+  three failures. Null when nothing changed, so a hit on a standing creature or an enemy logs as before.
+- The fold no longer works this out (owner decision 1, the clean break): it takes the death saves a `Damaged` carries,
+  and leaves them as they were when it carries none. A Kotlin save from before this step folds its hits on a dying
+  member without the failures. No golden save or every-kind sample folds: `DndSavedAsJsonTest` reads and writes them,
+  and every replay plays again under today's rules, so none changed (checked: all pass untouched).
+- Saves: `damaged` gains `deathSaves` (`successes`, `failures`), written only when present; the second golden JSON
+  gains, by hand, one damage carrying it beside the kinds added since; the first golden save reads as before.
+- Parity: none moved (the digests hold); the state after each hit is the same as before.
+- Tests: the fold's death-save tests (`DamageWhileDownTest`, `DamageTest`) now deal the damage as the rules do
+  (`Actor.hurt` in `StateFixture`), with two more for the fold alone (the death saves carried are taken; none carried
+  leaves them); `DeathSavesHurtTest` (3: a standing fighter logs none, a dying one its failure, temporary Hit Points
+  taking it all log none); `HitDroppingTest` and `HitShareTest` expect the carried failures on hits at 0. Mutation
+  (one mutant at a time, each restored after its run): a control and 30 mutants, counted in those classes and, for the
+  records, `DndSavedAsJsonTest`. The control survived; 28 were killed (one rewritten after it did not compile). Two
+  survived, equivalent: the Temporary Hit Points taken off without the floor (a negative remainder fails nothing,
+  as nothing does), and massive damage added as three failures (the count stops at three).
+- Gate: full check 9447 tests, 0 failed, 4 skipped.
+
+Step 4a, what runs out as the turn passes, logged by the rules (as built). No new oracle: the rule moves unchanged from
+the fold to the rules, so every expected value is one the fold's tests already held (`EffectsLastingTest`,
+`VexLastingTest`, `RageDurationTest`, `ShieldWardTest`, `SleepingTest`, `ConcentrationSaveTest`, from their oracles).
+- `runningOutAsTheTurnPasses` (`system/TurnPassing.kt`) works out, on the state before the turn passes and the fight
+  after it, what the fold of `TurnAdvanced` ended and narrowed: an effect lasting until its caster's next turn as that
+  turn starts, until the end of its caster's turn as that turn ends, either (or one lasting until the end of its
+  caster's next turn) when the caster's turn was passed over or, as a round begins, when the caster has no place in the
+  order, and a run-out at a turn's start; then one lasting until the end of its caster's next turn, as that turn
+  starts, lasts until the end of it. Two new kinds carry the outcome: `EffectRanOut(actor, effect)`, which removes that
+  effect by equality, every copy and nothing else (not `EffectEnded`, which ends a whole source and caster, as Command's
+  halt and grovelling share them), and `EffectNarrowed(actor, effect)`, refused for an effect lasting any other way.
+  Bearer by bearer, each effect once: its run-outs, then its narrowings.
+- Where: `finishTurn` logs them right after `TurnAdvanced`, where the fold applied them, and before what ran out on a
+  turn passed over (step 1), worked out on the state after them, so nothing ends twice. A stand-off logs none: the
+  fight's end ends every effect.
+- The fold (owner decision 1, the clean break) keeps only the turn's bookkeeping on `TurnAdvanced` (the next in the
+  order, the round, the calm, the moves, the whole turn and its marks cleared); a Kotlin save from before this step
+  folds its turns with nothing running out. No golden save or every-kind sample folds; none changed.
+- Told: neither, as the fold ended them unseen; the black-box screens are unchanged. Two endings the old game told stay
+  recorded differences, now logged silently: a run-out at a turn's start (D21d) and Steady Aim's turn end (D24b).
+- Owed (lead's decision, 2026-12-14: silent now, for an equivalence proof by construction): a run-out at a turn's
+  start told as the old game tells it, an `EffectEnded` by source and caster, each once, right after the turn passes
+  (beside step 1's passed-over run-outs), with its line; the black-box screens and state then measured again, since
+  `EffectEnded` ends a whole source and caster. Steady Aim's turn end is the same kind of difference.
+- Saves: `effectRanOut` and `effectNarrowed`, each with the whole `effect` as `effectAdded` stores it; the second golden
+  JSON gains one of each by hand; the first golden save reads as before.
+- Proof of equivalence: a temporary probe in `finishTurn` compared, on every turn passed, the whole state the fold of
+  `TurnAdvanced` gave before this step (its code kept verbatim beside) with the state after `TurnAdvanced` and the
+  logged events, failing on any difference. dnd: 693 turns (34 with something ended or narrowed) and 5 stand-offs;
+  dnd-files (smart-play parity, replays): 4578 turns (243 with something); headless (black box): 6090 turns (430 with
+  something); every one matched, every suite passed. The probe was then removed.
+- Parity: none moved (SmartPlayParityTest's 123/122/121 hold); `DndBlackBoxPartsTest`, the fight replays and
+  `ReplayFogTest` pass untouched.
+- Tests: the fold's expiry tests now pass the turn as the rules do (`DndState.turnPassed` in `EffectFixture`);
+  `TurnPassingTest` (7: a dodge logged after the turn passes, once per bearer bearer by bearer, run-out before
+  narrowing, before a passed-over run-out, none in a stand-off, a run-out not narrowed, a turn-end run-out on a passed
+  over turn ended once); `EffectRanOutTest` (5: a halt's run-out leaves the grovelling, every copy goes, a narrowing
+  changes only its effect, the refused narrowing, `TurnAdvanced` alone ends nothing); `VexLastingTest` gains a vex to the
+  end of a dead caster's turn; `AcidArrowTurnEndTest` expects the acid's narrowing logged.
+- Mutation (one mutant at a time, each restored after its run): a control and 38 mutants, counted in the classes
+  above, `CommandedTest`, `PassedOverRunOutTest`, `ConcentrationTest` and, for the records, `DndSavedAsJsonTest`. The
+  control survived; all 38 were killed, three after tests were added (a caster's turn-end effect when passed over, a
+  run-out also narrowed, the passed-over run-outs worked out before the turn's run-outs).
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out, as this Mac has no Android SDK) 9506
+  tests, 0 failed, 4 skipped.
+
+Step 4b, what any damage ends, logged by the rules (as built). No new oracle: the rule moves unchanged from the fold to
+the rules, so the expected values are those the fold's tests already held (`SleepingTest`, `AcidArrowTurnEndTest`).
+- `hurtBy` (`system/Hit.kt`), the one place damage is dealt, logs each effect on the creature that any damage ends as
+  an `EffectRanOut`, once, right after the `Damaged` and before the downed or defeated line and the mark it leaves,
+  where the fold ended them. Damage that hurts no one (0 after defences) logs nothing, as before; damage the Temporary
+  Hit Points take all of still ends them.
+- The fold (the clean break) no longer ends them on `Damaged`; a Kotlin save from before this step folds such a hit
+  with the sleep still on. No golden save or every-kind sample folds; none changed. No new kind or field.
+- Told: no, as the fold ended them unseen; the black-box screens are unchanged.
+- Proof of equivalence: a temporary probe in `dealt` compared, on every part of every hit, the state the fold gave
+  before this step (the part's events with its end-on-damage filter) with the state after the logged events, failing
+  on any difference. dnd: 572 hits (6 waking something); dnd-files: 2711 (27); headless: 3184 (17); every one matched,
+  every suite passed. The probe was then removed.
+- Parity: none moved (SmartPlayParityTest's 123/122/121 hold); `DndBlackBoxPartsTest`, the fight replays and
+  `ReplayFogTest` pass untouched.
+- Tests: `EndsOnDamageTest` (6: woken right after the damage, a sleep held twice ends once and the grovelling stays,
+  Temporary Hit Points taking it still wake, woken before told defeated, no damage wakes no one, a sleep only a shake
+  ends stays); `EffectRanOutTest` gains that damage alone ends nothing; `SleepingTest`'s point of damage is dealt as the
+  rules deal it; `AcidArrowTurnEndTest` expects the sleep's run-out after the acid.
+- Mutation (one mutant at a time, each restored after its run): a control and 11 mutants, counted in those classes,
+  `HitDroppingTest` and `DamageTest`. The control survived; all 11 were killed, one after a test was added (an effect
+  shaken off but not ended by damage). With step 4a's 38, step 4 ran 49.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9513 tests, 0 failed, 4 skipped.
+
+**#261, the rest preview from the rules (2026-12-19).** From #261's 2026-12-18 comment: the camp's Long Rest preview
+restated a rest rule in dnd-view (back to the maximum, every spell slot) and left out the Hit Dice a Long Rest gives
+back. The rules now work the preview out: `DndState.restPreview(rest, rulebook)` (`system/RestPreview.kt`) gives each
+living member of the party with a character, the player first, a `RestStanding`: its Hit Points, Hit Dice and spell
+slots, each as a `Left` (how many of the most), and the dice its Hit Dice are. A Long Rest's standing is read off the
+state after the events `restFinished` gives, the same end the rest itself takes, so preview and outcome cannot drift.
+A Short Rest's is the member as the rest starts, since its Hit Dice heal by their rolls as it goes; its preview had no
+rest rule in it, only the count of Hit Dice left, which moves to the rules too. `RestPlans` only words the standings:
+a Long Rest now reads "Corin Vale, back to 8 HP, 1 of 1 Hit Dice (d6) and 2 of 2 spell slots".
+- Rule: `plugins/rules/srd52` holds no rest rule text; the oracle's `recovered()` gives back every spent Hit Die on a
+  Long Rest, as `Spent.afterRest` already did. Oracle (`<scratchpad>/d13rest/oracle.ts`, `oracle2.ts`): the finishing frame of a
+  Long Rest for the wizard pregen at 3 HP with its Hit Die and a slot spent leaves it at 8 HP with nothing spent; the
+  fighter pregen at 5 HP with its Hit Die spent at 12 HP with nothing spent; the fighter pregen at level 2 has 20 HP.
+- No event, frame or save change; the rest itself is unchanged.
+- Tests: `RestPreviewTest` (4: a Short Rest finds each member as it starts; a Long Rest brings each back to its Hit
+  Points, every Hit Die and every spell slot; the Long Rest's preview equals the standings after the finishing frame's
+  events; the player first, with a dead member, a goblin and a foe with a character left out). `RestPlansTest` gains a
+  Long Rest showing a spent Hit Die come back, and a member of two Fighter levels naming its d10 once; its two Long
+  Rest lines now name the Hit Dice.
+- Mutation (`<scratchpad>/d13rest/mutants.py`, `mut.log`): a control and 26 mutants of `RestPreview.kt` and
+  `RestPlans.kt`, counted in `RestPreviewTest` and `RestPlansTest`. The control survived; 25 were killed, two of them
+  after the tests for a foe with a character and for two levels of one class were added. One is equivalent: wording a
+  Long Rest's Hit Points by the most rather than by what is left, since the rules leave every member at its maximum.
+- Owed: the TS shortens a Long Rest for a member whose feature rests it in fewer hours, and a disease can keep a rest
+  from healing; neither is modelled, so the preview shows neither. The Long Rest preview does not name the level of
+  Exhaustion the rest removes. `SeamPicturesTest`'s `FULL_CAMP` in ui-compose holds hand-built Long Rest lines without
+  Hit Dice (`CampTest` holds only a Short Rest); it is a fixture, not this view's output, owed to the engine side.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9759 tests, 0 failed, 4 skipped; SmartPlayParityTest and `DndBlackBoxPartsTest` pass untouched, no seed moved; golden saves and every-kind samples unchanged.
+
+**T2: counting tests and owed tidies (2026-12-19).** From `re-roll-coord/REMAINING.md`, with the owner's decisions of
+2026-12-19 on descriptive data. Saves: no change (an item is content, never stored).
+
+Part 1, descriptive data (owner decision 2026-12-19: rarity and item category are kept as descriptive data on the
+model, for later use such as an LLM's, and not told as not played; the 15 condition entries the rules build in leave
+the not-played report):
+- `Item.category` and `Item.rarity` (`equipment/Item.kt`), the closed sets the content format knows (rule 12):
+  `Item.Category` holds gear's nine sorts (`adventuring` to `vehicle`) and a magic item's nine (`armor` to
+  `wondrousItem`), `Item.Rarity` the six rarities and `varies`. Gear's sort is optional and read from gear's nine
+  only; a magic item's sort, from its nine, and its rarity are required, as the content format has them. A weapon,
+  armour, a shield and a tool have neither (a weapon's simple or martial stays `Weapon.category`). A magic item's
+  `variants[].rarity` stays told with its variants (D36).
+- Deviation (rule 5): nothing in main code reads either field. Kept on the owner's decision; `ItemDescriptionReadTest`
+  pins each. Both default to null, as `attunement` and `bonuses` do, since most items carry neither and some 300
+  construction sites in the rules' tests build items that have none.
+- Conditions (`ConditionFile.kt`): a condition entry named for one of the fourteen `Condition`s or `exhaustion` is
+  read in silence; any other condition entry (a book's own) is still told whole, as a companion is.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 5189 before, 5038 after (129 sorts, 7
+  rarities and 15 conditions); no other line changed. The five `condition` key tells inside spells 22 and 142 stay.
+- Tests: `ItemDescriptionReadTest` (11), `UnplayedKindsTest` (8, five on conditions), the told-whole check in
+  `NotPlayedToldTest` moved to companions, the magic items of `EquipmentNotPlayedTest`, `EquipmentReadTest` and
+  `ItemPlusTest` written with a sort and a rarity. Mutation (`<scratchpad>/t2/mutate.py`, `m1.py`, `m1.out`): 19 and a
+  control, all 19 killed, the control survived; one (a tool's text lost) by `EntryTextsTest`, outside these classes.
+
+Part 2, the counting tests (#285, #290):
+- `PlayedKindsTest`: every kind of passive and of modifier `KnownKinds` lists is written, with a key no kind has, at
+  each place the readers take one (a feature's passive, a stat block's passive, the modifier of either, of a spell's
+  own effect, of a spell's hit, of a damaging save's failure and of a command), one entry each in a shelf per folder.
+  A kind played there reads its keys and refuses the stray one; one not played is told whole unread. The rules play 17
+  of 262 kinds of passive and 12 of 103 kinds of modifier, the numbers #285 counted. They only go up: a slice that
+  plays a kind raises them. Main's `sense` modifier (a species' Darkvision, 1aa564eb) makes it 13 of 103 once merged.
+- `SpellCensusTest`: of the 339 spells srd52 ships, beside the school and components every one tells, 20 play as
+  written, 13 play with a piece told and 306 do not play. Cross-checked against `checkPack`'s lines: exactly 20 spells
+  tell nothing but their school and components. The two spell shortcuts #290 names (a save spell's extra target per
+  higher slot, Sleep's creature types) are R2's and R3's.
+- Mutation (`<scratchpad>/t2/m2.py`, `m2.out`): 10 and a control, counted in the two classes; all 10 killed, the
+  control survived. Making the command's `actionLimit` or a failure's `disadvantage` unplayed is caught by the census
+  alone: the kind counts are a union over every reader, and each of those kinds is also played elsewhere.
+
+Part 3, `Armor.strength`'s default of null (owed by D6 and D9a) is gone: every armour names its Strength, null where it
+asks none, the rules' test fixtures among them.
+
+Part 4, the map's alphabet in the adapter (owed by D4b) and the bad starts the test rework left without a row:
+- `Battlemap.of(columns, rows, marks, party, monsters, picture)` takes `Battlemap.Marks`, the squares the map marks
+  (walls, difficult terrain, half and three-quarters cover, Dim Light, Darkness), in place of rows of codes. It keeps
+  the five findings that are the domain's rules (`ColumnsOutOfRange`, `RowsOutOfRange`, `NoStarts`, `StartNotOpen`,
+  `MonstersOutOfReach`), in their order. A start is open when it lies on the map and is no wall.
+- `MapRows` (`dnd-files`, `MapRows.kt`) reads the `#.~htdxw` rows into those marks and holds the three findings about
+  the written form (`UnknownCode`, `WrongRowCount`, `WrongRowLength`), in their order. The map's reader tells every
+  finding as before: the size, the rows' unknown codes, the sides with no start, the crop past the picture, then the
+  rows' count and lengths, the bad starts and the walk, so no message moved. The rules' tests draw maps with
+  `marksOf(rows)` in `MapFixture.kt`; `BattlemapWrittenRowsTest` moved to `dnd-files` as `MapRowsTest`.
+- The two gaps (test rework, "the battle map"): two bad monster starts, one in a wall and one off the map, are each
+  found, and one bad party start written twice is found twice (oracle `<scratchpad>/t2/oracle-t2-starts.ts`, the
+  content schema's own check, `oracle-starts.out`). A row too many is found before a row of the wrong length
+  (`oracle-t2-rows.ts`, `oracle-rows.out`), and a map too narrow before a side with no start (the schema's key order).
+- Mutation (`m4a.py`, `m4a.out` on `MapRowsTest` and `BattlemapsTest`; `m4b.py`, `m4c.py`, `m4b.out` on the rules'
+  grid tests): 30 and two controls. 27 killed, two of them once the order tests above were added, and the two lights
+  by `LightTest`. Two crash the test run instead of failing a test, as before: a start open past the map's columns
+  or rows makes the walk endless. One is equivalent: handing back the map read when its rows are wrong, since the
+  flaws already told refuse the entry.
+- After review: a square marked off the map (a row written too long, or a row too many) is no part of its ground:
+  `Battlemap.of` keeps only marks on the grid, so the rules never hold terrain off their own map. `BattlemapTest` (a
+  mark past the last column and one past the last row, of each kind) and `BattlemapsTest` (a row past the last column,
+  told as a whole). Mutation (`m6.py`, `m6.out`): 6 and a control, each kind left unfiltered, all 6 killed.
+
+Part 5, a character's numbers (owed by D5, D9a and D24a): `Character` implements `Numbers` itself, in place of the
+object it held, so a formula reads a character as it reads a stat block's `Stats`; `Actor.numbers` gives the character
+or the stat block. No behaviour changed. Mutation (`m5.py`, `m5.out`): 4 and a control, all 4 killed (a class level of
+0, no scaling numbers, a spell save DC one higher, a character read as its stat block). Coordinator's call: `Term.ClassLevel`
+keeps its `ContentId`, a deliberate choice. Retyping it to `CharacterClass.Id` makes `formula` import `character`,
+which imports `formula`, a package cycle the architecture check refuses, and moving the class id out of `character`
+would break rule 10's nesting. D9a's owed `Numbers` half is done (part 5); its `ClassLevel` half is closed by this
+choice, not owed.
+
+Part 6, the coordinator's calls and the validator's gap:
+- `ItemDescriptionReadTest` pinned only that a weapon has no sort or rarity; a tool row and an armour row now pin
+  that each has neither (the mutant giving a tool gear's `adventuring` sort survived before and is killed now).
+- D29b2a's `hitPointGain` that differs from the rule is not told for now; moved to D46.
+- D29b2a's reprints: today's behaviour pinned in `ReprintPlayedTest` (2); leaving them out of what plays is owed to
+  the books slices.
+
+**RQ3: the readers' refusals over the books (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ3 and
+`books-requests/broken.txt`: the check-pack of the books-fidelity branch (#281, which reads a plugin needing a world
+plugin without it) refused 154 things over the 48 plugins that the content schema reads. Counted by merging each commit
+into a scratch worktree of this branch with `claude/books-fidelity` merged and the books linked in, and diffing the
+refusal lines. Saves: no change (content, never stored).
+
+A1, a stat block that prints no creature type (19 stat blocks, and 14 references to them): `creatureType` is
+optional and `Monster.creatureType` is null when it is not written. Study is its one reader: a foe with no type is
+studied with History, as with a Giant or a Humanoid (oracle `<scratchpad>/rq3/oracle.ts`: the study skill of a goblin
+warrior with its type taken out is History). Tests: `MonsterFlawsTest` (the refusal pinned before is now two: read
+without a type, told nothing), `StudyChoiceTest` (a made-up goblin with no type, `test:monster/untyped`). Refusals:
+154 before, 121 after.
+
+A2, a bonus to checks that rolls a die (32 passives of 15 feats' features, the Marks' d4 among them, and the 15 feats
+naming them): a check bonus's amount reads `bonus` when it rolls nothing and may leave it out when it rolls dice; the
+dice and each other way of rolling them (`dieSize`) are told and the modifier left out, as before for dice beside a
+bonus. `Passive.CheckBonus` stays a `Formula`: playing a die on a check draws dice the rules do not draw yet. An amount
+of neither still misses its bonus; the lasting `damageBonus` keeps `FLAT_AMOUNT` as it was. Tests:
+`FeaturePassivesTest` (a d4 alone and a d4 of a scaling size, each told, and the passive left out). Refusals: 121
+before, 74 after.
+
+A3, a weapon that fires ammunition and prints no range (the 9 PHB ranged weapons): it fires out to 80 feet with no
+long range beyond it (oracle `<scratchpad>/rq3/oracle.ts`: a longbow with its range taken out reaches 80 feet and
+names no normal range). Deviation: that is the content format's stand-in, not the rule text, which prints each
+weapon's range; the real fix is the data, asked of the books session (each PHB ranged weapon's `range`, a key the
+content format has). A thrown weapon that prints no range is still refused, ammunition or not, as it would be thrown
+as far. Tests: `EquipmentReadTest` (a bow with no range: 80 feet, no normal range), `EquipmentFlawsTest` (the refusal
+pinned before is now read; a thrown weapon, and one thrown and firing, with no range refused). Refusals: 74 before, 61
+after (the 9 weapons and 4 references to them).
+
+A4, dice as many as an ability's modifier (`diceCount: mod:wis`, Circle of the Sea's Ocean Spray, four activations):
+told at `diceCount`, as the other ways of rolling dice the rules do not play are; any other word still goes to the
+scaling numbers and is refused when it is none (`mod:luck`). Owed: playing it (the modifier, at least 1, as the
+count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Ocean Spray's `afterUse`, `oncePerTurn`
+and forced move leave it out anyway. The whole amount is left off where it is told, bonus and all, since one set of
+the dice would give less than is written: an activation's healing and damage already were, by their own guard, and
+an item's `healing`, which has none, now is too. Tests: `FormulaTest` (told; an item's healing left off, with and
+without a bonus; an unknown ability refused). Refusals: 61 before, 55 after (the 4 and the subclass's 2 references to
+the features).
+
+A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, Master Transmuter's Panacea, its amount
+written empty): told at `halfMax`, its amount left unchecked (and told when it writes something), as a spell's healing
+to the full maximum already is; the activation is left out. An empty amount with no `halfMax` is still refused. Tests:
+`HalfMaxHealReadTest` (4). Refusals: 55 before, 52 after (2 and the subclass's reference).
+
+A6, an activation reaching creatures within 0 feet (a stat block's bonus action that reaches its own space): `REACH`
+tells a range of 0 at `range`, as it tells a range written as a word, so no reach of 0 feet is ever made and a stat
+block's attack never reaches less than 5. A range below 0 is still refused. Tests: `ReachRangeReadTest` (4).
+Refusals: 52 before, 52 after: the stat block's refusal clears, and with its plugin read, an adventure fielding one of
+its stat blocks that plays nothing (`ravenloft-horrors-within:monster/wereraven`, told whole) is found, as it could not
+be while the plugin was refused. That one is a stat block the rules do not play yet, not a reader's refusal.
+
+A8, what a scene's check acts on (`about`, 35 checks of 10 book adventures): told at `about`, and the check plays as
+written, so the adventure opens. Deviation from the rule `StoryPart` keeps (a piece whose absence changes a roll refuses
+the part): `about` changes a roll only through what deals with it, a tool's proficiency (a tool's `handles`), a
+spell's or an item's aid (`sceneAid`, a chance aid), each of which the rules do not play and tell where it is written;
+nothing the rules play reads it. The words are checked against the fifteen the content format knows (`lock` to
+`way`), and a check with any other is still refused. A check paired with another ability or made with a creature
+still refuses. Tests: `StoryPartsNotPlayedTest` (told and opens, plays as the same check without it, an unknown word
+refused; each of the fifteen words read and the check played; the pairing and the creature kept). Refusals: 52 before, 18 after: the 35 clear, and with its scenes read,
+an adventure fielding a stat block the rules do not play (`astarions-book:monster/vampire-infernalist` in rats-run) is
+found, a rules gap as in A6.
+
+A11, an encounter fought in sunlight (`sunlight: true`, red-wizards-gambit's plaza): told at `sunlight`, and the fight
+plays as the same fight out of it. Deviation from `StoryPart`'s rule, as in A8: sunlight changes a roll only through a
+stat block's sensitivity to light (`lightSensitive`) and an activation only in sunlight (`whileIn`), both told where
+they are written; nothing the rules play reads it (the plaza's two stat blocks have neither). `sunlight: false` is
+still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it; `false` refused). Refusals: 18 before, 16
+after (the encounter and the scene naming it).
+
+Left for later: A7, an item id a magic item's variant derives (`dmg:item/dagger-of-venom--1--dagger` and two more in
+red-wizards-gambit), is its own slice. A9, a scene's check by a dungeon feature (five checks: deadfall's three,
+frozen-sick's and lamordia-adventure's one each), needs a reader of the dungeon-features kind and the check resolved
+against the rulebook, since a check is read with no other entry at hand: left for the kinds slice. A10, the story's
+`sceneDamage`, `environment` and `grantOption` (6 places), stays refused until D42 and D43 play them (coordinator's
+call, 2026-12-19): telling them would need an effect that does nothing, which a save stores, and leaving them out
+changes what the party ends with. A refused effect is replaced by a stand-in for that one effect, not the whole scenes
+file; the finding names only the file because an effect has no scene id of its own.
+
+Mutation (`<scratchpad>/rq3/mut/`, `m1.py` and `m2.py`, `m1.out` and `m2.out`): 33 mutants and two controls, counted in
+the slice's classes (`MonsterFlawsTest`, `FeaturePassivesTest`, `SharedKeysToldTest`, `EquipmentReadTest`,
+`EquipmentFlawsTest`, `FormulaTest`, `HalfMaxHealReadTest`, `ReachRangeReadTest`, `StoryPartsNotPlayedTest`,
+`StudyChoiceTest`). 32 killed, the controls survived. Killed once a test was added: an empty `about` read
+(`StoryPartsNotPlayedTest`). One is equivalent: a check bonus's modifier kept with dice beside its bonus, since the
+passive's own reader leaves out a modifier with anything told; `CHECK_AMOUNT` no longer repeats that check, and
+`FeaturePassivesTest` pins a die beside a bonus left out.
+
+Owed (none of the receiving slices has a section here yet, so each is listed here and in `re-roll-coord/REMAINING.md`
+terms):
+- D42 (tools) and D43a (scene aids), and whichever slice plays a chance aid: what a check acts on (`about`) is told
+  and the check plays without it, so nothing refuses to remind them; each must start reading `about`, and the skill's
+  own obstacles beside it (Persuasion's `influence` and the rest), when it plays what deals with them.
+- Whichever slice plays a stat block's `lightSensitive` or an activation's `whileIn: sunlight` (the monster lanes, D32
+  for light): an encounter's `sunlight` is told and the fight plays, so it must start reading it then.
+- A die on checks (A2: a check bonus of dice, `dieSize` among them): the slice that draws dice for a check bonus (D44's
+  feats and the Marks).
+- Healing to half the target's own maximum (A5, `halfMax`): with D33's leaf effects.
+- An activation within 0 feet (A6): with D32's areas, as reaching what shares the user's space.
+- Dice as many as an ability's modifier (A4): with D44's classes (Circle of the Sea), widening `Amount.Rolled`'s count.
+
+Refusals at the end, over the 48 plugins: 154 before, 16 after. Left: 3 for A7, 5 for A9 (each a `feature:` check, of
+`dmg:dungeon-feature/secret-doors`, `locked-door` and `portcullises`), 6 for A10, and 2 adventures fielding a stat block
+the rules do not play (A6's and A8's, found once their plugins read). The shipped plugins' told lines are unchanged
+(5050 before and after), so no seed of `SmartPlayParityTest` moved and the bot's bands cannot.
+
+**RQ4a: closed-set names and folder kinds public for the importer (2026-12-19).** From `re-roll-coord/REMAINING.md`
+RQ4, requests R5 and R3 of the books session's importer port plan (#282, `audit/importer-port-plan.md` section 6).
+`dnd-files` now has a small public API so the Kotlin importer spells words and ids the same way the readers do.
+Everything else in `dnd.yaml` stays internal. No behaviour changes: saves, parity and `DndBlackBoxPartsTest` are
+untouched.
+
+The API, in package `com.yonatankarp.reroll.dnd.yaml`:
+
+```kotlin
+object DndWords {
+    val abilities: List<String>      // str, dex, con, int, wis, cha
+    val damageTypes: List<String>    // the 13, lowercase
+    val conditions: List<String>     // the 14; exhaustion is not one
+    val spellSchools: List<String>   // the 8
+    val sizes: List<String>          // tiny to gargantuan, smallest first
+    val creatureTypes: List<String>  // the 14, lowercase
+}
+object DndFiles { val folderKinds: Map<String, String> /* folder to id kind, e.g. spells to spell */ ; ... }
+val UNPLAYED_FOLDERS: Set<String>    // public already: the 38 folders of kinds not read
+```
+
+There is one source for each set. The internal `Words` the readers use now also holds the schools, the sizes and the
+creature types, which were private copies in `SpellFile`, `SpeciesFile` and `MonsterFile`. `DndWords` is read from
+`Words`. A species' sizes (Tiny to Large) and the sizes a stat block plays (Small to Large) are slices of `Words.sizes`,
+so each refusal names the same words in the same order as before. `folderKinds` is D&D's definition's `contentKinds`,
+the map the content reader checks ids against, with each `ContentKind` given as its id prefix.
+
+Each list matches the oracle (`rq4a/oracle-rq4a.ts`, `.out`): TS `ABILITIES`, `DAMAGE_TYPES`, `ConditionSchema`,
+`SpellSchoolSchema`, `SIZES`, the species size enum and `CREATURE_TYPES`. The oracle's 50 folders are the 12 of
+`folderKinds`, each with the same prefix, plus the 38 of `UNPLAYED_FOLDERS`.
+
+Tests: `DndWordsTest` (14) reads every word of each set at a reader that reads it, and none is refused. It writes a word
+outside the set and checks that the refusal names exactly the public list. Abilities are read at a background,
+damage types at a stat block's attack, conditions and schools at a spell, sizes at a stat block and a species, and
+creature types at a stat block. It also pins the sizes' order. `FolderKindsTest` (4) pins the map, checks that every
+id the SRD ships in a folder carries that folder's kind, checks that an id of another kind is refused with the
+folder's kind named, and checks that no folder with a kind is an unplayed folder. `Shelf.kt`'s `SRD52` is no longer
+private. Mutation (`rq4a/mutate.py`, `mutants.out`): 34 and a control. 33 were killed by the two classes. The survivor
+reads a creature type without lowering its case. `MonsterFlawsTest`'s `a creature type is read in any case` should
+kill it, since it reads `Fey`. That run was not made: a permission check blocked the command, so this is reasoned.
+
+Owed (to R1, C3 and the importer):
+- The importer writes 7 folders (tables, lookups, bastions, traps, hazards, poisons and budgets) that are among the 38
+  `UNPLAYED_FOLDERS`. Kotlin has no id kind for them, because no reader reads them. TS's prefixes (`table`, `lookup`,
+  and so on, in the oracle's output) have no Kotlin home yet. They belong with R1, when those folders get readers that
+  check ids. This slice invents none.
+- A stat block's action whose resolution is not an attack (a save, as a roar's) is told whole, and its inside is not
+  read. A wrong word there (a condition, a save's ability) is therefore not refused. Validating a draft through
+  `DndFiles.entry` checks words only where the readers read them. This is R1's concern.
+
+**M1: a stat block's saving throw proficiencies (2026-12-19).** From `re-roll-coord/REMAINING.md` M1 and #296's first
+box. A stat block's `saves` is read (`MonsterFile.kt`) into `Monster`'s saves, a set of abilities, and
+`Monster.saveModifier(ability)` is the ability's modifier plus the proficiency bonus where the save is printed.
+`Actor.saveBonus` (`system/SavingThrow.kt`) reads it for a monster, so every saving throw a monster makes, the judge's
+odds of a save (`Threat.kt`) and the Dexterity-or-Strength pick against a grapple (`Grappling.kt`) take it, with
+Exhaustion and items as before. Oracle `<scratchpad>/m1/oracle-m1.ts` (`oracle-m1.out`, `bonuses.ts` `saveBonus` over
+`deriveStats`): a goblin warrior made up proficient in Dexterity saves Dexterity at +4 and Constitution at +0, and at +0
+with two levels of Exhaustion; the reader's test stat block (Dexterity 14, Constitution 12) at +4 and +1 with `saves:
+[dex]`, +2 and +1 without; the aboleth's printed four at +3, +6, +8 and +6. A save of an ability the content format does
+not name is refused. Saves: no change (content, never stored).
+- Deviation (rule 5): `Monster`'s `saves` defaults to none, as most stat blocks print none and some 20 construction
+  sites in the rules' tests build stat blocks without them; the reader always passes what it read.
+- Tests: `MonsterSaveProficiencyTest` (3), `MonsterSavesTest` (3), `MonsterNotPlayedTest` (features told, saves not),
+  and `MonsterSeen` now compares each save's modifier, so `MonstersTest` fails a reader that drops them.
+- Mutation (`<scratchpad>/m1/mut/`, `p.py` and `f.py`, `p.out` and `f.out`): 13 and two controls, counted in
+  `MonsterSaveProficiencyTest`, `SavingThrowTest`, `MonsterTest`, `MonsterSavesTest`, `MonsterNotPlayedTest` and
+  `MonstersTest`; all 13 killed, the controls survived. Fewer than 25: the slice is four lines of rules and one of
+  reading, and every distinct defect of them is there.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 5050 before, 4928 after, the 122 stat
+  blocks' `saves`; no other line changed. The one `saves` line left is a spell's (`spells/core.yaml` 148, a modifier's
+  `on: saves`), not a stat block's. No shipped adventure fields a stat block printing saves (the goblin warrior, the
+  goblin chief and the commoner print none), so `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged
+  (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Queued as its own slice: #279, a defence against nonmagical attacks only, with a magical flag carried on damage, which
+  `REMAINING.md` folds into M1: srd52 ships none (all 228 are in the books), and #279 is effort M. It stays told at
+  `nonmagical` until then. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
+
+**M2: a stat block's condition immunities (2026-12-19).** From `re-roll-coord/REMAINING.md` M2 and #296's second box,
+with D13's and D21's owed `immuneToCondition`. A stat block's passive `conditionImmunity` is read (`MonsterPassiveFile.kt`,
+`MonsterTrait.ImmuneToCondition`) into `Monster`'s condition immunities, one condition each; one held only while the
+monster is Bloodied (`bloodied: true`) is told and left out, as the other passives' `bloodied` is. `Actor.immuneTo`
+(`system/ConditionImmunity.kt`) is the rules' one check: a monster whose stat block prints the immunity; a character is
+immune to none. Saves: no change (content, never stored; no event kind changed, an immune creature's events are fewer).
+- Where a condition is given, an immune creature is not given it, after the save is made as before (oracles
+  `<scratchpad>/m2/oracle-a.ts`, `oracle-b.ts`, `oracle-c.ts` and their `.out`, over goblin warriors made up immune to
+  one condition each, `lib.ts`): Ray of Sickness's hit deals its 2d8 Poison and leaves no Poisoned (`riderOf`); Sleep
+  leaves nothing on a creature immune to Incapacitated (`afflicted`, each of a spell's conditions filtered); a sleeper
+  immune to Unconscious failing its save again has Sleep ended and nothing added (`savedAgain`: the old effect ends, as
+  for any worse condition); Command's Grovel on a creature immune to Prone leaves only the halt (`commanded`, which now
+  takes the rulebook).
+- The party's judge counts nothing for a condition the target is immune to (`oracle-worth.ts`, `oracle-worth.out`): a
+  spell attack's rider (`riderWorth`, the ray at a goblin immune to Poisoned is worth 0.8170903125000004, its damage
+  alone), a save's conditions (`afflictedWorth`, Sleep at a lone goblin immune to Incapacitated is worth 0, as it is in
+  the oracle) and Grovel's Prone (`commandWorth`). Command's price is the deliberate one of D30l2, so its value is the
+  rule's: Grovel at a goblin immune to Prone is worth the halt alone, 0.686165930419922, the same as Halt at a plain
+  goblin (`PartyCommandTest`).
+- Deliberate differences (old-engine bugs, the owner's standing rule): a Grapple, a Shove that knocks Prone and Topple
+  give their condition to a creature immune to it in the old game (`oracle-c.out`: Grapple and Shove at goblins immune
+  to Grappled and Prone; Topple's mastery checks nothing either), against the rule that an immune creature is not
+  affected. Here the save is made as before and a failure leaves nothing, so the dice are drawn alike. The Shove's
+  Prone and the Grapple are still offered against an immune foe (no policy picks either at one).
+- Tests: `ConditionImmunityTest` (4), `ConditionImmunityTacticsTest` (4, one a goblin's Grapple at the fighter, who is
+  immune to nothing), `ConditionImmunityWorthTest` (3), `MonsterConditionImmunityTest` (3); `MonsterSeen` compares the
+  immunities, so `MonstersTest` pins the xorn's and the Avatar of Death's (`SrdMonsters` now prints them);
+  `PlayedKindsTest` plays 18 of the 262 kinds of passive (17 before); `MonsterPassivesTest`'s told row is regeneration
+  now. The made-up goblins (`ConditionImmuneFixture.kt`, `test:monster/immune-to-<condition>`) are in the arena's, the
+  party's and the masteries' rulebooks; the fixture reads no other fixture file, as one that did failed to initialize
+  when a test touched it before the arena's.
+- Mutation (`<scratchpad>/m2/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 26 and two controls, counted in
+  the slice's classes; all 26 killed, the controls survived. Two needed a second run: a character checked against a
+  stat block (killed once the goblin's Grapple at the fighter was added) and the ended effect dropped for a sleeper
+  immune to Unconscious (first written so it did not compile).
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4928 before, 4596 after, the 332 stat
+  block passives; no other line changed. The 12 `conditionImmunity` tells left are modifiers that spells and a feature
+  give (Freedom of Movement, Protection from Evil and Good, Calm Emotions, Mind Blank, Gaseous Form, Heroes' Feast,
+  Heroism, and the druid's Nature's Ward), none of which plays for other reasons. No shipped foe prints an immunity, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Deviation (rule 5): `Monster`'s `conditionImmunities` defaults to none, as most stat blocks print none and the rules'
+  tests build stat blocks without them; the reader always passes what it read.
+- Owed: an immunity a spell's or a feature's modifier gives (with its `creatureTypes`), to the slices that play those
+  spells (D33, D35) and Nature's Ward (D44); a passive held while Bloodied (M10, with the other Bloodied passives); an
+  edge or an effect `immuneWith` a condition, and an area's `zoneImmune`, to their families (D32, D33); the 2024 Sleep's
+  automatic success for a creature immune to Exhaustion, which needs the `noExhaustion` passive (M10).
+
+**M3: a stat block's actions of limited use (2026-12-19).** From `re-roll-coord/REMAINING.md` M3 and #296's third
+box. An action whose cost spends a use of a pool besides the action (`cost: [action, { resource: … }]`) is of limited
+use: `Monster.Action.uses`, a `Recharge` (the pool and the d6 it comes back on, 2 to 6, one use) or a `PerDay` (the pool
+and its uses, back only after a Long Rest, which no monster takes). The reader (`MonsterActionFile.kt`) reads `recharge`
+and `perDay` on every action whose cost names a pool, played or not, and the action plus one pool is a cost it plays, so
+neither key nor that cost is told on an action left out for another reason; an action naming neither is used once, as
+the old game counts it (`perDay ?? 1`). Told and left out: a `recharge` or `perDay` with no pool in the cost, an action
+printing both, and a cost of two pools. Saves: no new kind; a use spent and given back are `ResourceSpent` and
+`ResourceRestored` (all) of the pool's name, as a feature's are.
+- Rules (`system/MonsterUses.kt`; oracles `<scratchpad>/m3/oracle-a.ts` and `oracle-b.ts`, `.out`, over the ape and a
+  goblin warrior made up with its Scimitar used twice a day): `KnownAction.Cost.ActionAndUse` is such an action's cost;
+  it is afforded, so offered and counted in the threat, only with a use left (`canAfford`, which now takes the
+  rulebook); taking it spends the action, then one use, before its roll; the monster's farthest reach when it steps
+  toward a foe counts only an attack with a use left (`stepToward`, as the old policy's `canAfford` filter does: the ape
+  with its Rock spent walks in, with it to hand it throws). At the start of each of the monster's turns, each of its actions
+  that recharges and is spent rolls a d6 in the order printed, given back on its number or more; nothing is rolled for
+  one not spent. The exact order as a turn passes (`finishTurn`): what the ending creature's effects deal it, its saves
+  again, its halts and the other effects that end with it, `TurnAdvanced`, what runs out as the turn passes and what ran
+  out on a turn passed over (no dice), then the starting monster's d6s, the only draw at a turn's start, before its
+  first choice. A dead monster is passed over, so it rolls none; a stand-off that ends the fight as the turn passes
+  starts no turn and rolls none; a monster comes into a fight with nothing spent, so the fight's first turn has nothing
+  to roll for.
+- The threat reckoned free of what a creature spends (`Reckoning.Free`) leaves such an action out, as it leaves out a
+  levelled spell (oracle: the twice-a-day goblin beside the fighter threatens 1.7325 with its Scimitar, 0.51975 freely
+  with its Shortbow at Disadvantage).
+- A Multiattack routine is made of the attacks of unlimited use alone, as in the old game (an ape made up to print "one
+  Fist attack and one Rock attack" makes its Fist alone, `oracle-b.out`).
+- Deliberate difference (old-engine bug, the owner's standing rule): a recharge's d6 is rolled at the start of each of
+  the monster's turns, as the rule says (`sources/srd52/text/11-monsters-and-animals.txt`, Recharge X–Y: "At the start
+  of each of the monster's turns, roll 1d6"). The old game rolls it as the monster's turn ends (its own code calls that
+  a shortcut), between the monster's saves again and its halts ending. The draw moves past the turn passing, so a
+  seeded fight with a spent recharge draws in another order; no shipped foe has one, so the parity seeds and golden
+  saves do not move. A monster killed between its turns no longer rolls for its spent action.
+- Deliberate difference (old-engine bug, the owner's standing rule): one use of an action of limited use makes one
+  attack. The old game gave it no routine and repeated it as many times as the Multiattack's count (`oracle-a.out`: the
+  ape's Rock thrown twice for one use, the second roll on the next d20). The ape's threat is unchanged by it here (two
+  Fists, 4.0425, beat one Rock either way, so the old figure with the Rock spent stands for both).
+- Tests: `MonsterRechargeTest` (9), `MonsterPerDayTest` (5), `MonsterRechargeTacticsTest` (4), `MonsterLimitedUseTest`
+  (3), `MonsterLimitedUsesReadTest` (9; a recharge on a 1 and on a 7 refused); `MonsterActionsTest`'s two tells of a spent use moved there or renamed;
+  `MonsterSeen` compares each action's uses, and `MonstersTest` reads the ape (`SrdMonsters.ape`, now in
+  `SRD_MONSTERS`). The made-up goblin (`LimitedUseFixture.kt`, `test:monster/twice-a-day`) is in the arena's and the
+  judge's rulebooks.
+- Mutation (`<scratchpad>/m3/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 30 and two controls, counted in
+  the slice's classes; all 30 killed, the controls survived. Two needed a test first: a cost of two pools read as one
+  of limited use, and the recharge rolled for whoever's turn ends. A guard against a character's printed action was
+  removed rather than kept untested: only a stat block knows an action by its printed place. The fix round moving the
+  d6 to the turn's start (`<scratchpad>/m3fix/mut/`, `mutate.py`, `p.py` and `f.py`, `p1.out`, `p2.out`, `p3.out` and
+  `f.out`): 24 and two controls; all 24 killed, the controls survived, each with its killing class recorded:
+  `MonsterRechargeTest` for the 15 placements of the roll (never, for the ending creature, before the saves, between
+  the saves and the turn passing, at both ends, on a stand-off, before the stand-off check, for the next in the order
+  rather than the next alive, the dead given turns, the unspent rolled either way round, above the number, one below
+  it, one use given back, a character rolling), `MonsterLimitedUseTest` for the domain's floor of 1, and
+  `MonsterLimitedUsesReadTest` for the reader's floor of 1 and its floor unset (two), with RQ1's six. One needed a test
+  first: the domain's floor (`a recharge on a 1 is refused`). The d6 moved before what runs out as the turn passes,
+  but after the stand-off check, draws the same dice and changes only the order of events no test pairs, and is not
+  counted.
+- Deviation (rule 5): `Monster.Action`'s `uses` defaults to none (an action used every turn), as the rules' tests build
+  actions without it; the reader always passes what it read.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4596 before, 4275 after: the 96
+  `perDay`, the 85 `recharge` and the 140 `cost` tells of an action and a pool; no other line changed. Two attacks
+  play that did not (the ape's Rock, the Minotaur of Baphomet's Gore); every other limited action is a save, an
+  automatic effect, a reaction or a Bonus Action, left out for that (M5, M6, M8, D31). No shipped foe has one, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house
+  0/0/0%).
+- Owed: a cost's `count` (more than one use at once) stays told; the Bonus Action costs (84) wait for M8; a use given
+  back at a rest or at Initiative is a feature's (D23), not a stat block's.
+
+**RQ1: an attack's damage while its monster is not Bloodied (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ1, the
+books session's request: a monster attack's resolution may print `altDamage: { when, damage }`, the higher figure a
+stat block prints for an occasion, taking the place of the printed part of each of its types. No shipped content
+carries it yet (the srd52 swarms print their Bloodied dice, cc1526809), and the old game has no such key, so the
+expected values come from the rule (a creature is Bloodied at half its Hit Points or fewer) and from stand-ins the old
+game does read: a swarm of rats made up to print its Bites at 2d4 (what it deals while not Bloodied) and one at 1d4
+(oracle `<scratchpad>/rq1/oracle.ts`, `oracle.out`: 7 from 3 and 4 on 2d4, 3 from 3 on 1d4; threat 1.05 and 0.525 to
+the fighter). Saves: no change (content, never stored).
+- `when: notBloodied` plays: `Monster.Action.unbloodiedDamage`, the printed damage with each part of `altDamage` in
+  place of the printed part of its type, read by `MonsterActionFile.kt`; `Monster.actionsAt(hp)` gives the attack that
+  damage while the monster has more than half its Hit Points, and `Actor.knownActions` asks for it at the creature's Hit
+  Points now, so the hit, the half damage of a miss, the threat and the policy all read it. A stat block of 15 Hit
+  Points is Bloodied at 7, not 8.
+- `when: targetBloodied`, `advantage` and `charge` are told at `altDamage.when` and left off as a rider, so the attack
+  plays as printed; a part of a type the attack does not print is told at `altDamage.damage` and left off the same way,
+  as is an `altDamage` where either it or the printed damage lists a type more than once, which leaves no one part to
+  take the place of another; any other occasion is refused.
+- Deviation (rule 5): `Monster.Action`'s `unbloodiedDamage` defaults to none (the same damage either way), as the
+  rules' tests build actions without it; the reader always passes what it read.
+- Tests: `UnbloodiedDamageTest` (5, the unhurt and the Bloodied threat each its own), `UnbloodiedActionsTest` (2),
+  `MonsterAltDamageReadTest` (7, a type listed twice in the `altDamage` and in the printed damage); the swarm made up
+  for them (`SwarmFixture.kt`, `test:monster/swarm-of-rats`) is in the arena's and the judge's rulebooks.
+- Mutation (`<scratchpad>/rq1/mut/`, `p.py` and `f.py`, `p.out`, `f.out` and `f2.out`): 13 and two controls, counted in
+  the slice's classes; all 13 killed, the controls survived. Fewer than 25: the slice is a few lines of each. One needed
+  a test first: half of an odd Hit Point maximum rounded up (killed by the 15-Hit-Point swarm). The fix round's six on
+  a repeated type (either check dropped, both never or always, joined by "and", checked after the swap) were all
+  killed by `MonsterAltDamageReadTest` (`<scratchpad>/m3fix/mut/f.out`).
+- Not played over the shipped plugins: 4275 before and after (no content carries it). `SmartPlayParityTest` kept
+  132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Owed: the told occasions (a Bloodied target, Advantage, a charge) with their families (M9 edges, D40 movement), once
+  data carries them.
+
+**A9: a scene's check against a dungeon feature (2026-12-19).** From `re-roll-coord/REMAINING.md`'s priority block
+(the Kotlin check-pack over the books at 0 issues) and RQ3's A9. Five book checks name a dungeon feature in place of a
+skill (`check: { feature: dmg:dungeon-feature/secret-doors, dc: 18 }`): deadfall's three, frozen-sick's and
+lamordia-adventure's one each. The check-pack refused each as a check not written in any allowed way.
+
+- Read: the `dungeon-features` folder is now a kind the rules read (`dungeon-feature`), out of `UNPLAYED_FOLDERS`
+  and into `CONTENT_KINDS` and so `DndFiles.folderKinds` (RQ4a's public API: one folder moves from the one set to the
+  other). `DungeonFeatureEntry` keeps the feature's `FeatureCheck`, or none: its skill where it names one of its own
+  ability (`WithSkill`), else its ability's plain check (`OfAbility`). Its name, source, page, library, text and
+  automation are checked and not kept, since no reader needs them; it names no other entry, as the oracle's kind
+  names none. A scene's check `{ feature, dc }` reads as `DndCheck.AgainstFeature`, with a DC of at least 1.
+- Played: `DndCheck` splits into `Rolled` (`OfSkill`, `OfAbility`) and `AgainstFeature`. The rulebook holds each
+  feature's check (`Rulebook.of(featureChecks = ...)`, put together from the shelf), and `decideCheck` rolls
+  `rulebook.rolled(asked)`: a feature's check against the scene's DC, reported as that skill's or ability's check, so
+  no event or save changes. The rolling code (`rollCheck`, `checkedInAFight`, `readingCheck`) takes `Rolled` only, so
+  its `when`s stay exhaustive without a feature case. Oracle (`<scratchpad>/a9/oracle.ts`, `.out`): the oracle's
+  `featureCheck` turns a feature with Perception and Wisdom into `{ skill, ability, dc }` (the skill's check, as its
+  ability is the skill's own), one with Constitution alone into `{ ability, dc }`, and one with no check, or an id no
+  content holds, throws.
+- Told, deliberate differences: a feature's `about` is told at `check.about` and the check plays without it, as A8
+  tells a scene's. Its `tool` is told at `check.tool` and the check plays as its skill's: the oracle makes it a tool
+  check (`needs: true`), failed outright with no roll (`toolMissing`) when the character has no such tool, and with
+  the tool's proficiency (its bonus, or Advantage with the skill's too) when it has. The rules have no tool checks or
+  tool proficiencies yet (D42), so frozen-sick's locked door is Sleight of Hand at DC 15 for every character
+  (owner's call, 2026-12-20: kept until D42's tool checks replace it). A skill
+  beside another ability than its own (none in the books) is told at `check.skill` and the ability's plain check
+  played, as the oracle plays it without the Skills with Different Abilities variant rule.
+- Same as the oracle, recorded: a scene's check names no content (the kernel's `Check` has no references, and the
+  adventure keeps its checks inside the story module), so a check against a feature the content does not hold, or
+  one with no check, is found only when it is rolled, and `rolled` throws there, as the oracle's `featureCheck` does.
+  Finding it as the run is put together needs the story module to show its checks, a kernel or story change.
+- Tests: `DungeonFeaturesTest` (11: each check shape, none, the paired skill, `about` and `tool` told, the refusals of
+  a missing ability, an unknown obstacle, a wrong automation and a missing source and text, a whole feature told
+  nothing), `ChecksTest` (2 more: the feature and DC read, a DC of 0 refused), `StoryPartsNotPlayedTest` (a check with a
+  tool alone is still refused), `FolderKindsTest` and `DndDefinitionTest` (the map gains the folder), `FeatureCheckTest` in the rules (4: the
+  fighter's Perception at the scene's DC and one above it, a Constitution check, a feature with no check throws, each
+  roll from the seeds of `SceneCheckTest` and `ArmourCheckTest`), `FeatureChecksAssembledTest` (1: a feature in an
+  adventure's own folder, put together and rolled, is the skill's check on the same dice).
+- Mutation (`<scratchpad>/zero/mut/`, `mutate2.py`, `a9.py`, `a9.out`): 28 mutants and a control, counted in the
+  slice's classes. All 28 were killed and the control survived. One more survived and was removed from the code: a
+  check of a feature's own check read well, which the reader's flaws already refuse.
+- Check-pack over the 45 plugins with the books: 16 issues before, 11 after (the five feature checks). The told
+  lines change only in dmg: the folder's one line becomes the locked door's `about` and `tool` and the portcullis'
+  `about`. The shipped plugins hold no dungeon feature, so `SmartPlayParityTest` keeps 132/130/128.
+- Owed: the tool check (D42), which must start reading a feature's `tool`; a check against an environmental effect
+  with a check (the oracle's `featureCheck` falls back to one, a Mirage's), when that kind is read; finding a check
+  against no feature as the run is put together (a kernel or story change, owner's call).
+
+**A7: a version of a magic item named by its id (2026-12-20).** From `re-roll-coord/REMAINING.md`'s priority block
+and RQ3's A7. Red Wizard's Gambit's loot names three items no plugin declares: `dmg:item/dagger-of-venom--1--dagger`,
+`dmg:item/potions-of-healing--2` and `dmg:item/weapon-1-2-or-3--2--longsword`. The oracle's equipment kind derives such
+an item from the one it is a version of (`deriveItem`), found by id and never listed.
+
+- The seam (owner's approval of each exact change, 2026-12-19 and 2026-12-20): content-yaml's
+  `SystemFiles.derived(id, written, ids): Derived?`, null by default, where `Derived(from, written)` names the declared
+  entry it is made from and its YAML. `readContent` asks it, after the twins, for each id the entries and the
+  adventures name that no plugin declares, each once in the order first named, and reads what it gives through `entry`
+  as an entry of its kind's folder, in the file of the entry it is made from and at that entry's place, which
+  `readContent` keeps by id as it reads each file's items (`DerivedRead.kt`); no told value carries a place. The
+  entries handed to it are those each plugin declares under its own ids, as the one replacing each plays, and the ids
+  ranked by precedence, then by id. The library is unchanged: a derived entry is declared as any other, so it is found
+  by its id; `Content.Read` holds it in `derived`, not in `entries`, as the oracle finds a derived entry and never lists
+  it. `assembled(entries, adventure, derived)` shelves it with the rest, so the rulebook finds it by id, and hands its id
+  to `Rulebook.of(unlisted = ...)`, so `startingGear` (and the recommendation and level picks that read it) never
+  offers it, priceless as it is (the validator's finding: a named +1 plate was free starting armour). `InstalledDnd`
+  passes `content.derived`, its one line. `Yaml.Mapping.of` and `Yaml.Sequence.of` let a system make YAML, copying
+  what they are given. No kernel or story edit.
+- D&D (`DerivedItem.kt`, `DndFiles.derived`): `<item>--<n>` is the item's nth version, counted from 1 (no `0`, no
+  leading zero), and `<item>--<n>--<plain>` that version made as the plain item named `<plain>`; an item with no versions
+  is its own first, with its name and bonuses, only made as a plain one. The version takes its name, rarity, bonuses,
+  healing and the like; a version with a rarity of its own adds its magic lists to the item's. Its name is its own,
+  else the item's with its bonus where the item's name prints `, +1` ("Blade, +2"), else the item's with its rarity
+  ("Plain Charm (Uncommon)"). Made as a plain item, it is the first of the ranked ids of that name whose type the item
+  may be made as (a weapon for a magic weapon, staff or wand; armour or a shield for magic armour), with no price,
+  named "+2 Longsword", "Ward Coat (light, Chain Mail)" or "Venom Blade (Dagger)", the bonuses its own or the item's,
+  the item's magic, and for a weapon `baseWeapon` and the item's riders. It is then read as written, so what the rules
+  do not play of it (a weapon's attack bonus, `baseWeapon`) is told at the item's place.
+- Deliberate differences: no version is made of an item writing `boundSpell` (the oracle's Enspelled Staff, a spell
+  named in place of the number), `evolving`, `damageType`, `addProperties`, `thrown`, `hitDamage`, `natural20`,
+  `sworn` or `noStrength`, nor of a version writing `hitDamage`, so such an id stays an unknown reference; no
+  reference-checked id of the books needs one. A derived entry keeps nothing of `replaces` or `playsAs`, which the
+  oracle's derived entries carry and never act on.
+- Oracle (`<scratchpad>/a7/oracle.ts`, `oracle2.ts`, `.out`): made-up items over SRD-shaped plain ones, each shape
+  and each id that names nothing. Tests: `DerivedItemPartsTest` (8: the plain item of the plugin ranking first though
+  its id sorts last, an item replaced, an item declared under another plugin's id, a version's curse, the item's
+  bonuses where the version has none, a version's own magic lists, a magic weapon that returns, a version's own damage
+  making no version), `DerivedGearAssembledTest` (3: held apart from the list, armour by id, no companion's starting
+  armour on eight seeds), `StartingGearTest` (1 more: an unlisted priceless plate never a fighter's),
+  `DerivedItemsTest` (13), each expected item the oracle's output written out in full and read,
+  compared with its tells (`DerivedItems.kt`'s `ItemSeen`): the versions by number, a name printing its bonus, a
+  weapon and the plain item of the plugin that leads, an item with no versions, armour as armour and as a shield, a
+  bracketed name, a name of its rarity, a staff, fourteen ids naming nothing, the items not made yet, a version named
+  twice made once, and the tells at the item's place.
+- Mutation (`<scratchpad>/zero/mut/`, `a7.py` with `a7.out`, `fix2.py` with `fix2.out`): 43 mutants and a control
+  over the derivation, counted in `DerivedItemsTest` and `DerivedItemPartsTest`, 41 killed; 6 over keeping derived
+  items apart, counted in those, `DerivedGearAssembledTest` and `StartingGearTest`, all killed. Equivalent: the check
+  that the item is a magic item, since an item the reader takes that is not one has no versions and no category a
+  plain item is made for; and the first place kept for an id written twice, since a run with an id written twice is
+  refused (declared twice, or not its own plugin's). A check that the id is an item's was dropped from
+  `DndFiles.derived` as equivalent: the id's first part carries its kind. The validator's seven survivors (rank,
+  replacements, a version's curse, the item's bonuses, a version's magic lists, a version's damage, `returning`) and its
+  any-plugin declaration are each killed by `DerivedItemPartsTest`.
+- Check-pack over the 45 plugins with the books: 11 issues before, 8 after (the three references). The told lines are
+  unchanged by A7 (19793 on its first base, 19753 once R3's merge is under it): Red Wizard's Gambit is still refused for its `sceneDamage` and `grantOption` (A10). The shipped
+  plugins name no version, so `SmartPlayParityTest` keeps 132/130/128.
+- Owed: the versions not made (above), with the families that play those keys (D33/D36 magic items); the spell bound
+  into an item (D36).
+
+**D42 (A10): scene damage, environment and granted options (2026-12-20).** From `re-roll-coord/REMAINING.md`'s
+priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10, which left the story's
+`sceneDamage`, `environment` and `grantOption` refused until they played. Oracle scripts in `<scratchpad>/d42/oracle/`
+(`scene.ts`, `env.ts`, `.out` beside each), on the pinned oracle's `sceneDamage`, `environmentEvents` and grant step.
+
+- Scene damage (`DndEffect.SceneDamage`, played in `system/SceneDamage.kt`): its hits counted first (a number, or dice
+  of any sides as `1d3`), then each hit's dice plus its bonus, each at least 0, rolled once for all it catches: the
+  player's character, or each living character of the party in the order they joined it. Each one caught makes the
+  save, if any, then takes the whole, half rounded down, or none, through its defences and the party's share of
+  damage, kept to its Hit Points and Temporary Hit Points less 1, as the oracle's shortcut keeps a member up outside a
+  fight. It logs the save's `RollReported` and a `Damaged` (not critical, not massive), so no event kind is added.
+  Damage a creature absorbs heals nothing, as the oracle's. A trap's `trap: true` is told: a Thief's Thimble's
+  `trapShield` is not played (`KnownKinds`), so nothing takes the damage for its wearer.
+- Environment (`DndEffect.Environment`, `system/Exposure.kt`): the `environmental-effects` folder is now a kind the
+  rules read (`environmental-effect`), and `Rulebook.of(environments = ...)` holds each effect's `Environment`. The
+  effect logs `EnvironmentEntered(effects)`, whose fold sets `DndState.ambient`: the party stays in the effects until a
+  story puts it in others, or in none, as the oracle's `ambient`. Then, effect by effect, an exposure's saves for the
+  hours, or the minutes where it counts minutes: each living character in turn, skipped when it resists or is immune to
+  the damage named, after as many periods as its Constitution score where it has that grace, against the DC plus the
+  step for each period after the first, a failure giving a level of Exhaustion (`exhaustionEvents`, so the sixth
+  kills), until the exposure's most Exhaustion. The reader keeps `every`, `ability`, `dc`, `dcStep`, `graceCon`,
+  `resist` and `maxExhaustion`.
+- Granted options (`DndEffect.GrantOption`): the `supernatural-gifts` folder is now a kind the rules read
+  (`supernatural-gift`), so a grant's reference resolves. The grant logs `OptionGranted(player, option)`, whose fold
+  adds it to `Actor.granted`; nothing is granted before the player has a character.
+- Told, and played without: an environmental effect's `check`, `weather`, `passives`, `except`, `fight`, `rest`,
+  `breaks` and `tables`, and an exposure's `swimSpeed`, `armor` and `water`; everything a gift does (`passives`,
+  `activations`, `resources`, `spells`, `freeCast`, `castsOnly`, `variants`, `choices`, `beasts`, `underwater`). A
+  grant's `from` and `party` refuse the part. Both moves change no shipped plugin, which holds neither kind.
+- Deliberate differences: an exposure's saves are made on the character as the last failure left it, with the
+  Exhaustion it gave, and each effect's on the party as the effects before it left it, so a later effect's saves count
+  an earlier one's Exhaustion and skip a character it killed (the oracle rolls every save, across hours and across
+  effects, on the creature as the scene began, so a second hour's or a second effect's save ignores the levels gained
+  before it; the SRD's Exhaustion takes 2 from each D20 Test at once). Thin ice's `breaks` is told, not played: the oracle draws 3d10 for each living character and
+  sends those heavier than the roll times 10 into frigid water for the scene's minutes, and the rules have no creature
+  size or carried weight yet (D45). In the books' only use (frozen-sick, one minute) the oracle's events are the same,
+  since frigid water lets as many minutes pass as the Constitution score first; only its dice stream differs, and only
+  in books. A scene's damage dice are a die the rules roll and an exposure's DC is 1 or more, where the oracle takes
+  any; no book writes otherwise.
+- The log tells neither new event, as the oracle's log does not (`OwnLines`, `Rolls`).
+- Saves, additions only: the effects `sceneDamage`, `environment` and `grantOption`, the events `environmentEntered`
+  and `optionGranted`, the state's `ambient` and an actor's `granted`, each of the last two written only when not
+  empty. `every-dnd-kind.json` gains 93 lines and two lines a comma; the first golden save is byte-identical.
+- Tests: `SceneDamageTest` (18), `EnvironmentTest` (14), `GrantOptionTest` (4) in the rules, each value from the oracle
+  but the deliberate difference; `SceneDamageReadTest` (7), `EnvironmentalEffectsTest` (9), `SupernaturalGiftsTest` (4),
+  `EnvironmentAndGrantReadTest` (7), `EnvironmentsAssembledTest` (1); `StoryPartsNotPlayedTest`, `FolderKindsTest` and
+  `DndDefinitionTest` follow the moves.
+- Mutation (`<scratchpad>/d42/mut/`, `run.py`, `m.py` and `m2.py`, `m.out` and `m2.out`): 43 mutants and a control,
+  counted in the slice's classes. 42 killed (the validator's scene-start mutant by the two across-effects tests), the
+  control survived. One is equivalent: absorbed scene damage healing, since only characters are
+  caught and no character absorbs damage.
+- Check-pack over the 45 plugins with the books: 11 issues before, 7 after. The six A10 refusals are gone; deadfall's
+  scenes now read, so its encounters show two stat blocks the rules do not play (`monster-manual:monster/dracolich`,
+  `deadfall:monster/szass-tam`), like A6's and A8's two. Left: those four and A7's three. Told lines 19753 to 19883, as
+  the two folders' lines become their entries' told pieces and the newly read adventures' own pieces are told. The
+  shipped plugins are unchanged (0 issues, 4259 told), so `SmartPlayParityTest` keeps 132/130/128 and the bot's bands
+  are as before (`dndBot --check`, 500 runs: goblin-ambush 0.0, 0.8 and 3.8%; haunted-house 0, 0 and 0%).
+- Owed: who breaks through thin ice and drops into frigid water, with D45's carried weight and a creature's size; what
+  a granted option does (its features, resources, activations and picks), and a grant's `from` and `party`, with D43b's
+  story-granted options; what the party's environment does in a fight, to a rest and to its passives, which must start
+  reading `DndState.ambient`; an effect's weather calmed by Control Weather, its tables, and an exposure's Swim Speed,
+  armour and water; a check against an environmental effect (A9's owed); a Thief's Thimble taking a trap's damage; an environment naming
+  an id that is no environmental effect, which the content holds as another kind, is found only as it plays
+  (`Rulebook.environment` throws) and should be refused as the run is put together.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -6335,7 +8578,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
 | D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
 | D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
-| D46 | Lint and coverage as a tools module | `lint.ts` | S | after everything |
+| D46 | Lint and coverage as a tools module; a pregen's `hitPointGain` that differs from the rule's Hit Points (from D29b2a) | `lint.ts` | S | after everything |
 
 ---
 
@@ -6601,9 +8844,10 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   `Result.findings()` in `MapFixture.kt` reads what was found. Every expected value is a row of the old tables,
   unchanged. One table stays, a map's size at each edge of 2 to 60. One old row went: a party start in a wall on a 4
   by 3 map, which the 3 by 2 scenarios say. Two mutants crash the test run instead of failing a test (the walk never
-  ends), before and after. The two alive in both runs report only the first bad monster start, or each bad party
+  ends), before and after. ~~The two alive in both runs report only the first bad monster start, or each bad party
   start once; no row has two bad monster starts or the same bad party start twice. They are gaps of the old tests
-  too, left for the validator: a row for either needs the old engine's answer.
+  too, left for the validator: a row for either needs the old engine's answer.~~ Settled by T2 part 4: a row for each,
+  from the content schema's own check.
 - **The character build.** Each pregen, and each character made of first options, is one test over its levels: a
   range, since level 1 takes the die's maximum, the later ones its fixed value, and a caster's slots grow. The 17
   multiclass rows are told apart by what each shows: 17 scenarios on spell slots, one table of hit points over 16
@@ -6779,7 +9023,8 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   driver's character draw kept as a fixture; owed, not taken here.
 - **Owed, not taken: file sizes.** Rule 4's few hundred lines are overrun by `DndSystem.kt` (680 lines),
   `CharacterBuild.kt` (563) and `Judge.kt` (504) in `plugins/dnd`. Splitting them is a refactor with no behaviour
-  change; left for its own commit so this round's diffs stay readable.
+  change; left for its own commit so this round's diffs stay readable. `DndSystem.kt` and `Judge.kt` were split in T1;
+  `CharacterBuild.kt` is still owed.
 
 The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one step over, and three more should-fixes.
 

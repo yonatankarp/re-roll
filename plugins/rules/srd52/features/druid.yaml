@@ -506,11 +506,7 @@
             moves: 60
             moveWith: bonusAction
             places:
-              - kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 2
+              - kind: halfCover
               - kind: resistance
                 damage: fire
     - id: polar
@@ -540,11 +536,7 @@
             moves: 60
             moveWith: bonusAction
             places:
-              - kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 2
+              - kind: halfCover
               - kind: resistance
                 damage: cold
     - id: temperate
@@ -574,11 +566,7 @@
             moves: 60
             moveWith: bonusAction
             places:
-              - kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 2
+              - kind: halfCover
               - kind: resistance
                 damage: lightning
     - id: tropical
@@ -608,10 +596,6 @@
             moves: 60
             moveWith: bonusAction
             places:
-              - kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 2
+              - kind: halfCover
               - kind: resistance
                 damage: poison

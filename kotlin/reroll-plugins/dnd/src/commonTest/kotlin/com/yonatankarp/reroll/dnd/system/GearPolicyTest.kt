@@ -14,7 +14,7 @@ private fun equip(item: ContentId) = Option.Id("equip:$item")
 private fun chosenAfterFinding(pregen: Pregen, vararg items: ContentId): Option.Id {
     val found = items.toList()
     val run = aRunAsHavingFound(pregen, found, THE_RULES_WITH_MORE_GEAR)
-    return THE_RULES_WITH_MORE_GEAR.decidePolicy(run.foundStep(found, rules = THE_RULES_WITH_MORE_GEAR), run, noDice())
+    return THE_RULES_WITH_MORE_GEAR.policy(run.foundStep(found, rules = THE_RULES_WITH_MORE_GEAR), run, noDice())
 }
 
 class GearPolicyTest {
@@ -222,7 +222,7 @@ class GearPolicyTest {
         val expected = equip(SrdItems.greatsword)
 
         // When
-        val actual = rules.decidePolicy(run.foundStep(listOf(SrdItems.greatsword), rules = rules), run, noDice())
+        val actual = rules.policy(run.foundStep(listOf(SrdItems.greatsword), rules = rules), run, noDice())
 
         // Then
         assertEquals(expected, actual)

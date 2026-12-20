@@ -96,8 +96,9 @@ class ChooseCharacterTest {
             is DndFrame.Unattune,
             DndFrame.ShortRestStep, DndFrame.SpendHitDie, DndFrame.GearWhileResting, DndFrame.CompanionsSpend,
             is DndFrame.FinishRest, is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
-            is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn,
-            is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.ConcentrationSave,
+            is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn, is DndFrame.ChooseReadTargets, is DndFrame.ReadAt, is DndFrame.UsedUp,
+            is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.GiveCommand, is DndFrame.Hinder, is DndFrame.FleeFrom,
+            is DndFrame.ConcentrationSave,
             DndFrame.ChooseSomethingElse, DndFrame.AdvanceParty, is DndFrame.BuildStep, is DndFrame.StartSheet,
             is DndFrame.ChangeSheet,
             -> null
@@ -129,7 +130,7 @@ class ChooseCharacterTest {
         val expected = "The player chooses their own character"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { THE_RULES.decidePolicy(choice, run, noDice()) }.message
+        val actual = assertFailsWith<IllegalStateException> { THE_RULES.policy(choice, run, noDice()) }.message
 
         // Then
         assertEquals(expected, actual)

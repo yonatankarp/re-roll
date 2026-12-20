@@ -67,7 +67,7 @@ classDiagram
         +applyEvent(state: D6State, event: LuckChanged) D6State
         +createRun(setup: RunSetup) D6State
         #decideCheck(asked: D6Check, state: D6State, dice: Dice) CheckResult#lt;LuckChanged, D6Frame, ChooseCost#gt;
-        +decidePolicy(decision: Decision#lt;D6Frame, ChooseCost#gt;, state: D6State, dice: Dice) Option.Id
+        #decidePolicy(decision: Decision#lt;D6Frame, ChooseCost#gt;, state: D6State, dice: Dice) Option.Id
         +holds(predicate: HasLuck, state: D6State) Boolean
         +runFrame(frame: D6Frame, state: D6State, dice: Dice) SystemResult#lt;LuckChanged, D6Frame, ChooseCost#gt;
         +startEncounter(encounter: D6Encounter, options: Encounter.Options, state: D6State, dice: Dice) SystemResult#lt;LuckChanged, D6Frame, ChooseCost#gt;

@@ -76,6 +76,19 @@ class CheckEdgeTest {
     }
 
     @Test
+    fun `a blessed character rolls no d4 for a check`() {
+        // Given
+        val blessed = aRunAs(SRD_FIGHTER).withPlayer { it.copy(effects = blessedBy(ALLY)) }
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 19, total = 22)), listOf(d20(19)))
+
+        // When
+        val actual = checkedOn(blessed, PERCEPTION_TO_SPOT_THE_AMBUSH, 19, 3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a prone character rolls its check as usual`() {
         // Given
         val prone = theFighter(Condition.Prone)

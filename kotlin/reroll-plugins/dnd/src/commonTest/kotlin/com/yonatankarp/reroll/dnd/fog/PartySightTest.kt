@@ -171,10 +171,10 @@ class PartySightTest {
     }
 
     @Test
-    fun `a goblin beyond the wall along the room's top edge is seen down the edge, its square with it`() {
+    fun `a goblin beyond the wall along the room's top edge is not seen down the edge`() {
         // Given
         val fight = aFoggedFight(thePlayer(SRD_FIGHTER) to Square(1, 0), aGoblin() to Square(9, 0))
-        val expected = setOf(GOBLIN) to SEEN_FROM_THE_CORNER + Square(9, 0)
+        val expected = emptySet<ActorId>() to SEEN_FROM_THE_CORNER
 
         // When
         val actual = fight.foesSeen() to fight.squaresSeen()

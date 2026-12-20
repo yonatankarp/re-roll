@@ -16,9 +16,10 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * An encounter of an adventure, all but what the story does when it ends: its `id`, the `battlemap` it is fought on, if
  * any, the `monsters` it fields, each by id and so many of it, 1 unless written, and the `loot` the party finds if it
- * wins. Fought in a lair, it is not played yet and its lair's actions are left off; fought in sunlight, which changes
- * rolls, it does not play. Once its keys read well, what the rules find wrong with the encounter as a whole is told at
- * the key it is about.
+ * wins. Fought in a lair, it is not played yet and its lair's actions are left off; fought in sunlight, it is told and
+ * plays, as sunlight changes rolls only through what a creature has in sunlight (a stat block's sensitivity to it, an
+ * activation only in it), which the rules do not play and tell where it is written. Once its keys read well, what the
+ * rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
     val found = Found()
@@ -50,10 +51,10 @@ private val fielded: Reads<DndEncounter.Fielded> = Keys.map {
     if (monster != null && count != null) DndEncounter.Fielded(monster, count) else null
 }
 
-// Fought in sunlight: written only as true, which is not played yet and keeps the fight from playing.
+// Fought in sunlight: written only as true, which is not played yet and is told.
 private val sunlight: Reads<Unit> = { value, at, found ->
     when (Values.trueOrFalse(value, at, found)) {
-        true -> null.also { found.refusing += NotPlayedYet(at, "sunlight") }
+        true -> null.also { found.notPlayed += NotPlayedYet(at, "sunlight") }
         false -> null.also { found.flaws += Flaw(at, Problem.InvalidInput) }
         null -> null
     }

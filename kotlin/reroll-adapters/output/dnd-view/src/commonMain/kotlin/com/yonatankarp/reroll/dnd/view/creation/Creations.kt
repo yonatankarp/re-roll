@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -36,7 +38,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
             is LevelChoice -> levelUp(resume)
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
-            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
+            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea,
             -> null
         }
@@ -47,7 +49,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
         steps = emptyList(),
         heading = "Level ${choice.level.value}",
         intro = null,
-        choices = choice.options.zip(choice.picks) { option, pick -> cards.of(option.id, pick) },
+        choices = choice.offered.map { (pick, option) -> cards.of(option.id, pick) },
         summary = emptyList(),
         doors = emptyList(),
         groups = emptyList(),

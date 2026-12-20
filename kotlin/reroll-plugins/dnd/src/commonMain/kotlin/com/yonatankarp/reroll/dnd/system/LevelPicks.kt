@@ -50,16 +50,7 @@ internal fun Rulebook.nextPick(
 // What the picks among [taken] of these choices ask besides: each invocation's, in the order taken, then each
 // variant's.
 private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Answer>): List<CharacterClass.Choice> {
-    val invocations = taken.flatMap { answer ->
-        when (answer) {
-            is CharacterBuild.Answer.Invocation -> answer.invocation.asks
-            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Spells,
-            is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Variant,
-            is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
-            is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Abilities,
-            -> emptyList()
-        }
-    }
+    val invocations = taken.flatMap { it.summary.invocation?.asks.orEmpty() }
     val variants = mapNotNull { choice ->
         when (choice) {
             is CharacterClass.Choice.Variant -> choice
@@ -69,16 +60,7 @@ private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Ans
             -> null
         }
     }.flatMap { choice ->
-        taken.flatMap { answer ->
-            when (answer) {
-                is CharacterBuild.Answer.Variant -> choice.asks[answer.variant].orEmpty()
-                is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Spells,
-                is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Invocation,
-                is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
-                is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Abilities,
-                -> emptyList()
-            }
-        }
+        taken.flatMap { answer -> answer.summary.variant?.let { choice.asks[it] }.orEmpty() }
     }
     return invocations + variants
 }

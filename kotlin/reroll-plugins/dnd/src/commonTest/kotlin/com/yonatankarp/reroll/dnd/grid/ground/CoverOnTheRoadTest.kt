@@ -66,7 +66,7 @@ class CoverOnTheRoadTest {
         // Given
         val map = ROAD.marked('@', Square(4, 0))
         val expected = listOf(
-            "2220000222222222",
+            "T52000025TTTTTTT",
             "T20000002TTTTTTT",
             "2202220022225TTT",
             "2022222000002222",

@@ -60,10 +60,12 @@ An encounter lists monsters by id and count, and may branch on how it ends with 
 
 ## Check it and play it
 
+From `kotlin/`:
+
 ```sh
-npm run check-pack              # checks every plugin, and reports the file and path of each problem
-npm run play -- my-adventure    # plays it in the terminal
-npm run bot -- 50 my-adventure  # plays it 50 times to find dead ends
+./gradlew :reroll-app:headless:checkPack                                    # checks every plugin, and reports each problem
+./gradlew -q --console=plain :reroll-app:headless:play --args="my-adventure"  # plays it in the terminal
+./gradlew :reroll-app:headless:dndBot --args="50 my-adventure --smart"      # plays it 50 times to find dead ends
 ```
 
-The full schema is in [technical-design.md](technical-design.md): section 4 for plugins and ids, section 7 for scenes, conditions, effects and encounter outcomes, and section 8 for the D&D content schemas.
+The full schema is in [technical-design.md](technical-design.md), written for the TypeScript game that first read these files: section 4 for plugins and ids, section 7 for scenes, conditions, effects and encounter outcomes, and section 8 for the D&D content schemas. The Kotlin game reads the same files.

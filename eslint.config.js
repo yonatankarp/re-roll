@@ -38,8 +38,7 @@ export default defineConfig([
     "out/",
     "coverage/",
     ".claude/", // other sessions' worktrees, each checked in its own folder
-    "app/desktop/src-tauri/target/",
-    "app/desktop/src-tauri/gen/",
+    "books/", // the private books repository, with scripts of its own
     "eslint.config.js",
   ]),
   tseslint.configs.strictTypeChecked,
@@ -94,7 +93,6 @@ export default defineConfig([
   {
     files: [
       "plugins/systems/*/core/**/*.ts",
-      "plugins/systems/*/ui/**/*.ts",
       "tests/fixtures/system-d6/**/*.ts",
     ],
     rules: restrictImports(systemMustNotImport, nodeImports),

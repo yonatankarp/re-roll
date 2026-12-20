@@ -127,7 +127,7 @@ class SneakAttackWeaponsTest {
     @Test
     fun `an unarmed strike carries no sneak attack`() {
         // Given: 1 less the rogue's Strength of -1 deals nothing
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER)), emptyList())
+        val expected = Dealt(emptyList(), emptyList())
 
         // When
         val actual = hitWith("shortsword", UNARMED_STRIKE)

@@ -4,7 +4,6 @@ import { parse, stringify } from "yaml";
 import type { GameEvent } from "../engine/kernel/events.ts";
 import { loadRun, scanPlugins } from "../engine/run/loader.ts";
 import { PluginManifestSchema } from "../engine/kernel/manifest.ts";
-import { loadSave } from "../engine/run/save.ts";
 import type { Storage } from "../engine/kernel/storage.ts";
 import { createRunContext, startRun, step } from "../engine/run/turn.ts";
 import { createNodeStorage } from "../engine/platform/node/storage.ts";
@@ -266,20 +265,6 @@ describe("content precedence", () => {
       "only an adventure can set precedence",
       'precedence names "dmg", which this run doesn\'t load',
     ]);
-  });
-
-  it("still loads a save made before precedence", async () => {
-    const storage = await createNodeStorage(process.cwd());
-    const catalog = await scanPlugins(storage, ["plugins"]);
-    const loaded = await loadRun(storage, catalog, [dnd55e], [ADVENTURE]);
-    if (!loaded.ok) throw new Error(JSON.stringify(loaded.issues));
-    const run = createRunContext(loaded.registry, ADVENTURE);
-    const text = readFileSync(
-      "tests/fixtures/goblin-ambush-save-before-precedence.json",
-      "utf8",
-    );
-    const result = loadSave(text, loaded.registry, run);
-    expect(result.ok ? "" : result.error).toBe("");
   });
 
   // Shipped runs keep the alphabetical order they had before, so replaying their saves picks the same options.

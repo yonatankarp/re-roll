@@ -5,18 +5,19 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val GHOUL = "srd52:monster/ghoul"
+/** The SRD's green hag, whose Ray of Sickness, a spell attack after her Claw, the rules do not play yet. */
+private const val GREEN_HAG = "srd52:monster/green-hag"
 
-/** The SRD's wolf, whose one action, a bite that knocks its foe Prone, the rules do not play yet. */
-private const val WOLF = "srd52:monster/wolf"
+/** The SRD's seahorse, whose one action, a Bubble Dash, the rules do not play yet. */
+private const val SEAHORSE = "srd52:monster/seahorse"
 
 // What the rules do not play keeps a run from playing where something names it, each found once where it is named.
 class AssemblyFindingsTest {
     @Test
     fun `an encounter fielding a monster whose stat block is told whole keeps the run from playing`() {
         // Given
-        val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$GHOUL' }] }"))
-        val expected = listOf(Assembled.Finding.NotPlayed(id(GHOUL), null))
+        val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$GREEN_HAG' }] }"))
+        val expected = listOf(Assembled.Finding.NotPlayed(id(GREEN_HAG), null))
 
         // When
         val actual = findingsWith(files)
@@ -28,8 +29,8 @@ class AssemblyFindingsTest {
     @Test
     fun `an encounter fielding a monster none of whose actions plays keeps the run from playing`() {
         // Given
-        val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$WOLF', count: 2 }] }"))
-        val expected = listOf(Assembled.Finding.NotPlayed(id(WOLF), null))
+        val files = mapOf("encounters.yaml" to fileOf("{ id: e, monsters: [{ monster: '$SEAHORSE', count: 2 }] }"))
+        val expected = listOf(Assembled.Finding.NotPlayed(id(SEAHORSE), null))
 
         // When
         val actual = findingsWith(files)

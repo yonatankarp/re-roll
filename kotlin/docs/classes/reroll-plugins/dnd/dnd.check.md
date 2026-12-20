@@ -16,6 +16,11 @@ classDiagram
         <<sealed interface>>
         +dc: Dc
     }
+    class `DndCheck.AgainstFeature` {
+        <<data>>
+        +dc: Dc
+        +feature: ContentId
+    }
     class `DndCheck.OfAbility` {
         <<data>>
         +ability: Ability
@@ -26,9 +31,31 @@ classDiagram
         +dc: Dc
         +skill: Skill
     }
+    class `DndCheck.Rolled` {
+        <<sealed interface>>
+    }
+    class `FeatureCheck` {
+        <<sealed interface>>
+        +against(dc: Dc)* DndCheck.Rolled
+    }
+    class `FeatureCheck.OfAbility` {
+        <<data>>
+        +ability: Ability
+        +against(dc: Dc) DndCheck.Rolled
+    }
+    class `FeatureCheck.WithSkill` {
+        <<data>>
+        +against(dc: Dc) DndCheck.Rolled
+        +skill: Skill
+    }
     `Check` <|.. `DndCheck`
-    `DndCheck` <|.. `DndCheck.OfAbility`
-    `DndCheck` <|.. `DndCheck.OfSkill`
+    `DndCheck.Rolled` <|.. `DndCheck.OfAbility`
+    `DndCheck.Rolled` <|.. `DndCheck.OfSkill`
+    `DndCheck` <|.. `DndCheck.AgainstFeature`
+    `DndCheck` <|.. `DndCheck.Rolled`
+    `FeatureCheck` <|.. `FeatureCheck.OfAbility`
+    `FeatureCheck` <|.. `FeatureCheck.WithSkill`
+    `DndCheck.AgainstFeature` --> `Dc` : dc
     `DndCheck.OfAbility` --> `Dc` : dc
     `DndCheck.OfSkill` --> `Dc` : dc
     `DndCheck` --> `Dc` : dc

@@ -5,75 +5,150 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.grid.Square
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
 sealed interface Modifier {
+    /** What it adds to the numbers its creature's effects fold together. */
+    val summary: ModifierSummary
+
     /** It regains no Hit Points while the effect lasts. */
-    data object NoHealing : Modifier
+    data object NoHealing : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** It makes no Opportunity Attacks while the effect lasts. */
-    data object NoOpportunityAttacks : Modifier
+    data object NoOpportunityAttacks : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** The next attack roll against it has Advantage, whoever makes it, and ends the effect. */
-    data object OpenToTheNextAttack : Modifier
+    data object OpenToTheNextAttack : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its checks have Advantage while the effect lasts. */
-    data object AdvantageOnChecks : Modifier
+    data object AdvantageOnChecks : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its next attack roll has Advantage, and ends the effect. */
-    data object AdvantageOnItsNextAttack : Modifier
+    data object AdvantageOnItsNextAttack : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its next attack roll has Disadvantage, and ends the effect. */
-    data object DisadvantageOnItsNextAttack : Modifier
+    data object DisadvantageOnItsNextAttack : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its speed is 10 feet less, however many such effects are on it. */
-    data object Slowed : Modifier
+    data object Slowed : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** It can't move: its speed is 0 while the effect lasts. */
-    data object CannotMove : Modifier
+    data object CannotMove : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** Halted by a command: on its turn it takes no action or Bonus Action and does not move; it may still react. */
+    data object Halted : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * On the caster of a spell that roughens the ground: the ground of a cube [side] feet across aimed at [at] (the
+     * square a cube is aimed at, as the grid lays it out) is Difficult Terrain for every creature while the effect lasts.
+     */
+    data class RoughGround(val at: Square, val side: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its rolls of one kind add the [bonus]'s dice while the effect lasts. */
-    data class Adds(val bonus: RollBonus) : Modifier
+    data class Adds(val bonus: RollBonus) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary(rolls = bonus)
+    }
 
     /** While it wears no armour, its Armor Class is [base] plus its Dexterity modifier, if that is better. */
-    data class ArmorClassBase(val base: Int) : Modifier
+    data class ArmorClassBase(val base: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary(armorClassBase = base)
+    }
 
     /** Its Armor Class is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
-    data class ArmorClassBonus(val bonus: Int) : Modifier
+    data class ArmorClassBonus(val bonus: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary(armorClassBonus = bonus)
+    }
 
     /** Its Hit Point maximum is [bonus] higher while the effect lasts, once however many such effects one source leaves. */
-    data class MaxHpBonus(val bonus: Int) : Modifier
+    data class MaxHpBonus(val bonus: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary(maxHpBonus = bonus)
+    }
 
     /** At the end of its turn it takes [dice] of [type], and the effect ends. */
-    data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier
+    data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /**
      * Each hit the effect's caster lands on it with an attack roll deals [dice] of [type] more while the effect lasts,
      * once however many such effects one source leaves, as a mark does.
      */
-    data class Marked(val dice: DiceExpression, val type: DamageType) : Modifier
+    data class Marked(val dice: DiceExpression, val type: DamageType) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * Each hit its attacks with weapons (not its Unarmed Strike) land deals [dice] of [type] more while the effect
+     * lasts, once however many such effects one source leaves, as Divine Favor gives.
+     */
+    data class Favored(val dice: DiceExpression, val type: DamageType) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** Its checks of [ability] have Disadvantage while the effect lasts, as Hex leaves. */
+    data class DisadvantageOnChecksWith(val ability: Ability) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** It has Resistance to damage of [type] while the effect lasts. */
-    data class Resists(val type: DamageType) : Modifier
+    data class Resists(val type: DamageType) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary(resists = type)
+    }
 
     /**
      * Its weapon attacks made with [ability] deal [bonus] more damage on their first damage while the effect lasts, once
      * however many such effects one source leaves.
      */
-    data class DamageBonus(val ability: Ability, val bonus: Int) : Modifier
+    data class DamageBonus(val ability: Ability, val bonus: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its checks of [ability] have Advantage while the effect lasts. */
-    data class AdvantageOnChecksWith(val ability: Ability) : Modifier
+    data class AdvantageOnChecksWith(val ability: Ability) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** Its saving throws of [ability] have Advantage while the effect lasts. */
-    data class AdvantageOnSavesWith(val ability: Ability) : Modifier
+    data class AdvantageOnSavesWith(val ability: Ability) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** It can't cast spells while the effect lasts. */
-    data object NoSpells : Modifier
+    data object NoSpells : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
     /** The attack rolls of its spells of [characterClass] have Advantage while the effect lasts, as Innate Sorcery's. */
-    data class AdvantageOnSpellAttacksOf(val characterClass: CharacterClass.Id) : Modifier
+    data class AdvantageOnSpellAttacksOf(val characterClass: CharacterClass.Id) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 
-    /** The save DC of its spells of [characterClass] is [bonus] higher while the effect lasts, as Innate Sorcery's. */
-    data class SpellSaveDcBonusFor(val characterClass: CharacterClass.Id, val bonus: Int) : Modifier
+    /**
+     * The save DC of its spells of [characterClass] is [bonus] higher while the effect lasts, as Innate Sorcery's, once
+     * however many such effects one source leaves.
+     */
+    data class SpellSaveDcBonusFor(val characterClass: CharacterClass.Id, val bonus: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
 }

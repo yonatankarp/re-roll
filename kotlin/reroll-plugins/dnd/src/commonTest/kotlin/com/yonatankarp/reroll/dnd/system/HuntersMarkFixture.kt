@@ -61,7 +61,7 @@ fun DndState.worthToTheRanger(choice: TurnChoice): Double? {
 
 /** What the policy answers on the turn this fight is on, by the ranger's rules. */
 fun DndState.rangersAnswer(): Option.Id =
-    RANGER_RULES.decidePolicy(requireNotNull(RANGER_RULES.nextDecision(this)), this, noDice())
+    RANGER_RULES.policy(requireNotNull(RANGER_RULES.nextDecision(this)), this, noDice())
 
 /** Hunter's Mark as the source of what it leaves. */
 val MARKING: ActiveEffect.Source = ActiveEffect.Source.of("spell:srd52:spell/hunter-s-mark")

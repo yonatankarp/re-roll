@@ -2,16 +2,18 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// After an action the turn goes on while there is something left to do: an action left with something that costs
-// one, or somewhere to move. A creature down or Incapacitated, or with nothing left, ends it. The wizard on 5,5 and a
+// After an action the turn goes on while there is something left to do: an action left with something to spend it
+// on, or somewhere to move. A creature down or Incapacitated, or with nothing left, ends it. The wizard on 5,5 and a
 // goblin warrior beside it on 5,4, the wizard's turn first unless the test says otherwise.
 
 private val PLAYER = ActorId.PLAYER
@@ -93,11 +95,28 @@ class AfterActionTest {
     }
 
     @Test
-    fun `a creature with no action to take, held in place, ends its turn with its action left`() {
+    fun `a creature that prints no action, held in place, goes on with its action left, to dodge or escape`() {
         // Given: a giant fly, which prints no action
         val fly = aGoblin(ActorId("fly"), effects = listOf(given(Condition.Grappled, by = PLAYER)), statBlock = GIANT_FLY)
         val fight = anArena(fly to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = ENDS
+        val expected = GOES_ON
+
+        // When
+        val actual = fight.afterActionOf(ActorId("fly"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature that prints no action and cannot move goes on with its action left, to dodge`() {
+        // Given: a giant fly, which prints no action
+        val stopped = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.CannotMove), ActiveEffect.Lasts.UntilEnded,
+        )
+        val fly = aGoblin(ActorId("fly"), effects = listOf(stopped), statBlock = GIANT_FLY)
+        val fight = anArena(fly to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
+        val expected = GOES_ON
 
         // When
         val actual = fight.afterActionOf(ActorId("fly"))

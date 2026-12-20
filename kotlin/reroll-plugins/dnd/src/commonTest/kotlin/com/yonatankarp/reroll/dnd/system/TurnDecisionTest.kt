@@ -127,7 +127,7 @@ class TurnDecisionTest {
         val expected = Option.Id("unarmed-strike|goblin")
 
         // When
-        val actual = THE_RULES.decidePolicy(turn, fight, noDice())
+        val actual = THE_RULES.policy(turn, fight, noDice())
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +141,7 @@ class TurnDecisionTest {
         val expected = TurnChoice.DeathSave.option.id
 
         // When
-        val actual = THE_RULES.decidePolicy(turn, fight, noDice())
+        val actual = THE_RULES.policy(turn, fight, noDice())
 
         // Then
         assertEquals(expected, actual)

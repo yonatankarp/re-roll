@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.ScoreMethod
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
+import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.WIZARD
@@ -38,6 +39,19 @@ class SheetChangesTest {
 
         // When
         val actual = theSheetAfter(readyHero(ROGUE), "at:abilities")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `going to a part keeps what each choice offers`() {
+        // Given
+        val elves = DndSystem(aRulebookWithCompanions(species = listOf(ELF), backgrounds = listOf(A_SKILLED_ACOLYTE)))
+        val expected = theSheetAfter(readyHero(ROGUE), rules = elves).let { it.offers to it.originOffers }
+
+        // When
+        val actual = theSheetAfter(readyHero(ROGUE), "at:abilities", rules = elves).let { it.offers to it.originOffers }
 
         // Then
         assertEquals(expected, actual)

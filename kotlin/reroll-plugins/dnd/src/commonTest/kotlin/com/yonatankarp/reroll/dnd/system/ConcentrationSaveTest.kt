@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -177,7 +178,7 @@ class ConcentrationSaveTest {
         val expected = emptyList<ActiveEffect>() to emptyList<ActiveEffect>()
 
         // When
-        val after = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced)
+        val after = fight.turnPassed()
         val actual = after.actors.getValue(PLAYER).effects to after.actors.getValue(ALLY).effects
 
         // Then
@@ -191,7 +192,7 @@ class ConcentrationSaveTest {
         val expected = blessedBy(PLAYER)
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(ALLY).effects
+        val actual = fight.turnPassed().actors.getValue(ALLY).effects
 
         // Then
         assertEquals(expected, actual)

@@ -122,7 +122,7 @@ class LevelPolicyTest {
             val dice = seeded(seed)
             val party = aPartyOf(thePlayerAsPregen(SRD_WIZARD))
             val asked = party.playingOut(DndFrame.AdvanceParty).asked.single()
-            THE_RULES.decidePolicy(asked, party, dice)
+            THE_RULES.policy(asked, party, dice)
         }
 
         // Then

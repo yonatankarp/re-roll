@@ -17,8 +17,8 @@ internal val TurnChoice.kind: ChoiceKind
         is TurnChoice.Flee -> ChoiceKind.Flee
         is TurnChoice.PickUp -> ChoiceKind.PickUp
         is TurnChoice.Disengage, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck,
-        is TurnChoice.Shake, is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.OffHand,
-        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast, TurnChoice.Pass,
+        is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.OffHand,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.Read, TurnChoice.Pass,
         TurnChoice.DeathSave, TurnChoice.Search,
         -> ChoiceKind.Other
     }
@@ -31,9 +31,9 @@ internal val TurnChoice.tacticSpending: TurnChoice.Spending?
         is TurnChoice.Dodge -> spending
         is TurnChoice.Hide -> spending
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Study, is TurnChoice.HelpAttack,
-        is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.Stabilise, is TurnChoice.PickUp,
+        is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Stabilise, is TurnChoice.PickUp,
         is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
-        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast, TurnChoice.Pass,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.Read, TurnChoice.Pass,
         TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }

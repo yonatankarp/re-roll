@@ -53,4 +53,21 @@ class DocsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a jvm modules main sources are read and its test sources are not`() {
+        // Given
+        val module = createTempDirectory("cellar").toFile()
+        val cask = aSourceFile("cellar.cask", "class Barrel")
+        module.resolve("src/main/kotlin/cellar/Cask.kt").apply { parentFile.mkdirs() }.writeText(cask)
+        val caskTest = aSourceFile("cellar.cask", "class BarrelTest")
+        module.resolve("src/test/kotlin/cellar/CaskTest.kt").apply { parentFile.mkdirs() }.writeText(caskTest)
+        val expected = listOf(cask)
+
+        // When
+        val actual = mainSources(module)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

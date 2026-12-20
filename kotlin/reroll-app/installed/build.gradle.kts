@@ -18,3 +18,6 @@ kotlin {
         }
     }
 }
+
+// The repository, whose plugins/rules holds the SRD 5.2 a test reads its content beside.
+testsReadRepository("plugins/rules")

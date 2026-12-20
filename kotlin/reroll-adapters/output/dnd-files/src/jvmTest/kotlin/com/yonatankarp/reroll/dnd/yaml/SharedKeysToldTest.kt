@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // Each key the content knows of on a piece several readers read (an activation, an amount's rolling, damage, a targeting
 // of creatures, a modifier and its effect, a passive modifier, extra damage) is told as not played yet where it is
@@ -196,9 +197,150 @@ class SharedKeysToldTest {
     }
 
     @Test
-    fun `each key of when and against whom a stat block deals extra damage is told`() {
+    fun `an amount that rolls no dice and adds no bonus is refused at its bonus by each reader of one`() {
         // Given
-        val rows = keys("ownTurn", "firstRound", "while", "against", "only", "whileCondition", "whileAspect", "targetCondition", "oneDieOf")
+        val rows = mapOf(
+            "a passive bonus to checks" to ("passives: [{ kind: modifier, modifier: { kind: bonus, to: checks, skill: arcana, amount: { } } }]" to
+                "0.passives.0.modifier.amount.bonus: "),
+            "a lasting bonus to the spell save dc" to (
+                "activations: [{ cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: modifier, " +
+                    "modifier: { kind: bonus, to: spellDc, amount: { } }, duration: { minutes: 1 } }] } }]" to "0.$effect.modifier.amount.bonus: "
+                ),
+        )
+        val expected = rows.mapValues { true }
+
+        // When
+        val actual = rows.eachRead { (keys, place) -> toldOfAFeatureWith(keys).any { it.startsWith(place) } }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `each key and option of a lasting bonus to the spell save dc is told`() {
+        // Given
+        val rows = keys("skill", "tool", "ability", "modes", "armor", "once", "subtract", "melee", "ranged", "weapon", "concentration")
+        val expected = rows.toldAt("$effect.modifier")
+
+        // When
+        val actual = rows.eachRead { key ->
+            aFeatureGivingItself("{ kind: modifier, modifier: { kind: bonus, to: spellDc, amount: { bonus: { base: 1 } }, $key: true }, duration: { minutes: 1 } }")
+        }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `each key and option of a passive bonus beside its skill and armour is told`() {
+        // Given
+        val rows = keys("tool", "ability", "modes", "once", "subtract", "melee", "ranged", "weapon", "concentration")
+        val expected = rows.toldAt("passives.0.modifier")
+
+        // When
+        val actual = rows.eachRead { key ->
+            aFeatureWithPassives("{ kind: modifier, modifier: { kind: bonus, to: speed, amount: { bonus: { base: 10 } }, $key: true } }").notPlayed
+        }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a passive bonus reads its skill and armour itself`() {
+        // Given
+        val rows = mapOf(
+            "armour on a bonus to armour class" to "{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 1 } }, armor: any } }",
+            "a skill on a bonus to checks" to "{ kind: modifier, modifier: { kind: bonus, to: checks, skill: arcana, amount: { bonus: { base: 1 } } } }",
+        )
+        val expected = rows.mapValues { emptyList<NotPlayedYet>() }
+
+        // When
+        val actual = rows.eachRead { passive -> aFeatureWithPassives(passive).notPlayed }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `each key and option of a spell's bonus is told`() {
+        // Given
+        val rows = keys("skill", "tool", "ability", "modes", "armor", "once", "subtract", "melee", "ranged", "weapon", "concentration")
+        val expected = rows.toldAt("activation.resolution.effects.0.modifier")
+
+        // When
+        val actual = rows.eachRead { key ->
+            aSpellWith(
+                "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], " +
+                    "targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, " +
+                    "modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 }, $key: true }, duration: { concentration: true, minutes: 1 } }] } }",
+            ).notPlayed.drop(2)
+        }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `each key of how much a feature's extra damage deals, with what and when is told`() {
+        // Given
+        val rows = keys(
+            "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only", "whileCondition",
+            "whileAspect", "targetCondition", "oneDieOf",
+        )
+        val expected = rows.toldAt("passives.0")
+
+        // When
+        val actual = rows.eachRead { key ->
+            aFeatureWithPassives("{ kind: extraDamage, dice: 1d6, diceCount: sneakAttackD6, when: advantageOrAlly, oncePerTurn: true, $key: true }").notPlayed
+        }
+
+        // Then
+        assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a feature's extra damage tells its keys in one order whatever order they are written in`() {
+        // Given
+        val keys = listOf(
+            "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only", "whileCondition",
+            "whileAspect", "targetCondition", "oneDieOf",
+        )
+        val expected = keys.map { NotPlayedYet("passives.0.$it", it) }
+
+        // When
+        val actual = aFeatureWithPassives(
+            "{ kind: extraDamage, dice: 1d6, diceCount: sneakAttackD6, when: advantageOrAlly, oncePerTurn: true, " +
+                keys.reversed().joinToString { "$it: true" } + " }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's extra damage tells its keys in one order whatever order they are written in`() {
+        // Given
+        val keys = listOf(
+            "diceCount", "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only",
+            "whileCondition", "whileAspect", "targetCondition", "oneDieOf", "oncePerTurn",
+        )
+        val expected = keys.map { NotPlayedYet("passives.0.$it", it) }
+
+        // When
+        val actual = aMonsterWithPassive("{ kind: extraDamage, dice: 1d6, when: advantage, ${keys.reversed().joinToString { "$it: true" }} }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each key of how much, with what, when and against whom a stat block deals extra damage is told`() {
+        // Given
+        val rows = keys(
+            "diceCount", "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only",
+            "whileCondition", "whileAspect", "targetCondition", "oneDieOf",
+        )
         val expected = rows.toldAt("passives.0")
 
         // When

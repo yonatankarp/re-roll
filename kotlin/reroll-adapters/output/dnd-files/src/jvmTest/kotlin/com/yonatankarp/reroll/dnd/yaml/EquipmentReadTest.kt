@@ -7,7 +7,8 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The SRD's items as the rules are tested on them, compared with what is read of its files.
+// The SRD's items as the rules are tested on them, compared with what is read of its files, and a bow that prints no
+// range.
 class EquipmentReadTest {
     @Test
     fun `every weapon the srd ships is the weapon the rules are tested with`() {
@@ -18,6 +19,22 @@ class EquipmentReadTest {
         val actual = expected.keys.associateWith { name ->
             shipped<EquipmentEntry>("srd52:item/$name").gear.wielded()?.seen()
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a weapon that fires ammunition and prints no range fires 80 feet with no long range`() {
+        // Given
+        val expected = 80 to null
+
+        // When
+        val bow = readOf<EquipmentEntry>(
+            "equipment/e.yaml", "a:item/x",
+            "{ id: 'a:item/x', name: X, type: weapon, category: martial, mastery: slow, damage: { dice: 1d8, type: piercing }, properties: [ammunition, heavy, twoHanded] }",
+        ).gear.wielded()?.seen()?.oneHanded
+        val actual = bow?.range to bow?.normalRange
 
         // Then
         assertEquals(expected, actual)
@@ -113,7 +130,7 @@ class EquipmentReadTest {
         // When
         val actual = listOf("", ", attunement: true").map { attunement ->
             readOf<EquipmentEntry>(
-                "equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, type: magicItem, text: Shines.$attunement }",
+                "equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, type: magicItem, category: ring, rarity: rare, text: Shines.$attunement }",
             ).item.attunement
         }
 

@@ -18,6 +18,9 @@ export const WorldEntrySchema = ContentEntrySchema.extend({
   place: ContentIdSchema.optional(),
   pantheon: ContentIdSchema.optional(), // a deity's
   faction: ContentIdSchema.optional(), // an NPC's
+  // Another book's fuller entry for the same thing, such as the DMG's plane for the PHB's one-line one. A soft
+  // link like a ruling's `about`: coverage checks the id, so the book needn't require the other's world.
+  see: ContentIdSchema.optional(),
 }).strict();
 export type WorldEntry = z.infer<typeof WorldEntrySchema>;
 

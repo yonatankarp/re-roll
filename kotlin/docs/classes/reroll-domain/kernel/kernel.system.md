@@ -12,10 +12,11 @@ classDiagram
         +applyEvent(state: State, event: OwnEvent)* State
         +createRun(setup: RunSetup)* State
         #decideCheck(asked: AnyCheck, state: State, dice: Dice)* CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
-        +decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
+        #decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
         +definition: SystemDefinition
         +holds(predicate: Predicate, state: State)* Boolean
         +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
+        +policy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +rests(state: State) List#lt;RestOption#lt;Effect#gt;#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;

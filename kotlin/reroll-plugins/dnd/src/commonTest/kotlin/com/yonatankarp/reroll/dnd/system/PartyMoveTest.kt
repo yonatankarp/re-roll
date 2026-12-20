@@ -8,10 +8,10 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Where a companion moves: into reach of the attack worth clearly more than any it has from where it stands, on the
-// nearest square it can make it from this turn, or else a step toward that attack's foe; nowhere while a foe stands
-// beside it. A ranged attack counts only from a square no foe stands beside, and nothing through a wall. The
-// companion on 5,5 unless the test says otherwise.
+// Where a companion moves: into reach of the attack worth clearly more than any it has from where it stands, at a foe it
+// may attack, on the nearest square it can make it from this turn, or else a step toward that attack's foe; nowhere
+// while a foe stands beside it. A ranged attack counts only from a square no foe stands beside, and nothing through a
+// wall. The companion on 5,5 unless the test says otherwise.
 
 
 /** A wall along row 5 from column 0 to column [to]. */
@@ -56,12 +56,37 @@ class PartyMoveTest {
     }
 
     @Test
+    fun `a companion charmed by a goblin walks up to another goblin it may attack`() {
+        // Given
+        val charmed = aCompanion().copy(effects = listOf(given(Condition.Charmed, by = GOBLIN)))
+        val expected = squareAnswer(Square(11, 11))
+
+        // When
+        val actual = theCompanionAmong(charmed, aGoblin() to Square(5, 12), aGoblin(GOBLIN_2) to Square(12, 12)).partyMove()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin 50 feet off is too far to reach this turn, and the companion steps toward it`() {
         // Given
         val expected = squareAnswer(Square(1, 11))
 
         // When
         val actual = theCompanionAmong(aCompanion(), aGoblin() to Square(5, 15)).partyMove()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the companion stays to shoot a goblin on 3 hit points that its savage shortbow likely finishes`() {
+        // Given
+        val expected = STAY_ANSWER
+
+        // When
+        val actual = threeGoblinsOff(hurt = 0, hurtHp = 3).partyMove()
 
         // Then
         assertEquals(expected, actual)
@@ -291,10 +316,13 @@ class PartyMoveTest {
     }
 }
 
-/** The companion with three goblins on row 12, on columns 1, 5 and 9, the one at [hurt] (0 to 2) on 3 Hit Points. */
-private fun threeGoblinsOff(hurt: Int) = theCompanionAmong(
+/**
+ * The companion with three goblins on row 12, on columns 1, 5 and 9, the one at [hurt] (0 to 2) on [hurtHp] Hit Points
+ * (4 unless the test says otherwise).
+ */
+private fun threeGoblinsOff(hurt: Int, hurtHp: Int = 4) = theCompanionAmong(
     aCompanion(),
     *listOf(1, 5, 9).mapIndexed { place, x ->
-        aGoblin(goblinNumbered(place), hp = if (place == hurt) 3 else 10) to Square(x, 12)
+        aGoblin(goblinNumbered(place), hp = if (place == hurt) hurtHp else 10) to Square(x, 12)
     }.toTypedArray(),
 )

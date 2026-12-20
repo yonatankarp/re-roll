@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `Afflicted` {
+        +breaksFree: Skill?
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
@@ -22,9 +23,17 @@ classDiagram
         +radius: Int
     }
     class `Aim.Creatures` {
+        <<data>>
         +count: Int
         +feet: Int
         +side: Spell.Side
+    }
+    class `Aim.Cube` {
+        +side: Int
+    }
+    class `Aim.CubeAt` {
+        +feet: Int
+        +side: Int
     }
     class `Aim.Itself` {
         <<data object>>
@@ -49,6 +58,7 @@ classDiagram
         +aim: Aim
         +darts: Int?
         +resolved: SpellResolved
+        +roughGround: Boolean
         +slot: Boolean
         +time: Spell.CastingTime
     }
@@ -89,11 +99,34 @@ classDiagram
     class `DndFiles` {
         <<object>>
         +check(check: Yaml) Decoded#lt;DndCheck#gt;
+        +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +effect(name: String, args: Yaml) Decoded#lt;DndEffect#gt;?
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
+        +folderKinds: Map#lt;String, String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+    }
+    class `DndWords` {
+        <<object>>
+        +abilities: List#lt;String#gt;
+        +conditions: List#lt;String#gt;
+        +creatureTypes: List#lt;String#gt;
+        +damageTypes: List#lt;String#gt;
+        +sizes: List#lt;String#gt;
+        +spellSchools: List#lt;String#gt;
+    }
+    class `DungeonFeatureEntry` {
+        +check: FeatureCheck?
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `EnvironmentalEffectEntry` {
+        +environment: Environment
+        +id: ContentId
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
     }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
@@ -101,6 +134,7 @@ classDiagram
         +item: Item
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +spell: ContentId?
         +text: String?
         +tool: Boolean
         +weight: Double?
@@ -116,6 +150,9 @@ classDiagram
     }
     class `EquipmentEntry.Gear.Worn` {
         +armor: Armor
+    }
+    class `Failure` {
+        <<sealed interface>>
     }
     class `FeatEntry` {
         +category: FeatEntry.Category?
@@ -141,6 +178,7 @@ classDiagram
         +asks: List#lt;SpellChoice#gt;
         +automation: FeatureEntry.Automation
         +follows: Boolean
+        +freeCasts: Pool?
         +id: ContentId
         +name: String
         +passives: List#lt;Passive#gt;
@@ -172,6 +210,9 @@ classDiagram
     class `Gift.Darts` {
         +damage: Damage
     }
+    class `Gift.Favors` {
+        +favor: Spell.Resolution.Automatic.Favor
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -192,6 +233,13 @@ classDiagram
     }
     class `Given.BaseArmor` {
         +base: Int
+    }
+    class `Given.Favor` {
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Given.Hindrance` {
+        +ability: Ability
     }
     class `Given.Mark` {
         +dice: DiceExpression
@@ -215,10 +263,13 @@ classDiagram
         +activation: Array#lt;String#gt;
         +advantage: Array#lt;String#gt;
         +advantageWhenTrue: Array#lt;String#gt;
+        +bonusModifier: Array#lt;String#gt;
+        +bonusModifierWhenTrue: Array#lt;String#gt;
         +creatures: Array#lt;String#gt;
         +creaturesWhenTrue: Array#lt;String#gt;
         +damage: Array#lt;String#gt;
         +extraDamage: Array#lt;String#gt;
+        +extraDamageRolled: Array#lt;String#gt;
         +modifierEffect: Array#lt;String#gt;
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
@@ -246,7 +297,8 @@ classDiagram
         <<data object>>
     }
     class `Lasts.Minutes` {
-        <<data object>>
+        <<data>>
+        +minutes: Double
     }
     class `Lasts.Until` {
         <<data>>
@@ -277,6 +329,29 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `MapRows` {
+        +findings: List#lt;MapRows.Finding#gt;
+        +marks: Battlemap.Marks
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+    }
+    class `MapRows.Finding` {
+        <<sealed interface>>
+    }
+    class `MapRows.Finding.UnknownCode` {
+        <<data>>
+        +row: Int
+    }
+    class `MapRows.Finding.WrongRowCount` {
+        <<data>>
+        +rows: Int
+        +written: Int
+    }
+    class `MapRows.Finding.WrongRowLength` {
+        <<data>>
+        +columns: Int
+        +row: Int
+        +written: Int
+    }
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
@@ -302,6 +377,10 @@ classDiagram
     class `MonsterTrait.ImmuneTo` {
         <<data>>
         +type: DamageType
+    }
+    class `MonsterTrait.ImmuneToCondition` {
+        <<data>>
+        +condition: Condition
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -343,6 +422,7 @@ classDiagram
     class `Part.Lasting` {
         +lasts: Lasts
         +modifier: Given
+        +option: String?
     }
     class `PregenEntry` {
         +background: ContentId
@@ -405,6 +485,9 @@ classDiagram
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
     }
+    class `RoughZone` {
+        +radius: Int
+    }
     class `SpeciesEntry` {
         +id: ContentId
         +name: String
@@ -458,10 +541,17 @@ classDiagram
     class `SpellResolved.SaveAffliction` {
         +ability: Ability
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+        +roughZone: RoughZone?
+    }
+    class `SpellResolved.SaveCommand` {
+        +ability: Ability
+        +commanded: Spell.Resolution.Save.OnFail.Commanded
     }
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +halved: Boolean
+        +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
     class `Step` {
         <<sealed interface>>
@@ -487,6 +577,11 @@ classDiagram
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
         +name: String
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
+    class `SupernaturalGiftEntry` {
+        +id: ContentId
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -516,20 +611,27 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
+        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
+        +spellSchools: List#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.Creatures`
+    `Aim` <|.. `Aim.CubeAt`
+    `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DungeonFeatureEntry`
+    `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
     `DndEntry` <|.. `FeatEntry`
     `DndEntry` <|.. `FeatureEntry`
@@ -538,19 +640,25 @@ classDiagram
     `DndEntry` <|.. `SpeciesEntry`
     `DndEntry` <|.. `SpellEntry`
     `DndEntry` <|.. `SubclassEntry`
+    `DndEntry` <|.. `SupernaturalGiftEntry`
     `DndEntry` <|.. `UnplayedEntry`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `Failure` <|.. `Afflicted`
+    `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
+    `Gift` <|.. `Gift.Favors`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
     `Given` <|.. `Given.BaseArmor`
+    `Given` <|.. `Given.Favor`
+    `Given` <|.. `Given.Hindrance`
     `Given` <|.. `Given.Mark`
     `Given` <|.. `Given.MaxHp`
     `Given` <|.. `Given.Roll`
@@ -566,9 +674,13 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`
     `MonsterTrait` <|.. `MonsterTrait.Absorbs`
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
@@ -590,6 +702,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
+    `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
@@ -608,6 +721,7 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
+    `MapRows` *-- `MapRows.Finding` : findings
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
@@ -616,6 +730,7 @@ classDiagram
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
+    `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
     `Steps` --> `Step` : cantrip, taken, upcast
 ```

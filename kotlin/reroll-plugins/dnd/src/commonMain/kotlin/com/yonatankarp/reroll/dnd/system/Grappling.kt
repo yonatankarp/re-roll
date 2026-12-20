@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -19,9 +18,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // Grappling and shoving with an Unarmed Strike, and escaping a grapple.
 
 /** What a grapple made with an Unarmed Strike comes from. */
-internal val GRAPPLE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:grapple")
+internal val GRAPPLE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.ofTactic("grapple")
 
-private val SHOVE_SOURCE = ActiveEffect.Source.of("tactic:shove")
+private val SHOVE_SOURCE = ActiveEffect.Source.ofTactic("shove")
 
 /**
  * The grapples holding [this] creature, one for each grappler and source: the effects that give it the Grappled
@@ -55,16 +54,16 @@ internal fun Actor.escaping(state: DndState, rulebook: Rulebook): List<TurnChoic
     grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook), it.caster in state.actors) }
 
 /**
- * What [this] creature may grapple or shove: each foe still standing within 5 feet, in the order, grappled unless it
- * holds it already, shoved Prone unless it is Prone, and shoved away where it can be pushed.
+ * What [this] creature may grapple or shove, each an Unarmed Strike: each foe it may attack ([foesOf]) within 5 feet,
+ * in the order, grappled unless it holds it already, shoved Prone unless it is Prone, and shoved away where it can be
+ * pushed.
  */
 internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
     val dc = unarmedDc(rulebook)
     val from = combat.placement.positions[id]
-    val known = state.knownBy(side, rulebook)
-    return combat.order.map(state.actors::getValue)
-        .filter { it.side != side && !it.isDown && known(it) && state.feetBetween(this, it) <= BESIDE }
+    return state.foesOf(this, rulebook)
+        .filter { state.feetBetween(this, it) <= BESIDE }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
             val pushable = state.pushedTo(from, foe, SHOVE) != null
@@ -77,20 +76,22 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
 }
 
 /**
- * [grappler]'s Grapple of [held]: a save against [dc] with the better of its Strength and Dexterity, or Grappled. The save
- * forced on a foe extends what the grappler keeps up turn by turn.
+ * [grappler]'s Grapple of [held]: a save against [dc] with the better of its Strength and Dexterity, or Grappled, unless
+ * it is immune to being Grappled. The save forced on a foe extends what the grappler keeps up turn by turn.
  */
-internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<DndEvent> {
+internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val target = actors.getValue(held)
     val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
     val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
     val forced = listOfNotNull(save.rolled) + extendedBy(grappler, held)
-    return forced + if (save.saved) emptyList() else listOf(DndEvent.EffectAdded(held, effect))
+    val holds = !save.saved && !target.immuneTo(Condition.Grappled, rulebook)
+    return (forced + if (holds) listOf(DndEvent.EffectAdded(held, effect)) else emptyList()).map { Occurrence.Own(it) }
 }
 
 /**
- * [shover]'s Shove of [shoved]: a save against [dc] with the better of its Strength and Dexterity, or Prone, or pushed 5
- * feet away, as [how] says. The save forced on a foe extends what the shover keeps up turn by turn.
+ * [shover]'s Shove of [shoved]: a save against [dc] with the better of its Strength and Dexterity, or Prone, unless it is
+ * immune to being Prone, or pushed 5 feet away, as [how] says. The save forced on a foe extends what the shover keeps up
+ * turn by turn.
  */
 internal fun DndState.shoved(
     shover: ActorId,
@@ -99,23 +100,23 @@ internal fun DndState.shoved(
     dc: Dc,
     rulebook: Rulebook,
     dice: Dice,
-): List<DndEvent> {
+): List<Occurrence<DndEvent>> {
     val target = actors.getValue(shoved)
     val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
     val forced = listOfNotNull(save.rolled) + extendedBy(shover, shoved)
-    if (save.saved) return forced
+    if (save.saved) return forced.map { Occurrence.Own(it) }
     val result = when (how) {
         TurnChoice.Shove.How.Prone -> listOf(
             DndEvent.EffectAdded(
                 shoved, ActiveEffect(SHOVE_SOURCE, shover, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded),
             ),
-        )
+        ).takeUnless { target.immuneTo(Condition.Prone, rulebook) }.orEmpty()
         TurnChoice.Shove.How.Away -> {
             val from = combat?.placement?.positions?.get(shover)
             listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
         }
     }
-    return forced + result
+    return (forced + result).map { Occurrence.Own(it) }
 }
 
 /**

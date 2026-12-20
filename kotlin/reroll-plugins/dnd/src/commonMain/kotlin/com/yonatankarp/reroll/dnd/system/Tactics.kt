@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -16,7 +15,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * What this creature can do on its turn besides attacking and moving, in the order offered: standing up from Prone
  * when it has half its speed left to spend (or no square to spend it on), an off-hand attack, the tactics its Bonus
  * Action allows, and with its action still to spend, Dash, Dodge, shaking an ally beside it out of what holds it,
- * making a dying ally beside it Stable, searching for the foes that hid, and escaping a grapple. The player alone may
+ * breaking free of what holds it, making a dying ally beside it Stable, searching for the foes that hid, and escaping a grapple. The player alone may
  * also Disengage, Hide, Study, Help, Grapple and Shove with its action: every other creature is played by the rules'
  * policy, which never takes them. A creature down or Incapacitated can do none of it.
  */
@@ -49,6 +48,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     if (canDash) choices += TurnChoice.Dash(speed, action)
     choices += TurnChoice.Dodge(action)
     choices += shakeable(state)
+    choices += breakingFree()
     choices += dyingBeside(state)
     if (maySearch(state, rulebook)) choices += TurnChoice.Search
     choices += escaping(state, rulebook)
@@ -58,24 +58,17 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     return choices + studying(state, rulebook) + helping(state, rulebook) + grapplingAndShoving(state, rulebook)
 }
 
-/**
- * [actor] stands up from Prone: no longer Prone, having spent half its speed, rounded up to the square, on the square
- * it stands on (with no square, nothing is spent).
- */
-internal fun DndState.standUp(actor: ActorId, feet: Int): List<Occurrence<DndEvent>> {
-    val stood = Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone))
-    val square = combat?.placement?.positions?.get(actor) ?: return listOf(stood)
-    return listOf(stood, Occurrence.Own(DndEvent.Moved(actor, square, feet)))
-}
+/** [actor] stands up from Prone: no longer Prone. The movement it spends is its choice's cost ([TurnCost.Movement]). */
+internal fun standUp(actor: ActorId): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone)))
 
-/** [actor] takes [tactic] with [spending]: it spends that part of its turn and is marked until its next turn. */
+/** [actor] takes [tactic] with [spending]: it is marked until its next turn. */
 internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending) = listOf(
-    Occurrence.Own(DndEvent.BudgetSpent(actor, spending.part)),
     Occurrence.Own(
         DndEvent.EffectAdded(
             actor,
             ActiveEffect(
-                ActiveEffect.Source.of(spending.id(tactic).value),
+                ActiveEffect.Source.ofTactic(spending.word(tactic)),
                 actor,
                 ActiveEffect.What.Took(tactic),
                 ActiveEffect.Lasts.UntilCastersNextTurn,
@@ -93,7 +86,7 @@ internal fun Actor.dodging(rulebook: Rulebook): Boolean = took(Tactic.Dodge) > 0
 
 /** The tactics this creature can take with its Bonus Action: its stat block's, or its features', as Cunning Action's. */
 internal fun Actor.bonusTactics(rulebook: Rulebook): Set<Tactic> = build?.let { build ->
-    build.passives.flatMap { it.bonusTactics }.toSet()
+    build.passives.flatMap { it.summary.bonusTactics }.toSet()
 } ?: statBlock(rulebook).bonusTactics
 
 private const val SQUARE = 5
@@ -102,16 +95,3 @@ private const val TEN_FEET = 10
 
 /** Added before dividing by ten feet, so that half a speed rounds up to the square. */
 private const val HALF_ROUNDING = 9
-
-/** The tactics this feature lets it take with its Bonus Action: none for any other feature. */
-private val Passive.bonusTactics: Set<Tactic>
-    get() = when (this) {
-        is Passive.BonusTactics -> tactics
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
-        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-        is Passive.SneakAttack, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
-        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
-        -> emptySet()
-    }

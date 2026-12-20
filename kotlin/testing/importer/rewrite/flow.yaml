@@ -1,0 +1,5 @@
+- id: ashfall-bestiary:monster/ash-crawler
+  name: Ash Crawler
+  bite: {dice: 1d6, type: fire}
+  tags: [beast, small]
+  hp: 12

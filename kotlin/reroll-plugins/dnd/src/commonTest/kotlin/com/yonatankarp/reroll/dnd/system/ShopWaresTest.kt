@@ -188,7 +188,7 @@ class ShopWaresTest {
         val expected = LEAVE.id
 
         // When
-        val actual = THE_RULES.decidePolicy(run.shownWares(), run, noDice())
+        val actual = THE_RULES.policy(run.shownWares(), run, noDice())
 
         // Then
         assertEquals(expected, actual)

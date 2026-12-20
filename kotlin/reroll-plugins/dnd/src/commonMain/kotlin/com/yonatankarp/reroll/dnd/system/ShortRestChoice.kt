@@ -10,15 +10,26 @@ import com.yonatankarp.reroll.kernel.system.Refusal
  */
 data class ShortRestChoice(val die: CharacterClass.HitDie?, val gear: Boolean) : DndResume {
     /** Spending a Hit Die, then finishing, then changing gear last, so a player that always takes the first ends it. */
-    val options: List<Option>
-        get() = listOfNotNull(die?.let { Option(SPEND, "Spend a Hit Die (d${it.die.sides})") }) + FINISH +
-            listOfNotNull(CHANGE_GEAR.takeIf { gear })
+    val offered: List<Offering<Next>>
+        get() = listOfNotNull(die?.let { Offering(Next.Spend(it), Option(SPEND, "Spend a Hit Die (d${it.die.sides})")) }) +
+            Offering(Next.Finish, FINISH) + listOfNotNull(Offering(Next.ChangeGear, CHANGE_GEAR).takeIf { gear })
 
-    override fun answered(answer: Option.Id): DndFrame = when {
-        answer == SPEND && die != null -> DndFrame.SpendHitDie
-        answer == FINISH.id -> DndFrame.CompanionsSpend
-        answer == CHANGE_GEAR.id && gear -> DndFrame.GearWhileResting
-        else -> throw Refusal("Not a choice of a short rest: $answer")
+    val options: List<Option> get() = offered.map { it.option }
+
+    override fun answered(answer: Option.Id): DndFrame =
+        when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a choice of a short rest: $answer")) {
+            is Next.Spend -> DndFrame.SpendHitDie
+            Next.Finish -> DndFrame.CompanionsSpend
+            Next.ChangeGear -> DndFrame.GearWhileResting
+        }
+
+    /** Spending a Hit Die, the [Spend.die] it is, finishing the rest, or changing gear. */
+    sealed interface Next {
+        data class Spend(val die: CharacterClass.HitDie) : Next
+
+        data object Finish : Next
+
+        data object ChangeGear : Next
     }
 
     internal companion object {

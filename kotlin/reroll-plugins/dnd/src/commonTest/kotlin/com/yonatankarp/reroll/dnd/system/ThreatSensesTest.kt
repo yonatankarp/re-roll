@@ -11,8 +11,8 @@ import kotlin.test.assertEquals
 // against a goblin with Armor Class 15, and the goblin (Scimitar +4, 1d6+2) against the fighter's Armor Class 19.
 
 private val PLAYER = ActorId.PLAYER
-private const val UNHAMPERED = 4.331250000000001
-private const val WITH_ADVANTAGE = 6.280312500000001
+private const val UNHAMPERED = 5.089218750000001
+private const val WITH_ADVANTAGE = 7.3793671875000015
 private const val SLASHED = 1.7325000000000002
 private const val SLASHED_WITH_DISADVANTAGE = 0.51975
 

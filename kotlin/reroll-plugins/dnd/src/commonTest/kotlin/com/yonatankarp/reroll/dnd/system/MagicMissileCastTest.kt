@@ -167,6 +167,54 @@ class MagicMissileCastTest {
     }
 
     @Test
+    fun `a dart at a goblin already down passes over the goblin that has the wizard charmed`() {
+        // Given: a third goblin, with 6 Hit Points, on 4,4, last in the order
+        val charmed = aWizard(1).copy(effects = listOf(given(Condition.Charmed, by = GOBLIN)))
+        val fight = theWizardFacingTwoGoblins(charmed, others = arrayOf(aGoblin(GOBLIN_3, hp = 6) to Square(4, 4)))
+        val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN))
+        val expected = listOf(GOBLIN_2 to 5, GOBLIN_3 to 2, GOBLIN to 2)
+
+        // When
+        val actual = fight.played(picked, 4, 1, 1).struck()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in fog a dart at a goblin already down passes over the goblin the party does not see`() {
+        // Given: the first goblin past the room's wall, the others in sight
+        val fight = aFoggedFight(
+            aWizard(1) to Square(2, 3), aGoblin() to Square(9, 6), aGoblin(GOBLIN_2, hp = 4) to Square(2, 2),
+            aGoblin(GOBLIN_3) to Square(3, 2),
+        )
+        val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN_3))
+        val expected = listOf(GOBLIN_2 to 5, GOBLIN_3 to 2, GOBLIN_3 to 2)
+
+        // When
+        val actual = fight.played(picked, 4, 1, 1).struck()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in fog a dart sent at the weakest passes over the goblin the party does not see`() {
+        // Given: the weakest goblin in the dark room's darkness, in the open but unseen
+        val fight = aFoggedFight(
+            aWizard(1) to Square(2, 3), aGoblin(hp = 3) to Square(2, 6), aGoblin(GOBLIN_2, hp = 6) to Square(2, 2),
+            aGoblin(GOBLIN_3) to Square(3, 2), rows = THE_DARK_ROOM,
+        )
+        val expected = listOf(GOBLIN_2 to 2, GOBLIN_2 to 2, GOBLIN_2 to 2)
+
+        // When
+        val actual = fight.played(castingSpell(MAGIC_MISSILE_ID, TurnChoice.Cast.Aim.LowestHitPoints), 1, 1, 1).struck()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `darts left once the last goblin drops strike nothing and roll nothing`() {
         // Given
         val fight = anArena(aWizard(1) to Square(5, 5), aGoblin(hp = 3) to Square(5, 4))

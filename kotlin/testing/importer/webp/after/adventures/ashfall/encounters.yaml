@@ -1,0 +1,28 @@
+- id: x
+  battlemap:
+    image: assets/fight.webp
+    imageWidth: 200
+    imageHeight: 130
+    crop: { x: 0, y: 30, width: 200, height: 100 }
+    columns: 2
+- id: x
+  battlemap:
+    image: assets/fight.webp
+    imageWidth: 200
+    imageHeight: 130
+    crop: { x: 50, y: 0, width: 100, height: 60 }
+    columns: 2
+- id: x
+  battlemap:
+    image: assets/shown.webp
+    imageWidth: 400
+    imageHeight: 300
+    crop: { x: 10, y: 10, width: 50, height: 50 }
+    columns: 2
+- id: x
+  battlemap:
+    image: assets/huge.png
+    imageWidth: 16400
+    imageHeight: 10
+    crop: { x: 0, y: 0, width: 16400, height: 10 }
+    columns: 2

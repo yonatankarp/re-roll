@@ -1,9 +1,14 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 
 /** Something a story can make the D&D rules do. */
@@ -81,5 +86,76 @@ sealed interface DndEffect : SystemEffect {
     /** The player's character makes [change] to its gear, as from its sheet between a scene's choices. */
     data class ChangeGear(val change: GearChoice.Change) : DndEffect {
         override val references: List<ContentId> get() = listOf(change.item)
+    }
+
+    /**
+     * A trap's or a hazard's damage outside a fight: [dice] plus [bonus], each hit at least 0, as many [hits] as there
+     * are, of [type], rolled once for all it catches ([whom]); each of them makes the [save] first, if there is one.
+     */
+    data class SceneDamage(
+        val dice: DiceExpression,
+        val bonus: Int,
+        val hits: Hits,
+        val type: DamageType,
+        val whom: Whom,
+        val save: Save?,
+    ) : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+
+        /** How many times the dice hit, as a trap's "1d3 darts, 4d6 each". */
+        sealed interface Hits {
+            /** The number of hits, rolled when it is dice. */
+            fun count(dice: Dice): Int
+
+            /** Always [count] hits. */
+            data class Fixed(val count: Int) : Hits {
+                init {
+                    require(count >= 1) { "Damage hits at least once, not $count times" }
+                }
+
+                override fun count(dice: Dice): Int = count
+            }
+
+            /** As many hits as [count] dice of [sides] sides come to. */
+            data class Rolled(val count: Int, val sides: Int) : Hits {
+                init {
+                    require(count >= 1 && sides >= 1) { "Hits are rolled on dice, not ${count}d$sides" }
+                }
+
+                override fun count(dice: Dice): Int = (1..count).sumOf { dice.roll(sides) }
+            }
+        }
+
+        /** Whom the damage catches: the player's character, or every living character of the party. */
+        enum class Whom { Player, Party }
+
+        /** The saving throw of [ability] against [dc] each one caught makes, which takes half the damage or none. */
+        data class Save(val ability: Ability, val dc: Dc, val half: Boolean)
+    }
+
+    /**
+     * The party is in the environmental [effects] from now on, and spends [hours] and [minutes] in them: each effect
+     * whose exposure counts hours asks its saves for the hours, and one that counts minutes for the minutes.
+     */
+    class Environment(effects: List<ContentId>, val hours: Int = 0, val minutes: Int = 0) : DndEffect {
+        val effects: List<ContentId> = effects.toList()
+
+        init {
+            require(hours >= 0 && minutes >= 0) { "Time in an environment is 0 or more, not $hours hours and $minutes minutes" }
+        }
+
+        override val references: List<ContentId> get() = effects
+
+        override fun equals(other: Any?): Boolean =
+            other is Environment && other.effects == effects && other.hours == hours && other.minutes == minutes
+
+        override fun hashCode(): Int = listOf(effects, hours, minutes).hashCode()
+
+        override fun toString(): String = "Environment(effects=$effects, hours=$hours, minutes=$minutes)"
+    }
+
+    /** The player's character gains the character [option], as a supernatural gift. */
+    data class GrantOption(val option: ContentId) : DndEffect {
+        override val references: List<ContentId> get() = listOf(option)
     }
 }
