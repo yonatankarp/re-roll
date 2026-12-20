@@ -344,8 +344,14 @@ D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reade
 - `srdOriginals(ids, owners)` and `srdOwners(classes, subclasses)`: the 2024 core books' entries an SRD entry copies,
   behind the class and subclass names the core books' ids carry.
 
-Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings. Skills (slice 10's
-last part) wait on R5, the names of D&D's closed sets.
+Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings.
+
+`skillRows(body)` reads a section's table of skills, as the 2024 books list them: each row a skill by its glossary id
+(`animal-handling`), its other cells its text joined by `: `, the header and the rule under it left out; none where a
+row is no skill of the rules' or has nothing to say. The skills are the rules' own `Skill` enum, its names dashed and
+in lower case: `DndWords` (R5) holds six closed sets but not the skills, and the enum's names are the content's skill
+keys, so nothing is redeclared. Locally, over every section of every book's library, the oracle and Kotlin find the same
+six tables of skills.
 
 ## Slice 9: the parsers' kit
 
@@ -368,4 +374,4 @@ Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every funct
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse` is wired with the first D&D parser (slice 14).
-- Skills (slice 10's last part), now that `DndWords` is on main, then the monster parser (slice 14).
+- The monster parser (slice 14), then its spellcasting and reactions (15) and one-offs (16).

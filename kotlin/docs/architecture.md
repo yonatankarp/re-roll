@@ -910,6 +910,7 @@ flowchart BT
     module_reroll_tools_importer_dnd --> module_reroll_adapters_output_content_yaml
     module_reroll_tools_importer_dnd --> module_reroll_adapters_output_dnd_files
     module_reroll_tools_importer_dnd --> module_reroll_app_installed
+    module_reroll_tools_importer_dnd --> module_reroll_plugins_dnd
     module_reroll_tools_importer_dnd --> module_reroll_tools_importer
     module_reroll_tools_notices --> module_reroll_adapters_output_content_yaml
 ```
@@ -1516,6 +1517,7 @@ module: reroll-tools/importer -> reroll-domain/kernel
 module: reroll-tools/importer-dnd -> reroll-adapters/output/content-yaml
 module: reroll-tools/importer-dnd -> reroll-adapters/output/dnd-files
 module: reroll-tools/importer-dnd -> reroll-app/installed
+module: reroll-tools/importer-dnd -> reroll-plugins/dnd
 module: reroll-tools/importer-dnd -> reroll-tools/importer
 module: reroll-tools/notices -> reroll-adapters/output/content-yaml
 application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
@@ -1629,8 +1631,8 @@ headless -> application.port.input.play, application.port.output, application.us
             yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
-importer.dnd -> dnd.yaml, importer.approve, importer.draft, importer.library, importer.page, importer.picture,
-                importer.value, importer.yaml, installed, yaml.check, yaml.plugin
+importer.dnd -> dnd.ability, dnd.yaml, importer.approve, importer.draft, importer.library, importer.page,
+                importer.picture, importer.value, importer.yaml, installed, yaml.check, yaml.plugin
 importer.draft -> importer.page, importer.value, importer.yaml, kernel.dice
 importer.json -> importer.value
 importer.library -> importer.json, importer.page, importer.value

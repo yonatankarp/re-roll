@@ -90,6 +90,12 @@ classDiagram
         Lair
         Owner
     }
+    class `SkillRow` {
+        <<data>>
+        +id: String
+        +name: String
+        +text: String
+    }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportSystem` <|.. `DndImportSystem`
