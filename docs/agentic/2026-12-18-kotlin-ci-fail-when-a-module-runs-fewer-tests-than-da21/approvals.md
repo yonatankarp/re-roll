@@ -33,3 +33,10 @@ What the agent asked to do that needed a human, and the answer.
 | 2026-12-19 23:19:35 UTC | Read | `Read: /Users/yonatankarp-rudin/Projects/re-roll/.git/worktrees/t-mxtfng2q-da21/logs/HEAD` | approved |
 | 2026-12-19 23:20:45 UTC | Bash | `export PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"; d=docs/agentic/2026-12-18-kotlin-ci-fail-when-a-module-runs-fewer-tests-than-da21; cat > $d/demo-run.md <<'EOF' # Demo: a cut-short run fails CI (#274, R12, AC3, AC8)  Run on the throwaway branch `claude/test-count-demo` (deleted, never merg` | approved |
 | 2026-12-19 23:22:03 UTC | Bash | `export PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"; git commit -q --amend -F - <<'EOF' Record the cut-short demo run for the test-count check (#274)  Demo run: https://github.com/yonatankarp/re-roll/actions/runs/50551305314 Details in docs/agentic/.../demo-run.md.  Co-Authored-By: Claude Sonn` | approved |
+| 2026-12-20 00:16:24 UTC | Bash | `export PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"; d=docs/agentic/2026-12-18-kotlin-ci-fail-when-a-module-runs-fewer-tests-than-da21; cat > $d/demo-run.md <<'EOF' # Demos: a cut-short run fails CI, and a failed check still reports (#274, R12, AC3, AC8)  Both ran on throwaway branches (delete` | approved |
+| 2026-12-20 00:18:50 UTC | Read | `Read: /Users/yonatankarp-rudin/Projects/re-roll/.git/worktrees/t-mxtfng2q-da21/logs/HEAD` | approved |
+| 2026-12-20 00:19:57 UTC | Bash | `FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --msg-filter 'grep -v "^Co-Authored-By:" \| sed -e :a -e "/^\\n*\\$/{\\$d;N;ba" -e "}"' c202139..HEAD 2>&1 \| tail -2; for h in $(git log origin/main..HEAD --format=%H); do git log -1 --format=%B $h \| grep -q "Co-Authored-By" && echo "still: $h"; done;` | approved |
+| 2026-12-20 00:20:36 UTC | Grep | `Grep: .` | approved |
+| 2026-12-20 00:20:46 UTC | Glob | `Glob: {refs/original/**,worktrees/t-mxtfng2q-da21/*}` | approved |
+| 2026-12-20 00:20:51 UTC | Read | `Read: /Users/yonatankarp-rudin/Projects/re-roll/.git/worktrees/t-mxtfng2q-da21/COMMIT_EDITMSG` | approved |
+| 2026-12-20 00:21:50 UTC | Grep | `Grep: .` | approved |
