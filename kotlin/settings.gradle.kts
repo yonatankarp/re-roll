@@ -248,6 +248,16 @@
 //                     The importer for D&D, and its command line: ./gradlew -q :reroll-tools:importer-dnd:import
 //                     --args="<command> …". Depends on reroll-tools/importer, D&D's files and reroll-app/installed,
 //                     whose check of the plugins approve runs; nothing that ships depends on it.
+//   reroll-tools/fidelity
+//                     The books' fidelity tools: every library heading with its body and its entity, and every
+//                     entity's library headings, as JSON for the text check (./gradlew -q :reroll-tools:fidelity:headings
+//                     --args="<out.json>"). Depends on reroll-app/installed, for D&D's library coverage; nothing that
+//                     ships depends on it.
+//   reroll-tools/notices
+//                     Writes THIRD_PARTY_NOTICES.md, the third-party work the game ships with its licence texts and
+//                     each bundled file's credit, and checks it is current: ./gradlew :reroll-tools:notices:notices, and
+//                     checkNotices, part of check. Depends on reroll-app/installed, for the YAML reader its credits are
+//                     read with; nothing that ships depends on it.
 //   third-party/concentus
 //                     Concentus, the Java port of libopus, vendored unmodified from lostromb/concentus at the commit its
 //                     README pins, under its BSD licence; the UI's desktop code decodes Opus with it.
@@ -293,4 +303,6 @@ include(":reroll-app:desktop")
 include(":reroll-tools:architecture")
 include(":reroll-tools:importer")
 include(":reroll-tools:importer-dnd")
+include(":reroll-tools:fidelity")
+include(":reroll-tools:notices")
 include(":third-party:concentus")

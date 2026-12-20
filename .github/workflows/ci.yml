@@ -55,9 +55,6 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - run: npm run format:check
-      # The Kotlin installers ship THIRD_PARTY_NOTICES.md; it must list today's bundled work. Once, since it reads no OS.
-      - if: runner.os == 'Linux'
-        run: npm run notices -- --check
       - run: npm run check-pack
       - run: npm run check-pack:fixtures
       - run: npm test
@@ -103,7 +100,8 @@ jobs:
           java-version: 21
           cache: gradle
       # check also fails when THIRD_PARTY_LIBRARIES.md, which the installers ship, no longer lists the desktop game's
-      # libraries (checkNotices), on each OS, so a list that came out differently on one fails.
+      # libraries (:reroll-app:desktop:checkNotices), or THIRD_PARTY_NOTICES.md today's bundled work, fonts and credits
+      # (:reroll-tools:notices:checkNotices), on each OS, so a list that came out differently on one fails.
       # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
       - run: ./gradlew check --continue ${{ matrix.args }}
         working-directory: kotlin

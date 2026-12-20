@@ -149,6 +149,8 @@ val architectureSettings = Settings(
         "reroll-fixtures/test-kit" to "The d6 adventures and small fakes several modules' tests share",
         "reroll-tools/importer" to "The importer, naming no rule system: its pattern flavour and its writers",
         "reroll-tools/importer-dnd" to "The importer for D&D and its command line",
+        "reroll-tools/fidelity" to "The books' fidelity tools: the library headings dumped for the text check",
+        "reroll-tools/notices" to "The third-party notices the installers carry, written and checked",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.
