@@ -209,7 +209,8 @@ internal fun DndState.cast(
                 val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
-                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) })
+                val struck = chosenTargets().map { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) }
+                SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
@@ -466,9 +467,9 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
  * ground ([roughGround]), and each creature the area catches
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
- * before it were left.
+ * before it were left, and what any of them is still to do, as a flight, runs after them all.
  */
-internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): Stepped {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
@@ -480,19 +481,22 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
             val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
             val runsOut = runsOutAfter(caster, area.spell)
             val roughened = roughGround(caster, source, area.area, frame.square, runsOut)
-            paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
-                afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
-            }
+            SystemResult(
+                events = paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
+                    afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
+                },
+            )
         }
         is Spell.Resolution.Save.OnFail.Damages -> {
             val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
             val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
             val onSuccess = caster.savedDamageOf(area.spell)
             var now = this
-            paid + caught.flatMap { creature ->
+            val struck = caught.map { creature ->
                 now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
-                    .also { now = now.afterOwn(it) }
+                    .also { now = now.afterOwn(it.events) }
             }
+            SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
     }

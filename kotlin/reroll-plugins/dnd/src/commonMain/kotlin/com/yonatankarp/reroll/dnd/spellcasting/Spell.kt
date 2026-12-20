@@ -222,8 +222,8 @@ class Spell(
                         }
 
                         /**
-                         * It takes its Reaction, if it has one and can, to move its Speed straight away from the caster,
-                         * as far as walls and other creatures let it, provoking nothing.
+                         * It takes its Reaction, if it has one and can, to move as far away from the caster as its Speed
+                         * takes it, its own move, provoking Opportunity Attacks as one does.
                          */
                         data object FleesWithItsReaction : Rider
                     }

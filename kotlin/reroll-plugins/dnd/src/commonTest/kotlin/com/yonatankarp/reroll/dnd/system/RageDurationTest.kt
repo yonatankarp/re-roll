@@ -222,7 +222,7 @@ class RageDurationTest {
         // When
         val actual = raging.savedAgainst(
             barbarian, Ability.Dexterity, fire, SavedDamage.Half, GOBLIN, SRD_RULEBOOK, ScriptedDice(listOf(4)),
-        )[1]
+        ).events[1]
 
         // Then
         assertEquals(expected, actual)

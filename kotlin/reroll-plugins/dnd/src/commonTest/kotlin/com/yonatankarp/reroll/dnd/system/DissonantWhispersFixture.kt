@@ -13,8 +13,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Dissonant Whispers in the wizard pregen's hands, as its only levelled spell: a foe within 60 feet makes a Wisdom save
-// against DC 13 (a goblin warrior adds -1), taking 3d6 Psychic and fleeing from the wizard with its Reaction, its 30 feet
-// straight away, on a failure, half on a success.
+// against DC 13 (a goblin warrior adds -1), taking 3d6 Psychic and fleeing from the wizard with its Reaction, as far
+// away as its 30 feet take it, on a failure, half on a success.
 
 const val DISSONANT_WHISPERS_KEY = "spell:srd52:spell/dissonant-whispers"
 

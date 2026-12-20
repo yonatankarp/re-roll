@@ -7069,14 +7069,28 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   worth and threat already read `halved` (`savedDamageOf`), so a success takes half, rounded down, as in an area.
 - Dissonant Whispers' flight (`Rider.FleesWithItsReaction`, read from `reactionMove` with `away: true`; taken from D40c
   on the lead's call): once a failed save's damage is dealt, a target that still has its Reaction, is not down and is
-  not held in place spends its Reaction and moves its walking speed straight away from the caster, a square at a time
-  on each axis, as Thunderwave's push (`pushedTo`), provoking nothing (`Moved` of 0 feet). Boxed in, it stays and keeps
-  its Reaction. `half: true` is told, and a move toward the nearest foe (no `away`) is told whole; the spell plays
-  without it. As in the old game, it goes straight away, not by the safest route.
-- Deliberate difference (old-engine bug, the owner's standing rule): the old game moves a target that cannot react or
-  move, Paralyzed (`oracle-dw2` F9) or Grappled (F6, ending the grapple). Here a creature held in place (a condition
-  that leaves it no speed, every incapacitating one among them) does not flee; the test's expected value comes from the
-  rule's text (Incapacitated: no Reactions).
+  not held in place spends its Reaction on its own move (`SpellSave.kt` `fled`), as on its own turn
+  (`squaresToMove`, given its full `walkSpeed` rather than the turn's feet left): it crawls at double cost while Prone,
+  passes its allies and creatures down or Incapacitated (a foe's square as difficult terrain), pays double for
+  difficult terrain, drags whom it grapples, and stays off squares nearer what frightens it. The spell's text ("as far
+  away from you as it can, using the safest route") picks the square: the one reachable farthest from the caster
+  (`feetTo`); of equals, the one whose way provokes the fewest Opportunity Attacks (the safest route, judged on each
+  square's cheapest path, not a search over every path to it), then the one nearest straight away from the caster
+  (cosine at the caster), then the cheapest, then the first found. A creature that can get no farther away stays and
+  keeps its Reaction. Leaving a foe's reach so provokes an Opportunity Attack (glossary: one leaving reach "using ...
+  its Reaction"), run before the move as a walk's are (`provokedByWalking`, `AttackRoll` frames, then `FinishMove` of 0
+  feet, which stops a mover the attack drops). `savedAgainst` now returns what is still to run next (`Stepped`), and
+  an area spell's flights run after all its saves. `half: true` is told, and a move toward the nearest foe (no `away`)
+  is told whole; the spell plays without it.
+- Deliberate differences (old-engine bugs, the owner's standing rule; expected values from the rule text, not the
+  oracle): the old game moves a target that cannot react or move, Paralyzed (`oracle-dw2` F9) or Grappled (F6, ending
+  the grapple), where here a creature held in place (a condition that leaves it no speed, every incapacitating one
+  among them) does not flee (Incapacitated: no Reactions). The old game pushes the target straight away as a forced
+  move (Thunderwave's `pushedTo`), provoking nothing; here it is the target's own move, so (1) leaving a foe's reach
+  provokes an Opportunity Attack (glossary, Opportunity Attacks), (2) it goes to the farthest square it can reach,
+  along an edge or round a creature, not straight away (the spell's "as far away from you as it can"), (3) Prone, it
+  only crawls (glossary, Prone), covering half, and (4) it passes allies and creatures down or Incapacitated and pays
+  double for difficult terrain, where a push stops at any living creature and ignores the ground.
 - Holds: a condition saved against again at the end of each turn, held with Concentration, with nothing else ending it
   (no shake, damage, save on damage, second failure or Prone it cannot stand from) reads as `Afflicts` with no flags,
   which the rules already played (a repeated save with no worse condition): Paralyzed until a save succeeds. A save on
@@ -7105,7 +7119,8 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   fled. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
   ambush Story 0.0%, Normal 0.8%, Hard 3.8%, haunted house 0.0% at each, no failures, inside the bands.
 - Saves: no new kind (`BudgetSpent`, `Moved` and `EffectAdded` were there); the first golden is unchanged.
-- Tests: `DissonantWhispersCastTest` (8), `DissonantWhispersFleeTest` (9), `InflictWoundsCastTest` (3),
+- Tests: `DissonantWhispersCastTest` (8), `DissonantWhispersFleeTest` (14), `DissonantWhispersOpportunityTest` (4),
+  `DissonantWhispersAreaFleeTest` (1), `InflictWoundsCastTest` (3),
   `SaveSpellWorthTest` (14), `HoldTest` (7), `WhispersReadTest` (3), `SpellAfflictionReadTest` (a hold plays; three
   ways a hold is not, and a shake without damage, told), `SpellSaveReadTest` (all the damage on a success told, where
   half was), `ShippedSpellsTest` (Dissonant Whispers and Inflict Wounds as read), `ShippedSpellListsTest`,
@@ -7115,6 +7130,13 @@ made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seed
   three of the reader's after the rows for a hold ended otherwise were added. One survives, explained: reading
   Entangle's break-free shape as "no save on damage written" rather than "none played" differs only for an escape beside
   a save on damage told for want of Advantage, which no content writes; that line is D30r's, unchanged here.
+  The flight as the target's own move (the validator's FIX): `<scratchpad>/r3fix/mutate.py`, `mutants.out`, a
+  control and 29 mutants, each alone, against the four Dissonant Whispers classes and the Thunderwave, Innate
+  Sorcery, Rage, movement, Prone, Entangle and grapple tests; the control survived and 28 were killed (the Slowed
+  speed by `DissonantWhispersFleeTest`, the safest route and the attack's order by `DissonantWhispersOpportunityTest`,
+  an area's flight by `DissonantWhispersAreaFleeTest`), three after the corridor, drag and fallen-fighter tests were
+  added. One survives, equivalent: giving `squaresToMove` the turn's feet left instead of the full speed, since a
+  creature's moved feet and Dash end with its own turn and the flight comes on another's.
 
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
