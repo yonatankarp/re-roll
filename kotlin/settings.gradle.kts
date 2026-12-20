@@ -251,8 +251,9 @@
 //   reroll-tools/fidelity
 //                     The books' fidelity tools: every library heading with its body and its entity, and every
 //                     entity's library headings, as JSON for the text check (./gradlew -q :reroll-tools:fidelity:headings
-//                     --args="<out.json>"). Depends on reroll-app/installed, for D&D's library coverage; nothing that
-//                     ships depends on it.
+//                     --args="<out.json>"), and a book's read-aloud boxes copied into an adventure's scenes.yaml in place
+//                     (:reroll-tools:fidelity:readAloud). Depends on reroll-app/installed, for D&D's library coverage, and
+//                     reroll-tools/importer, for its YAML rewriter and page patterns; nothing that ships depends on it.
 //   reroll-tools/notices
 //                     Writes THIRD_PARTY_NOTICES.md, the third-party work the game ships with its licence texts and
 //                     each bundled file's credit, and checks it is current: ./gradlew :reroll-tools:notices:notices, and
