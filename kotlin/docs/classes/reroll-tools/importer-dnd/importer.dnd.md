@@ -6,6 +6,15 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `BookHeading` {
+        <<data>>
+        +attributes: String
+        +end: Int
+        +id: String
+        +start: Int
+        +tag: Int
+        +title: String
+    }
     class `DndImportSystem` {
         <<object>>
         +accepts(folder: String, entry: Value) Boolean

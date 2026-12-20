@@ -347,6 +347,20 @@ D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reade
 Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings. Skills (slice 10's
 last part) wait on R5, the names of D&D's closed sets.
 
+## Slice 9: the parsers' kit
+
+D&D's parsers read a page through the kit in `reroll-tools/importer-dnd` (`BookKit.kt`), beside `plainText`, `slugOf`
+and `isStatBlockTitle` from `extract`: `headingsIn` (a heading in a table's caption only labels the table, so it is
+none), `headingsUnder`, `bodyOf`, `statBlocksIn` (each marking a book uses but the example stat block, and a plain
+frame only where it holds a stat block's title, each block closed by depth), `dependsOnCaster` (a creature whose
+armour class, hit points or attack are worded after the caster is a companion), `tablesIn`, `captionOf`, `rowsOf`
+(header and data cells alike), `blockText` (one line a block, art and its credits left out), `abilitiesIn` (the
+abilities named, by their content keys, taken from `DndWords.abilities`, R5), `knownId` and `camelCase`.
+
+Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every function's output over it from the oracle
+(`hollow-menagerie.kit.txt`). Locally, the 32 saved pages read alike with the oracle and Kotlin: 18,127 headings,
+1,559 stat blocks with their companion flag, 4,377 tables, and the abilities named.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
@@ -354,4 +368,4 @@ last part) wait on R5, the names of D&D's closed sets.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse` is wired with the first D&D parser (slice 14).
-- The parser kit (slice 9) and skills (slice 10), on R5 (re-roll-60's `DndWords`, done on its branch, not yet on main).
+- Skills (slice 10's last part), now that `DndWords` is on main, then the monster parser (slice 14).
