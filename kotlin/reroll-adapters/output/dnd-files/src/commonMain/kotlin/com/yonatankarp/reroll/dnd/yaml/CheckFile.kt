@@ -78,4 +78,4 @@ private val withTool: Reads<DndCheck> = Keys.map {
 private val SHAPES = listOf(withSkill, ofAbility, ofFeature, withTool)
 
 // A Difficulty Class: a whole number of 1 or more.
-private val difficulty: Reads<Dc> = { value, at, found -> Values.whole(least = 1)(value, at, found)?.let(Dc::of) }
+internal val difficulty: Reads<Dc> = { value, at, found -> Values.whole(least = 1)(value, at, found)?.let(Dc::of) }

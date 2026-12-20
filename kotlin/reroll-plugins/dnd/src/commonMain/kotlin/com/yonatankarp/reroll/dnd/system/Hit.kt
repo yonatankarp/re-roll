@@ -137,7 +137,7 @@ private fun hurtBy(
 }
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */
-private fun DndState.partyShare(target: Actor, amount: Int): Int =
+internal fun DndState.partyShare(target: Actor, amount: Int): Int =
     if (target.side == Actor.Side.Party) (combat?.partyShare ?: difficulty.share).of(amount) else amount
 
 /** The damage these events deal [target], all told. */
@@ -161,7 +161,8 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
     is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested,
     is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
-    is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded,
+    is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered,
+    is DndEvent.OptionGranted,
     -> 0
 }
 

@@ -627,6 +627,7 @@ flowchart BT
             package_dnd_dice["dice"]
             package_dnd_difficulty["difficulty"]
             package_dnd_encounter["encounter"]
+            package_dnd_environment["environment"]
             package_dnd_equipment["equipment"]
             package_dnd_feature["feature"]
             package_dnd_fog["fog"]
@@ -664,6 +665,9 @@ flowchart BT
             package_dnd_damage --> package_dnd_formula
             package_dnd_encounter --> package_dnd_grid_battlemap
             package_dnd_encounter --> package_dnd_treasure
+            package_dnd_environment --> package_dnd_ability
+            package_dnd_environment --> package_dnd_check
+            package_dnd_environment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_ability
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
@@ -740,6 +744,7 @@ flowchart BT
             package_dnd_system --> package_dnd_dice
             package_dnd_system --> package_dnd_difficulty
             package_dnd_system --> package_dnd_encounter
+            package_dnd_system --> package_dnd_environment
             package_dnd_system --> package_dnd_equipment
             package_dnd_system --> package_dnd_feature
             package_dnd_system --> package_dnd_fog
@@ -1518,6 +1523,7 @@ dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.co
 dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
+dnd.environment -> dnd.ability, dnd.check, dnd.damage
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure
 dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, dnd.spellcasting,
                kernel.content
@@ -1528,9 +1534,9 @@ dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.condition, dnd.creature, dnd.damage, dnd.dice, dnd.feature, kernel.content
-dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula,
-                dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, kernel.content, kernel.plugin,
-                story.adventure
+dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature,
+                dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, kernel.content,
+                kernel.plugin, story.adventure
 dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
             dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.actor,
@@ -1543,9 +1549,9 @@ dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, d
              dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
              kernel.content, kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
-              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid, dnd.grid.area,
-              dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
-              dnd.sight, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
+              dnd.difficulty, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid,
+              dnd.grid.area, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest,
+              dnd.shop, dnd.sight, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
               kernel.version
 dnd.view -> application.port.input.shown, application.port.output, dnd.state, dnd.system, dnd.view.card, dnd.view.choice,
@@ -1570,9 +1576,9 @@ dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.syste
 dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.equipment, dnd.fog, dnd.formula,
                   dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
-            dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
-            dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
-            kernel.plugin, yaml.adventure, yaml.content, yaml.plugin, yaml.system
+            dnd.environment, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster,
+            dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content,
+            kernel.encounter, kernel.plugin, yaml.adventure, yaml.content, yaml.plugin, yaml.system
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
                       story.party, story.scene
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
@@ -1900,7 +1906,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-fixtures/system-d6` | [`fixtures.d6`](classes/reroll-fixtures/system-d6/fixtures.d6.md) |
 | `reroll-fixtures/system-d6-files` | [`fixtures.d6.save`](classes/reroll-fixtures/system-d6-files/fixtures.d6.save.md), [`fixtures.d6.view`](classes/reroll-fixtures/system-d6-files/fixtures.d6.view.md), [`fixtures.d6.yaml`](classes/reroll-fixtures/system-d6-files/fixtures.d6.yaml.md) |
 | `reroll-fixtures/test-kit` | [`fixtures.adventure`](classes/reroll-fixtures/test-kit/fixtures.adventure.md), [`fixtures.dice`](classes/reroll-fixtures/test-kit/fixtures.dice.md), [`fixtures.play`](classes/reroll-fixtures/test-kit/fixtures.play.md), [`fixtures.seed`](classes/reroll-fixtures/test-kit/fixtures.seed.md) |
-| `reroll-plugins/dnd` | [`dnd.ability`](classes/reroll-plugins/dnd/dnd.ability.md), [`dnd.action`](classes/reroll-plugins/dnd/dnd.action.md), [`dnd.character`](classes/reroll-plugins/dnd/dnd.character.md), [`dnd.check`](classes/reroll-plugins/dnd/dnd.check.md), [`dnd.condition`](classes/reroll-plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/reroll-plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/reroll-plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/reroll-plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/reroll-plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/reroll-plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/reroll-plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/reroll-plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/reroll-plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/reroll-plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/reroll-plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/reroll-plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/reroll-plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/reroll-plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/reroll-plugins/dnd/dnd.health.md), [`dnd.monster`](classes/reroll-plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/reroll-plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/reroll-plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/reroll-plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/reroll-plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/reroll-plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/reroll-plugins/dnd/dnd.state.md), [`dnd.system`](classes/reroll-plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/reroll-plugins/dnd/dnd.treasure.md) |
+| `reroll-plugins/dnd` | [`dnd.ability`](classes/reroll-plugins/dnd/dnd.ability.md), [`dnd.action`](classes/reroll-plugins/dnd/dnd.action.md), [`dnd.character`](classes/reroll-plugins/dnd/dnd.character.md), [`dnd.check`](classes/reroll-plugins/dnd/dnd.check.md), [`dnd.condition`](classes/reroll-plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/reroll-plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/reroll-plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/reroll-plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/reroll-plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/reroll-plugins/dnd/dnd.encounter.md), [`dnd.environment`](classes/reroll-plugins/dnd/dnd.environment.md), [`dnd.equipment`](classes/reroll-plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/reroll-plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/reroll-plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/reroll-plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/reroll-plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/reroll-plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/reroll-plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/reroll-plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/reroll-plugins/dnd/dnd.health.md), [`dnd.monster`](classes/reroll-plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/reroll-plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/reroll-plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/reroll-plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/reroll-plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/reroll-plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/reroll-plugins/dnd/dnd.state.md), [`dnd.system`](classes/reroll-plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/reroll-plugins/dnd/dnd.treasure.md) |
 | `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
 | `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md) |
 | `third-party/concentus` |  |

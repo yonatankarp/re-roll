@@ -23,6 +23,8 @@ class FolderKindsTest {
             "conditions" to "condition",
             "companions" to "companion",
             "dungeon-features" to "dungeon-feature",
+            "environmental-effects" to "environmental-effect",
+            "supernatural-gifts" to "supernatural-gift",
         )
 
         // When

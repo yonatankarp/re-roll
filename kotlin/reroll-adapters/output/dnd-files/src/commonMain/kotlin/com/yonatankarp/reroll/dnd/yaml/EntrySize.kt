@@ -5,6 +5,7 @@ val DndEntry.size: String?
     get() = when (this) {
         is SpeciesEntry -> size
         is BackgroundEntry, is ClassEntry, is EquipmentEntry, is FeatEntry, is FeatureEntry, is MonsterEntry,
-        is PregenEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry, is UnplayedEntry,
+        is PregenEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry,
+        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
         -> null
     }

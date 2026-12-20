@@ -5,6 +5,7 @@ val DndEntry.asFeat: FeatEntry?
     get() = when (this) {
         is FeatEntry -> this
         is BackgroundEntry, is ClassEntry, is EquipmentEntry, is FeatureEntry, is MonsterEntry, is PregenEntry,
-        is SpeciesEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry, is UnplayedEntry,
+        is SpeciesEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry,
+        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
         -> null
     }

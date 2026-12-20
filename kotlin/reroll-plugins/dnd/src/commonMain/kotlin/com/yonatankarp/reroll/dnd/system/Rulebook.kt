@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.environment.Environment
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
@@ -22,8 +23,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * them, the armour among its items, the weapons and shields among them, its monsters, every item as a merchant and a
  * pack see it, and the [classes], [species] and [backgrounds] a companion is made from, each in the content's order,
  * as the items are, with every class, species and background the content holds, offered or not, which a build may
- * name by id, and the check each dungeon feature asks. An item the content does not list, found only by the id that
- * names it, is never offered as gear. Built only by [Rulebook.of].
+ * name by id, the check each dungeon feature asks, and what each environmental effect does. An item the content does
+ * not list, found only by the id that names it, is never offered as gear. Built only by [Rulebook.of].
  */
 class Rulebook private constructor(
     pregens: List<Pregen>,
@@ -40,6 +41,7 @@ class Rulebook private constructor(
     everyBackground: List<Background>,
     featureChecks: Map<ContentId, FeatureCheck>,
     unlisted: Set<ContentId>,
+    environments: Map<ContentId, Environment>,
 ) : SensesOf {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -80,6 +82,8 @@ class Rulebook private constructor(
 
     /** Whether [item] is one the content lists, not one found only by the id that names it, as a +2 Longsword. */
     internal fun listed(item: ContentId): Boolean = item !in unlisted
+
+    private val environments: Map<ContentId, Environment> = environments.toMap()
 
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
     fun isGear(item: ContentId): Boolean = item in armour || item in weapons || item in shields
@@ -122,6 +126,10 @@ class Rulebook private constructor(
                 .against(check.dc)
     }
 
+    /** What the environmental effect [id] does: the content names every effect a story puts the party in. */
+    internal fun environment(id: ContentId): Environment =
+        checkNotNull(environments[id]) { "No environmental effect $id in the content" }
+
     /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
     override fun sensesOf(actor: Actor): Senses = actor.senses(this)
 
@@ -146,8 +154,8 @@ class Rulebook private constructor(
          * The rulebook, or everything wrong with the content: no pregen and nothing to make a hero from, then each
          * pregen id given again, once. The [classes], [species] and [backgrounds] are those offered; [everyClass],
          * [everySpecies] and [everyBackground] all the content holds, the offered ones unless told otherwise; and
-         * [featureChecks] the check each dungeon feature asks, by the feature's id; [unlisted] the items among them found
-         * only by the id that names them.
+         * [featureChecks] the check each dungeon feature asks, and [environments] what each environmental effect does,
+         * each by its id; [unlisted] the items among them found only by the id that names them.
          */
         fun of(
             pregens: List<Pregen>,
@@ -164,6 +172,7 @@ class Rulebook private constructor(
             everyBackground: List<Background> = backgrounds,
             featureChecks: Map<ContentId, FeatureCheck> = emptyMap(),
             unlisted: Set<ContentId> = emptySet(),
+            environments: Map<ContentId, Environment> = emptyMap(),
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty() && !makesHeroes(classes, species, backgrounds)) add(Finding.NoPregen)
@@ -173,7 +182,7 @@ class Rulebook private constructor(
             return Result.Built(
                 Rulebook(
                     pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds,
-                    everyClass, everySpecies, everyBackground, featureChecks, unlisted,
+                    everyClass, everySpecies, everyBackground, featureChecks, unlisted, environments,
                 ),
             )
         }

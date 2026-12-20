@@ -131,8 +131,19 @@ classDiagram
         +potion: ContentId
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.Environment` {
+        +effects: List#lt;ContentId#gt;
+        +hours: Int
+        +minutes: Int
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.GrantInspiration` {
         <<data object>>
+        +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.GrantOption` {
+        <<data>>
+        +option: ContentId
         +references: List#lt;ContentId#gt;
     }
     class `DndEffect.LevelUp` {
@@ -142,6 +153,42 @@ classDiagram
     class `DndEffect.LongRest` {
         <<data object>>
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.SceneDamage` {
+        <<data>>
+        +bonus: Int
+        +dice: DiceExpression
+        +hits: DndEffect.SceneDamage.Hits
+        +references: List#lt;ContentId#gt;
+        +save: DndEffect.SceneDamage.Save?
+        +type: DamageType
+        +whom: DndEffect.SceneDamage.Whom
+    }
+    class `DndEffect.SceneDamage.Hits` {
+        <<sealed interface>>
+        +count(dice: Dice)* Int
+    }
+    class `DndEffect.SceneDamage.Hits.Fixed` {
+        <<data>>
+        +count(dice: Dice) Int
+        +count: Int
+    }
+    class `DndEffect.SceneDamage.Hits.Rolled` {
+        <<data>>
+        +count(dice: Dice) Int
+        +count: Int
+        +sides: Int
+    }
+    class `DndEffect.SceneDamage.Save` {
+        <<data>>
+        +ability: Ability
+        +dc: Dc
+        +half: Boolean
+    }
+    class `DndEffect.SceneDamage.Whom` {
+        <<enum>>
+        Player
+        Party
     }
     class `DndEffect.ShortRest` {
         <<data object>>
@@ -883,6 +930,7 @@ classDiagram
         +backgrounds: List#lt;Background#gt;
         +characterClass(id: CharacterClass.Id) CharacterClass?
         +classes: List#lt;CharacterClass#gt;
+        ~environment(id: ContentId) Environment
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
         +everySpecies: List#lt;Species#gt;
@@ -891,7 +939,7 @@ classDiagram
         ~listed(item: ContentId) Boolean
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         ~rolled(check: DndCheck) DndCheck.Rolled
         ~scrollSpell(spell: Spell.Id) Spell?
@@ -1398,12 +1446,17 @@ classDiagram
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
+    `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
+    `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Drink`
+    `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
+    `DndEffect` <|.. `DndEffect.GrantOption`
     `DndEffect` <|.. `DndEffect.LevelUp`
     `DndEffect` <|.. `DndEffect.LongRest`
+    `DndEffect` <|.. `DndEffect.SceneDamage`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
     `DndEffect` <|.. `DndEffect.Surprise`
@@ -1599,6 +1652,9 @@ classDiagram
     `ChooseCommand` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
+    `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
