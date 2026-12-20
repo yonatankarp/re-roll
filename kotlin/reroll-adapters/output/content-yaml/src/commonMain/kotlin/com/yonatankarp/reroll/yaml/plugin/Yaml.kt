@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.yaml.plugin
 /**
  * A YAML document as a plugin's files are read: maps keep their keys in the order written, and of a scalar only its
  * value, if it is text, a number, or true or false, and its [shape] are kept. Nothing here names the YAML library, so
- * a rule system reads its entries from it without knowing that library. Only the YAML reader makes a map or a list,
- * each list for it alone, so none is copied.
+ * a rule system reads its entries from it without knowing that library. The YAML reader makes a map or a list with
+ * each list for it alone, so none is copied; a rule system makes one from what it read through `of`, which copies.
  */
 sealed interface Yaml {
     val shape: Shape
@@ -14,10 +14,20 @@ sealed interface Yaml {
 
         /** The value under [key], or null when the map has no such key. */
         operator fun get(key: String): Yaml? = entries.firstOrNull { it.first == key }?.second
+
+        companion object {
+            /** A map of [entries], in their order, made by a rule system from what it read; the entries are copied. */
+            fun of(entries: List<Pair<String, Yaml>>): Mapping = Mapping(entries.toList())
+        }
     }
 
     class Sequence internal constructor(val items: List<Yaml>) : Yaml {
         override val shape: Shape get() = Shape.List
+
+        companion object {
+            /** A list of [items], in their order, made by a rule system from what it read; the items are copied. */
+            fun of(items: List<Yaml>): Sequence = Sequence(items.toList())
+        }
     }
 
     data class Text(val text: String) : Yaml {
