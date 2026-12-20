@@ -8004,7 +8004,7 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 120
           side: enemy
         resolution:
           kind: attack
@@ -8045,6 +8045,10 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
+    # shortcut: Create Whirlwind's save is made once as it's conjured: the whirlwind doesn't move, creatures that enter
+    # it later aren't caught, a caught target doesn't move with it, and it lasts at most 1 minute rather than for the
+    # whole Concentration (weaker).
     - name: Create Whirlwind
       activation:
         cost:
@@ -8125,6 +8129,8 @@
   initiative: 4
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: Unsettling Visage, used with the two Slams when available, takes its own action.
+    # Slam's Advantage in each combat's first round is left out (weaker).
     - name: Slam
       activation:
         cost:
@@ -8436,7 +8442,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
             - kind: modifier
@@ -8720,7 +8726,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: area
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 1
           onSuccess: []
+        area:
+          terrain: ground
     - name: Thunderwave
       perDay: 2
       activation:
@@ -8797,6 +8814,7 @@
               type: radiant
           onSuccessDamage: half
           onFail:
+            - kind: revertShape
             - kind: zone
               zone: dim
               radius: 5
@@ -8817,7 +8835,8 @@
                   dice: 2d10
                 type: radiant
             onSuccessDamage: half
-            onFail: []
+            onFail:
+              - kind: revertShape
             onSuccess: []
           enters: true
           moves: 60
@@ -8855,6 +8874,8 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: multiattack-replace: Charm Monster, cast with the one Vine Lash or Thorn Burst, takes its own action.
+    # Charm Monster ends on any damage, not only the dryad's or its allies' (weaker).
     - name: Vine Lash
       activation:
         cost:
@@ -8933,19 +8954,21 @@
           creatures: 1
           range: 30
           side: enemy
+        oneTarget: true
         resolution:
           kind: save
           ability: wis
           dc:
             base: 14
             add: []
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
             - kind: applyCondition
               condition: charmed
               duration:
-                minutes: 60
+                minutes: 1440
               repeatSave: false
               endsOnDamage: true
           onSuccess: []
@@ -8977,7 +9000,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: area
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 1
           onSuccess: []
+        area:
+          terrain: ground
     - name: Pass without Trace
       perDay: 1
       activation:
@@ -9227,6 +9261,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Wall of Fire
       perDay: 1
       activation:
@@ -9235,7 +9270,7 @@
           - resource: day:wall-of-fire
         targeting:
           area:
-            shape: sphere
+            shape: ring
             radius: 10
           range: 120
           side: enemy
@@ -9272,7 +9307,7 @@
             kind: automatic
             damage:
               - amount:
-                  dice: 5d8
+                  dice: 8d8
                 type: fire
             effects: []
           enters: true
@@ -9359,6 +9394,8 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Entangling Rope, used with the three Withering Swords, takes its own action. Its
+    # Restrained lasts at most 1 minute, not until the rope is destroyed or the erinyes lets go (weaker).
     - name: Entangling Rope
       activation:
         cost:
@@ -9367,6 +9404,7 @@
           creatures: 1
           range: 120
           side: enemy
+        oneTarget: true
         resolution:
           kind: save
           ability: str
@@ -9639,7 +9677,14 @@
                   base: 5
                   add: []
               type: piercing
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: disadvantage
+                on: attacks
+                once: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
   text: |-
     Large Giant, Chaotic Evil
@@ -17505,6 +17550,7 @@
             radius: 5
           range: 60
           side: enemy
+          choice: true
         resolution:
           kind: save
           ability: wis
@@ -17521,7 +17567,20 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: true
+              shake: true
+              secondFailure:
+                condition: unconscious
+                duration:
+                  concentration: true
+                  minutes: 1
+                endsOnDamage: true
           onSuccess: []
+          edges:
+            - creatureTypes:
+                - elf
+                - construct
+                - undead
+              roll: succeed
   text: |-
     Small Elemental, Neutral Evil
     AC 12 Initiative +2
@@ -32066,6 +32125,7 @@
   initiative: -1
   multiattack: 2
   actions:
+    # shortcut: charge: Gore's Prone on a Huge or smaller target after a 20-foot straight move is left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -32146,6 +32206,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 1d6 Bludgeoning and Prone on a Large or smaller target after a 20-foot straight
+    # move are left out (weaker).
     - name: Ram
       activation:
         cost:
