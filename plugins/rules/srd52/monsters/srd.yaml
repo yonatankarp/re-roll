@@ -8594,7 +8594,45 @@
               repeatSave: false
               web: true
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: haze
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 60
           onSuccess: []
+        area:
+          terrain: ground
+          when: turnStart
+          enters: true
+          burns:
+            - amount:
+                dice: 2d4
+              type: fire
+          resolution:
+            kind: save
+            ability: dex
+            dc:
+              base: 14
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: applyCondition
+                condition: restrained
+                duration:
+                  concentration: true
+                  minutes: 60
+                repeatSave: false
+                web: true
+                endsOnDamage: false
+                escape:
+                  ability: str
+                  skill: athletics
+            onSuccess: []
     - name: Darkness
       recharge: 5
       activation:
@@ -9532,6 +9570,9 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: Web Strand's web (AC 10, 5 Hit Points) isn't a target: the Restrained creature, or another creature
+    # within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute (weaker; only an ally's
+    # ranged attack on the web before the target's own turn is lost).
     - name: Web Strand
       recharge: 5
       activation:
@@ -9558,6 +9599,9 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                free: true
           onSuccess: []
     - name: Reel
       activation:
