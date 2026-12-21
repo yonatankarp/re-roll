@@ -56,3 +56,12 @@ internal fun String.sliced(start: Int, end: Int = length): String {
     val from = at(start)
     return substring(from, maxOf(from, at(end)))
 }
+
+private val regexSpecial = JsRegex("""[.*+?^${'$'}{}()|\[\]\\/]""", "g")
+
+/**
+ * This text with the first place [search] stands replaced by [replacement], as a page's script replaces a text: its
+ * `$&`, `` $` ``, `$'` and `$$` stand for the text found, the text before it, the text after it and a dollar sign.
+ */
+internal fun String.replacedOnce(search: String, replacement: String): String =
+    JsRegex(regexSpecial.replace(search, "\\$&")).replace(this, replacement)

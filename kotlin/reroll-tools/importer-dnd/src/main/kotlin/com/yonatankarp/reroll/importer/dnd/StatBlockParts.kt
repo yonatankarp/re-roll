@@ -15,13 +15,28 @@ internal fun countIn(word: String): Double =
     NUMBER_WORDS.indexOf(word.lowercase()).takeIf { it >= 0 }?.let { it + 1.0 } ?: jsNumber(word)
 
 private val numeral = JsRegex("""^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$""")
+private val infinity = JsRegex("^[+-]?Infinity$")
+private val radixNumeral = JsRegex("^0([xXbBoO])([0-9a-fA-F]+)$")
 
-/** [text] read as a number the way a page's script reads one: empty as 0, anything else that is no number as NaN. */
+/**
+ * [text] read as a number the way a page's script reads one: empty as 0, a decimal, `Infinity` with its sign, or an
+ * unsigned hexadecimal (`0x`), binary (`0b`) or octal (`0o`) integer; anything else as NaN.
+ */
 internal fun jsNumber(text: String): Double {
     val trimmed = text.trimmed()
+    val radix = radixNumeral.find(trimmed)
     return when {
         trimmed.isEmpty() -> 0.0
         numeral.test(trimmed) -> trimmed.toDouble()
+        infinity.test(trimmed) -> if (trimmed.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+        radix != null -> {
+            val base = when (radix.groupValues[1].lowercase()) {
+                "x" -> 16
+                "b" -> 2
+                else -> 8
+            }
+            radix.groupValues[2].toBigIntegerOrNull(base)?.toDouble() ?: Double.NaN
+        }
         else -> Double.NaN
     }
 }

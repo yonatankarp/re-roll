@@ -38,10 +38,18 @@ class ImportCommandLine(
             ImportCommand.Approve -> approve(invocation)
             ImportCommand.Webp -> webp(invocation)
             ImportCommand.Extract -> extract(invocation)
-            ImportCommand.Parse, ImportCommand.Split, ImportCommand.Draft,
-            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
+            ImportCommand.Parse -> parse(invocation)
+            ImportCommand.Split, ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
+    }
+
+    // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
+    // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
+    private fun parse(invocation: Invocation): Int {
+        if (invocation.options["kind"] != "monsters") return notPorted(invocation.command)
+        err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
+        return 2
     }
 
     private fun notPorted(command: ImportCommand): Int {

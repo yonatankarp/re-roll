@@ -241,7 +241,7 @@ internal fun parseSaveFrom(input: String, lead: String, left: MutableList<String
         within != null && !withinFeetText.test(rule) -> "$rule $within"
         else -> rule
     }
-    val targeting = targetingFor(if (who == printed) scope else scope.replaceFirst(printed, who))
+    val targeting = targetingFor(if (who == printed) scope else scope.replacedOnce(printed, who))
     // "one Large or smaller creature" cannot pick a larger one, nor can a lead-in that only reaches such creatures.
     val aimed = targeting["creatures"] != null
     val largest = if (aimed) largestIn(who) ?: largestIn(lead) else null

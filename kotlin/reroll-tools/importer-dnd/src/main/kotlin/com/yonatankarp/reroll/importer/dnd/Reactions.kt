@@ -35,7 +35,7 @@ private fun typesIn(text: String): List<Value> = typeWord.findAll(text.lowercase
 
 private val diceAmount = JsRegex("""\((\d+d\d+)(?:\s*\+\s*(\d+))?\)""")
 
-private fun bonusOf(base: String): Value.Mapping = mapping("base" to base.toInt().number, "add" to sequence())
+private fun bonusOf(base: String): Value.Mapping = mapping("base" to base.toDouble().number, "add" to sequence())
 
 // "11 (2d6 + 4)" or "5 (1d10)" as an amount.
 private fun amountOf(text: String): Value.Mapping? {
@@ -76,7 +76,7 @@ private val studiesOrConcentrates = JsRegex(
     """^A creature the [^.]*? can see within (\d+) feet of itself takes the Study action or makes a Constitution saving throw to maintain Concentration$""",
 )
 
-private fun within(match: JsMatch): Pair<String, Value>? = match.groups[1]?.takeIf { it.isNotEmpty() }?.let { "within" to it.toInt().number }
+private fun within(match: JsMatch): Pair<String, Value>? = match.groups[1]?.takeIf { it.isNotEmpty() }?.let { "within" to it.toDouble().number }
 
 private fun rolled(vararg rolls: String, by: String): Value.Mapping =
     mapping("rolls" to Value.Sequence(rolls.map { it.text }), "by" to by.text, "when" to "any".text)
@@ -88,15 +88,15 @@ private fun triggerOf(text: String): ReadTrigger? {
     if (attackedTrigger.test(t)) return ReadTrigger(mapping("attacked" to true.flag))
     m = selfOrSeenHit.find(t)
     if (m != null) {
-        return ReadTrigger(mapping("hitByAttack" to true.flag, "allyHit" to true.flag, "within" to m.groupValues[1].toInt().number))
+        return ReadTrigger(mapping("hitByAttack" to true.flag, "allyHit" to true.flag, "within" to m.groupValues[1].toDouble().number))
     }
     if (selfOrAllyHit.test(t)) return ReadTrigger(mapping("hitByAttack" to true.flag, "allyHit" to true.flag, "within" to 120.number))
     m = wearerHit.find(t)
-    if (m != null) return ReadTrigger(mapping("allyHit" to true.flag, "within" to m.groupValues[1].toInt().number))
+    if (m != null) return ReadTrigger(mapping("allyHit" to true.flag, "within" to m.groupValues[1].toDouble().number))
     m = allyHitOrFailed.find(t)
     if (m != null) {
         return ReadTrigger(
-            mapping("rolled" to rolled("attack", "save", by = "any"), "within" to m.groupValues[1].toInt().number),
+            mapping("rolled" to rolled("attack", "save", by = "any"), "within" to m.groupValues[1].toDouble().number),
             "telling the rolls it answers apart",
         )
     }
@@ -106,7 +106,7 @@ private fun triggerOf(text: String): ReadTrigger? {
     }
     if (d20Test.test(t)) return ReadTrigger(mapping("rolled" to rolled("attack", "save", "check", by = "selfOrAlly")))
     m = nearbyRoll.find(t)
-    if (m != null) return ReadTrigger(mapping("rolled" to rolled("check", "save", by = "any"), "within" to m.groupValues[1].toInt().number))
+    if (m != null) return ReadTrigger(mapping("rolled" to rolled("check", "save", by = "any"), "within" to m.groupValues[1].toDouble().number))
     // "is hit by a melee attack roll while holding a weapon", "hits it with an attack roll", "An attack roll hits the
     // monster", "is hit by a ranged attack roll and takes Bludgeoning, Piercing, or Slashing damage from it".
     m = hitByAttack.find(t)
@@ -125,9 +125,9 @@ private fun triggerOf(text: String): ReadTrigger? {
     }
     if (meleeMiss.test(t)) return ReadTrigger(mapping("missed" to true.flag, "melee" to true.flag))
     m = bloodiedDamaged.find(t)
-    if (m != null) return ReadTrigger(mapping("otherDamaged" to "bloodied".text, "within" to m.groupValues[1].toInt().number))
+    if (m != null) return ReadTrigger(mapping("otherDamaged" to "bloodied".text, "within" to m.groupValues[1].toDouble().number))
     m = damagedNearby.find(t)
-    if (m != null) return ReadTrigger(mapping("damaged" to true.flag, "within" to (m.groups[1] ?: m.groupValues[2]).toInt().number))
+    if (m != null) return ReadTrigger(mapping("damaged" to true.flag, "within" to (m.groups[1] ?: m.groupValues[2]).toDouble().number))
     if (meleeDamaged.test(t)) return ReadTrigger(mapping("damaged" to true.flag, "melee" to true.flag))
     m = typedDamage.find(t)
     if (m != null) return ReadTrigger(mapping("damaged" to true.flag, "damagedBy" to Value.Sequence(typesIn(m.groupValues[1]))))
@@ -148,7 +148,7 @@ private val SELF = mapping("self" to true.flag)
 private fun automatic(effects: List<Value>): Value.Mapping =
     mapping("kind" to "automatic".text, "damage" to sequence(), "effects" to Value.Sequence(effects))
 
-private fun anEnemy(range: Int): Value.Mapping = mapping("creatures" to 1.number, "range" to range.number, "side" to "enemy".text)
+private fun anEnemy(range: Double): Value.Mapping = mapping("creatures" to 1.number, "range" to range.number, "side" to "enemy".text)
 
 private class Response(val targeting: Value, val resolution: Value.Mapping)
 
@@ -244,7 +244,7 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: ActionRea
             }
             m = addsToAc.find(clause)
             if (m != null) {
-                effects += mapping("kind" to "acAgainstHit".text, "bonus" to m.groupValues[1].toInt().number)
+                effects += mapping("kind" to "acAgainstHit".text, "bonus" to m.groupValues[1].toDouble().number)
                 continue
             }
             m = acUntilNextTurn.find(clause)
@@ -258,7 +258,7 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: ActionRea
             }
             m = teleportsUpTo.find(clause) ?: teleportsWithin.find(clause)
             if (m != null) {
-                effects += mapping("kind" to "teleport".text, "feet" to m.groupValues[1].toInt().number, "movement" to 0.number)
+                effects += mapping("kind" to "teleport".text, "feet" to m.groupValues[1].toDouble().number, "movement" to 0.number)
                 continue
             }
             m = movesAndAttacks.find(clause)
@@ -270,14 +270,14 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: ActionRea
             m = attacksBack.find(clause)
             if (m != null) {
                 effects += strike(m.groupValues[1], advantage = false, approach = false)
-                targeting = anEnemy(120)
+                targeting = anEnemy(120.0)
                 continue
             }
             m = usesAction.find(clause)
             if (m != null) {
                 effects += strike(m.groupValues[1], advantage = false, approach = false)
                 if (!m.groups[2].isNullOrEmpty()) left += "where it lands"
-                targeting = anEnemy(120)
+                targeting = anEnemy(120.0)
                 continue
             }
             if ("rolls 1d20 and chooses whether to use that roll in place of the d20 rolled" in clause) {
@@ -290,7 +290,7 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: ActionRea
                 val type = typesIn(m.groupValues[2]).firstOrNull()
                 if (amount == null || type == null) return null
                 return Response(
-                    anEnemy(120),
+                    anEnemy(120.0),
                     mapping(
                         "kind" to "automatic".text,
                         "damage" to sequence(mapping("amount" to amount, "type" to type)),
@@ -343,7 +343,7 @@ private fun savedResponse(response: String, save: ActionReader, left: MutableLis
     }
     val extraFailure = extra?.resolution?.takeIf { it.kind == "save" }?.itemsAt("onFail").orEmpty()
     return Response(
-        anEnemy(120),
+        anEnemy(120.0),
         mapping(
             "kind" to "save".text,
             "ability" to ability.text,
@@ -380,7 +380,7 @@ private fun ridersOf(text: String, resolution: Value.Mapping, left: MutableList<
     if (push != null && onFail.none { it.kind == "forcedMove" }) {
         onFail += mapping(
             "kind" to "forcedMove".text,
-            "feet" to push.groupValues[1].toInt().number,
+            "feet" to push.groupValues[1].toDouble().number,
             "direction" to "away".text,
             pushLargest?.let { "maxSize" to it.text },
         )
@@ -413,7 +413,7 @@ private fun olderOf(text: String, left: MutableList<String>): ReadReaction? {
         return ReadReaction(
             mapping("damaged" to true.flag, "damagedBy" to Value.Sequence(typesIn(m.groupValues[2]))),
             SELF,
-            automatic(listOf(mapping("kind" to "split".text, "minHp" to m.groupValues[1].toInt().number, "times" to 1.number))),
+            automatic(listOf(mapping("kind" to "split".text, "minHp" to m.groupValues[1].toDouble().number, "times" to 1.number))),
             left,
         )
     }
@@ -424,7 +424,7 @@ private fun olderOf(text: String, left: MutableList<String>): ReadReaction? {
         val amount = amountOf(saved?.groupValues?.get(3).orEmpty())
         val type = typesIn(saved?.groupValues?.get(4).orEmpty()).firstOrNull()
         if (saved == null || ability == null || amount == null || type == null) return null
-        val feet = m.groupValues[1].toInt()
+        val feet = m.groupValues[1].toDouble()
         return ReadReaction(
             mapping("damaged" to true.flag, "within" to feet.number),
             anEnemy(feet),
@@ -445,7 +445,7 @@ private fun olderOf(text: String, left: MutableList<String>): ReadReaction? {
         return ReadReaction(
             mapping("damaged" to true.flag),
             SELF,
-            automatic(listOf(mapping("kind" to "teleport".text, "feet" to m.groupValues[1].toInt().number, "movement" to 0.number))),
+            automatic(listOf(mapping("kind" to "teleport".text, "feet" to m.groupValues[1].toDouble().number, "movement" to 0.number))),
             left,
         )
     }
@@ -477,7 +477,7 @@ fun reactionOf(input: String, save: ActionReader): ReadReaction? {
                 listOf(
                     mapping(
                         "kind" to "split".text,
-                        "minHp" to split.groupValues[2].toInt().number,
+                        "minHp" to split.groupValues[2].toDouble().number,
                         "times" to (if (split.groupValues[1] == "Large") 1 else 2).number,
                     ),
                 ),

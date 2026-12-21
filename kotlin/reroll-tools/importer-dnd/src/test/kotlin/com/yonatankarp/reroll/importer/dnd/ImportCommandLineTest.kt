@@ -59,6 +59,32 @@ class ImportCommandLineTest {
     }
 
     @Test
+    fun `parse monsters is refused with exit 2 until the run's spells can be read`() {
+        // Given
+        val told = StringBuilder()
+        val expected = 2 to "parse monsters needs the run's spells, read through a spell book that is not ported yet.\n"
+
+        // When
+        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("parse", "--kind", "monsters", "--plugin", "a-book")) to told.toString()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `parse of another kind is refused as not ported yet`() {
+        // Given
+        val told = StringBuilder()
+        val expected = 2 to "parse is not ported yet.\n"
+
+        // When
+        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("parse", "--kind", "classes", "--plugin", "a-book")) to told.toString()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `options are read with or without an equals sign and defaults fill those not given`() {
         // Given
         val commandLine = ImportCommandLine(StringBuilder(), StringBuilder())

@@ -68,7 +68,8 @@ private fun parseBlock(block: String, pluginId: String, secondPass: Boolean, spe
     val hp = field(hpLine)
     val rows = abilityRows(block)
     val scores = abilityByName.values.associateWith { rows[it]?.firstOrNull() }
-    if (name.isEmpty() || ac == null || hp == null || scores.values.any { it == null }) return null
+    // A block whose ability scores are not all numbers is no monster: it is left out, and the page's others kept.
+    if (name.isEmpty() || ac == null || hp == null || scores.values.any { it == null || it.isNaN() }) return null
     val abilities = scores.mapValues { (_, score) -> score ?: Double.NaN }
     val savesPrinted = field(savesLine).orEmpty()
     val saves = abilityByName.values.filter { key ->
