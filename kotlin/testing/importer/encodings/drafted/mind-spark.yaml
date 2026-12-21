@@ -1,4 +1,4 @@
-sourceHash: df0414107ba6eda5950d6eeaf7a10e3a
+sourceHash: 6da24a7c527014d93b1c36ad197594ad
 status: encoded
 notes: []
 entry:
@@ -8,7 +8,7 @@ entry:
   school: enchantment
   classes:
     - fixture:class/wizard
-  castingTime: Action
+  castingTime: 1 Action
   ritual: false
   range: 60 feet
   components: V

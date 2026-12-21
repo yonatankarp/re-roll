@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.draft.Checked
+import com.yonatankarp.reroll.importer.json.jsonText
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.yamlText
 import kotlin.test.Test
@@ -76,6 +78,49 @@ class ProvidedSpellTest {
 
         // When
         val actual = listOf("[]\n", "encoding: 3\nspare: 1\n", "encoding: { targeting: { self: true } }\n", "mechanics: 3\n").map(::checked)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `unknown keys inside and outside mechanics the reader refuses are told inner first then the reader's flaws`() {
+        // Given
+        val written = "mechanics: { automation: partial, bogus: 1, activation: { cost: [nap], targeting: { self: true }, " +
+            "resolution: { kind: automatic, effects: [] } } }\nspare: 1\n"
+        val expected = null to listOf(
+            "Unrecognized key: \"bogus\"",
+            "Unrecognized key: \"spare\"",
+            "activation.cost.0: must be one of \"action\", \"bonusAction\", \"reaction\", \"slot\"",
+        )
+
+        // When
+        val actual = checked(written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a penalty is a bonus below zero whose number the text writes without its sign`() {
+        // Given
+        val dullEdge = splitSpells(
+            "Dull Edge\nLevel 1 Enchantment (Wizard)\nCasting Time: Action\nRange: 60 feet\nComponents: V, S\nDuration: Instantaneous\n" +
+                "One creature you can see subtracts 2 from its attack rolls.\n",
+        ).single()
+        val written = "encoding:\n  targeting: { creatures: 1, range: 60, side: enemy }\n" +
+            "  resolution: { kind: automatic, effects: [{ kind: modifier, duration: instantaneous, modifier: { kind: bonus, to: attacks, amount: { bonus: { base: -2 } } } }] }\n"
+        val expected = jsonText(
+            readJsonValue(
+                """{"encoding":{"targeting":{"creatures":1,"range":60,"side":"enemy"},"resolution":{"kind":"automatic","damage":[],""" +
+                    """"effects":[{"kind":"modifier","modifier":{"kind":"bonus","to":"attacks","amount":{"bonus":{"base":-2,"add":[]}}},""" +
+                    """"duration":"instantaneous"}]}}}""",
+            ),
+        )
+
+        // When
+        val check = SpellImportKind.validateProvided(encoding(written), dullEdge)
+        val actual = (check as? Checked.Passed)?.encoding?.let(::jsonText) ?: (check as? Checked.Rejected)?.problems.toString()
 
         // Then
         assertEquals(expected, actual)

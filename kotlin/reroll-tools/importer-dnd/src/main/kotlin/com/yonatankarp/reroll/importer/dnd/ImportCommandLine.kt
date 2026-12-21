@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
@@ -238,9 +239,12 @@ class ImportCommandLine(
             return 2
         }
         val encodings = try {
-            readYamlValue(File(encodingsFile).readText()) as? Value.Mapping
+            readJsonValue(File(encodingsFile).readText()) as? Value.Mapping
         } catch (_: java.io.IOException) {
             err.appendLine("Can't read $encodingsFile")
+            return 1
+        } catch (problem: IllegalArgumentException) {
+            err.appendLine("$encodingsFile: ${problem.message}")
             return 1
         }
         if (encodings == null) {

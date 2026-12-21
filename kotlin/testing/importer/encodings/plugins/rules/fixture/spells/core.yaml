@@ -64,5 +64,11 @@
   duration: instantaneous
   text: You gain 1d10 Temporary Hit Points.
   automation: partial
+  lasting:
+    cost: [action]
+    targeting: { creatures: 1, range: 60, side: enemy }
+    resolution:
+      kind: automatic
+      damage: [{ amount: { dice: 1d10 }, type: force }]
   upcast:
     perSlotLevel: { addDice: 1d10 }

@@ -158,4 +158,23 @@ class DraftCommandTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `encodings that are not JSON or not a mapping by slug are refused with exit 1 naming the file`() {
+        // Given
+        val shelf = aShelf()
+        val broken = shelf.resolve("broken.json").apply { writeText("""{"swift-mend": [1, }""") }
+        val listed = shelf.resolve("listed.json").apply { writeText("""[{"encoding": null}]""") }
+        val expected = listOf(1 to true, 1 to true) to "${listed.path} holds no encodings by slug"
+
+        // When
+        val runs = listOf(broken, listed).map { draft(shelf, "--encodings", it.path) }
+        val actual = listOf(
+            runs[0].code to (runs[0].err.startsWith("${broken.path}: ") && "line 1" in runs[0].err),
+            runs[1].code to runs[1].files.isEmpty(),
+        ) to runs[1].err.trim()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

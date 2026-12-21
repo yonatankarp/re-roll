@@ -28,6 +28,20 @@ entry:
         - kind: tempHp
           amount:
             dice: 1d10
+  lasting:
+    cost:
+      - action
+    targeting:
+      creatures: 1
+      range: 60
+      side: enemy
+    resolution:
+      kind: automatic
+      damage:
+        - amount:
+            dice: 1d10
+          type: force
+      effects: []
   upcast:
     perSlotLevel:
       addDice: 1d10

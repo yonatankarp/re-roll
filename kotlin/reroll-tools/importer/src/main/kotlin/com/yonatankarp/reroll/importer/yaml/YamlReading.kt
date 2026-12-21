@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.importer.value.same
 import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings
 import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.Compose
 import it.krzeminski.snakeyaml.engine.kmp.common.ScalarStyle
+import it.krzeminski.snakeyaml.engine.kmp.exceptions.YamlEngineException
 import it.krzeminski.snakeyaml.engine.kmp.nodes.MappingNode
 import it.krzeminski.snakeyaml.engine.kmp.nodes.Node
 import it.krzeminski.snakeyaml.engine.kmp.nodes.ScalarNode
@@ -26,7 +27,18 @@ import java.util.IdentityHashMap
  */
 fun readYamlValue(text: String): Value {
     val root = Compose(LoadSettings(schema = coreWithoutMerge)).compose(text) ?: return Value.Null
-    return Reading().valueOf(root)
+    return Reading(lastNameWins = false).valueOf(root)
+}
+
+/**
+ * A JSON document's text as a value, the way JSON.parse reads it: read as [readYamlValue] reads YAML, of which JSON is
+ * a part, except that a name given twice keeps its first place and its last value. Text that is not one document is
+ * refused with an [IllegalArgumentException] that says where.
+ */
+fun readJsonValue(text: String): Value = try {
+    Compose(LoadSettings(schema = coreWithoutMerge)).compose(text)?.let(Reading(lastNameWins = true)::valueOf) ?: Value.Null
+} catch (problem: YamlEngineException) {
+    throw IllegalArgumentException(problem.message, problem)
 }
 
 private val core = CoreSchema()
@@ -39,7 +51,7 @@ private val coreWithoutMerge = object : Schema by core {
     }
 }
 
-private class Reading {
+private class Reading(private val lastNameWins: Boolean) {
     private val read = IdentityHashMap<Node, Value>()
 
     fun valueOf(node: Node): Value = read[node] ?: when (node) {
@@ -51,11 +63,12 @@ private class Reading {
                 node.value.map { pair ->
                     val name = valueOf(pair.keyNode)
                     // A name given twice is a mistake in the file, never one value silently taking the other's place.
-                    if (names.any { same(it, name) }) {
+                    if (!lastNameWins && names.any { same(it, name) }) {
                         val at = checkNotNull(pair.keyNode.startMark)
                         throw IllegalArgumentException("Map keys must be unique at line ${at.line + 1}, column ${at.column + 1}")
                     }
                     names += name
+                    // A mapping keeps a name's first place and its last value.
                     nameOf(name) to valueOf(pair.valueNode)
                 },
             )

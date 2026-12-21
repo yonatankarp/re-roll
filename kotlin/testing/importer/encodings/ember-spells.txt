@@ -228,7 +228,7 @@ Duration: Instantaneous
 You gain 1d10 Temporary Hit Points.
 Mind Spark
 Level 1 Enchantment (Wizard)
-Casting Time: Action
+Casting Time: 1 Action
 Range: 60 feet
 Components: V
 Duration: 1 round
