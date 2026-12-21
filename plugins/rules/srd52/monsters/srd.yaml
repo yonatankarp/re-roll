@@ -9836,8 +9836,8 @@
   initiative: 3
   multiattack: 2
   actions:
-    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out: no field for
-    # moving in water or water splashed on it.
+    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out: no fight is underwater
+    # and nothing splashes water, so it can't arise; no field for it either.
     - name: Burn
       activation:
         cost:
@@ -10424,11 +10424,13 @@
     # shortcut: Engulf takes one Large or smaller creature within 5 feet, held one at a time (oneTarget), where the book
     # moves the cube up to its Speed without Opportunity Attacks through each space it enters and holds one Large or
     # four Medium or Small creatures; the cube doesn't move (weaker). Total Cover inside the cube, suffocation and the
-    # Verbal-component ban aren't played (the accepted engulf exception), the acid lands at the end of the target's
-    # turns rather than the start of the cube's (the same number of times, as an escape ends it first), and the hold
-    # lasts at most 1 minute. The escape (DC 12 Strength (Athletics), by the
-    # target or a creature within 5 feet) is played; the puller's 3d6 Acid, the success's move out, Ooze Cube's
-    # entering creatures and Transparent are left out.
+    # Verbal-component ban aren't played (the accepted engulf exception). The acid lands at the end of the target's
+    # turns rather than the start of the cube's: the same count when the target stays in or gets itself out, but one
+    # more when an ally pulls it out or the cube dies between the target's turn and the cube's (stronger, engulf
+    # exception; no field for the cube's turn start). The hold lasts at most 1 minute and ends once the cube is
+    # Incapacitated or dies (casterIncapacitated; the book frees it only on the cube's death, weaker), checked as a turn
+    # ends. The escape (DC 12 Strength (Athletics), by the target or a creature within 5 feet) is played; the puller's
+    # 3d6 Acid, the success's move out, Ooze Cube's entering creatures and Transparent are left out.
     - name: Engulf
       activation:
         cost:
@@ -10457,6 +10459,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
               escape:
                 ability: str
                 skill: athletics
@@ -10472,6 +10475,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   text: |-
     Large Ooze, Unaligned
@@ -10776,9 +10780,12 @@
               duration:
                 minutes: 1440
     # shortcut: immune-renewed-on-end: the immunity a failure gives starts at the failed save, not when the possession
-    # ends, so a second use can't renew it (weaker). The possession is the target's Incapacitated for at most 1 minute:
-    # the ghost doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's
-    # Speed or physical modifiers (weaker). Etherealness is left out (weaker).
+    # ends, so a second use can't renew it (weaker). The possession is the target's Incapacitated for at most 1 minute,
+    # ending once the ghost is Incapacitated or destroyed (casterIncapacitated, checked as a turn ends): the ghost
+    # doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's Speed or
+    # physical modifiers (weaker). The end when the body drops to 0 Hit Points isn't played: a target dropped to 0 and
+    # healed stays Incapacitated until the minute or the ghost ends it (stronger edge, no field). Etherealness is left
+    # out (weaker).
     - name: Possession
       recharge: 6
       activation:
@@ -10806,6 +10813,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: areaImmunity
