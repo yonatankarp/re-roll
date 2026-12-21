@@ -260,7 +260,7 @@ class ClassFeaturesTest {
     }
 
     @Test
-    fun `each entry prints into its draft as the oracle's does, a list offered at several levels referred back to`() {
+    fun `each entry prints into its draft as recorded, a list offered at several levels referred back to`() {
         // Given
         val reads = ClassesPage.PAGES.flatMap { page -> ClassesPage.PARSERS.map { page to it } }
         val expected = reads.map { (page, parser) -> ClassesPage.expectedYaml(page, parser) }

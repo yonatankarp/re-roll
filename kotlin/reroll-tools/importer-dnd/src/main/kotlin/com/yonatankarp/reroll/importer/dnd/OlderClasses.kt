@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.page.JsRegex
+import com.yonatankarp.reroll.importer.value.numberText
 
 // The classes, subclasses and features of the 2014 books, which print them under plain headings.
 
@@ -20,9 +21,16 @@ private val backgroundFeature = JsRegex("^Feature: (.+)$")
 
 private fun isTableTitle(item: BookHeading) = "Table-Title" in item.attributes
 
-private fun levelOf(text: String): Int? = levelInText.find(text)?.groups?.get(1)?.toInt()
+private fun levelOf(text: String): Double? = levelInText.find(text)?.groups?.get(1)?.toDouble()
 
-private fun firstLineLevelOf(text: String): Int? = (levelLine.find(text) ?: levelInText.find(text))?.groups?.get(1)?.toInt()
+private fun firstLineLevelOf(text: String): Double? = (levelLine.find(text) ?: levelInText.find(text))?.groups?.get(1)?.toDouble()
+
+// A level as a slug writes it: "07th" as 7, none as "null", and one too long for a number as "Infinity".
+private fun levelText(level: Double?) = when {
+    level == null -> "null"
+    level.isFinite() -> numberText(level)
+    else -> "Infinity"
+}
 
 /** Each slug unique among those [used], counting up from 2 after the first. */
 private fun uniqueIn(used: MutableSet<String>, base: String): String {
@@ -71,7 +79,7 @@ internal fun olderSubclasses(html: String, headings: List<BookHeading>): List<Bo
             parts.map { (item, text, level) ->
                 val base = listOf(className, heading.title, item.title).joinToString("-") { slugOf(it) }
                 // Only one more of a name is told apart, by its level, which may be none.
-                val slug = if (base in used) "$base-$level" else base
+                val slug = if (base in used) "$base-${levelText(level)}" else base
                 used += slug
                 // A feature with no level of its own, such as an expanded spell list, comes with the subclass.
                 BookFeature(slug, item.id, item.title, text, level ?: levels.min(), heading.title)

@@ -175,7 +175,7 @@ private val seeAside = JsRegex("""\s*\(see [^)]*\)""")
 /** The backgrounds a page prints, each id under [pluginId], a feat named by its id among [knownIds] where it is one. */
 fun parseBackgroundsFromHtml(html: String, pluginId: String, knownIds: List<String>): List<ParsedEntry> {
     val headings = headingsIn(html)
-    val ownFeats = parseFeatsFromHtml(html, pluginId)
+    val ownFeats = bookFeats(html)
     return abilityLabel.findAll(html).mapNotNull { match ->
         val heading = headings.lastOrNull { it.start < match.range.first } ?: return@mapNotNull null
         val body = bodyOf(html, headings, heading)
@@ -186,7 +186,7 @@ fun parseBackgroundsFromHtml(html: String, pluginId: String, knownIds: List<Stri
         val featChoice = featAside.find(feat)?.groups?.get(1) ?: choice?.groups?.get(2)
         val named = slugOf(first.split("(").first())
         // A background holds one feat, so "any Dark Gift" stores the first one, until backgrounds can offer a choice.
-        val anyOfKind = if ("Dark Gift" in first) ownFeats.firstOrNull { (it.entry as? Value.Mapping)?.textAt("category") == "darkGift" }?.slug else null
+        val anyOfKind = if ("Dark Gift" in first) ownFeats.firstOrNull { it.category == "darkGift" }?.slug else null
         val featSlug = anyOfKind ?: named
         val featId = (if (ownFeats.any { it.slug == featSlug }) null else knownId(knownIds, "feat", featSlug)) ?: "$pluginId:feat/$featSlug"
         ParsedEntry(
@@ -228,26 +228,13 @@ fun abilityIncreaseOf(text: String): List<String>? {
     return named.ifEmpty { DndWords.abilities }
 }
 
-/** The feats a page prints, each id under [pluginId], by the line under each one's name that says what it is. */
-fun parseFeatsFromHtml(html: String, pluginId: String): List<ParsedEntry> {
+/** A feat a page prints: its name, its text, and its kind where the line under its name gives one. */
+private class BookFeat(val slug: String, val name: String, val text: String, val category: String?)
+
+// Each feat by the line under its name that says what it is, and an older book's chapters of feats with no such line.
+private fun bookFeats(html: String): List<BookFeat> {
     val headings = headingsIn(html)
-    fun feat(heading: BookHeading, category: String?): ParsedEntry {
-        val slug = slugOf(heading.title)
-        val text = blockText(bodyOf(html, headings, heading))
-        return ParsedEntry(
-            slug,
-            mapping(
-                "id" to "$pluginId:feat/$slug".text,
-                "name" to heading.title.text,
-                category?.let { "category" to it.text },
-                "text" to text.text,
-                // Its mechanics live in a feature of the same text, encoded like a class feature's.
-                "grants" to sequence("$pluginId:feature/feat-$slug".text),
-                abilityIncreaseOf(text)?.let { increase -> "abilityIncrease" to Value.Sequence(increase.map { it.text }) },
-            ),
-            emptyList(),
-        )
-    }
+    fun feat(heading: BookHeading, category: String?) = BookFeat(slugOf(heading.title), heading.title, blockText(bodyOf(html, headings, heading)), category)
     fun kindOf(heading: BookHeading): String? =
         featLine.find(plainText(firstParagraph.find(html.sliced(heading.end))?.groups?.get(1).orEmpty()))?.groups?.get(1)
     return headings.mapNotNull { heading -> kindOf(heading)?.let { feat(heading, FEAT_CATEGORIES[it]) } } +
@@ -265,15 +252,31 @@ fun parseFeatsFromHtml(html: String, pluginId: String): List<ParsedEntry> {
             .map { feat(it, "racial") }
 }
 
+/** The feats a page prints, each id under [pluginId], by the line under each one's name that says what it is. */
+fun parseFeatsFromHtml(html: String, pluginId: String): List<ParsedEntry> = bookFeats(html).map { feat ->
+    ParsedEntry(
+        feat.slug,
+        mapping(
+            "id" to "$pluginId:feat/${feat.slug}".text,
+            "name" to feat.name.text,
+            feat.category?.let { "category" to it.text },
+            "text" to feat.text.text,
+            // Its mechanics live in a feature of the same text, encoded like a class feature's.
+            "grants" to sequence("$pluginId:feature/feat-${feat.slug}".text),
+            abilityIncreaseOf(feat.text)?.let { increase -> "abilityIncrease" to Value.Sequence(increase.map { it.text }) },
+        ),
+        emptyList(),
+    )
+}
+
 /** The feature each feat grants, its printed text only, as a class feature starts out. */
-fun parseFeatFeatures(html: String, pluginId: String): List<ParsedEntry> = parseFeatsFromHtml(html, pluginId).map { feat ->
-    val entry = feat.entry as? Value.Mapping ?: mapping()
+fun parseFeatFeatures(html: String, pluginId: String): List<ParsedEntry> = bookFeats(html).map { feat ->
     ParsedEntry(
         "feat-${feat.slug}",
         mapping(
             "id" to "$pluginId:feature/feat-${feat.slug}".text,
-            "name" to (entry["name"] ?: Value.Null),
-            "text" to (entry["text"] ?: Value.Null),
+            "name" to feat.name.text,
+            "text" to feat.text.text,
             "automation" to "text".text,
         ),
         emptyList(),

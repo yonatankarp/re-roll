@@ -539,10 +539,10 @@ it as the oracle's does. A species printing no number for its Speed has NaN, as 
 Not wired to `parse` yet: the command loads the `--requires` plugin's ids for a background's known feats, which waits
 on reading a rules plugin with no adventure (R2). Tested on an invented page (`pages/ember-origins.html`, with invented
 known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
-`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. Mutation pass: all 24 planted
-defects killed, four of them once the page reached a branch it missed (a traits heading that only leads into
-another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that carry
-their line).
+`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. The first mutation pass counted
+all 24 planted defects killed, four of them once the page reached a branch it missed (a traits heading that only leads
+into another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that
+carry their line); the review's own left two more alive, killed since (see the review of slices 17 and 18).
 
 **Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
@@ -568,10 +568,17 @@ back to it as the oracle's does.
 - The spell list reads only the slugs of the page's own spells, the name line before each spell's level and school,
   as the oracle's spell split gives them; the split itself is slice 22's and not ported yet.
 - The oracle keeps a named skill when it is a key of its skills' object, which a script's object also answers for the
-  names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone. No book's line
-  of skills names one.
-- A pact slot level that is not a number makes the oracle throw; the port stores no empty slots below it. No saved
-  page prints one.
+  names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone
+  (`ClassPageEdgesTest`). No book's line of skills names one.
+- A pact slot level that is not a number, or a fraction such as `2.5`, makes the oracle throw ("Invalid array length"),
+  and so does one past 2^32 − 1, whose empty slots no array holds. The port reads every slot level that is no spell
+  level (not a whole number, or past the ninth) as having no empty slots below the pact's, and notes each such level
+  printed, so it never asks for billions of slots (`ClassPageEdgesTest`). A whole level from 10 up, which the oracle
+  pads with empty slots, is noted the same way. No saved page prints any of them.
+- The oracle builds a regular expression from a class's name to find its spell tables, so a class with a chapter of
+  its own whose name holds `(` or `[` makes it throw. The book wins: the port matches the caption's end
+  ("Level 1 Hexweaver Spells", or the same in brackets) as text, and lists that class's spells (`ClassPageEdgesTest`).
+  No saved page has such a name.
 
 Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind, and classes and subclasses
 read its ids (R2). Tested on four invented pages (`pages/ember-classes.html`, a 2024 book's chapters, one class with
@@ -579,13 +586,36 @@ a chapter of its own, subclasses printed apart; `ember-handbook.html`, the 2014 
 an older book's subclasses and optional features with a species and a feat; `ember-guards.html`, a page with a whole
 class that holds the older shapes, which it must not read), each read with invented known ids
 (`classes/known-ids.json`) and with none, against the oracle's reads and each entry's YAML (`classes/*.json`,
-`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. Mutation pass: of 87 planted defects 86 killed, one of them (the older reader left to run under a 2014
-handbook) once the handbook page held a subclass with features at three levels; the survivor is equivalent (an
-optional options section's name dropped from its features, which only a class chapter's options choice reads).
+`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. The first mutation pass counted
+86 of 87 planted defects killed, but the review's own 19 left 6 alive (below), so that count overstated the tests.
 
 **Checked over the books.** `oracle/record-classes-books.ts` read the 32 saved pages with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: classes 25, subclasses 153 and features 1,899,
 all 2,077 identical as values and as the YAML their drafts print.
+
+### The review of slices 17 and 18, fixed
+
+Books `audit/importer-review-17-18.md`. Beside the two differences recorded above (pact slot levels, a class's name in
+its spell captions):
+
+- A level in a chapter's "Level N: Feature" heading, a subclass's printed apart, and an older book's "Nth level" in a
+  feature's text are read as numbers (`toDouble`), so one past 2^31 − 1 reads as the oracle's `Number` does instead of
+  losing the page's classes, subclasses and features; one too long for a number names a repeated feature `…-Infinity`,
+  as the oracle's does (`ClassPageEdgesTest`).
+- Shapes no invented page held are read over an invented page with one thing changed, as recorded from the oracle over
+  the same edited page (`ClassPageEdgesTest`, `OriginPageEdgesTest`): an older feature's first line giving its level
+  before a level its text names, which 15 of Tasha's subclasses depend on; a feature whose whole text is that line; a
+  skill line with no colon; a page number between a spell's name and its level; a size line naming one size twice; and
+  a species' own heading with another heading of traits after its traits.
+- The fixture guard counts a slug as named only by a test that compares the same page and parser.
+- Feats are read once (`BookFeat`), and the backgrounds and the features feats grant build on that rather than reading
+  back the feats' entries.
+- The page's own spell names still repeat the spell split's rules, marked as a shortcut until slice 22 ports the split.
+
+Mutation pass after the fix: the review's 6 survivors and 9 defects planted in the fixed code (the caption's bracket
+and spell level, a slot level's whole-number and ninth-level limits and its note, the infinite level's name, the Dark
+Gift's category, and a subclass feature's missing level read as another), 14 of 15 killed. The survivor is equivalent:
+a feature of a subclass printed apart always has a level, so the level its missing one would read as is never used.
 
 ## Next
 

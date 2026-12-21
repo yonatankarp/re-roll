@@ -41,6 +41,13 @@ class FixtureCoverageTest {
         else -> "ClassFeaturesTest"
     }
 
+    // The names each test quotes, under each read it compares: a page's by page and parser ("ember-classes, classes"),
+    // the origins page's by parser alone.
+    private fun namedByRead(test: String): Map<String, Set<String>> = File(tests, "$test.kt").readText().split("@Test").flatMap { block ->
+        val quoted = Regex(""""([^"]*)"""").findAll(block).map { it.groupValues[1] }.toSet()
+        Regex("""Page\.expected\(("[^"]+"(?:, "[^"]+")?)""").findAll(block).map { it.groupValues[1].replace("\"", "") to quoted }.toList()
+    }.groupBy({ it.first }, { it.second }).mapValues { (_, names) -> names.flatten().toSet() }
+
     private fun names(file: String): Set<String> = ((readYamlValue(File(fixtures, file).readText()) as Value.Mapping).entries.map { it.first }).toSet()
 
     @Test
@@ -82,8 +89,10 @@ class FixtureCoverageTest {
             names.filter { "\"$it\"" in text }.toSet()
         }
         val actual = all.map { named(names(it.entries), it.tests) } + listOf(named(Bestiary.expectedSlugs.toSet(), listOf("MonsterBlocksTest"))) +
-            ORIGINS.map { named(OriginsPage.expectedSlugs(it).toSet(), listOf("OriginsTest")) } +
-            CLASSES.map { (page, parser) -> named(ClassesPage.expectedSlugs(page, parser).toSet(), listOf(classTest(parser))) }
+            ORIGINS.map { parser -> OriginsPage.expectedSlugs(parser).toSet().intersect(namedByRead("OriginsTest")[parser].orEmpty()) } +
+            CLASSES.map { (page, parser) ->
+                ClassesPage.expectedSlugs(page, parser).toSet().intersect(namedByRead(classTest(parser))["$page, $parser"].orEmpty())
+            }
 
         // Then
         assertEquals(expected, actual)
