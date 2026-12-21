@@ -1634,6 +1634,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
+              immuneWith: poisoned
           onMiss: []
     # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Infernal Glaive
@@ -3551,6 +3552,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
+              immuneWith: poisoned
           onMiss: []
   text: |-
     Large Fiend (Devil), Lawful Evil
@@ -8106,6 +8108,7 @@
                 concentration: true
                 minutes: 1
               repeatSave: true
+              immuneWith: restrained
           onSuccess: []
   text: |-
     Large Elemental (Genie), Neutral
@@ -8470,6 +8473,7 @@
                 noReactions: true
               duration:
                 until: itsNextTurnEnd
+              immuneWith: poisoned
           onSuccess: []
   text: |-
     Small Fiend (Demon), Chaotic Evil
@@ -23903,6 +23907,7 @@
               duration:
                 minutes: 1
               casterIncapacitated: true
+              immuneWith: grappled
           onSuccess: []
   text: |-
     Large Plant, Unaligned
@@ -28419,6 +28424,7 @@
                 once: false
               duration:
                 minutes: 1
+              immuneWith: poisoned
           onSuccess: []
     - name: Stunning Screech
       perDay: 1
