@@ -26,9 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
@@ -51,18 +51,19 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.ChapterPlate
 import com.yonatankarp.reroll.ui.board.Fight
+import com.yonatankarp.reroll.ui.board.FirstSight
 import com.yonatankarp.reroll.ui.board.Legend
 import com.yonatankarp.reroll.ui.board.ZoomKeys
-import com.yonatankarp.reroll.ui.board.FirstSight
-import com.yonatankarp.reroll.ui.dice.ThrownDice
-import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
 import com.yonatankarp.reroll.ui.creation.HeroCard
 import com.yonatankarp.reroll.ui.creation.Keyed
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.creation.keyed
+import com.yonatankarp.reroll.ui.dice.ThrownDice
+import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
@@ -189,13 +190,13 @@ fun Play(
     Box(
         // Esc puts the plate of a foe first seen away and goes no further, so it does not also step back.
         Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-            val puttingAway = screen.sighted.isNotEmpty() && event.type == KeyEventType.KeyDown && event.key == Key.Escape
-            if (puttingAway) intents.putAwayTheSight()
+            val puttingAway = (screen.chapter != null || screen.sighted.isNotEmpty()) && event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            if (puttingAway) if (screen.chapter != null) intents.putAwayTheChapter() else intents.putAwayTheSight()
             puttingAway
         }.skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice)
             // The cues wait for the player's own dice, so a press putting the dice away leaves them to play.
             .skipsTheDice(screen.cues.isNotEmpty() && screen.thrown.isEmpty(), intents::putAwayTheCues)
-            .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
+            .skipsTheDice(screen.sighted.isNotEmpty() && screen.chapter == null, intents::putAwayTheSight).then(keys).then(leaves)
             // The page takes the keyboard back as the board is shown alone and as the page is shown again.
             .holdsTheKeyboard(Triple(leaf, screen.open.drawsADrawer, mapped)),
         contentAlignment = Alignment.TopCenter,
@@ -249,7 +250,12 @@ fun Play(
         // Out of a fight the dice are thrown in the middle of the page; in one, on the board.
         if (fight == null) ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center).padding(Sizes.margin))
         // The foes first seen stand on their plate over all of it.
-        FirstSight(screen.sighted, screen.pieces, intents::putAwayTheSight, Modifier.align(Alignment.Center).padding(Sizes.margin))
+        val chapter = screen.chapter
+        if (chapter == null) {
+            FirstSight(screen.sighted, screen.pieces, intents::putAwayTheSight, Modifier.align(Alignment.Center).padding(Sizes.margin))
+        } else {
+            ChapterPlate(chapter, screen.pieces[chapter.picture], intents::putAwayTheChapter)
+        }
     }
     // One folio at a time: a stall gives way to a drawer the bar opens over it.
     if (!screen.open.drawsADrawer) {

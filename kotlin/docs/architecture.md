@@ -352,6 +352,7 @@ flowchart BT
             package_ui_creation["creation"]
             package_ui_dice["dice"]
             package_ui_frame["frame"]
+            package_ui_library["library"]
             package_ui_look["look"]
             package_ui_moment["moment"]
             package_ui_preferences["preferences"]
@@ -378,6 +379,7 @@ flowchart BT
             package_ui_dice --> package_ui_look
             package_ui_frame --> package_ui_audio
             package_ui_frame --> package_ui_look
+            package_ui_library --> package_ui_look
             package_ui_moment --> package_ui_creation
             package_ui_moment --> package_ui_frame
             package_ui_moment --> package_ui_look
@@ -507,6 +509,7 @@ flowchart BT
     subgraph layer_reroll_application["reroll-application"]
         subgraph module_reroll_application_port["The application's ports — reroll-application/port"]
             package_application_port_input_content["port.input.content"]
+            package_application_port_input_library["port.input.library"]
             package_application_port_input_picture["port.input.picture"]
             package_application_port_input_play["port.input.play"]
             package_application_port_input_save["port.input.save"]
@@ -524,6 +527,7 @@ flowchart BT
             package_application_port_input_save --> package_application_port_input_play
             package_application_port_input_shown --> package_application_port_input_picture
             package_application_port_output --> package_application_port_input_content
+            package_application_port_output --> package_application_port_input_library
             package_application_port_output --> package_application_port_input_picture
             package_application_port_output --> package_application_port_input_play
             package_application_port_output --> package_application_port_input_save
@@ -1529,15 +1533,17 @@ application.port.input.save -> application.port.input.content, application.port.
                                application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> application.port.input.picture, kernel.actor, kernel.decision
 application.port.input.update -> kernel.version
-application.port.output -> application.port.input.content, application.port.input.picture, application.port.input.play,
-                           application.port.input.save, application.port.input.shown, application.port.input.sound,
-                           application.port.input.update, kernel.content, kernel.decision, kernel.event, kernel.frame,
-                           kernel.plugin, kernel.system, kernel.version, run.log, run.start, run.turn, story.scene
-application.usecase -> application.port.input.content, application.port.input.picture, application.port.input.play,
-                       application.port.input.save, application.port.input.shown, application.port.input.sound,
-                       application.port.input.update, application.port.output, kernel.check, kernel.decision,
-                       kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log,
-                       run.start, run.state, run.turn, story.adventure, story.scene, story.state
+application.port.output -> application.port.input.content, application.port.input.library,
+                           application.port.input.picture, application.port.input.play, application.port.input.save,
+                           application.port.input.shown, application.port.input.sound, application.port.input.update,
+                           kernel.content, kernel.decision, kernel.event, kernel.frame, kernel.plugin, kernel.system,
+                           kernel.version, run.log, run.start, run.turn, story.scene
+application.usecase -> application.port.input.content, application.port.input.library, application.port.input.picture,
+                       application.port.input.play, application.port.input.save, application.port.input.shown,
+                       application.port.input.sound, application.port.input.update, application.port.output,
+                       kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
+                       kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn, story.adventure,
+                       story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
@@ -1688,6 +1694,7 @@ ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look,
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
+ui.library -> application.port.input.library, ui.look
 ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look
 ui.preferences -> ui.audio, ui.frame
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.play,
@@ -1709,16 +1716,16 @@ yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, ker
 yaml.content -> application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin,
                 kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.art, yaml.plugin
 yaml.install -> application.port.input.content, application.port.output, kernel.plugin, yaml.plugin
-yaml.library -> kernel.content, yaml.plugin, yaml.system
+yaml.library -> application.port.input.library, application.port.output, kernel.content, yaml.plugin, yaml.system
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
 yaml.run -> application.port.input.content, application.port.input.play, application.port.output, kernel.check,
             kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system, story.adventure,
             yaml.adventure, yaml.art, yaml.content, yaml.plugin
 yaml.sound -> application.port.input.sound, application.port.output, yaml.plugin
 yaml.system -> kernel.content, yaml.plugin
-application.port.input.picture, application.port.input.sound, dnd.ability, dnd.condition, dnd.difficulty, dnd.grid,
-dnd.progression, dnd.rest, dnd.treasure, importer.page, importer.value, kernel.actor, kernel.dice, kernel.frame,
-kernel.version, ui.look -> (none)
+application.port.input.library, application.port.input.picture, application.port.input.sound, dnd.ability, dnd.condition,
+dnd.difficulty, dnd.grid, dnd.progression, dnd.rest, dnd.treasure, importer.page, importer.value, kernel.actor,
+kernel.dice, kernel.frame, kernel.version, ui.look -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -1932,7 +1939,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-app/desktop` | [`desktop`](classes/reroll-app/desktop/desktop.md) |
 | `reroll-app/headless` | [`headless`](classes/reroll-app/headless/headless.md), [`headless.replay`](classes/reroll-app/headless/headless.replay.md) |
 | `reroll-app/installed` | [`installed`](classes/reroll-app/installed/installed.md) |
-| `reroll-application/port` | [`application.port.input.content`](classes/reroll-application/port/application.port.input.content.md), [`application.port.input.picture`](classes/reroll-application/port/application.port.input.picture.md), [`application.port.input.play`](classes/reroll-application/port/application.port.input.play.md), [`application.port.input.save`](classes/reroll-application/port/application.port.input.save.md), [`application.port.input.shown`](classes/reroll-application/port/application.port.input.shown.md), [`application.port.input.sound`](classes/reroll-application/port/application.port.input.sound.md), [`application.port.input.update`](classes/reroll-application/port/application.port.input.update.md), [`application.port.output`](classes/reroll-application/port/application.port.output.md) |
+| `reroll-application/port` | [`application.port.input.content`](classes/reroll-application/port/application.port.input.content.md), [`application.port.input.library`](classes/reroll-application/port/application.port.input.library.md), [`application.port.input.picture`](classes/reroll-application/port/application.port.input.picture.md), [`application.port.input.play`](classes/reroll-application/port/application.port.input.play.md), [`application.port.input.save`](classes/reroll-application/port/application.port.input.save.md), [`application.port.input.shown`](classes/reroll-application/port/application.port.input.shown.md), [`application.port.input.sound`](classes/reroll-application/port/application.port.input.sound.md), [`application.port.input.update`](classes/reroll-application/port/application.port.input.update.md), [`application.port.output`](classes/reroll-application/port/application.port.output.md) |
 | `reroll-application/usecase` | [`application.usecase`](classes/reroll-application/usecase/application.usecase.md) |
 | `reroll-domain/kernel` | [`kernel.actor`](classes/reroll-domain/kernel/kernel.actor.md), [`kernel.check`](classes/reroll-domain/kernel/kernel.check.md), [`kernel.content`](classes/reroll-domain/kernel/kernel.content.md), [`kernel.decision`](classes/reroll-domain/kernel/kernel.decision.md), [`kernel.dice`](classes/reroll-domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/reroll-domain/kernel/kernel.encounter.md), [`kernel.event`](classes/reroll-domain/kernel/kernel.event.md), [`kernel.frame`](classes/reroll-domain/kernel/kernel.frame.md), [`kernel.library`](classes/reroll-domain/kernel/kernel.library.md), [`kernel.plugin`](classes/reroll-domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/reroll-domain/kernel/kernel.selection.md), [`kernel.system`](classes/reroll-domain/kernel/kernel.system.md), [`kernel.version`](classes/reroll-domain/kernel/kernel.version.md) |
 | `reroll-domain/run` | [`run.log`](classes/reroll-domain/run/run.log.md), [`run.start`](classes/reroll-domain/run/run.start.md), [`run.state`](classes/reroll-domain/run/run.state.md), [`run.turn`](classes/reroll-domain/run/run.turn.md) |
@@ -1948,7 +1955,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `third-party/concentus` |  |
 | `reroll-adapters/input/blackbox` | [`blackbox`](classes/reroll-adapters/input/blackbox/blackbox.md) |
 | `reroll-adapters/input/bot` | [`bot`](classes/reroll-adapters/input/bot/bot.md) |
-| `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.board`](classes/reroll-adapters/input/ui-compose/ui.board.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.dice`](classes/reroll-adapters/input/ui-compose/ui.dice.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
+| `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.board`](classes/reroll-adapters/input/ui-compose/ui.board.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.dice`](classes/reroll-adapters/input/ui-compose/ui.dice.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.library`](classes/reroll-adapters/input/ui-compose/ui.library.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
 | `reroll-adapters/output/content-yaml` | [`yaml.adventure`](classes/reroll-adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/reroll-adapters/output/content-yaml/yaml.art.md), [`yaml.check`](classes/reroll-adapters/output/content-yaml/yaml.check.md), [`yaml.content`](classes/reroll-adapters/output/content-yaml/yaml.content.md), [`yaml.install`](classes/reroll-adapters/output/content-yaml/yaml.install.md), [`yaml.library`](classes/reroll-adapters/output/content-yaml/yaml.library.md), [`yaml.plugin`](classes/reroll-adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/reroll-adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/reroll-adapters/output/content-yaml/yaml.sound.md), [`yaml.system`](classes/reroll-adapters/output/content-yaml/yaml.system.md) |
 | `reroll-adapters/output/dnd-files` | [`dnd.rulebook`](classes/reroll-adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/reroll-adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/reroll-adapters/output/dnd-files/dnd.yaml.md) |
 | `reroll-adapters/output/dnd-view` | [`dnd.view`](classes/reroll-adapters/output/dnd-view/dnd.view.md), [`dnd.view.card`](classes/reroll-adapters/output/dnd-view/dnd.view.card.md), [`dnd.view.choice`](classes/reroll-adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.creation`](classes/reroll-adapters/output/dnd-view/dnd.view.creation.md), [`dnd.view.ending`](classes/reroll-adapters/output/dnd-view/dnd.view.ending.md), [`dnd.view.line`](classes/reroll-adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.rest`](classes/reroll-adapters/output/dnd-view/dnd.view.rest.md), [`dnd.view.roll`](classes/reroll-adapters/output/dnd-view/dnd.view.roll.md), [`dnd.view.sheet`](classes/reroll-adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.shop`](classes/reroll-adapters/output/dnd-view/dnd.view.shop.md), [`dnd.view.words`](classes/reroll-adapters/output/dnd-view/dnd.view.words.md) |
@@ -2803,6 +2810,7 @@ classDiagram
     }
     class `Presentation` {
         +ambience(scene: Scene.Id, text: String) Ambience
+        +chapterPicture(scene: Scene.Id) PicturePath?
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
@@ -2946,6 +2954,7 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -2978,6 +2987,7 @@ classDiagram
         +told: List#lt;String#gt;
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `Sheet` {
@@ -3523,6 +3533,7 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -3555,6 +3566,7 @@ classDiagram
         +told: List#lt;String#gt;
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `StartRun` {
@@ -3719,6 +3731,7 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -3751,6 +3764,7 @@ classDiagram
         +told: List#lt;String#gt;
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `StartRun` {

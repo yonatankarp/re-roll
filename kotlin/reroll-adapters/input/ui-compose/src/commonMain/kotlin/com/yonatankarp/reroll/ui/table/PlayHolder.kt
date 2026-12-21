@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.shown.ChapterOpening
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -156,6 +157,10 @@ class PlayHolder(
     }
 
     // Only the screen's plate, as the dice are.
+    override fun putAwayTheChapter() {
+        shown.update { it.copy(chapter = null) }
+    }
+
     override fun putAwayTheSight() {
         shown.update { it.copy(sighted = emptyList()) }
     }
@@ -429,27 +434,34 @@ class PlayHolder(
         held: Combat? = null,
     ) {
         val page = withContext(worker) { Page.of(next) }
+        // No title page while a hero is made. One already up stays until the run moves on.
+        val opened = cases.chapters?.takeIf { page.making == null }?.unseen(next)
+            ?.let { ChapterOpening(it.chapter, it.picture, adventure.title, next.sceneTitle.orEmpty()) }
+        val chapter = opened ?: shown.value.chapter.takeIf { next === session }
+        // Foes whose plate still waits behind a title page are not lost when the run moves on.
+        val waiting = if (shown.value.chapter != null && !begun) shown.value.sighted else emptyList()
         val path = next.picture ?: adventure.cover
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
         painted = path
         // The fight held while its cues play keeps its pieces, though the answer ended it.
-        val pieces = listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } }
+        val pieces = (listOfNotNull(chapter?.picture) + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.
         session = next
+        opened?.let { cases.chapters.markSeen(next, it.chapter) }
         // The kinds of foe the party sees for the first time in the run; a run begun or taken up has seen its own already.
         val kinds = next.combat?.fighters.orEmpty().filter { it.side == Combat.Side.Enemy }.mapNotNull { it.kind }.distinct()
-        val sighted = if (begun) emptyList() else kinds - seen
+        val sighted = if (begun) emptyList() else (waiting + (kinds - seen)).distinct()
         seen = if (begun) kinds.toSet() else seen + kinds
         // A question about a choice of the page before, or the details of a pick, is put away with it; the drawers and the
         // questions of leaving and starting again stay. A character's making shows every way in again, and a stall
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted, chapter = chapter,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 mapped = screen.mapped && page.combat != null,
                 making = Making.AllWaysIn,

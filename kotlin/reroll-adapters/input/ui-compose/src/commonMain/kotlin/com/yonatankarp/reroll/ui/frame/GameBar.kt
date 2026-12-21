@@ -32,6 +32,7 @@ data class GameBar(
     val lookBack: (() -> Unit)? = null,
     val map: Boolean? = null,
     val credits: List<String> = emptyList(),
+    val undoForbidden: Boolean = false,
 ) {
     /** What of the bar is open over the page: the camp, a drawer, the Menu or the phone's More. */
     enum class Opened { Camp, Party, Journal, Menu, More }

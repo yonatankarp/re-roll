@@ -20,6 +20,7 @@ classDiagram
         +answer(option: Option.Id) Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -52,6 +53,7 @@ classDiagram
         +told: List#lt;String#gt;
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
@@ -69,6 +71,10 @@ classDiagram
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
         ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
+    }
+    class `ChapterOpeningService` {
+        +markSeen(session: Session, chapter: String) Unit
+        +unseen(session: Session) ChapterArt?
     }
     class `CheckForUpdateService` {
         +invoke() Checked
@@ -108,6 +114,10 @@ classDiagram
     class `RestartRunService` {
         +invoke(session: Session) Started
     }
+    class `RulingsService` {
+        +on(book: String, section: String) List#lt;RulingRef#gt;
+        +read(ref: RulingRef) RulingText
+    }
     class `SaveRunService` {
         +invoke(session: Session, name: String) Saved
     }
@@ -126,6 +136,7 @@ classDiagram
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
+    `ChapterOpenings` <|.. `ChapterOpeningService`
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
     `InstallUpdate` <|.. `InstallUpdateService`
@@ -138,6 +149,7 @@ classDiagram
     `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`
     `RestartRun` <|.. `RestartRunService`
+    `Rulings` <|.. `RulingsService`
     `SaveRun` <|.. `SaveRunService`
     `Session` <|.. `BoundSession`
     `SettingsFor` <|.. `SettingsForService`

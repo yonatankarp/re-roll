@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.ChapterArt
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -32,9 +33,9 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
-import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
 import com.yonatankarp.reroll.run.log.save
@@ -202,6 +203,9 @@ internal data class BoundSession<
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 
+    override val chapter: ChapterArt?
+        get() = state.story.scene?.let { scene -> table.presentation.chapterPicture(scene)?.let { ChapterArt("$adventure:$scene", it) } }
+
     override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
 
     override val ambience: Ambience get() = standsIn?.let { table.presentation.ambience(it, scene.orEmpty()) } ?: Ambience.None
@@ -223,6 +227,7 @@ internal data class BoundSession<
     }
 
     override val undoable: Boolean get() = log.size > 1 && (forgiven || goneBackOver)
+    override val unforgiving: Boolean get() = !forgiven
 
     /** Whether the run started with a forgiving option for one of the system's settings, its default where none was chosen. */
     private val forgiven: Boolean
