@@ -30,4 +30,17 @@ class JsonValueTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a literal in another case or a control character inside a string is not strict JSON`() {
+        // Given
+        val answers = listOf("TRUE", "[True]", "[FALSE]", "\"a\nb\"", "\"a\tb\"", "[\"\u0000\"]")
+        val expected = List(answers.size) { null }
+
+        // When
+        val actual = answers.map(::jsonValue)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

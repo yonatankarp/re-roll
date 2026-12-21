@@ -25,4 +25,44 @@ class SpellJobTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a model's dice that the spell's text does not write are told so whatever die they name`() {
+        // Given
+        val glowBolt = SpellImportKind.split(fixtures.resolve("ember-spells.txt").readText()).first { it.slug == "glow-bolt" }
+        val dice = listOf("1d7", "2d10")
+        val answers = dice.map { written ->
+            readJsonValue(
+                """{"encoding":{"targeting":{"creatures":1,"range":120,"side":"enemy"},"resolution":{"kind":"attack",""" +
+                    """"attack":{"type":"spell"},"damage":[{"amount":{"dice":"$written"},"type":"radiant"}]}}}""",
+            )
+        }
+        val expected = dice.map { listOf("The dice $it don't appear in the spell's text.") }
+
+        // When
+        val actual = answers.map { (SpellImportKind.job(glowBolt).validate(checkNotNull(it)) as? Checked.Rejected)?.problems }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a model's creature type that is not one of the rules' own is rejected`() {
+        // Given
+        val glowBolt = SpellImportKind.split(fixtures.resolve("ember-spells.txt").readText()).first { it.slug == "glow-bolt" }
+        val types = listOf("Undead", "humanoids", "dragonkin", "undead")
+        val answers = types.map { type ->
+            readJsonValue(
+                """{"encoding":{"targeting":{"creatures":1,"range":120,"side":"enemy","creatureTypes":["$type"]},"resolution":""" +
+                    """{"kind":"attack","attack":{"type":"spell"},"damage":[{"amount":{"dice":"1d10"},"type":"radiant"}]}}}""",
+            )
+        }
+        val expected = listOf(true, true, true, false)
+
+        // When
+        val actual = answers.map { SpellImportKind.job(glowBolt).validate(it) is Checked.Rejected }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
