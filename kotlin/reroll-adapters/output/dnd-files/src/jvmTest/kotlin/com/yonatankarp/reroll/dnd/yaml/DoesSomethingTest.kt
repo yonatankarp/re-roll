@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.readYaml
 import kotlin.io.path.readText
 import kotlin.test.Test
@@ -20,6 +21,20 @@ class DoesSomethingTest {
         val actual = spells.filter { it["activation"] != null }.associate { spell ->
             spell["id"].text.orEmpty().substringAfter("/") to doesSomething(spell["activation"]["resolution"].map)
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a resolution does something only where what it deals or does acts`() {
+        // Given
+        val text = requireNotNull(object {}.javaClass.getResource("/resolutions-that-do-something.json")) { "No resolutions" }.readText()
+        val rows = readYaml(text).map.entries.toMap()
+        val expected = rows.mapValues { (_, row) -> row["out"] == Yaml.TrueOrFalse(true) }
+
+        // When
+        val actual = rows.mapValues { (_, row) -> doesSomething(row["resolution"].map) }
 
         // Then
         assertEquals(expected, actual)

@@ -8799,7 +8799,7 @@ Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): 
 `SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
 in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
 (no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
-resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases in
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases (65 after the fix rounds below) in
 `jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
 result; 26 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 and 3
 up; Ice Storm, Ice Knife's burst, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5
@@ -8810,14 +8810,29 @@ quiver's hits and uses, a damage bonus, what strikes back, damage for moving, a 
 in a hit's place as Lightning Arrow's `replacesHit`, and a step with `addBonus: 0`, which the schema refuses but the
 oracle still scales: it adds no bonus). Kotlin agrees on all 38, key order included.
 
-Tests: `DoesSomethingTest` (1, the 289), `DiceScalingTest` (24), `ReachScalingTest` (10), `ModifierScalingTest` (4).
-`SpellActsTest` and `SpellActsShapesTest` are unchanged and still pass. Mutation (`<scratchpad>/ir10/mutate.py`,
-`mutate2.log`, rerun whole after the validator's round): 36 and a control. 31 killed by the slice's new classes; 3 (a
-grappled condition acting, an attack's miss ignored, exhaustion's `clear` ignored) killed only by D30d's
-`SpellActsShapesTest`, which this slice keeps; the control survived. The 2 that survive are equivalent: `times < 0`
-for `times <= 0` (at 0 every branch adds nothing, so the result is the same tree), and a `slotOnly` step not stopped
-early (the step has no other key, so growing by it adds nothing). The validator's five unpinned behaviours (`every`
-rounding down, a burst, `chosen`, `replacesHit`, a zero step value) are among the 36, each killed by `DiceScalingTest`.
+Tests: `DoesSomethingTest` (2: the 289, and 8 resolution shapes the shipped list leaves out, each the oracle's
+answer, in `resolutions-that-do-something.json`), `DiceScalingTest` (24), `ReachScalingTest` (10),
+`ModifierScalingTest` (4), `EffectScalingTest` (14) and `StepScalingTest` (13), over 65 scaling cases. `SpellActsTest`
+and `SpellActsShapesTest` are unchanged and still pass.
+
+Fix rounds (validator, 2026-12-21). The first added five cases (`every` rounding down, a burst, `chosen`,
+`replacesHit`, a zero step value). The second added the rest of the 65, after walking every branch and `when` arm of
+`ActivationScaling.kt`, `Growth.kt`, `ContentTree.kt` and `doesSomething` and giving each a case that fails without
+it: `transference`; `reduceDamage` with and without an amount; `every` with no `max`; an attack's miss giving
+Temporary Hit Points; a save healing on a success; a cast below the spell's level; `slotOnly` beside a step that
+names targets; a duration not yet reached and an automatic spell's (Hunter's Mark 1 and 2 up); a save's timed and
+untimed effects on both outcomes; a wider area for a spell with neither area nor reach, and for a reaction with no
+`within` (Hellish Rebuke); more targets for a spell with neither darts nor creatures; an `at` not reached, with and
+without a bonus already written; what an area does to the creature it holds, beside a turn's resolution (Conjure
+Elemental) and alone; a damage bonus, Dispel Magic and Hit Point Dice healing by dice alone; a bonus that adds a
+modifier, on an amount and on a modifier's bonus; a die written with no count; empty dice text, on an amount with
+dice and one without; and `initial: false`.
+
+Mutation (`<scratchpad>/ir10/mutate.py`, `mutants3.txt`, `mutate3.log` and `tally3b.txt`): one mutant per arm, 92 and
+a control, kills counted only by the six classes above. 91 killed; the control survived. Two that would not compile
+(an always-true elvis) were rewritten and killed. The one that survives is equivalent: `changed` adding a key the map
+lacks. Every caller either checks the key first or reads a list the oracle reads unguarded, so on any tree the oracle
+scales the key is there.
 
 Deliberate differences: none in a value. Where the oracle would throw on a tree its schema refuses (a list missing,
 `addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
