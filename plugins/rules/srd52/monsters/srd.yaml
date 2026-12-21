@@ -131,6 +131,7 @@
                 kind: controlled
               duration:
                 minutes: 1
+              immuneWith: charmed
           onSuccess: []
   legendaryResistance:
     perDay: 3
