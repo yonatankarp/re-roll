@@ -12,7 +12,7 @@ classDiagram
     }
     class `BookFeature` {
         +headingId: String
-        +level: Int?
+        +level: Double?
         +name: String
         +optionOf: String?
         +slug: String
