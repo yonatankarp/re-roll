@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"differences":{"maxItems":3,"type":"array","items":{"type":"object","properties":{"quote":{"type":"string"},"problem":{"type":"string"}},"required":["quote","problem"],"additionalProperties":false}}},"required":["differences"],"additionalProperties":false}

@@ -36,7 +36,7 @@
       ]
     }
   },
-  "living shadow": {
+  "dusk mantle": {
     "area": null,
     "left": [],
     "passive": {
@@ -414,7 +414,7 @@
     "area": [
       {
         "kind": "aura",
-        "name": "Inspiring Leader",
+        "name": "Rallying Captain",
         "zone": "area",
         "radius": 30,
         "area": {

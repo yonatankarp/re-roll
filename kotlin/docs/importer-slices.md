@@ -498,6 +498,120 @@ from srd52) and the 4 reports identical, and every summary line. `--check` again
 identical output, World of Warcraft's one `DIFFERS` (serpent-sting, its rules file not what its encoding builds) in
 both. `conditions.json` and `new-spells.json` in `books/encodings` have no spell text and were not run.
 
+## Slice 24: the model
+
+`draft` without `--encodings` asks a model for each spell's encoding, as the oracle did.
+
+In the importer, naming no rule system:
+
+- `importer.model`: the port, `ModelClient` (`ModelRequest`: system prompt, prompt, JSON schema, tokens, temperature,
+  seed; `ModelResponse`: text and finish reason), a model that cannot be asked throwing a `ModelFailure`; and its
+  adapter, `LlamaClient`, a llama-server's `/v1/chat/completions` asked over HTTP/1.1 (no h2c upgrade asked) with the
+  request as `json_schema` response format, strict, any 2xx status a reply, the first choice its answer (no content an empty answer, no reason `unknown`), a server off this
+  machine refused unless `allowRemote` (`isLoopbackUrl`: `127.0.0.1`, `localhost` or `[::1]`), one silent for 15
+  minutes given up, and a reply refused when it is not JSON or no chat completion (a choice at least, each with a
+  reason and a message whose content are text or null, and a count of the tokens taken).
+- `importer.draft`: `runJob`, a `ModelJob` (prompts, schema, tokens, the check of an answer as a `Checked` and one
+  `JobReview`) asked up to three times from seed 42 at 0.2, each attempt after the first told the last one's problems
+  in the oracle's words; an answer cut off, not JSON or rejected has problems, one taken is reviewed where the review
+  applies (from the same seed, 250 tokens, temperature 0), its `Verdict` passing it, telling a problem, or unreadable
+  (as is a verdict cut off), which is a problem too. `ImportKind.job` gives a source's job; `importSource` asks it for
+  each source no reviewed entry lends to when no encodings are given (`SourceRequest.encodings` null), and a source
+  whose three attempts failed is told in its notes as `mechanics rejected after 3 attempts: <the last problems>`; a
+  model that cannot be asked stops the run.
+- `importer.json`: `jsonValue`, an answer read as strict JSON, as `JSON.parse` reads it (kotlinx-serialization-json,
+  with what that library does not check held to JSON: each number to JSON's own form, `true`, `false` and `null` in
+  lower case only, and no control character written as it is inside a string; a name given twice takes its last value in its first place, as
+  `JSON.parse` does), and `jsonLine`, a value on one line as `JSON.stringify` writes
+  it.
+
+D&D's part, `spellJob`: the oracle's system prompt, examples, review system prompt and review prompt, verbatim (they
+hold no book text; the examples are the format's own); the prompt the spell's name, range, duration as one line of
+JSON and text; 500 tokens; an answer checked as an encoding written ahead of time in the model's format is
+(`checkEncoding`, slice 23: read by `dnd-files`, each creature type named in a `creatureTypes` one of the rules' own
+(`DndWords.creatureTypes`, as the oracle's schema refined it: `encoding.targeting.creatureTypes.0: must be a lowercase
+creature type`), the reader's refusals told at their place in the model's format (`encoding.…`, not the probe's
+`activation.…`) and dice it refuses that the text does not write told as such dice are (`The dice 1d7 don't appear in
+the spell's text.`), then the text and shape checks; mechanics written by hand are not the model's to give); the review, named `mechanics`, applying where the answer encodes something, shows the spell's rules
+before any higher-level slot or cantrip upgrade and the encoding in plain English (`describeEncoding`), and counts a
+difference only where its quote's words are in the spell's text (a verdict is exactly `{differences: [{quote,
+problem}]}`, three at most, else unreadable). The two schemas are the oracle's, committed as data and not rebuilt:
+the draft's, `spell-draft-schema.json.gz` (`JSON.stringify` of the oracle's model schema, 7.6 MB, its subschemas inlined
+as the oracle sent it, so gzipped: 221 KB; SHA-256 of the JSON `dff04123…c057`), and the verdict's,
+`spell-verdict-schema.json`. `SpellJobTest` pins both by the SHA-256 of their JSON (`dff04123…c057` and
+`45d9c131…cae0`), and the oracle's `model-schemas.ts` prints them again, byte for byte through `gzip -9 -n`.
+
+`draft --check --show` is the books skill's `SHOW=1`: each spell that passed told as its encoding plays (`<slug>
+[<automation>] <plain English>`, with ` upcast <json>` and ` cantrip <json>` where set, or `mechanics written by
+hand`), and the slugs with no key after the counts; a flag where the script read the environment.
+
+The command: `--server <url>` (default `http://127.0.0.1:8181`) and `--allow-remote`, as before. A server off this
+machine without `--allow-remote` is refused once the rules and encodings are read, as the oracle made its client
+there, even when encodings are given.
+
+Deliberate differences:
+
+- **A rejected answer's problems carry no path, only its colon.** The oracle told each schema issue after its path (`encoding: …`) and
+  each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
+  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
+  where the reader refuses an answer its words differ from the schema library's, as in slice 23, though each is told at
+  its place in the model's format (`: encoding.…: …`, where the oracle's had no colon before the path). Dice the
+  reader refuses (`1d7`, `99d99`, which the oracle's schema took) are told as dice the text does not write, as the
+  oracle told them, but the oracle then also ran its other checks against the text and the shapes on that answer,
+  where the port tells only the reader's refusals; dice the reader refuses that the text does write (a printed `1d7`)
+  are told as the reader's refusal. A scaling's dice (`addDice`), which the oracle's check of dice never read, stay
+  the reader's refusal.
+- **The review's prompt is made from the answer as checked**, the encoding shaped as slice 23 shapes it, where the
+  oracle parsed the answer's text again with the same schema; the same encoding either way.
+- **What no import reads is left out**: the job's id, kind, spoiler terms and fallback (always none), a review that
+  passes when unreadable, the default review prompt (`REVIEW_SYSTEM`: the import's review names its own), several
+  reviews, and the tokens and time each answer took (no import reads them; the eval, slice 13, will).
+- **A failure is told, not thrown at the player.** A server off this machine, one that cannot be reached, is silent,
+  refuses, or replies with no chat completion is told in a line on the error stream, exit 1, where the oracle stopped
+  with a stack trace. A reply that is no chat completion is told without the schema library's list of what is
+  missing. A connection refused is told as `llama-server at <url> can't be reached: …`, where the oracle's was the
+  runtime's `fetch failed`.
+- **Loopback is read by `java.net.URI`**, so a loopback address spelled otherwise (`127.1`, `[0:0:0:0:0:0:0:1]`),
+  which the URL standard rewrote to one the oracle took, is refused: stricter, never looser.
+- **`--check` needs `--encodings`**, exit 2 with the usage, now that `draft` alone is the model's.
+
+Tests: `ModelImportTest` (the made-up scroll kind drafted by a fake model through `importSource`: every branch of the
+run, an answer whose review is not JSON then one passed, one cut off, one not JSON and one rejected, one passed for a
+scroll the reader refuses, a review with a problem, one cut off and an answer not reviewed; the drafts, summary and
+every request sent compared with the oracle's `scrolls-model.ts` over the same answers; and a model that cannot be
+asked stopping the run), `LlamaClientTest` (the oracle's own table of addresses, the request's body as the oracle
+sends it, through a llama-server faked on this machine, the replies read and refused, a timeout rounded to seconds,
+a server gone), `JsonValueTest`, `ModelDraftCommandTest` (the invented spell book drafted by the command with a fake
+model giving the answers the oracle's `model-draft.ts` gave its own command through a fake llama-server: every draft,
+the output and every request, 90, the prompts with the encodings in plain English among them; the server and
+`--allow-remote` handed to the client; a server off this machine and a model that cannot be asked, exit 1),
+`EncodingWordsTest` (eight invented encodings, every branch of the plain English, from the oracle's
+`describeEncoding`), `EncodingsCheckTest`'s `--show` over the book and the clean one (the books skill's script run with
+`SHOW=1` over the same setup as `encodings.sh`), `SpellJobTest` (mechanics written by hand taken ahead of time, never
+from a model, as the oracle's two checks say; dice of a die the rules don't roll and creature types not the rules'
+own, told as the oracle told them; a verdict's quote matched by its words whatever its case and punctuation; the
+schemas' hashes), `ProvidedSpellTest` (refusals at their place in the format), and `DraftCommandTest`'s refusals. Mutation pass: of 26 planted
+defects 24 killed at once; the two survivors (a review cut off but JSON judged, and a model's answer with mechanics
+written by hand taken) are killed now by a review cut off after whole JSON among the scrolls' answers and by
+`SpellJobTest`, and a third planted after (a number not in JSON's form read) by `JsonValueTest`: 29 planted, 29 killed.
+An independent review then found four differences from the oracle (a creature type not the rules' own taken, dice the
+reader refuses told by the probe's path, literals in another case and raw control characters read as JSON, the schema
+pinned by no test), an h2c upgrade asked of the server, and two survivors (a quote matched by its letters in lower
+case, a status of 201 refused), each now with a test. The mutation check after: 15 planted (the two survivors, the
+HTTP version, four in `jsonValue`'s new checks, the creature type check and six in `toldInFormat`): 13 killed, two
+of them only by tests added for them (an escape that never ends, a scaling's refusal left at the probe's path); the
+two that survived (dice read from an amount as well as at their own path, and repeated problems dropped) were code no
+case needed, and are gone, so a die given twice is told twice, as the oracle told it.
+
+**Checked over the books** (replay): no recorded model answers exist in the books (`books/import`, `books/audit` and
+the save-book skill hold none), so the four books with spell encodings and a spell text (Heroes of Faerûn, the
+Player's Handbook, Tasha's, World of Warcraft) were drafted with no encodings by the oracle and by the port, each into
+a shelf of its own over `ts-final`'s plugins, against one fake llama-server on this machine (Node) that answers each
+spell with its encoding from the book's encodings file (`{encoding: null}` for one written by hand or none) and passes
+every review, both through their real llama clients: all 500 drafts (19, 391, 21, 69) and the 4 reports identical, the
+command's output identical, and every request's body (249 over the four books, 220 asking for an encoding and 29 reviews)
+identical byte for byte by SHA-256, the 7.6 MB schema among them.
+
 ## Slice 10, first part: families, links and the SRD's originals
 
 D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
@@ -602,7 +716,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     oracle's importer, D&D's import code and `yaml`'s writer (slice 0's inventory, with the ones built at run time)
     compiled through the new `JsRegex`: one of them is refused for it (the other refused is one of slice 0's own edge
     cases, `(?=(a))?b`, in no parser), the save's area (`(?:,?[^.]*?)?` before the
-    shape, so "a 15-foot cone of fire or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
+    shape, so "a 15-foot cone of sparks or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
     pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
     tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
     with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
@@ -1069,11 +1183,11 @@ C3) were not part of this fix.
 **Books check after the fixes** (`<scratchpad>/fixpm/`, today's srd52 in a real folder, against the review's drafts
 over the same srd52 spells): 1,240 of the 1,514 drafts identical; 274 differ, on 15 pages, every one by (a), (b) or
 (c). 269 differ only by (b)'s notes (529 in all, 458 "no combat use" and 71 "not automated": Mage Hand, Prestidigitation,
-Plane Shift, Thaumaturgy, Teleport, Alter Self, Animate Dead, …). The baelnorn differs by (a): Dimension Door, Scrying
-and Clone cast from its 2/Day and 1/Day tiers, its text holding those lines, and (b)'s notes for the rest. Four Curse
-of Strahd casters differ by (c), only in the dice, beside (b)'s notes: Strahd's Ray of Frost 2d8 at 9th level,
-Ezmerelda's Fire Bolt 2d10 at 7th, and Baba Lysaga's Acid Splash 3d6 and Fire Bolt 3d10 and Madam Eva's Sacred Flame
-3d8 at 16th. Every other summary line is identical on every page.
+Plane Shift, Thaumaturgy, Teleport, Alter Self, Animate Dead, …). `arcana-unleashed:monster/baelnorn` differs by (a): three spells cast from its 2/Day and 1/Day tiers, its text
+holding those lines, and (b)'s notes for the rest. Four `curse-of-strahd-rules` casters differ by (c), only in the
+dice, beside (b)'s notes: `strahd-von-zarovich`'s Ray of Frost 2d8 at 9th level, `ezmerelda-d-avenir`'s Fire Bolt
+2d10 at 7th, and `baba-lysaga`'s Acid Splash 3d6 and Fire Bolt 3d10 and `madam-eva`'s Sacred Flame 3d8 at 16th. Every
+other summary line is identical on every page.
 
 - **(d) A spell the rules mark for outside a fight is an action marked for one.** The oracle (`monster-spells.ts`)
   made an action of any listed spell whose resolution does something, and read `outOfCombat` only to word an entry
@@ -1101,9 +1215,10 @@ own mark kept on a triggered spell, the marked spell dropped as before, a left-o
 **Books check of (d)** (`<scratchpad>/ooc2/`, `parse --kind monsters` over the 32 saved pages, the srd52 copy of the
 first books check of (d) in a real folder). Against the books' rules data (re-roll-books d93690a4): every one of its 157
 marked actions (154 `scene`, 3 `true`) is drafted identical, mark and key order included; the 5 Feather Fall reactions
-(githzerai monk, psion and zerth, aarakocra aeromancer, lyrandar scion) are not drafted, as D&D's `doesSomething` counts
-no `slowFall` effect as acting, so the spell is left out, told "no combat use" (the githzerai's) or its Reactions entry
-"not automated" whole (the aarakocra's and the scion's). The drafts hold 455 more marked actions the books' data does
+(`monster-manual`'s `githzerai-monk`, `githzerai-psion`, `githzerai-zerth` and `aarakocra-aeromancer`,
+`eberron-forge-of-the-artificer`'s `lyrandar-scion`) are not drafted, as D&D's `doesSomething` counts no `slowFall`
+effect as acting, so the spell is left out, told "no combat use" (the first three) or its Reactions entry "not
+automated" whole (the other two). The drafts hold 455 more marked actions the books' data does
 not: 334 in 149 monsters it encodes without them (Detect Magic 81, Detect Thoughts 50, Scrying 26, Minor Illusion 26,
 ...), and 121 in 47 drafts with no rules file. Against the parser before (d) (`<scratchpad>/ooc/base`): 1,400 of 1,514
 drafts identical; 114 differ, by 134 actions that gain `outOfCombat: scene` and nothing else (Minor Illusion 51, Major
@@ -1174,15 +1289,34 @@ Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not aut
 Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
 may cast more than one of them), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
 
+## Book wording out of the parsers' patterns
+
+A deliberate difference from `ts-final`, with no change to what any book reads as. Some of the monster parsers'
+patterns (one-off traits and actions, reactions, legendary actions, riders, defences, area traits, boons, slaying
+saves, the older classes' title) and a few of their comments spelled out a book's sentence word for word. Each is cut
+down to the game terms, numbers and structure it keys on, with the wording between them a free span (`[^.]*?`, `[^.]+`)
+under the same captures and anchors; the comments tell the shape in made-up words. The TypeScript importer keeps its
+patterns until its stage 8 removes it.
+
+Checked over every book in `books` with a saved page or library (32 pages, 33 libraries): `library`, `extract`, `parse`
+of all nine kinds from each page and from each library, and `split` of each of the 10 spell texts, 659 steps a side on a copy of the
+shelf, before and after: every exit code, message and file written byte-identical (21,882 files, manifests equal).
+
+The fixtures that had to repeat those sentences (`oneoffs/`, `reactions/entries.json`, `monsters/traits.json`,
+`readers/attacks.json`, `pages/ember-bestiary.html`, `shapes.json`'s inputs) are rewritten in made-up words that still
+read the same, and a few book names in them (a feat, two spells, three monster traits) are made-up ones. Every Kotlin
+read is unchanged but the renamed names and the rewritten text echoed in `monsters/ember-bestiary.*` and `shapes.json`.
+Where an expected read came from the oracle, the frozen TypeScript, still keyed on the book's words, may read the new
+wording otherwise; the expected value stays the Kotlin read. The oracle scripts under `oracle/` are not edited, so
+`printings.ts` and `shapes.ts` still name the old inputs.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
 - Slice 20.
-- Slice 24: the llama client and `importSource`'s model path (`draft` without `--encodings`), with the verifier's
-  plain English of an encoding (`describeEncoding`), which `--check`'s `SHOW=1` printed.
-- Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
-  the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
+- Slice 13 (eval): it runs `importSource` through the model over the SRD's spells; slices 22 to 24 are in, so it waits
+  only on the run's content (R2). It will want each answer's tokens and time, which `ModelResponse` leaves out.
 - `RulesRead` handing an entry as its file writes it (asked of the rules session), so `writtenEntries` need not read
   the plugins a second time.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

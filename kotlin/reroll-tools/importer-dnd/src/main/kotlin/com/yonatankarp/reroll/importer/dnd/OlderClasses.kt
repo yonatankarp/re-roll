@@ -3,9 +3,10 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.numberText
 
-// The classes, subclasses and features of the 2014 books, which print them under plain headings.
+// The classes, subclasses and features of the 2014 books, which print them under plain headings. A class title is one
+// of the twelve class names, in no particular order.
 
-internal val classTitle = JsRegex("^(Barbarian|Bard|Cleric|Druid|Fighter|Monk|Paladin|Ranger|Rogue|Sorcerer|Warlock|Wizard)s?$")
+internal val classTitle = JsRegex("^(Barbarian|Fighter|Paladin|Ranger|Bard|Cleric|Druid|Monk|Rogue|Warlock|Sorcerer|Wizard)s?$")
 private val levelInText = JsRegex("""\b(\d+)(?:st|nd|rd|th) level\b""")
 
 // A later book prints a feature's level on its first line instead: "3rd-level Path of the Ember feature".

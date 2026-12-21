@@ -1,7 +1,7 @@
 {
   "a cone of damage halved on a success": "Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 21 (6d6) Fire damage. Success: Half damage.",
   "a line with its width": "Dexterity Saving Throw: DC 11, each creature in a 15-foot-long, 5-foot-wide Line. Failure: 9 (2d8) Acid damage. Success: Half damage.",
-  "a cone or a line": "From its spear, the ember knight shoots a 15-foot cone of fire or a line of fire 30 feet long. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one.",
+  "a cone or a line": "The ember knight breathes a 15-foot cone of sparks or a line of sparks 30 feet long. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one.",
   "a cylinder read as a sphere": "Constitution Saving Throw: DC 13, each creature in a 20-foot-radius, 40-foot-high Cylinder centered on a point within 90 feet. Failure: 7 (2d6) Thunder damage.",
   "everyone within reach": "Strength Saving Throw: DC 15, each creature within 10 feet. Failure: 8 (1d8 + 4) Bludgeoning damage, and the target has the Prone condition.",
   "two creatures": "Wisdom Saving Throw: DC 13, two creatures the ember witch can see within 60 feet. Failure: The target has the Charmed condition for 1 hour.",
@@ -43,7 +43,7 @@
   "a drain by one type of two": "Constitution Saving Throw: DC 15, one creature within 5 feet. Failure: 6 (1d12) Piercing damage plus 7 (2d6) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the Necrotic damage taken.",
   "a drain on either result": "Constitution Saving Throw: DC 15, one creature within 5 feet. Failure: 13 (3d8) Necrotic damage. Success: Half damage. Failure or Success: The target's Hit Point maximum decreases by an amount equal to the damage taken.",
   "damage to another creature": "Dexterity Saving Throw: DC 13, one creature within 5 feet. Failure: 5 (1d10) Fire damage, and another creature within 5 feet of it takes 5 (1d10) Fire damage.",
-  "an alternative damage left aside": "Strength Saving Throw: DC 13, one creature within 5 feet. Failure: 8 (1d8 + 4) Slashing damage, or 9 (1d10 + 4) Slashing damage if the ember knight is Bloodied.",
+  "an alternative damage left aside": "Strength Saving Throw: DC 13, one creature within 5 feet. Failure: 8 (1d8 + 4) Slashing damage, or 9 (1d10 + 4) Slashing damage while the ember knight is Bloodied.",
   "a flat damage and a minus bonus": "Dexterity Saving Throw: DC 10, one creature within 5 feet. Failure: 3 Fire damage plus 4 (1d8 − 1) Cold damage.",
   "older save with a condition": "The ember spider spits. The target must succeed on a DC 12 Constitution saving throw or take 7 (2d6) poison damage and be poisoned for 1 hour.",
   "older save with no failure": "Each creature within 20 feet must succeed on a DC 13 Wisdom saving throw or nothing.",

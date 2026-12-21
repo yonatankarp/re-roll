@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.draft
 
+import com.yonatankarp.reroll.importer.json.jsonLine
 import com.yonatankarp.reroll.importer.value.Value
 
 /** A scroll as a book's text gives it, one a line: `<name>: <words>`, which cannot be drafted with no words. */
@@ -9,7 +10,7 @@ class ScrollSource(override val name: String, val words: String, override val te
 }
 
 /**
- * A rule system made up for the tests, which drafts scrolls: an encoding gives a scroll its power, a reviewed scroll
+ * A rule system made up for the tests, which drafts scrolls: an encoding or a model gives a scroll its power, a reviewed scroll
  * with the same words lends its automation, and its reader refuses a name longer than twelve letters and words with a
  * number in them.
  */
@@ -44,6 +45,32 @@ private object ScrollKind : ImportKind<ScrollSource> {
         } else {
             Checked.Rejected(listOf("A power must be a number.", "A scroll needs its power."))
         }
+
+    // A model is asked a scroll's power; a power of more than nothing is reviewed, a verdict of `{ok: true}` passing it
+    // and one with a problem telling it.
+    override fun job(source: ScrollSource) = ModelJob(
+        system = "You write a scroll's power.",
+        prompt = "Scroll: ${source.name}\n${source.words}",
+        schema = Value.Mapping(listOf("type" to Value.Text("object"), "properties" to Value.Mapping(listOf("power" to Value.Mapping(listOf("type" to Value.Text("number"))))))),
+        maxTokens = 64,
+        validate = { validateProvided(it, source) },
+        review = JobReview(
+            name = "mechanics",
+            system = "You check a scroll's power.",
+            schema = Value.Mapping(listOf("type" to Value.Text("object"))),
+            applies = { (((it as? Value.Mapping)?.get("power") as? Value.Number)?.number ?: 0.0) > 0 },
+            prompt = { "Is ${jsonLine(it)} right for ${source.name}?" },
+            judge = { verdict ->
+                val read = verdict as? Value.Mapping
+                val problem = read?.get("problem") as? Value.Text
+                when {
+                    read?.get("ok") == Value.Flag(true) -> Verdict.Passed
+                    problem != null -> Verdict.Problem(problem.text)
+                    else -> Verdict.Unreadable
+                }
+            },
+        ),
+    )
 
     override fun matchesReference(source: ScrollSource, reference: Value): Boolean =
         ((reference as? Value.Mapping)?.get("text") as? Value.Text)?.text == source.words

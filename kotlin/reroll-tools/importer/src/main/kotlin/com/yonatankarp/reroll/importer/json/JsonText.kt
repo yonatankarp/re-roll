@@ -9,7 +9,11 @@ import com.yonatankarp.reroll.importer.value.numberText
  */
 fun jsonText(value: Value): String = StringBuilder().also { it.write(value, "") }.toString()
 
-private fun StringBuilder.write(value: Value, indent: String) {
+/** [value] as JSON on one line, with no space between its parts. */
+fun jsonLine(value: Value): String = StringBuilder().also { it.write(value, null) }.toString()
+
+// [indent] is null where the value is written on one line.
+private fun StringBuilder.write(value: Value, indent: String?) {
     when (value) {
         is Value.Text -> quoted(value.text)
         is Value.Number -> append(if (value.number.isFinite()) numberText(value.number) else "null")
@@ -18,15 +22,20 @@ private fun StringBuilder.write(value: Value, indent: String) {
         is Value.Sequence -> members('[', ']', value.items, indent) { item, inner -> write(item, inner) }
         is Value.Mapping -> members('{', '}', value.entries, indent) { (name, item), inner ->
             quoted(name)
-            append(": ")
+            append(if (inner == null) ":" else ": ")
             write(item, inner)
         }
     }
 }
 
-private fun <T> StringBuilder.members(open: Char, close: Char, members: List<T>, indent: String, member: StringBuilder.(T, String) -> Unit) {
+private fun <T> StringBuilder.members(open: Char, close: Char, members: List<T>, indent: String?, member: StringBuilder.(T, String?) -> Unit) {
     append(open)
-    if (members.isNotEmpty()) {
+    if (indent == null) {
+        members.forEachIndexed { index, item ->
+            if (index > 0) append(',')
+            member(item, null)
+        }
+    } else if (members.isNotEmpty()) {
         val inner = "$indent  "
         members.forEachIndexed { index, item ->
             append(if (index == 0) "\n" else ",\n").append(inner)

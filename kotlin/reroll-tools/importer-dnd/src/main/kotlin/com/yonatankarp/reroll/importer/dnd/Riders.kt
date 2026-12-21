@@ -38,7 +38,7 @@ fun riderEffects(text: String): List<Value> {
     return effects
 }
 
-private val markedAsPrey = JsRegex("""\bhas Advantage on attack rolls against the target until the (?:start|end) of [^.]+? next turn\b""")
+private val markedAsPrey = JsRegex("""\bhas Advantage on attack rolls against the target\b[^.]*? until the (?:start|end) of [^.]+? next turn\b""")
 
 /**
  * What happens on either result of a save: the riders above, or Advantage on attacks against the target until a turn

@@ -40,14 +40,34 @@ class ProvidedSpellTest {
     }
 
     @Test
-    fun `an amount with nothing in it is refused by the reader before any check of its own`() {
+    fun `an amount with nothing in it is refused by the reader before any check of its own, at its place in the format`() {
         // Given
         val written = "encoding:\n  targeting: { creatures: 1, range: 60, side: ally }\n" +
             "  resolution: { kind: automatic, effects: [{ kind: modifier, duration: instantaneous, modifier: { kind: bonus, to: attacks, amount: {} } }] }\n"
-        val expected = null to listOf("activation.resolution.effects.0.modifier.amount: not written in any way allowed here")
+        val expected = null to listOf("encoding.resolution.effects.0.modifier.amount: not written in any way allowed here")
 
         // When
         val actual = checked(written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scaling the reader refuses is told at its place in the format and dice it refuses as dice the text does not write`() {
+        // Given
+        val written = "encoding:\n  targeting: { creatures: 2, range: 60, side: enemy, within: 30 }\n" +
+            "  resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: lightning }, " +
+            "{ amount: { dice: 1d7 }, type: lightning }, { amount: { dice: 1d7 }, type: lightning }] }\n" +
+            "  upcast: { perSlotLevel: { addDice: 1d7 } }\n"
+        val expected = null to listOf(
+            "The dice 1d7 don't appear in the spell's text.",
+            "The dice 1d7 don't appear in the spell's text.",
+            "encoding.upcast.perSlotLevel.addDice",
+        )
+
+        // When
+        val actual = checked(written).let { (taken, problems) -> taken to problems.map { it.substringBefore(": ") } }
 
         // Then
         assertEquals(expected, actual)

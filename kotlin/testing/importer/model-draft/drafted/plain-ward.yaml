@@ -1,0 +1,17 @@
+sourceHash: ef57e59f54760974d9a82bbee6ec5add
+status: textOnly
+notes: []
+entry:
+  id: ember-spells:spell/plain-ward
+  name: Plain Ward
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: Self
+  components: V, S
+  duration: instantaneous
+  text: You gain 1d6 Temporary Hit Points.
+  automation: text

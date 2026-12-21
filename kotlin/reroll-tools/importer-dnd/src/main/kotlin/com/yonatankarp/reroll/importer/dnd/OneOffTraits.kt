@@ -98,9 +98,9 @@ private fun applyCondition(condition: String, duration: Value, endsOnDamage: Boo
 // The damage type of the spells a cast rider is printed for.
 private val SPELL_DAMAGE = mapOf("Witch Bolt" to "lightning")
 
-private val bloodiedSurvivor = JsRegex("""\bregains (\d+) Hit Points at the start of each of its turns if it is Bloodied\b""")
+private val bloodiedSurvivor = JsRegex("""\bregains (\d+) Hit Points at the start of each of its turns\b[^.]*? if it is Bloodied\b""")
 private val metabolism = JsRegex(
-    """^At the start of each of its turns, if [^.]+ has at least 1 Hit Point, it regains (\d+) Hit Points and can end one condition on itself\b""",
+    """^At the start of each of its turns, if [^.]+ has at least 1 Hit Point, [^.]*?\bregains (\d+) Hit Points\b[^.]*?\bend one condition on itself\b""",
 )
 private val whileBloodiedHas = JsRegex("""^While Bloodied, [^.,]+? has (.+?)\.?$""")
 private val advantageOnSaves = JsRegex("^Advantage on saving throws$")
@@ -108,20 +108,20 @@ private val conditionImmunities = JsRegex("""^Immunity to the (.+?) conditions?$
 private val listBreak = JsRegex(""",? and |, """)
 private val resistances = JsRegex("""^Resistance to (.+?) damage$""")
 private val fortitude = JsRegex(
-    """^If damage reduces [^.]+ to 0 Hit Points, it makes a Constitution saving throw with a DC of 5 plus the damage taken,? unless the damage is (\w+) or from a Critical Hit\b""",
+    """^If damage reduces [^.]+ to 0 Hit Points, it makes a Constitution saving throw\b[^.]*?\bDC of 5 plus the damage\b[^.]*?\bunless the damage is (\w+)\b[^.]*?\bCritical Hit\b""",
 )
 private val sleepless = JsRegex("""\bmagic can[’']t put [^.]+ to sleep\b""", "i")
-private val charmSaves = JsRegex("""Advantage on saving throws (?:it makes )?to avoid or end the Charmed condition""", "i")
+private val charmSaves = JsRegex("""Advantage on saving throws (?:it makes )?to avoid\b[^.]*?\bthe Charmed condition""", "i")
 private val proneDeficiency = JsRegex(
-    """^If [^.]+ receives the Prone condition, roll a die\. On an odd number, it has the Incapacitated condition\. At the end of each of its turns, [^.]+ makes a DC (\d+) (\w+) saving throw\b""",
+    """^If [^.]+ receives the Prone condition, roll a die\. [^.]*?\bodd\b[^.]*?, [^.]+ Incapacitated condition\. [^.]+, [^.]+ makes a DC (\d+) (\w+) saving throw\b""",
 )
 private val dispelled = JsRegex(
-    """^If targeted by dispel magic, [^.]+ must succeed on a Constitution saving throw against the caster[’']s spell save DC or fall unconscious\b""",
+    """^If targeted by dispel magic, [^.]+ must succeed on a Constitution saving throw\b[^.]*?\bor fall unconscious\b""",
     "i",
 )
 private val firstInInitiative = JsRegex("""\bat the start of combat\b[^.]*\bhas advantage on its initiative roll\b""", "i")
 private val castSurge = JsRegex(
-    """^When [^.]+ casts ([^,]+), roll (1d\d+)\. On an even number, [^.]+ gains a number of Temporary Hit Points equal to the number rolled\.""",
+    """^When [^.]+ casts ([^,]+), roll (1d\d+)\. On an even number, [^.]+ gains\b[^.]*?\bTemporary Hit Points equal to the number rolled\.""",
 )
 private val otherCreatures = JsRegex("""\bup to (\w+) other creatures\b""")
 private val slowedByDamage = JsRegex(
@@ -141,10 +141,10 @@ private val frighteningAppearance = JsRegex(
     """^(\w+) Saving Throw: DC (\d+), any ((?:\w+ or )?\w+) that starts its turn within (\d+) feet of [^.]+?\. Failure: The target has the (\w+) condition until the start of its next turn\. Success: The target is immune\b""",
 )
 private val deathCurse = JsRegex(
-    """^(\w+) Saving Throw: DC (\d+), each creature in a (\d+)-foot Emanation originating from [^.]+? when it dies\. Failure: The target is cursed\. While cursed, the target has the ((?:\w+ and )?\w+) conditions?\b""",
+    """^(\w+) Saving Throw: DC (\d+), each creature in a (\d+)-foot Emanation originating from [^.]+? when it dies\. Failure: [^.]+ cursed\. While cursed, [^.]+ has the ((?:\w+ and )?\w+) conditions?\b""",
 )
 private val cursedEscape = JsRegex(
-    """\bdrops to 1 Hit Point and teleports to [^.]+?\..*?\beach creature within (\d+) feet of the space it left is cursed\. Until the curse ends, a creature has Disadvantage on ability checks and saving throws\b""",
+    """\bdrops to 1 Hit Point and teleports to [^.]+?\..*?\beach creature within (\d+) feet of [^.]+ is cursed\. [^.]+ Disadvantage on ability checks and saving throws\b""",
 )
 private val manyHeads = JsRegex(
     """^The [^.]+ has (\w+) heads\. Whenever [^.]+ takes (\d+) damage or more on a single turn, one of its heads dies\..*?\bgrows (\w+) heads for each of its heads that died\b[^.]*?\bunless it has taken (\w+) damage\b.*?\bregains (\d+) Hit Points\b""",
@@ -155,21 +155,20 @@ private val missileProof = JsRegex(
 )
 private val unhurtBy = JsRegex("""^If [^.]+ is subjected to (\w+) damage, it is unhurt\b""", "i")
 private val succumbs = JsRegex(
-    """^If reduced to 0 Hit Points, [^.]+ succumbs to lycanthropy\. Her statistics are replaced by those of the (\w+) stat block\b.*\brevives\b[^.]*\bwith all her Hit Points\b""",
+    """^If reduced to 0 Hit Points, [^.]+ succumbs to lycanthropy\. [^.]+ replaced by [^.]+ the (\w+) stat block\b.*\brevives\b[^.]*\bwith all her Hit Points\b""",
     "s",
 )
 private val revivesWithBoon = JsRegex(
-    """^If damage reduces [^.]+ to 0 Hit Points, it receives a random boon\..*\brevives at the start of its next turn with half its Hit Points\b""",
+    """^If damage reduces [^.]+ to 0 Hit Points, [^.]*?\brandom boon\..*\brevives at the start of its next turn\b[^.]*?\bhalf its Hit Points\b""",
     "s",
 )
 
 private fun traitPassives(name: String, text: String): List<Value>? {
-    // "regains 10 Hit Points at the start of each of its turns if it is Bloodied and has at least 1 Hit Point"
+    // Hit Points regained each turn while it is Bloodied.
     bloodiedSurvivor.find(text)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }?.let { hp ->
         return listOf(whileBloodied(mapping("kind" to "regeneration".text, "hp" to hp.toDouble().number, "stoppedBy" to sequence())))
     }
-    // "At the start of each of its turns, if … has at least 1 Hit Point, it regains 10 Hit Points and can end one
-    // condition on itself."
+    // Hit Points regained each turn while it has any, with one condition it may end on itself.
     metabolism.find(text)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }?.let { hp ->
         return listOf(mapping("kind" to "regeneration".text, "hp" to hp.toDouble().number, "stoppedBy" to sequence(), "cures" to true.flag))
     }

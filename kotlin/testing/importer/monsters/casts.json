@@ -87,7 +87,7 @@
   },
   "a kind no creature type names": {
     "kind": "cast",
-    "text": "The ember mage casts Beast Bond (snakes only).",
+    "text": "The ember mage casts Kin Bond (snakes only).",
     "use": {
       "cost": [
         "action"
@@ -101,7 +101,7 @@
   },
   "a self only limit is kept": {
     "kind": "cast",
-    "text": "The ember mage casts Beast Bond (self only).",
+    "text": "The ember mage casts Kin Bond (self only).",
     "use": {
       "cost": [
         "action"

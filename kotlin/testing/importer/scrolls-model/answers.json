@@ -1,0 +1,16 @@
+[
+  { "text": "{\"power\":3}", "finishReason": "stop" },
+  { "text": "fine", "finishReason": "stop" },
+  { "text": "{\"power\":3}", "finishReason": "stop" },
+  { "text": "{\"ok\":true}", "finishReason": "stop" },
+  { "text": "{\"pow", "finishReason": "length" },
+  { "text": "high power", "finishReason": "stop" },
+  { "text": "{\"power\":\"high\"}", "finishReason": "stop" },
+  { "text": "{\"power\":5}", "finishReason": "stop" },
+  { "text": "{\"ok\":true}", "finishReason": "stop" },
+  { "text": "{\"power\":2}", "finishReason": "stop" },
+  { "text": "{\"problem\":\"Too strong for a veil.\"}", "finishReason": "stop" },
+  { "text": "{\"power\":1}", "finishReason": "stop" },
+  { "text": "{\"ok\":true}", "finishReason": "length" },
+  { "text": "{\"power\":0}", "finishReason": "stop" }
+]
