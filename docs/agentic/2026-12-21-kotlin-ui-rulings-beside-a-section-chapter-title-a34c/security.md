@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 1 |
+| Rounds | 2 |
 
 ## Round 1: passed
 
@@ -21,3 +21,19 @@ Security-wise, this change is safe to ship. Both paths the general reviewer poin
 ### Suggestions
 
 - **Ruling file containment is lexical only, so a symlink inside a book folder could point outside it** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt:20`): The check at lines 18–24 normalises the path and tests `startsWith(folder)`, but it never resolves symlinks. Suppose a book folder contains a symlink, either placed there by hand or carried in an archive by an installer that keeps symlinks. A rulings.json entry whose `file` goes through that symlink would then pass the check, and the reader would show text from outside the book. The only harm is local reading and display of text, and no production code calls FolderRulingsSource yet (U11 will wire it up), so nothing can reach this today. — Fix: When U11 wires this in, compare real paths: call `toRealPath()` on the folder and on the resolved file, then check `startsWith`, and return null if the file is missing.
+
+## Round 1: passed
+
+2026-12-21 22:38:04 UTC · strong (high), opus
+
+I found nothing that blocks shipping. FolderRulingsSource normalizes each ruling's file path and checks it starts with the book folder, so `..` segments and absolute paths can't escape. It also isn't wired into the app yet. Chapter picture paths go through PicturePath.parse, which rejects `..`, backslashes, colons and control characters. The seen-chapters file is a fixed path next to the saves, and only presentation state goes into it.
+
+### Trigger
+
+- kotlin/docs/classes/reroll-adapters/input/ui-compose/ui.library.md: +[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+- kotlin/docs/classes/reroll-application/port/application.port.input.library.md: +[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+- reviewer: FolderRulingsSource builds file paths from each book's rulings.json and reads them; a guard (normalize plus startsWith) blocks paths that escape the book folder, and a new seen-chapters file is written next to the saves.
+
+### Suggestions
+
+- **The containment check is lexical, so a symlink inside a book folder can still point the ruling read outside it** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt:24`): A book whose rulings.json names a file that is a symlink inside the book folder (for example `link.md -> ~/.ssh/config`) passes the normalize-and-startsWith check, because normalize() doesn't follow links. readText then follows the link, and the target's text could be shown in the Rulings drawer. The impact is small: the reader only shows the text locally to the same user, books are content the user installed themselves, and this class isn't wired into the app yet (U11 will place it). — Fix: Before reading, compare real paths: `path.toRealPath().startsWith(folder.toRealPath())`, and catch IOException. Or open the file with LinkOption.NOFOLLOW_LINKS. Do this when U11 wires the source in.

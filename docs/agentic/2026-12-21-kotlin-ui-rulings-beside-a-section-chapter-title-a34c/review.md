@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 5 |
+| Rounds | 6 |
 
 ## Round 1: 32 blocking, sent back to the build
 
@@ -321,3 +321,52 @@ The blocking key-name problem from the last round is fixed. `KeyHint` now draws 
 - **Book-text rendering is private to the drawer** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): R2 asks that rulings use the same book-text rendering as the rest of the reader. `BookText` and its emphasis stripping are private, so U11's reader would need its own. Making it internal and shared now would keep them the same.
 - **Unused imports left from tests moved elsewhere** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/kotlin/com/yonatankarp/reroll/ui/board/ChapterPlateTest.kt`): `Key`, `isFocused`, `performKeyInput` and `pressKey` are imported but unused; the Esc and number-key cases live in PlayChapterPlateTest. Remove them.
 - **No in-memory SeenChapters as the plan described** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/table/RunCases.kt`): Plan step 6 asked for an in-memory SeenChapters for tests and the headless app. The change leaves `chapters` nullable and defaulting to null, and tests use object literals. This is harmless (the headless app draws no UI), but a shared in-memory implementation would avoid repeated fakes.
+
+## Round 1: passed
+
+2026-12-21 22:37:25 UTC · strong (high), opus
+
+The change builds all three pieces in the Kotlin UI as the spec and plan say. First, a Rulings port and service with a reader for installed books and the drawer; placing the drawer in the book reader is left to U11, as planned. Second, a chapter title page shown once per run, keyed on adventure plus starting seed and kept in a file outside the saves. Third, shortcut names on desktop controls with the platform's modifier, and none on Android. Every criterion and named test is present. The test files are split up and the names differ slightly from the plan, but they check what the plan asks. The remaining findings are suggestions only.
+
+### Acceptance criteria
+
+- ✓ **AC1**: RulingsService.on/read and headingPart. RulingsOnAndReadTest: read(loud) returns only the 'Is Hush loud?' part. RulingsServiceTest: the part runs to the next heading at the same level. RulingsListTest: 'Rulings (1)' opens to list the heading.
+- ✓ **AC2**: RulingsService.on uses flatMap over every book's rulings map. RulingsOnAndReadTest lists both refs. RulingsListTest and RulingsDrawerTest show 'Rulings (2)'.
+- ✓ **AC3**: RulingsDrawer returns early when refs is empty. RulingsDrawerTest `a section without rulings has no drawer`; RulingsOnAndReadTest gives an empty list for an unruled section.
+- ✓ **AC4**: RulingsService returns Unreadable when section() is null or the heading isn't found. FolderRulingsSource returns null on a missing book, a path outside the book folder or an IOException. RulingsDrawerTest shows UNREADABLE for one ruling after the other was read.
+- ✓ **AC5**: RulingsOnAndReadTest: on() reads nothing. RulingsDrawerTest: nothing is read when the drawer opens, and each ruling is read once after three toggles.
+- ✓ **AC6**: BoundSession.chapter comes from Presentation.chapterPicture, read from the art index's `chapter` entries. PlayHolder builds ChapterOpening with the adventure title and scene title. ChapterPlate shows both titles and the picture. Tests: ChapterOpeningTest, ChapterPlateTest, ChapterPlatePictureShownTest, PlayChapterHolderTest.
+- ✓ **AC7**: ChapterOpeningService keys runs by adventure and seed; SeenChaptersFile keeps them in a file next to the saves. ChapterOpeningTest covers undo, an earlier save and a fresh SeenChaptersFile (relaunch). PlayChapterHolderTest covers taking up the same run again.
+- ✓ **AC8**: ChapterOpeningTest `a run started again shows it again`: RestartRunService with RandomSeeds gives a new run.
+- ✓ **AC9**: Play.kt shows ChapterPlate instead of FirstSight while chapter != null; PlayHolder carries waiting foes forward. PlayChapterThenFoeTest.
+- ✓ **AC10**: Play's onPreviewKeyEvent handles Esc and calls putAwayTheChapter. PlayHolder drops the chapter when the session changes. ChapterPlate closes on a tap anywhere and its Continue can't take focus. PlayChapterPlateTest covers Esc, a press, and a number key that answers and closes it.
+- ✓ **AC11**: PlayHolder guards with page.making == null, and the chapter is null without chapter art. PlayChapterPlateTest `a scene with no chapter picture puts none up` and `none goes up while a hero is made`; ChapterOpeningTest asserts null during creation.
+- ✓ **AC12**: KeyNames.command gives ⌘X or Ctrl+X; Desktop.kt provides it from os.name. The menu adds 'Save game' with ⌘S on desktop, plus Load and Undo keys; the Journal and Party controls name their keys in a KeyTip; the plates' Continue shows the Esc keycap. Tests: KeyNamesTest, KeyNamesEscTest, ShortcutControlsTest, ShortcutScreenTest, TooltipWordsTest. The Kotlin UI names the Character control 'Party'.
+- ✓ **AC13**: FrameShortcut lists S, L, Z, J, I, + and −. ShortcutNamesTest checks that the set barKeys and TextSize take equals FrameShortcut's letters. Controls pass `command`, wired to the same intents.
+- ✓ **AC14**: MenuItems hides Undo when undoForbidden, which PlayBar sets from page.unforgiving && !undoable. A disabled button names no key. ShortcutScreenTest `a difficulty that takes nothing back...`; ShortcutControlsTest `undo names no key...`.
+- ✓ **AC15**: BookButton, BarButton, Tab and Vitals set contentDescription to [label, key]. Keycap clears its semantics and the KeyTip text is cleared. ShortcutControlsTest asserts the exact list and that no separate key text exists.
+- ✓ **AC16**: The androidMain platformKeyNames is null, so BookButton, BarButton, Tab, Vitals, KeyHint and ZoomKeyHint name nothing. ShortcutScreenTest finds no node naming a key; ShortcutLabelsTest gives ['Save'] with null names; NoKeyHintsTest covers the shelf; ChapterPlateTest covers the Esc keycap.
+- ✓ **AC17**: Picture tests for the drawer (desktop and phone), the chapter plate (desktop, phone upright and sideways) and the shortcut names (menu on desktop and phone, tooltip on desktop). Per decision 3, Linux CI records the baselines.
+
+### Planned tests
+
+- ✓ **frame/KeyNamesTest**: KeyNamesTest (⌘S, Ctrl+S, null without a platform); Esc with no modifier is in KeyNamesEscTest.
+- ✓ **frame/ShortcutNamesTest**: ShortcutNamesTest checks that the Ctrl letters A–Z plus + and − taken by barKeys/TextSize equal FrameShortcut's letters.
+- ✓ **frame/ShortcutLabelsTest**: Split across ShortcutLabelsTest, ShortcutControlsTest, ShortcutScreenTest and TooltipWordsTest: ⌘ and Ctrl+ menu keys, Journal and Party tooltip text, no Undo or ⌘Z when undo is forbidden, the key spoken once, and nothing named with null names.
+- ✓ **board/ChapterPlateTest**: ChapterPlateTest (titles, tap, Continue, no Esc without names) and ChapterPlatePictureShownTest (picture drawn); Esc, an answered choice, a number key and the null case are in PlayChapterPlateTest.
+- ✓ **table/PlayChapterThenFoeTest**: PlayChapterThenFoeTest: the title page shows first, then the foe plate once it closes.
+- ✓ **ChapterOpeningTest**: In reroll-app/desktop jvmTest rather than the application module (it uses the real shipped content): chapter after creation and null during it; still seen after undo, an earlier save and a new SeenChaptersFile; shown again after restart.
+- ✓ **SeenChaptersFileTest**: reroll-app/desktop SeenChaptersFileTest: written, reopened and read back; an unknown run reads empty.
+- ✓ **RulingsServiceTest**: RulingsOnAndReadTest (one or two books, none, Unreadable without the book, nothing read by on()); once-per-first-read is checked in RulingsDrawerTest.
+- ✓ **headingPart cases**: RulingsServiceTest: stops at the same level, continues through a deeper one, null when the heading isn't found.
+- ✓ **library/RulingsDrawerTest**: RulingsDrawerTest (no drawer when empty, read once, Unreadable message) and RulingsListTest ('Rulings (1)' and 'Rulings (2)').
+- ✓ **RulingsDrawerPicturesTest**: Desktop and phone, with the drawer open on a ruling.
+- ✓ **ChapterPlatePicturesTest**: Desktop, phone upright and phone sideways.
+- ✓ **ShortcutNamesPicturesTest**: Menu on desktop, menu on phone with no keys, tooltip on desktop.
+
+### Suggestions
+
+- **The ruling file is read on the UI thread** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt`): `section` is declared `suspend` but calls `readText` without switching dispatcher. `RulingsDrawer` starts `read` from a `LaunchedEffect`, which runs on the UI dispatcher, so the disk read happens on the UI thread. Wrap the read in `withContext(Dispatchers.IO)` (or the app's worker dispatcher) in the adapter or in `RulingsService.read`.
+- **Closing a ruling while it loads, then opening it again, reads it twice** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): The read is a `LaunchedEffect` inside the opened row. Closing the row before `read` returns cancels it, and opening it again starts a new read, which breaks R3's 'once only' whenever the read really suspends (it would after the dispatcher fix above). Start the read from a remembered coroutine scope that survives closing, or remember an in-flight `Deferred` for each ref.
+- **The ruling text renderer is basic** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): No Markdown composable existed in ui-compose, so the drawer has its own private `BookText`. It strips paired emphasis marks and shows lists and tables as raw lines. R6 asks for the book's text 'as the book has them', so when U11 builds the reader, it should share one renderer with the drawer and draw emphasis and lists properly.
+- **A comment is on the wrong constant** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/frame/MenuItems.kt`): The comment 'The Menu's button that takes back the last choice.' now sits above the new `SAVE_GAME` constant instead of `UNDO`. Move it back to `UNDO` and give `SAVE_GAME` its own comment.
