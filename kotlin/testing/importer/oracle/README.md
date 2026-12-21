@@ -1,7 +1,7 @@
-# The oracle behind the monster parser's fixtures
+# The oracle behind the parsers' fixtures
 
-The expected reads of the monster parser's fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
+The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
+`../monsters/`, `../origins/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
 the oracle keeps private, or answer at the spells' seam, so they run in a copy of the oracle with `instrument.patch`
 applied. The patch changes no output: it exports the attack reader and the area-trait reader, and records each call the
 monster parser makes into its pieces, the general readers and the spells' rules (`REC`, a JSON-lines file), which only
@@ -26,6 +26,7 @@ node spells.ts $F/monsters
 node monsters.ts $F/pages/ember-bestiary.html $F/monsters/spell-content.json $F/monsters/ember-bestiary.json
 node monsters.ts $F/pages/ember-oddities.html $F/monsters/spell-content.json $F/monsters/ember-oddities.json
 rm $F/monsters/ember-oddities.yaml $F/monsters/ember-oddities.rules.json
+node origins.ts $F/pages/ember-origins.html $F/origins
 ```
 
 Run over the committed inputs, every output is identical to the committed fixture.
@@ -42,3 +43,8 @@ Run over the committed inputs, every output is identical to the committed fixtur
 page, its monsters (`<page>.monsters.json`, `<page>.monsters.yaml.json`) and every recorded call (`<page>.calls.jsonl`).
 The parity runs feed those calls to the Kotlin readers and compare. It reads `books/`, so it is run locally and its
 output is never committed.
+
+`record-origins-books.ts <pages folder> <out file>` reads every saved page with the origin parsers (species, their
+traits, backgrounds, feats and the features feats grant), with srd52's content ids as `parse` loads them by default,
+and writes each page's reads and each entry's YAML, one JSON line a page and parser, and the ids beside them
+(`<out file>.ids.json`). Local, never committed, like the other.

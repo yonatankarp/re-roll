@@ -521,10 +521,39 @@ Books `audit/importer-review-14-16.md`. Beside the five shapes JsRegex now refus
   regenerable once the TypeScript is gone; a fresh worktree at `ts-final` with its patch applied regenerates every one
   of them byte for byte.
 
+## Slice 18: species, backgrounds and feats
+
+`Origins.kt` in `reroll-tools/importer-dnd`: a page's species (`parseSpeciesFromHtml`, each found by its "X Traits"
+heading under a heading that names it, ends with it or holds a heading of its name: its size, a choice of size kept as
+the first with the printed line in its text, its creature type, Speed and traits), their traits as features
+(`parseSpeciesTraits`, a trait whose whole text is a resistance or a Hit Point increase played, any other as text; the
+labels each book prints traits with, bold italic, italic bold, an older book's labelled fields among them, or plain
+bold where a section has none of those), its backgrounds (`parseBackgroundsFromHtml`, by their ability scores' label:
+the abilities, the feat (a known one where the run's content holds it and the book's own feat does not, an option or
+"any Dark Gift" noted), the skills and the tool), its feats (`parseFeatsFromHtml`, by the line under each one's name,
+an older book's chapter of feats with no such line as general and its racial feats as racial, with the abilities a
+feat raises, `abilityIncreaseOf`), and the feature each feat grants (`parseFeatFeatures`). They read the page through
+slice 9's kit. A Hit Point increase's level terms are one value placed once for each point, so the draft refers back to
+it as the oracle's does. A species printing no number for its Speed has NaN, as the oracle's does.
+
+Not wired to `parse` yet: the command loads the `--requires` plugin's ids for a background's known feats, which waits
+on reading a rules plugin with no adventure (R2). Tested on an invented page (`pages/ember-origins.html`, with invented
+known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
+`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. Mutation pass: all 24 planted
+defects killed, four of them once the page reached a branch it missed (a traits heading that only leads into
+another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that carry
+their line).
+
+**Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
+`parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
+259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
+- Slice 17 (classes, subclasses and features), which reads slice 18's species and feats, then 19 to 21.
+- `parse` for species, backgrounds and feats, with the `--requires` plugin's ids (R2).
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the

@@ -1,0 +1,80 @@
+id: ember-origins:feature/cinderfolk-ember-skin
+name: Ember Skin
+text: You have Resistance to Fire damage.
+automation: full
+passives:
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: fire
+---
+id: ember-origins:feature/cinderfolk-hearth-bond
+name: Hearth Bond
+text: You have Resistance to Fire damage and Cold damage.
+automation: full
+passives:
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: fire
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: cold
+---
+id: ember-origins:feature/cinderfolk-kiln-hardy
+name: Kiln Hardy
+text: Your Hit Point maximum increases by 2, and it increases by 2 again
+  whenever you gain a level.
+automation: full
+passives:
+  - kind: modifier
+    modifier:
+      kind: bonus
+      to: maxHp
+      amount:
+        bonus:
+          add:
+            - &a1
+              kind: level
+            - *a1
+---
+id: ember-origins:feature/cinderfolk-glow
+name: Glow
+text: |-
+  You shed dim light in a 5-foot radius.
+  d4 | Hearth
+  1 | A forge
+automation: text
+---
+id: ember-origins:feature/smoke-ashborn-drift
+name: Drift
+text: You float a little.
+automation: text
+---
+id: ember-origins:feature/flame-ashborn-flare
+name: Flare
+text: |-
+  You flare once a day.
+  After the traits, a note on flames.
+automation: text
+---
+id: ember-origins:feature/old-ones-stone-endurance
+name: Stone Endurance
+text: You shrug off a blow.
+automation: text
+---
+id: ember-origins:feature/plain-kin-keen-nose
+name: Keen Nose
+text: You smell well.
+automation: text
+---
+id: ember-origins:feature/plain-kin-quick-hands
+name: Quick Hands
+text: You are nimble.
+automation: text
+---
+id: ember-origins:feature/clockgnome-gears
+name: Gears
+text: You tick.
+automation: text

@@ -30,16 +30,18 @@ class FixtureCoverageTest {
         Fixture("monsters/casts.json", "monsters/casts.read.json", listOf("SpellBookTest")),
     )
 
+    private val ORIGINS = listOf("species", "species-traits", "backgrounds", "feats", "feat-features")
+
     private fun names(file: String): Set<String> = ((readYamlValue(File(fixtures, file).readText()) as Value.Mapping).entries.map { it.first }).toSet()
 
     @Test
     fun `each fixture keeps its entries`() {
         // Given
-        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9)
+        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11)
 
         // When
         val bestiary = (readYamlValue(File(fixtures, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.size
-        val actual = all.map { names(it.entries).size } + bestiary
+        val actual = all.map { names(it.entries).size } + bestiary + ORIGINS.map { OriginsPage.expectedSlugs(it).size }
 
         // Then
         assertEquals(expected, actual)
@@ -60,14 +62,15 @@ class FixtureCoverageTest {
     @Test
     fun `every entry is named by a test that reads it`() {
         // Given
-        val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet())
+        val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet()) + ORIGINS.map { OriginsPage.expectedSlugs(it).toSet() }
 
         // When
         val named = { names: Set<String>, sources: List<String> ->
             val text = sources.joinToString("\n") { File(tests, "$it.kt").readText() }
             names.filter { "\"$it\"" in text }.toSet()
         }
-        val actual = all.map { named(names(it.entries), it.tests) } + listOf(named(Bestiary.expectedSlugs.toSet(), listOf("MonsterBlocksTest")))
+        val actual = all.map { named(names(it.entries), it.tests) } + listOf(named(Bestiary.expectedSlugs.toSet(), listOf("MonsterBlocksTest"))) +
+            ORIGINS.map { named(OriginsPage.expectedSlugs(it).toSet(), listOf("OriginsTest")) }
 
         // Then
         assertEquals(expected, actual)
