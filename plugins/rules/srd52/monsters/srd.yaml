@@ -16134,6 +16134,7 @@
               type: psychic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Corrupting Touch, which may replace one Claw, takes its own action (weaker).
     - name: Corrupting Touch
       activation:
         cost:
@@ -16157,13 +16158,13 @@
             - kind: applyCondition
               condition: charmed
               duration:
-                minutes: 1
+                minutes: 60
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: poisoned
               duration:
-                minutes: 1
+                minutes: 60
               repeatSave: false
               endsOnDamage: false
             - kind: modifier
@@ -16434,6 +16435,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Lightning Bolt
       activation:
         cost:
@@ -16472,6 +16474,8 @@
             - kind: teleport
               feet: 500
               movement: 0
+    # shortcut: targets-near-each-other: Chain Lightning strikes only its first target; the three more within 30 feet of
+    # it are left out (weaker), as no field keeps them near the first.
     - name: Chain Lightning
       perDay: 1
       activation:
@@ -16479,7 +16483,7 @@
           - action
           - resource: day:chain-lightning
         targeting:
-          creatures: 4
+          creatures: 1
           range: 150
           side: enemy
         resolution:
@@ -16672,13 +16676,16 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: drop
               - kind: applyCondition
                 condition: frightened
                 duration:
                   concentration: true
                   minutes: 1
-                repeatSave: false
+                repeatSave: true
                 endsOnDamage: false
+                flee:
+                  unseen: true
             onSuccess: []
   text: |-
     Medium Undead (Wizard), Neutral Evil
@@ -16811,6 +16818,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Cone of Cold
       perDay: 1
       activation:
@@ -17213,6 +17221,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: Touch's burning on a creature or a flammable object is left out (weaker): no field for burning.
     - name: Touch
       activation:
         cost:
@@ -17299,13 +17308,14 @@
           - action
         targeting:
           creatures: 1
-          range: 100
+          range: 200
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 100
           damage:
             - amount:
                 dice: 1d8
@@ -17399,10 +17409,13 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Constrict, which the Multiattack also uses, takes its own action (weaker).
+    # shortcut: grapple-count: one creature held at a time (oneTarget), its one tail; a new hold ends the old one.
     - name: Constrict
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -17575,6 +17588,8 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: long-interval-save: Petrified lasts 1 minute rather than until cured, and the medusa's save against its
+    # own reflection is left out (weaker).
     - name: Petrifying Gaze
       recharge: 5
       activation:
@@ -18175,6 +18190,9 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: Ocean Spear's Speed -10 until the end of the target's next turn is left out (weaker): the engine stacks
+    # the same Speed loss from each hit, where the 2024 rules don't combine them, so several skirmishers would slow a
+    # target more than the book.
     - name: Ocean Spear
       activation:
         cost:
@@ -18203,13 +18221,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 2
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d6
@@ -18323,7 +18342,11 @@
                   base: 4
                   add: []
               type: piercing
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 15
+              direction: toward
+              maxSize: large
           onMiss: []
     - name: Harpoon (ranged)
       activation:
@@ -18331,13 +18354,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 6
+            normalRange: 20
           damage:
             - amount:
                 dice: 2d6
@@ -18345,7 +18369,11 @@
                   base: 4
                   add: []
               type: piercing
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 15
+              direction: toward
+              maxSize: large
           onMiss: []
   text: |-
     Large Monstrosity, Chaotic Evil
@@ -18388,6 +18416,8 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: advantage-against: Bite's Advantage and 2d8 in place of 1d8 Piercing against a creature the mimic
+    # grapples are left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -18413,6 +18443,7 @@
               type: acid
           onHit: []
           onMiss: []
+    # shortcut: escape-dc: Disadvantage on checks to escape the grapple is left out (weaker).
     - name: Pseudopod
       activation:
         cost:
@@ -34897,6 +34928,7 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Roar, which may replace one Rend, takes its own action (weaker).
     - name: Roar
       activation:
         cost:
@@ -35012,6 +35044,7 @@
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: charge: Gore's Prone on a Huge or smaller target after a 20-foot straight move is left out (weaker).
     - name: Gore
       activation:
         cost:
