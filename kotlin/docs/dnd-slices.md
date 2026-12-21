@@ -9200,6 +9200,73 @@ up to its Speed (or Burrow Speed) or half of it.
 - Owed: the Charge itself, when a bonus move straight toward a sensed or seen enemy plays (a movement key, or
   #320-style targeting); then both stat blocks write it again.
 
+**RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
+(queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
+content-yaml, data or save change.
+- Rule (the stat blocks' own Multiattack sentences, SRD 5.2.1 wording): a count written after an action's name is its
+  count ("uses Antennae twice", "uses X three times"); an "or" before "uses" or "it uses" offers another routine, as an
+  "or" before a count does ("three Radiant Sword attacks or uses Holy Burst twice"), so the two are never made together.
+- Rule: a sentence going on with the Multiattack is read with it. One saying what it also makes or uses adds to each
+  routine. One saying an attack can replace some of its attacks ("It can replace one attack with a Talons attack", the
+  passive form with "can be replaced by", "replace two attacks", "replace the Claw attack", "replace any attack") makes that attack, where no routine names it already, in place of as
+  many of the first routine's last attacks, or of each where it can replace any: the srd52 roc's Talons is Beak,
+  Talons; the werewolf's Bite is Scratch, Bite. An X it replaces with that is no attack with the action alone (a save,
+  "a use of Spellcasting", a breath) joins no routine, so the attack is kept and X stays told, as before.
+- Rule: the older wording, which counts the weapon each attack is made with, is read as the newer: a count of
+  attacks "with its" weapon, counts each "with its" weapon after a colon, counts "times with" a weapon, an attack
+  only one of the attacks can be, and a weapon after "or" ending the phrase without "attack" as the alternative to the
+  one counted before it. A name is read in the singular or the plural and may begin with a sign (a +1 weapon); a soft hyphen inside
+  a printed name is read as nothing; and "Multiattack" counts as the heading only with its full stop, so a trait that
+  names the Multiattack before its heading is not read as the sentence.
+- The ray trap (#304's coordinator requirement): the beholder family's ray action (monster-manual beholder,
+  death-tyrant, beholder-zombie, spectator; `randomAction`, `times: N`) is no attack with the action, so it is told and
+  joins no routine, and the count read after its name makes no rays at all; N times N rays can't happen. Option (b)
+  (an action with `times` counts once in a routine) has nothing to attach to until a monster's `randomAction` plays.
+  `MonsterMultiattackReadTest`'s test of a made-up stat block of that shape pins its Bite made once and no ray
+  routine; it fails as soon as the ray action joins a routine, which is where (b) is owed.
+- Deliberate difference: the old engine reads neither counts after a name, nor the sentences going on, nor the older
+  wording. The sentence decides. No oracle value: the expected routines come from the printed sentences.
+- Census (`<scratchpad>/s304-impl/`: `extract.mjs` lists every stat block with a Multiattack sentence; `Main.kt` runs
+  the reader itself, copied by `build.sh`, before and after; `cdiff.mjs` diffs): shipped srd52 (181 entries) and
+  books at origin/main a9b47a1a (771). srd52, 18 change, every one an attack a second sentence lets replace one
+  attack: dragon turtle's and ice devil's Tail, roc's Talons, werebear's, wererat's, weretiger's and werewolf's Bite,
+  wereboar's Gore (each now the first routine with its last attack replaced), and the adult and ancient brass, bronze,
+  gold, red and silver dragons' Scorching Ray, Guiding Bolt and Ice Knife, spell attacks that do not play, so their
+  routines are dropped from `Monster.stats` as before. No shipped adventure places any of them, so `SmartPlayParityTest`
+  and `DndBlackBoxPartsTest` do not move. Books, 46: the same replacements in monster-manual (roc, dragon-turtle,
+  ice-devil, the five lycanthropes, arcanaloth, ghast-gravecaller, the dragons and dracolich, bullywug-bog-sage, whose
+  "any" makes its spell attack twice), adventures-in-faerun (biha-babir, sammaster-dracolich-form, werewyvern),
+  ravenloft-horrors-within (chakuna, harkon-lukas, loup-garou, vladeska-drakov, wereraven), netherils-fall
+  (phaerimm-elder), monsters-of-the-multiverse (drow-shadowblade) and world-of-warcraft (n-raqi-faceless-one, and
+  abomination's "any", its ranged attack three times); the older wording in curse-of-strahd-rules: baba-lysaga-s-creeping-hut
+  (its first attack once to three times, its second replacing one), ezmerelda-d-avenir, mongrelfolk and strahd-zombie
+  (each now the printed mix; the zombie's Bite was three Bites), rahadin (its second weapon once to twice),
+  strahd-von-zarovich (Bite twice to once) and wereraven (its ranged weapon twice to once); monsters-of-the-multiverse
+  amnizu (its second sentence's attack once to twice) and kraken-priest (its second attack once to twice, a soft hyphen
+  in its name); world-of-warcraft infernal (Slam once to twice, its heading found). Read as before: monster-manual yeti, abominable-yeti, yochlol, yuan-ti-abomination and
+  the yuan-ti-malison types (their other action is a save or Spellcasting, told; their attacks were read right),
+  glabrezu, mummy, mummy-lord, monsters-of-the-multiverse froghemoth, and the beholder family.
+- Tests: `MultiattackCountAfterTest` (4), `MultiattackGoingOnTest` (10), `MultiattackOlderWordingTest` (9), and
+  `MonsterMultiattackReadTest`'s ray-action stat block (1 more, 4).
+- Mutation (`<scratchpad>/s304-impl/mut/mut.py`, `mut.out`): a control and 36 mutants in `MultiattackRoutines.kt`,
+  each alone, kills counted in the `Multiattack*Test` classes; the control survived, 35 were killed. The one survivor,
+  the "also" sentence joined to a routine without " and ", made no difference on any stat block (census unchanged),
+  so the joiner was removed. A first round's survivors were killed by tests (a count written in the data differing from the printed one; a
+  replacement taking the first routine's place) or removed as dead code: an "or her" rule the alternative's run already
+  covered, the replacement read only after "with" or "by" (an attack named before it is always one a routine names),
+  and a case-insensitive replacement reading.
+- Full check: `check --rerun-tasks --continue` exit 0, fresh result files 11126 tests, 4 skipped, 0 failed.
+- Owed: a monster's `randomAction` (the beholder family's ray action) and, with it, option (b): an action with `times`
+  counted once in a routine. Counts of melee or weapon attacks the reader can't tie to an action
+  (curse-of-strahd-rules broom-of-animated-attack, strahd-s-animated-armor, wereraven: its other attacks stay once each;
+  strahd-von-zarovich: his Unarmed Strike stays once); each plays weaker than printed, never stronger. Which attack a replacement takes the
+  place of when the sentence names it ("replace one Claw attack with ..."): the last is taken (no stat block has an
+  attack replacing a named one that isn't its last). Save actions and Spellcasting beside attacks (the yeti
+  family, yochlol and yuan-ti above; srd52 kraken's Fling, glabrezu's Pummel, mummy's Dreadful Glare; and every
+  replacement whose action is a save) play when monster save actions do. monsters-of-the-multiverse sea-spawn's counted
+  attack names a trait, not an action; death-kiss's replacements and adventures-in-faerun spore-of-moander's second
+  routine are not read (the first names no action, the second only the attack its first routine counts).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
