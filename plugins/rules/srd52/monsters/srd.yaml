@@ -26909,6 +26909,7 @@
   initiative: 18
   multiattack: 4
   actions:
+    # Bite's "can't teleport" while grappled and swallowed is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -27021,13 +27022,13 @@
             - kind: applyCondition
               condition: deafened
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: frightened
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
@@ -27094,6 +27095,9 @@
   legendary:
     uses: 3
     actions:
+      # shortcut: Onslaught makes a Claw only, not a Claw or Tail (weaker). World-Shaking Movement's move up to its
+      # Speed and the lost Concentration are left out (weaker); its Prone takes Medium or smaller creatures of either
+      # side, as the book's every creature in the area.
       - name: Onslaught
         cost: 1
         oncePerRound: false
@@ -27111,7 +27115,7 @@
               shape: emanation
               radius: 60
             range: self
-            side: enemy
+            side: any
           resolution:
             kind: automatic
             damage: []
@@ -27196,13 +27200,14 @@
           - action
         targeting:
           creatures: 1
-          range: 100
+          range: 400
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 100
           damage:
             - amount:
                 dice: 1d10
@@ -27269,7 +27274,11 @@
                   base: 3
                   add: []
               type: bludgeoning
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 10
+              direction: away
+              maxSize: large
           onMiss: []
     - name: Heavy Crossbow
       activation:
@@ -27277,13 +27286,14 @@
           - action
         targeting:
           creatures: 1
-          range: 100
+          range: 400
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 100
           damage:
             - amount:
                 dice: 2d10
@@ -27383,23 +27393,9 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Animate Trees
-      perDay: 1
-      activation:
-        cost:
-          - action
-          - resource: day:animate-trees
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: animate
-              count: 2
-              range: 60
-              lacks:
-                - Animate Trees
+    # shortcut: Animate Trees is left out (weaker): no field gives the trees Intelligence and Charisma 1, so an animate
+    # copy keeps 12 (stronger against those saves), and one with no duration lasts the fight, outliving the treant and
+    # its 120-foot leash.
   text: |-
     Huge Plant, Chaotic Good
     AC 16 Initiative +3
@@ -27437,10 +27433,8 @@
       stoppedBy:
         - acid
         - fire
-    - kind: bonusTactics
-      tactics:
-        - dash
-      half: true
+    # shortcut: charge: the Charge Bonus Action (half its Speed straight toward an enemy it can see) is left out
+    # (weaker): a half-Speed Dash would go in any direction (stronger).
     - kind: severedLimbs
       monster: srd52:monster/troll-limb
       slashing: 15
@@ -27650,27 +27644,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: area
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 1
           onSuccess: []
-    - name: Cure Wounds
-      perDay: 3
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:unicorn-s-blessing
-        targeting:
-          creatures: 1
-          range: touch
-          side: ally
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: heal
-              amount:
-                dice: 2d8
-                bonus:
-                  base: 3
-                  add: []
+        area:
+          terrain: ground
     - name: Dispel Evil and Good
       perDay: 1
       activation:
@@ -27708,69 +27693,29 @@
           kind: automatic
           damage: []
           effects:
-            - kind: modifier
-              modifier:
-                kind: bonus
-                to: checks
-                amount:
-                  bonus:
-                    base: 10
-                    add: []
-                skill: stealth
+            - kind: zone
+              zone: area
+              radius: 30
+              follows: true
               duration:
                 concentration: true
                 minutes: 60
-    - name: Lesser Restoration
-      perDay: 3
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:unicorn-s-blessing
-        targeting:
-          creatures: 1
-          range: touch
+        area:
           side: ally
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: cure
-              conditions:
-                - blinded
-                - deafened
-                - paralyzed
-                - poisoned
-    - name: Calm Emotions
-      perDay: 1
-      activation:
-        cost:
-          - action
-          - resource: day:calm-emotions
-        targeting:
-          area:
-            shape: sphere
-            radius: 20
-          range: 60
-          side: enemy
-          creatureTypes:
-            - humanoid
-        resolution:
-          kind: save
-          ability: cha
-          dc:
-            base: 14
-            add: []
-          damage: []
-          onSuccessDamage: none
-          onFail:
-            - kind: applyCondition
-              condition: incapacitated
-              duration:
-                concentration: true
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: true
-          onSuccess: []
+          self: true
+          grants:
+            - kind: bonus
+              to: checks
+              skill: stealth
+              amount:
+                bonus:
+                  base: 10
+    # shortcut: not-self: Unicorn's Blessing (Cure Wounds or Lesser Restoration) is left out (weaker): it touches
+    # another creature, and side: ally includes the unicorn, so it could heal itself (stronger).
+    # shortcut: Calm Emotions is left out (weaker): its Indifferent would end only on the target's own damage, not when
+    # it sees an ally take damage, so it would keep a creature out of the fight longer than the spell does (stronger).
+    # Dispel Evil and Good plays its Disadvantage only; the spell's Break Enchantment and Dismissal are left out
+    # (weaker). Detect Evil and Good, Druidcraft and Word of Recall are left out: they play no part in a fight.
   legendaryResistance:
     perDay: 3
   legendary:
@@ -36385,6 +36330,7 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: advantage-against: Bites' Advantage against a target missing any Hit Points is left out (weaker).
     - name: Bites
       activation:
         cost:
@@ -36617,32 +36563,8 @@
                 type: piercing
           onHit: []
           onMiss: []
-    - name: Cacophony
-      recharge: 6
-      activation:
-        cost:
-          - action
-          - resource: recharge:cacophony
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-        resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 10
-            add: []
-          damage: []
-          onSuccessDamage: none
-          onFail:
-            - kind: applyCondition
-              condition: deafened
-              duration:
-                until: yourNextTurnStart
-              repeatSave: false
-              endsOnDamage: false
-          onSuccess: []
+    # shortcut: in-own-space: Cacophony is left out (weaker): it takes only a creature in the swarm's space, and no
+    # targeting field says that, so a reach of 5 feet would let it Deafen an adjacent creature outside it (stronger).
   text: |-
     Medium Swarm of Tiny Beasts, Unaligned
     AC 12 Initiative +2
@@ -36847,6 +36769,8 @@
   initiative: -1
   multiattack: 2
   actions:
+    # shortcut: charge: Gore's extra 2d8 Piercing and Prone on a Huge or smaller target after a 20-foot straight move
+    # toward it are left out (weaker); altDamage has no size gate.
     - name: Gore
       activation:
         cost:
@@ -36899,7 +36823,7 @@
     - str
     - wis
   initiative: 3
-  multiattack: 2
+  multiattack: 1
   actions:
     - name: Bite
       activation:
@@ -36929,36 +36853,16 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onMiss: []
-    - name: Tail
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 1
-          range: 15
-          side: enemy
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 10
-          damage:
-            - amount:
-                dice: 4d8
-                bonus:
-                  base: 7
-                  add: []
-              type: bludgeoning
-          onHit:
             - kind: applyCondition
-              condition: prone
-              maxSize: huge
+              condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: Tail is left out (weaker): no field keeps it off the creature the Bite holds, which the book forbids,
+    # so it makes the Bite alone (multiattack 1), as the giant crocodile.
   text: |-
     Huge Beast (Dinosaur), Unaligned
     AC 13 Initiative +3
