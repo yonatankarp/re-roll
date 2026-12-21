@@ -1,0 +1,39 @@
+sourceHash: bee814c9c4a4d1ddec5c196a96a9b170
+status: encoded
+notes:
+  - "unknown class dropped: Sorcerer"
+entry:
+  id: ember-spells:spell/glow-bolt
+  name: Glow Bolt
+  level: 0
+  school: evocation
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 120 feet
+  components: V, S
+  duration: instantaneous
+  text: Make a ranged spell attack against a creature. On a hit, it takes 1d10
+    Radiant damage. Cantrip Upgrade. The damage increases by 1d10 when you reach
+    levels 5, 11 and 17.
+  automation: partial
+  activation:
+    cost:
+      - action
+    targeting:
+      creatures: 1
+      range: 120
+      side: enemy
+    resolution:
+      kind: attack
+      attack:
+        type: spell
+      damage:
+        - amount:
+            dice: 1d10
+          type: radiant
+      onHit: []
+      onMiss: []
+  cantrip:
+    perTier:
+      addDice: 1d10

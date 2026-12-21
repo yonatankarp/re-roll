@@ -1,0 +1,9 @@
+sourceHash: c865201d46e199fb89944ae72bd6589b
+status: encoded
+notes:
+  - mechanics reused from shelf:scroll/fire-ward
+entry:
+  id: tome:scroll/fire-ward
+  name: Fire Ward
+  text: A ward of flame.
+  automation: partial

@@ -1,0 +1,20 @@
+sourceHash: e8fe4692c7632f88280b7f4ebd248947
+status: textOnly
+notes:
+  - "mechanics rejected: The effect modifier can't be encoded yet."
+entry:
+  id: ember-spells:spell/steady-mind
+  name: Steady Mind
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/cleric
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature has Advantage on Wisdom saving throws for the duration.
+  automation: text
