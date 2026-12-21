@@ -541,5 +541,78 @@
       },
       "problem": null
     }
-  ]
+  ],
+  "a note after the classes": [
+    {
+      "name": "Glint",
+      "slug": "glint",
+      "text": "Glint\nLight Cantrip (Bard) (see notes)\nCasting Time: Action\nRange: 30 feet\nComponents: V\nDuration: 1 minute\nA small light glints.",
+      "data": {
+        "name": "Glint",
+        "level": 0,
+        "school": "light",
+        "classNames": [
+          "Bard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "30 feet",
+        "components": "V",
+        "duration": {
+          "minutes": 1
+        },
+        "description": "A small light glints."
+      },
+      "problem": null
+    }
+  ],
+  "a no-break space or a tab after a field label": [
+    {
+      "name": "Still Air",
+      "slug": "still-air",
+      "text": "Still Air\nLevel 1 Abjuration (Druid)\nCasting Time: Action\nRange:\tSelf\nComponents: S\nDuration: 1 hour\nThe air around you goes still.",
+      "data": {
+        "name": "Still Air",
+        "level": 1,
+        "school": "abjuration",
+        "classNames": [
+          "Druid"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "S",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "The air around you goes still."
+      },
+      "problem": null
+    }
+  ],
+  "no-break spaces around the name": [
+    {
+      "name": "Glow",
+      "slug": "glow",
+      "text": "Glow\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nAn object glows softly.",
+      "data": {
+        "name": "Glow",
+        "level": 0,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "An object glows softly."
+      },
+      "problem": null
+    }
+  ],
+  "a line separator inside the classes": []
 }

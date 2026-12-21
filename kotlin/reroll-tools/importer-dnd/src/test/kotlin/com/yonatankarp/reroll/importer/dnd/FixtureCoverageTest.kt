@@ -58,7 +58,7 @@ class FixtureCoverageTest {
     @Test
     fun `each fixture keeps its entries`() {
         // Given
-        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 27, 25, 9, 6, 10, 5, 11, 11) +
+        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 28, 29, 9, 6, 10, 5, 11, 11) +
             listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1) + listOf(30, 7, 22) + 14
 
         // When

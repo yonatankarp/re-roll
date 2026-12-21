@@ -357,16 +357,21 @@ of the import kind, the model or the drafts. Slice 23 brings the import source a
 moves the dedupe beside `importSource` then. Refused: no `--kind` or a system but D&D print the usage, exit 2, as
 `extract`'s do; a page that cannot be read prints `Can't read <file>`, exit 1. Deliberate difference: a folder but
 `spells` prints `System dnd5.5e can't import "<folder>" yet` and exits 2 before reading anything, where the old command
-threw (exit 1, with a stack trace), as `parse` refuses a folder with no parser.
+threw (exit 1, with a stack trace), as `parse` refuses a folder with no parser. The old exit hung on the input: with no
+`--input` it printed the usage (exit 2), with one it could not read it printed `Can't read` (exit 1), and it threw
+only when it could read it.
 
 **The shortcut is gone.** The classes parser's own spell names (slice 17) are now the split's slugs, so the copy of its
 header, footer and name-line rules in `Classes.kt` is removed.
 
 Tests: `SplitSpellsTest` and `SpellDurationTest` read invented spell texts and Duration lines
 (`testing/importer/spells/entries.json`, `durations.json`) against the oracle's reads beside them (`*.read.json`, by
-`oracle/split.ts`), every branch of the two one entry at least, and `FixtureCoverageTest` counts them and checks each
-is named by a test; `cinder-grimoire.spells.txt` split as the oracle splits it (`pages/cinder-grimoire.split.json`, by
-`oracle/split-page.ts`); `SplitCommandTest` the command's counts, its duplicate and its refusals, against the old
+`oracle/split.ts`). The entries cover the branches the mutation pass and a later review found, not every branch: a
+review added a capitalised `(See Below)`, a note in brackets after the classes, a no-break space or a tab after a
+field's label, no-break spaces around a name and a line separator inside a header. `FixtureCoverageTest` counts them
+and checks each is named by a test; `cinder-grimoire.spells.txt` split as the oracle splits it
+(`pages/cinder-grimoire.split.json`, by `oracle/split-page.ts`); `SplitCommandTest` the command's counts, its duplicates (one of them a spell that could not
+be read, whose slug was met before, so it counts as a duplicate and not as unreadable) and its refusals, against the old
 command's output over the same text.
 
 Mutation pass: 45 defects planted in the split, the duration reader, the command and the classes parser's use of the
@@ -375,7 +380,9 @@ the line, a range and components untrimmed, and a field's value never running on
 three Duration lines and a spell were added, and all five are killed. The three alive are equivalent: a round as
 `1.0 / 10` is the same number; the description's line leaving the field it follows unset changes nothing, since that
 field can only be the Duration or none; and classes read to the end where no bracket closes them are never read, since
-such a header leaves no fields.
+such a header leaves no fields. Of seven more a review planted after, six are killed by the tests it added; the seventh, a
+field's label followed by `: *` in place of `:\s*`, is equivalent, since every value is trimmed of the same spaces
+after.
 
 **Checked over the books.** A local run (not committed) extracted and split every saved page (32) and the three books
 read from their libraries alone, with the oracle and with Kotlin: the same text from all 35, and 1,278 spells on 11 of

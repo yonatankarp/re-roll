@@ -34,6 +34,26 @@ class SplitCommandTest {
     }
 
     @Test
+    fun `a spell whose slug was met before is a duplicate even when it cannot be read`() {
+        // Given
+        val input = createTempDirectory("spells").toFile().resolve("spells.txt")
+        input.writeText(
+            "Fire Bolt\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: 60 feet\nComponents: V, S\n" +
+                "Duration: Instantaneous\nA bolt of fire.\n" +
+                "Fire-Bolt\nEvocation Cantrip (Sorcerer)\nCasting Time: Action\nComponents: V, S\n" +
+                "Duration: Instantaneous\nAnother bolt of fire.\n",
+        )
+        val out = StringBuilder()
+        val expected = 0 to "Found 1 entries.\nUnreadable: 0. Duplicates: 1.\nFire Bolt\n"
+
+        // When
+        val actual = run("--kind", "spells", "--input", input.path, out = out) to out.toString()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a folder whose entries are not cut from text is refused with exit 2`() {
         // Given
         val err = StringBuilder()

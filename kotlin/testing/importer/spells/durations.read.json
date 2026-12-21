@@ -62,5 +62,8 @@
     "text": "Concentration, up to 1 minute (see below)"
   },
   "one right after a digit": null,
-  "see below before other words": null
+  "see below before other words": null,
+  "see below in capitals": {
+    "text": "1 hour (See Below)"
+  }
 }

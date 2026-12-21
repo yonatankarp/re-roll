@@ -25,7 +25,7 @@ class SplitSpellsTest {
     @Test
     fun `classes run on until the bracket closes and a header that never closes it leaves no fields`() {
         // Given
-        val names = listOf("classes wrapping onto later lines", "classes never closed")
+        val names = listOf("classes wrapping onto later lines", "classes never closed", "a note after the classes")
         val expected = texts.expectedFor(names)
 
         // When
@@ -47,6 +47,7 @@ class SplitSpellsTest {
             "a field again after its value",
             "a field after the description begins",
             "a field line broken by a line separator",
+            "a no-break space or a tab after a field label",
         )
         val expected = texts.expectedFor(names)
 
@@ -86,7 +87,7 @@ class SplitSpellsTest {
     @Test
     fun `spells are cut at each header and named by the line before it`() {
         // Given
-        val names = listOf("several spells in a row", "two headers in a row", "a header on the first line", "lines that are no header", "no spells")
+        val names = listOf("several spells in a row", "two headers in a row", "a header on the first line", "lines that are no header", "a line separator inside the classes", "no spells")
         val expected = texts.expectedFor(names)
 
         // When
@@ -99,7 +100,7 @@ class SplitSpellsTest {
     @Test
     fun `footers blank lines and the spaces around lines are passed over`() {
         // Given
-        val names = listOf("page footers blank lines and spaces")
+        val names = listOf("page footers blank lines and spaces", "no-break spaces around the name")
         val expected = texts.expectedFor(names)
 
         // When

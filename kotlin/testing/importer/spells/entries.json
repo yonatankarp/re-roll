@@ -23,5 +23,9 @@
   "a field line broken by a line separator": "Split Line\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nRange: 30 feet\nRange: 40 feet\nComponents: V\nDuration: Instantaneous\nA line split strangely.",
   "several spells in a row": "First Glow\nLight Cantrip (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nA glow.\nSecond Glow\nLevel 1 Evocation (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nA brighter glow.\nSecond Glow\nLevel 2 Evocation (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nThe same name again.",
   "no spells": "Just prose.\nMore prose.",
-  "range and components on their next lines": "Slow Reach\nLevel 1 Transmutation (Wizard)\nCasting Time: Action\nRange:\nTouch\nComponents:\nV, S\nDuration: Instantaneous\nYour touch lingers."
+  "range and components on their next lines": "Slow Reach\nLevel 1 Transmutation (Wizard)\nCasting Time: Action\nRange:\nTouch\nComponents:\nV, S\nDuration: Instantaneous\nYour touch lingers.",
+  "a note after the classes": "Glint\nLight Cantrip (Bard) (see notes)\nCasting Time: Action\nRange: 30 feet\nComponents: V\nDuration: 1 minute\nA small light glints.",
+  "a no-break space or a tab after a field label": "Still Air\nLevel 1 Abjuration (Druid)\nCasting Time:\u00a0Action\nRange:\tSelf\nComponents: S\nDuration: 1 hour\nThe air around you goes still.",
+  "no-break spaces around the name": "\u00a0Glow\u00a0\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nAn object glows softly.",
+  "a line separator inside the classes": "Split Ward\nLevel 1 Evocation (Wiz\u2028ard)\nCasting Time: Action\nRange: Self\nComponents: V\nDuration: Instantaneous\nA ward that never forms."
 }

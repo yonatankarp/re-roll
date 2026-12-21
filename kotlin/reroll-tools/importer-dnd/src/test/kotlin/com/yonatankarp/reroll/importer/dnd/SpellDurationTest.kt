@@ -26,7 +26,7 @@ class SpellDurationTest {
     @Test
     fun `a special lasting one until dispelled and one sending the reader below keep their words`() {
         // Given
-        val names = listOf("special", "until dispelled", "sends the reader below", "concentration that sends the reader below")
+        val names = listOf("special", "until dispelled", "sends the reader below", "concentration that sends the reader below", "see below in capitals")
         val expected = lines.expectedFor(names)
 
         // When
