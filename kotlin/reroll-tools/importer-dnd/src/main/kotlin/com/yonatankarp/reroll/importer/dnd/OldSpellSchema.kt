@@ -31,7 +31,8 @@ internal object OldSpellSchema {
         val node = nodes[at]
         val made: Value? = when (node.textAt("t")) {
             "optional" -> return input?.let { read(node.place("of"), it) }
-            "default" -> return if (input == null) node["value"] else read(node.place("of"), input)
+            // Each default filled is a value of its own, so two never print as one placed twice.
+            "default" -> return if (input == null) node["value"]?.let(::copied) else read(node.place("of"), input)
             "unknown" -> return input?.let(::valueOf)
             "object" -> objectOf(node, input as? Yaml.Mapping ?: throw Refused)
             "array" -> Value.Sequence((input as? Yaml.Sequence ?: throw Refused).items.map { read(node.place("of"), it) ?: throw Refused })
@@ -44,6 +45,12 @@ internal object OldSpellSchema {
         }
         if (made == null || node.itemsAt("checks").filterIsInstance<Value.Mapping>().any { !passes(it, input) }) throw Refused
         return made
+    }
+
+    private fun copied(value: Value): Value = when (value) {
+        is Value.Sequence -> Value.Sequence(value.items.map(::copied))
+        is Value.Mapping -> Value.Mapping(value.entries.map { (key, item) -> key to copied(item) })
+        is Value.Text, is Value.Number, is Value.Flag, Value.Null -> value
     }
 
     // No key the object does not name; each it names read in its order.

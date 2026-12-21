@@ -8,7 +8,7 @@ import java.io.File
 /** What parsing a page wrote: the drafts [written], the slugs [invalid] and [duplicates] left out, and the notes on what is not played. */
 data class ParsedSummary(val written: Int, val invalid: List<String>, val duplicates: List<String>, val notAutomated: Int)
 
-private val safeName = JsRegex("^[a-z0-9][a-z0-9.-]*$")
+internal val safeName = JsRegex("^[a-z0-9][a-z0-9.-]*$")
 
 /**
  * Writes the entries [system]'s parser for [folder] reads from a book's [html] as drafts of [plugin] under the [books]
@@ -31,7 +31,7 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
             duplicates += parsed.slug
             continue
         }
-        if (!system.accepts(folder, parsed.entry) || !safeName.test(parsed.slug)) {
+        if (system.refusals(folder, parsed.entry).isNotEmpty() || !safeName.test(parsed.slug)) {
             invalid += parsed.slug
             continue
         }
@@ -44,7 +44,7 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
 }
 
 // An entry that says its automation is text only tells its rules.
-private fun statusOf(entry: Value): DraftStatus {
+internal fun statusOf(entry: Value): DraftStatus {
     val automation = (entry as? Value.Mapping)?.entries?.firstOrNull { it.first == "automation" }?.second
     return if (automation == Value.Text("text")) DraftStatus.TextOnly else DraftStatus.Encoded
 }

@@ -50,6 +50,7 @@ classDiagram
         +suggested(dice: Dice) Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +tried(option: Option.Id) Trial?
         +undoable: Boolean
         +undone() Undone
         +visited: Set#lt;Scene.Id#gt;
@@ -121,6 +122,10 @@ classDiagram
         <<object>>
         +invoke(session: Session, dice: Dice) Option.Id?
     }
+    class `TryChoiceService` {
+        <<object>>
+        +invoke(session: Session, option: Option.Id) Trial?
+    }
     class `UndoAnswerService` {
         +invoke(session: Session) Undone
     }
@@ -144,6 +149,7 @@ classDiagram
     `StartRun` <|.. `StartRunService`
     `SuggestAnswer` <|.. `SuggestAnswerService`
     `Table` <|.. `BoundTable`
+    `TryChoice` <|.. `TryChoiceService`
     `UndoAnswer` <|.. `UndoAnswerService`
     `BoundSession` --> `BoundTable` : table
 ```

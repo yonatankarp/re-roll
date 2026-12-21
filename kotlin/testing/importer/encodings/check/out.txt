@@ -1,0 +1,27 @@
+EXTRA KEY ember-spells ghost-spell
+DIFFERS ember-spells parry-glint: the rules file's mechanics aren't what the encoding builds
+DROPPED ember-spells warding-word: mechanics dropped: casting time isn't supported yet
+DROPPED ember-spells ember-smite: mechanics dropped: casting time isn't supported yet
+DROPPED ember-spells slow-rite: mechanics dropped: casting time isn't supported yet
+DIFFERS ember-spells blessed-aim: the rules file's mechanics aren't what the encoding builds
+REJECTED ember-spells self-burst: The range is Self, so the target must be self or an area around the caster.
+REJECTED ember-spells empty-boon: A bonus effect has no amount.
+REJECTED ember-spells number-boon: The bonus 3 doesn't appear in the spell's text.
+REJECTED ember-spells missing-dice: The dice 3d8 don't appear in the spell's text. The damage type cold doesn't appear in the spell's text.
+REJECTED ember-spells upcast-dice: The dice 3d6 don't appear in the spell's text.
+REJECTED ember-spells wrong-save: The con saving throw doesn't appear in the spell's text.
+REJECTED ember-spells no-attack: The spell's text doesn't mention an attack.
+REJECTED ember-spells lasting-burn: Damage that lasts over several turns can't be encoded.
+REJECTED ember-spells nothing-done: The encoding does nothing.
+REJECTED ember-spells cleansing-light: The effect cure can't be encoded yet.
+REJECTED ember-spells steady-mind: The effect modifier can't be encoded yet.
+REJECTED ember-spells keen-checks: A bonus to ability checks can't be encoded yet.
+REJECTED ember-spells short-boon: A bonus must last as long as the spell.
+REJECTED ember-spells extra-key: Unrecognized key: "note"
+REJECTED ember-spells hand-text: Mechanics written by hand must play, so automation can't be text. Mechanics need an activation, or why the spell needs none.
+REJECTED ember-spells hand-dice: The dice 4d6 don't appear in the spell's text.
+REJECTED ember-spells hand-extra: Unrecognized key: "foo"
+REJECTED ember-spells glare-shot: The effect cure can't be encoded yet.
+REJECTED ember-spells ember-dart: The dice 2d6 don't appear in the spell's text. The damage type fire doesn't appear in the spell's text. The dex saving throw doesn't appear in the spell's text.
+ember-spells: 38 spells, 9 encoded (partial), 1 with mechanics written by hand, 1 text only, 2 rules files differing, 4 with no key
+25 problems

@@ -1,0 +1,20 @@
+sourceHash: 375778966fdac51724330eb7f75878e8
+status: textOnly
+notes:
+  - "mechanics rejected: The dice 3d6 don't appear in the spell's text."
+entry:
+  id: ember-spells:spell/upcast-dice
+  name: Upcast Dice
+  level: 2
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 90 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking Fire damage on a failed
+    save. Using a Higher-Level Spell Slot. It takes 3d6 more for each slot level
+    above 2.
+  automation: text

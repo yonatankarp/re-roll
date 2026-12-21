@@ -10,12 +10,17 @@ fun interface HtmlParser {
     fun parse(html: String, plugin: String): List<ParsedEntry>
 }
 
-/** What a rule system brings to the importer: its [id], its page [parsers] by content folder, and its check of an entry. */
+/**
+ * What a rule system brings to the importer: its [id], its page [parsers] and its [importKinds], each by content
+ * folder, and its check of an entry.
+ */
 interface ImportSystem {
     val id: String
 
     val parsers: Map<String, HtmlParser>
 
-    /** Whether [entry] is one the system reads as an entry of [folder]. */
-    fun accepts(folder: String, entry: Value): Boolean
+    val importKinds: Map<String, ImportKind<*>>
+
+    /** Why the system does not read [entry] as an entry of [folder], each thing wrong in a line; none where it does. */
+    fun refusals(folder: String, entry: Value): List<String>
 }

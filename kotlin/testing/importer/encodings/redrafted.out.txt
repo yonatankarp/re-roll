@@ -1,0 +1,9 @@
+Entry 1 of 37Entry 2 of 37Entry 3 of 37Entry 4 of 37Entry 5 of 37Entry 6 of 37Entry 7 of 37Entry 8 of 37Entry 9 of 37Entry 10 of 37Entry 11 of 37Entry 12 of 37Entry 13 of 37Entry 14 of 37Entry 15 of 37Entry 16 of 37Entry 17 of 37Entry 18 of 37Entry 19 of 37Entry 20 of 37Entry 21 of 37Entry 22 of 37Entry 23 of 37Entry 24 of 37Entry 25 of 37Entry 26 of 37Entry 27 of 37Entry 28 of 37Entry 29 of 37Entry 30 of 37Entry 31 of 37Entry 32 of 37Entry 33 of 37Entry 34 of 37Entry 35 of 37Entry 36 of 37Entry 37 of 37
+With mechanics: 2
+Reused from reviewed entries: 0
+Text only: 0
+Already done: 34
+Unreadable: 1
+Invalid: 0
+Duplicates: 1
+Report: books/import/ember-spells/spells/report.md (keep this private, as it quotes your book)

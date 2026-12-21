@@ -3,7 +3,10 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
 import com.yonatankarp.reroll.dnd.yaml.RulesRead
+import com.yonatankarp.reroll.importer.draft.SourceRequest
 import com.yonatankarp.reroll.importer.draft.importParsed
+import com.yonatankarp.reroll.importer.draft.importSource
+import com.yonatankarp.reroll.importer.draft.splitSource
 import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -23,6 +26,7 @@ import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
@@ -49,7 +53,8 @@ class ImportCommandLine(
             ImportCommand.Extract -> extract(invocation)
             ImportCommand.Parse -> parse(invocation)
             ImportCommand.Split -> split(invocation)
-            ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
+            ImportCommand.Draft -> draft(invocation)
+            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
     }
@@ -208,11 +213,83 @@ class ImportCommandLine(
             is Input.Read -> input.html
             is Input.Refused -> return input.code
         }
-        val seen = mutableSetOf<String>()
-        val (sources, duplicates) = splitSpells(text).partition { seen.add(it.slug) }
-        out.appendLine("Found ${sources.size} entries.")
-        out.appendLine("Unreadable: ${sources.count { it.problem != null }}. Duplicates: ${duplicates.size}.")
-        out.appendLine(sources.joinToString(", ") { it.name })
+        val split = splitSource(SpellImportKind, text)
+        out.appendLine("Found ${split.sources.size} entries.")
+        out.appendLine("Unreadable: ${split.sources.count { it.problem != null }}. Duplicates: ${split.duplicates.size}.")
+        out.appendLine(split.sources.joinToString(", ") { it.name })
+        return 0
+    }
+
+    // A book's spell text drafted with the encodings written ahead of time, by slug, beside the rules the book
+    // requires, whose reviewed spells lend their mechanics to a spell with the same text; or, under `--check`, those
+    // encodings checked as drafting reads them, writing nothing. Drafting without encodings asks a model.
+    private fun draft(invocation: Invocation): Int {
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
+        val encodingsFile = options["encodings"]
+        if (encodingsFile == null) {
+            err.appendLine("draft without --encodings asks a model, which is not ported yet.")
+            return 2
+        }
+        if (folder != SPELLS) {
+            err.appendLine("System $DND can't import \"$folder\" yet")
+            return 2
+        }
+        val encodings = try {
+            readJsonValue(File(encodingsFile).readText()) as? Value.Mapping
+        } catch (_: java.io.IOException) {
+            err.appendLine("Can't read $encodingsFile")
+            return 1
+        } catch (problem: IllegalArgumentException) {
+            err.appendLine("$encodingsFile: ${problem.message}")
+            return 1
+        }
+        if (encodings == null) {
+            err.appendLine("$encodingsFile holds no encodings by slug")
+            return 1
+        }
+        if ("check" in invocation.flags) {
+            val text = when (val input = readInput(invocation)) {
+                is Input.Read -> input.html
+                is Input.Refused -> return input.code
+            }
+            val report = checkEncodings(plugin, encodings, text, invocation.books.resolve("rules/$plugin/$SPELLS"))
+            report.lines.forEach { out.appendLine(it) }
+            return if (report.problems == 0) 0 else 1
+        }
+        val ids = when (val rules = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> rules.ids
+            is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
+            is RulesRead.Refused -> return refused(rules.issues)
+        }
+        val written = when (val entries = writtenEntries(invocation.books, requires, ids)) {
+            is Written.Read -> entries.entries
+            is Written.Refused -> return refused(entries.issues)
+        }
+        val text = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val request = SourceRequest(
+            invocation.books, DndImportSystem(emptyList(), null), plugin, folder, text, ids.map(ContentId::toString),
+            // A reviewed spell as the schema the first drafts were written against reads it, defaults filled.
+            contentOf = { id -> ContentId.parse(id)?.let(written::get)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
+            encodings = encodings.entries.toMap(),
+            onProgress = { done, total -> out.append("\rEntry $done of $total") },
+        )
+        val summary = importSource(request)
+        out.appendLine()
+        out.appendLine("With mechanics: ${summary.encoded}")
+        out.appendLine("Reused from reviewed entries: ${summary.reused}")
+        out.appendLine("Text only: ${summary.textOnly}")
+        out.appendLine("Already done: ${summary.skippedAlreadyDone}")
+        out.appendLine("Unreadable: ${summary.unparsed.size}")
+        out.appendLine("Invalid: ${summary.invalid.size}")
+        out.appendLine("Duplicates: ${summary.duplicates.size}")
+        out.appendLine("Report: ${invocation.books.path}/import/$plugin/$folder/report.md (keep this private, as it quotes your book)")
         return 0
     }
 
@@ -302,8 +379,6 @@ private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
 
 private const val MONSTERS = "monsters"
 
-// The one content folder whose entries are cut from a book's text rather than read from its page.
-private const val SPELLS = "spells"
 
 // Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them,
 // every spell of their [ids] among them.
@@ -316,7 +391,7 @@ private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 private val OPTIONS = setOf(
     "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
 )
-private val FLAGS = setOf("all", "allow-remote", "dry-run")
+private val FLAGS = setOf("all", "allow-remote", "dry-run", "check")
 private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
 
 private val USAGE = "Usage: import <command> [--books <folder>] …\n" +

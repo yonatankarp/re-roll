@@ -455,7 +455,7 @@ class ParseCommandTest {
     private fun drafted(kind: String, slugs: List<String>, yaml: List<String>, notes: List<Int>): Pair<Map<String, String>, List<String>> {
         val entries = slugs.indices.map { Triple(slugs[it], yaml[it], notes[it]) }.distinctBy { it.first }
         val (written, invalid) = entries.partition { (slug, text) ->
-            FILE_NAME.matches(slug) && rules.accepts(kind, checkNotNull(readYamlValue(text)))
+            FILE_NAME.matches(slug) && rules.refusals(kind, checkNotNull(readYamlValue(text))).isEmpty()
         }
         val summary = listOf(
             "Written: ${written.size}",

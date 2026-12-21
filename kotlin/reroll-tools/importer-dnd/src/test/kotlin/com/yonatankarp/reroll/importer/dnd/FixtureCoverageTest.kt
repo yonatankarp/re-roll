@@ -110,4 +110,24 @@ class FixtureCoverageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The invented spell book is drafted and checked whole, its drafts and the check's lines compared as files, so a spell
+    // or an encoding lost from both the fixture and the oracle's output would go unseen: each keeps its count.
+    @Test
+    fun `the invented spell book keeps its spells encodings and drafts`() {
+        // Given
+        val expected = listOf(38, 32, 37, 4)
+
+        // When
+        val encodings = File(fixtures, "encodings")
+        val actual = listOf(
+            SpellImportKind.split(File(encodings, "ember-spells.txt").readText()).size,
+            names("encodings/ember-spells.encodings.json").size,
+            File(encodings, "drafted").list().orEmpty().size,
+            File(encodings, "check/rules").list().orEmpty().size,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
