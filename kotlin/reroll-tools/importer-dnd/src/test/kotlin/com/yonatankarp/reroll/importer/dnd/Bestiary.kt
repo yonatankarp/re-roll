@@ -19,7 +19,7 @@ object Bestiary {
 
     private val reads = (readYamlValue(File(folder, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
         .map(::withToldSpells)
-        .map { if (it["slug"] == Value.Text("ember-knight")) toldNoCombatUse(it, "Light", before = "not automated: Ponder") else it }
+        .map { if (it["slug"] == Value.Text("ember-knight")) markedForScene(it, "Light") else it }
 
     private fun withToldSpells(read: Value.Mapping): Value.Mapping {
         val told = toldSpells[(read["slug"] as Value.Text).text] ?: return read
@@ -71,12 +71,12 @@ object Bestiary {
 
     /** Each monster's entry as the oracle prints it into its draft. */
     val expectedYaml: List<String> = File(folder, "monsters/ember-bestiary.yaml").readText().split("---\n").map { printed ->
-        // The ember knight's Light is no action (toldNoCombatUse): its item, to the next, is left out.
-        if (printed.startsWith("id: ember-bestiary:monster/ember-knight\n")) printed.replace(knightLight, "") else printed
+        // The ember knight's Light is marked for a scene (markedForScene), after its cost.
+        if (printed.startsWith("id: ember-bestiary:monster/ember-knight\n")) printed.replace(knightLightCost, "$1      outOfCombat: scene\n") else printed
     }
 
     /** Each monster's entry read from the page, as a draft prints it. */
     fun yaml(): List<String> = monsters.map { yamlText(it["entry"] ?: Value.Null) }
 }
 
-private val knightLight = Regex("""^  - name: Light\n(?: {4}.*\n)+""", RegexOption.MULTILINE)
+private val knightLightCost = Regex("""^(  - name: Light\n(?: {4}\S.*\n)*? {4}activation:\n {6}cost:\n(?: {8}.*\n)+)""", RegexOption.MULTILINE)

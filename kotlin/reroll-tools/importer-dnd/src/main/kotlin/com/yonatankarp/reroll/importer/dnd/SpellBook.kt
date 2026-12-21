@@ -27,11 +27,10 @@ class SpellBook(private val rules: SpellRules) {
         if (parts.name.isEmpty() || castBefore(parts.aside)) return null
         val spell = rules.spell(parts.name) ?: return null
         val spellName = spell.textAt("name").orEmpty()
-        // A spell the rules mark for outside a fight has no combat use, and is no action even where it would act; any
-        // other they do not play is not automated.
-        if (outOfCombat(spell)) return null.also { dropped += "no combat use: $spellName" }
-        val leftOut = "not automated: $spellName"
-        val activation = spell["activation"] as? Value.Mapping ?: return null.also { dropped += leftOut }
+        // A spell the rules mark for outside a fight, left out, has no combat use; any other they do not play is not
+        // automated.
+        val leftOut = "${if (outOfCombat(spell)) "no combat use" else "not automated"}: $spellName"
+        val activation = (spell["activation"] as? Value.Mapping)?.let { marked(spell, it) } ?: return null.also { dropped += leftOut }
         // "(snakes only)" narrows a creature-type limit to a kind no type names, so the spell would reach more than the
         // book allows: it is left out.
         val targetsTypes = (activation["targeting"] as? Value.Mapping)?.get("creatureTypes") != null
@@ -130,6 +129,23 @@ class SpellBook(private val rules: SpellRules) {
 // The rules mark a spell for outside a fight on the spell ("castingTime", "utility") or on its activation ("scene", true).
 private fun outOfCombat(spell: Value.Mapping): Boolean =
     spell["outOfCombat"] != null || (spell["activation"] as? Value.Mapping)?.get("outOfCombat") != null
+
+/**
+ * A spell's [activation] as a monster's action writes it: marked for outside a fight as the activation marks it, or for a
+ * scene ("scene", after its cost) where only the spell is marked, so it is kept for scenes between fights and plays in
+ * none. A spell taken on a trigger, which the reader keeps only as a Reaction its trigger answers in a fight, is
+ * unmarked.
+ */
+private fun marked(spell: Value.Mapping, activation: Value.Mapping): Value.Mapping {
+    val mark = if (activation["trigger"] != null) null else activation["outOfCombat"] ?: spell["outOfCombat"]?.let { SCENE }
+    return Value.Mapping(
+        activation.entries.filter { it.first != "outOfCombat" }.flatMap { entry ->
+            listOfNotNull(entry, mark?.let { "outOfCombat" to it }.takeIf { entry.first == "cost" })
+        },
+    )
+}
+
+private val SCENE = Value.Text("scene")
 
 private val SLOT = Value.Text("slot")
 private val REACTION = Value.Text("reaction")
