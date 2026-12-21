@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q9rx-7629` |
-| Rounds | 3 |
+| Rounds | 4 |
 
 ## Round 1: 37 blocking, sent back to the build
 
@@ -229,3 +229,70 @@ The bot's `--avoid-endings` flag and store packing and publishing are done as th
 - **AC9's test checks only the printed counts, not that A's old clip is gone** (`kotlin/reroll-tools/cli/src/test/kotlin/com/yonatankarp/reroll/tools/NarrationTest.kt`): After the text changes, the test checks only the line "1 to read, 2 unchanged, 1 stale". It should also assert that the old `af_heart/<hash of First.>.ogg` file and its index entry are removed, and that the new clip is listed.
 - **Scene ids are written to index.yaml without escaping** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `writtenIndex` writes `scene: "${clip.scene}"` as it is. A scene id that holds `"` or `\` would make the index unreadable, and the next run would then refuse it. Escape the value, or write it through the YAML library.
 - **store.json is checked with a generic parser, not the Store client's** (`kotlin/reroll-tools/cli/src/test/kotlin/com/yonatankarp/reroll/tools/StoreOutputTest.kt`): The repository has no Kotlin Store client that parses store.json yet, so the test only checks the key names through `documentOf`. When U11's client lands, its own parser should read this output in a test, so the two formats can't drift apart.
+
+## Round 1: 7 blocking, sent back to the build
+
+2026-12-21 15:43:03 UTC · strong (high), opus
+
+The bot's `--avoid-endings` flag (G1) and store packing and publishing (G9) are mostly done as the spec and plan ask. The narration tool (G6) does the opposite of R18 and AC10: it keeps the chosen voice's `.mp3` clips and their index entries, and its test checks that they stay. Two more criteria aren't met: AC15's "the Kotlin Store client parses store.json" can't be met because no Kotlin Store client exists yet, and AC24's issue update isn't done yet.
+
+### Acceptance criteria
+
+- ✓ **AC1**: `BotCommandLine` no longer refuses `--avoid-endings`, and `headless/Bot.kt` passes `TryChoiceService`. `AvoidEndingsOnDndTest` runs `3 goblin-ambush --avoid-endings --smart --rests --difficulty=normal`: exit 0 and '3 runs' reported.
+- ✓ **AC2**: `AvoidingEndingsTest`, 'an ending is taken only without the flag…': 50 runs with the flag never reach 'fell'; without it, some do. The trial is a stand-in.
+- ✓ **AC3**: `AvoidingEndingsTest`, 'an ending is taken when every choice ends the adventure': 'Failures: 0'. `carryingOn` falls back to all choices with `.ifEmpty { choices }`.
+- ✓ **AC4**: `RandomBot` has `MAX_SCENE_VISITS = 20` and stops trying after the 20th visit. `VisitLimitTest` counts exactly 40 trials, which is 20 visits of 2 options. In `AvoidingEndingsTest`, the loop test has all 50 runs end at 'fell' with no failures, so none runs to the decision limit.
+- ✓ **AC5**: `AvoidEndingsOnDndTest`, 'trials leave the run…': inputs, rolls and story are the same with and without 5 trials before each answer, and the replay is the same. The command-line test gives identical output twice.
+- ✓ **AC6**: In `RandomBot`, the tactics answer before `carryingOn` is reached. `BoundSession.tried` returns null for `Pending.OfSystem`. `AvoidEndingsOnDndTest` asserts that trials are null wherever the tactics suggest an answer.
+- ✓ **AC7**: `NarrationTest`, 'no adventure lists them, and an unknown voice writes nothing': exit 0 with 'Adventures: x'; exit 1 with 'Unknown voice xx_none'; no narration folder is made.
+- ✓ **AC8**: `NarrationFilesTest` and `NarrationTest`: three `af_heart/<hash>.ogg` clips plus `index.yaml`, with 1.0 seconds, using the real planning and index writing and a stand-in encoder. `SpeechTest` checks the real ffmpeg output for OggS and OpusHead when ffmpeg is installed.
+- ✓ **AC9**: `NarrationTest`: a second run reports '0 to read, 3 unchanged'; after A's text changes it reports '1 to read, 2 unchanged, 1 stale'. `narrate()` deletes stale files and removes their entries.
+- ≠ **AC10**: `planNarration` never counts `.mp3` keys as stale. `NarrationTest` asserts that `af_heart/0a.mp3` stays in the index, the opposite of the criterion.
+- ✓ **AC11**: `NarrationTest`, 'a key that leaves the folder deletes nothing': `CLIP_KEY` rejects the key, exit 1, and the sentinel `escape.ogg` still exists.
+- ✓ **AC12**: `NarrationTest`: a corrupt cached file is fetched again, a good copy isn't fetched, and a bad download throws `ToolError` (`ModelFiles.ensure`).
+- ✓ **AC13**: `NarrationFilesTest`: every file written to the temporary repository is under `books/adventures/x`.
+- ✓ **AC14**: `NarrationTest`, 'a missing ffmpeg is named…': message starts 'ffmpeg is needed', and the index lists the 1 clip made before it.
+- ≠ **AC15**: Two zips, `store.json` with all fields, and `zipRefusal` == null are checked (`StorePackTest`, `StoreOutputTest`). No Kotlin Store client exists to parse `store.json`; it is read only with the generic `documentOf`.
+- ✓ **AC16**: `StorePackTest`: two packs give the same bytes (`assertContentEquals`). Entries are sorted and dated with `timeLocal` 2000-01-01.
+- ✓ **AC17**: `StorePackTest`, 'a bad manifest writes nothing': covers a duplicate id, a part in two packages and a missing part, checks each message, and checks the out folder doesn't exist.
+- ✓ **AC18**: `StorePackTest`: the zip holds only `shown.png`, untagged is `[hidden.png]`, 'Left out 1 pictures…', and `.DS_Store` is excluded. `StoreOutputTest`: with no index, nothing is untagged.
+- ✓ **AC19**: `StorePackTest`, 'a folder in no package is warned about': 'In no package: adventures/z'.
+- ✓ **AC20**: `StorePackTest`, 'private plugins never go…': the error names 'a, r', and `FakeGitHub` records no uploads.
+- ✓ **AC21**: `StorePackTest`, 'only changed zips are uploaded…': uploads are [two.zip, store.json]; two failures then success passes; 3 failures exits 1.
+- ✓ **AC22**: `runStorePack` checks the `REPO` regex before packing. The test with 'not-a-repo' has `FakeGitHub.calls == 0`.
+- ✓ **AC23**: The new tests use temporary folders, stand-ins and shipped plugins only. The ffmpeg test returns early when ffmpeg isn't installed. The agreed checks pass; branch CI on all three OSes isn't visible in the diff.
+- ✗ **AC24**: The issue #293 checklist update isn't part of the change. By the plan it comes after branch CI passes.
+
+### Planned tests
+
+- ✓ **BotAvoidEndingsTest.cliAcceptsAvoidEndings**: `AvoidEndingsOnDndTest`, 'the command line takes every flag together…'.
+- ✓ **BotAvoidEndingsTest.neverTakesAnEndingWhileAnotherChoiceGoesOn**: `AvoidingEndingsTest`, first test (50 runs, with and without the flag).
+- ✓ **BotAvoidEndingsTest.takesAnEndingWhenEveryChoiceEnds**: `AvoidingEndingsTest`, second test.
+- ✓ **BotAvoidEndingsTest.loopMayEndAfterTwentyVisits**: `AvoidingEndingsTest`, third test, and `VisitLimitTest` (exactly 40 trials).
+- ✓ **BotAvoidEndingsTest.trialsLeaveNoTrace**: `AvoidEndingsOnDndTest`: same inputs, rolls and story; the replay is the same.
+- ✓ **BotAvoidEndingsTest.trialDoesNotMoveDice**: `AvoidEndingsOnDndTest`: 5 trials before every answer, with rolls compared against a walk with no trials.
+- ✓ **BotAvoidEndingsTest.fightChoicesUnchanged**: `AvoidEndingsOnDndTest` asserts trials are null where the tactics answer, so fight choices aren't filtered.
+- ≠ **NarrationPlanTest**: Folded into `NarrationTest`. The plan's case 'only the af_heart .mp3 keys are stale' is turned around: the test asserts the af_heart mp3 is kept.
+- ✓ **NarrationIndexTest**: `NarrationFilesTest`: round trip including a legacy .mp3 key, and a non-hex key refused. `NarrationTest`: `../escape.ogg` refused.
+- ✓ **ModelFilesTest**: `NarrationTest`, 'a cached model file that doesn't match is fetched again…'.
+- ✓ **NarratorTest**: `NarrationTest` and `NarrationFilesTest`: three clips, rerun reads 0, encoder failure keeps clip 1, escape key, books root.
+- ✓ **NarrateMainTest**: `NarrationTest`, 'no adventure lists them, and an unknown voice writes nothing' (`runNarrate` returns its exit code).
+- ✓ **FfmpegOpusEncoderTest**: `SpeechTest`, 'ffmpeg writes Ogg Opus, where it is installed': skips by returning early instead of using `@EnabledIf`.
+- ≠ **StorePackerTest**: `StorePackTest` and `StoreOutputTest` cover AC15 to AC19, except parsing with the U11 client's parser, which doesn't exist.
+- ✓ **StorePublisherTest**: `StorePackTest`: tests for private plugins and a bad repo name, and for only changed zips being uploaded, retried, with the index last.
+
+### Blocking
+
+- **Narration keeps the chosen voice's .mp3 clips, which R18 and AC10 say must be deleted** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `planNarration` leaves out `.mp3` keys on purpose (`&& !file.endsWith(".mp3")`, with the comment "The TypeScript game still plays the .mp3 clips"). The new Tools note in `dnd-slices.md` says the same. R18 says the voice's clips that are no longer wanted include "that voice's existing `.mp3` clips from the TypeScript tool". AC10 says the `af_heart` MP3s are deleted and replaced by `.ogg`. The plan's `NarrationPlanTest` was to check that only the `af_heart` `.mp3` keys are stale. Instead, `NarrationTest` asserts `"af_heart/0a.mp3" in clips()` and 5 index entries. This leaves the spec without a stated reason; if the owner wants the MP3s kept, that is a spec change for them to make. Fix: drop the `.mp3` exclusion so this voice's MP3s are deleted and removed from the index. Then change the test to assert that `af_heart/0a.mp3` and its file are gone and that `bm_george/0b.mp3` and its file are untouched. Also remove the doc line that says the MP3s are kept.
+- **No Kotlin Store client reads store.json, so AC15 can't be checked** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/store/StorePacker.kt`): AC15 and R29 ask that the Kotlin Store client (U11) parse `store.json`. The plan was to reuse that client's `StoreIndex`/`StorePackage` model and serializer. No such client exists in `kotlin/`: a search for StoreIndex, store.json or a Store client finds nothing outside `reroll-tools/cli`. The change defines its own `StorePackage` and writes JSON with `jsonText`. `StoreOutputTest` reads the file back only with the generic `documentOf`, so nothing ties the format to what U11 will read. Either add a client-side reader for this format, shared with the packer and tested against its output, or ask the owner to record that this part of AC15 waits for U11.
+- **AC10 is changed**: `planNarration` never counts `.mp3` keys as stale. `NarrationTest` asserts that `af_heart/0a.mp3` stays in the index, the opposite of the criterion.
+- **AC15 is changed**: Two zips, `store.json` with all fields, and `zipRefusal` == null are checked (`StorePackTest`, `StoreOutputTest`). No Kotlin Store client exists to parse `store.json`; it is read only with the generic `documentOf`.
+- **AC24 is missing**: The issue #293 checklist update isn't part of the change. By the plan it comes after branch CI passes.
+- **NarrationPlanTest is changed**: Folded into `NarrationTest`. The plan's case 'only the af_heart .mp3 keys are stale' is turned around: the test asserts the af_heart mp3 is kept.
+- **StorePackerTest is changed**: `StorePackTest` and `StoreOutputTest` cover AC15 to AC19, except parsing with the U11 client's parser, which doesn't exist.
+
+### Suggestions
+
+- **The index writer puts scene ids in quotes without escaping them** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `writtenIndex` writes `scene: "${clip.scene}"` as is. A scene id that holds a `"` or a `\` would make an index that doesn't parse, and the next run would then refuse it. Scene ids are simple today, but escaping them, or writing the index with the YAML library, would remove the risk.
+- **No test checks with the real engine that a choice into an ending is reported as Ends** (`kotlin/reroll-adapters/input/bot/src/commonTest/kotlin/com/yonatankarp/reroll/bot/AvoidingEndingsTest.kt`): `AvoidingEndingsTest` and `VisitLimitTest` use a stand-in `TryChoice` that answers by option name. `AvoidEndingsOnDndTest` checks only that trials leave no trace and return null on decisions the tactics answer. Nothing runs `BoundSession.tried` on a real story choice that ends the adventure and expects `Trial.Ends`, or on one that goes on and expects `GoesOn`. A small test on a shipped or fixture adventure would cover the real way `tried` decides.
+- **--avoid-endings is accepted and does nothing when no TryChoice is wired in** (`kotlin/reroll-adapters/input/bot/src/commonMain/kotlin/com/yonatankarp/reroll/bot/BotCommandLine.kt`): `tryChoice` defaults to null. A `BotCommandLine` built without it accepts the flag and plays as if it weren't given. `headless/Bot.kt` passes `TryChoiceService`, so today's program works. Refusing the flag when `tryChoice` is null, as `--check` is refused when no bands are set, would stop the flag being silently ignored.
