@@ -1,0 +1,114 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.area.Area
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.Together
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+
+// Where the foes a caster chooses for a save kept together may stand.
+
+/**
+ * The creatures [caster] may hold picked or add to [picked] for [spell], whose foes are kept [together], in the
+ * Initiative order. Near the first: with none picked, any in reach; after, those of the spell's side within the feet
+ * of the first (itself among them), not behind Total Cover from it, wherever they stand from the caster. In a cube: those
+ * with a square that fit with every one picked inside one cube aimed at a square of the map within the spell's range.
+ */
+internal fun DndState.keptWith(caster: Actor, spell: Spell, together: Together, picked: List<ActorId>, rulebook: Rulebook): List<Actor> =
+    when (together) {
+        is Together.NearTheFirst -> {
+            val first = picked.firstOrNull()?.let(actors::getValue)
+            if (first == null) {
+                inReachOf(caster, spell, spell.side, rulebook)
+            } else {
+                // The first stands 0 feet from itself, so it stays.
+                onSide(caster, spell.side, rulebook).filter { feetBetween(first, it) <= together.feet && coverAgainst(first, it) != Cover.Total }
+            }
+        }
+        is Together.InACube -> {
+            val held = picked.map(actors::getValue)
+            onSide(caster, spell.side, rulebook).filter { creature ->
+                squareOf(creature) != null && cubesHolding(caster, spell, together, held + creature).isNotEmpty()
+            }
+        }
+    }
+
+/**
+ * Those of [picked] still kept [together]: near the first, none when the first is out of reach (as one past range is
+ * once the first before it is taken back), else those within its feet; in a cube, all, as fewer still fit.
+ */
+internal fun DndState.keptPicks(caster: Actor, spell: Spell, together: Together, picked: List<ActorId>, rulebook: Rulebook): List<ActorId> {
+    val first = picked.firstOrNull() ?: return picked
+    return when (together) {
+        is Together.NearTheFirst -> if (inReachOf(caster, spell, spell.side, rulebook).none { it.id == first }) {
+            emptyList()
+        } else {
+            val kept = keptWith(caster, spell, together, listOf(first), rulebook).map { it.id }.toSet()
+            picked.filter { it in kept }
+        }
+        is Together.InACube -> picked
+    }
+}
+
+/**
+ * The squares of the map a cube kept [together] for [caster]'s [spell] can be aimed at, within the spell's range, that
+ * hold every one of [held], none of them behind Total Cover from it, row by row; with none held, every square in range.
+ * None where one of them, or the caster, has no square.
+ */
+internal fun DndState.cubesHolding(caster: Actor, spell: Spell, together: Together.InACube, held: List<Actor>): List<Square> {
+    val grid = combat?.placement?.grid ?: return emptyList()
+    val origin = squareOf(caster) ?: return emptyList()
+    val at = held.map { squareOf(it) ?: return emptyList() }
+    val cube = Area.Shape.Cube(together.side)
+    // A cube spans its squares from the first along each row and column; the aim lies that far past the first.
+    val past = (cube.squares - 1) / 2
+    val xs = if (at.isEmpty()) 0 until grid.width else (at.maxOf { it.x } - cube.squares + 1 + past)..(at.minOf { it.x } + past)
+    val ys = if (at.isEmpty()) 0 until grid.height else (at.maxOf { it.y } - cube.squares + 1 + past)..(at.minOf { it.y } + past)
+    return ys.flatMap { y -> xs.map { x -> x to y } }
+        .filter { (x, y) -> x in 0 until grid.width && y in 0 until grid.height }
+        .map { (x, y) -> Square(x, y) }
+        .filter { origin.feetTo(it) <= spell.range }
+        .filter { aim -> held.all { unwalled(caster, aim, it) } }
+}
+
+/**
+ * The creatures the rules pick from next for [caster]'s [spell], kept [together], having [picked] those so far, among
+ * the [eligible], to strike as many as they can of the [count] it strikes; each foe struck counts the same, as an
+ * area's do. Near the first, with none picked: those in reach that keep the most eligible within the feet of them
+ * (themselves counted, at most [count]); after, the eligible [keptWith] the first. In a cube: the eligible inside the
+ * cube that holds every one picked and the most of the eligible besides (at most [count] all told), the first such aim
+ * row by row of equals. The rules then take the first of these as [nextTarget] orders them.
+ */
+internal fun DndState.keptPool(
+    caster: Actor,
+    spell: Spell,
+    together: Together,
+    picked: List<ActorId>,
+    count: Int,
+    eligible: (Actor) -> Boolean,
+    rulebook: Rulebook,
+): List<Actor> = when (together) {
+    is Together.NearTheFirst -> if (picked.isNotEmpty()) {
+        keptWith(caster, spell, together, picked, rulebook).filter(eligible)
+    } else {
+        val firsts = inReachOf(caster, spell, spell.side, rulebook).filter(eligible)
+        val kept = firsts.associateWith { minOf(count, keptWith(caster, spell, together, listOf(it.id), rulebook).count(eligible)) }
+        val most = kept.values.maxOrNull()
+        firsts.filter { kept[it] == most }
+    }
+    is Together.InACube -> {
+        val others = onSide(caster, spell.side, rulebook).filter(eligible)
+        val cube = Area.Shape.Cube(together.side)
+        val inside = { aim: Square ->
+            others.filter { squareOf(it)?.let { at -> at in Area.aimedAt(cube, aim, aim) } == true && unwalled(caster, aim, it) }
+        }
+        val best = cubesHolding(caster, spell, together, picked.map(actors::getValue)).maxByOrNull { minOf(count - picked.size, inside(it).size) }
+        best?.let(inside).orEmpty()
+    }
+}

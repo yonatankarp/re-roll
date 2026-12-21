@@ -55,6 +55,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
             )
         },
         (0..HIGHER).map(resolves::targetsAbove),
+        resolves.together,
     )
     is Spell.Resolution.Automatic.Darts -> listOf(
         "darts",

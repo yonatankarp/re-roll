@@ -9087,6 +9087,64 @@ it). Saves untouched (spells are content, not saved; `ActiveEffect` unchanged), 
   minute ends it (every other way ends the spell's conditions together); no content writes it yet. (3) The books
   session's `immuneWith` on each tied sibling listed above, and over the books' 335 lists where the text ties them.
 
+**#320: foes a save strikes kept together, near the first or in one cube (2026-12-21).** From #320 (queue #238), moved
+out of #307. Two targeting shapes for a save spell's foes chosen by the caster: the rest within N feet of the first
+(Chain Lightning's bolts within 30 feet of the first target) and up to N creatures of the caster's choice inside one
+cube (Slow's six in a 40-foot Cube). Neither is written in the data yet: srd52 cut Chain Lightning to one target
+(books e343c730) and writes Slow (and the stone golem's Slow) as six creatures anywhere in range, whose failure's
+`modifier` effects #307 has yet to play; the books' restore list (re-roll-books#33, `targets-near-each-other`) names
+the first shape `within: N`. The old rules played both as N creatures anywhere in range; the SRD wins (deliberate
+difference below). Expected values come from the SRD 5.2.1 text and the fixtures' own geometry.
+- Proposed keys (Kotlin-only; the books session adds the data): `within: N` on a targeting of creatures, side
+  `enemy` (Chain Lightning: `{ creatures: 4, range: 150, side: enemy, within: 30 }` with `upcast.perSlotLevel.addTargets: 1`);
+  `creatures: N` on an area targeting of a cube with `choice: true` (Slow: `{ area: { shape: cube, radius: 40 }, range:
+  120, side: enemy, choice: true, creatures: 6 }`).
+- Domain: `Spell.Resolution.Save` gains `targets` (the foes it strikes, 1 by default) and `together`
+  (`Together.NearTheFirst(feet)` or `Together.InACube(side)`), an area keeping neither; `targetsAbove` is `targets` plus
+  `moreTargets` a level.
+- Reader (`AimFile.kt`, `SpellMaking.kt`): `within` (whole, at least 5) on foes reads `Aim.Creatures(near)`; on another
+  side it is told at `within`. A cube of the caster's choice with `creatures` reads `Aim.ChosenInCube`; `creatures`
+  on a cube not of the caster's choice, or on a sphere or a cube from the caster, is told. Kept foes play for a save
+  dealing damage or afflicting; a spell attack, darts, a command or a gift at kept foes is told at `targeting`.
+  `within` joins `KnownKeys.creatures`, so a feature's or stat block's targeting tells it rather than refusing it.
+- Rules (`KeptTogether.kt`): the player picks through the existing `ChooseTargets`/`PickTargets` path, offered only
+  creatures that keep the shape, so any other answer is refused (`Not a choice of target now`). Near the first: the
+  first in reach as before; then the spell's side within the feet of the first, not behind Total Cover from it,
+  wherever they stand from the caster (the bolts leap from the first). Taking back the first keeps only the picks near
+  the new first, and none when that one is out of reach. In a cube: those that fit with every pick inside one cube
+  aimed at a square of the map within range (the aim and squares as `RoughCube` lays them), so a creature past range
+  inside such a cube counts, and none behind Total Cover from the aim square (the glossary's Area of Effect rule, the
+  check `CubeAt` and `RoughCube` make, `unwalled`). Fewer creatures than the count cast at those picked, as before. Each target saves against
+  one roll of damage, or is afflicted, as a save at more foes already played.
+- Bot (`keptPool`, `nextTarget`): each foe struck counts the same, as an area's foes do, so it maximises how many it
+  strikes (at most the count). Near the first: the first is the foe in reach keeping the most eligible within the feet
+  of it, ties to `nextTarget`'s order (still standing nearest to dropping, then the Initiative order); then the
+  eligible near the first in that order. In a cube: the cube aimed row by row holding every pick and the most eligible,
+  the first of equals; then those inside in `nextTarget`'s order. `castWorth` weighs a kept cast as the foes the caster
+  would pick (`picksOf`), not the best in reach. Spells without `together` pick, weigh and draw as before.
+- Tests: `KeptNearTheFirstTest` (12), `KeptInACubeTest` (20), `SpellKeptTogetherReadTest` (12); `SpellSeen` shows
+  `together`.
+- Mutation (`<scratchpad>/s320-impl/run.py`, `mutants.py`, `mutants.log`): 32 planted in `KeptTogether.kt`, `TargetPicking.kt`, `Casting.kt`, `SpellWorth.kt`, `Spell.kt`,
+  `AimFile.kt` and `SpellMaking.kt`, each run alone, kills counted in the three classes above; the controls passed.
+  31 killed (five after the first pass, by the row, column, re-anchoring, capped-first and one-target-attack cases
+  added). The one survivor, the first kept by its own id, was equivalent (the first stands 0 feet from itself) and
+  the guard was removed. The validator's pass then found five survivors (a chosen cube's range, the cover near the
+  first, the cube's bounds one off on each axis, `creatures` told on a cube from the caster); the fix adds a test for
+  each, and Total Cover from a cube's aim (`mutants2.py`, `mutants2.log`): 9 planted on the touched lines, all killed
+  (one after the bot's walled-cube case was added), controls passed. Re-validation then found cover measured
+  from the caster surviving (both cube checks and `unwalled`), as the walled fight hid each goblin from both; four cases
+  where the caster and the aim differ, for the offers and the bot, killed all 3 (`mutants3.py`, `mutants3.log`).
+- Saves: none new (the frames and choices are the existing ones). Parity, census, `DndBlackBoxPartsTest`: no shipped
+  data writes either shape, so nothing plays differently:
+  `SmartPlayParityTest` gains and loses no seed, the censuses and `DndBlackBoxPartsTest` pass unchanged. Full check
+  after merging main at 12143d60: 11007 tests, 4 skipped, 0 failed; after the fix, 11014 tests, 4 skipped, 0 failed; after the cover cases, 11018 tests, 4 skipped, 0 failed.
+- Deliberate difference: the old rules let every one of Chain Lightning's and Slow's targets stand anywhere in range;
+  the SRD keeps the bolts within 30 feet of the first and Slow's creatures inside one 40-foot Cube.
+- Owed: the data (books session: srd52 Chain Lightning restored with `within: 30` and `addTargets: 1`; Slow and the
+  stone golem's Slow with the cube once #307 plays a failure's `modifier`); monster save actions are not read yet, so a
+  stat block's own kept targets wait for them; objects as targets (Chain Lightning); a sphere or other area with a
+  count.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
