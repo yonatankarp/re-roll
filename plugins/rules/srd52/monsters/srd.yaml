@@ -16490,8 +16490,6 @@
             - kind: teleport
               feet: 500
               movement: 0
-    # shortcut: targets-near-each-other: Chain Lightning strikes only its first target; the three more within 30 feet of
-    # it are left out (weaker), as no field keeps them near the first.
     - name: Chain Lightning
       perDay: 1
       activation:
@@ -16499,9 +16497,10 @@
           - action
           - resource: day:chain-lightning
         targeting:
-          creatures: 1
+          creatures: 4
           range: 150
           side: enemy
+          within: 30
         resolution:
           kind: save
           ability: dex
