@@ -10,8 +10,22 @@ properties:
   - light
   - thrown
 mastery: nick
+range:
+  normal: 20
+  long: 60
 costCp: 200
 weightLb: 1
+---
+id: ember-armoury:item/
+name: ""
+type: weapon
+category: simple
+damage:
+  dice: ""
+  type: ""
+properties:
+  - ""
+mastery: ""
 ---
 id: ember-armoury:item/poker
 name: Poker
@@ -72,6 +86,15 @@ addDex: true
 maxDex: 2
 stealthDisadvantage: true
 ---
+id: ember-armoury:item/cinder-vest
+name: Cinder Vest
+costCp: 2000
+weightLb: 10
+type: armor
+armorType: medium
+base: 12
+addDex: false
+---
 id: ember-armoury:item/kiln-mail
 name: Kiln Mail
 costCp: 150000
@@ -86,8 +109,8 @@ id: ember-armoury:item/ash-cloak
 name: Ash Cloak
 type: armor
 armorType: heavy
-base: .nan
-addDex: false
+base: 10
+addDex: true
 ---
 id: ember-armoury:item/bellows-shield
 name: Bellows Shield
@@ -171,6 +194,14 @@ name: Cinder Scroll (Bright)
 type: gear
 category: adventuring
 costCp: 100
+---
+id: ember-armoury:item/bellows
+name: Bellows
+type: gear
+category: adventuring
+costCp: 100
+weightLb: 2
+text: "Weight: 2 lb."
 ---
 id: ember-armoury:item/brass-flame
 name: Brass Flame (worn or held)
