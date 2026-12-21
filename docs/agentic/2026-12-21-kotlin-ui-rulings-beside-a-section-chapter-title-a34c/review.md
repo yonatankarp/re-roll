@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 2 |
+| Rounds | 3 |
 
 ## Round 1: 32 blocking, sent back to the build
 
@@ -151,3 +151,61 @@ Most of the three features are built: the Rulings port and service with a folder
 
 - **KeyNamesTest has no case for Esc without a modifier** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/kotlin/com/yonatankarp/reroll/ui/frame/KeyNamesTest.kt`): The plan's KeyNamesTest includes "Esc without a modifier stays Esc". KeyNames has no label function, so bare keys go through BookButton's keycap. ChapterPlateTest checks the Esc keycap appears, which partly covers this, but the named test case is gone.
 - **Seen chapters are kept in a file next to the saves, not in the preferences adapter** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/SeenChaptersFile.kt`): The plan put seen chapters in the existing preferences adapter. The change writes a tab-separated file beside the saves folder instead. It works, but the plan doesn't say why it changed. Run ids are `adventure:seed` and chapter keys are `adventure:scene`, so a tab or newline in either would break the line format.
+
+## Round 1: 8 blocking, sent back to the build
+
+2026-12-21 18:39:17 UTC · strong (high), opus
+
+The change builds all three pieces in Kotlin. The rulings port, its service and the `FolderRulingsSource` adapter are in, with a `RulingsDrawer` that loads each ruling only when it is first opened. The chapter title page is shown once per run (run = adventure + seed, kept in `SeenChaptersFile` outside the save). Shortcut names appear on desktop through `KeyNames`/`LocalKeyNames`, and Android shows none. The behaviour matches the spec, but the picture baselines the plan says to commit (AC17) are only in `build/`, and two of the planned assertions are not in the tests.
+
+### Acceptance criteria
+
+- ✓ **AC1**: `RulingsService.on`/`read` with `headingPart` (RulingsService.kt); RulingsOnAndReadTest gets only "## Is Hush loud?\n\nNo." back; `RulingsDrawer` header "Rulings (n)" starts closed (RulingsListTest)
+- ✓ **AC2**: `on` merges every book's rulings map (RulingsOnAndReadTest gives [loud, errata]); RulingsListTest shows "Rulings (2)"
+- ✓ **AC3**: `RulingsDrawer` returns at once when refs is empty; RulingsDrawerTest `a section without rulings has no drawer`
+- ✓ **AC4**: `read` returns Unreadable when the book, file or heading is missing; the drawer shows UNREADABLE (RulingsDrawerTest); FolderRulingsSource treats a damaged rulings.json as no rulings
+- ✓ **AC5**: RulingsOnAndReadTest checks `on` reads nothing; RulingsDrawerTest opens a ruling three times and `read` runs once
+- ✓ **AC6**: BoundSession.chapter comes from Presentation.chapterPicture, read from the art index's `chapter` (Covers.chapters); `PlayHolder.show` builds the ChapterOpening; ChapterPlate shows the adventure title, scene title and picture; ChapterOpeningTest, PlayChapterHolderTest
+- ✓ **AC7**: ChapterOpeningService keys runs by adventure:seed, stored in SeenChaptersFile; ChapterOpeningTest covers undo, an earlier save and a fresh service over the same file
+- ✓ **AC8**: Restart draws a new seed; ChapterOpeningTest `a run started again shows it again`
+- ✓ **AC9**: Play.kt shows ChapterPlate instead of FirstSight while a chapter shows; PlayHolder keeps the waiting foes; PlayChapterThenFoeTest
+- ✓ **AC10**: Play's onPreviewKeyEvent closes the plate on Esc; ChapterPlate closes on a tap anywhere and never takes focus; PlayHolder drops the chapter on the next session; PlayChapterPlateTest (Esc, press, number key)
+- ✓ **AC11**: `takeIf { page.making == null }` and a null `chapter` when the scene has no art; PlayChapterPlateTest `a scene with no chapter picture…` and `none goes up while a hero is made`
+- ✓ **AC12**: KeyNames.command gives ⌘ or Ctrl+; MenuItems has Save game, Load and Undo with FrameShortcut; BarButton, Vitals and BottomBar Tab show a KeyTip on hover and focus; Continue has an Esc keycap; KeyNamesTest, ShortcutScreenTest, ShortcutControlsTest
+- ✓ **AC13**: ShortcutNamesTest checks that the set of keys barKeys and TextSize take equals the FrameShortcut letters; BookButton and BarButton name no key while the control is disabled or unoffered
+- ✓ **AC14**: `GameBar.undoForbidden` (unforgiving && !undoable) hides the Undo item; ShortcutScreenTest `a difficulty that takes nothing back…`
+- ✓ **AC15**: The key is added to the control's contentDescription list while Keycap and KeyTip clear their own semantics; ShortcutControlsTest checks the list and that the printed cap isn't read
+- ✓ **AC16**: The Android `platformKeyNames` is null, so BookButton, BarButton, Tab, Vitals and ZoomKeyHint name nothing; ShortcutScreenTest `where no key is named…` (arrow/Return KeyHint rows on tablets noted as a suggestion)
+- ✗ **AC17**: Picture tests are written, but no baseline PNGs are committed under src/jvmTest/screenshots (they exist only in build/pictures-292); sending them to the owner can't be confirmed
+
+### Planned tests
+
+- ✓ **frame/KeyNamesTest**: KeyNamesTest (⌘S, Ctrl+S, null) plus KeyNamesEscTest (Esc stays Esc)
+- ✓ **frame/ShortcutNamesTest**: ShortcutNamesTest compares the Ctrl+A–Z, + and - keys barKeys and TextSize take with the FrameShortcut letters
+- ≠ **frame/ShortcutLabelsTest**: Split into ShortcutLabelsTest, ShortcutControlsTest and ShortcutScreenTest; ⌘/Ctrl names, no-undo, said-once and no-keys cases are there, but the tooltip text "Journal (⌘J)"/"Character (⌘I)" is never asserted
+- ≠ **board/ChapterPlateTest**: ChapterPlateTest and PlayChapterPlateTest cover titles, tap, Esc, number key and no plate; no unit test checks the picture is shown (always passes null)
+- ✓ **table/PlayChapterThenFoeTest**: PlayChapterThenFoeTest `the title page comes first and the foe plate once it closes`
+- ✓ **ChapterOpeningTest**: reroll-app/desktop/.../ChapterOpeningTest: during creation, after creation, undo, earlier save, relaunch, restart
+- ✓ **SeenChaptersFileTest**: SeenChaptersFileTest writes, reopens and reads back; an unknown run reads empty
+- ✓ **RulingsServiceTest**: RulingsOnAndReadTest (AC1–AC5 at the service level) and RulingsServiceTest
+- ✓ **headingPart cases**: RulingsServiceTest: a deeper ### continues, the next ## stops, a missing heading gives null
+- ✓ **library/RulingsDrawerTest**: RulingsDrawerTest (empty, read once, unreadable) plus RulingsListTest (Rulings (1)/(2)) and RulingsTextTest
+- ≠ **RulingsDrawerPicturesTest**: Test written for desktop and phone; baselines not committed
+- ≠ **ChapterPlatePicturesTest**: Test written for desktop, phone upright and sideways; baselines not committed
+- ≠ **ShortcutNamesPicturesTest**: Test written for the desktop menu, the phone menu and the desktop tooltip; baselines not committed
+
+### Blocking
+
+- **New picture baselines are not committed (AC17)** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/screenshots`): `RulingsDrawerPicturesTest`, `ChapterPlatePicturesTest` and `ShortcutNamesPicturesTest` record to `src/jvmTest/screenshots/{rulings-drawer,chapter-plate,shortcut-names}-*.png`, but none of those files is in the tree. The eight pictures exist only under `build/pictures-292/`, which isn't committed. The plan says to take the baselines from the Linux CI `ui-screenshots` artifact, commit them and send them to the owner. Without them, AC17 isn't met and the Linux job's `-Proborazzi.test.verify=true` has nothing to compare against. Fix: run CI on the branch, commit the eight baselines from the artifact, and send them to the owner.
+- **Planned assertions missing: the tooltip's text and the title page's picture** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/kotlin/com/yonatankarp/reroll/ui/frame/ShortcutControlsTest.kt`): The plan's `ShortcutLabelsTest` checks that the Journal and Character tooltips read "Journal (⌘J)" and "Character (⌘I)" (Ctrl+ off a Mac). The tests split from it (`ShortcutControlsTest`, `ShortcutScreenTest`) only check the control's contentDescription and that a second root (the popup) exists. They never check the words `KeyTip` draws, and `KeyTip` clears its semantics, so no test can find them. In the same way, the plan's `ChapterPlateTest` checks that the plate shows the picture (AC6), but every unit test passes `picture = null` and the `Image` has no description. Fix: tag the `KeyTip` text (for example with a testTag in the unmerged tree), assert its words, and assert that the plate draws its picture when given one.
+- **AC17 is missing**: Picture tests are written, but no baseline PNGs are committed under src/jvmTest/screenshots (they exist only in build/pictures-292); sending them to the owner can't be confirmed
+- **frame/ShortcutLabelsTest is changed**: Split into ShortcutLabelsTest, ShortcutControlsTest and ShortcutScreenTest; ⌘/Ctrl names, no-undo, said-once and no-keys cases are there, but the tooltip text "Journal (⌘J)"/"Character (⌘I)" is never asserted
+- **board/ChapterPlateTest is changed**: ChapterPlateTest and PlayChapterPlateTest cover titles, tap, Esc, number key and no plate; no unit test checks the picture is shown (always passes null)
+- **RulingsDrawerPicturesTest is changed**: Test written for desktop and phone; baselines not committed
+- **ChapterPlatePicturesTest is changed**: Test written for desktop, phone upright and sideways; baselines not committed
+- **ShortcutNamesPicturesTest is changed**: Test written for the desktop menu, the phone menu and the desktop tooltip; baselines not committed
+
+### Suggestions
+
+- **Key hints still show on Android tablets** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/shelf/Setup.kt`): `ZoomKeyHint` now hides when `LocalKeyNames` is null. The arrow/Return/number-key `KeyHint` rows in `Setup.kt`, `Shelf.kt` and `DetailsInsert.kt` (the last hidden only at phone width) still draw keycaps and give screen readers "Arrow keys move…" on Android tablets. They are hints rather than controls, but R19 means no key names at all on phones and tablets. Hiding them on the same null check would make this consistent.
+- **A ruling is read on the UI thread, and read again if closed before it loads** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): `FolderRulingsSource.section` is `suspend` but calls the blocking `readText` without switching dispatcher, and the drawer calls it from `LaunchedEffect`, which runs on the UI thread. Also, if a row is closed before its read finishes, the effect is cancelled and opening it again reads the file again (R3). Reading on an IO dispatcher and keeping the in-flight read across close and open would fix both. The drawer's header and rows also don't tell screen readers whether they are expanded (no stateDescription or expand/collapse semantics).
