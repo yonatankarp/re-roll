@@ -86,6 +86,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 45
+    # actions: write lets a failed picture comparison on an agent's branch start record-screenshots.yml.
+    permissions:
+      contents: read
+      actions: write
     # Windows runs the sh gradlew under Git Bash, as kotlin-release.yml does, so one command line serves every OS.
     defaults:
       run:
@@ -136,6 +140,27 @@ jobs:
           path: kotlin/reroll-adapters/input/ui-compose/build/outputs/roborazzi/
           if-no-files-found: ignore
           retention-days: 14
+      # An agent's branch (SDLCopilot's agent/*) gets its new or changed pictures recorded on Linux and committed, to be
+      # reviewed in the pull request's diff. Not again when the branch's last commit is already such a recording, so a
+      # picture that renders differently on each run can't loop.
+      - name: Record the pictures for an agent's branch
+        if: >-
+          failure() && runner.os == 'Linux' && github.event_name == 'pull_request' &&
+          startsWith(github.head_ref, 'agent/') && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          failed=$(find kotlin/reroll-adapters/input/ui-compose/build/outputs/roborazzi -name '*_actual.png' 2>/dev/null || true)
+          if [ -z "$failed" ]; then
+            echo "No picture failed: nothing to record."; exit 0
+          fi
+          last=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.message)
+          if [ "$last" = "UI screenshots recorded on Linux" ]; then
+            echo "::warning::The pictures still differ right after they were recorded; look at the ui-screenshots artifact."; exit 0
+          fi
+          gh workflow run record-screenshots.yml --repo "$GITHUB_REPOSITORY" --ref main -f branch="$BRANCH"
 
   # On demand: the Kotlin game's installers as kotlin-release.yml builds them, on a branch only as this run's artifacts.
   # The release workflow's draft-release step asks to write, and runs only on a tag, which this run never is.
