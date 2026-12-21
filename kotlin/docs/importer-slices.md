@@ -463,8 +463,9 @@ JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical
 attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where `monsters.ts`
 calls them: all identical once the save's area was written for the empty check (one save differed before). Every stat block of the 32 pages (1,613 block reads, 1,515 monsters), with
 each call the oracle made into its spells' data recorded and answered at `SpellBook` (3,148 calls, every one used in
-order): all 1,515 entries and their notes identical as values, and all 1,515 identical as the YAML their drafts print,
-anchors included. The comparison is of values, not of
+order, each handed the same spell, use (cost, uses per day, resource, recharge) and caster's numbers (DC, attack
+bonus, modifier) as the oracle's, and each check for nothing to cast the same list): all 1,515 entries and their notes
+identical as values, and all 1,515 identical as the YAML their drafts print, anchors included. The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next
@@ -473,6 +474,9 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
   world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
+- The empty check (slice 14's general readers): a one-time scan of the importer's patterns, as slice 0 compiled all
+  723, listing every group under `?`, `*` or `+` whose body can match nothing, so `JsRegex` refuses or models them
+  rather than reading them the Java way until a parity run stumbles on one.
 - `parse monsters` waits on a real `SpellBook`, the spell lookup over the run's content with its defaults (R2) and
   the rules' `doesSomething` and `scaleActivation` (R10): wired with none, every spellcaster's draft would lose its
   spells. The rest of the parse command (reading `--requires`, `--library`) comes with it.
