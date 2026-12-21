@@ -1,9 +1,7 @@
 [
   {
     "slug": "coal-knife",
-    "notes": [
-      "not held: Thrown (Range 20/60)"
-    ],
+    "notes": [],
     "entry": {
       "id": "ember-armoury:item/coal-knife",
       "name": "Coal Knife",
@@ -19,6 +17,10 @@
         "thrown"
       ],
       "mastery": "nick",
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
       "costCp": 200,
       "weightLb": 1
     }

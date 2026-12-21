@@ -38,9 +38,12 @@ private val Finding.isMetFollowingRequirements: Boolean
         -> false
     }
 
-// A plugin the scan could not read is not missing: what the scan found wrong with its folder says why, each time it
-// is required.
-private fun Finding.issues(catalog: Catalog): List<Issue> = when (this) {
+/**
+ * What this finding tells the author of [catalog]'s plugins. A plugin the scan could not read is not missing: what
+ * the scan found wrong with its folder says why, each time it is required. A plugin installed twice tells nothing
+ * here, the scan telling it.
+ */
+fun Finding.issues(catalog: Catalog): List<Issue> = when (this) {
     is Finding.Missing -> catalog.issuesOf(listOf(missing))
         .ifEmpty { listOf(Issue(plugin.value, null, "missing plugin \"$missing\"")) }
     is Finding.Cycle -> listOf(Issue(plugin.value, null, "dependency cycle through \"$through\""))

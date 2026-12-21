@@ -34,6 +34,48 @@ class EquipmentReviewEdgesTest {
     }
 
     @Test
+    fun `a thrown weapon reads the range its thrown property prints`() {
+        // Given
+        val edited = EquipmentPage.html("ember-armoury").replace("Thrown (Range 20/60)", "Thrown (Range 30/120)")
+        val expected = listOf(Value.Number(30.0), Value.Number(120.0)) to emptyList<String>()
+
+        // When
+        val actual = parseEquipmentFromHtml(edited, "ember-armoury").single { it.slug == "coal-knife" }
+            .let { read -> ((read.entry as? Value.Mapping)?.get("range") as? Value.Mapping).let { listOf(it?.get("normal"), it?.get("long")) } to read.notes }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown weapon printing no range has none`() {
+        // Given
+        val edited = EquipmentPage.html("ember-armoury").replace("Thrown (Range 20/60)", "Thrown")
+        val expected = null to emptyList<String>()
+
+        // When
+        val actual = parseEquipmentFromHtml(edited, "ember-armoury").single { it.slug == "coal-knife" }
+            .let { (it.entry as? Value.Mapping)?.get("range") to it.notes }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a range in a bracket after another property than thrown is only noted`() {
+        // Given
+        val edited = EquipmentPage.html("ember-armoury").replace("Thrown (Range 20/60)", "Reach (Range 20/60)")
+        val expected = null to listOf("not held: Reach (Range 20/60)")
+
+        // When
+        val actual = parseEquipmentFromHtml(edited, "ember-armoury").single { it.slug == "coal-knife" }
+            .let { (it.entry as? Value.Mapping)?.get("range") to it.notes }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an unconditional bonus to armour class, saving throws and spell attacks listed together gives all three`() {
         // Given
         val item = "<h3 id=\"ash-rod\">Ash Rod</h3>\n<p><em>Staff, Very Rare</em></p>\n" +

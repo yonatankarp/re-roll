@@ -652,6 +652,15 @@ run's content: neither parser looks a spell or any other id up.
   (`EquipmentPageEdgesTest`). Each target is still counted on its own, so an item printing its bonus to Armor Class
   in a list and again in another sentence gets none, where the oracle gave it twice. Staff of Power on its 2 pages,
   read by both parsers, is the only difference over the saved pages.
+- **Deliberate difference: a thrown weapon reads the range its Thrown property prints.** The oracle kept only the
+  property's name and noted "Thrown (Range 20/60)" as not held, and D&D's equipment reader refuses a thrown weapon with
+  no `range`, so the 2024 PHB's and basic rules' Dagger, Handaxe, Javelin, Light Hammer, Spear, Dart and Trident (14
+  entries) were never drafted. The book wins: a property printed exactly `Thrown (Range N/M)` gives `range: { normal: N,
+  long: M }` after the mastery, and is no longer noted. A thrown property printing no range still gives none (the
+  reader refuses it), and any other bracket, an Ammunition weapon's range among them, is still only noted, as the
+  reader fills an unprinted ammunition range itself (`EquipmentReviewEdgesTest`, `ParseCommandTest`). The recorded
+  reads of `ember-armoury.html` are the oracle's but for this: its Coal Knife holds its range and no note. Those 14
+  entries are the only difference over the saved pages.
 - **Deliberate difference: armour printing no number for its Armor Class has no base.** The oracle's
   `Number(undefined)` writes `base: .nan` into the draft. The port leaves `base` out, so the equipment reader refuses
   the entry for a missing base rather than a value that is not a number, and a reviewer fills it in
@@ -707,23 +716,31 @@ it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `spe
 `equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
 apart; nor has D&D's reader, which reads them as equipment). `DndImportSystem` is now made with the ids the book can
 name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
-`plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`), each id as its file writes it
-(`srd52:spell/fireball`), ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
+`plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`). Those two roots are always under
+the `--books` folder's parent; `RE_ROLL_ROOTS`, which the game reads, is not read, as `approve`'s check does not read it
+either. Each id is written as its file writes it (`srd52:spell/fireball`), and they are ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
 
 Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
 that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; `monsters`
 keeps its refusal (it waits on the spell book over the run's content and R10's `doesSomething` and
 `scaleActivation`), exit 2; any other folder with no parser (`tables`, `companions`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
-refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing; a page that cannot be
-read prints `Can't read <file>`, exit 1.
+refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
+the game tells it (`Finding.issues(catalog)`, `ChoiceIssues.kt`): a required plugin that is not installed as `[id]
+missing plugin "id"`, one whose folder the scan could not read by what the scan found wrong with it (its manifest's
+issues), and one installed twice by the scan's finding on its copies. A page that cannot be read prints `Can't read
+<file>`, and a library that cannot be read `Can't read the library <folder>`, exit 1.
 
-Deliberate differences, none of which changes a draft:
+Deliberate differences. Only the equipment parser's, recorded under slice 19 (the thrown weapons' range above all),
+change a draft; none of the command's own does:
 
 - The old command threw where the rules could not be loaded and where the folder had no parser (exit 1, with a stack
   trace); the port tells each reason on a line and exits 1 for the rules, and refuses a folder with no parser with
   exit 2 before it reads the rules or the page, as it refuses other wrong arguments.
 - A plugin id with a dot (`a.book`), which the old one took, prints the usage, as `library`'s does.
+- A `--requires` that is no plugin id prints the usage and exits 2, as the other wrong arguments do; the old command
+  exited 1.
+- A library that cannot be read is told on a line, exit 1, where the old command threw.
 - The old command's folders the port has no parser for yet (`companions`, `tables`, `lookups`, `bastions`, `traps`,
   `hazards`, `poisons`, `budgets`) are refused as above until their slices (20 and 21) port them.
 - Which drafts are written still follows `DndImportSystem.accepts`, D&D's reader, not the old schemas (slice 4).
@@ -732,9 +749,13 @@ Tests (`ParseCommandTest`): each wired folder through the command over the inven
 for the test that holds the classes, spells and feats `classes/known-ids.json` and `origins/known-ids.json` name: the
 drafts written are the oracle's recorded entries that D&D's reader takes, each printed as recorded, and the summary
 counts them; classes (`ember-classes`), subclasses (`ember-options`), features (`ember-handbook`), species, backgrounds
-and feats (`ember-origins`), equipment (`ember-armoury`) and magic items read with equipment (`ember-hoard`). The
-refusals: rules not installed, rules that cannot be read, the usage cases and a page that cannot be read; monsters and a
-folder with no parser in `ImportCommandLineTest`.
+and feats (`ember-origins`), equipment (`ember-armoury`) and magic items read with equipment (`ember-hoard`). Beside
+them: a thrown weapon drafted with its range, rules read from a plugin in the books folder, a feat the book and the SRD
+both hold named as the book's when the book's id sorts after `srd52` (so the rank, not the id, decides), and a library
+parsed into drafts that match the page's. The refusals: rules not installed, a required plugin whose manifest cannot
+be read and one installed twice (each told as the game tells it), rules that cannot be read, a `--requires` that is no
+id, the usage cases, a page and a library that cannot be read; monsters and a folder with no parser in
+`ImportCommandLineTest`.
 
 ## Next
 

@@ -158,7 +158,7 @@ class ParseCommandTest {
     @Test
     fun `rules a book requires that are not installed are told and exit 1`() {
         // Given
-        val expected = 1 to "Missing(plugin=absent, missing=absent)\n"
+        val expected = 1 to "[absent] missing plugin \"absent\"\n"
 
         // When
         val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent", "--input", pages.resolve("ember-origins.html").path)
@@ -168,8 +168,7 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
-    // The oracle told why a required plugin did not load (its manifest's issues); the port tells only that it is
-    // missing, a Selection.Finding's data-class text, so the reason is lost.
+    // The game tells it so too: a plugin whose manifest cannot be read is not missing.
     @Test
     fun `a required plugin whose manifest cannot be read is told by its manifest's issues`() {
         // Given
@@ -183,6 +182,121 @@ class ParseCommandTest {
         // When
         val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
             .let { told -> told.code to told.err.lines().any { it.startsWith("[broken] plugins/rules/broken/plugin.yaml: ") } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Only the plugin installed twice is told, not every plugin the scan found wrong.
+    @Test
+    fun `a required plugin installed twice is told where its copies are`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "books/rules/fixture/plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/unrelated/plugin.yaml" to "id: unrelated\nkind: rules\nversion: nope\n",
+            ),
+        )
+        val expected = 1 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.code to (told.err.isNotEmpty() && told.err.lines().filter { it.isNotEmpty() }.all { it.startsWith("[fixture] ") }) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a requires that names no plugin id is told how it is used and exits 2`() {
+        // Given
+        val expected = 2 to true
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "Not An Id", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err.startsWith("Usage: import") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rules a book requires are most often another book's, imported into the books folder, not a shipped plugin.
+    @Test
+    fun `rules installed in the books folder are read`() {
+        // Given
+        val shelf = aShelf()
+        shelf.resolve("plugins/rules/fixture").renameTo(shelf.resolve("books/rules/fixture").apply { parentFile.mkdirs() })
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A book whose id sorts after the SRD's still ranks above it, so the order is the rules' rank, not the ids'.
+    @Test
+    fun `a feat a book and the srd it requires both hold is named as the book holds it whatever their ids`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "plugins/rules/tome/plugin.yaml" to "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n",
+                "plugins/rules/tome/feats/core.yaml" to "- { id: tome:feat/tough, name: N, category: general, text: T }\n",
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = true to false
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--requires", "tome", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.drafts.values.any { "tome:feat/tough" in it } to told.drafts.values.any { "srd52:feat/tough" in it } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown weapon is drafted with the range its row prints`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = parsePage("ember-armoury", "equipment").drafts["equipment/coal-knife"].orEmpty().contains("range:\n  normal: 20\n  long: 60\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A library keeps the page's sections, not all of it, so it drafts some of the page's entries, each as the page does.
+    @Test
+    fun `a book's library is parsed as its page is`() {
+        // Given
+        val shelf = aShelf()
+        val books = shelf.resolve("books").path
+        ImportCommandLine(StringBuilder(), StringBuilder()).run(listOf("library", "--books", books, "--plugin", "ember-origins", "--input", pages.resolve("ember-origins.html").path))
+        val page = parsePage("ember-origins", "feats").drafts
+        val expected = 0 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--library", "ember-origins")
+            .let { told -> told.code to (told.drafts.isNotEmpty() && told.drafts.all { (slug, text) -> page[slug] == text }) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a library that cannot be read is told and exits 1`() {
+        // Given
+        val shelf = aShelf()
+        val expected = 1 to "Can't read the library ${shelf.resolve("books/library/absent").path}\n"
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--library", "absent").let { it.code to it.err }
 
         // Then
         assertEquals(expected, actual)

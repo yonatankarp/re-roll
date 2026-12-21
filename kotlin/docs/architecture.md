@@ -1635,8 +1635,8 @@ headless -> application.port.input.play, application.port.output, application.us
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
 importer.dnd -> dnd.ability, dnd.yaml, importer.approve, importer.draft, importer.json, importer.library, importer.page,
-                importer.picture, importer.value, importer.yaml, installed, kernel.content, kernel.plugin, yaml.check,
-                yaml.plugin
+                importer.picture, importer.value, importer.yaml, installed, kernel.content, kernel.plugin,
+                kernel.selection, yaml.check, yaml.plugin, yaml.run
 importer.draft -> importer.page, importer.value, importer.yaml, kernel.dice
 importer.json -> importer.value
 importer.library -> importer.json, importer.page, importer.value

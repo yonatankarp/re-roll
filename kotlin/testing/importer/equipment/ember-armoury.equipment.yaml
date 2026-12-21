@@ -10,6 +10,9 @@ properties:
   - light
   - thrown
 mastery: nick
+range:
+  normal: 20
+  long: 60
 costCp: 200
 weightLb: 1
 ---

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.importer.value.Value
 private val spaces = JsRegex("""\s+""")
 private val propertySeparator = JsRegex(""",\s*""")
 private val wholeNumber = JsRegex("""^\d+$""")
+private val thrownRange = JsRegex("""^Thrown \(Range (\d+)/(\d+)\)$""")
 
 private fun parseWeapon(cells: List<String>, category: String, columns: List<String>, pluginId: String): ParsedEntry {
     val printed = cells.map(::plainText)
@@ -18,6 +19,7 @@ private fun parseWeapon(cells: List<String>, category: String, columns: List<Str
     val type = damageParts.getOrNull(1).orEmpty().lowercase()
     val slug = slugOf(name)
     val listed = if (properties == "—") emptyList() else propertySeparator.split(properties).map { it.orEmpty() }
+    val thrown = listed.firstNotNullOfOrNull { thrownRange.find(it) }
     return ParsedEntry(
         slug,
         mapping(
@@ -30,11 +32,13 @@ private fun parseWeapon(cells: List<String>, category: String, columns: List<Str
             } else {
                 mapping("dice" to dice.text, "type" to type.text)
             },
-            // A property with a range or a die in brackets keeps only its name; the rest is noted.
+            // A property with a range or a die in brackets keeps only its name; the rest is noted, but for the range
+            // a thrown weapon prints, which D&D's reader needs (the oracle noted it too, and the reader refused it).
             "properties" to Value.Sequence(listed.map { camelCase(it.substringBefore("(")).text }),
             "mastery" to mastery.lowercase().text,
+            thrown?.let { "range" to mapping("normal" to jsNumber(it.groupValues[1]).number, "long" to jsNumber(it.groupValues[2]).number) },
         ).with(*costAndWeight(cells, columns)),
-        listed.filter { "(" in it }.map { "not held: $it" },
+        listed.filter { "(" in it && !thrownRange.test(it) }.map { "not held: $it" },
     )
 }
 

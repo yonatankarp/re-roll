@@ -6,8 +6,12 @@ import com.yonatankarp.reroll.dnd.yaml.RulesRead
 import com.yonatankarp.reroll.importer.draft.importParsed
 import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.scanPlugins
+import com.yonatankarp.reroll.yaml.run.issues
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.yaml.check.PackFinding
 import com.yonatankarp.reroll.importer.library.LibrarySection
@@ -68,7 +72,7 @@ class ImportCommandLine(
         }
         val knownIds = when (val rules = readRules(invocation.books, requires)) {
             is RulesRead.Read -> rules.ids.map(ContentId::toString)
-            is RulesRead.Unchosen -> return refused(rules.findings)
+            is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
             is RulesRead.Refused -> return refused(rules.issues)
         }
         val html = when (val input = readInput(invocation)) {
@@ -84,7 +88,7 @@ class ImportCommandLine(
     }
 
     // Why the rules a book requires cannot be read, each reason on a line of its own.
-    private fun refused(reasons: List<Any>): Int {
+    private fun refused(reasons: List<Issue>): Int {
         reasons.forEach { err.appendLine("$it") }
         return 1
     }
@@ -198,12 +202,17 @@ class ImportCommandLine(
         val book = invocation.options["library"]?.takeIf { PLUGIN_ID.matches(it) }
         if (book != null) {
             val root = invocation.books.resolve("library/$book")
-            val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
-            val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
-            val sections = entries.map { entry ->
-                LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+            return try {
+                val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
+                val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
+                val sections = entries.map { entry ->
+                    LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+                }
+                Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
+            } catch (_: java.io.IOException) {
+                err.appendLine("Can't read the library $root")
+                Input.Refused(1)
             }
-            return Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
         }
         val input = invocation.options["input"] ?: return Input.Refused(usage())
         return try {
@@ -242,10 +251,24 @@ private fun dndIssues(books: File): List<String> {
 }
 
 // The rules the [books] folder's book requires, read from the plugins beside it and in it, with [plugin] and every
-// plugin it requires.
+// plugin it requires. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
 private fun readRules(books: File, plugin: PluginId): RulesRead {
     val folder = books.absoluteFile
     return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
+}
+
+// Why the rules the [books] folder's book requires cannot be chosen, as the game tells it: each of the [findings] by
+// what it is, or by what the scan found wrong with the plugin's folder, a plugin installed twice by where its copies are.
+private fun unchosen(books: File, findings: List<Selection.Finding>): List<Issue> {
+    val folder = books.absoluteFile
+    val catalog = scanPlugins(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name))
+    return findings.flatMap { finding ->
+        if (finding is Selection.Finding.InstalledTwice) {
+            catalog.findings.filter { it.plugin == finding.plugin.value }.map { it.issue }
+        } else {
+            finding.issues(catalog)
+        }
+    }
 }
 
 // The content folders parse reads a page into, monsters not among them yet.
