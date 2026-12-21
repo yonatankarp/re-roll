@@ -8799,7 +8799,7 @@ Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): 
 `SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
 in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
 (no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
-resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases (65 after the fix rounds below) in
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases (67 after the fix rounds below) in
 `jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
 result; 26 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 and 3
 up; Ice Storm, Ice Knife's burst, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5
@@ -8812,7 +8812,7 @@ oracle still scales: it adds no bonus). Kotlin agrees on all 38, key order inclu
 
 Tests: `DoesSomethingTest` (2: the 289, and 8 resolution shapes the shipped list leaves out, each the oracle's
 answer, in `resolutions-that-do-something.json`), `DiceScalingTest` (24), `ReachScalingTest` (10),
-`ModifierScalingTest` (4), `EffectScalingTest` (14) and `StepScalingTest` (13), over 65 scaling cases. `SpellActsTest`
+`ModifierScalingTest` (4), `EffectScalingTest` (15) and `StepScalingTest` (14), over 67 scaling cases. `SpellActsTest`
 and `SpellActsShapesTest` are unchanged and still pass.
 
 Fix rounds (validator, 2026-12-21). The first added five cases (`every` rounding down, a burst, `chosen`,
@@ -8826,10 +8826,11 @@ untimed effects on both outcomes; a wider area for a spell with neither area nor
 without a bonus already written; what an area does to the creature it holds, beside a turn's resolution (Conjure
 Elemental) and alone; a damage bonus, Dispel Magic and Hit Point Dice healing by dice alone; a bonus that adds a
 modifier, on an amount and on a modifier's bonus; a die written with no count; empty dice text, on an amount with
-dice and one without; and `initial: false`.
+dice and one without; and `initial: false`. The third added a reaction with `within` whose targeting names no range (left as it is) and a
+modifier's bonus written with no flat part (`bonus: {base: 2, add: []}` written).
 
-Mutation (`<scratchpad>/ir10/mutate.py`, `mutants3.txt`, `mutate3.log` and `tally3b.txt`): one mutant per arm, 92 and
-a control, kills counted only by the six classes above. 91 killed; the control survived. Two that would not compile
+Mutation (`<scratchpad>/ir10/mutate.py`, `mutants3.txt`, `mutate3.log` and `tally3b.txt`): one mutant per arm, 94 and
+a control, kills counted only by the six classes above (the third round's two in `tally4.txt`). 93 killed; the control survived. Two that would not compile
 (an always-true elvis) were rewritten and killed. The one that survives is equivalent: `changed` adding a key the map
 lacks. Every caller either checks the key first or reads a list the oracle reads unguarded, so on any tree the oracle
 scales the key is there.

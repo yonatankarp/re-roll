@@ -186,4 +186,17 @@ class EffectScalingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a modifier's bonus written with no flat part grows from none`() {
+        // Given
+        val case = aScalingCase("a modifier's bonus written with no flat part")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

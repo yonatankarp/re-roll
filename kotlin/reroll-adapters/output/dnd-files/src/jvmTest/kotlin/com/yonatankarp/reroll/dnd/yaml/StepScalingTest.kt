@@ -173,4 +173,17 @@ class StepScalingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a wider area changes nothing for a reaction's reach where it names no range`() {
+        // Given
+        val case = aScalingCase("a reaction's reach widened where it names no range")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
