@@ -8819,6 +8819,103 @@ sealed interface RulesRead {
   `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived. The fix (`<scratchpad>/fixmut/`):
   15 and a control in `RulesRead.kt` and `UnplayedFolders.kt`, all killed in `RulesReadTest`, the control survived.
 
+**IR10: whether a spell does something, and an activation scaled by a step, public for the importer (2026-12-21).**
+From `re-roll-coord/REMAINING.md` section 8, item IR10, the books session's request for the Kotlin importer's
+monster spells (#282): public equivalents of the rules' `doesSomething(resolution)` and
+`scaleActivation(activation, step, times)` (ts-final `core/stats/resolution.ts` and `core/stats/scaling.ts`). The
+importer's `SpellRules` seam already asks for exactly these two, over its own value tree.
+
+The API, in `dnd-files`, package `com.yonatankarp.reroll.dnd.yaml`, both over content as a file writes it (`Yaml`):
+
+```kotlin
+fun doesSomething(resolution: Yaml): Boolean                                          // SpellActs.kt
+fun scaleActivation(activation: Yaml.Mapping, step: Yaml.Mapping, times: Double): Yaml.Mapping // ActivationScaling.kt
+```
+
+- `doesSomething` is D30d's `acts` with its resolution step split out: `acts(activation)` is now `doesSomething` of
+  its resolution, so the logic exists once. The tree readers it used (`get`, `items`, `text`) moved from private in
+  `SpellActs.kt` to `ContentTree.kt`, shared with the scaling.
+- `scaleActivation` is new code. D9b's scaling (`Step`, `Spell`'s `scaled`/`added`) works on the typed model after
+  reading, and only for the steps the rules play (`addDice`, `addTargets`, `addBonus` alone); the importer needs the
+  whole step (`slotOnly`, `durations`, `addRadius`, `addTargets`, `at`, `every`/`max`, `addBonus`, `initial`,
+  `hitDice`) applied to the content tree and written back, which the typed model cannot give. So it is a data
+  transform over `Yaml` (`ActivationScaling.kt`, the step's choice; `Growth.kt`, dice, bonus and Hit Point Dice added
+  to all an activation does). A key it changes keeps its place; a key it adds goes last, as an object spread does.
+  A list the oracle reads unguarded (`damage`, `onFail`, ...) is changed only where present, so a file without the
+  schema's defaults is not given new empty lists.
+- Importer wiring (not done here; the importer belongs to the books session): `importer-dnd` already depends on
+  `dnd-files` (`implementation(project(":reroll-adapters:output:dnd-files"))`), which exposes `content-yaml`'s `Yaml`
+  through `api`, so no dependency line is needed. Its `SpellRules` works on the importer's own `Value` tree, so an
+  implementation converts `Value.Mapping` to `Yaml` (`Yaml.Mapping.of`, `Yaml.Sequence.of`, `Yaml.Text`,
+  `Yaml.Number`, `Yaml.TrueOrFalse`, `Yaml.Nothing`) and the scaled `Yaml.Mapping` back.
+
+Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): every shipped srd52 spell parsed by
+`SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
+in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
+(no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases (67 after the fix rounds below) in
+`jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
+result; 26 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 and 3
+up; Ice Storm, Ice Knife's burst, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5
+up, Magic Weapon 1 and 4 up, Aid, Dispel Magic 1 and 7 up, Vitriolic Sphere, Acid Arrow, Spirit Guardians, Conjure
+Animals, Cure Wounds, False Life, Hellish Rebuke, Divine Smite) and 12 made where no shipped spell has the shape (a
+reaction's reach, Hit Point Dice healing, an attack's durations, a bonus of dice, damage lingering after a save, a
+quiver's hits and uses, a damage bonus, what strikes back, damage for moving, a save's `chosen` effect, what strikes
+in a hit's place as Lightning Arrow's `replacesHit`, and a step with `addBonus: 0`, which the schema refuses but the
+oracle still scales: it adds no bonus). Kotlin agrees on all 38, key order included.
+
+Tests: `DoesSomethingTest` (2: the 289, and 8 resolution shapes the shipped list leaves out, each the oracle's
+answer, in `resolutions-that-do-something.json`), `DiceScalingTest` (24), `ReachScalingTest` (10),
+`ModifierScalingTest` (4), `EffectScalingTest` (15) and `StepScalingTest` (14), over 67 scaling cases. `SpellActsTest`
+and `SpellActsShapesTest` are unchanged and still pass.
+
+Fix rounds (validator, 2026-12-21). The first added five cases (`every` rounding down, a burst, `chosen`,
+`replacesHit`, a zero step value). The second added the rest of the 65, after walking every branch and `when` arm of
+`ActivationScaling.kt`, `Growth.kt`, `ContentTree.kt` and `doesSomething` and giving each a case that fails without
+it: `transference`; `reduceDamage` with and without an amount; `every` with no `max`; an attack's miss giving
+Temporary Hit Points; a save healing on a success; a cast below the spell's level; `slotOnly` beside a step that
+names targets; a duration not yet reached and an automatic spell's (Hunter's Mark 1 and 2 up); a save's timed and
+untimed effects on both outcomes; a wider area for a spell with neither area nor reach, and for a reaction with no
+`within` (Hellish Rebuke); more targets for a spell with neither darts nor creatures; an `at` not reached, with and
+without a bonus already written; what an area does to the creature it holds, beside a turn's resolution (Conjure
+Elemental) and alone; a damage bonus, Dispel Magic and Hit Point Dice healing by dice alone; a bonus that adds a
+modifier, on an amount and on a modifier's bonus; a die written with no count; empty dice text, on an amount with
+dice and one without; and `initial: false`. The third added a reaction with `within` whose targeting names no range (left as it is) and a
+modifier's bonus written with no flat part (`bonus: {base: 2, add: []}` written).
+
+Mutation (`<scratchpad>/ir10/mutate.py`, `mutants3.txt`, `mutate3.log` and `tally3b.txt`): one mutant per arm, 94 and
+a control, kills counted only by the six classes above (the third round's two in `tally4.txt`). 93 killed; the control survived. Two that would not compile
+(an always-true elvis) were rewritten and killed. The one that survives is equivalent: `changed` adding a key the map
+lacks. Every caller either checks the key first or reads a list the oracle reads unguarded, so on any tree the oracle
+scales the key is there.
+
+Deliberate differences: none in a value. Where the oracle would throw on a tree its schema refuses (a list missing,
+`addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
+hex counts, which no file writes, read differently.
+
+**#302: an attack's more damage after a charge of so many feet (2026-12-21).** From #302 (queue #238), the books
+session's request: seven stat blocks print more damage on an attack made after moving a number of feet straight
+first, `altDamage: { when: charge, feet: <n>, damage: [...] }`. RQ1 already told `when: charge` and left it off; the
+reader now also reads its distance. No engine change and no expected value from the oracle: the old game has no
+`altDamage`, so the values come from the rule as #302 words it. Saves, parity and `DndBlackBoxPartsTest` untouched.
+- Read in `MonsterActionFile.kt`'s `ALT_DAMAGE`: with `when: charge`, `feet` is required, a whole number of at least 1
+  (missing, text, part of a foot, 0 or fewer each refused at `altDamage.feet`); with any other `when` it is an unknown
+  key of `altDamage`, refused as any other.
+- Told: the charge is told at `altDamage.when` (`charge`), as RQ1 tells it, and the attack plays its printed (weaker)
+  damage; the stat block still plays. `feet` is checked and not kept (rule 5): the tell names only the occasion, and
+  no rule reads the distance until the charge plays.
+- Tests: `MonsterAltDamageReadTest` (8 more, 15 in all: a charge of 20 feet told with the printed damage playing; a
+  charge with no feet refused; feet with `notBloodied` and with `advantage` refused; feet 0, -10, `twenty` and 2.5
+  each refused); RQ1's 7 unchanged.
+- Mutation (`<scratchpad>/r302/mut.py`, `mut.out`): 14 and a control in `ALT_DAMAGE`,
+  counted in `MonsterAltDamageReadTest`; 13 killed, the control survived. The survivor, `allPlayed` dropped from the
+  damage kept, is equivalent here: a told occasion already reads as none, so the charge's damage is never kept;
+  `allPlayed` guards a tell inside the damage list, which is RQ1's.
+- Not played over the shipped plugins: unchanged (srd52's seven `altDamage` are all `notBloodied`; none is a charge),
+  so no test's expected not-played counts move.
+- Owed: playing the charge, the more damage after the monster moves `feet` straight toward its target first (D40
+  movement), which reads `feet` onto `Monster.Action` then.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

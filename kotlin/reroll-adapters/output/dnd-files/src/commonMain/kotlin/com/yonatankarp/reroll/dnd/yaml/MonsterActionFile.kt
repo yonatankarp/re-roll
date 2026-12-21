@@ -144,9 +144,11 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
 )
 
 // The damage an attack deals on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied,
-// which plays; when the target is Bloodied, with Advantage or after a charge, each told and left off.
+// which plays; when the target is Bloodied, with Advantage or after a charge, each told and left off. A charge prints the
+// feet moved straight first (`feet`), which no other occasion may print; it is checked and not kept, as the charge is told.
 private val ALT_DAMAGE: Reads<List<Damage>> = Keys.map {
     val occasion = required("when", Values.oneOf(mapOf("notBloodied" to Unit), setOf("targetBloodied", "advantage", "charge")))
+    if (writtenText("when") == "charge") required("feet", Values.whole(least = 1))
     val damage = required("damage", Values.list(DEALT, atLeastOne = true))
     damage?.takeIf { occasion != null && allPlayed }
 }
