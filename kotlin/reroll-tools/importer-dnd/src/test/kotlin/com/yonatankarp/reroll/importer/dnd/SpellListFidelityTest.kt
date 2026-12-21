@@ -27,6 +27,14 @@ class SpellListFidelityTest {
         """{ id: "tome:spell/dry-gust", name: Dry Gust, level: 1, school: evocation, classes: [], castingTime: Action,
             range: 60 feet, components: V, duration: instantaneous, text: T, automation: full,
             activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [] } } }""",
+        """{ id: "tome:spell/far-glare", name: Far Glare, level: 2, school: divination, classes: [], castingTime: Action,
+            range: 60 feet, components: V, duration: instantaneous, text: T, automation: full,
+            activation: { cost: [action, slot], outOfCombat: scene, targeting: { creatures: 1, range: 60, side: enemy },
+              resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 2d6 }, type: radiant }] } } }""",
+        """{ id: "tome:spell/slow-mend", name: Slow Mend, level: 3, school: necromancy, classes: [], castingTime: 1 hour,
+            range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, outOfCombat: castingTime,
+            activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy },
+              resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 3d6 }, type: necrotic }] } } }""",
     ).map { readYamlValue(it) as Value.Mapping }
     private val ids = spells.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }
     private val book = SpellBook(RulesSpells(ids) { id -> spells.firstOrNull { it["id"] == Value.Text("$id") }?.let(::yamlOf) })
@@ -107,6 +115,44 @@ class SpellListFidelityTest {
                 """using Intelligence as the spellcasting ability.</p>""",
         )
         val expected = listOf("not automated: Errand")
+
+        // When
+        val actual = parseMonstersFromHtml(html, "hollow", book).single().notes
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell the rules mark for outside a fight is no action, on the spell or on its activation, and is told`() {
+        // Given
+        val html = block(
+            "Hollow Seer",
+            """<p class="monster-header">Actions</p><p><strong><em>Spellcasting.</em></strong> The seer casts one of the following spells, """ +
+                """using Intelligence as the spellcasting ability (spell save DC 16, +8 to hit with spell attacks):</p><p><strong>At Will:</strong> Spark</p>""" +
+                """<p><strong>1/Day Each:</strong> Far Glare, Slow Mend</p>""",
+        )
+        val expected = jsonText(
+            readYamlValue("""{ actions: ["Spark at will"], spark: 1d8, notes: ["no combat use: Far Glare", "no combat use: Slow Mend"] }"""),
+        )
+
+        // When
+        val actual = jsonText(read(html))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cast of spells marked for outside a fight only, on their activations, has no combat use`() {
+        // Given
+        val html = block(
+            "Hollow Scout",
+            """<p class="monster-header">Actions</p><p><strong><em>Bite.</em></strong> <em>Melee Attack Roll:</em> +5, reach 5 ft. """ +
+                """<em>Hit:</em> 6 (1d8 + 2) Piercing damage.</p><p><strong><em>Watch.</em></strong> The scout casts Far Glare, """ +
+                """using Intelligence as the spellcasting ability.</p>""",
+        )
+        val expected = listOf("no combat use: Watch")
 
         // When
         val actual = parseMonstersFromHtml(html, "hollow", book).single().notes

@@ -19,6 +19,7 @@ object Bestiary {
 
     private val reads = (readYamlValue(File(folder, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
         .map(::withToldSpells)
+        .map { if (it["slug"] == Value.Text("ember-knight")) toldNoCombatUse(it, "Light", before = "not automated: Ponder") else it }
 
     private fun withToldSpells(read: Value.Mapping): Value.Mapping {
         val told = toldSpells[(read["slug"] as Value.Text).text] ?: return read
@@ -69,8 +70,13 @@ object Bestiary {
     val expectedSlugs: List<String> get() = slugs(reads)
 
     /** Each monster's entry as the oracle prints it into its draft. */
-    val expectedYaml: List<String> = File(folder, "monsters/ember-bestiary.yaml").readText().split("---\n")
+    val expectedYaml: List<String> = File(folder, "monsters/ember-bestiary.yaml").readText().split("---\n").map { printed ->
+        // The ember knight's Light is no action (toldNoCombatUse): its item, to the next, is left out.
+        if (printed.startsWith("id: ember-bestiary:monster/ember-knight\n")) printed.replace(knightLight, "") else printed
+    }
 
     /** Each monster's entry read from the page, as a draft prints it. */
     fun yaml(): List<String> = monsters.map { yamlText(it["entry"] ?: Value.Null) }
 }
+
+private val knightLight = Regex("""^  - name: Light\n(?: {4}.*\n)+""", RegexOption.MULTILINE)

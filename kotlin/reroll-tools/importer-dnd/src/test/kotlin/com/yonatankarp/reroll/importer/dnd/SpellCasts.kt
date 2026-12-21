@@ -13,7 +13,10 @@ object SpellCasts {
     private fun read(name: String): Value = readYamlValue(File(folder, name).readText())
 
     private val cases = read("casts.json") as Value.Mapping
-    private val reads = read("casts.read.json") as Value.Mapping
+    private val reads = (read("casts.read.json") as Value.Mapping).let { all ->
+        val withLight = "lists with uses per day and slots"
+        all.with(withLight to toldNoCombatUse(all[withLight] as Value.Mapping, "Light"))
+    }
     private val book = SpellBook(FakeSpellRules((read("casts.rules.json") as Value.Sequence).items.filterIsInstance<Value.Mapping>()))
 
     /** What reading the casts named gives, each under its name, written as JSON. */

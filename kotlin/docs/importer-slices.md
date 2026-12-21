@@ -906,6 +906,34 @@ of Strahd casters differ by (c), only in the dice, beside (b)'s notes: Strahd's 
 Ezmerelda's Fire Bolt 2d10 at 7th, and Baba Lysaga's Acid Splash 3d6 and Fire Bolt 3d10 and Madam Eva's Sacred Flame
 3d8 at 16th. Every other summary line is identical on every page.
 
+- **(d) A spell the rules mark for outside a fight is no action.** The oracle (`monster-spells.ts`) made an action of
+  any listed spell whose resolution does something, and read `outOfCombat` only to word an entry that casts nothing.
+  The rules mark a spell for outside a fight on the spell (`outOfCombat: castingTime` or `utility`) or on its
+  activation (`activation.outOfCombat: scene` or `true`), and D&D's reader plays neither. Such a spell is now never a
+  monster's action, even where its resolution acts (Scrying's, Clone's, Detect Magic's): it is told "no combat use: X"
+  as (b) tells the rest, and an entry that casts only such spells is "no combat use" whole. `SpellBook.outOfCombat`
+  reads both marks, for `spellAction` and `nothingToCast` alike.
+
+Tests of (d): `SpellListFidelityTest` 2 (a list casting a spell marked on its activation and one marked on the spell,
+both told and neither an action; a cast of only an activation-marked spell told "no combat use" whole), and the
+oracle's fixtures read with the difference applied in the tests (`toldNoCombatUse`): the invented Light (`outOfCombat:
+utility`) leaves the ember knight's actions and the "lists with uses per day and slots" cast, told "no combat use:
+Light". importer-dnd: 322 tests. Mutation pass (`<scratchpad>/ooc/mut.py`): 8 defects, 8 killed (either mark ignored,
+always marked, no early return, the spell untold, told "not automated", `nothingToCast` reading the spell's mark only
+or neither).
+
+**Books check of (d)** (`<scratchpad>/ooc/`, `parse --kind monsters` over the 32 saved pages, srd52 at the commit
+before it in a real folder, the parser before and after (d)): 1,230 of the 1,514 drafts identical; 284 differ, on 17
+pages, every one by (d). 280 drafts lose 612 actions, every one a spell the rules mark for outside a fight, of 43
+spells (Detect Magic 146, Detect Thoughts 79, Minor Illusion 51, Scrying 42, Major Image 36, Disguise Self 32, …);
+each entry is otherwise the same. 600 notes "no combat use" are added; where an entry now casts nothing it is told
+whole and its spells' (b) notes go (47 removed), "no combat use: <entry>", or "not automated: Spellcasting" on 7
+drafts whose lists also name a spell the rules leave out for another reason. One recharge moves: the rendelith's
+shared recharge goes to Wall of Stone, the first spell its option still casts. 108 of srd52's 339 spells carry a mark;
+53 of those act (a resolution that does something), so made actions before. Against the drafts of the books check
+above (an older srd52), 298 differ: these 284, and 46 by srd52's later spell data (`immuneWith`, Slow), none by
+neither.
+
 Tests: `RulesSpellsTest` (12) over invented printings (`monsters/printings.content.json`, beside the oracle's lookups
 in `printings.json`, made by `oracle/printings.ts`): the printing with an activation read with its defaults in the
 schema's order, a name finding its spell by slug, the first of two with an activation, the first of two with none, a
