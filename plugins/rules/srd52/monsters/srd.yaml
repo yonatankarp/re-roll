@@ -21080,6 +21080,7 @@
               type: radiant
           onHit: []
           onMiss: []
+    # Thaumaturgy and Divine Aid's Sanctuary are left out (weaker).
     - name: Bless
       perDay: 1
       activation:
@@ -21317,6 +21318,8 @@
                 bonus:
                   base: 3
                   add: []
+    # Thaumaturgy is left out. Dispel Magic ends spells on allies only and without the check for level 4 or higher;
+    # Lesser Restoration doesn't end disease (weaker).
     - name: Dispel Magic
       perDay: 3
       activation:
@@ -21430,6 +21433,9 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: Sting's Unconscious while Poisoned is left out (weaker): applyCondition has no immuneWith, so a target
+    # immune to Poisoned would still fall Unconscious (stronger).
+    # fail-by-margin: the SRD gives the Unconscious only on a failure by 5 or more.
     - name: Sting
       activation:
         cost:
@@ -21455,13 +21461,7 @@
               duration:
                 minutes: 60
               repeatSave: false
-              endsOnDamage: true
-            - kind: applyCondition
-              condition: unconscious
-              duration:
-                minutes: 60
-              repeatSave: false
-              endsOnDamage: true
+              endsOnDamage: false
           onSuccess: []
   text: |-
     Tiny Dragon, Neutral Good
@@ -21715,9 +21715,7 @@
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -21729,6 +21727,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Scare
       perDay: 1
       activation:
@@ -21864,6 +21863,8 @@
   proficiency: 5
   saves: []
   passives:
+    # shortcut: the Vulnerability holds only against weapons wielded by a creature under Bless; here it holds against
+    # all Piercing damage (weaker).
     - kind: modifier
       modifier:
         kind: vulnerability
@@ -21872,10 +21873,14 @@
       condition: charmed
     - kind: conditionImmunity
       condition: frightened
+    # shortcut: Greater Magic Resistance plays as Advantage on saves against magic: the automatic success, spell
+    # attacks that always miss and the shield from divination are left out (weaker).
     - kind: magicResistance
   initiative: 8
   multiattack: 3
   actions:
+    # shortcut: curse-or-transform: Cursed Touch's curse (no benefit from a Short or Long Rest) is left out (weaker).
+    # Fly, Major Image, Plane Shift and the at-will utility spells are left out (weaker).
     - name: Cursed Touch
       activation:
         cost:
@@ -21959,6 +21964,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
   text: |-
     Medium Fiend, Lawful Evil
     AC 17 Initiative +8
@@ -35846,6 +35852,8 @@
   initiative: -1
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's extra 2d8 Piercing and Prone on a Large or smaller target after a 20-foot straight move
+    # are left out (weaker).
     - name: Gore
       activation:
         cost:
