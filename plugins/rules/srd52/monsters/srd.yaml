@@ -9836,8 +9836,9 @@
   initiative: 3
   multiattack: 2
   actions:
-    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out: no fight is underwater
-    # and nothing splashes water, so it can't arise; no field for it either.
+    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out, no field: no new fight
+    # is underwater and nothing splashes water, but in an older save's underwater fight the elemental takes no Cold
+    # damage for moving (stronger).
     - name: Burn
       activation:
         cost:
@@ -10426,8 +10427,8 @@
     # four Medium or Small creatures; the cube doesn't move (weaker). Total Cover inside the cube, suffocation and the
     # Verbal-component ban aren't played (the accepted engulf exception). The acid lands at the end of the target's
     # turns rather than the start of the cube's: the same count when the target stays in or gets itself out, but one
-    # more when an ally pulls it out or the cube dies between the target's turn and the cube's (stronger, engulf
-    # exception; no field for the cube's turn start). The hold lasts at most 1 minute and ends once the cube is
+    # more when an ally pulls it out after the target's turn, or the cube dies on or after the target's turn and before
+    # its own (the tick runs before the end check; stronger, engulf exception; no field for the cube's turn start). The hold lasts at most 1 minute and ends once the cube is
     # Incapacitated or dies (casterIncapacitated; the book frees it only on the cube's death, weaker), checked as a turn
     # ends. The escape (DC 12 Strength (Athletics), by the target or a creature within 5 feet) is played; the puller's
     # 3d6 Acid, the success's move out, Ooze Cube's entering creatures and Transparent are left out.
@@ -10784,8 +10785,9 @@
     # ending once the ghost is Incapacitated or destroyed (casterIncapacitated, checked as a turn ends): the ghost
     # doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's Speed or
     # physical modifiers (weaker). The end when the body drops to 0 Hit Points isn't played: a target dropped to 0 and
-    # healed stays Incapacitated until the minute or the ghost ends it (stronger edge, no field). Etherealness is left
-    # out (weaker).
+    # healed stays Incapacitated until the minute or the ghost ends it (stronger edge, no field). Ending it on an
+    # Incapacitated ghost also ends the failure's 24-hour immunity (same source), so a ghost that recovers can possess
+    # that target again (stronger edge). Etherealness is left out (weaker).
     - name: Possession
       recharge: 6
       activation:
