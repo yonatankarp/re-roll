@@ -33361,6 +33361,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: small
         resolution:
           kind: automatic
@@ -33663,8 +33664,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: Ink Cloud left out: it works only after damage taken underwater, and fights are on land (a fog
-    # reaction there would be stronger); no field gates it on water.
+    # shortcut: Ink Cloud left out (weaker): it works only after damage taken underwater, and no fight plays as
+    # underwater (no encounter sets it, #216), so a fog reaction would fire on land (stronger); no field gates it on water.
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
@@ -34184,6 +34185,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: medium
         resolution:
           kind: automatic
