@@ -191,7 +191,7 @@
   },
   "an ally urged to attack": {
     "label": "Ember Incite",
-    "text": "The ember gnoll targets another creature it can see within 60 feet of itself that has the Frenzy Bonus Action. The target can take a Reaction to make one melee attack.",
+    "text": "The ember gnoll targets another creature it can see within 60 feet of itself that has the Ember Rush trait. The target can take a Reaction then and there to make one melee attack.",
     "section": "bonus actions",
     "known": [],
     "speed": 0,
@@ -199,7 +199,7 @@
   },
   "a body stolen": {
     "label": "Ember Steal",
-    "text": "Intelligence Saving Throw: DC 15, one Small or Medium creature within 5 feet that has the Incapacitated condition, is a Humanoid or Giant, and has 20 Hit Points or fewer. Failure: The ember brain possesses the target.",
+    "text": "Intelligence Saving Throw: DC 15, one Small or Medium creature within 5 feet, while it bears the Incapacitated condition, is a Humanoid or Giant, and has 20 Hit Points or fewer. Failure: The ember brain possesses the target.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -239,7 +239,7 @@
   },
   "temporary hit points with a nap": {
     "label": "Ember Slumber",
-    "text": "The ember bear enters a restorative slumber. It gains 15 Temporary Hit Points and has the Unconscious condition until it takes damage or the end of its next turn.",
+    "text": "The ember bear enters a restorative slumber. It gains 15 Temporary Hit Points, then snores, and has the Unconscious condition until it takes damage; else it wakes after its next turn.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -247,7 +247,7 @@
   },
   "temporary hit points with an edge on checks and saves": {
     "label": "Ember Focus",
-    "text": "The ember sage targets itself or one creature it can see within 20 feet of itself. The target gains 5 Temporary Hit Points and has Advantage on ability checks and saving throws for 1 minute.",
+    "text": "The ember sage targets itself or one creature it can see within 20 feet of itself. The target gains 5 Temporary Hit Points and has Advantage on ability checks and saving throws, glowing, for 1 minute.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -335,7 +335,7 @@
   },
   "a tattoo animated": {
     "label": "Ember Tattoo",
-    "text": "The ember priest magically animates a glowing sigil on its skin that becomes a Shadow in an unoccupied space within 5 feet of it.",
+    "text": "The ember priest magically animates a glowing sigil on its skin that becomes a Shadow, stepping into an unoccupied space within 5 feet of it.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -343,7 +343,7 @@
   },
   "a deadly touch": {
     "label": "Ember Finger (1/Day)",
-    "text": "The ember lich touches one creature within 5 feet. If the creature has 80 Hit Points or fewer, it dies. Otherwise, it takes 52 (8d12) Necrotic damage.",
+    "text": "The ember lich touches one creature within 5 feet. If that foe has 80 Hit Points or fewer, it dies. If not, the foe takes 52 (8d12) Necrotic damage.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -367,7 +367,7 @@
   },
   "damage to the poisoned round it": {
     "label": "Ember Intensify",
-    "text": "Each creature with the Poisoned condition within a 30-foot Emanation originating from the ember priest takes 3 (1d6) Poison damage.",
+    "text": "Each creature with the Poisoned condition, wherever it stands within a 30-foot Emanation originating from the ember priest, takes 3 (1d6) Poison damage.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -375,7 +375,7 @@
   },
   "damage to the cursed": {
     "label": "Ember Strike",
-    "text": "Each creature cursed by the ember hag and within 60 feet of it takes 14 (4d6) Lightning damage.",
+    "text": "Each creature cursed by the ember hag and within 60 feet of that hag takes 14 (4d6) Lightning damage.",
     "section": "actions",
     "known": [
       {
@@ -449,7 +449,7 @@
   },
   "damage to the cursed with no curse": {
     "label": "Ember Strike",
-    "text": "Each creature cursed by the ember hag and within 60 feet of it takes 14 (4d6) Lightning damage.",
+    "text": "Each creature cursed by the ember hag and within 60 feet of that hag takes 14 (4d6) Lightning damage.",
     "section": "actions",
     "known": [
       {
@@ -528,7 +528,7 @@
   },
   "a form whose end frightens": {
     "label": "Ember Visage",
-    "text": "The ember hag wears a borrowed face for 8 hours. When the ember hag reverts to her true form, each creature in a 30-foot Emanation originating from her is subjected to the following effect. Wisdom Saving Throw: DC 14 (the hag's own). Failure: The target has the Frightened condition for 1 minute.",
+    "text": "The ember hag wears a borrowed face for 8 hours. When the ember hag reverts to her true form, every creature caught in a 30-foot Emanation originating from her is subjected to this effect. Wisdom Saving Throw: DC 14 (set by her). Failure: The target has the Frightened condition for 1 minute.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -536,7 +536,7 @@
   },
   "a corpse possessed": {
     "label": "Ember Possession",
-    "text": "The ember spirit raises a fresh Small or Medium Humanoid corpse within 5 feet of itself and possesses it. The corpse's Attack Roll uses the spirit's bonus. The ember spirit gains 50 Temporary Hit Points, and its statistics are the same, except its Speed increases to 30 feet.",
+    "text": "The ember spirit raises a fresh Small or Medium Humanoid corpse within 5 feet of itself, then possesses it. The corpse's Attack Roll uses the spirit's bonus. The ember spirit gains 50 Temporary Hit Points, keeping all else, but its Speed increases to 30 feet.",
     "section": "actions",
     "known": [],
     "speed": 20,
@@ -544,7 +544,7 @@
   },
   "a dire wound": {
     "label": "Ember Spear",
-    "text": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 9 (1d10 + 4) Piercing damage and the target receives a searing wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute.",
+    "text": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 9 (1d10 + 4) Piercing damage and the struck target receives a searing wound. While it stays wounded, the target's speed is reduced by 10 feet, and the target loses 5 (1d10) Hit Points at the start of each of its turns. This wound closes after 1 minute.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -552,7 +552,7 @@
   },
   "a dire wound from a reach weapon": {
     "label": "Ember Glaive",
-    "text": "Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Slashing damage and the target receives a searing wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 3 (1d6) Hit Points at the start of each of its turns. The wound closes after 10 minutes.",
+    "text": "Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Slashing damage and the struck target receives a searing wound. While it stays wounded, the target's speed is reduced by 10 feet, and the target loses 3 (1d6) Hit Points at the start of each of its turns. This wound closes after 10 minutes.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -560,7 +560,7 @@
   },
   "a choice of boons for allies": {
     "label": "Ember Inspire",
-    "text": "The ember bard chooses up to six allies within 60 feet. Each target that can hear her has the ember bard's choice of (A) Advantage on the next attack roll it makes before the end of its next turn or (B) Resistance to Acid, Necrotic, and Poison damage until the end of its next turn.",
+    "text": "The ember bard chooses up to six allies within 60 feet. Each listener that can hear her has the ember bard's choice of (A) Advantage on the next attack roll it makes, before its next turn is over, or (B) Resistance to Acid, Necrotic, and Poison damage, fading after its next turn.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -568,7 +568,7 @@
   },
   "allies moved": {
     "label": "Ember March",
-    "text": "The ember bard chooses up to three allies within 60 feet. Each target that can hear her can take a Reaction to move up to its Speed without provoking Opportunity Attacks.",
+    "text": "The ember bard chooses up to three allies within 60 feet. Each listener that can hear her can take a Reaction, using it to move up to its Speed, darting away without provoking Opportunity Attacks.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -576,7 +576,7 @@
   },
   "a vulnerability to its own damage": {
     "label": "Ember Doom",
-    "text": "The ember hag chooses a damage type. Wisdom Saving Throw: DC 15, one target within 30 feet that the ember hag can see. Failure: The target is cursed. Until the curse ends, the target has Vulnerability to the chosen damage type.",
+    "text": "The ember hag chooses a damage type to curse. Wisdom Saving Throw: DC 15, one target within 30 feet, if the ember hag can see it. Failure: The target is cursed. Until the curse ends, the cursed one has Vulnerability to the chosen damage type.",
     "section": "actions",
     "known": [
       {
@@ -631,7 +631,7 @@
   },
   "a vulnerability with no damage of its own": {
     "label": "Ember Doom",
-    "text": "The ember hag names a damage type. Wisdom Saving Throw: DC 15, one target within 30 feet. Failure: The target is cursed. The target has Vulnerability to the chosen damage type until the curse ends.",
+    "text": "The ember hag names a damage type to curse. Wisdom Saving Throw: DC 15, one target within 30 feet. Failure: The target is cursed. The target has Vulnerability to the chosen damage type until the curse ends.",
     "section": "actions",
     "known": [
       {
@@ -656,7 +656,7 @@
   },
   "a mark for hours": {
     "label": "Ember Mark",
-    "text": "The ember hunter magically marks one creature it can see within 150 feet. The mark lasts for 2 hours. For as long as it does, the ember hunter has Advantage on attack rolls against the target.",
+    "text": "The ember hunter magically marks one creature, a foe it can see, within 150 feet. Its glowing mark lasts for 2 hours. For as long as it does, the ember hunter has Advantage on attack rolls against the target.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -664,7 +664,7 @@
   },
   "an antimagic cone": {
     "label": "Ember Eye",
-    "text": "The ember eye emits an antimagic wave in a 150-foot Cone. Until the start of the ember eye's next turn, that area acts as an Antimagic Field spell.",
+    "text": "The ember orb emits an antimagic wave in a 150-foot Cone. From now until the start of the orb's next turn, that cone works as an Antimagic Field spell.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -672,7 +672,7 @@
   },
   "a prison": {
     "label": "Ember Prison",
-    "text": "The ember jinn targets one creature of its size or smaller in its space. The target must succeed on a DC 16 Dexterity saving throw or be imprisoned in a bottle.",
+    "text": "The ember jinn targets one creature of its size or smaller sharing its space. That creature must beat a DC 16 Dexterity saving throw or be imprisoned inside a lamp.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -688,7 +688,7 @@
   },
   "a strand": {
     "label": "Ember Strand",
-    "text": "Ranged Weapon Attack: +13 to hit, range 120 ft., one creature. Hit: The target is grappled (escape DC 18).",
+    "text": "Ranged Weapon Attack: +13 to hit, range 120 ft., one foe. Hit: The target is grappled (escape DC 18).",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -696,7 +696,7 @@
   },
   "swallowed from afar": {
     "label": "Ember Maw",
-    "text": "Charisma Saving Throw: DC 17, each creature in a 60-foot Cone. Failure: The target is teleported inside the ember revenant's space and swallowed.",
+    "text": "Charisma Saving Throw: DC 17, each creature in a 60-foot Cone. Failure: The victim is teleported inside the ember revenant's space and swallowed.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -704,7 +704,7 @@
   },
   "engulfed as it moves": {
     "label": "Ember Engulf",
-    "text": "The ember blob moves up to its Speed and can move through the spaces of creatures no bigger than Huge. Strength Saving Throw: DC 23, each creature or object whose space the ember blob rolls into this turn. Failure: The target is engulfed. An engulfed target takes 21 (6d6 − 2) Force damage at the start of each of its turns, is suffocating, has the Restrained condition, and repeats the save at the end of each of its turns.",
+    "text": "The ember blob moves up to its Speed, oozing through the spaces of creatures no bigger than Huge. Strength Saving Throw: DC 23, each creature or object into whose space it rolls into this turn. Failure: The target is engulfed. An engulfed target takes 21 (6d6 − 2) Force damage at the start of each of its turns, while it is suffocating and held with the Restrained condition, and it repeats the save whenever its turn ends.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -712,7 +712,7 @@
   },
   "the bloodied possessed": {
     "label": "Ember Puppet",
-    "text": "Constitution Saving Throw: DC 15, one Bloodied creature within 5 feet. Constructs and Undead automatically succeed on this save. Failure: The target is possessed by the ember ooze.",
+    "text": "Constitution Saving Throw: DC 15, one Bloodied creature within 5 feet. Being hollow, Constructs and Undead automatically succeed. Failure: The victim is possessed by the ember ooze.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -720,7 +720,7 @@
   },
   "a whirlwind that pounds": {
     "label": "Ember Whirl",
-    "text": "The ember djinn conjures a whirlwind at a point it can see within 120 feet. The whirlwind fills a 20-foot-radius, 60-foot-high Cylinder. Strength Saving Throw: DC 17 (the djinn's). Failure: While in the whirlwind, the target has the Restrained condition. At the start of each of its turns, the Restrained target takes 21 (6d6) Thunder damage.",
+    "text": "The ember djinn conjures a whirlwind at a point it can see within 120 feet. The whirlwind fills a 20-foot-radius, 60-foot-high Cylinder. Strength Saving Throw: DC 17 (the djinn's). Failure: While in the whirlwind, the target is held by the Restrained condition. At the start of each of its turns, any Restrained target takes 21 (6d6) Thunder damage.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -736,7 +736,7 @@
   },
   "a stench": {
     "label": "Ember Spray",
-    "text": "Dexterity Saving Throw: DC 10, one creature the ember skunk can see within 15 feet. Failure: The target is coated in sour soot, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts.",
+    "text": "Dexterity Saving Throw: DC 10, one creature the ember skunk can see within 15 feet. Failure: The victim is coated in sour soot, exudes a stench that lingers, and has the Poisoned condition while the stench lasts.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -752,7 +752,7 @@
   },
   "a drain on the held": {
     "label": "Ember Drain",
-    "text": "The ember leech deals 12 (3d6 + 2) necrotic damage to one creature it is physically attached to and regains hit points equal to the damage taken.",
+    "text": "The ember leech deals 12 (3d6 + 2) necrotic damage to one creature that it is physically attached to and regains hit points equal to the damage taken.",
     "section": "actions",
     "known": [
       {
@@ -812,7 +812,7 @@
   },
   "a rolled damage type": {
     "label": "Ember Bolt (Recharge 6)",
-    "text": "Dexterity Saving Throw: DC 14, one creature within 60 feet. Failure: 22 (4d10) damage (roll 1d4 to determine damage type: 1—Acid; 2—Fire; 3—Sparkly; 4—Cold).",
+    "text": "Dexterity Saving Throw: DC 14, one creature within 60 feet. Failure: 22 (4d10) damage (roll 1d4 to pick its damage type: 1—Acid; 2—Fire; 3—Sparkly; 4—Cold).",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -844,7 +844,7 @@
   },
   "a song of chosen effects": {
     "label": "Ember Song (1/Day)",
-    "text": "Wisdom Saving Throw: DC 13, each creature in a 30-foot Emanation. Failure: The target is subjected to the song's effect: • Charming. Choice charm. • Frightening. Choice fear. • Dull. Unreadable.",
+    "text": "Wisdom Saving Throw: DC 13, each creature in a 30-foot Emanation. Failure: The target is subjected to the tune's effect: • Charming. Choice charm. • Frightening. Choice fear. • Dull. Unreadable.",
     "section": "actions",
     "known": [],
     "speed": 0,

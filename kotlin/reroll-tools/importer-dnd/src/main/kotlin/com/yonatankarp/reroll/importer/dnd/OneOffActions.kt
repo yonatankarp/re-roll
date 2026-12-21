@@ -23,7 +23,7 @@ private val takesDash = JsRegex("""^[^.]+ takes the Dash action\.?$""")
 private val takesDashAndDisengage = JsRegex("""^[^.]+ takes the Dash and Disengage actions\.?$""")
 private val rampage = JsRegex("""^Immediately after dealing damage to a creature that (?:is|was) already Bloodied, [^.]+? makes one ([^.]+?) attack\.?$""")
 private val incites = JsRegex(
-    """^[^.]+ targets another creature it can see within (\d+) feet of itself that has the [^.]+\. The target can take a Reaction to make one melee attack\.?$""",
+    """^[^.]+ targets another creature it can see within (\d+) feet of itself that has the [^.]+\. The target can take a Reaction\b[^.]*?\bone melee attack\.?$""",
 )
 private val reels = JsRegex(
     """^[^.]+ pulls (one|each) creature (?:within (\d+) feet of itself )?(?:that is )?(Restrained|Grappled|grappled) by (?:it|its [^.]+?) up to (\d+) feet straight toward (?:it|itself)\.?$""",
@@ -31,23 +31,23 @@ private val reels = JsRegex(
 private val animatesMany = JsRegex(
     """^[^.]+ magically animates (?:up to )?(one or two|\w+) [^.]+? it can see within (\d+) feet of itself\. Each [^.]+ uses the [^.]+ stat block, except\b[^.]*\blacks this action\b""",
 )
-private val animatesOne = JsRegex("""^[^.]+ magically animates [^.]+ that becomes an? (\w+) in an unoccupied space within (\d+) feet of\b""")
+private val animatesOne = JsRegex("""^[^.]+ magically animates [^.]+ that becomes an? (\w+)\b[^.]*? unoccupied space within (\d+) feet of\b""")
 private val deathTouch = JsRegex(
-    """^[^.]+ touches one creature within (\d+) feet\. If the creature has (\d+) Hit Points or fewer, it dies\. Otherwise, it takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""",
+    """^[^.]+ touches one creature within (\d+) feet\. If [^.]+ has (\d+) Hit Points or fewer, it dies\. [^.]*?\btakes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""",
 )
 private val darkness = JsRegex(
     """^Magical Darkness fills a (\d+)-foot Emanation originating from [^.]+\. This effect lasts while [^.]+ maintains Concentration on it, up to (\d+) minutes\b""",
 )
 private val blindsight = JsRegex("""^[^.]+ gains Blindsight to a range of (\d+) feet\..*?\blasts for (\d+) minutes?\b""", "s")
 private val intensifies = JsRegex(
-    """^Each creature with the (\w+) condition within a (\d+)-foot Emanation originating from [^.]+ takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""",
+    """^Each creature with the (\w+) condition\b[^.]*? within a (\d+)-foot Emanation originating from [^.]+ takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""",
 )
-private val strikesTheCursed = JsRegex("""^Each creature cursed by [^.]+? and within (\d+) feet of it takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""")
+private val strikesTheCursed = JsRegex("""^Each creature cursed by [^.]+? and within (\d+) feet of [^.]*?\btakes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.?$""")
 private val recuperates = JsRegex("""^[^.]+ shape-shifts into [^.]+? and regains (\d+ \(\d+d\d+(?: \+ \d+)?\)) Hit Points\b""")
 private val chosenType = JsRegex("""\bdamage of the type chosen for the ([^.]+?) trait\b""")
 private val etherealStep = JsRegex("""^[^.]+ teleports from the Material Plane to the Ethereal Plane or vice versa\.?$""")
 private val reverts = JsRegex(
-    """\bWhen [^.]+ reverts to (?:her|his|its) true form, each creature in a (\d+)-foot Emanation originating from [^.]+ is subjected to the following effect\. (\w+ Saving Throw: DC \d+)(?: \([^)]*\))?\. (Failure: .*)$""",
+    """\bWhen [^.]+ reverts to (?:her|his|its) true form, [^.]*?\b(\d+)-foot Emanation originating from [^.]+ is subjected to\b[^.]*?\beffect\. (\w+ Saving Throw: DC \d+)(?: \([^)]*\))?\. (Failure: .*)$""",
     "s",
 )
 private val stepsInOrder = JsRegex("""^(.*?):\s*(•\s*First\b.*)$""", "s")

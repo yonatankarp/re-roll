@@ -13,12 +13,12 @@ private val disadvantageAsideWithSpace = JsRegex("""\s*\(with Disadvantage if [^
 private val underwater = JsRegex(""" while it is underwater\.""")
 private val thenMoves = JsRegex("""\s*The [^.]+ then moves up to its Speed\.""")
 private val putsTheCursedToSleep = JsRegex(
-    """^[^.]+ targets one creature it can see within (\d+) feet that[’']s cursed by its ([^.]+?)\. The target takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage and has the (\w+) condition for (\d+) (hour|minute)s?, until it takes damage\b""",
+    """^[^.]+ targets one creature\b[^.]*? within (\d+) feet that[’']s cursed by its ([^.]+?)\. [^.]*?\btakes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage and has the (\w+) condition for (\d+) (hour|minute)s?, until it takes damage\b""",
 )
-private val damagesThoseInside = JsRegex("""^[^.]+ deals (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage to each creature (engulfed|swallowed) by it\.""")
+private val damagesThoseInside = JsRegex("""^[^.]+ deals (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage to each creature\b[^.]*? (engulfed|swallowed) by it\.""")
 private val holdingAction = JsRegex("""^(?:Engulf|Swallow)\b""")
 private val hidesAndHurts = JsRegex(
-    """^[^.]+ uses [^,]+, and one creature of its choice that it can see within (\d+) feet of it takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.""",
+    """^[^.]+ uses [^,]+, and one creature of its choice\b[^.]*? within (\d+) feet of it takes (\d+ \(\d+d\d+(?: \+ \d+)?\)) (\w+) damage\.""",
 )
 private val quake = JsRegex(
     """^[^.]+ moves up to its Speed\. At the end of this movement, [^.]+ in a (\d+)-foot Emanation originating from itself\. Creatures in that area lose Concentration and, if (\w+) or smaller, have the Prone condition\b""",

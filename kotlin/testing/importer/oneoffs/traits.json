@@ -1,11 +1,11 @@
 {
   "bloodied regeneration": [
     "Ember Resolve",
-    "The ember knight regains 10 Hit Points at the start of each of its turns if it is Bloodied and has at least 1 Hit Point."
+    "The ember knight regains 10 Hit Points at the start of each of its turns, but only if it is Bloodied, its armour glowing brighter."
   ],
   "metabolism": [
     "Ember Metabolism",
-    "At the start of each of its turns, if the ember knight has at least 1 Hit Point, it regains 5 Hit Points and can end one condition on itself."
+    "At the start of each of its turns, if the ember knight has at least 1 Hit Point, the knight regains 5 Hit Points; it may then end one condition on itself."
   ],
   "bloodied save advantage": [
     "Ember Will",
@@ -20,12 +20,12 @@
     "While Bloodied, the ember knight has Resistance to Fire and Cold damage."
   ],
   "bloodied but nothing known": [
-    "Ember Wrath",
+    "Ember Temper",
     "While Bloodied, the ember knight has a terrible temper."
   ],
   "fortitude": [
     "Clockwork Resolve",
-    "If damage reduces the ember knight to 0 Hit Points, it makes a Constitution saving throw with a DC of 5 plus the damage taken unless the damage is Lightning or from a Critical Hit."
+    "If damage reduces the ember knight to 0 Hit Points, it makes a Constitution saving throw, needing a DC of 5 plus the damage dealt, unless the damage is Lightning or comes from a Critical Hit."
   ],
   "fortitude by its own name": [
     "Undead Fortitude",
@@ -37,31 +37,31 @@
   ],
   "sleepless and charm resistant": [
     "Ember Ancestry",
-    "The ember knight has Advantage on saving throws it makes to avoid or end the Charmed condition, and magic can’t put it to sleep."
+    "The ember knight has Advantage on saving throws it makes to avoid, and to shake off, the Charmed condition; also, magic can’t put it to sleep."
   ],
   "prone deficiency": [
     "Wobbly",
-    "If the ember puff receives the Prone condition, roll a die. On an odd number, it has the Incapacitated condition. At the end of each of its turns, the ember puff makes a DC 10 Dexterity saving throw, ending the Incapacitated condition on a success."
+    "If the ember puff receives the Prone condition, roll a die. On any odd roll, it flops over with the Incapacitated condition. Once its turn is over, the ember puff makes a DC 10 Dexterity saving throw, getting up again on a success."
   ],
   "prone deficiency of no ability": [
     "Wobbly",
-    "If the ember puff receives the Prone condition, roll a die. On an odd number, it has the Incapacitated condition. The ember puff makes a DC 10 Luck saving throw at the end of each of its turns."
+    "If the ember puff receives the Prone condition, roll a die. On any odd roll, it flops over with the Incapacitated condition. The ember puff makes a DC 10 Luck saving throw whenever its turn ends."
   ],
   "dispel shutdown": [
     "Ember Core",
-    "If targeted by dispel magic, the ember golem must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute."
+    "If targeted by dispel magic, the ember golem must succeed on a Constitution saving throw set by the one casting it or fall unconscious for a while."
   ],
   "initiative": [
     "Ember Ambush",
-    "If the ember cat is hidden at the start of combat, it has advantage on its initiative roll."
+    "Whenever the ember cat lurks unseen at the start of combat, the cat has advantage on its initiative roll."
   ],
   "cast surge": [
     "Ember Surge",
-    "When the ember mage casts Witch Bolt, roll 1d8. On an even number, the ember mage gains a number of Temporary Hit Points equal to the number rolled."
+    "When the ember mage casts Witch Bolt, roll 1d8. On an even number, this ember mage gains a spark of Temporary Hit Points equal to the number rolled."
   ],
   "cast surge of an unknown spell": [
     "Ember Surge",
-    "When the ember mage casts Fire Bolt, roll 1d8. On an even number, the ember mage gains a number of Temporary Hit Points equal to the number rolled."
+    "When the ember mage casts Fire Bolt, roll 1d8. On an even number, this ember mage gains a spark of Temporary Hit Points equal to the number rolled."
   ],
   "sculptor": [
     "Evocation Sculptor",
@@ -77,7 +77,7 @@
   ],
   "slowed with disadvantage": [
     "Ember Chill",
-    "If an ember knight takes Cold damage, its Speed decreases by 10 feet and it has Disadvantage on saving throws, until the end of its next turn."
+    "If an ember knight takes Cold damage, its Speed decreases by 10 feet and it has Disadvantage on saving throws, both fading once its next turn ends."
   ],
   "slowed by an unknown type": [
     "Ember Chill",
@@ -117,11 +117,11 @@
   ],
   "death curse": [
     "Ember Doom",
-    "Charisma Saving Throw: DC 13, each creature in a 5-foot Emanation originating from the ember wanderer when it dies. Failure: The target is cursed. While cursed, the target has the Blinded and Deafened conditions."
+    "Charisma Saving Throw: DC 13, each creature in a 5-foot Emanation originating from the ember wanderer when it dies. Failure: The target becomes cursed. While cursed, that creature has the Blinded and Deafened conditions."
   ],
   "cursed escape": [
     "Ember Escape",
-    "When the ember hag would drop to 0 Hit Points, it instead drops to 1 Hit Point and teleports to a place it knows. Then each creature within 60 feet of the space it left is cursed. Until the curse ends, a creature has Disadvantage on ability checks and saving throws."
+    "When the ember hag would drop to 0 Hit Points, it instead drops to 1 Hit Point and teleports to a place it knows. Then each creature within 60 feet of the spot it vanished from is cursed. For as long as the curse holds, a cursed creature has Disadvantage on ability checks and saving throws."
   ],
   "heads": [
     "Ember Heads",
@@ -141,15 +141,15 @@
   ],
   "succumbs": [
     "Ember Curse",
-    "If reduced to 0 Hit Points, the ember lady succumbs to lycanthropy. Her statistics are replaced by those of the Werewolf stat block, and she revives at once with all her Hit Points."
+    "If reduced to 0 Hit Points, the ember lady succumbs to lycanthropy. Her numbers are replaced by those of the Werewolf stat block, and she revives at once with all her Hit Points."
   ],
   "revives with a boon": [
     "Ember Tattoo",
-    "If damage reduces the ember priest to 0 Hit Points, it receives a random boon. It revives at the start of its next turn with half its Hit Points."
+    "If damage reduces the ember priest to 0 Hit Points, the ink grants it a random boon. It revives at the start of its next turn, standing again with half its Hit Points."
   ],
   "revives with a boon as undead": [
     "Ember Tattoo",
-    "If damage reduces the ember priest to 0 Hit Points, it receives a random boon. Its body is now Undead, and it revives at the start of its next turn with half its Hit Points."
+    "If damage reduces the ember priest to 0 Hit Points, the ink grants it a random boon. Its body is now Undead, and it revives at the start of its next turn, standing again with half its Hit Points."
   ],
   "with a note": [
     "False Appearance",

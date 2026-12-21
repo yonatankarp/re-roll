@@ -99,10 +99,10 @@ class RulesSpellsTest {
     @Test
     fun `a printing the schema refuses is the spell as its file writes it`() {
         // Given
-        val expected = written("a-book:spell/wild-surge")
+        val expected = written("a-book:spell/ember-squall")
 
         // When
-        val actual = jsonText(printings.spell("Wild Surge") ?: Value.Null)
+        val actual = jsonText(printings.spell("Ember Squall") ?: Value.Null)
 
         // Then
         assertEquals(expected, actual)
