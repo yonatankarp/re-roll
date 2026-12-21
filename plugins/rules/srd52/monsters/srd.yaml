@@ -544,6 +544,7 @@
               maxSize: medium
             - kind: applyCondition
               condition: blinded
+              immuneWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -551,6 +552,7 @@
               maxSize: medium
             - kind: applyCondition
               condition: restrained
+              immuneWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -5800,6 +5802,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: paralyzed
+              immuneWith: poisoned
               duration:
                 minutes: 1
               repeatSave: true
@@ -21447,9 +21450,8 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: Sting's Unconscious while Poisoned is left out (weaker): applyCondition has no immuneWith, so a target
-    # immune to Poisoned would still fall Unconscious (stronger).
-    # fail-by-margin: the SRD gives the Unconscious only on a failure by 5 or more.
+    # shortcut: fail-by-margin: Sting's Unconscious while Poisoned (immuneWith: poisoned) is left out (weaker): the SRD
+    # gives it only on a failure by 5 or more, and no field reads the margin, so it would land on every failure.
     - name: Sting
       activation:
         cost:
@@ -23887,6 +23889,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: blinded
+              immuneWith: grappled
               duration:
                 minutes: 1
               casterIncapacitated: true
@@ -23894,6 +23897,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              immuneWith: grappled
               duration:
                 minutes: 1
               casterIncapacitated: true
