@@ -32938,10 +32938,12 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two claws hold two (weaker)
     - name: Claw
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -33029,7 +33031,16 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+            - kind: applyCondition
+              condition: restrained
+              maxSize: large
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
           onMiss: []
+    # shortcut: Tail may still target the creature the Bite holds (no field bars a target held by the same
+    # creature), stronger: the book forbids it.
     - name: Tail
       activation:
         cost:
@@ -33170,6 +33181,8 @@
   initiative: 6
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 2d4 Bludgeoning and Prone on a Huge or smaller target after a 20-foot straight
+    # move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33330,10 +33343,18 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: Total Cover inside the frog isn't played (the accepted swallow exception). The hold lasts to the
+    # end of the frog's next turn and ends at once if the frog is Incapacitated or dies (casterIncapacitated; the book
+    # frees it only on death, weaker); the 2d4 Acid lands once, at the end of the target's turn rather than the frog's,
+    # the target's turn always falling first: it still lands when the frog dies on or after that turn and before the end
+    # of its own (stronger, swallow exception; no field for the frog's turn end). The disgorge's Prone and the crawl
+    # out of the corpse are left out (weaker). One swallowed at a time (oneTarget). Stronger edge: Bite stays usable
+    # on the frog's next turn while it holds a target (no field bars an action while swallowing).
     - name: Swallow
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -33350,15 +33371,29 @@
             - kind: applyCondition
               condition: blinded
               duration:
-                minutes: 1
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
-                minutes: 1
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
+            - kind: modifier
+              modifier:
+                kind: lingeringDamage
+                when: turnEnd
+                damage:
+                  - amount:
+                      dice: 2d4
+                    type: acid
+                once: true
+              duration:
+                until: yourNextTurnEnd
+              casterIncapacitated: true
   text: |-
     Medium Beast, Unaligned
     AC 11 Initiative +1
@@ -33396,6 +33431,8 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 2d4 Bludgeoning and Prone on a Large or smaller target after a 20-foot straight
+    # move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33469,6 +33506,9 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: rampage: Rampage is a Bite at a Bloodied creature after the action, where the book sets it off by
+    # damaging an already Bloodied creature and lets the Bite go anywhere after a half-Speed move. Stronger when the
+    # action's Bite missed or only now Bloodied its target; weaker in the target and the lost move. As the gnolls'.
     - name: Rampage
       perDay: 1
       activation:
@@ -33615,26 +33655,16 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onMiss: []
-    - name: Ink Cloud
-      perDay: 1
-      activation:
-        cost:
-          - reaction
-          - resource: day:ink-cloud
-        trigger:
-          damaged: true
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: zone
-              zone: fog
-              radius: 5
+            - kind: applyCondition
+              condition: restrained
+              maxSize: medium
               duration:
                 minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+          onMiss: []
+    # shortcut: Ink Cloud left out: it works only after damage taken underwater, and fights are on land (a fog
+    # reaction there would be stronger); no field gates it on water.
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
@@ -33682,6 +33712,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: Spellcasting (Detect Evil and Good, Detect Magic, Clairvoyance) is left out: none of them acts in a fight.
     - name: Talons
       activation:
         cost:
@@ -33795,10 +33826,12 @@
   initiative: 1
   multiattack: 3
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two claws hold two (weaker)
     - name: Claw
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -33880,15 +33913,12 @@
     cha: 5
   proficiency: 2
   saves: []
-  passives:
-    - kind: bonusTactics
-      tactics:
-        - dash
-      half: true
-      safe: true
+  # shortcut: Bubble Dash left out: it works only underwater, and fights are on land; no field gates it on water.
+  passives: []
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's 2d8 + 2 Bludgeoning in place of 2d6 + 2 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33947,6 +33977,7 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: advantage-against: Bite's Advantage against a target missing any Hit Points is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -34031,6 +34062,9 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: Web's web (AC 10, 5 Hit Points, Vulnerability to Fire) isn't a target: the Restrained creature, or
+    # another creature within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute
+    # (weaker; only an ally's ranged attack on the web before the target's own turn is lost).
     - name: Web
       recharge: 5
       activation:
@@ -34056,6 +34090,9 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                free: true
           onSuccess: []
   text: |-
     Large Beast, Unaligned
@@ -34129,10 +34166,18 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: Total Cover inside the toad isn't played (the accepted swallow exception), and the hold lasts
+    # at most 1 minute. It ends at once if the toad is Incapacitated or dies (casterIncapacitated; the book frees it
+    # only on death, weaker). The acid lands at the end of the target's turns rather than the toad's, never more often
+    # than printed (the book's first lands as the swallowing turn ends, and a tick runs before the end check). The
+    # crawl out of the corpse is left out. One
+    # swallowed at a time (oneTarget). Stronger edge: Bite stays usable while the toad holds a target (no field bars
+    # an action while swallowing).
     - name: Swallow
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -34152,12 +34197,14 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -34169,6 +34216,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
@@ -34292,7 +34340,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
