@@ -1,0 +1,13 @@
+id: ember-guards:class/flintguard
+name: Flintguard
+hitDie: d12
+primaryAbilities: []
+savingThrows: []
+weapons: []
+armor: []
+levels:
+  - level: 1
+    grants:
+      - ember-guards:feature/flintguard-guard
+    slots: []
+    scaling: {}

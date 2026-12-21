@@ -1,0 +1,188 @@
+id: ember-classes:class/ashwarden
+name: Ashwarden
+hitDie: d10
+primaryAbilities:
+  - str
+  - wis
+savingThrows:
+  - str
+  - con
+weapons:
+  - simple
+  - martial
+martialWeaponProperties:
+  - finesse
+  - light
+  - thrown
+armor:
+  - light
+  - medium
+  - shield
+spellcasting:
+  ability: wis
+levels:
+  - level: 1
+    grants:
+      - ember-classes:feature/ashwarden-spellcasting
+      - ember-classes:feature/ashwarden-ember-lore
+    choices:
+      - kind: skills
+        id: skills
+        count: 2
+        from:
+          - athletics
+          - insight
+          - animalHandling
+          - survival
+    slots:
+      - 2
+    scaling:
+      emberDie: 6
+      rages: 2
+  - level: 2
+    grants:
+      - ember-classes:feature/ashwarden-weapon-mastery
+      - ember-classes:feature/ashwarden-brutal-flare
+      - ember-classes:feature/ashwarden-eldritch-invocations
+    choices:
+      - kind: option
+        id: eldritch-invocations
+        count: 2
+        from: &a1
+          - ember-classes:feature/ashwarden-ember-sight
+          - ember-classes:feature/ashwarden-cinder-tongue
+    slots:
+      - 3
+    scaling:
+      emberDie: 6
+      rages: 2
+      eldritchInvocations: 2
+      weaponMastery: 3
+  - level: 3
+    grants:
+      - ember-classes:feature/ashwarden-ashwarden-subclass
+    slots:
+      - 4
+      - 2
+    scaling:
+      emberDie: 8
+      rages: 3
+      eldritchInvocations: 2
+      weaponMastery: 3
+  - level: 4
+    grants:
+      - ember-classes:feature/ashwarden-brutal-flare-4
+    choices:
+      - kind: option
+        id: eldritch-invocations
+        count: 1
+        from: *a1
+    slots:
+      - 4
+      - 3
+    scaling:
+      emberDie: 10
+      eldritchInvocations: 3
+      weaponMastery: 3
+---
+id: ember-classes:class/kilnguard
+name: Kilnguard
+hitDie: d
+primaryAbilities: []
+savingThrows: []
+weapons:
+  - martial
+armor: []
+levels:
+  - level: 1
+    grants:
+      - ember-classes:feature/kilnguard-weapon-mastery
+    slots: []
+    scaling:
+      weaponMastery: 3
+  - level: 2
+    grants: []
+    slots: []
+    scaling:
+      weaponMastery: 3
+---
+id: ember-classes:class/hexweaver
+name: Hexweaver
+hitDie: d8
+primaryAbilities:
+  - cha
+savingThrows:
+  - wis
+  - cha
+weapons:
+  - simple
+armor:
+  - light
+spellcasting:
+  ability: cha
+spellList:
+  - ember-classes:spell/ember-hex
+  - fixture:spell/fire-bolt
+  - fixture:spell/hex-mark
+levels:
+  - level: 1
+    grants:
+      - ember-classes:feature/hexweaver-pact-magic
+      - ember-classes:feature/hexweaver-weapon-mastery
+    choices:
+      - kind: skills
+        id: skills
+        count: 3
+        from:
+          - acrobatics
+          - animalHandling
+          - arcana
+          - athletics
+          - deception
+          - history
+          - insight
+          - intimidation
+          - investigation
+          - medicine
+          - nature
+          - perception
+          - performance
+          - persuasion
+          - religion
+          - sleightOfHand
+          - stealth
+          - survival
+    slots:
+      - 1
+    scaling:
+      hexDiceD6: 1
+      cantrips: 2
+      weaponMastery: 2
+  - level: 2
+    grants: []
+    slots:
+      - 2
+    scaling:
+      hexDiceD6: 1
+      cantrips: 2
+      weaponMastery: 2
+  - level: 3
+    grants:
+      - ember-classes:feature/hexweaver-hexweaver-subclass
+    slots:
+      - 0
+      - 2
+    scaling:
+      hexDiceD6: 2
+      cantrips: 3
+      weaponMastery: 2
+  - level: 4
+    grants: []
+    slots:
+      - 0
+      - 0
+      - 2
+    scaling:
+      hexDiceD6: 2
+      cantrips: 3
+      weaponMastery: 2

@@ -32,16 +32,27 @@ class FixtureCoverageTest {
 
     private val ORIGINS = listOf("species", "species-traits", "backgrounds", "feats", "feat-features")
 
+    // The class parsers' reads of each invented page, and the test that reads each.
+    private val CLASSES = ClassesPage.PAGES.flatMap { page -> ClassesPage.PARSERS.map { page to it } }
+
+    private fun classTest(parser: String) = when {
+        parser.startsWith("classes") -> "ClassesTest"
+        parser.startsWith("subclasses") -> "SubclassesTest"
+        else -> "ClassFeaturesTest"
+    }
+
     private fun names(file: String): Set<String> = ((readYamlValue(File(fixtures, file).readText()) as Value.Mapping).entries.map { it.first }).toSet()
 
     @Test
     fun `each fixture keeps its entries`() {
         // Given
-        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11)
+        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11) +
+            listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1)
 
         // When
         val bestiary = (readYamlValue(File(fixtures, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.size
-        val actual = all.map { names(it.entries).size } + bestiary + ORIGINS.map { OriginsPage.expectedSlugs(it).size }
+        val actual = all.map { names(it.entries).size } + bestiary + ORIGINS.map { OriginsPage.expectedSlugs(it).size } +
+            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).size }
 
         // Then
         assertEquals(expected, actual)
@@ -62,7 +73,8 @@ class FixtureCoverageTest {
     @Test
     fun `every entry is named by a test that reads it`() {
         // Given
-        val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet()) + ORIGINS.map { OriginsPage.expectedSlugs(it).toSet() }
+        val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet()) + ORIGINS.map { OriginsPage.expectedSlugs(it).toSet() } +
+            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).toSet() }
 
         // When
         val named = { names: Set<String>, sources: List<String> ->
@@ -70,7 +82,8 @@ class FixtureCoverageTest {
             names.filter { "\"$it\"" in text }.toSet()
         }
         val actual = all.map { named(names(it.entries), it.tests) } + listOf(named(Bestiary.expectedSlugs.toSet(), listOf("MonsterBlocksTest"))) +
-            ORIGINS.map { named(OriginsPage.expectedSlugs(it).toSet(), listOf("OriginsTest")) }
+            ORIGINS.map { named(OriginsPage.expectedSlugs(it).toSet(), listOf("OriginsTest")) } +
+            CLASSES.map { (page, parser) -> named(ClassesPage.expectedSlugs(page, parser).toSet(), listOf(classTest(parser))) }
 
         // Then
         assertEquals(expected, actual)

@@ -548,12 +548,52 @@ their line).
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
 259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
 
+## Slice 17: classes, subclasses and features
+
+In `reroll-tools/importer-dnd`, a page's classes (`parseClassesFromHtml`, `Classes.kt`), each a chapter found by its core
+traits' table and its table of levels (`ClassChapters.kt`, a class with a chapter of its own read one heading lower):
+its hit die, abilities, saves, weapons with the properties martial ones are limited to, armour, spellcasting ability,
+the spells a class with its own chapter lists (the page's own first, then the known ids, the rest noted), and each
+level's features by the heading the table links to, its slots (pact slots stored below their level, with a note), its
+dice and numbers as scaling, its skill choice and an options list offered as its column grows, a weapon mastery count
+the table has no column for taken from the feature's words. Its subclasses (`parseSubclassesFromHtml`,
+`Subclasses.kt`): those of a chapter, those a later book prints apart as "Name (Class)" with a casting table of their
+own, and the 2014 books' (`OlderClasses.kt`: a handbook's class with its "Class Features", an older book's subclass with
+features at three levels or more, read by their first line or their text), each naming its class among the known ids
+unless the page holds it. Every feature as its printed text (`parseFeaturesFromHtml`, `ClassFeatures.kt`), with a later
+book's optional features and options, each Eldritch Invocation, a 2014 background's feature, and slice 18's species
+traits and feat features. A list of options offered at several levels is one value placed at each, so the draft refers
+back to it as the oracle's does.
+
+- The spell list reads only the slugs of the page's own spells, the name line before each spell's level and school,
+  as the oracle's spell split gives them; the split itself is slice 22's and not ported yet.
+- The oracle keeps a named skill when it is a key of its skills' object, which a script's object also answers for the
+  names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone. No book's line
+  of skills names one.
+- A pact slot level that is not a number makes the oracle throw; the port stores no empty slots below it. No saved
+  page prints one.
+
+Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind, and classes and subclasses
+read its ids (R2). Tested on four invented pages (`pages/ember-classes.html`, a 2024 book's chapters, one class with
+a chapter of its own, subclasses printed apart; `ember-handbook.html`, the 2014 handbook's shapes; `ember-options.html`,
+an older book's subclasses and optional features with a species and a feat; `ember-guards.html`, a page with a whole
+class that holds the older shapes, which it must not read), each read with invented known ids
+(`classes/known-ids.json`) and with none, against the oracle's reads and each entry's YAML (`classes/*.json`,
+`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. Mutation pass: of 87 planted defects 86 killed, one of them (the older reader left to run under a 2014
+handbook) once the handbook page held a subclass with features at three levels; the survivor is equivalent (an
+optional options section's name dropped from its features, which only a class chapter's options choice reads).
+
+**Checked over the books.** `oracle/record-classes-books.ts` read the 32 saved pages with srd52's content ids as
+`parse` loads them by default, and the Kotlin parsers read the same: classes 25, subclasses 153 and features 1,899,
+all 2,077 identical as values and as the YAML their drafts print.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
-- Slice 17 (classes, subclasses and features), which reads slice 18's species and feats, then 19 to 21.
-- `parse` for species, backgrounds and feats, with the `--requires` plugin's ids (R2).
+- Slices 19 to 21.
+- `parse` for species, backgrounds and feats, and for classes, subclasses and features, with the `--requires`
+  plugin's ids (R2).
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the

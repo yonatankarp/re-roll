@@ -10,6 +10,15 @@ classDiagram
         <<interface>>
         +read(text: String, left: List#lt;String#gt;)* ParsedAction?
     }
+    class `BookFeature` {
+        +headingId: String
+        +level: Int?
+        +name: String
+        +optionOf: String?
+        +slug: String
+        +subclass: String
+        +text: String
+    }
     class `BookHeading` {
         <<data>>
         +attributes: String
@@ -18,6 +27,13 @@ classDiagram
         +start: Int
         +tag: Int
         +title: String
+    }
+    class `BookSubclass` {
+        +castingTable: List#lt;CastingLevel#gt;
+        +className: String
+        +features: List#lt;BookFeature#gt;
+        +name: String
+        +older: Boolean
     }
     class `Boon` {
         +effects: List#lt;Value#gt;
@@ -28,6 +44,19 @@ classDiagram
         +dc: Double?
         +mod: Double?
         +toHit: Double?
+    }
+    class `CastingLevel` {
+        +level: Double
+        +scaling: Value.Mapping
+        +slots: Value.Sequence
+    }
+    class `ClassChapter` {
+        +features: List#lt;BookFeature#gt;
+        +levelTable: String
+        +name: String
+        +spellTables: List#lt;String#gt;
+        +subclassFeatures: List#lt;BookFeature#gt;
+        +traits: Map#lt;String, String#gt;
     }
     class `DndImportSystem` {
         <<object>>
@@ -54,6 +83,10 @@ classDiagram
         +effect: Value.Mapping
         +left: String?
         +melee: Boolean
+    }
+    class `Handbook` {
+        +features: List#lt;BookFeature#gt;
+        +subclasses: List#lt;BookSubclass#gt;
     }
     class `ImportCommand` {
         <<enum>>
@@ -197,6 +230,11 @@ classDiagram
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportSystem` <|.. `DndImportSystem`
+    `BookSubclass` --> `BookFeature` : features
+    `BookSubclass` --> `CastingLevel` : castingTable
+    `ClassChapter` --> `BookFeature` : features, subclassFeatures
+    `Handbook` --> `BookFeature` : features
+    `Handbook` --> `BookSubclass` : subclasses
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
     `LinkRef` --> `Rel` : rel
     `Readers` --> `ActionReader` : attack, save
