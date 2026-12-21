@@ -1,7 +1,7 @@
 # The oracle behind the parsers' fixtures
 
 The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`, `../origins/`, `../classes/`, `../equipment/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
+`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
 the oracle keeps private, or answer at the spells' seam, so they run in a copy of the oracle with `instrument.patch`
 applied. The patch changes no output: it exports the attack reader and the area-trait reader, and records each call the
 monster parser makes into its pieces, the general readers and the spells' rules (`REC`, a JSON-lines file), which only
@@ -29,6 +29,9 @@ rm $F/monsters/ember-oddities.yaml $F/monsters/ember-oddities.rules.json
 node origins.ts $F/pages/ember-origins.html $F/origins
 node classes.ts $F/classes $F/pages/ember-classes.html $F/pages/ember-handbook.html $F/pages/ember-options.html $F/pages/ember-guards.html
 node equipment.ts $F/equipment $F/pages/ember-armoury.html:equipment $F/pages/ember-workshop.html:equipment $F/pages/ember-hoard.html:magic-items
+node companions.ts $F/companions $F/pages/ember-kennel.html
+node printings.ts $F/monsters
+node spell-schema.ts > ../re-roll/kotlin/reroll-tools/importer-dnd/src/main/resources/com/yonatankarp/reroll/importer/dnd/spell-schema.json
 ```
 
 Run over the committed inputs, every output is identical to the committed fixture.
@@ -38,6 +41,11 @@ Run over the committed inputs, every output is identical to the committed fixtur
 - `spells.ts` and `monsters.ts` read invented spells (`monsters/spell-content.json`) through the oracle's own spell
   code, and write every call it made into the run's content and the rules (`*.rules.json`), which the Kotlin tests'
   fake rules answer from.
+
+- `printings.ts` looks up invented spells by name among several printings (`monsters/printings.content.json`) with the
+  oracle's own lookup, which reads each through the spell schema, and writes what it found (`monsters/printings.json`).
+- `spell-schema.ts` writes the oracle's spell schema as data, the importer's `spell-schema.json`, which the port's
+  lookup reads spells through.
 
 ## The books' parity runs
 

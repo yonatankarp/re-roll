@@ -1634,6 +1634,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
+              immuneWith: poisoned
           onMiss: []
     # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Infernal Glaive
@@ -3551,6 +3552,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
+              immuneWith: poisoned
           onMiss: []
   text: |-
     Large Fiend (Devil), Lawful Evil
@@ -8106,6 +8108,7 @@
                 concentration: true
                 minutes: 1
               repeatSave: true
+              immuneWith: restrained
           onSuccess: []
   text: |-
     Large Elemental (Genie), Neutral
@@ -8470,6 +8473,7 @@
                 noReactions: true
               duration:
                 until: itsNextTurnEnd
+              immuneWith: poisoned
           onSuccess: []
   text: |-
     Small Fiend (Demon), Chaotic Evil
@@ -9631,6 +9635,7 @@
           side: enemy
           targetConditions:
             - restrained
+          afflicted: Web Strand
         resolution:
           kind: automatic
           damage: []
@@ -10166,7 +10171,9 @@
             - amount:
                 dice: 2d6
               type: cold
-          onHit:
+          onHit: []
+          # once a turn, on its own turn: two hits' Speed cuts don't add up, as the book's one cut doesn't
+          onHitOncePerTurn:
             - kind: modifier
               modifier:
                 kind: bonus
@@ -18130,6 +18137,9 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: not-already-affected: Steam Breath's Speed decrease of 10 feet until the end of the mephit's next turn is
+    # left out (weaker): a second steam mephit's breath would stack another 10 feet, where the book's same-named effects
+    # don't combine (sahuagin baron shape).
     - name: Steam Breath
       recharge: 6
       activation:
@@ -21080,6 +21090,7 @@
               type: radiant
           onHit: []
           onMiss: []
+    # Thaumaturgy and Divine Aid's Sanctuary are left out (weaker).
     - name: Bless
       perDay: 1
       activation:
@@ -21317,6 +21328,8 @@
                 bonus:
                   base: 3
                   add: []
+    # Thaumaturgy is left out. Dispel Magic ends spells on allies only and without the check for level 4 or higher;
+    # Lesser Restoration doesn't end disease (weaker).
     - name: Dispel Magic
       perDay: 3
       activation:
@@ -21430,6 +21443,9 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: Sting's Unconscious while Poisoned is left out (weaker): applyCondition has no immuneWith, so a target
+    # immune to Poisoned would still fall Unconscious (stronger).
+    # fail-by-margin: the SRD gives the Unconscious only on a failure by 5 or more.
     - name: Sting
       activation:
         cost:
@@ -21455,13 +21471,7 @@
               duration:
                 minutes: 60
               repeatSave: false
-              endsOnDamage: true
-            - kind: applyCondition
-              condition: unconscious
-              duration:
-                minutes: 60
-              repeatSave: false
-              endsOnDamage: true
+              endsOnDamage: false
           onSuccess: []
   text: |-
     Tiny Dragon, Neutral Good
@@ -21715,9 +21725,7 @@
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -21729,6 +21737,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Scare
       perDay: 1
       activation:
@@ -21864,6 +21873,8 @@
   proficiency: 5
   saves: []
   passives:
+    # shortcut: the Vulnerability holds only against weapons wielded by a creature under Bless; here it holds against
+    # all Piercing damage (weaker).
     - kind: modifier
       modifier:
         kind: vulnerability
@@ -21872,10 +21883,14 @@
       condition: charmed
     - kind: conditionImmunity
       condition: frightened
+    # shortcut: Greater Magic Resistance plays as Advantage on saves against magic: the automatic success, spell
+    # attacks that always miss and the shield from divination are left out (weaker).
     - kind: magicResistance
   initiative: 8
   multiattack: 3
   actions:
+    # shortcut: curse-or-transform: Cursed Touch's curse (no benefit from a Short or Long Rest) is left out (weaker).
+    # Fly, Major Image, Plane Shift and the at-will utility spells are left out (weaker).
     - name: Cursed Touch
       activation:
         cost:
@@ -21959,6 +21974,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
   text: |-
     Medium Fiend, Lawful Evil
     AC 17 Initiative +8
@@ -22959,6 +22975,8 @@
     - wis
   initiative: 8
   multiattack: 2
+  # shortcut: Swoop (a Bonus Action flight of half its Fly Speed with a held creature, which it drops) is left out
+  # (weaker): no field carries a held creature up and drops it.
   actions:
     - name: Beak
       activation:
@@ -22982,10 +23000,12 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as both talons hold one; a new hold ends the old one
     - name: Talons
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -23052,7 +23072,10 @@
   proficiency: 3
   saves: []
   initiative: 5
-  multiattack: 4
+  multiattack: 2
+  # shortcut: Tentacle and Reel are left out (weaker), and the Multiattack makes its two Bites: no field makes the
+  # tentacle a target (AC 20, 10 Hit Points) whose destruction frees the creature it holds, so the Grappled and
+  # Poisoned target could be freed only by its escape, which is stronger. They come back once such a field exists.
   actions:
     - name: Bite
       activation:
@@ -23076,56 +23099,6 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Tentacle
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 1
-          range: 60
-          side: enemy
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 7
-          damage:
-            - amount:
-                bonus:
-                  base: 0
-                  add: []
-              type: bludgeoning
-          onHit:
-            - kind: applyCondition
-              condition: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-            - kind: applyCondition
-              condition: poisoned
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onMiss: []
-    - name: Reel
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 6
-          range: 30
-          side: enemy
-          targetConditions:
-            - grappled
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: forcedMove
-              feet: 30
-              direction: toward
   passives: []
   text: |-
     Large Aberration, Neutral Evil
@@ -23159,7 +23132,10 @@
   proficiency: 2
   saves: []
   initiative: 1
-  multiattack: 3
+  multiattack: 1
+  # shortcut: Antennae, Destroy Metal and the Reflexive Antennae reaction are left out (weaker): no field lowers a worn
+  # or carried object's AC or attack bonus, so the Multiattack makes its one Bite. Reflexive Antennae was a strike with
+  # an Antennae action that isn't encoded, at 120 feet.
   actions:
     - name: Bite
       activation:
@@ -23183,24 +23159,6 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Reflexive Antennae
-      activation:
-        cost:
-          - reaction
-        trigger:
-          struck: true
-        targeting:
-          creatures: 1
-          range: 120
-          side: enemy
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: strike
-              action: Antennae
-              advantage: false
-              approach: false
   text: |-
     Medium Monstrosity, Unaligned
     AC 14 Initiative +1
@@ -23248,9 +23206,8 @@
         damage: cold
     - kind: attackAdvantage
       when: targetHurt
-    - kind: bonusTactics
-      tactics:
-        - dash
+  # shortcut: Aquatic Charge (a Bonus Action swim at its Swim Speed straight toward a seen enemy) is left out (weaker):
+  # no fight is underwater, and a Bonus Action Dash on land in any direction was stronger.
   initiative: 0
   multiattack: 2
   actions:
@@ -23369,13 +23326,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 20
           damage:
             - amount:
                 dice: 2d8
@@ -23388,10 +23346,14 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Constrict, which may take one Flame Spear attack's place, takes its own action
+    # (weaker).
+    # shortcut: grapple-count: one creature held at a time (oneTarget), its one tail; a new hold ends the old one.
     - name: Constrict
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -23483,7 +23445,11 @@
                   base: 3
                   add: []
               type: bludgeoning
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 10
+              direction: away
+              maxSize: medium
           onMiss: []
     - name: Mockery
       activation:
@@ -23569,13 +23535,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -23649,6 +23616,7 @@
                 minutes: 1440
   initiative: 1
   multiattack: 1
+  # shortcut: Coven Magic and Illusory Appearance (Disguise Self) are utility spells, left out (weaker).
   actions:
     - name: Claw
       activation:
@@ -23672,31 +23640,9 @@
               type: slashing
           onHit: []
           onMiss: []
-    - name: Death Glare
-      recharge: 5
-      activation:
-        cost:
-          - action
-          - resource: recharge:death-glare
-        targeting:
-          creatures: 1
-          range: 30
-          side: enemy
-          targetConditions:
-            - frightened
-        resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 11
-            add: []
-          damage:
-            - amount:
-                dice: 3d8
-              type: psychic
-          onSuccessDamage: none
-          onFail: []
-          onSuccess: []
+    # shortcut: dies-at-threshold: Death Glare is left out (weaker). A failure drops a target with 20 Hit Points or
+    # fewer to 0 Hit Points and deals 3d8 Psychic to any other; played as 3d8 to every target, the damage past 0 could
+    # kill a low-level character outright or add a failed death save, which a drop to 0 never does (stronger).
   text: |-
     Medium Fey, Chaotic Evil
     AC 14 Initiative +1
@@ -23785,9 +23731,6 @@
         - saves
         - checks
       damage: []
-    - kind: bonusTactics
-      tactics:
-        - hide
     - kind: moveThrough
       walls: false
       costly: false
@@ -23797,6 +23740,9 @@
     - kind: noExhaustion
   initiative: 2
   multiattack: 1
+  # shortcut: Shadow Stealth (Hide as a Bonus Action in Dim Light or Darkness) is left out (weaker): no field limits a
+  # Bonus Action Hide to dim light, and one in any light was stronger. Draining Swipe's Strength loss (death at 0, a
+  # Shadow from a slain Humanoid hours later) is left out (weaker): no field lowers an ability score.
   actions:
     - name: Draining Swipe
       activation:
@@ -23899,12 +23845,21 @@
             - amount:
                 dice: 2d4
               type: lightning
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 5
+              direction: toward
+              maxSize: medium
           onMiss: []
+    # shortcut: multiattack-replace: Engulf, which may take one Charged Tendril attack's place, takes its own action
+    # (weaker). The pull into the mound's space and the held creature moving with it are left out (weaker).
+    # The hold ends once the mound is Incapacitated or dies (casterIncapacitated, checked as a turn ends), as a
+    # grapple does.
     - name: Engulf
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -23923,18 +23878,21 @@
               condition: grappled
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: modifier
@@ -23948,6 +23906,8 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
+              immuneWith: grappled
           onSuccess: []
   text: |-
     Large Plant, Unaligned
@@ -24000,6 +23960,9 @@
     - kind: noExhaustion
   initiative: -1
   multiattack: 2
+  # shortcut: Protection is left out (weaker): its +5 AC goes only to the wearer of the guardian's amulet, and no
+  # field names that wearer; as a reaction to any ally's hit it was stronger. Bound's damage transfer from the wearer
+  # and Spell Storing are left out (weaker).
   actions:
     - name: Fist
       activation:
@@ -24026,29 +23989,6 @@
               type: force
           onHit: []
           onMiss: []
-    - name: Protection
-      activation:
-        cost:
-          - reaction
-        trigger:
-          allyHit: true
-          within: 5
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: modifier
-              modifier:
-                kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 5
-                    add: []
-              duration:
-                until: yourNextTurnStart
   text: |-
     Large Construct, Unaligned
     AC 17 Initiative -1
@@ -24161,12 +24101,19 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            # shortcut: the Paralyzed of a second failure lasts to the end of the target's next turn, with no further
+            # saves; the book repeats the save at the end of each of its turns for up to 1 minute (weaker).
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
-              repeatSave: false
+                until: itsNextTurnEnd
+              repeatSave: true
               endsOnDamage: false
+              secondFailure:
+                condition: paralyzed
+                duration:
+                  until: itsNextTurnEnd
+                endsOnDamage: false
           onSuccess: []
   text: |-
     Medium Dragon (Metallic), Lawful Good
@@ -25101,8 +25048,9 @@
               type: radiant
           onHit: []
           onMiss: []
-    # shortcut: the outright death of a target with 100 Hit Points or fewer is left out (weaker): the engine's slay
-    # checks Hit Points after the damage, which would kill more than the book does.
+    # shortcut: dies-at-threshold: the outright death of a target with 100 Hit Points or fewer is left out (weaker): the
+    # engine's slay checks Hit Points after the damage, which would kill more than the book does. Slaying Bow takes its
+    # own action, not one of the two Flying Sword attacks it may replace (multiattack-replace, weaker).
     - name: Slaying Bow
       activation:
         cost:
@@ -25130,6 +25078,8 @@
           onSuccessDamage: none
           onFail: []
           onSuccess: []
+    # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
+    # Control Weather and Resurrection are left out (weaker).
     - name: Cure Wounds
       perDay: 3
       activation:
@@ -25195,6 +25145,7 @@
                 - deafened
                 - paralyzed
                 - poisoned
+              disease: true
   legendaryResistance:
     perDay: 4
   legendary:
@@ -25226,6 +25177,8 @@
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
+      # shortcut: Radiant Teleport's teleport up to 60 feet is left out; the burst goes off where the solar stands
+      # (weaker).
       - name: Radiant Teleport
         cost: 1
         oncePerRound: false
@@ -25368,6 +25321,8 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: maxhp-drain-hit: Life Drain's Hit Point maximum loss equal to the damage taken is left out (weaker):
+    # drainMaxHp follows a failed save, not a hit.
     - name: Life Drain
       activation:
         cost:
@@ -25593,6 +25548,8 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+    # shortcut: Legend Lore, Locate Object, Plane Shift, Remove Curse, Tongues and the at-will spells are left out
+    # (weaker).
     - name: Dispel Magic
       perDay: 1
       activation:
@@ -25602,13 +25559,14 @@
         targeting:
           creatures: 1
           range: 120
-          side: ally
+          side: any
         resolution:
           kind: automatic
           damage: []
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
   legendaryResistance:
     perDay: 3
     inLair: 4
@@ -25616,6 +25574,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -25712,6 +25671,11 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: roar-sequence: Second Roar (Paralyzed) and Third Roar (8d10 Thunder and Prone) are left out (weaker).
+    # The book's roars come in a fixed order, the first, then the second, then the third, and no field keeps that
+    # order, so as three 1/Day actions the sphinx could open with the Paralyzed or the Thunder (stronger). First Roar
+    # takes its own action, where the Multiattack uses it beside the two Claws (weaker). Greater Restoration, Heroes'
+    # Feast, Zone of Truth and the at-will spells are left out (weaker).
     - name: First Roar
       perDay: 1
       activation:
@@ -25740,65 +25704,23 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
-    - name: Second Roar
+    - name: Dispel Magic
       perDay: 1
       activation:
         cost:
           - action
-          - resource: day:second-roar
+          - resource: day:dispel-magic
         targeting:
-          area:
-            shape: emanation
-            radius: 500
-          range: self
-          side: enemy
+          creatures: 1
+          range: 120
+          side: any
         resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 20
-            add: []
+          kind: automatic
           damage: []
-          onSuccessDamage: none
-          onFail:
-            - kind: applyCondition
-              condition: paralyzed
-              duration:
-                minutes: 1
-              repeatSave: true
-              endsOnDamage: false
-          onSuccess: []
-    - name: Third Roar
-      perDay: 1
-      activation:
-        cost:
-          - action
-          - resource: day:third-roar
-        targeting:
-          area:
-            shape: emanation
-            radius: 500
-          range: self
-          side: enemy
-        resolution:
-          kind: save
-          ability: con
-          dc:
-            base: 20
-            add: []
-          damage:
-            - amount:
-                dice: 8d10
-              type: thunder
-          onSuccessDamage: half
-          onFail:
-            - kind: applyCondition
-              condition: prone
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onSuccess: []
+          effects:
+            - kind: dispel
+              maxLevel: 3
+              check: true
   passives:
     - kind: modifier
       modifier:
@@ -25823,6 +25745,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -25948,6 +25871,7 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: Detect Thoughts and the at-will spells are left out (weaker).
     - name: Dimension Door
       perDay: 2
       activation:
@@ -25963,6 +25887,10 @@
             - kind: teleport
               feet: 500
               movement: 0
+              bring:
+                count: 1
+                within: 5
+                near: 5
     - name: Hold Person
       perDay: 2
       activation:
@@ -26082,13 +26010,14 @@
           - action
         targeting:
           creatures: 1
-          range: 40
+          range: 160
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 6
+            normalRange: 40
           damage:
             - amount:
                 bonus:
@@ -26103,14 +26032,13 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: Heart Sight is left out (it reads emotions and alignment, nothing a fight plays).
     - name: Invisibility
       activation:
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -26122,6 +26050,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
   text: |-
     Tiny Fey, Neutral Good
     AC 15 Initiative +4
@@ -26194,13 +26123,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 30
           damage:
             - amount:
                 dice: 1d6
@@ -26248,6 +26178,9 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: attach: Proboscis' attaching (no Proboscis attacks while attached, 2d4 Necrotic at the start of each of
+    # the stirge's turns until it or a creature detaches it) is left out; the mark has no rule of its own. The stirge
+    # attacks each turn instead, which the book's stirge can do too by detaching for 5 feet of movement (weaker).
     - name: Proboscis
       activation:
         cost:
@@ -26336,13 +26269,14 @@
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 240
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 9
+            normalRange: 60
           damage:
             - amount:
                 dice: 2d8
@@ -26495,6 +26429,8 @@
               type: force
           onHit: []
           onMiss: []
+    # shortcut: targets-near-each-other: Slow takes one target; the book's up to six must stand in a 40-foot Cube, and
+    # no field keeps six targets within one Cube, so six anywhere within 120 feet would be stronger.
     - name: Slow
       recharge: 5
       activation:
@@ -26502,7 +26438,7 @@
           - bonusAction
           - resource: recharge:slow
         targeting:
-          creatures: 6
+          creatures: 1
           range: 120
           side: enemy
         resolution:
@@ -26693,6 +26629,8 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: Detect Magic and Control Weather are left out (weaker); Lightning Storm's 40-foot-high Cylinder plays as
+    # a 10-foot-radius Sphere, alike on the ground.
     - name: Light
       activation:
         cost:
@@ -26706,6 +26644,8 @@
             - kind: zone
               zone: light
               radius: 20
+              dim: 20
+              follows: true
               duration:
                 minutes: 60
   text: |-
@@ -26782,6 +26722,8 @@
               type: psychic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Charm (Dominate Person) and Draining Kiss, which the Multiattack uses beside the
+    # Fiendish Touch, each take their own action (weaker).
     - name: Dominate Person
       activation:
         cost:
@@ -26798,6 +26740,9 @@
           dc:
             base: 15
             add: []
+          # As the SRD's Dominate Person plays it at level 8 (up to 8 hours): Advantage on the save while fighting the
+          # caster, a save on each damage, and the target controlled (immuneWith: never one immune to Charmed).
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
@@ -26805,10 +26750,20 @@
               condition: charmed
               duration:
                 concentration: true
-                minutes: 1
+                minutes: 480
               repeatSave: false
               endsOnDamage: false
+              saveOnDamage: true
+            - kind: modifier
+              modifier:
+                kind: controlled
+              duration:
+                concentration: true
+                minutes: 480
+              immuneWith: charmed
           onSuccess: []
+    # Only a creature its own Charm holds (afflicted). shortcut: the Hit Point maximum loss after a successful save
+    # (equal to the half damage) is left out; drainMaxHp follows a failed save only (weaker).
     - name: Draining Kiss
       activation:
         cost:
@@ -26819,6 +26774,7 @@
           side: enemy
           targetConditions:
             - charmed
+          afflicted: Dominate Person
         resolution:
           kind: save
           ability: con
@@ -26830,7 +26786,8 @@
                 dice: 3d8
               type: psychic
           onSuccessDamage: half
-          onFail: []
+          onFail:
+            - kind: drainMaxHp
           onSuccess: []
     - name: Shape-Shift (true)
       activation:
@@ -28467,6 +28424,7 @@
                 once: false
               duration:
                 minutes: 1
+              immuneWith: poisoned
           onSuccess: []
     - name: Stunning Screech
       perDay: 1
@@ -34032,7 +33990,6 @@
   initiative: 1
   multiattack: 1
   actions:
-    # shortcut: charge: Ram's 2d8 + 2 Bludgeoning in place of 2d6 + 2 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -34053,6 +34010,16 @@
                   base: 2
                   add: []
               type: bludgeoning
+          altDamage:
+            when: charge
+            feet: 20
+            damage:
+              - amount:
+                  dice: 2d8
+                  bonus:
+                    base: 2
+                    add: []
+                type: bludgeoning
           onHit: []
           onMiss: []
   text: |-
@@ -34618,7 +34585,6 @@
   initiative: 0
   multiattack: 1
   actions:
-    # shortcut: charge: Ram's 1d4 Bludgeoning in place of 1 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -34638,6 +34604,13 @@
                   base: 1
                   add: []
               type: bludgeoning
+          altDamage:
+            when: charge
+            feet: 20
+            damage:
+              - amount:
+                  dice: 1d4
+                type: bludgeoning
           onHit: []
           onMiss: []
   text: |-
@@ -35846,6 +35819,8 @@
   initiative: -1
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's extra 2d8 Piercing and Prone on a Large or smaller target after a 20-foot straight move
+    # are left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -36069,19 +36044,9 @@
   saves: []
   initiative: 1
   multiattack: 1
-  actions:
-    - name: Bubble Dash
-      activation:
-        cost:
-          - action
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: dash
-            - kind: disengage
+  # shortcut: Bubble Dash left out (weaker): it works only underwater, and fights are on land; no field gates it on
+  # water, and a Dash with Disengage on land was stronger.
+  actions: []
   passives: []
   text: |-
     Tiny Beast, Unaligned

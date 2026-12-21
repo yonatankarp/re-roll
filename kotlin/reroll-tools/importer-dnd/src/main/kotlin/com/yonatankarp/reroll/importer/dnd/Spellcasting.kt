@@ -6,8 +6,11 @@ import com.yonatankarp.reroll.importer.value.Value
 // A monster's spells become ordinary actions with its own numbers: the lists, the caster's numbers and a spell an
 // entry casts are read here, and each spell made an action by the SpellBook.
 
-/** A caster's numbers: its spell save DC, its spell attack bonus and its spellcasting modifier, each where it is told. */
-class Caster(val dc: Double?, val toHit: Double?, val mod: Double?)
+/**
+ * A caster's numbers: its spell save DC, its spell attack bonus, its spellcasting modifier and its caster level ("a
+ * 9th-level spellcaster"), each where it is told.
+ */
+class Caster(val dc: Double?, val toHit: Double?, val mod: Double?, val level: Double? = null)
 
 /** How a spell is cast as an action: the cost it takes (none for the spell's own), and the uses it spends. */
 class SpellUse(val cost: List<Value>, val perDay: Double? = null, val resource: String? = null, val recharge: Double? = null)
@@ -16,6 +19,7 @@ private val ABILITY_WORDS = abilityByName.keys.joinToString("|")
 private val spellcastingAbility = JsRegex("""\b($ABILITY_WORDS) as (?:the|its) spellcasting ability|spellcasting ability is ($ABILITY_WORDS)""", "i")
 private val spellToHit = JsRegex("""([+−-]\d+) to hit with spell attacks""")
 private val spellSaveDc = JsRegex("""spell save DC (\d+)""", "i")
+private val casterLevel = JsRegex("""\b(\d+)(?:st|nd|rd|th)-level spellcaster\b""", "i")
 
 /** "using Wisdom as the spellcasting ability (spell save DC 13, +5 to hit with spell attacks)", with the block's [scores]. */
 fun casterIn(text: String, scores: Map<String, Double>, proficiency: Double): Caster {
@@ -30,6 +34,7 @@ fun casterIn(text: String, scores: Map<String, Double>, proficiency: Double): Ca
         dc = dc?.toDouble() ?: mod?.let { 8 + proficiency + it },
         toHit = toHit?.replaceFirst("−", "-")?.toDouble(),
         mod = mod,
+        level = casterLevel.find(text)?.groups?.get(1)?.toDouble(),
     )
 }
 
@@ -54,11 +59,13 @@ fun spellcastingItems(text: String): List<String> {
 
 /**
  * A Spellcasting entry's spells as actions taking [cost], each list's uses shared as it says (an older slot by every
- * spell of its level), with [caster]'s numbers; what cannot be cast is told in [notes].
+ * spell of its level), with [caster]'s numbers; what cannot be cast is told in [notes], a spell left out only where
+ * another is cast (an entry with none is told whole by its reader).
  */
 internal fun spellcastingActions(text: String, cost: List<Value>, caster: Caster, book: SpellBook, notes: MutableList<String>): List<Value.Mapping> {
     val labels = spellList.findAll(text).toList()
-    return labels.flatMapIndexed { index, label ->
+    val dropped = mutableListOf<String>()
+    val actions = labels.flatMapIndexed { index, label ->
         val list = text.sliced(label.range.last + 1, labels.getOrNull(index + 1)?.range?.first ?: text.length)
         val perDay = label.groups[2]?.takeIf { it.isNotEmpty() }
         val slotLevel = label.groups[3]
@@ -71,9 +78,10 @@ internal fun spellcastingActions(text: String, cost: List<Value>, caster: Caster
                 slots != null -> SpellUse(cost, jsNumber(slots), "day:level-${slotLevel.orEmpty()}-slots")
                 else -> SpellUse(cost)
             }
-            book.spellAction(item, use, caster, notes)
+            book.spellAction(item, use, caster, notes, dropped)
         }
     }
+    return actions.also { if (it.isNotEmpty()) notes += dropped }
 }
 
 private val castList = JsRegex(
@@ -83,12 +91,17 @@ private val castList = JsRegex(
 /** "It casts Bless, Dispel Magic, or Healing Word, using …", or "uses Spellcasting to cast Fear": each spell named. */
 fun castItems(text: String): List<String> = namesIn(castList.find(text)?.groups?.get(1).orEmpty())
 
-/** Each spell [text] casts as an action of [use], the options sharing one recharge, which only the first rolls for. */
+/**
+ * Each spell [text] casts as an action of [use], the options sharing one recharge, which only the first rolls for. A
+ * spell left out is told where another is cast; where none is, the entry's reader tells the entry whole.
+ */
 internal fun castActions(text: String, use: SpellUse, caster: Caster, book: SpellBook, notes: MutableList<String>): List<Value.Mapping> {
     var recharge = use.recharge
-    return castItems(text).mapNotNull { item ->
-        val action = book.spellAction(item, SpellUse(use.cost, use.perDay, use.resource, recharge), caster, notes) ?: return@mapNotNull null
+    val dropped = mutableListOf<String>()
+    val actions = castItems(text).mapNotNull { item ->
+        val action = book.spellAction(item, SpellUse(use.cost, use.perDay, use.resource, recharge), caster, notes, dropped) ?: return@mapNotNull null
         recharge = null
         action
     }
+    return actions.also { if (it.isNotEmpty()) notes += dropped }
 }
