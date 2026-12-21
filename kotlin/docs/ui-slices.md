@@ -2051,18 +2051,11 @@ replace the DMG, MSI, DEB and RPM that decision 14 chose, building everything fr
 U6 built the updater of our own. **Owner's question:** keep our own updater (built, recommended), or move to Conveyor
 under its open-source licence, with the "Packaged with Conveyor" line and the terminal installs above.
 
-**The installers** (`app/desktop/build.gradle.kts`, Compose's own packaging): a DMG on macOS, an MSI on Windows, a DEB
-and an RPM on Linux, named Re-roll with the old app's icon (`app/desktop/icons/`, copied from the Tauri app so the
-Kotlin tree stands alone), its bundle id `app.re-roll.desktop`, description, copyright and licence. Each bundles the
-toolchain's JDK 21 runtime, cut to the modules the game needs (with `java.net.http` and `jdk.crypto.ec` for the update
-check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `kotlin/testing/d6/rules` and
-`kotlin/testing/d6/adventures`, copied as Compose's resources (`packs`) under the same folders, which `main` reads from
-`compose.application.resources.dir`, as `./gradlew :reroll-app:desktop:run` now does too, and beside them the
-repository's `THIRD_PARTY_NOTICES.md` (added in U5's fix round, once U6 was on `main`). Nothing else of the repository
-is bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
-neither installing nor updating asks for an administrator. None is signed by Apple or Microsoft (decision 14); the
-release notes say how to open each. This Mac's DMG, `./gradlew :reroll-app:desktop:packageDmg`, is 67.6 MB (the app inside,
-126 MB).
+**The archives** (issue #294 replaced decision 14's DMG, MSI, DEB and RPM): `createDistributable` puts the app and its
+Java runtime in one folder (`build/compose/binaries/main/app/`), which the release zips on macOS and Windows and tars on
+Linux, as `Re-roll-<version>-<platform>.zip` or `.tar.gz`. The player unpacks it and starts the app from the folder;
+saved games and settings live outside it. Each archive is unpacked and started on the OS that built it before anything is
+published. None is signed, and the release notes say how to open each.
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
   `kotlin/gradle.properties` (`reroll.version`): macOS refuses an app whose version starts with 0 (tried: jpackage
@@ -2094,27 +2087,11 @@ repository out without keeping its credentials (`persist-credentials: false`).
   it, with no rules, so that first `publish` runs unguarded and signs with the repository-level secret. Step 2 sets the
   rules and moves the secret; do it before the first tag.
 
-**The updater** (`engine-slices.md` section 50 has the ports and use cases):
-
-- On launch, an installed copy reads the newest release's `latest.json` and `latest.json.sig`
-  (`https://github.com/yonatankarp/re-roll/releases/latest/download/latest.json`, GitHub's link to the newest published
-  release) through `GitHubReleases`, the `ReleaseSource`, and reads nothing in `latest.json`, its version least of all,
-  until the signature over its exact bytes is the release key's (`ReleaseKey`, the JDK's own Ed25519, the public key
-  built in as `RELEASE_KEY`, X.509 in base64; a constant that is no key turns updates off rather than stopping the
-  game). Only an installed copy looks: its launcher tells its version (`jpackage.app-version`), and a copy run from the
-  sources tells none. `CheckForUpdate` offers the release only when
-  its version is after the one installed, never the same or an older one, and it lists an installer for this machine
-  (`ThisComputer`, the `ThisMachine`: a Mac's processor, Windows or Linux on x64, a DEB where `dpkg` is and an RPM
-  elsewhere). Anything that goes wrong (no network, a 404 while the newest release is an old-app one, a `latest.json`
-  that is not signed or not one, each a `Latest.Failed`, never thrown, and anything a use case throws past that) shows
-  nothing, so a check never stops the game.
-- **Every fetch is bounded**: `latest.json` to 64 KiB and its signature to 1 KiB, each within 30 seconds, redirects
-  included (each hop's wait for headers is cut to what is left of the deadline); an installer to its listed size, which
-  `latest.json` may not list past 1 GiB, within 30 minutes; and no wait for headers or the next bytes outlasts 30
-  seconds, so a line that stalls before or after its headers is given up, and a body given up is let go of, which
-  closes its connection. At most five redirects are followed. Redirects are followed by hand, and every address, the first and
-  each one it leads to, must be HTTPS on `github.com`, `release-assets.githubusercontent.com` (where GitHub's release
-  downloads redirect today, checked 2026-12-08) or `objects.githubusercontent.com` (where they went before).
+**The updater** (`engine-slices.md` section 50 has the ports and use cases): `latest.json` is fetched from the newest
+release and read only once its signature checks, each fetch bounded in size and time. When it lists a newer version with
+an archive for this computer (`ThisComputer`: a Mac's processor, or Windows or Linux on x64), the player is offered it,
+and on Download the system's opener (`open`, `explorer`, `xdg-open`) opens that release's page in the browser. The game
+downloads no archive.
 - **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is out. Install it
   now? The game closes while the installer runs.", with **Not now** the prominent answer (putting the question away
   answers Not now too) and **Install** the plain one, as `Confirmation` asks. Not now puts it off until the next launch.
@@ -2145,8 +2122,8 @@ Deliberate differences and limits, with their reasons:
 - **`releases/latest` is the repository's**: once the old app's Tauri releases (`release.yml`, `v*` tags) are published
   too, the newest published release may be one with no `latest.json`, and installed copies see a 404 and nothing more
   until the next Kotlin release. Mark old-app releases not latest when publishing them, until #240 deletes the old app.
-- **Hand-over is the system's own installer**, not an in-place swap: a DMG is dragged to Applications by the player,
-  as the first install was. An unattended install would need the signing the owner chose not to buy.
+- **The player downloads and unpacks the new release** (issue #294): the game opens its release page in the system's
+  browser and installs nothing itself, so nothing needs admin rights.
 - **No installer for Linux or Windows on ARM**: GitHub's ARM runners are free for public repositories, but nothing has
   asked for them yet, and such a machine is offered nothing (`platform` is none). The x64 Windows build runs on ARM
   Windows.

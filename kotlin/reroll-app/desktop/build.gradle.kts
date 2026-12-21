@@ -2,7 +2,6 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
     id("reroll.compose")
@@ -49,7 +48,7 @@ val libraryNotices: File = rootDir.resolve("THIRD_PARTY_LIBRARIES.md")
 // game's code). Each is a folder of the repository's plugins, read where it stands when tests run.
 val shipped = listOf("plugins/adventures", "plugins/rules/srd52")
 
-// The shipped content copied where the installers take their resources from, under the same folders as the checkout's
+// The shipped content copied where the archives take their resources from, under the same folders as the checkout's
 // that ./gradlew :reroll-app:desktop:run reads in place, so the installed game reads its copy alike, and beside them the notices of the third-party work the
 // game is built from, whose licences ask to be carried with it (Concentus's and the SRD's among them). Only these:
 // nothing else of the repository is ever bundled.
@@ -60,7 +59,7 @@ val packs = tasks.register<Sync>("packs") {
     into(layout.buildDirectory.dir("packs"))
 }
 
-// The Maven libraries the installers carry, written to kotlin/THIRD_PARTY_LIBRARIES.md from the POMs Gradle resolves:
+// The Maven libraries the archives carry, written to kotlin/THIRD_PARTY_LIBRARIES.md from the POMs Gradle resolves:
 // each jar on the game's runtime classpath, with the licence its POM names and the link the POM gives to its text.
 // Jars only, so a BOM or a multiplatform library's umbrella module, which put nothing on the classpath, are left out,
 // and so is compose.desktop.currentOs's module for this OS, a POM alone whose one dependency is the same for every OS:
@@ -162,12 +161,12 @@ val libraries = runtimeJars.map { jars ->
             "edit kotlin/reroll-app/desktop/build.gradle.kts, not this file. -->",
         "",
         "Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). Its Kotlin " +
-            "desktop game's installers carry the following libraries from Maven, the same for every OS they are " +
+            "desktop game's archives carry the following libraries from Maven, the same for every OS they are " +
             "built for. Each licence is as the library's POM names it, with the POM's link to its text; the full " +
             "text of the Apache License 2.0, which nearly all of them use, is in `THIRD_PARTY_NOTICES.md`, which the " +
-            "installers carry beside this file. The rest of the third-party work the game carries, Concentus, the " +
+            "archives carry beside this file. The rest of the third-party work the game carries, Concentus, the " +
             "fonts, the music, sounds and art, and the SRD among it, is in that file too. The Java runtime the " +
-            "installers bundle carries its own notices in its `legal` folder.",
+            "archives bundle carries its own notices in its `legal` folder.",
         "",
         "| Library | Version | Licence | Licence text |",
         "| --- | --- | --- | --- |",
@@ -176,7 +175,7 @@ val libraries = runtimeJars.map { jars ->
 }
 
 tasks.register("notices") {
-    description = "Writes ${libraryNotices.name}, the Maven libraries the installers carry and their licences."
+    description = "Writes ${libraryNotices.name}, the Maven libraries the archives carry and their licences."
     group = "documentation"
     val text = libraries
     val target = libraryNotices
@@ -206,11 +205,10 @@ compose.desktop {
         mainClass = "com.yonatankarp.reroll.desktop.MainKt"
         // Skiko loads its native library through System.load, which the JDK warns of unless allowed.
         jvmArgs("--enable-native-access=ALL-UNNAMED")
-        // The installers bundle the toolchain's runtime, the JDK the code is built for, whatever JDK runs Gradle.
+        // The archives bundle the toolchain's runtime, the JDK the code is built for, whatever JDK runs Gradle.
         javaHome = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(libs.versions.jdk.get().toInt()) }
             .get().metadata.installationPath.asFile.absolutePath
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Re-roll"
             packageVersion = providers.gradleProperty("reroll.version").get()
             description = "A single-player D&D 5.5e game"
@@ -228,18 +226,9 @@ compose.desktop {
             }
             windows {
                 iconFile = project.file("icons/icon.ico")
-                // The same for every version, so a new MSI replaces the one installed instead of sitting beside it.
-                upgradeUuid = "1F23D5D7-B307-45CB-850D-135C290522D7"
-                // Installed for the player alone, so neither installing nor updating asks for an administrator.
-                perUserInstall = true
-                menu = true
-                shortcut = true
             }
             linux {
-                packageName = "re-roll"
                 iconFile = project.file("icons/icon.png")
-                appCategory = "Game"
-                menuGroup = "Game"
             }
         }
     }
@@ -255,7 +244,7 @@ tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
 testsReadRepository(*shipped.toTypedArray())
 
 tasks.withType<Test> {
-    // What the installers bundle, so a test can see the notices go with the game.
+    // What the archives bundle, so a test can see the notices go with the game.
     inputs.files(packs)
     systemProperty("reroll.bundled", packs.get().destinationDir.path)
     // Where the end-to-end run keeps its pictures, when asked for them: -Preroll.shots=<folder>.

@@ -29,9 +29,8 @@ classDiagram
         +opening(kept: Preferences.Window?) DpSize
     }
     class `ThisComputer` {
-        +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;
         +platform: Platform?
-        +sweep() Unit
+        +showRelease(update: Update) Result#lt;Unit#gt;
         +version: Version
     }
     `ContentFolder` <|.. `DesktopFolder`

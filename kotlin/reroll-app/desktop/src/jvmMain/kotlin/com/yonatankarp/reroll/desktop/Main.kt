@@ -16,12 +16,17 @@ import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import java.awt.GraphicsEnvironment
 import java.nio.file.Path
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import java.awt.Desktop as Platform
+
+/** Whether the release's smoke test started the game, which then quits once its window is up. */
+internal val smoke: Boolean = System.getProperty("reroll.smoke") == "true"
 
 /**
  * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the adventures it was installed
@@ -58,6 +63,12 @@ fun main() {
         LaunchedEffect(Unit) { still = withContext(Dispatchers.IO) { stillAsked() } }
         val size = rememberWindowState(size = room.opening(starting.window))
         Window({ if (unkept) asking = true else quit() }, size, title = playing ?: GAME) {
+            if (smoke) {
+                LaunchedEffect(Unit) {
+                    delay(5.seconds)
+                    exitApplication()
+                }
+            }
             LaunchedEffect(size) {
                 snapshotFlow { size.size }.drop(1).collect {
                     keeper.resized(it.width.value.roundToInt(), it.height.value.roundToInt())
@@ -78,7 +89,7 @@ fun main() {
             }
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
-                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit, still = still,
+                preferences = starting, onPreferences = keeper::chosen, updates = updates, still = still,
                 books = books, placed = checkout == null,
             )
             if (asking) {

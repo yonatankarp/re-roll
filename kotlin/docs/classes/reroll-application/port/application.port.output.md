@@ -22,19 +22,6 @@ classDiagram
         +open(adventure: PluginId)* Opened
         +rootsOutside()* List#lt;String#gt;
     }
-    class `Downloaded` {
-        <<sealed interface>>
-    }
-    class `Downloaded.Failed` {
-        <<data>>
-        +said: String
-    }
-    class `Downloaded.Signed` {
-        +bytes: ByteArray
-    }
-    class `Downloaded.Tampered` {
-        <<data object>>
-    }
     class `Latest` {
         <<sealed interface>>
     }
@@ -74,7 +61,6 @@ classDiagram
     }
     class `ReleaseSource` {
         <<interface>>
-        +download(installer: Installer)* Downloaded
         +latest()* Latest
     }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
@@ -161,13 +147,10 @@ classDiagram
     }
     class `ThisMachine` {
         <<interface>>
-        +handOver(update: Update, bytes: ByteArray)* Result#lt;Unit#gt;
         +platform: Platform?
+        +showRelease(update: Update)* Result#lt;Unit#gt;
         +version: Version
     }
-    `Downloaded` <|.. `Downloaded.Failed`
-    `Downloaded` <|.. `Downloaded.Signed`
-    `Downloaded` <|.. `Downloaded.Tampered`
     `Latest` <|.. `Latest.Failed`
     `Latest` <|.. `Latest.Found`
     `Opened` <|.. `Opened.Ready`
