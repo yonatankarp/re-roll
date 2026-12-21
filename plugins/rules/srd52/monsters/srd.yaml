@@ -22965,6 +22965,8 @@
     - wis
   initiative: 8
   multiattack: 2
+  # shortcut: Swoop (a Bonus Action flight of half its Fly Speed with a held creature, which it drops) is left out
+  # (weaker): no field carries a held creature up and drops it.
   actions:
     - name: Beak
       activation:
@@ -22988,10 +22990,12 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as both talons hold one; a new hold ends the old one
     - name: Talons
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -23058,7 +23062,10 @@
   proficiency: 3
   saves: []
   initiative: 5
-  multiattack: 4
+  multiattack: 2
+  # shortcut: Tentacle and Reel are left out (weaker), and the Multiattack makes its two Bites: no field makes the
+  # tentacle a target (AC 20, 10 Hit Points) whose destruction frees the creature it holds, so the Grappled and
+  # Poisoned target could be freed only by its escape, which is stronger. They come back once such a field exists.
   actions:
     - name: Bite
       activation:
@@ -23082,56 +23089,6 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Tentacle
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 1
-          range: 60
-          side: enemy
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 7
-          damage:
-            - amount:
-                bonus:
-                  base: 0
-                  add: []
-              type: bludgeoning
-          onHit:
-            - kind: applyCondition
-              condition: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-            - kind: applyCondition
-              condition: poisoned
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onMiss: []
-    - name: Reel
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 6
-          range: 30
-          side: enemy
-          targetConditions:
-            - grappled
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: forcedMove
-              feet: 30
-              direction: toward
   passives: []
   text: |-
     Large Aberration, Neutral Evil
@@ -23166,6 +23123,9 @@
   saves: []
   initiative: 1
   multiattack: 3
+  # shortcut: Antennae, Destroy Metal and the Reflexive Antennae reaction are left out (weaker): no field lowers a worn
+  # or carried object's AC or attack bonus, so the Multiattack makes its one Bite. Reflexive Antennae was a strike with
+  # an Antennae action that isn't encoded, at 120 feet.
   actions:
     - name: Bite
       activation:
@@ -23189,24 +23149,6 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Reflexive Antennae
-      activation:
-        cost:
-          - reaction
-        trigger:
-          struck: true
-        targeting:
-          creatures: 1
-          range: 120
-          side: enemy
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: strike
-              action: Antennae
-              advantage: false
-              approach: false
   text: |-
     Medium Monstrosity, Unaligned
     AC 14 Initiative +1
@@ -23254,9 +23196,8 @@
         damage: cold
     - kind: attackAdvantage
       when: targetHurt
-    - kind: bonusTactics
-      tactics:
-        - dash
+  # shortcut: Aquatic Charge (a Bonus Action swim at its Swim Speed straight toward a seen enemy) is left out (weaker):
+  # no fight is underwater, and a Bonus Action Dash on land in any direction was stronger.
   initiative: 0
   multiattack: 2
   actions:
@@ -23375,13 +23316,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 20
           damage:
             - amount:
                 dice: 2d8
@@ -23394,10 +23336,14 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Constrict, which may take one Flame Spear attack's place, takes its own action
+    # (weaker).
+    # shortcut: grapple-count: one creature held at a time (oneTarget), its one tail; a new hold ends the old one.
     - name: Constrict
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -23489,7 +23435,11 @@
                   base: 3
                   add: []
               type: bludgeoning
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 10
+              direction: away
+              maxSize: medium
           onMiss: []
     - name: Mockery
       activation:
@@ -23575,13 +23525,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -23655,6 +23606,7 @@
                 minutes: 1440
   initiative: 1
   multiattack: 1
+  # shortcut: Coven Magic and Illusory Appearance (Disguise Self) are utility spells, left out (weaker).
   actions:
     - name: Claw
       activation:
@@ -23678,6 +23630,8 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: dies-at-threshold: a failed save drops a target with 20 Hit Points or fewer to 0 Hit Points; here
+    # every failure deals the 3d8 Psychic (weaker).
     - name: Death Glare
       recharge: 5
       activation:
@@ -23791,9 +23745,6 @@
         - saves
         - checks
       damage: []
-    - kind: bonusTactics
-      tactics:
-        - hide
     - kind: moveThrough
       walls: false
       costly: false
@@ -23803,6 +23754,9 @@
     - kind: noExhaustion
   initiative: 2
   multiattack: 1
+  # shortcut: Shadow Stealth (Hide as a Bonus Action in Dim Light or Darkness) is left out (weaker): no field limits a
+  # Bonus Action Hide to dim light, and one in any light was stronger. Draining Swipe's Strength loss (death at 0, a
+  # Shadow from a slain Humanoid hours later) is left out (weaker): no field lowers an ability score.
   actions:
     - name: Draining Swipe
       activation:
@@ -23905,12 +23859,19 @@
             - amount:
                 dice: 2d4
               type: lightning
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 5
+              direction: toward
+              maxSize: medium
           onMiss: []
+    # shortcut: multiattack-replace: Engulf, which may take one Charged Tendril attack's place, takes its own action
+    # (weaker). The pull into the mound's space and the held creature moving with it are left out (weaker).
     - name: Engulf
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -24006,6 +23967,9 @@
     - kind: noExhaustion
   initiative: -1
   multiattack: 2
+  # shortcut: Protection is left out (weaker): its +5 AC goes only to the wearer of the guardian's amulet, and no
+  # field names that wearer; as a reaction to any ally's hit it was stronger. Bound's damage transfer from the wearer
+  # and Spell Storing are left out (weaker).
   actions:
     - name: Fist
       activation:
@@ -24032,29 +23996,6 @@
               type: force
           onHit: []
           onMiss: []
-    - name: Protection
-      activation:
-        cost:
-          - reaction
-        trigger:
-          allyHit: true
-          within: 5
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: modifier
-              modifier:
-                kind: bonus
-                to: ac
-                amount:
-                  bonus:
-                    base: 5
-                    add: []
-              duration:
-                until: yourNextTurnStart
   text: |-
     Large Construct, Unaligned
     AC 17 Initiative -1
@@ -24167,12 +24108,19 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            # shortcut: the Paralyzed of a second failure lasts to the end of the target's next turn, with no further
+            # saves; the book repeats the save at the end of each of its turns for up to 1 minute (weaker).
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
-              repeatSave: false
+                until: itsNextTurnEnd
+              repeatSave: true
               endsOnDamage: false
+              secondFailure:
+                condition: paralyzed
+                duration:
+                  until: itsNextTurnEnd
+                endsOnDamage: false
           onSuccess: []
   text: |-
     Medium Dragon (Metallic), Lawful Good
@@ -36077,19 +36025,9 @@
   saves: []
   initiative: 1
   multiattack: 1
-  actions:
-    - name: Bubble Dash
-      activation:
-        cost:
-          - action
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: dash
-            - kind: disengage
+  # shortcut: Bubble Dash left out (weaker): it works only underwater, and fights are on land; no field gates it on
+  # water, and a Dash with Disengage on land was stronger.
+  actions: []
   passives: []
   text: |-
     Tiny Beast, Unaligned
