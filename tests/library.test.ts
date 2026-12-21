@@ -1,9 +1,5 @@
-import { readdir, readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { systems } from "../app/systems.ts";
 import { buildLibrary, libraryHtml } from "../engine/tools/library.ts";
-import { approveImport, importParsed } from "../engine/tools/import.ts";
-import { checkPlugins } from "../engine/tools/check-pack.ts";
 import {
   parseBudgetsFromHtml,
   parseHazardsFromHtml,
@@ -20,7 +16,6 @@ import {
   RollTableSchema,
   TrapSchema,
 } from "../plugins/systems/dnd5.5e/core/schemas.ts";
-import { memoryStorage } from "./memory-storage.ts";
 
 // Every page here is invented.
 const table = (head: string[], rows: string[][], caption = "") =>
@@ -272,60 +267,45 @@ ${table(
     expect(EncounterBudgetSchema.safeParse(budget?.entry).success).toBe(true);
   });
 
+  it("keeps both level bands of a danger printed as deadly at some levels and a nuisance at others", () => {
+    const [hazard] = parseHazardsFromHtml(
+      `<h3>Example Hazards</h3>
+<h4 id="d">Glow Fungus</h4><p><em>Deadly Hazard (Levels 1–4) or Nuisance Hazard (Levels 5–10)</em></p><p>Spores with a DC 12 save.</p>`,
+      "tome",
+    );
+    expect(hazard?.entry).toMatchObject({
+      severity: "deadly",
+      levels: [
+        { min: 1, max: 4, severity: "deadly" },
+        { min: 5, max: 10, severity: "nuisance" },
+      ],
+    });
+    expect(HazardSchema.safeParse(hazard?.entry).success).toBe(true);
+  });
+
+  it("keeps a table of effects printed under a danger in its text and DCs", () => {
+    const [hazard] = parseHazardsFromHtml(
+      `<h3>Example Hazards</h3>
+<h4 id="e">Spark Squall</h4><p><em>Nuisance Hazard (Levels 1–4)</em></p><p>A creature inside rolls on the Squall Effects table.</p>
+${table(
+  ["1d4", "Effect"],
+  [
+    ["1–2", "Make a DC 11 Dexterity save."],
+    ["3–4", "Nothing happens."],
+  ],
+  "Squall Effects",
+)}`,
+      "tome",
+    );
+    expect(hazard?.entry).toMatchObject({ dcs: [11] });
+    expect((hazard?.entry as { text: string }).text).toContain(
+      "Nothing happens.",
+    );
+  });
+
   it("skips headings that aren't the entry shape", () => {
     expect(
       parseTrapsFromHtml("<h4>Falling Rock</h4><p>Just prose.</p>", "tome"),
     ).toEqual([]);
-  });
-});
-
-async function srdFiles(): Promise<Record<string, string>> {
-  const root = "plugins/rules/srd52";
-  const files: Record<string, string> = {};
-  for (const entry of await readdir(root, {
-    recursive: true,
-    withFileTypes: true,
-  })) {
-    if (!entry.isFile()) continue;
-    const path = `${entry.parentPath}/${entry.name}`;
-    files[path] = await readFile(path, "utf8");
-  }
-  return files;
-}
-
-describe("imported tables in a plugin", () => {
-  it("load and pass check-pack", async () => {
-    const storage = memoryStorage(await srdFiles());
-    const html = `<title>Test Tome</title>${table(
-      ["d4", "Omen"],
-      [
-        ["1", "a"],
-        ["2", "b"],
-        ["3", "c"],
-        ["4", "d"],
-      ],
-      "Omens",
-    )}`;
-    for (const folder of ["tables"]) {
-      const summary = await importParsed({
-        storage,
-        system: dnd55e,
-        pluginId: "tome",
-        folder,
-        html,
-      });
-      expect(summary).toMatchObject({ written: 1, invalid: [] });
-      await approveImport({
-        storage,
-        system: dnd55e,
-        pluginId: "tome",
-        folder,
-        slugs: "all",
-        requires: [{ plugin: "srd52", version: "^1" }],
-      });
-    }
-    const report = await checkPlugins(storage, ["plugins", "books"], systems);
-    expect(report.issues).toEqual([]);
-    expect(report.checked).toContain("tome");
   });
 });

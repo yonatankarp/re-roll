@@ -1,0 +1,5 @@
+adventures/ashfall/assets/fight.webp 200 130
+adventures/ashfall/assets/photo.webp 30 20
+adventures/ashfall/assets/shown.webp 400 300
+assets/bestiary/face.webp 64 64
+assets/bestiary/wide.webp 4096 8

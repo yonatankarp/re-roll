@@ -1,0 +1,282 @@
+{
+  "an attack cantrip and a save at a higher level": {
+    "kind": "cast",
+    "text": "The ember mage casts Fire Bolt or Fireball (level 4 version).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a save spell with no printed numbers": {
+    "kind": "cast",
+    "text": "The ember mage casts Fireball.",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": null,
+      "toHit": null,
+      "mod": null
+    }
+  },
+  "an attack spell with only a modifier": {
+    "kind": "cast",
+    "text": "The ember mage casts Scorching Ray (level 3 version).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": null,
+      "toHit": null,
+      "mod": 2
+    }
+  },
+  "a reaction spell from an action": {
+    "kind": "cast",
+    "text": "The ember mage casts Shield.",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a reaction spell from a reaction": {
+    "kind": "cast",
+    "text": "The ember mage casts Shield in response to the trigger.",
+    "use": {
+      "cost": [
+        "reaction"
+      ],
+      "perDay": 1,
+      "resource": "day:ward"
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a spell that does nothing in a fight": {
+    "kind": "cast",
+    "text": "The ember mage casts Create or Destroy Water.",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a kind no creature type names": {
+    "kind": "cast",
+    "text": "The ember mage casts Beast Bond (snakes only).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a self only limit is kept": {
+    "kind": "cast",
+    "text": "The ember mage casts Beast Bond (self only).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a spell before combat or in the armour class": {
+    "kind": "cast",
+    "text": "The ember mage casts Ward of Ash (included in AC), Fire Bolt (cast before combat).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "more targets and a wider area at higher levels": {
+    "kind": "cast",
+    "text": "The ember mage casts Fire Darts (level 3 version) or Ember Ring (level 4 version).",
+    "use": {
+      "cost": [
+        "bonusAction"
+      ],
+      "recharge": 5,
+      "resource": "recharge:volley"
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "healing dice and a slot-only step at higher levels": {
+    "kind": "cast",
+    "text": "The ember mage casts Mend (level 3 version) or Ward of Ash (level 2 version).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a level the data cannot reach": {
+    "kind": "cast",
+    "text": "The ember mage casts Cinder Wave (level 7 version).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a damage type chosen": {
+    "kind": "cast",
+    "text": "The ember mage casts Cinder Wave (Necrotic).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a shape limited to forms without hit points or concentration": {
+    "kind": "cast",
+    "text": "The ember mage casts Shape of Ash (Beast or Undead form only, no Temporary Hit Points gained from the spell, and no Concentration required).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "the and spell words around a name": {
+    "kind": "cast",
+    "text": "The ember mage casts the Fire Bolt spell.",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a spell no content plays or holds": {
+    "kind": "cast",
+    "text": "The ember mage casts No Play or Unknown Bolt.",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "lists with uses per day and slots": {
+    "kind": "list",
+    "text": "At Will: Fire Bolt, Light\n2/Day Each: Fireball, Mend\n1/Day: Shield, Fire Darts\n1st level (4 slots): Fire Darts, Mend",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "nothing to cast for spells out of combat": {
+    "kind": "nothing",
+    "text": "At Will: Light, Ward of Ash (included in AC)"
+  },
+  "something to cast among them": {
+    "kind": "nothing",
+    "text": "At Will: Light, Fire Bolt"
+  },
+  "an empty list": {
+    "kind": "nothing",
+    "text": "The ember mage knows no spells."
+  },
+  "a cast with no cost of its own takes the spell's": {
+    "kind": "cast",
+    "text": "The ember mage uses Spellcasting to cast Fireball.",
+    "use": {
+      "cost": []
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  },
+  "a rider grows with the slot": {
+    "kind": "cast",
+    "text": "The ember mage casts Searing Mark (level 3 version).",
+    "use": {
+      "cost": [
+        "action"
+      ]
+    },
+    "caster": {
+      "dc": 14,
+      "toHit": 6,
+      "mod": 3
+    }
+  }
+}

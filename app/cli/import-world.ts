@@ -6,7 +6,7 @@
 //   npm run import:world
 // The systems load first: the glossary reaches the D&D modules, which import each other.
 import { systems } from "../systems.ts";
-import { parseDocument, stringify } from "yaml";
+import { parse, parseDocument, stringify } from "yaml";
 import { createNodeStorage } from "../../engine/platform/node/storage.ts";
 import { type PluginRecord, scanPlugins } from "../../engine/run/loader.ts";
 import { isLore } from "../../engine/kernel/world.ts";
@@ -32,6 +32,11 @@ import {
   linksIndex,
 } from "../../plugins/systems/dnd5.5e/core/import/families.ts";
 import { skillRows } from "../../plugins/systems/dnd5.5e/core/import/skills.ts";
+import {
+  SRD,
+  srdOriginals,
+  srdOwners,
+} from "../../plugins/systems/dnd5.5e/core/import/srd.ts";
 import {
   DOWNTIME_KINDS,
   ENVIRONMENT_KINDS,
@@ -122,6 +127,24 @@ for (const entity of report.entities.filter((e) => e.kind === "monster")) {
     : null;
   inLair.set(entity.id, /\bin Lair\b/.test(text ?? ""));
 }
+
+// The core books' entries each SRD entry copies, which its sections describe too (families, rulings).
+const srdEntries = async (folder: string) => {
+  const record = catalog.plugins.get(SRD);
+  const out: Parameters<typeof srdOwners>[0][number][] = [];
+  for (const file of record?.files.filter((f) => f.startsWith(`${folder}/`)) ??
+    []) {
+    const raw: unknown = parse(
+      (await storage.read(`${record?.root ?? ""}/${file}`)) ?? "",
+    );
+    out.push(...((Array.isArray(raw) ? raw : [raw]) as typeof out));
+  }
+  return out;
+};
+const originals = srdOriginals(
+  report.entities.map((e) => e.id),
+  srdOwners(await srdEntries("classes"), await srdEntries("subclasses")),
+);
 
 // A book's lore goes in the world plugin its rules plugin requires, or in a new one named for the book.
 const worldOf = (book: string, record?: PluginRecord): string =>
@@ -298,7 +321,9 @@ for (const plan of plans) {
   const indexed = new Map(links);
   for (const { entity } of placed)
     if (entity && pluginOf(entity) !== book)
-      for (const family of familiesOf.get(entity) ?? [])
+      for (const family of [entity, ...originals(entity)].flatMap(
+        (id) => familiesOf.get(id) ?? [],
+      ))
         indexed.set(family, [
           ...new Set([...(indexed.get(family) ?? []), entity]),
         ]);
@@ -395,6 +420,7 @@ for (const plan of plans) {
 for (const [book, sections] of rulingIndex(
   rulings,
   report.books.flatMap((b) => b.verdicts),
+  originals,
 )) {
   await storage.replaceAtomically(
     `${rootOf.get(book) ?? "books"}/library/${book}/rulings.json`,

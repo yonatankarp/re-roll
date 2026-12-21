@@ -1,0 +1,197 @@
+package com.yonatankarp.reroll.dnd.view.choice
+
+import com.yonatankarp.reroll.dnd.grid.Direction
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.MakeHero
+import com.yonatankarp.reroll.dnd.system.MissedAttack
+import com.yonatankarp.reroll.dnd.system.MoveTo
+import com.yonatankarp.reroll.dnd.system.Offering
+import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Picking
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.ShopChoice
+import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.dnd.system.name
+import com.yonatankarp.reroll.dnd.system.spells
+import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+
+/**
+ * The words for each option of a decision asked outside a creature's turn, by the option's id, each worded from what
+ * taking it does.
+ */
+internal class AskedWords(private val rulebook: Rulebook, private val names: Names, private val state: DndState) {
+    private val build = BuildWords(names)
+
+    fun of(resume: ChooseCharacter): Map<Option.Id, String> = worded(resume.offered) { way ->
+        when (way) {
+            is ChooseCharacter.Way.OfPregen -> way.pregen.name
+            is ChooseCharacter.Way.Ready -> "Ready hero: ${names.nameOf(way.characterClass.id.content)}"
+            ChooseCharacter.Way.Build -> BUILD_A_HERO
+        }
+    }
+
+    fun of(resume: GearChoice): Map<Option.Id, String> {
+        val done = when (resume.step) {
+            is DndFrame.GearStep -> "Carry on"
+            is DndFrame.GearAtRest -> "Done"
+        }
+        return resume.changes.associate { it.option.id to it.option.label } + (resume.done.id to done)
+    }
+
+    fun of(resume: LevelChoice): Map<Option.Id, String> = worded(resume.offered, build::of)
+
+    fun of(resume: MakeHero): Map<Option.Id, String> = resume.changes.associate { it.option.id to build.of(it) }
+
+    fun of(resume: MissedAttack): Map<Option.Id, String> = worded(resume.offered) { answer ->
+        when (answer) {
+            MissedAttack.Answer.Reroll -> "Reroll with Heroic Inspiration"
+            MissedAttack.Answer.Keep -> "Keep the miss"
+        }
+    }
+
+    fun of(resume: InitiativeSwap): Map<Option.Id, String> = worded(resume.offered) { place ->
+        when (place) {
+            InitiativeSwap.Place.Keep -> "Keep your place"
+            is InitiativeSwap.Place.SwapWith -> "Swap with ${names.of(place.ally, state)}"
+        }
+    }
+
+    fun of(resume: MoveTo): Map<Option.Id, String> = worded(resume.offered) { step ->
+        when (step) {
+            is MoveTo.Step.Walking -> walk(step.walk)
+            MoveTo.Step.Stay -> "Stay where you are"
+        }
+    }
+
+    fun of(resume: PickTargets): Map<Option.Id, String> {
+        val what = when (val picking = resume.picking) {
+            is Picking.OfSpell -> names.nameOf(picking.spell.content)
+            is Picking.OfFeature -> picking.name
+            is Picking.OfScroll -> "Read ${names.nameOf(picking.scroll)}"
+        }
+        return worded(resume.offered) { offered ->
+            when (offered) {
+                PickTargets.Offered.Done -> "Cast $what (${resume.picked.size} of ${resume.count})"
+                is PickTargets.Offered.Add -> {
+                    val name = names.of(offered.candidate.id, state)
+                    val hp = offered.candidate.hp
+                    val aimed = if (offered.aimed > 0) ", ${offered.aimed} aimed" else ""
+                    if (resume.darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)"
+                }
+                is PickTargets.Offered.TakeBack -> {
+                    val name = names.of(offered.candidate.id, state)
+                    if (resume.darts) "Take one back from $name" else "Remove $name"
+                }
+                PickTargets.Offered.Back -> SOMETHING_ELSE
+            }
+        }
+    }
+
+    fun of(resume: ShopChoice): Map<Option.Id, String> = worded(resume.offered) { trade ->
+        when (trade) {
+            ShopChoice.Trade.Leave -> "Leave"
+            is ShopChoice.Trade.Buy -> "Buy ${names.nameOf(trade.offer.item)}"
+            is ShopChoice.Trade.Sell -> "Sell ${names.nameOf(trade.offer.item)}"
+        }
+    }
+
+    fun of(resume: ShortRestChoice): Map<Option.Id, String> = worded(resume.offered) { next ->
+        when (next) {
+            is ShortRestChoice.Next.Spend -> "Spend a Hit Die (d${next.die.die.sides})"
+            ShortRestChoice.Next.Finish -> "Finish resting"
+            ShortRestChoice.Next.ChangeGear -> "Change gear"
+        }
+    }
+
+    /** Each command by what it has the creature do on its next turn. */
+    fun of(resume: ChooseCommand): Map<Option.Id, String> = worded(resume.offered) { command ->
+        when (command) {
+            Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> "Halt: ${names.of(resume.target, state)} neither moves nor acts"
+            Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> "Grovel: ${names.of(resume.target, state)} falls prone and does nothing more"
+        }
+    }
+
+    /** Each ability a mark may hinder by its name, as Strength. */
+    fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
+
+    /**
+     * Each square by its name on the map, or for a cube from the caster by the way it lies from the caster, with whom
+     * the area catches there by name.
+     */
+    fun of(resume: AimArea): Map<Option.Id, String> {
+        val caster = state.actors.getValue(resume.actor)
+        val fromItself = caster.spells(rulebook).find { it.id == resume.spell }
+            ?.let { (it.resolves as? Spell.Resolution.Save)?.area is Spell.Resolution.Save.Cube } == true
+        val origin = state.combat?.placement?.positions?.get(resume.actor)
+        fun where(square: Square): String =
+            origin?.takeIf { fromItself }?.let { Direction.between(it, square) }?.let(::wayOf) ?: square.name
+        return worded(resume.offered) { aimed ->
+            when (aimed) {
+                is AimArea.Aimed.At -> "${where(aimed.aim.square)}: ${catches(caster, aimed.aim.caught)}"
+                AimArea.Aimed.Back -> SOMETHING_ELSE
+            }
+        }
+    }
+
+    /**
+     * Whom an area catches, the caster's own side named apart: "catches Goblin Warrior 1 and Goblin Warrior 2", "catches
+     * Goblin Warrior 1, and also Hollis", "catches only your side: Hollis", or "catches nobody".
+     */
+    private fun catches(caster: Actor, caught: List<ActorId>): String {
+        val (own, foes) = caught.partition { state.actors.getValue(it).side == caster.side }
+        return when {
+            caught.isEmpty() -> "catches nobody"
+            own.isEmpty() -> "catches ${listed(foes)}"
+            foes.isEmpty() -> "catches only your side: ${listed(own)}"
+            else -> "catches ${listed(foes)}, and also ${listed(own)}"
+        }
+    }
+
+    /** [caught] by name: "Goblin Warrior 1", or "Goblin Warrior 1, Goblin Warrior 2 and Goblin Warrior 3". */
+    private fun listed(caught: List<ActorId>): String {
+        val named = caught.map { names.of(it, state) }
+        return if (named.size == 1) named.single() else "${named.dropLast(1).joinToString(", ")} and ${named.last()}"
+    }
+
+    /** The way to a neighbouring square in words, as "North-east". */
+    private fun wayOf(direction: Direction): String = when (direction) {
+        Direction.North -> "North"
+        Direction.NorthEast -> "North-east"
+        Direction.East -> "East"
+        Direction.SouthEast -> "South-east"
+        Direction.South -> "South"
+        Direction.SouthWest -> "South-west"
+        Direction.West -> "West"
+        Direction.NorthWest -> "North-west"
+    }
+
+    /** A square walked to, how far it is, and whom the walk drags along. */
+    private fun walk(walk: Walk): String {
+        val dragging = if (walk.dragged.isEmpty()) "" else
+            ", dragging ${walk.dragged.joinToString(" and ") { names.of(it.actor, state) }}"
+        return "${walk.reach.square.name} (${walk.reach.feet} ft$dragging)"
+    }
+
+    /** Each option [offered], worded by what taking it does. */
+    private fun <T> worded(offered: List<Offering<T>>, words: (T) -> String): Map<Option.Id, String> =
+        offered.associate { it.option.id to words(it.what) }
+
+    private companion object {
+        const val BUILD_A_HERO = "Build a hero yourself"
+        const val SOMETHING_ELSE = "Choose something else"
+    }
+}

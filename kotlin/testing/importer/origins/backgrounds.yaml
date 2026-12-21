@@ -1,0 +1,51 @@
+id: ember-origins:background/smith
+name: Smith
+abilities:
+  - str
+  - con
+  - wis
+feat: fixture:feat/tough
+skills:
+  - athletics
+  - insight
+tool: Smith's Tools
+---
+id: ember-origins:background/tinker
+name: Tinker
+abilities:
+  - dex
+  - int
+  - cha
+feat: ember-origins:feat/ember-adept
+skills:
+  - sleightOfHand
+  - investigation
+tool: Tinker's Tools
+---
+id: ember-origins:background/haunted
+name: Haunted
+abilities:
+  - wis
+feat: ember-origins:feat/shadow-touched
+skills:
+  - religion
+tool: ""
+---
+id: ember-origins:background/guard
+name: Guard
+abilities:
+  - str
+  - wis
+feat: fixture:feat/tough
+skills:
+  - perception
+tool: ""
+---
+id: ember-origins:background/sage
+name: Sage
+abilities:
+  - int
+feat: fixture:feat/magic-initiate
+skills:
+  - ""
+tool: ""

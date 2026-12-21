@@ -1,0 +1,1704 @@
+{
+  "a cone of damage halved on a success": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "cone",
+          "radius": 30
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "6d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "half",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a line with its width": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "line",
+          "radius": 15
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 11,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d8"
+            },
+            "type": "acid"
+          }
+        ],
+        "onSuccessDamage": "half",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a cone or a line": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "line",
+          "radius": 15
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "half",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a cylinder read as a sphere": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "sphere",
+          "radius": 20
+        },
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "thunder"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "everyone within reach": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 10
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "two creatures": {
+    "out": {
+      "targeting": {
+        "creatures": 2,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "charmed",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a lead-in that moves and says where": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 15,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "its movement"
+    ]
+  },
+  "a lead-in that rolls is no save": {
+    "out": null,
+    "left": []
+  },
+  "no save at all": {
+    "out": null,
+    "left": []
+  },
+  "a target that must be prone": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "targetConditions": [
+          "prone"
+        ]
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a target grappled by it": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "targetConditions": [
+          "grappled"
+        ]
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d8"
+            },
+            "type": "piercing"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a target the monster is grappling": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "targetConditions": [
+          "grappled"
+        ]
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 16,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d10",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a gate that cannot be read": {
+    "out": null,
+    "left": []
+  },
+  "a limit on who is no save": {
+    "out": null,
+    "left": []
+  },
+  "a size limit on one creature": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "maxSize": "large"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a size limit in the lead": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy",
+        "maxSize": "huge"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "only humanoids": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "creatureTypes": [
+          "humanoid",
+          "giant"
+        ]
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "not constructs or undead": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 20
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "edges": [
+          {
+            "creatureTypes": [
+              "construct",
+              "undead"
+            ],
+            "roll": "immune"
+          }
+        ],
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "an hp threshold that keeps the damage": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "6d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "a Hit Point threshold"
+    ]
+  },
+  "later damage noted": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "an ongoing effect"
+    ]
+  },
+  "ongoing damage read": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "lingeringDamage",
+              "when": "turnStart",
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d4"
+                  },
+                  "type": "poison"
+                }
+              ],
+              "once": false
+            },
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a condition that ends on damage": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "minutes": 10
+            },
+            "repeatSave": false,
+            "endsOnDamage": true
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "waking on damage": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 11,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": true
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a condition until the monster's turn": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "cha",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "until": "yourNextTurnEnd"
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a condition until its own turn repeated": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "stunned",
+            "duration": {
+              "until": "itsNextTurnStart"
+            },
+            "repeatSave": true,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a condition lasting as another": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "paralyzed",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a condition lasting as one it lacks": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d4"
+            },
+            "type": "poison"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "another condition"
+    ]
+  },
+  "a limited condition": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10"
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "a Hit Point threshold"
+    ]
+  },
+  "slowing limits": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "cone",
+          "radius": 30
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "actionLimit",
+              "oneAction": true,
+              "noReactions": true,
+              "speed": "half"
+            },
+            "duration": {
+              "until": "itsNextTurnEnd"
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a speed stopped for a minute": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8"
+            },
+            "type": "cold"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "actionLimit",
+              "speed": "none"
+            },
+            "duration": {
+              "until": "itsNextTurnEnd"
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "disadvantage on an ability and a damage penalty": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d12"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "disadvantage",
+              "on": "attacks",
+              "ability": "str"
+            },
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": true
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "disadvantage",
+              "on": "saves",
+              "ability": "str"
+            },
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": true
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "disadvantage",
+              "on": "checks",
+              "ability": "str"
+            },
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": true
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "damageBonus",
+              "amount": {
+                "dice": "1d6"
+              },
+              "subtract": true
+            },
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": true
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "no healing until the monster's turn": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 10
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "noHealing"
+            },
+            "duration": {
+              "until": "yourNextTurnStart"
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "disadvantage on the next attack": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6"
+            },
+            "type": "psychic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "disadvantage",
+              "on": "attacks",
+              "once": true
+            },
+            "duration": {
+              "until": "itsNextTurnEnd"
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "immune after a success": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 30
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "areaImmunity"
+            },
+            "duration": {
+              "minutes": 1440
+            }
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "immune to all kin for an hour": {
+    "out": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 10
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 10,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "areaImmunity",
+              "kin": true
+            },
+            "duration": {
+              "minutes": 60
+            }
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "immune when the effect ends": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "charmed",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "areaImmunity"
+            },
+            "duration": {
+              "minutes": 10
+            }
+          }
+        ],
+        "onSuccess": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "areaImmunity"
+            },
+            "duration": {
+              "minutes": 10
+            }
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "a second failure": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": true,
+            "endsOnDamage": false,
+            "secondFailure": {
+              "condition": "petrified",
+              "duration": {
+                "minutes": 1
+              },
+              "endsOnDamage": false
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a later stage that cannot be tracked": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "a later failure stage"
+    ]
+  },
+  "a curse on either result": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "4d6"
+            },
+            "type": "psychic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "mark"
+            },
+            "duration": {
+              "until": "yourNextTurnEnd"
+            }
+          }
+        ],
+        "onSuccess": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "mark"
+            },
+            "duration": {
+              "until": "yourNextTurnEnd"
+            }
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "either result unread": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "4d6"
+            },
+            "type": "psychic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "an effect on either result"
+    ]
+  },
+  "a drain": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d8"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "drainMaxHp"
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "regaining Hit Points by the drain"
+    ]
+  },
+  "a drain by one type of two": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d12"
+            },
+            "type": "piercing"
+          },
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "a Hit Point maximum drain by one damage type"
+    ]
+  },
+  "a drain on either result": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d8"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onSuccessDamage": "half",
+        "onFail": [
+          {
+            "kind": "drainMaxHp"
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "the Hit Point maximum drain on a success"
+    ]
+  },
+  "damage to another creature": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": [
+      "damage to another creature"
+    ]
+  },
+  "an alternative damage left aside": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "a flat damage and a minus bonus": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 10,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "fire"
+          },
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": -1,
+                "add": []
+              }
+            },
+            "type": "cold"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "older save with a condition": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "poison"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  },
+  "older save with no failure": {
+    "out": null,
+    "left": []
+  },
+  "nothing happens on a failure": {
+    "out": null,
+    "left": []
+  },
+  "an unknown ability": {
+    "out": null,
+    "left": []
+  },
+  "a swallow that ends the grapple": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy",
+        "targetConditions": [
+          "grappled"
+        ]
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "removeCondition",
+            "condition": "grappled"
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "blinded",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "left": []
+  }
+}

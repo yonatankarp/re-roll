@@ -1,0 +1,183 @@
+# `yaml.check`
+
+The classes of `com.yonatankarp.reroll.yaml.check`, in `reroll-adapters/output/content-yaml`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `PackFinding` {
+        <<sealed interface>>
+        +issue: Issue
+    }
+    class `PackFinding.BookPictureMissing` {
+        <<data>>
+        +entry: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
+    class `PackFinding.Broken` {
+        <<sealed interface>>
+    }
+    class `PackFinding.ChapterOfNoScene` {
+        <<data>>
+        +chapter: String
+        +file: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
+    class `PackFinding.CoverOfNoPlugin` {
+        <<data>>
+        +covered: String
+        +file: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
+    class `PackFinding.CreditedNotThere` {
+        <<data>>
+        +credited: String
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
+    class `PackFinding.CreditsMalformed` {
+        <<data>>
+        +at: String
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+        +problem: String
+    }
+    class `PackFinding.EncounterPictureMissing` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
+    class `PackFinding.IndexNotAList` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
+    class `PackFinding.Lint` {
+        <<data>>
+        +entry: String
+        +issue: Issue
+        +plugin: PluginId
+        +reason: String
+    }
+    class `PackFinding.NeedsWorld` {
+        <<data>>
+        +issue: Issue
+        +plugin: PluginId
+        +world: PluginId
+    }
+    class `PackFinding.NoSuchPicture` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
+    class `PackFinding.NotAPicture` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
+    class `PackFinding.NotLoadedContent` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+        +shown: String
+    }
+    class `PackFinding.NotPlayedYet` {
+        <<sealed interface>>
+    }
+    class `PackFinding.Piece` {
+        <<data>>
+        +issue: Issue
+        +notPlayed: Content.NotPlayed
+    }
+    class `PackFinding.Refused` {
+        <<data>>
+        +issue: Issue
+    }
+    class `PackFinding.Scanned` {
+        <<data>>
+        +finding: Catalog.Finding
+        +issue: Issue
+    }
+    class `PackFinding.SceneArtNotAPicture` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+        +scene: String
+    }
+    class `PackFinding.Uncredited` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
+    class `PackFinding.UnknownReference` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+        +reference: String
+    }
+    class `PackFinding.UnplayedFolder` {
+        <<data>>
+        +folder: String
+        +issue: Issue
+        +plugin: PluginId
+    }
+    class `PackFinding.WorldPlugin` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: String
+    }
+    class `PackReport` {
+        +checked: List#lt;PluginId#gt;
+        +coverage: CoverageReport
+        +findings: List#lt;PackFinding#gt;
+        +manifests: ManifestReport?
+    }
+    class `UnreadReference` {
+        +folder: String
+        +path: List#lt;String#gt;
+    }
+    `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
+    `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
+    `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
+    `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`
+    `PackFinding.Broken` <|.. `PackFinding.CreditsMalformed`
+    `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
+    `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
+    `PackFinding.Broken` <|.. `PackFinding.Lint`
+    `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
+    `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
+    `PackFinding.Broken` <|.. `PackFinding.Refused`
+    `PackFinding.Broken` <|.. `PackFinding.Scanned`
+    `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.Uncredited`
+    `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
+    `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
+    `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
+    `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
+    `PackFinding.NotPlayedYet` <|.. `PackFinding.WorldPlugin`
+    `PackFinding` <|.. `PackFinding.Broken`
+    `PackFinding` <|.. `PackFinding.NotPlayedYet`
+    `PackReport` --> `PackFinding` : findings
+```

@@ -1,0 +1,20 @@
+{
+  "converted": 5,
+  "cropped": [
+    "adventures/ashfall/assets/fight.webp"
+  ],
+  "uncropped": [
+    "adventures/ashfall/assets/shown.webp"
+  ],
+  "shrunk": [
+    "assets/bestiary/wide.webp"
+  ],
+  "skipped": [
+    "adventures/ashfall/assets/huge.png: 16400×10 is over WebP's limit",
+    "assets/bestiary/both: both .jpg and .png"
+  ],
+  "bytesBefore": 8538,
+  "missing": [
+    "adventures/ashfall/scenes.yaml names assets/ghost.png, which isn't there"
+  ]
+}

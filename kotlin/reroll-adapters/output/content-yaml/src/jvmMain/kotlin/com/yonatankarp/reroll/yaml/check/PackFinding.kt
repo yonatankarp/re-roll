@@ -1,0 +1,122 @@
+package com.yonatankarp.reroll.yaml.check
+
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.art.CREDITS
+import com.yonatankarp.reroll.yaml.content.Content
+import com.yonatankarp.reroll.yaml.plugin.Catalog
+
+/**
+ * What checking the plugins under the roots of a storage finds, told as an [issue]: something [Broken], for the
+ * content's author to fix, or something the game reads and does not play yet ([NotPlayedYet]), which is the game's to
+ * play and no fault of the content.
+ */
+sealed interface PackFinding {
+    val issue: Issue
+
+    /** Something wrong with a plugin, for its author to fix. */
+    sealed interface Broken : PackFinding
+
+    /** Content the game does not play yet, told so what is left to play is seen and never dropped unseen. */
+    sealed interface NotPlayedYet : PackFinding
+
+    /** What the scan found wrong with a plugin's folder. */
+    data class Scanned(val finding: Catalog.Finding) : Broken {
+        override val issue: Issue get() = finding.issue
+    }
+
+    /** Why a plugin, read with everything it requires, does not load: the [issue] its run is refused for. */
+    data class Refused(override val issue: Issue) : Broken
+
+    /** A plugin's art index (`assets/index.json`) at [file] is not a list of pictures. */
+    data class IndexNotAList(val plugin: PluginId, val file: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "isn't a list of pictures")
+    }
+
+    /** The art index at [file] lists a [picture] that is not in the plugin's `assets/`. */
+    data class NoSuchPicture(val plugin: PluginId, val file: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$picture: no such file in assets/")
+    }
+
+    /** The art index at [file] lists a file, [picture], that is no picture. */
+    data class NotAPicture(val plugin: PluginId, val file: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$picture: isn't a picture")
+    }
+
+    /** The art index at [file] makes its [picture] the cover of [covered], which is no plugin. */
+    data class CoverOfNoPlugin(val plugin: PluginId, val file: String, val picture: String, val covered: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$picture: cover of \"$covered\", which isn't a plugin")
+    }
+
+    /** The art index at [file] makes its [picture] a [chapter]'s, `<adventure>:<scene>`, which names no scene loaded. */
+    data class ChapterOfNoScene(val plugin: PluginId, val file: String, val picture: String, val chapter: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$picture: chapter \"$chapter\" names no scene")
+    }
+
+    /** The art index at [file] has its [picture] show [shown], a monster or an item that is no content loaded. */
+    data class NotLoadedContent(val plugin: PluginId, val file: String, val picture: String, val shown: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$picture: \"$shown\" isn't loaded content")
+    }
+
+    /** The [scene]'s art, the [file] it names, is no picture. */
+    data class SceneArtNotAPicture(val plugin: PluginId, val file: String, val scene: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "scene $scene: isn't a picture")
+    }
+
+    /** An encounter names a picture, [file], that the plugin does not hold. */
+    data class EncounterPictureMissing(val plugin: PluginId, val file: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "an encounter names this picture, which isn't there")
+    }
+
+    /** The credits at [file] are not a list of credits: the first [problem], [at] its place, "" for all of them. */
+    data class CreditsMalformed(val plugin: PluginId, val file: String, val at: String, val problem: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "$at: $problem")
+    }
+
+    /** A shipped plugin holds a picture or a sound, [file], that its credits do not name. */
+    data class Uncredited(val plugin: PluginId, val file: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "shipped with no entry in $CREDITS")
+    }
+
+    /** The credits at [file] name a [credited] file the plugin does not hold. */
+    data class CreditedNotThere(val plugin: PluginId, val file: String, val credited: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "credits $credited, which isn't there")
+    }
+
+    /** The [plugin]'s [entry] names a [picture] of the books, by its path from the storage, that is not there. */
+    data class BookPictureMissing(val plugin: PluginId, val entry: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, null, "$entry: names the picture $picture, which isn't there")
+    }
+
+    /** An entry in the [plugin]'s [file] of a kind not read yet names [reference], which its run does not hold. */
+    data class UnknownReference(val plugin: PluginId, val file: String, val reference: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "unknown reference \"$reference\"")
+    }
+
+    /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
+    data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")
+    }
+
+    /** A world plugin, in its [file], whose lore the game does not read yet. */
+    data class WorldPlugin(val plugin: String, val file: String) : NotPlayedYet {
+        override val issue: Issue get() = Issue(plugin, file, "world plugins are not played yet")
+    }
+
+    /** A content [folder] of the [plugin] whose kind the game does not read yet, so its entries are left out of the check. */
+    data class UnplayedFolder(val plugin: PluginId, val folder: String) : NotPlayedYet {
+        override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is not checked")
+    }
+
+    /** The [plugin] requires the world plugin [world], whose lore is not played yet; the rest of it is checked without it. */
+    data class NeedsWorld(val plugin: PluginId, val world: PluginId) : NotPlayedYet {
+        override val issue: Issue
+            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is checked without it")
+    }
+
+    /** A piece of content the rule system reads and does not play yet. */
+    data class Piece(val notPlayed: Content.NotPlayed) : NotPlayedYet {
+        override val issue: Issue
+            get() = with(notPlayed) { Issue(plugin.value, file, listOf(at, "$piece is not played yet").filter { it.isNotEmpty() }.joinToString(": ")) }
+    }
+}

@@ -5,16 +5,15 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "0 3 * * *" # nightly: the soak suite and the balance check
-    - cron: "0 4 * * 1" # weekly: the desktop bundles
+    - cron: "0 3 * * *" # nightly: the Kotlin soak
   workflow_dispatch:
     inputs:
       nightly:
-        description: Also run the nightly soak suite and balance check
+        description: Also run the nightly Kotlin soak
         type: boolean
         default: false
-      bundle:
-        description: Also build the desktop bundles on the three OSes
+      installers:
+        description: Also build the Kotlin game's installers on each OS, kept as the run's artifacts
         type: boolean
         default: false
 
@@ -45,7 +44,7 @@ jobs:
             echo "::error::The paths above are book content; they belong only in the private books/ repository."
             exit 1
           fi
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -56,132 +55,109 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - run: npm run format:check
-      - run: npm run check-pack
+      # The content check is Kotlin's checkPack, in the kotlin job. This one runs the TS check-pack over the d6 fixture
+      # packs the TS tests load (tests/fixtures), which Kotlin does not read.
       - run: npm run check-pack:fixtures
-      - run: npm run check-bundle
       - run: npm test
 
-  # Coverage reports and thresholds. continue-on-error keeps a failure here from failing the run.
-  coverage:
+  # The Kotlin rewrite (kotlin/). Saves, preferences and file paths behave differently per OS (device names,
+  # separators, atomic rename), so check runs on Linux, Windows and macOS. Linux and Windows block. macOS doesn't yet:
+  # hosted arm64 runners are short and cancel jobs, and on hosted Macs some UI tests' one-second waitUntil times out
+  # (PageRoomTest, PlayPicturesTest, CreationPicturesTest, SheetPicturesTest). The Compose UI's Android compile check
+  # and the screenshot comparison run on Linux only, with the runner's Android SDK (ANDROID_HOME); the Android Gradle
+  # plugin installs the platform it compiles against. The limit is 45 minutes: Linux, which also compares the pictures
+  # and compiles for Android, takes 23 to 29 minutes and once ran into the 30 minutes it had on main.
+  kotlin:
+    name: kotlin (${{ matrix.os }})
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The UI's pictures are compared with those committed, which are made here on Linux only.
+          - os: ubuntu-latest
+            args: -Proborazzi.test.verify=true
+          # The UI's layout and timing tests run on every OS (blocking on Linux and Windows); its pictures are verified
+          # on Linux only. The bundled fonts set USE_TYPO_METRICS, so Windows sets their lines as the other systems do.
+          - os: windows-latest
+            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
+          - os: macos-latest
+            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    timeout-minutes: 45
+    # Windows runs the sh gradlew under Git Bash, as kotlin-release.yml does, so one command line serves every OS.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # The committed gradle-wrapper.jar must be one Gradle published. Once, since it is the same file on every OS.
+      - if: runner.os == 'Linux'
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run test:coverage
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # check also fails when THIRD_PARTY_LIBRARIES.md, which the installers ship, no longer lists the desktop game's
+      # libraries (:reroll-app:desktop:checkNotices), or THIRD_PARTY_NOTICES.md today's bundled work, fonts and credits
+      # (:reroll-tools:notices:checkNotices), on each OS, so a list that came out differently on one fails.
+      # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
+      - run: ./gradlew check --continue ${{ matrix.args }}
+        working-directory: kotlin
+      # The content check: the shipped plugins checked, anything broken (a refusal, a broken reference) fails; what is
+      # not played yet is only counted. It replaced the TS check-pack here (TS deletion stage 7); the books nightly runs
+      # it over the books. It runs even when check failed, so a run tells both.
+      - if: ${{ !cancelled() }}
+        run: ./gradlew :reroll-app:headless:checkPack
+        working-directory: kotlin
+        env:
+          RE_ROLL_ROOTS: plugins
+      # A run cut short can still report success (#274). Each OS counts the tests its own run executed and compares
+      # them with kotlin/test-floors.properties; the table goes to the run's summary. Runs even when check failed.
+      - name: Kotlin test counts
+        if: always()
+        run: ./gradlew verifyTestCounts -PtestCountLabel="${{ runner.os }}"
+        working-directory: kotlin
+      # Every run's results, pass or fail: each failed test's message and stack, and the counts the step above read.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: coverage
-          path: coverage/
+          name: kotlin-test-results-${{ matrix.os }}
+          path: kotlin/**/build/test-results/**/*.xml
+          if-no-files-found: warn
+          retention-days: 14
+      # What a failed comparison rendered: <name>_actual.png, to look at and commit as the picture <name>.png.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && runner.os == 'Linux'
+        with:
+          name: ui-screenshots
+          path: kotlin/reroll-adapters/input/ui-compose/build/outputs/roborazzi/
+          if-no-files-found: ignore
           retention-days: 14
 
-  tauri:
-    if: github.event_name != 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: runner.os == 'Linux'
-        uses: ./.github/actions/linux-webview
-      # Rust and clippy come with the runner image.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: app/desktop/src-tauri
-      - run: npm ci
-      # The bundle ships THIRD_PARTY_NOTICES.md; it must list today's lockfiles. Once, since it reads no OS.
-      - if: runner.os == 'Linux'
-        run: npm run notices -- --check
-      # The Tauri context reads the built frontend at compile time.
-      - run: npm run ui:build
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: app/desktop/src-tauri
-      - run: cargo test --locked
-        working-directory: app/desktop/src-tauri
+  # On demand: the Kotlin game's installers as kotlin-release.yml builds them, on a branch only as this run's artifacts.
+  # The release workflow's draft-release step asks to write, and runs only on a tag, which this run never is.
+  installers:
+    if: inputs.installers
+    uses: ./.github/workflows/kotlin-release.yml
+    permissions:
+      contents: write
 
-  # The Playwright tests of the built game under the desktop app's CSP, in Chromium (WebView2's engine)
-  # and WebKit (macOS and Linux webviews), side by side.
-  ui:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
-      # With the browser cached this only installs its system libraries.
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:ui -- --project=${{ matrix.browser }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: playwright-traces-${{ matrix.browser }}
-          # With the screenshots a missing or changed baseline was written as (tests/ui/visual.e2e.ts).
-          path: |
-            test-results/
-            tests/ui/*-snapshots/
-          retention-days: 7
-
-  # Nightly: the soak suite and the balance check, outside the unit run.
+  # Nightly: the Kotlin soak, many seeds of the shipped D&D adventures, each run ended saved, taken up again and replayed.
   nightly:
     if: github.event.schedule == '0 3 * * *' || inputs.nightly
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run test:soak
-      - run: npm run bot:check
-
-  # Weekly: a debug build of the installers, so bundling is exercised somewhere.
-  bundle:
-    if: github.event.schedule == '0 4 * * 1' || inputs.bundle
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: runner.os == 'Linux'
-        uses: ./.github/actions/linux-webview
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: app/desktop/src-tauri
-      - run: npm ci
-      # Runs ui:build and check-bundle first, as tauri.conf.json's beforeBuildCommand.
-      - run: npx tauri build --debug
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew :reroll-app:headless:soak
+        working-directory: kotlin
+        env:
+          RE_ROLL_ROOTS: plugins

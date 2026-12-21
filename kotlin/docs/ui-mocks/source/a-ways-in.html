@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Who will you play?</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:50% 50%}
+.page--left .t-title{margin-top:var(--s5);text-box:trim-start cap alphabetic}
+.page--left .t-story{margin-top:var(--s3)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+.ways{display:grid;grid-auto-rows:1fr;gap:var(--s4)}
+.way{align-items:flex-start;padding:var(--s5) var(--s5) var(--s5) var(--s4);gap:var(--s4)}
+.way .icon{color:var(--accent);margin-top:var(--s1)}
+.way .seal{margin-top:var(--s1)}
+.way .t-heading{display:block;margin-bottom:var(--s1)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Make your hero">
+  <div class="topbar__lead">
+    <button class="icon-btn" aria-label="Back to the adventure’s setup" title="Back to the adventure’s setup"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  </div>
+  <nav class="topbar__centre" aria-label="Steps">
+    <ol class="track">
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Species</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Class</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Background</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Abilities</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Skills &amp; spells</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Name</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Review</span></li>
+    </ol>
+  </nav>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="The adventure">
+    <figure class="plate"><img src="assets/cover-goblin.webp" alt="The cover of Ambush on the Old Road."></figure>
+    <h1 class="t-title">Ambush on the Old Road</h1>
+    <p class="t-story">Something is wrong on the old road through the pines. A short first adventure, with a fight, for a new character.</p>
+  </section>
+
+  <section class="page page--right" aria-label="Who will you play?">
+    <div class="step-head">
+      <h2 class="t-title">Who will you play?</h2>
+    </div>
+    <div class="choices ways" role="group" aria-label="Ways to make your hero">
+      <button class="choice way is-focus"><span class="seal">1</span><svg class="icon icon--l"><use href="icons.svg#ready-hero"/></svg><span class="choice__text"><span class="t-heading">Pick a ready hero</span>16 heroes, made and named. Choose one, and you’re playing.</span></button>
+      <button class="choice way"><span class="seal">2</span><svg class="icon icon--l"><use href="icons.svg#question"/></svg><span class="choice__text"><span class="t-heading">Answer a question</span>Say how you like to play; we suggest a hero.</span></button>
+      <button class="choice way"><span class="seal">3</span><svg class="icon icon--l"><use href="icons.svg#build"/></svg><span class="choice__text"><span class="t-heading">Build it myself</span>Every choice is yours, and each starts on a good one.</span></button>
+    </div>
+  </section>
+</main>
+</body></html>

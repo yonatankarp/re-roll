@@ -1,0 +1,12 @@
+sourceHash: 89c7c6868e14ab57c2199de9cfee4a6e
+status: textOnly
+notes:
+  - Its Life Drain is told, not played.
+  - Its Incorporeal Movement is told.
+entry:
+  id: ashfall-bestiary:monster/soot-wraith
+  name: Soot Wraith
+  automation: text
+  text: |-
+    It drifts.
+    It whispers.

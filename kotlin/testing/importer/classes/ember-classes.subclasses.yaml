@@ -1,0 +1,85 @@
+id: ember-classes:subclass/ashwarden-
+name: ""
+class: ember-classes:class/ashwarden
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/ashwarden--stray
+---
+id: ember-classes:subclass/ashwarden-path-of-soot
+name: Path of Soot
+class: ember-classes:class/ashwarden
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/ashwarden-path-of-soot-soot-cloak
+  - level: 6
+    grants:
+      - ember-classes:feature/ashwarden-path-of-soot-soot-step
+      - ember-classes:feature/ashwarden-path-of-soot-soot-step-6
+---
+id: ember-classes:subclass/ashwarden-path-of-flame
+name: Path of Flame
+class: ember-classes:class/ashwarden
+levels:
+  - level: 10
+    grants:
+      - ember-classes:feature/ashwarden-path-of-flame-flame-crown
+  - level: 3
+    grants:
+      - ember-classes:feature/ashwarden-path-of-flame-flame-heart
+---
+id: ember-classes:subclass/hexweaver-hollow-patron
+name: Hollow Patron
+class: ember-classes:class/hexweaver
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/hexweaver-hollow-patron-hollow-gift
+  - level: 6
+    grants:
+      - ember-classes:feature/hexweaver-hollow-patron-hollow-echo
+---
+id: ember-classes:subclass/hexweaver-ember-patron
+name: Ember Patron
+class: ember-classes:class/hexweaver
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/hexweaver-ember-patron-spark
+---
+id: ember-classes:subclass/ashwarden-circle-of-cinders
+name: Circle of Cinders
+class: ember-classes:class/ashwarden
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight
+      - ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight-3
+    slots:
+      - 2
+    scaling:
+      spellsKnown: 3
+  - level: 4
+    grants: []
+    slots:
+      - 3
+    scaling:
+      spellsKnown: 4
+  - level: 6
+    grants:
+      - ember-classes:feature/ashwarden-circle-of-cinders-ember-step
+  - level: 7
+    grants: []
+    slots:
+      - 4
+    scaling:
+      spellsKnown: 5
+---
+id: ember-classes:subclass/paladin-oath-of-embers
+name: Oath of Embers
+class: fixture:class/paladin
+levels:
+  - level: 3
+    grants:
+      - ember-classes:feature/paladin-oath-of-embers-ember-oath

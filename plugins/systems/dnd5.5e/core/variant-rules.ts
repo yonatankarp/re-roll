@@ -64,6 +64,26 @@ export const NO_RULES_EFFECT: Readonly<Record<string, string>> = {
     "A way to remake monsters, and encounters keep the adventure's own.",
   "eberron-forge-of-the-artificer:variant-rule/mobile-bastions":
     "A Bastion on a vehicle, and nothing runs Bastion turns yet.",
+  "tashas-cauldron:variant-rule/customizing-your-origin":
+    "A 2014 option the 2024 rules replace: a background sets the ability scores a species once did.",
+  "tashas-cauldron:variant-rule/changing-a-skill":
+    "A 2014 option for a level's Ability Score Improvement, and a run's level-ups don't trade skills.",
+  "tashas-cauldron:variant-rule/changing-your-subclass":
+    "A DM's call between adventures: a run keeps the subclass its character picks.",
+  "tashas-cauldron:variant-rule/parleying-with-monsters":
+    "Advice for running a talk with monsters: an adventure's own scenes say what a parley offers.",
+  "tashas-cauldron:variant-rule/sidekicks":
+    "Sidekick classes for a companion, and a run's companions keep the stat blocks the rules give them.",
+  "curse-of-strahd-rules:variant-rule/cosmetic-spell-modifications":
+    "How spells look in Barovia, with no rules in it.",
+  "curse-of-strahd-rules:variant-rule/resurrection-madness":
+    "A rule of Curse of Strahd's Barovia, whose adventure doesn't play yet.",
+  "ravenloft-horrors-within:variant-rule/magic-in-the-mists":
+    "How spells such as Banishment and Plane Shift change in the Domains of Dread, and play doesn't track which domain a run is in.",
+  "ravenloft-horrors-within:variant-rule/hazlan-wild-magic":
+    "A wild magic surge in the domain of Hazlan, where no adventure is set yet.",
+  "ravenloft-horrors-within:variant-rule/trial-of-hearts-rules":
+    "The terms of Valachan's hunt, an adventure's story with no rules in it.",
 };
 
 // The rules the run plays, from its settings.

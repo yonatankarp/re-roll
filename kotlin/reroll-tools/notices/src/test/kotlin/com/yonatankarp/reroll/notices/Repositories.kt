@@ -1,0 +1,64 @@
+package com.yonatankarp.reroll.notices
+
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeText
+
+private const val FONTS = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
+private const val CONCENTUS = "kotlin/third-party/concentus"
+
+/** A repository in a folder of its own, its files written by [files]. */
+fun aRepository(files: Repository.() -> Unit): Path = Repository(Files.createTempDirectory("notices")).apply(files).folder
+
+/** A repository being written: the fonts' and Concentus' folders, and files anywhere. */
+class Repository(val folder: Path) {
+    init {
+        folder.resolve(FONTS).createDirectories()
+        folder.resolve(CONCENTUS).createDirectories()
+    }
+
+    fun file(path: String, text: String) {
+        folder.resolve(path).parent.createDirectories()
+        folder.resolve(path).writeText(text)
+    }
+
+    fun fontsFile(name: String, text: String) = file("$FONTS/$name", text)
+
+    fun concentusFile(name: String, text: String) = file("$CONCENTUS/$name", text)
+}
+
+/**
+ * Two adventures' art and sounds credited, one credit with a pipe in its title and one with no changes, the UI's
+ * sounds credited, a build's and Gradle's copies of a credits file, the fonts' two licence files (one with Windows line ends and
+ * a fence of backticks inside) beside a file not named as a licence, and Concentus with no licence file.
+ */
+fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
+    file(
+        "plugins/adventures/tale/assets/credits.json",
+        """[{"file":"cover.webp","title":"A Road | Pines","author":"A Painter","source":"https://example.org/road","licence":"PD","changes":"resized, WebP"},{"file":"wind.ogg","title":"Wind","author":"A Recorder","source":"https://example.org/wind","licence":"CC0-1.0"}]""" + "\n",
+    )
+    file(
+        "plugins/adventures/alpha/credits.json",
+        """[{"file":"map.webp","title":"Map","author":"A Drawer","source":"https://example.org/map","licence":"CC-BY-3.0","changes":"drawn onto a map"}]""" + "\n",
+    )
+    file(
+        "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json",
+        """[{"file":"dice.ogg","title":"Dice","author":"A Sound Maker","source":"https://example.org/dice","licence":"CC0-1.0","changes":"trimmed"}]""" + "\n",
+    )
+    file("kotlin/.gradle/credits.json", """[{"file":"y.ogg","title":"Cached","author":"y","source":"y","licence":"y"}]""" + "\n")
+    file("kotlin/reroll-app/desktop/build/credits.json", """[{"file":"x.ogg","title":"Built","author":"x","source":"x","licence":"x"}]""" + "\n")
+    fontsFile("LICENSE.txt", "Font licence\r\nUse ``` with care\r\n\r\n")
+    fontsFile("COPYING", "Copying terms\n")
+    fontsFile("OFL.txt", "Not a licence by its name\n")
+    concentusFile("README.md", "Concentus\n")
+}
+
+/** Nothing credited, and the fonts and Concentus carrying the same licence text. */
+fun aRepositoryWithASharedLicence(): Path = aRepository {
+    fontsFile("LICENSE", "Shared licence\n")
+    concentusFile("LICENSE", "Shared licence\n")
+}
+
+/** The notices a repository's fixture should give, kept beside the tests as [name]. */
+fun noticesOf(name: String): String = requireNotNull(Repository::class.java.getResource("/$name")) { "no $name" }.readText()

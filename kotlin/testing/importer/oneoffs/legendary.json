@@ -1,0 +1,59 @@
+{
+  "a save after a change of shape": {
+    "text": "The ember lord uses Shape-Shift to return to his true form, then uses the following effect. Wisdom Saving Throw: DC 15 (Constructs automatically fail), each creature in a 20-foot Emanation. Failure: Lordly dread.",
+    "actionNames": []
+  },
+  "a change of shape before an unread effect": {
+    "text": "The ember lord uses Shape-Shift to become a wolf, then uses the following effect. Unreadable.",
+    "actionNames": []
+  },
+  "a save with disadvantage for what the target holds": {
+    "text": "Charisma Saving Throw: DC 14 (with Disadvantage if the target is holding chardalyn), one creature. Failure: Lordly dread.",
+    "actionNames": []
+  },
+  "temporary hit points for a friend": {
+    "text": "The ember knight or one creature of its choice within 20 feet gains 10 Temporary Hit Points.",
+    "actionNames": []
+  },
+  "going unseen": {
+    "text": "The ember wraith has the Invisible condition until the end of its next turn.",
+    "actionNames": []
+  },
+  "a save only underwater": {
+    "text": "Constitution Saving Throw: DC 23, each creature in a 15-foot Emanation originating from the ember kraken while it is underwater. Failure: Lordly dread. The ember kraken then moves up to its Speed.",
+    "actionNames": []
+  },
+  "sleep for the cursed": {
+    "text": "The ember nightmare targets one creature it can see within 120 feet that's cursed by its Haunting Spear. The target takes 7 (2d6) Psychic damage and has the Unconscious condition for 1 hour, until it takes damage, or until shaken.",
+    "actionNames": []
+  },
+  "a short sleep for the cursed": {
+    "text": "The ember nightmare targets one creature it can see within 60 feet that’s cursed by its Dream Lance. The target takes 3 (1d6) Psychic damage and has the Unconscious condition for 10 minutes, until it takes damage.",
+    "actionNames": []
+  },
+  "damage to the engulfed": {
+    "text": "The ember blob deals 14 (4d6) Necrotic damage to each creature engulfed by it.",
+    "actionNames": [
+      "Slam",
+      "Engulf"
+    ]
+  },
+  "damage to the engulfed with nothing that engulfs": {
+    "text": "The ember blob deals 14 (4d6) Necrotic damage to each creature swallowed by it.",
+    "actionNames": [
+      "Slam"
+    ]
+  },
+  "hiding then hurting": {
+    "text": "The ember dragon uses Shadow Stealth, and one creature of its choice that it can see within 10 feet of it takes 10 (3d6) Necrotic damage.",
+    "actionNames": []
+  },
+  "a quake": {
+    "text": "The ember titan moves up to its Speed. At the end of this movement, the ember titan sends out a shock wave in a 60-foot Emanation originating from itself. Creatures in that area lose Concentration and, if Medium or smaller, have the Prone condition.",
+    "actionNames": []
+  },
+  "unknown": {
+    "text": "The ember lord laughs.",
+    "actionNames": []
+  }
+}

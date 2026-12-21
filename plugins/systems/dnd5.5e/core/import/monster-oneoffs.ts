@@ -956,16 +956,18 @@ export function oneOffAction(
       text,
     );
   if (blindsight) {
-    notes.push(`partial: ${name}: left out seeing through thin walls`);
+    notes.push(
+      `partial: ${name}: left out seeing through thin walls and its end when Blinded`,
+    );
     return one(
       self,
       automatic([
         {
           kind: "modifier",
           modifier: {
-            kind: "darkvision",
+            kind: "sense",
+            sense: "blindsight",
             feet: Number(blindsight[1]),
-            truesight: true,
           },
           duration: { minutes: Number(blindsight[2]) },
         },
@@ -1519,7 +1521,18 @@ function particularAction(
           },
         ],
       };
-      const ranged = (parsed as { thrownRange?: number }).thrownRange;
+      const { thrownRange: ranged, thrownNormalRange } = parsed as {
+        thrownRange?: number;
+        thrownNormalRange?: number;
+      };
+      // The throw has Disadvantage beyond its normal range.
+      const thrownResolution =
+        thrownNormalRange !== undefined
+          ? {
+              ...resolution,
+              attack: { ...resolution.attack, normalRange: thrownNormalRange },
+            }
+          : resolution;
       return {
         actions: [
           { activation: { targeting: parsed.targeting, resolution } },
@@ -1532,7 +1545,7 @@ function particularAction(
                       ...(parsed.targeting as object),
                       range: ranged,
                     },
-                    resolution,
+                    resolution: thrownResolution,
                   },
                 },
               ]

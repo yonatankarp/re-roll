@@ -1,0 +1,52 @@
+{
+  "1": "number name",
+  "nulls": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "": "null name",
+  "flags": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    "yes",
+    "on"
+  ],
+  "numbers": [
+    15,
+    31,
+    7,
+    12,
+    0,
+    1000,
+    0.5,
+    1,
+    null,
+    null,
+    12345678901234567000,
+    "0o8"
+  ],
+  "texts": [
+    "quoted 5",
+    "7",
+    "plain words",
+    "1_000",
+    "0b101"
+  ],
+  "2.5": "decimal name",
+  "true": "flag name",
+  "<<": "not a merge",
+  "block": "Line one.\nLine two.\n",
+  "folded": "Folded text.",
+  "shared": [
+    "x"
+  ],
+  "again": [
+    "x"
+  ]
+}

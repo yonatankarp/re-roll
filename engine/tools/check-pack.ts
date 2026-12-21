@@ -15,6 +15,8 @@ import {
 } from "../story/art.ts";
 
 const IMAGE_FILE = /\.(png|jpe?g|webp|gif)$/i;
+// A book's picture named by content path from an entry, such as a lookup row's art: the books keep art outside plugins.
+const BOOK_PICTURE = /^books\/assets\/[^\s]+\.(png|jpe?g|webp|gif)$/i;
 
 export interface CheckReport {
   readonly checked: readonly string[];
@@ -31,6 +33,19 @@ export async function checkPlugins(
     catalog.issues.map((issue) => [formatIssue(issue), issue]),
   );
   const checked = [...catalog.plugins.keys()].sort();
+  const bookFolders = new Map<string, Promise<Set<string>>>();
+  const bookPictureExists = async (path: string): Promise<boolean> => {
+    const folder = path.slice(0, path.lastIndexOf("/"));
+    let listed = bookFolders.get(folder);
+    if (!listed) {
+      listed = storage
+        .list(folder)
+        .then((entries) => new Set(entries.map((entry) => entry.path)))
+        .catch(() => new Set<string>());
+      bookFolders.set(folder, listed);
+    }
+    return (await listed).has(path);
+  };
 
   // Each plugin loads with its dependencies, so a problem shows up in whatever depends on it too.
   for (const id of checked) {
@@ -50,12 +65,20 @@ export async function checkPlugins(
         issues.set(formatIssue(issue), issue);
     }
     const { lint } = result.registry.system ?? {};
-    if (!lint) continue;
     // Only the plugin's own entries, so each is reported once.
     for (const contentId of result.registry.contentIds()) {
       if (!contentId.startsWith(`${id}:`)) continue;
       const entry = result.registry.content(contentId);
-      for (const message of entry ? lint(entry) : []) {
+      for (const path of picturesNamed(entry))
+        if (!(await bookPictureExists(path))) {
+          const issue = {
+            plugin: id,
+            file: null,
+            message: `${contentId}: names the picture ${path}, which isn't there`,
+          };
+          issues.set(formatIssue(issue), issue);
+        }
+      for (const message of entry && lint ? lint(entry) : []) {
         const issue = {
           plugin: id,
           file: null,
@@ -66,6 +89,13 @@ export async function checkPlugins(
     }
   }
   return { checked, issues: [...issues.values()] };
+}
+
+function picturesNamed(value: unknown): string[] {
+  if (typeof value === "string") return BOOK_PICTURE.test(value) ? [value] : [];
+  if (value && typeof value === "object")
+    return Object.values(value).flatMap(picturesNamed);
+  return [];
 }
 
 // A plugin's own pictures: its index names files it holds and things that exist, every picture an

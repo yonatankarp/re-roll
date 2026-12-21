@@ -1,0 +1,104 @@
+id: ember-options:feature/druid-circle-of-smolder-circle-spells
+name: Circle Spells
+text: You learn smolder spells.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-smolder-sight
+name: Smolder Sight
+text: |-
+  2nd-level Circle of Smolder feature
+  You see through smoke.
+  Smolder Table
+  Smoke | Sight
+  Thin | Far
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-banked-fire
+name: Banked Fire
+text: When you reach 6th level, you bank your fire.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-ash-cloak
+name: Ash Cloak
+text: Starting at 10th level, ash cloaks you.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-ash-cloak-14
+name: Ash Cloak
+text: At 14th level, the cloak thickens.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-circle-spells-null
+name: Circle Spells
+text: You learn more smolder spells.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-smolder-blaze
+name: Blaze
+text: |-
+  3rd-level Circle of Smolder feature
+  You blaze.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-soot-soot-sight
+name: Soot Sight
+text: At 2nd level, you see through soot.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-soot-soot-step
+name: Soot Step
+text: At 6th level, you step through soot.
+automation: text
+---
+id: ember-options:feature/druid-circle-of-soot-soot-storm
+name: Soot Storm
+text: At 10th level, you raise a storm of soot.
+automation: text
+---
+id: ember-options:feature/warlock-ember-pact
+name: Ember Pact
+text: |-
+  3rd-level warlock feature
+  You choose a pact of embers.
+  Pact of Flame
+  Your pact burns.
+  Pact of Ash
+  Once you reach 5th level, your pact smoulders.
+automation: text
+---
+id: ember-options:feature/warlock-pact-of-flame
+name: Pact of Flame
+text: Your pact burns.
+automation: text
+---
+id: ember-options:feature/warlock-pact-of-ash
+name: Pact of Ash
+text: Once you reach 5th level, your pact smoulders.
+automation: text
+---
+id: ember-options:feature/warlock-hex-reach
+name: Hex Reach
+text: At 4th level, your hexes reach farther.
+automation: text
+---
+id: ember-options:feature/warlock-sear
+name: Sear
+text: You sear a foe.
+automation: text
+---
+id: ember-options:feature/warlock-sear-2
+name: Sear
+text: You sear a foe again.
+automation: text
+---
+id: ember-options:feature/sootling-soot-lungs
+name: Soot Lungs
+text: You hold your breath for a long time.
+automation: text
+---
+id: ember-options:feature/feat-smokewise
+name: Smokewise
+text: |-
+  Origin Feat
+  You read the shapes of smoke.
+automation: text

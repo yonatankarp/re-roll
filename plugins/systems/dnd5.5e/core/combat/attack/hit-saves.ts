@@ -1,4 +1,4 @@
-import { type Actor, dndEvent, isDead, NS } from "../../state.ts";
+import { type Actor, dndEvent, isDead, NS, shrugsOff } from "../../state.ts";
 import { distanceFeet } from "../../grid.ts";
 import { type SystemEvent } from "#sdk";
 import {
@@ -33,6 +33,8 @@ export function nestedSave(
   const met = deriveStats(target, context);
   if (
     exemptFrom(printed.exempt, target, met) ||
+    // a target immune to it for some hours after a success, as against a werewolf's curse
+    shrugsOff(target, `${action.id}:save`, attacker, context.state) ||
     (printed.only && !exemptFrom(printed.only, target, met)) ||
     (printed.hpAtMost !== undefined &&
       (target.hp <= 0 || target.hp > printed.hpAtMost)) ||
