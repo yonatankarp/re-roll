@@ -9022,6 +9022,71 @@ rider only adds; a rider that softens the attack would have played it stronger t
 - Owed: the rest of the phase spider's Bite (Poisoned for an hour, Paralyzed while Poisoned) is the data's to print;
   a spell's or a feature's `stabilize` is outside this slice.
 
+**#318 and #319: effects tied to a condition, and a condition kept off by immunity to another (2026-12-21).** From
+#318 and #319 (queue #238), book cases re-roll-books#31 and #33. No engine change. #319 has no expected value from the
+oracle: its schema has no `immuneWith` on `applyCondition`, so the values come from the rule text (SRD 5.2.1: a venom's
+"While Poisoned, the target has the Unconscious condition", so a creature immune to Poisoned is never Unconscious from
+it). Saves untouched (spells are content, not saved; `ActiveEffect` unchanged), so the first golden is byte-identical.
+- #318, the rule. An effect the source ties to a condition (the pit fiend's Bite: "While Poisoned, the target can't
+  regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns"; Dominate Beast, Person and
+  Monster: "a telepathic link with the Charmed target") lasts only while the target has that condition from that source,
+  and ends when it ends, whatever ends it (a save, a cure's `conditionRemoved`, immunity, the duration). The sibling is
+  linked to its condition by `immuneWith: <condition>` on the sibling, beside an `applyCondition` of that condition in
+  the same list (one application, so one source); the shape alone (siblings in one `onFail` or `effects` list) cannot
+  tell. In srd52 it misleads on: Command and its monster copies (Prone beside halting and grovelling, each under its own
+  `option`, alternatives, not ties); Power Word Stun (Stunned at `hpAtMost: 150`, the Speed 0 at `hpAbove: 150`,
+  alternatives); the Swallows (behir, kraken, purple worm, remorhaz, tarrasque) and Engulfs (gelatinous cube, shambling
+  mound), which give two or three conditions and tie the damage to being swallowed or engulfed, not to one of them; and
+  instants and ground beside a condition (`drop`, `forcedMove`, `endConcentration`, `zone`, `disperse`, `sendAway`,
+  `slay`), which last no while. So the rule is read on `immuneWith`, and nothing is guessed from the shape.
+- #318, what is affected. srd52: 78 lists give a condition beside another effect (71 `onFail`, 4 `onHit`, 2 `effects`,
+  1 `alsoSelf`); 6 siblings carry the link (Dominate Beast, Person and Monster and the aboleth's Dominate Mind,
+  `controlled` with `immuneWith: charmed`; the pit fiend's Bite, `lingeringDamage` and `noHealing` with `immuneWith:
+  poisoned`). Tied by the text but with no link yet (the data field the books session would add, `immuneWith: <the
+  condition>` on the sibling): bearded devil Beard (`noHealing`, until the poison ends) and bone devil Infernal Sting (`noHealing`, while Poisoned), vrock
+  Spores (`lingeringDamage`, while Poisoned), dretch Fetid Cloud and Stinking Cloud (`actionLimit`, while Poisoned),
+  Contagion (`disadvantage`, while Poisoned), Ensnaring Strike (`lingeringDamage`, while Restrained), Weird
+  (`lingeringDamage`, on a Frightened target), Irresistible Dance (four modifiers, while
+  Charmed), Abjure Foes (`actionLimit`, while Frightened). Books, by count over a scratch copy: 335 such lists (305
+  `onFail`, 19 `effects`, 3 `onHitSave.onFail`, 3 `onHit`, 5 in passives), with 58 `lingeringDamage`, 32 `controlled` and
+  1 `noHealing` siblings, none carrying `immuneWith` yet, and no `applyCondition` carrying it.
+- #318, what plays today: nothing. No reader plays a lasting sibling beside a condition from the same application: a
+  spell's save that deals no damage plays only conditions and rough ground, so any modifier beside them keeps the spell
+  from playing (Dominate, Irresistible Dance, Contagion's failure); a damaging spell leaves its condition off as a rider
+  that is told, and its one played rider (Disadvantage on the next attack) is not tied to one; a feature's save plays
+  damage alone (`onFail` told); a monster's `onHitSave` and save actions are told and left off (the pit fiend's Bite
+  plays its piercing damage alone); and a modifier carrying `immuneWith` is told wherever it is read
+  (`KnownKeys.modifierEffect`), so a linked sibling never plays without its condition. No census or count moves, and
+  nothing plays stronger than printed, so no tie is built yet (rule 5): it is owed to the first slice that plays a
+  sibling.
+- #319, read in `AfflictionFile.kt`: `immuneWith`, one of the conditions, on a failed save's `applyCondition` (a word
+  that is none is refused); `afflictionOf` keeps each condition's in `Afflicts.immuneWith` (given condition to the one
+  it is kept off with). Played in `ConditionImmunity.kt`'s `givenOf`, which `Casting`'s affliction and `SpellWorth`'s
+  worth both read: a target immune to a condition, or to the condition that one is kept off with, is not given it. On a
+  spell's hit (`OnHitFile.kt`) and in a command's Prone (`CommandFile.kt`) it is told and that condition left off
+  (weaker, never stronger); no content writes it there.
+- Tests: `ImmuneWithTest` (5: a made-up venom gives a goblin Poisoned and Unconscious; a goblin immune to Poisoned gets
+  neither; one immune to Unconscious still gets Poisoned; one immune to Poisoned is still Blinded by a venom that also
+  blinds; the judge counts nothing for it at a lone goblin immune to
+  Poisoned); `SpellAfflictionReadTest` (1 more: a condition kept off by immunity to another reads beside it);
+  `HitConditionReadTest` (1 more row) and `CommandReadTest` (1 more): `immuneWith` told there.
+- Mutation (`<scratchpad>/s318/mutants.py`, `run.py`, `out.txt`): 22 and a control in `ConditionImmunity.kt`,
+  `Spell.kt`'s `Afflicts`, `Casting.kt`, `SpellWorth.kt`, `AfflictionFile.kt`, `OnHitFile.kt` and `CommandFile.kt`,
+  counted in this slice's four test classes; 19 killed, the control survived. Survivors: `Afflicts.equals` and
+  `hashCode` without `immuneWith` (value equality, which no behaviour reads apart from the reader tests' comparison;
+  the reader's own loss of it, read as nothing, a wrong key, an empty map, the pair swapped or the first piece's alone,
+  is killed); and the judge dropping `foe.has` (behaviour from before this slice, which its own worth tests hold:
+  `EntangleWorthTest`, `PartyLaughterTest` and `PartySleepTest`).
+- SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged (no shipped content writes `immuneWith` on a condition,
+  and no sibling plays).
+- Owed: (1) the tie itself, with the first slice that plays a sibling beside its condition (a monster's `onHitSave`,
+  the pit fiend's Bite first; D41a's `controlled`): an effect carrying the link ends with its condition from its source
+  on every path, which needs the link kept on `ActiveEffect` (a save addition) and the cure ending the tied effects,
+  since `conditionRemoved` drops only the condition. (2) The same gap for #319's pair once a spell writes it: Lesser
+  Restoration curing Poisoned leaves the Unconscious that is kept off with it until the save, Concentration or the
+  minute ends it (every other way ends the spell's conditions together); no content writes it yet. (3) The books
+  session's `immuneWith` on each tied sibling listed above, and over the books' 335 lists where the text ties them.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

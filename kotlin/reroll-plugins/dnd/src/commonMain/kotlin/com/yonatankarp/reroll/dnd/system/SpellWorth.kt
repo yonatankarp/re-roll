@@ -191,7 +191,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
 
 /**
  * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
- * foe does not have yet and is not immune to, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
+ * foe is given ([givenOf]) and does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
  * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
  * foe must break free of it, else as many rounds as its saves likely take, at most four and at most the fight.
  */
@@ -201,7 +201,7 @@ private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnF
         afflicts.breaksFree != null -> horizon
         else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
     }
-    return afflicts.conditions.filterNot { foe.has(it) || foe.immuneTo(it, rulebook) }.sumOf { condition ->
+    return foe.givenOf(afflicts, rulebook).filterNot { foe.has(it) }.sumOf { condition ->
         hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
     }
 }
