@@ -429,10 +429,12 @@ Deliberate differences:
 - **Well formed is D&D's reader's to say.** The oracle read an encoding through its spell schema (the model's format
   as `targeting`, `resolution`, `upcast`, `cantrip`; mechanics as the spell schema's thirteen keys). The port reads the
   spell it would make through `dnd-files` (`refusalsOf`): the book's facts with the mechanics, or with the encoding as an
-  action's activation (a slot spent past the cantrips). An encoding the reader reads and the old schema refused is
+  action's activation (a slot spent past the cantrips). That is checkPack's structural read of one entry: a reference
+  to another entry, such as a summoned creature's id, is checked only by the checkPack `approve` runs. An encoding the reader reads and the old schema refused is
   taken (targets kept `within` feet of each other); one the reader refuses is rejected with the reader's flaws, and
-  the checks of its own are not run then, as the schema library ran none after a value of the wrong type (an amount
-  with nothing in it is the reader's flaw, where the oracle said `A bonus effect has no amount.`; `{bonus: {}}` still
+  the checks of its own are not run then, as the schema library ran none after a value of the wrong type (dice of
+  `9d9`, which the old schema took as text and the reader refuses, is rejected with the reader's flaw and none of the
+  source checks; an amount with nothing in it is the reader's flaw, where the oracle said `A bonus effect has no amount.`; `{bonus: {}}` still
   reaches that check). `ProvidedSpellTest` pins both. A key a format does not name is told in the schema library's
   words (`Unrecognized key: "x"`, `Unrecognized keys: "a", "b"`), in its order (the inner map's, its refinements, the
   outer map's, then the checks); an encoding that is no map, one neither a map nor null, one with no targeting or
@@ -450,6 +452,11 @@ Deliberate differences:
   none and asked the model, and one that is no map of slugs exits 1; the encodings file is read from any path, as
   `--input` is, where the oracle's storage refused one outside the folder it ran from; a folder but `spells` exits 2
   (`System dnd5.5e can't import "<folder>" yet`), where the oracle threw. The usage line names `--encodings` as needed.
+  The encodings file is read as JSON as the oracle read it (`readJsonValue`), a slug given twice drafted from the one
+  written last, in the first one's place; one that is not JSON exits 1 with its path and the reader's message, where
+  the oracle stopped with a stack trace.
+- **`--check` needs `--input`** (or `--library`) for the book's spell text, where the script found
+  `books/sources/<book>-spells.txt` by itself.
 - **The check** builds with no known class ids (the script used made-up ids for nine classes; no check reads the
   classes) and has no `SHOW=1`: the encoding in plain English is the verifier's, which comes with the model.
 
@@ -459,7 +466,12 @@ Tests, on the invented spell book `kotlin/testing/importer/encodings/` (38 spell
 report and summary, a second run with one draft's status broken and another's hash changed, a run with nothing to
 look at, an invalid spell told in the reader's words, the refusals), `EncodingsCheckTest` (every kind of line, and a
 book with none), `ProvidedSpellTest` (the deliberate differences), `SourceImportTest` (the refusals), and
-`FixtureCoverageTest`'s counts of the book. The book's spells cover each branch of the check, the build and the run:
+`FixtureCoverageTest`'s counts of the book, and `ScrollImportTest`, `importSource` in the importer module through a
+made-up scroll kind (`ScrollSystem`; its expected drafts, summaries and report from the oracle's `importSource` over the
+same kind, `oracle/scrolls.ts`, in `testing/importer/scrolls`): a reviewed scroll lent by the first id that names it
+though rules after it name one too, an encoding taken and one rejected, an unreadable scroll, a duplicate, a scroll the
+reader refuses twice, its flaws joined by `; `, and a second run that makes again a draft with no notes and one whose
+notes are not all text. The book's spells cover each branch of the check, the build and the run:
 each shape problem and each source problem (an effect on a miss among them), a spell of one round that deals damage, a bonus of the caster's modifier alone, every refinement, a reaction to damage and to a hit and one to neither, a
 spell cast after hitting, one of a minute, a ritual, an attack's bonus replaced, a reviewed spell reused with its
 lasting and upcast and a text with the same words in other case and punctuation, one whose text differs, one that is text only, one with no activation lending its upcast, an
@@ -467,6 +479,17 @@ unreadable spell, a duplicate, a spell with no description, and classes the rule
 planted defects 62 killed, eight of them in a second form after the first did not compile; one showed a check that
 could never fail, now taken out; the survivor in the check's `DROPPED` line is equivalent, since notes are dropped only
 from a spell left as text.
+
+Review follow-up: an encodings file giving a slug twice crashed the command (`readYamlValue` refuses a repeated name)
+and one not well formed stopped with a stack trace; both fixed as above, with tests. Ten survivors of the review's own
+mutation pass are killed by new cases, each checked by planting it again: resume taking a draft with no notes or notes
+not all text (`ScrollImportTest`), the last of the rules' ids lent instead of the first, an invalid draft's flaws joined
+by `, `, the leading `1` of a casting time kept (Mind Spark now cast in `1 Action`), a bonus's sign kept in its check (a
+penalty of 2 in `ProvidedSpellTest`), a key for the unreadable spell told as an `EXTRA KEY` (`broken-spell` in the
+check's encodings), the exit of an encodings file with no encodings by slug, a key unknown outside mechanics told
+before one inside them where the reader refuses the mechanics, and `lasting`, `granted` and `rolled` lent only from a
+reviewed spell with an activation (Mended Ward now has a `lasting`). With the two new mutants of the fix (the last
+name not winning, and the file's path left out of a parse error), 12 planted, 12 killed.
 
 **Checked over the books.** The four books with spell encodings and a spell text (Heroes of Faerûn, the Player's
 Handbook, Tasha's, World of Warcraft), each drafted by the oracle and the port into a shelf of its own over
