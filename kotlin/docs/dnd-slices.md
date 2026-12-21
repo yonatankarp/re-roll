@@ -9174,8 +9174,13 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
 - Rules, within each other (`KeptTogether.kt`): the player is offered those in reach (range, not behind Total Cover)
   within the feet of every one picked, so any other is refused (`Not a choice of target now`); taking one back keeps the
   rest. The bot picks from the eligible that belong to the largest set all within the feet of each other, at most the
-  count left (`mostWithin`, every set tried, a `shortcut:` for fights of dozens), then `nextTarget`'s order; `castWorth`
-  weighs it by those picks as #320 does.
+  count left (`mostWithin`), then `nextTarget`'s order; `castWorth` weighs it by those picks as #320 does. The search
+  goes depth first, passing over sets that can't beat the best found. With no set of the count, every set lies in one
+  box N feet across holding fewer than the count, so a 30-foot keeping of nine tries at most about 49 boxes of 2^8 sets
+  for each creature, about C(n, k) at worst. It stops after 20,000 sets with the best found so far (a `shortcut:`).
+  `KeptWithinEachOtherCrowdTest` times 30 goblins in range against nine targets, scattered, packed, and spread so
+  that eight fit in any 30-foot box and nine never do (the hardest of the three). They took about 5, 7 and 22 ms here,
+  against a 2-second limit. None reaches the stop.
 - Rules, sparing the grappled (`Grappling.kt` `spares`): an action printed so is not offered at a creature that has
   the Grappled condition from its monster (`foesInReach`), and its roll in a routine is not made at one (`attackRoll`):
   the crocodile biting the creature it holds makes the Bite alone. Who grapples whom is the Grappled effect's caster.
@@ -9193,6 +9198,10 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
   Tails (`multiattack: 2`), the srd52 giant crocodile and tyrannosaurus rex make Bite and Tail each turn: a census of
   played actions and any adventure fielding them move with that data commit, not this one.
 - Full check (`check --rerun-tasks`) after merging main at 98848c95: 11096 tests, 4 skipped, 0 failed.
+- Validator: PASS on b517e08c. Two tests added for its survivors: a player's weapon still offered at a creature the
+  player grapples (`spares` reading `!= false`), and `WithinEachOther(3)` refused (`SpellSaveTest`). Each was seen to fail
+  against its mutant. The pruning and the 20,000-set stop change no pick in any test. They are kept for time, not
+  results, so planting defects in them is equivalent.
 - Deliberate differences: the old rules had none of these keys, so the data cut each case. Where the data now writes
   them, a Tail spares the creature its monster grapples and Cause Fear's and Elemental Bane's upcast targets stand
   within 30 feet of each other, as printed.

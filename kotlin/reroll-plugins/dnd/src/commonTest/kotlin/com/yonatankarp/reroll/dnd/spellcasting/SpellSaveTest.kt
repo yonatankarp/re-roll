@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // Spells saved against: Sacred Flame (a Dexterity save or 1d8 Radiant, 1d8 more at each tier), and what such a spell
-// cannot be built as.
+// cannot be built as, or its foes kept as.
 
 class SpellSaveTest {
     @Test
@@ -57,6 +57,18 @@ class SpellSaveTest {
                 ),
             )
         }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `foes kept within less than 5 feet of each other cannot be kept so`() {
+        // Given
+        val expected = "Targets kept within reach of each other are kept at least 5 feet off, not 3"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Spell.Resolution.Save.Together.WithinEachOther(3) }.message
 
         // Then
         assertEquals(expected, actual)

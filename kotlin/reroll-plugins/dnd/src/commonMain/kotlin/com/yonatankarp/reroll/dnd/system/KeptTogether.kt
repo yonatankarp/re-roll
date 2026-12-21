@@ -129,16 +129,29 @@ internal fun DndState.keptPool(
 }
 
 /**
- * How many of [kept] and [rest] at most stand all within [feet] of each other, [kept] among them, up to [room].
- * shortcut: tries every set, fine for the handful of foes in a fight; bound it if fights grow to dozens in range.
+ * How many of [kept] and [rest] at most stand all within [feet] of each other, [kept] among them, up to [room]: sets
+ * are tried depth first in the order given, passing over those that could not beat the best found. With no set of
+ * [room], every set lies in one box [feet] across of fewer than [room] creatures, so a 30-foot keeping of nine tries
+ * at most some 49 boxes of 2^8 sets for each creature.
+ * shortcut: past [SETS_TRIED] sets it keeps the best found so far (the first tried is taken greedily in the order
+ * given), so a crowd may count fewer than fit; raise it if the bot is seen to pick a smaller group than fits.
  */
 private fun DndState.mostWithin(feet: Int, kept: List<Actor>, rest: List<Actor>, room: Int): Int {
-    if (kept.size >= room) return room
-    val fits = rest.filter { creature -> kept.all { feetBetween(it, creature) <= feet } }
-    var most = kept.size
-    for ((place, next) in fits.withIndex()) {
-        most = maxOf(most, mostWithin(feet, kept + next, fits.drop(place + 1), room))
-        if (most == room) break
+    var left = SETS_TRIED
+    fun tried(kept: List<Actor>, rest: List<Actor>): Int {
+        left--
+        if (kept.size >= room) return room
+        val fits = rest.filter { creature -> kept.all { feetBetween(it, creature) <= feet } }
+        var most = kept.size
+        for ((place, next) in fits.withIndex()) {
+            // A set from here holds at most the fits left; it can't beat the best once those can't.
+            if (left <= 0 || kept.size + fits.size - place <= most) break
+            most = maxOf(most, tried(kept + next, fits.drop(place + 1)))
+            if (most == room) break
+        }
+        return most
     }
-    return most
+    return tried(kept, rest)
 }
+
+private const val SETS_TRIED = 20_000

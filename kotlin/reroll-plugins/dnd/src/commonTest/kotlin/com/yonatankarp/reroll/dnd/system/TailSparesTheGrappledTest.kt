@@ -26,6 +26,15 @@ private fun theCrocodileBeside(heldBy: ActorId?): DndState = anArena(
     anAlly() to Square(5, 6),
 )
 
+// The fighter on 5,5, its turn, beside a goblin on 5,4 that it grapples or not.
+private fun theFighterBesideAGoblin(held: Boolean): DndState = anArena(
+    thePlayer(SRD_FIGHTER) to Square(5, 5),
+    aGoblin(effects = listOfNotNull(given(Condition.Grappled, by = ActorId.PLAYER).takeIf { held })) to Square(5, 4),
+)
+
+private fun DndState.weaponAttacksOffered(): List<String> =
+    requireNotNull(ARENA_RULES.nextDecision(this)).options.map { it.id.value }.filter { it.startsWith("weapon:") }
+
 private fun DndState.attacksOffered(): List<String> =
     requireNotNull(ARENA_RULES.nextDecision(this)).options.map { it.id.value }.filter { it.startsWith("monster:") }
 
@@ -83,6 +92,18 @@ class TailSparesTheGrappledTest {
 
         // When
         val actual = fight.bitingTheFighter(1, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter's weapons are still offered at the goblin it grapples`() {
+        // Given
+        val expected = theFighterBesideAGoblin(held = false).weaponAttacksOffered()
+
+        // When
+        val actual = theFighterBesideAGoblin(held = true).weaponAttacksOffered()
 
         // Then
         assertEquals(expected, actual)
