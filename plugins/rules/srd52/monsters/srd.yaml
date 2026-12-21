@@ -24839,6 +24839,7 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Hooves' Prone on a Large or smaller target after a 20-foot straight move is left out (weaker).
     - name: Hooves
       activation:
         cost:
@@ -27811,6 +27812,8 @@
   initiative: 5
   multiattack: 2
   actions:
+    # shortcut: a target the dagger drops to 0 Hit Points becomes Stable, but its Poisoned and the Paralyzed that lasts
+    # while it is Poisoned, for 1 hour, are left out (weaker).
     - name: Umbral Dagger
       activation:
         cost:
@@ -27834,7 +27837,8 @@
             - amount:
                 dice: 3d4
               type: necrotic
-          onHit: []
+          onHit:
+            - kind: stabilize
           onMiss: []
     - name: Umbral Dagger (ranged)
       activation:
@@ -27842,13 +27846,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d4
@@ -27859,7 +27864,8 @@
             - amount:
                 dice: 3d4
               type: necrotic
-          onHit: []
+          onHit:
+            - kind: stabilize
           onMiss: []
   text: |-
     Medium or Small Humanoid, Neutral Evil
@@ -27917,10 +27923,12 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two claws hold two (weaker)
     - name: Claw
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -27946,6 +27954,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: maxhp-drain-hit: Bite's Hit Point maximum loss by its Necrotic damage, and the vampire regaining that
+    # many Hit Points, are left out (weaker): drainMaxHp takes all the save's damage, the Piercing too (stronger).
     - name: Bite
       activation:
         cost:
@@ -28039,10 +28049,12 @@
   initiative: 14
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two hands hold two (weaker)
     - name: Grave Strike
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -28073,6 +28085,8 @@
           onMiss: []
       shapes:
         - vampire
+    # shortcut: maxhp-drain-hit: Bite's Hit Point maximum loss by its Necrotic damage, and the vampire regaining that
+    # many Hit Points, are left out (weaker): drainMaxHp takes all the save's damage, the Piercing too (stronger).
     - name: Bite
       activation:
         cost:
@@ -28107,7 +28121,13 @@
       shapes:
         - bat
         - vampire
+    # Charm Person as the srd52 spell, but 24 hours (here 1 hour, as the fight is shorter) and the vampire's Bite doesn't
+    # end it; any damage ends it here (weaker), and the Bite doesn't take a Charmed target as willing (weaker).
     - name: Charm Person
+      # In mist form it can take no actions, so these are its other forms only.
+      shapes:
+        - vampire
+        - bat
       recharge: 5
       activation:
         cost:
@@ -28125,6 +28145,7 @@
           dc:
             base: 17
             add: []
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
@@ -28203,11 +28224,52 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Halt
               - kind: applyCondition
                 condition: prone
                 duration: instantaneous
-                repeatSave: false
-                endsOnDamage: false
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  toward: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Approach
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  dash: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Flee
+              - kind: drop
+                option: Drop
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Drop
             onSuccess: []
   shapes:
     - name: vampire
@@ -28467,13 +28529,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d6
@@ -28542,13 +28605,14 @@
           - action
         targeting:
           creatures: 1
-          range: 100
+          range: 400
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 100
           damage:
             - amount:
                 dice: 2d10
@@ -28687,46 +28751,10 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    - name: Whelm
-      recharge: 4
-      activation:
-        cost:
-          - action
-          - resource: recharge:whelm
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-        resolution:
-          kind: save
-          ability: str
-          dc:
-            base: 15
-            add: []
-          damage:
-            - amount:
-                dice: 4d8
-                bonus:
-                  base: 4
-                  add: []
-              type: bludgeoning
-          onSuccessDamage: half
-          onFail:
-            - kind: applyCondition
-              condition: grappled
-              maxSize: large
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              maxSize: large
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onSuccess: []
+    # shortcut: in-own-space: Whelm is left out (weaker): it reaches only creatures in the elemental's own space, and no
+    # targeting field limits it to them, so it would take a creature beside the elemental (stronger). Its grapple of one
+    # Large or two smaller creatures, the Restrained, suffocation and 2d8 at the start of the elemental's turns, and
+    # another creature's DC 14 Strength (Athletics) check to pull a target out go with it.
   text: |-
     Large Elemental, Neutral
     AC 14 Initiative +2
@@ -28749,9 +28777,9 @@
   ac: 15
   hp: 135
   speed: 30
+  # Climb 30 is the bear form's only (its shape); the true form doesn't climb.
   speeds:
     walk: 30
-    climb: 30
   abilities:
     str: 19
     dex: 10
@@ -28764,6 +28792,7 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: the Bite that may replace one of the two attacks takes its own action (weaker).
     - name: Bite
       activation:
         cost:
@@ -28841,13 +28870,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 20
           damage:
             - amount:
                 dice: 3d6
@@ -28978,6 +29008,7 @@
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: the Gore that may replace one of the two attacks takes its own action (weaker).
     - name: Gore
       activation:
         cost:
@@ -29055,13 +29086,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 30
           damage:
             - amount:
                 dice: 3d6
@@ -29074,6 +29106,8 @@
       shapes:
         - humanoid
         - hybrid
+    # shortcut: charge: Tusk's extra 2d6 Piercing and Prone on a Medium or smaller target after a 20-foot straight move
+    # are left out (weaker).
     - name: Tusk
       activation:
         cost:
@@ -29194,6 +29228,7 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: the Bite that may replace one of the two attacks takes its own action (weaker).
     - name: Bite
       activation:
         cost:
@@ -29268,13 +29303,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 30
           damage:
             - amount:
                 dice: 1d6
@@ -29379,14 +29415,10 @@
     cha: 11
   proficiency: 2
   saves: []
-  passives:
-    - kind: bonusTactics
-      tactics:
-        - dash
-      safe: true
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: the Bite that may replace one of the two attacks takes its own action (weaker).
     - name: Bite
       activation:
         cost:
@@ -29461,13 +29493,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 2d8
@@ -29529,14 +29562,26 @@
       speed: 30
       speeds:
         walk: 30
-      passives: []
+      # Prowl: a move up to its Speed without provoking Opportunity Attacks, in tiger or hybrid form only; the Hide at
+      # its end is left out (weaker).
+      passives:
+        - kind: bonusTactics
+          tactics:
+            - dash
+          safe: true
       multiattack: true
     - name: tiger
       size: large
       speed: 40
       speeds:
         walk: 40
-      passives: []
+      # Prowl: a move up to its Speed without provoking Opportunity Attacks, in tiger or hybrid form only; the Hide at
+      # its end is left out (weaker).
+      passives:
+        - kind: bonusTactics
+          tactics:
+            - dash
+          safe: true
       multiattack: true
   text: |-
     Medium or Small Monstrosity (Lycanthrope), Neutral
@@ -29575,6 +29620,7 @@
   initiative: 4
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: the Bite that may replace one of the two attacks takes its own action (weaker).
     - name: Bite
       activation:
         cost:
@@ -29649,13 +29695,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 2d8
@@ -37006,6 +37053,8 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Hooves' extra 2d4 Bludgeoning and Prone on a Large or smaller target after a 20-foot straight
+    # move are left out (weaker).
     - name: Hooves
       activation:
         cost:
