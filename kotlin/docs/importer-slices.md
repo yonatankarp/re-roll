@@ -733,6 +733,20 @@ the oracle's reads and each entry's YAML (`companions/ember-kennel.companions.js
 `oracle/companions.ts`), the fixture guard counting its 6 companions (`CompanionsTest`, `FixtureCoverageTest`,
 `ParseCommandTest`).
 
+No deliberate difference. **Checked over the books.** `parse --kind companions` over the 32 saved pages, the oracle's
+command and the port's each into a shelf of its own: 44 drafts over 7 pages (phb 15, tashas-cauldron 16, basic-rules 5,
+arcana-unleashed 4, eberron-forge-of-the-artificer 2, dmg 1, ravenloft-horrors-within 1), every draft file and every
+summary identical byte for byte, none invalid.
+
+Mutation pass: 28 defects planted (the title from the paragraph only or the paragraph after an empty heading, the
+title paragraph kept in the lines, no hit points, no title or printed numbers taken, the size anywhere in the line,
+without a word end, from the last line or in its case, older score names untrimmed or in their case, tables before or
+merged with older divs, table names in one case or unanchored, a score unanchored or from the third cell, the first of
+two scores kept, a label left on its line or without its space, armour class by AC only, the last line of a label, the
+text of the lines only, a monster's id, the size after the numbers, a note on each, and the folder not wired), each run
+over all of `importer-dnd`'s tests: all 28 killed, each by a test naming its behaviour as well as the whole-page YAML
+and parse tests.
+
 ## The parse command: classes, origins, equipment and companions
 
 `parse --plugin <id> --kind <folder> (--input <page> | --library <book>) [--requires <id>] [--books <folder>]` writes
