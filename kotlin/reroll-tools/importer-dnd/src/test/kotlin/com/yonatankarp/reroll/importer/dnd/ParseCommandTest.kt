@@ -168,6 +168,26 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The oracle told why a required plugin did not load (its manifest's issues); the port tells only that it is
+    // missing, a Selection.Finding's data-class text, so the reason is lost.
+    @Test
+    fun `a required plugin whose manifest cannot be read is told by its manifest's issues`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: broken, version: ^1 }\ndistribution: shipped\n"),
+            others = mapOf("plugins/rules/broken/plugin.yaml" to "id: broken\nkind: rules\nversion: nope\n"),
+        )
+        val expected = 1 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.code to told.err.lines().any { it.startsWith("[broken] plugins/rules/broken/plugin.yaml: ") } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `rules a book requires that cannot be read are told and exit 1 writing nothing`() {
         // Given
