@@ -1785,8 +1785,11 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
-    # shortcut: one creature swallowed at a time (oneTarget). Total Cover and the regurgitation after 30 damage in a
-    # turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the behir dies.
+    # shortcut: swallow: Total Cover inside the behir and the regurgitation aren't played (the accepted swallow
+    # exception). It swallows only a creature its own Constrict grapples (afflicted), one at a time (oneTarget). The
+    # hold lasts at most 1 minute and ends at once if the behir is Incapacitated or dies (casterIncapacitated; the
+    # book frees it only on death, weaker). It ends the Constrict's Restrained, which would otherwise outlast the
+    # behir, before the swallow's own.
     - name: Swallow
       activation:
         cost:
@@ -1811,18 +1814,22 @@
           onFail:
             - kind: removeCondition
               condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -1834,6 +1841,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   text: |-
     Huge Monstrosity, Neutral Evil
@@ -10793,16 +10801,16 @@
     # ends, so a second use can't renew it (weaker). The possession is the target's Incapacitated for at most 1 minute,
     # ending once the ghost is Incapacitated or destroyed (casterIncapacitated, checked as a turn ends): the ghost
     # doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's Speed or
-    # physical modifiers (weaker). The end when the body drops to 0 Hit Points isn't played: a target dropped to 0 and
-    # healed stays Incapacitated until the minute or the ghost ends it (stronger edge, no field). Ending it on an
-    # Incapacitated ghost also ends the failure's 24-hour immunity (same source), so a ghost that recovers can possess
-    # that target again (stronger edge). Etherealness is left out (weaker).
+    # physical modifiers (weaker). It ends when the body takes any damage, not only when it drops to 0 Hit Points
+    # (weaker; no field ends it at 0, and a target dropped to 0 and healed would stay Incapacitated). It is 1/Day, not
+    # Recharge 6 (weaker): ending it on an Incapacitated ghost also ends the failure's 24-hour immunity (same source), so
+    # a recharged ghost could possess that target again. Etherealness is left out (weaker).
     - name: Possession
-      recharge: 6
+      perDay: 1
       activation:
         cost:
           - action
-          - resource: recharge:possession
+          - resource: day:possession
         targeting:
           creatures: 1
           range: 5
@@ -10823,7 +10831,7 @@
               duration:
                 minutes: 1
               repeatSave: false
-              endsOnDamage: false
+              endsOnDamage: true
               casterIncapacitated: true
             - kind: modifier
               modifier:
@@ -21437,15 +21445,18 @@
               type: poison
           onHit: []
           onMiss: []
-    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
-    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
-    # worm dies (the accepted swallow exception).
+    # shortcut: swallow: Total Cover inside the worm and the regurgitation aren't played (the accepted swallow
+    # exception). It swallows only a creature its own Bite grapples (afflicted), one at a time (oneTarget; the book
+    # allows three, weaker). The hold lasts at most 1 minute and ends at once if the worm is Incapacitated or dies
+    # (casterIncapacitated; the book frees it only on death, weaker). It ends the Bite's Restrained, which would
+    # otherwise outlast the worm, before the swallow's own.
     - name: Swallow
       activation:
         cost:
           - bonusAction
+        oneTarget: true
         targeting:
-          creatures: 3
+          creatures: 1
           range: 5
           side: enemy
           targetConditions:
@@ -21463,18 +21474,22 @@
           onFail:
             - kind: removeCondition
               condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -21486,6 +21501,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   text: |-
     Gargantuan Monstrosity, Unaligned
@@ -22721,15 +22737,18 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
-    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
-    # remorhaz dies (the accepted swallow exception).
+    # shortcut: swallow: Total Cover inside the remorhaz and the regurgitation aren't played (the accepted swallow
+    # exception). It swallows only a creature its own Bite grapples (afflicted), one at a time (oneTarget; the book
+    # allows two, weaker). The hold lasts at most 1 minute and ends at once if the remorhaz is Incapacitated or dies
+    # (casterIncapacitated; the book frees it only on death, weaker). It ends the Bite's Restrained, which would
+    # otherwise outlast the remorhaz, before the swallow's own.
     - name: Swallow
       activation:
         cost:
           - bonusAction
+        oneTarget: true
         targeting:
-          creatures: 2
+          creatures: 1
           range: 5
           side: enemy
           targetConditions:
@@ -22747,18 +22766,22 @@
           onFail:
             - kind: removeCondition
               condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -22773,6 +22796,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   text: |-
     Huge Monstrosity, Unaligned
@@ -26924,16 +26948,23 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+    # shortcut: swallow: Total Cover inside the tarrasque and the regurgitation aren't played (the accepted swallow
+    # exception). It swallows only a creature its own Bite grapples (afflicted), one at a time (oneTarget; the book
+    # allows six, weaker). The hold lasts at most 1 minute and ends at once if the tarrasque is Incapacitated or dies
+    # (casterIncapacitated; the book frees it only on death, weaker). It ends the Bite's Restrained, which would
+    # otherwise outlast the tarrasque, before the swallow's own.
     - name: Swallow
       activation:
         cost:
           - bonusAction
+        oneTarget: true
         targeting:
-          creatures: 6
+          creatures: 1
           range: 5
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: large
         resolution:
           kind: save
@@ -26946,18 +26977,22 @@
           onFail:
             - kind: removeCondition
               condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -26969,6 +27004,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   legendaryResistance:
     perDay: 6
@@ -33054,7 +33090,7 @@
   proficiency: 3
   saves: []
   initiative: -1
-  multiattack: 2
+  multiattack: 1
   actions:
     - name: Bite
       activation:
@@ -33092,37 +33128,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: Tail may still target the creature the Bite holds (no field bars a target held by the same
-    # creature), stronger: the book forbids it.
-    - name: Tail
-      activation:
-        cost:
-          - action
-        targeting:
-          creatures: 1
-          range: 10
-          side: enemy
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 8
-          damage:
-            - amount:
-                dice: 3d8
-                bonus:
-                  base: 5
-                  add: []
-              type: bludgeoning
-          onHit:
-            - kind: applyCondition
-              condition: prone
-              maxSize: large
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onMiss: []
+    # shortcut: Tail is left out (weaker): no field keeps it off the creature the Bite holds, which the book forbids,
+    # so it makes the Bite alone (multiattack 1).
   text: |-
     Huge Beast, Unaligned
     AC 14 Initiative -1
@@ -33396,58 +33403,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: swallow: Total Cover inside the frog isn't played (the accepted swallow exception). The hold lasts to the
-    # end of the frog's next turn and ends at once if the frog is Incapacitated or dies (casterIncapacitated; the book
-    # frees it only on death, weaker); the 2d4 Acid lands once, at the end of the target's turn rather than the frog's,
-    # the target's turn always falling first: it still lands when the frog dies on or after that turn and before the end
-    # of its own (stronger, swallow exception; no field for the frog's turn end). The disgorge's Prone and the crawl
-    # out of the corpse are left out (weaker). One swallowed at a time (oneTarget). Stronger edge: Bite stays usable
-    # on the frog's next turn while it holds a target (no field bars an action while swallowing).
-    - name: Swallow
-      activation:
-        cost:
-          - action
-        oneTarget: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          targetConditions:
-            - grappled
-          afflicted: Bite
-          maxSize: small
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: removeCondition
-              condition: grappled
-            - kind: applyCondition
-              condition: blinded
-              duration:
-                until: yourNextTurnEnd
-              repeatSave: false
-              endsOnDamage: false
-              casterIncapacitated: true
-            - kind: applyCondition
-              condition: restrained
-              duration:
-                until: yourNextTurnEnd
-              repeatSave: false
-              endsOnDamage: false
-              casterIncapacitated: true
-            - kind: modifier
-              modifier:
-                kind: lingeringDamage
-                when: turnEnd
-                damage:
-                  - amount:
-                      dice: 2d4
-                    type: acid
-                once: true
-              duration:
-                until: yourNextTurnEnd
-              casterIncapacitated: true
+    # shortcut: Swallow is left out (weaker): no field bars Bite while the frog holds a swallowed target, so the frog
+    # would bite again on turns the book leaves it unable to. Its Bite still grapples.
   text: |-
     Medium Beast, Unaligned
     AC 11 Initiative +1
@@ -34197,58 +34154,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: swallow: Total Cover inside the toad isn't played (the accepted swallow exception), and the hold lasts
-    # at most 1 minute. It ends at once if the toad is Incapacitated or dies (casterIncapacitated; the book frees it
-    # only on death, weaker). The acid lands at the end of the target's turns rather than the toad's, never more often
-    # than printed (the book's first lands as the swallowing turn ends, and a tick runs before the end check). The
-    # crawl out of the corpse is left out. One
-    # swallowed at a time (oneTarget). Stronger edge: Bite stays usable while the toad holds a target (no field bars
-    # an action while swallowing).
-    - name: Swallow
-      activation:
-        cost:
-          - action
-        oneTarget: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          targetConditions:
-            - grappled
-          afflicted: Bite
-          maxSize: medium
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: removeCondition
-              condition: grappled
-            - kind: applyCondition
-              condition: blinded
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-              casterIncapacitated: true
-            - kind: applyCondition
-              condition: restrained
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-              casterIncapacitated: true
-            - kind: modifier
-              modifier:
-                kind: lingeringDamage
-                when: turnEnd
-                damage:
-                  - amount:
-                      dice: 3d6
-                    type: acid
-                once: false
-              duration:
-                minutes: 1
-              casterIncapacitated: true
+    # shortcut: Swallow is left out (weaker): no field bars Bite while the toad holds a swallowed target, so the toad
+    # would bite again on turns the book leaves it unable to. Its Bite still grapples.
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
