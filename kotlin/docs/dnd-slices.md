@@ -8829,10 +8829,13 @@ sealed interface RulesRead {
   reaches `entry` already filled by the reader, so it is written filled from the entry it plays as, and a version of
   an item as the rules make it. Owed: the parsed maps of every entry stay held as long as the `Read` is (the books
   session drops `WrittenEntries.kt` once it switches). Tests: `RulesReadTest` +2 (the missing plugin worded; the
-  scan's issue of a plugin that loads after it), `RulesWrittenTest` (4: a spell's keys as written, a twin filled
-  under its own id and name, a replaced id written as its replacement, an id not read written nowhere). Mutation
+  scan's issue of a plugin that loads after it), `RulesWrittenTest` (7: a spell's keys as written, a twin filled
+  under its own id and name, a replaced id written as its replacement, an item's version as the rules make it, a
+  monster's keys as written, gear the rules play in full, an id not read written nowhere). Mutation
   (`<scratchpad>/s299-impl/mutate.sh`, `mutants.py`, `mutants.log`): 13 and a control in `RulesRead.kt`, all killed
-  in `RulesReadTest` or `RulesWrittenTest`, the control survived.
+  in `RulesReadTest` or `RulesWrittenTest`, the control survived. The validator's survivors (wrapping skipping
+  `monsters` or `equipment`, or keeping only entries with something not played) are killed by the three tests added
+  after (`fix2.log`), the control surviving.
 
 **IR10: whether a spell does something, and an activation scaled by a step, public for the importer (2026-12-21).**
 From `re-roll-coord/REMAINING.md` section 8, item IR10, the books session's request for the Kotlin importer's

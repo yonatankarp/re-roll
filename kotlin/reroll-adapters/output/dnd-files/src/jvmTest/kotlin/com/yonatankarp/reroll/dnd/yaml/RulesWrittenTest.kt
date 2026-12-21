@@ -50,6 +50,49 @@ class RulesWrittenTest {
     }
 
     @Test
+    fun `a version of an item another entry names is written with the keys the rules make it with`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_BLADE_GRANTED))
+        val expected = "Blade, +2"
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().written(contentId("tome:item/blade-plus--2"))
+            ?.get("name").let { it as? Yaml.Text }?.text
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster is written as its file writes it`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_HOUND))
+        val expected = listOf(
+            "id", "name", "ac", "hp", "speed", "abilities", "proficiency", "initiative", "creatureType", "actions",
+        )
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().written(contentId("tome:monster/hound"))?.entries?.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item the rules play in full, nothing in it told as not played, is written as its file writes it`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_ROPE))
+        val expected = "Rope"
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().written(contentId("tome:item/rope"))
+            ?.get("name").let { it as? Yaml.Text }?.text
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an id no plugin read holds is written nowhere`() {
         // Given
         val shelf = aShelfOf(aTome(), aLore())
@@ -68,3 +111,11 @@ private const val GLIMMER = "- { id: lore:spell/glimmer, playsAs: tome:spell/glo
 
 /** The lore's errata of the tome's Glow, which replaces it. */
 private val GLOW_ERRATA = GLOW.replace("id: tome:spell/glow, name: Glow,", "id: lore:spell/glow-errata, replaces: tome:spell/glow, name: Glow Errata,")
+
+/** The tome's hound, a stat block of a beast with a claw. */
+private val A_HOUND = mapOf(
+    "monsters/core.yaml" to "- ${aStatBlock("actions: [$A_CLAW]").replace("'a:monster/x', name: X", "tome:monster/hound, name: Hound")}\n",
+)
+
+/** The tome's rope, plain gear the rules play in full. */
+private val A_ROPE = mapOf("equipment/core.yaml" to "- { id: tome:item/rope, name: Rope, type: gear, text: T }\n")
