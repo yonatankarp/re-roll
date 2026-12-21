@@ -622,7 +622,7 @@ Deviations (D6 as built, branch `claude/kotlin-dnd-rules`; survey `survey-dnd-d6
   `itemBonus`, `classIds`/`classAbility`, riders or extra damage. It gives a `Weapon.Attack` (ability, proficient,
   range, normal range, `Damage`) rather than an `Activation`, which D8 builds; TS's `reach: true` targeting flag is
   not kept (the range is 10 then) until a reader needs it. `Weapon.thrown` is `thrownActivation` with no passives (no
-  Long Shots, no phb:feat/thrown-weapon-fighting) and no magic throw. `Weapon.unarmedStrike` drops TS's `unarmed: true` flag
+  phb:feat/sharpshooter, no phb:feat/thrown-weapon-fighting) and no magic throw. `Weapon.unarmedStrike` drops TS's `unarmed: true` flag
   (its readers are Martial Arts and dmg:item/wraps-of-unarmed-power).
 - Deliberate differences: a weapon has a range exactly when it has Ammunition or Thrown (TS: optional, and an
   Ammunition weapon without one reaches 80 feet), and a range is at least 5 feet with the long range at least the
@@ -958,7 +958,7 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   - `armorDexMax` passives, `acFormula`s (Mage Armor, Unarmored Defense) and other flat AC bonuses: the slice that plays
     the first feature or effect granting one (D21 for Mage Armor). Unarmored Defense: done ("Unarmored Defense",
     2026-12-12).
-  - Armour and weapon training from feats (Lightly/Moderately/phb:feat/heavily-armored, phb:feat/martial-weapon-training): the slice
+  - Armour and weapon training from feats (phb:feat/lightly-armored, phb:feat/moderately-armored, phb:feat/heavily-armored, phb:feat/martial-weapon-training): the slice
     that models those feats.
   - Armour training from a class feature: Divine Order's Protector, which trains a cleric with heavy armour, is not
     modelled. The old engine's cleric with no answer to Divine Order is trained in chain mail and casts in it; the
@@ -1599,7 +1599,7 @@ Owed by later slices (from D13):
   that plays features' uses. No D13 test fails a check above level 1 for that reason.
 - The rest of TS's check pipeline, each with the content that needs it: Advantage and Disadvantage modifiers on checks
   (`hasFlag`, zones), tool checks and tool proficiency (D22), scene aids and chance items, `with` (whom a check is made
-  with), Halfling Luck's rerolled ones, Lucky, Reliable Talent and score floors, Jack of All Trades, check bonuses and
+  with), Halfling Luck's rerolled ones, phb:feat/lucky, Reliable Talent and score floors, Jack of All Trades, check bonuses and
   dice from effects (Guidance, Bless), other rescues, Help, once-only bonuses and natural-one passives.
 - Passed on, not done here (each was assigned to D13 before the plan was cut this way): D8's action cost and D9a's
   targeting and range on known actions, the `ArmorClass` type decision, and the Champion's Improved Critical: D16,
@@ -2342,9 +2342,9 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d18b.py`, outputs `mu
   - A monster's check reads no skills: the stat blocks modelled print none (the goblin warrior's Stealth is its
     Dexterity), so `Monster` holds no skills until a stat block that prints them is played.
   - Not played: a character's Bonus Action Hide (Cunning Action, D24), phb:feat/skulker's and the Cloak of Elvenkind's edges,
-    Naturally Stealthy (no pregen is a halfling), Nature's Mantle, light and darkness (`seeing` none, `lightAt`), the
-    hidden mark's Stealth total (read only by Search, D27, and Supreme Sneak), Tag Team's swap, heroes-of-faerun:background/harper's ranges and
-    riders, Understanding of Death, Bonus Action Help, Returning weapons, phb:feature/fighter-eldritch-knight-war-bond's summoning, and the Light
+    Naturally Stealthy (no pregen is a halfling), dmg:item/nature-s-mantle, light and darkness (`seeing` none, `lightAt`), the
+    hidden mark's Stealth total (read only by Search, D27, and Supreme Sneak), heroes-of-faerun:feat/emerald-enclave-fledgling's swap, heroes-of-faerun:background/harper's ranges and
+    riders, arcana-unleashed:feat/arcane-undertaker, Bonus Action Help, Returning weapons, phb:feature/fighter-eldritch-knight-war-bond's summoning, and the Light
     property's `light:` turn mark a throw or stab writes (with the Light property's extra attack, D19). The monsters'
     Search, which TS offers once a party member is hidden, is D27's.
   - The wizard with no dagger at hand makes an Opportunity Attack with its Unarmed Strike, where TS spares it for its
@@ -2547,7 +2547,7 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d19c.py`, outputs `mu
     id; the content adapter grants it.
   - Sizes are not modelled, so a Grapple or Shove may target any foe (TS: no more than one size larger; every modelled
     stat block is). A monster grapple's printed escape DC and reach wait for stat blocks whose actions grapple.
-  - Not played: phb:feat/dual-wielder, phb:feat/crossbow-expert's light crossbow, Pole Strike, Hew, the Attack action's traded attacks
+  - Not played: phb:feat/dual-wielder, phb:feat/crossbow-expert's light crossbow, phb:feat/polearm-master's extra attack, phb:feat/great-weapon-master's extra attack, the Attack action's traded attacks
     (`strike`), Powerful Build's and the like's Advantage to escape, Freedom of Movement's slip.
 - Earlier slices' tests changed: the player's turns beside a foe now end with grappling and shoving
   (`AttackChoiceTest`, `TurnDecisionTest`, `MovingTurnTest`, `StandUpTest`, `TacticChoiceTest`, `FleeChoiceTest`,
@@ -2773,7 +2773,7 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d20b.py`, outputs `mu
     `Amount.doubledAverage`, halved.
   - Not played, as no modelled content reaches it: save and area damage (the darts of Magic Missile came with
     D21b), Sneak Attack (not modelled at all; TS counts it for a rogue with an ally beside the target), riders and
-    damage bonuses, on-hit saves, a prone-on-hit routine, Eye Rays and
+    damage bonuses, on-hit saves, a prone-on-hit routine, monster-manual:monster/beholder's rays and
     their holds, legendary actions, pack tactics, Steady Aim, zones and flags beyond Vex, Sap and Help, familiars, and
     fog (TS weighs only the foes the party sees, and lowers the share again as the fog lifts).
   - A levelled spell always counts as affordable: no levelled spell is cast yet, so no slot is ever spent.
@@ -3519,8 +3519,8 @@ Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`,
     has none to end; the slice that brings an effect outlasting a fight brings `lingers` and what rests do to it.
   - No rest in a fight and the 24-hour wait's label belong to the offer (S10); `sinceLongRest` is what the wait
     will read ("hours since the last long rest").
-  - Not modelled, each with its slice: a Chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
-    regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, Decanting's item,
+  - Not modelled, each with its slice: phb:feat/chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
+    regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, astarions-book:feat/vampire-s-plaything's item,
     phb:feature/wizard-diviner-portent, familiars and companions found again (D26), shorter long rests (`restHours`, Trance), Memorize Spell's
     swaps, a long rest's `keepHp` and `exhaustionFloor` (D42). No SRD pregen has any of them.
 - Tests: 68 new (`RestedTest` 6, `SinceLongRestTest` 2, `ResourceKindsTest` 5, `ShortRestStepTest` 13, `HitDieTest`
@@ -4460,7 +4460,7 @@ with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d27.py`, outputs `mutate-dnd-d
   - Search's DC is the lowest total with no floor of 15, as TS: every total is 15 or more, since only a success hides.
   - Not played, as no modelled content has them: Alarm's and a Faithful Hound's `alert` (the party not caught), Bonus
     Action Search, ravenloft-horrors-within:feat/sharp-eye and other `keen` checks, the Cloak of Elvenkind's second roll at Disadvantage, phb:feat/skulker,
-    Naturally Stealthy, Shrouding Spells' `hideNow`, Haste's Hide, Nature's Mantle (`dimHide`), and Supreme Sneak's
+    Naturally Stealthy, arcana-unleashed:feat/spell-subterfuge's `hideNow`, Haste's Hide, dmg:item/nature-s-mantle (`dimHide`), and Supreme Sneak's
     Stealth total on the attack and its Stealth Attack.
   - Study (handed to D27 by D18a) is not built. Its check only reports what is learned, and choosing the skill needs a
     monster's creature type, which `Monster` does not model; the srd52 cleric's Arcana also needs Divine Order (D24c).
@@ -4535,7 +4535,7 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d28a.py`, outputs `mu
   - Not played, as no modelled content has them: zones (Darkness, Fog Cloud and the like, `obscuring`, `hazed`), light
     a creature or spell sheds (`lit`, `glows`, `shaded`, `revealed`), `sightLimit`, Devil's Sight, seeing one's own
     Darkness, X-ray vision, See Invisibility and True Seeing's effects, `outlined`, phb:feature/ranger-gloom-stalker-umbral-sight, the swallowed
-    attacker's `inside`, `whereItWorks` and Nature's Mantle's `dimHide`, and senses from companions' text and from
+    attacker's `inside`, `whereItWorks` and dmg:item/nature-s-mantle's `dimHide`, and senses from companions' text and from
     feats or items (phb:feat/blind-fighting, Goggles of Night).
 - Earlier slices' code changed: Opportunity Attacks ask each foe whether it sees the mover, where Invisible was asked
   once for all; `mayHide` takes the rulebook. `SrdMonsters.goblinWarriorPrinting(text)` and
@@ -7757,10 +7757,10 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
 | Ability check (`rollCheck`) | effects, passives, Poisoned, Frightened, armour | d20(s), nothing after; a rescue's dice only after a failed total | `checkBonus` | in `checkBonus` | the rescue (Tactical Mind), drawn after the template returns |
 | Initiative (`startFight`) | Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
 
-- Not played yet, so in no row: a Lucky or Halfling reroll, xanathars-guide:feat/elven-accuracy's third die, Guidance's or a Bardic
+- Not played yet, so in no row: a phb:feat/lucky or Halfling reroll, xanathars-guide:feat/elven-accuracy's third die, Guidance's or a Bardic
   Inspiration die. Two differences to settle when they are ported, reported and not changed: the old game adds
   effects' dice to checks (its `rollBonus` of kind checks), which here has no kind yet and would go through `adds`;
-  and it rolls a low Initiative d20 again (Survivor's Hypervigilance, `start.ts`), a second draw between the d20 and
+  and it rolls a low Initiative d20 again (ravenloft-horrors-within:feat/survivor, `start.ts`), a second draw between the d20 and
   the bonus that the template cannot express as it stands.
 - Every site applied the penalty before, and the old game's saves (`saves.ts`), death saves, checks, attack rolls and
   Initiative take it off too; no rules bug found. The old game also takes it off a monster's Initiative, which
@@ -7804,7 +7804,7 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
     `D20RollTest`, `D20RollSeededTest`, `D20TestRollTest`, `InitiativeTest` and `InitiativeRowTest`. 12 are killed.
     The one left, the hero card showing `build.initiative`, is equivalent: the hero a card shows is being made and
     has no Exhaustion.
-- Owed, for the slices that port them (the owner, 2026-12-13: record, no change): Survivor's Hypervigilance rolls a
+- Owed, for the slices that port them (the owner, 2026-12-13: record, no change): ravenloft-horrors-within:feat/survivor rolls a
   low Initiative d20 again, a second draw between the d20 and the bonus that `rollD20Test` cannot make as it stands;
   and the old game adds effects' dice to ability checks (its `rollBonus` of kind checks, as Guidance), which needs a
   `RollBonus.Roll` for checks handed to `rollCheck`'s `adds`.
@@ -8184,17 +8184,17 @@ as far. Tests: `EquipmentReadTest` (a bow with no range: 80 feet, no normal rang
 pinned before is now read; a thrown weapon, and one thrown and firing, with no range refused). Refusals: 74 before, 61
 after (the 9 weapons and 4 references to them).
 
-A4, dice as many as an ability's modifier (`diceCount: mod:wis`, phb:subclass/druid-circle-of-the-sea's Ocean Spray, four activations):
+A4, dice as many as an ability's modifier (`diceCount: mod:wis`, phb:feature/druid-circle-of-the-sea-wrath-of-the-sea, four activations):
 told at `diceCount`, as the other ways of rolling dice the rules do not play are; any other word still goes to the
 scaling numbers and is refused when it is none (`mod:luck`). Owed: playing it (the modifier, at least 1, as the
-count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Ocean Spray's `afterUse`, `oncePerTurn`
+count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since that feature's `afterUse`, `oncePerTurn`
 and forced move leave it out anyway. The whole amount is left off where it is told, bonus and all, since one set of
 the dice would give less than is written: an activation's healing and damage already were, by their own guard, and
 an item's `healing`, which has none, now is too. Tests: `FormulaTest` (told; an item's healing left off, with and
 without a bonus; an unknown ability refused). Refusals: 61 before, 55 after (the 4 and the subclass's 2 references to
 the features).
 
-A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, arcana-unleashed:feature/wizard-transmuter-master-transmuter's Panacea, its amount
+A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, arcana-unleashed:feature/wizard-transmuter-master-transmuter, its amount
 written empty): told at `halfMax`, its amount left unchecked (and told when it writes something), as a spell's healing
 to the full maximum already is; the activation is left out. An empty amount with no `halfMax` is still refused. Tests:
 `HalfMaxHealReadTest` (4). Refusals: 55 before, 52 after (2 and the subclass's reference).
@@ -8601,7 +8601,7 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   save, if any, then takes the whole, half rounded down, or none, through its defences and the party's share of
   damage, kept to its Hit Points and Temporary Hit Points less 1, as the oracle's shortcut keeps a member up outside a
   fight. It logs the save's `RollReported` and a `Damaged` (not critical, not massive), so no event kind is added.
-  Damage a creature absorbs heals nothing, as the oracle's. A trap's `trap: true` is told: a Thief's Thimble's
+  Damage a creature absorbs heals nothing, as the oracle's. A trap's `trap: true` is told: arcana-unleashed:item/thief-s-thimble's
   `trapShield` is not played (`KnownKinds`), so nothing takes the damage for its wearer.
 - Environment (`DndEffect.Environment`, `system/Exposure.kt`): the `environmental-effects` folder is now a kind the
   rules read (`environmental-effect`), and `Rulebook.of(environments = ...)` holds each effect's `Environment`. The
@@ -8651,7 +8651,7 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   a granted option does (its features, resources, activations and picks), and a grant's `from` and `party`, with D43b's
   story-granted options; what the party's environment does in a fight, to a rest and to its passives, which must start
   reading `DndState.ambient`; an effect's weather calmed by Control Weather, its tables, and an exposure's Swim Speed,
-  armour and water; a check against an environmental effect (A9's owed); a Thief's Thimble taking a trap's damage; an environment naming
+  armour and water; a check against an environmental effect (A9's owed); arcana-unleashed:item/thief-s-thimble taking a trap's damage; an environment naming
   an id that is no environmental effect, which the content holds as another kind, is found only as it plays
   (`Rulebook.environment` throws) and should be refused as the run is put together.
 
@@ -8691,11 +8691,11 @@ that played before printed its played actions first, so their places and ids are
 - Counts: srd52 312 played and 20 told whole before; all 332 play after, 159 every printed action, 169 some, 4 none,
   those 4 told whole (`MonstersTest`). Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4259
   before, 4243 after (20 `monster` tells before, 4 after). Check-pack over the 45 plugins with the books (scratch
-  worktree, books hard-linked, removed after): 8 issues before, 6 after: rats-run's vampire infernalist and
-  ravenloft-barovia's wereraven are fielded (the wereraven plays its action at place 1; the vampire infernalist plays
-  none, its Hellfire Claw printed for its vampire shape, so it is told whole, fielded); 19555 told pieces before, 19503
-  after (74 `monster` tells before, 22 after). The 6 left are scene effects (D42/D43). The monster
-  manual's dracolich, told whole before, plays its first action; deadfall:monster/szass-tam already played. Deadfall is still
+  worktree, books hard-linked, removed after): 8 issues before, 6 after: rats-run's astarions-book:monster/vampire-infernalist and
+  ravenloft-barovia's ravenloft-horrors-within:monster/wereraven are fielded (the wereraven plays its action at place 1; the infernalist plays
+  none, its claw printed for its vampire shape, so it is told whole, fielded); 19555 told pieces before, 19503
+  after (74 `monster` tells before, 22 after). The 6 left are scene effects (D42/D43). monster-manual:monster/dracolich,
+  told whole before, plays its first action; deadfall:monster/szass-tam already played. deadfall is still
   refused for its `sceneDamage`, so neither is fielded yet. The shipped foes play as before, so `SmartPlayParityTest`
   keeps 132/130/128 and `dndBot --check` is unchanged against this slice's base (goblin-ambush 0.0/0.8/3.8%,
   haunted-house 0/0/0%, no failures, before and after).
@@ -8716,7 +8716,7 @@ that played before printed its played actions first, so their places and ids are
   Scratch printed after a Bite left out is named, not "an action"), added after review.
 - Queued as the monster lane's next slice (the owner wants everything played): an action's `shapes` (the old game
   starts a shape-shifter in its first shape and plays the actions printed for it; here each is told, which leaves the
-  vampire infernalist's claw, the wereraven's Scratch and the srd52 vampire, werebear and wereboar unplayed) and the
+  astarions-book:monster/vampire-infernalist's claw, ravenloft-horrors-within:monster/wereraven's second attack and the srd52 vampire, werebear and wereboar unplayed) and the
   stat block's `shapes`. Built in M4b. Owed: the actions told for their kind wait on M5 to M8 and D39.
 
 **M4b: shape-changers play their first shape's actions (2026-12-20).** M4's queued slice. The old rules start a
@@ -8751,7 +8751,7 @@ as the old schema refuses them. No domain, save, view or policy change.
   1 and 2, and the wererat, weretiger and werewolf their Hand Crossbow or Longbow at place 2. Not played over the shipped
   plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4243 before, 4231 after (3 whole tells and 9 `shapes`). Over the 45
   plugins with the books (scratch worktree, books cloned, removed after): 0 issues before and after; 19845 told before,
-  19761 after (`monster` tells 22 to 8, `shapes` 177 to 107); the vampire infernalist now plays its Hellfire Claw. No
+  19761 after (`monster` tells 22 to 8, `shapes` 177 to 107); astarions-book:monster/vampire-infernalist now plays its claw. No
   shipped foe is a shape-changer, so `SmartPlayParityTest` keeps 132/130/128 and `dndBot --check` is unchanged
   (goblin-ambush 0.0/0.8/3.8%, haunted-house 0/0/0%, no failures).
 - Tests: `MonsterShapesReadTest` (8: the first shape's action plays and another's does not, the tells, a first shape
@@ -9146,13 +9146,13 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
 #322 (queue #238, split out of RQ6, #304). `monster/MultiattackRoutines.kt` only; no engine change, saves untouched.
 - Rule (the stat blocks' own Multiattack sentences): an attack named as the alternative to a counted one, in a count
   over names joined by "or" ("one Fang or Barb attack", "two Fang, Spear, or Sling attacks"), is made in place of
-  that one counted attack: monsters-of-the-multiverse canoloth's alternative to its first counted attack is now made
-  with its other counted attack (was twice); the tlincalli's likewise (was twice); drow-house-captain's alternative to
+  that one counted attack: monsters-of-the-multiverse:monster/canoloth's alternative to its first counted attack is now made
+  with its other counted attack (was twice); monsters-of-the-multiverse:monster/tlincalli's likewise (was twice); monsters-of-the-multiverse:monster/drow-house-captain's alternative to
   its last counted attack is made after its two counted ones (was as often as the count). The counted attack is the name the count stands in front of,
   wherever it is printed. Where the alternative shares the only count ("two Javelin or Morningstar attacks"), the
   swap gives Morningstar, Morningstar, as before.
-- Rule: of a routine whose counted attacks leave no room, each other attack the sentence names beside them ("two Grave
-  Strike attacks and uses Bite"; "two Bite attacks and two Claw attacks, using Sting too") is made once after the
+- Rule: of a routine whose counted attacks leave no room, each other attack the sentence names beside them ("two A
+  attacks and uses B"; "two A attacks and two B attacks, using C too") is made once after the
   counted ones, whichever attack of the routine is chosen. Before, the counted ones were made alone, and the other
   attack chosen was made as often as the count. `MultiattackRoutinesTest`'s "with no room left an attack named beside
   the counted ones is made alone as often" pinned that wrong rule; it is now "with no room left an attack used beside
@@ -9164,9 +9164,9 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   `cases.py`, `cases.out`).
 - Census, the port over every stat block of shipped srd52 and of the books at origin/main 009f87b7 (947 with a
   Multiattack sentence and a count; `census.out`): shipped srd52, none changes, so `MonstersTest` and the other census
-  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the canoloth's
-  alternative, the tlincalli's and drow-house-captain's, as above (the captain's count is 1 in the data, so its
-  alternative went from once to three attacks), and world-of-warcraft krik-thir-the-gatewatcher (count 2; its first
+  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: monsters-of-the-multiverse:monster/canoloth's
+  alternative, monsters-of-the-multiverse:monster/tlincalli's and monsters-of-the-multiverse:monster/drow-house-captain's, as above (the captain's count is 1 in the data, so its
+  alternative went from once to three attacks), and world-of-warcraft:monster/krik-thir-the-gatewatcher (count 2; its first
   attack is written with "a", which is no count word, so it is named beside a full count): its two attacks were each
   made twice alone; both are now its two counted attacks and the other once, as printed. The vampire's
   and vampire spawn's Bite is a save, read as told, so it joins no routine and their routines are unchanged.
