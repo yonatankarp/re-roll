@@ -157,6 +157,23 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // The schema's patterns end at the end of the text, as the schema library reads them: an id with a line break after
+    // it is no id, so the printing is refused and kept as its file writes it.
+    @Test
+    fun `a class id with a line break after it is refused as the schema's pattern refuses it`() {
+        // Given
+        val printing = content.first { it["id"] == Value.Text("b-book:spell/ash-lance") }
+        val broken = Value.Mapping(printing.entries.map { (key, value) -> key to if (key == "classes") Value.Sequence(listOf(Value.Text("a-book:class/ember-adept\n"))) else value })
+        val lookup = RulesSpells(listOf(checkNotNull(ContentId.parse("b-book:spell/ash-lance")))) { yamlOf(broken) }
+        val expected = jsonText(broken)
+
+        // When
+        val actual = jsonText(lookup.spell("Ash Lance") ?: Value.Null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `whether a resolution does something is the rules' answer`() {
         // Given
