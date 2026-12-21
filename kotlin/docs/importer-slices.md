@@ -328,7 +328,58 @@ text read from its library, both from the oracle.
 
 **Checked over the books.** A local run gave the same text from all 32 saved pages, oracle and Kotlin (870 KB).
 
-`split` comes with slice 23, where the import source and its facts are ported.
+The split, and the `split` command, are the second part (below).
+
+## Slice 22, second part: the split
+
+`splitSpells(text)` in `reroll-tools/importer-dnd` (`SpellSplit.kt`) cuts a book's spell text, `extract`'s output, into
+its spells, each a `SpellSource`: its name, slug, its text (the name and its lines) and either its `SpellFacts` or the
+problem that kept them from being read (`unreadable header`, `missing field: <field>`, `duration can't be represented
+yet`). The lines are split at `\r?\n`, trimmed as the page's script trims, and blank lines and page footers (a number,
+`System Reference Document 5.2`) dropped. A spell starts at each line past the first giving its level and school
+(`Level 3 Evocation (…`, `Evocation Cantrip (…`), is named by the line before it, and runs to the line before the next
+one's name, so two headers in a row leave the first spell no lines and name the second by the first's header. Its
+classes run on over the next lines until a bracket closes them; a field's value runs on until the next field begins,
+the Duration's never, and a field already read starts nothing; every other line is the description, its spaces run
+together. `Component:` is `Components`, and a casting time with the word `ritual` makes a ritual.
+
+`parseDuration(text)` (`SpellDuration.kt`) reads a Duration line as an entry writes its duration, a `Value` because
+that is what the draft will hold: `instantaneous`, one round as `{until: yourNextTurnStart}`, a count of rounds,
+minutes, hours or days as `{minutes}` (a round a tenth of a minute, multiplied as the oracle multiplies, so three
+rounds are `0.30000000000000004`), with `concentration: true` where it starts so, the line's own words (`{text}`) where
+it is special, lasts until dispelled or ends `(see below)`, and null otherwise; the first `one` before a unit is read
+as `1`.
+
+**The command.** `split --kind <folder> (--input <file> | --library <book>) [--books <folder>]` prints `Found n
+entries.`, `Unreadable: n. Duplicates: n.` and the names, a spell whose slug was met before left out and counted as a
+duplicate, as before. It is wired here rather than with slice 23: it needs the split and the dedupe by slug and nothing
+of the import kind, the model or the drafts. Slice 23 brings the import source as the seam a rule system fills and
+moves the dedupe beside `importSource` then. Refused: no `--kind` or a system but D&D print the usage, exit 2, as
+`extract`'s do; a page that cannot be read prints `Can't read <file>`, exit 1. Deliberate difference: a folder but
+`spells` prints `System dnd5.5e can't import "<folder>" yet` and exits 2 before reading anything, where the old command
+threw (exit 1, with a stack trace), as `parse` refuses a folder with no parser.
+
+**The shortcut is gone.** The classes parser's own spell names (slice 17) are now the split's slugs, so the copy of its
+header, footer and name-line rules in `Classes.kt` is removed.
+
+Tests: `SplitSpellsTest` and `SpellDurationTest` read invented spell texts and Duration lines
+(`testing/importer/spells/entries.json`, `durations.json`) against the oracle's reads beside them (`*.read.json`, by
+`oracle/split.ts`), every branch of the two one entry at least, and `FixtureCoverageTest` counts them and checks each
+is named by a test; `cinder-grimoire.spells.txt` split as the oracle splits it (`pages/cinder-grimoire.split.json`, by
+`oracle/split-page.ts`); `SplitCommandTest` the command's counts, its duplicate and its refusals, against the old
+command's output over the same text.
+
+Mutation pass: 45 defects planted in the split, the duration reader, the command and the classes parser's use of the
+split; 42 killed. The first run left five alive (a spelled-out `one` inside a word, `(see below)` read anywhere in
+the line, a range and components untrimmed, and a field's value never running on, which did not compile as written):
+three Duration lines and a spell were added, and all five are killed. The three alive are equivalent: a round as
+`1.0 / 10` is the same number; the description's line leaving the field it follows unset changes nothing, since that
+field can only be the Duration or none; and classes read to the end where no bracket closes them are never read, since
+such a header leaves no fields.
+
+**Checked over the books.** A local run (not committed) extracted and split every saved page (32) and the three books
+read from their libraries alone, with the oracle and with Kotlin: the same text from all 35, and 1,278 spells on 11 of
+them, every one identical as name, slug, text, facts and problem (one, on one page, `duration can't be represented yet` in both). No difference.
 
 ## Slice 10, first part: families, links and the SRD's originals
 
@@ -566,7 +617,7 @@ traits and feat features. A list of options offered at several levels is one val
 back to it as the oracle's does.
 
 - The spell list reads only the slugs of the page's own spells, the name line before each spell's level and school,
-  as the oracle's spell split gives them; the split itself is slice 22's and not ported yet.
+  as the spell split gives them (slice 22).
 - The oracle keeps a named skill when it is a key of its skills' object, which a script's object also answers for the
   names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone
   (`ClassPageEdgesTest`). No book's line of skills names one.
@@ -609,7 +660,8 @@ its spell captions):
 - The fixture guard counts a slug as named only by a test that compares the same page and parser.
 - Feats are read once (`BookFeat`), and the backgrounds and the features feats grant build on that rather than reading
   back the feats' entries.
-- The page's own spell names still repeat the spell split's rules, marked as a shortcut until slice 22 ports the split.
+- The page's own spell names repeated the spell split's rules, marked as a shortcut; slice 22's second part replaced
+  them with the split.
 
 Mutation pass after the fix: the review's 6 survivors and 9 defects planted in the fixed code (the caption's bracket
 and spell level, a slot level's whole-number and ninth-level limits and its note, the infinite level's name, the Dark

@@ -220,11 +220,32 @@ classDiagram
         +nothingToCast(items: List#lt;String#gt;) Boolean
         +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;, dropped: List#lt;String#gt;) Value.Mapping?
     }
+    class `SpellFacts` {
+        <<data>>
+        +castingTime: String
+        +classNames: List#lt;String#gt;
+        +components: String
+        +description: String
+        +duration: Value
+        +level: Int
+        +name: String
+        +range: String
+        +ritual: Boolean
+        +school: String
+    }
     class `SpellRules` {
         <<interface>>
         +doesSomething(resolution: Value.Mapping)* Boolean
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double)* Value.Mapping
         +spell(name: String)* Value.Mapping?
+    }
+    class `SpellSource` {
+        <<data>>
+        +facts: SpellFacts?
+        +name: String
+        +problem: String?
+        +slug: String
+        +text: String
     }
     class `SpellUse` {
         +cost: List#lt;Value#gt;
@@ -260,4 +281,5 @@ classDiagram
     `LinkRef` --> `Rel` : rel
     `Readers` --> `ActionReader` : attack, save
     `SpellBook` --> `SpellRules` : rules
+    `SpellSource` --> `SpellFacts` : facts
 ```

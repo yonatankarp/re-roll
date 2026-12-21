@@ -28,6 +28,8 @@ class FixtureCoverageTest {
         Fixture("readers/attacks.json", "readers/attacks.read.json", listOf("AttackReaderTest")),
         Fixture("monsters/traits.json", "monsters/traits.read.json", listOf("TraitsTest")),
         Fixture("monsters/casts.json", "monsters/casts.read.json", listOf("SpellBookTest")),
+        Fixture("spells/durations.json", "spells/durations.read.json", listOf("SpellDurationTest")),
+        Fixture("spells/entries.json", "spells/entries.read.json", listOf("SplitSpellsTest")),
     )
 
     private val ORIGINS = listOf("species", "species-traits", "backgrounds", "feats", "feat-features")
@@ -56,7 +58,7 @@ class FixtureCoverageTest {
     @Test
     fun `each fixture keeps its entries`() {
         // Given
-        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11) +
+        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 27, 25, 9, 6, 10, 5, 11, 11) +
             listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1) + listOf(30, 7, 22) + 14
 
         // When
