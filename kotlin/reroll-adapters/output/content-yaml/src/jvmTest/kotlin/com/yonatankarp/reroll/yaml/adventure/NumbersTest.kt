@@ -61,11 +61,11 @@ class NumbersTest {
         val storage = anNpcOfEachAttitude(listOf(".inf", "-.inf", ".nan", "1.5", "2147483647", "-2147483648", "'1'"))
         val expected = inAdventure(
             "npcs.yaml",
-            "0.attitude: expected a number, found .inf",
-            "1.attitude: expected a number, found -.inf",
-            "2.attitude: expected a number, found .nan",
-            "3.attitude: must be a whole number",
-            "6.attitude: expected a number, found text",
+            "n0: 0.attitude: expected a number, found .inf",
+            "n1: 1.attitude: expected a number, found -.inf",
+            "n2: 2.attitude: expected a number, found .nan",
+            "n3: 3.attitude: must be a whole number",
+            "n6: 6.attitude: expected a number, found text",
         )
 
         // When
@@ -83,11 +83,11 @@ class NumbersTest {
         )
         val expected = inAdventure(
             "npcs.yaml",
-            "0.attitude: must be at most 2147483647",
-            "1.attitude: must be at least -2147483648",
-            "2.attitude: must be at most 2147483647",
-            "3.attitude: must be at most 2147483647",
-            "4.attitude: must be at least -2147483648",
+            "n0: 0.attitude: must be at most 2147483647",
+            "n1: 1.attitude: must be at least -2147483648",
+            "n2: 2.attitude: must be at most 2147483647",
+            "n3: 3.attitude: must be at most 2147483647",
+            "n4: 4.attitude: must be at least -2147483648",
         )
 
         // When

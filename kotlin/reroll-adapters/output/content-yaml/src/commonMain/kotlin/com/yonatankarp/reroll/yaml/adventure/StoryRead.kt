@@ -64,9 +64,12 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
         val file: StoryFile
         val message: String
 
-        /** [flaw] of an item of the file, or of the whole file, at its place. */
-        data class Malformed(override val file: StoryFile, val flaw: Flaw) : Finding {
-            override val message: String get() = flaw.message
+        /**
+         * [flaw] of an item of the file, or of the whole file, at its place. [item] is the id of the NPC, faction,
+         * clock or secret it is in, a clock's after its faction's, and null when there is none to tell.
+         */
+        data class Malformed(override val file: StoryFile, val flaw: Flaw, val item: String? = null) : Finding {
+            override val message: String get() = if (item == null) flaw.message else "$item: ${flaw.message}"
         }
 
         data class NotAList(override val file: StoryFile) : Finding {

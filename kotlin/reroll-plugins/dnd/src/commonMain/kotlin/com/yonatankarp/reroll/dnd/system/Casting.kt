@@ -114,21 +114,27 @@ internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, r
  * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes
  * it may harm ([foeOf]), its own side, itself and the dying included, but not the dead, or itself alone.
  */
-internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebook: Rulebook): List<Actor> {
+internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebook: Rulebook): List<Actor> =
+    onSide(caster, side, rulebook).filter { feetBetween(caster, it) <= feet && coverAgainst(caster, it) != Cover.Total }
+
+/**
+ * The creatures on [caster]'s [side] in the fight, in the Initiative order, wherever they stand: the foes it may harm
+ * ([foeOf]), its own side, itself and the dying included, but not the dead, or itself alone.
+ */
+internal fun DndState.onSide(caster: Actor, side: Spell.Side, rulebook: Rulebook): List<Actor> {
     val foe = foeOf(caster, rulebook)
-    return combat?.order.orEmpty().map(actors::getValue)
-        .filter {
-            when (side) {
-                Spell.Side.Foes -> foe(it)
-                Spell.Side.Allies -> it.side == caster.side && !it.isDead
-                Spell.Side.Itself -> it.id == caster.id
-            }
+    return combat?.order.orEmpty().map(actors::getValue).filter {
+        when (side) {
+            Spell.Side.Foes -> foe(it)
+            Spell.Side.Allies -> it.side == caster.side && !it.isDead
+            Spell.Side.Itself -> it.id == caster.id
         }
-        .filter { feetBetween(caster, it) <= feet && coverAgainst(caster, it) != Cover.Total }
+    }
 }
 
 /**
- * Who [frame]'s caster adds to or takes back from those its spell strikes, among the creatures in reach now; the
+ * Who [frame]'s caster adds to or takes back from those its spell strikes, among the creatures in reach now, or for foes
+ * kept together those [keptWith] the ones picked (taking back the first takes back those only it kept near); the
  * decision is told apart by the round, the spell, how many it strikes and those picked.
  */
 internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rulebook): Decision<DndFrame, DndResume> {
@@ -139,8 +145,11 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
         is Spell.Targets.Darts -> true
         is Spell.Targets.Creatures -> false
     }
-    val candidates = inReachOf(caster, spell, spell.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
-    return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, frame.picked))
+    val together = (spell.resolves as? Spell.Resolution.Save)?.together
+    val picked = together?.let { keptPicks(caster, spell, it, frame.picked, rulebook) } ?: frame.picked
+    val reached = together?.let { keptWith(caster, spell, it, picked, rulebook) } ?: inReachOf(caster, spell, spell.side, rulebook)
+    val candidates = reached.map { PickTargets.Candidate(it.id, it.hp) }
+    return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, picked))
 }
 
 /**
@@ -533,7 +542,7 @@ private fun roughGround(
 
 /**
  * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
- * [afflicts] with that the target is not immune to, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
+ * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
  * its check against the same DC.
  */
@@ -553,7 +562,7 @@ private fun DndState.afflicted(
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
-    return saved + afflicts.conditions.filterNot { target.immuneTo(it, rulebook) }.map { condition ->
+    return saved + target.givenOf(afflicts, rulebook).map { condition ->
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,

@@ -1,0 +1,41 @@
+- id: ember-spells:spell/ember-dart
+  name: Ember Dart
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A dart of embers flies at a creature, which makes a Dexterity saving
+    throw, taking 2d6 Fire damage on a failed save or half as much on a success.
+    Using a Higher-Level Spell Slot. The damage increases by 1d6 for each slot
+    level above 1.
+  automation: partial
+  activation:
+    cost:
+      - action
+      - slot
+    targeting:
+      creatures: 1
+      range: 60
+      side: enemy
+    resolution:
+      kind: save
+      ability: dex
+      dc:
+        base: 0
+        add:
+          - kind: spellSaveDc
+      damage:
+        - amount:
+            dice: 2d6
+          type: fire
+      onSuccessDamage: half
+      onFail: []
+      onSuccess: []
+  upcast:
+    perSlotLevel:
+      addDice: 1d6

@@ -1,0 +1,2 @@
+- { id: fixture:feat/ember-ward, name: Ember Ward, category: general, text: T }
+- { id: fixture:feat/bardic-knack, name: Bardic Knack, category: general, text: T }

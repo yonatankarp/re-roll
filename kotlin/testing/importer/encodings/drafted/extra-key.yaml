@@ -1,0 +1,19 @@
+sourceHash: 11fa28f20d6035a2248f39a98542d8e5
+status: textOnly
+notes:
+  - 'mechanics rejected: Unrecognized key: "note"'
+entry:
+  id: ember-spells:spell/extra-key
+  name: Extra Key
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a
+    failed save.
+  automation: text

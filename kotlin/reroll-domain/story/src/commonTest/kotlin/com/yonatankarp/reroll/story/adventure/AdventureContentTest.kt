@@ -57,7 +57,7 @@ class AdventureContentTest {
             listOf(Choice.Direct(null, "Set out", null, effects(lure("jackal", "hawk"), goto("nowhere")))),
         )
         val pack = EncounterOutcomes<Lure, D6Encounter>(D6Encounter(Encounter.Id("pack"), listOf(foe("wolf"))), null, null, null)
-        val guide = Npc(npcId("guide"), 0, emptyList(), foe("guide"))
+        val guide = Npc(npcId("guide"), 0, emptyList(), foe("guide"), name = "Someone", pronouns = "they/them", motive = "To get by.")
         val expected = listOf("wolf", "guide", "jackal", "hawk").map(::foe)
 
         // When

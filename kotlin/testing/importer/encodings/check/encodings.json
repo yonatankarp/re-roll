@@ -1,0 +1,819 @@
+{
+  "ember-dart": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "half"
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  "glow-bolt": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 120,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon"
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10"
+            },
+            "type": "radiant"
+          }
+        ]
+      },
+      "cantrip": {
+        "perTier": {
+          "addDice": "1d10"
+        }
+      }
+    }
+  },
+  "swift-mend": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "dice": "1d4",
+              "bonus": {
+                "add": [
+                  {
+                    "kind": "spellMod"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "hissing-rebuke": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d10"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "half"
+      }
+    }
+  },
+  "parry-glint": {
+    "encoding": {
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "until": "yourNextTurnStart"
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "ac",
+              "amount": {
+                "bonus": {
+                  "base": 5
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "warding-word": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d8"
+            },
+            "type": "psychic"
+          }
+        ]
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d8"
+        }
+      }
+    }
+  },
+  "ember-smite": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": "touch",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  },
+  "slow-rite": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "dice": "1d8"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "blessed-aim": {
+    "encoding": {
+      "targeting": {
+        "creatures": 3,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "attacks",
+              "amount": {
+                "dice": "1d4"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "self-burst": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 15,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d8"
+            },
+            "type": "thunder"
+          }
+        ]
+      }
+    }
+  },
+  "empty-boon": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "attacks",
+              "amount": {
+                "bonus": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "number-boon": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "attacks",
+              "amount": {
+                "bonus": {
+                  "base": 3
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "missing-dice": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d8"
+            },
+            "type": "cold"
+          }
+        ]
+      }
+    }
+  },
+  "upcast-dice": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  },
+  "wrong-save": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  },
+  "no-attack": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "spell"
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  },
+  "lasting-burn": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    }
+  },
+  "nothing-done": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": []
+      }
+    }
+  },
+  "cleansing-light": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": "touch",
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "cure",
+            "conditions": [
+              "blinded"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "steady-mind": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "advantage",
+              "on": "saves",
+              "ability": "wis"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "keen-checks": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "checks",
+              "amount": {
+                "dice": "1d4"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "short-boon": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "attacks",
+              "amount": {
+                "dice": "1d4"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "null-mist": {
+    "encoding": null
+  },
+  "extra-key": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ]
+      }
+    },
+    "note": "x"
+  },
+  "hand-fire": {
+    "mechanics": {
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 60,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "3d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half"
+        }
+      }
+    }
+  },
+  "hand-text": {
+    "mechanics": {
+      "automation": "text"
+    }
+  },
+  "hand-dice": {
+    "mechanics": {
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 60,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "4d6"
+              },
+              "type": "fire"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "hand-extra": {
+    "mechanics": {
+      "automation": "full",
+      "outOfCombat": "utility",
+      "foo": 1
+    }
+  },
+  "mended-ward": {
+    "encoding": {
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "dice": "1d10"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "mind-spark": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "int",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6"
+            },
+            "type": "psychic"
+          }
+        ]
+      }
+    }
+  },
+  "glare-shot": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "spell"
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8"
+            },
+            "type": "radiant"
+          }
+        ],
+        "onMiss": [
+          {
+            "kind": "cure",
+            "conditions": [
+              "blinded"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "knack-boon": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "modifier",
+            "duration": {
+              "concentration": true,
+              "minutes": 1
+            },
+            "modifier": {
+              "kind": "bonus",
+              "to": "attacks",
+              "amount": {
+                "bonus": {
+                  "add": [
+                    {
+                      "kind": "spellMod"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ghost-spell": null,
+  "broken-spell": null
+}

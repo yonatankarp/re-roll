@@ -15,9 +15,9 @@ class SpellCensusTest {
     private fun SpellEntry.toldBeyondItsWords(): List<NotPlayedYet> = notPlayed.filter { it.at != "school" && it.at != "components" }
 
     @Test
-    fun `of the 339 shipped spells 27 play as written, 13 play with a piece told and 299 do not play`() {
+    fun `of the 339 shipped spells 28 play as written, 13 play with a piece told and 298 do not play`() {
         // Given
-        val expected = Census(playedWhole = 27, playedInPart = 13, notPlayed = 299)
+        val expected = Census(playedWhole = 28, playedInPart = 13, notPlayed = 298)
 
         // When
         val actual = Census(

@@ -58,7 +58,7 @@ val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = when (
             ),
             Scene(sceneId("safe-road"), "The road is quiet again, for now.", emptyList(), emptyList()),
         ),
-        listOf(Npc(Npc.Id(slug("elder")), 0, listOf(Secret.Id(slug("goblin-pact"))), null)),
+        listOf(Npc(Npc.Id(slug("elder")), 0, listOf(Secret.Id(slug("goblin-pact"))), null, name = "Elder Maren", pronouns = "she/her", motive = "Keep the road closed so that no outsider sees what the village is hiding.")),
         emptyList(),
         listOf(
             Secret(
@@ -67,6 +67,7 @@ val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = when (
                     Clue(sceneId("road"), "The dead horses wear the village's brand."),
                     Clue(sceneId("village"), "The granary is half empty in a good harvest year."),
                 ),
+                truth = "The elder pays the goblins in grain to keep travelers off the road.",
             ),
         ),
         emptyList(), emptyList(),

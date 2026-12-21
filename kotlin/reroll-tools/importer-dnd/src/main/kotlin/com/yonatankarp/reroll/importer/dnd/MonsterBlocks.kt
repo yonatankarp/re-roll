@@ -20,6 +20,12 @@ fun parseMonstersFromHtml(html: String, pluginId: String, spells: SpellBook?): L
 
 private val blockTitle = JsRegex("""<(?:h[1-6]|p class="[^"]*Stat-Block-Title[^"]*")[^>]*>([\s\S]*?)</(?:h[1-6]|p)>""")
 private val paragraphTag = JsRegex("""<p\b([^>]*)>([\s\S]*?)</p>""", "g")
+
+// Lines a page prints after a paragraph's closing tag, outside any paragraph, as a spell list's "2/Day Each: …" can be.
+private val looseLines = JsRegex("""</p>(\s*)(<strong>[\s\S]*?)(?=\s*<(?:p|div|/div|h[1-6]|table|ul|ol|figure)\b)""", "g")
+
+// Loose lines read as a paragraph of their own, as the page shows them.
+private fun looseLinesWrapped(block: String): String = looseLines.replace(block) { "</p>${it.groupValues[1]}<p>${it.groupValues[2]}</p>" }
 private val acLine = JsRegex("""^(?:AC|Armor Class)\s+(\d+)""")
 private val hpLine = JsRegex("""^(?:HP|Hit Points)\s+(\d+)""")
 private val savesLine = JsRegex("""^Saving Throws\s+(.*)""")
@@ -57,7 +63,7 @@ private class ShapePassive(val forms: List<String>, val passive: Value.Mapping)
 
 private fun parseBlock(block: String, pluginId: String, secondPass: Boolean, spells: SpellBook?): ParsedEntry? {
     val name = plainText(blockTitle.find(block)?.groups?.get(1).orEmpty())
-    val found = paragraphTag.findAll(listsFolded(block)).map { Paragraph(it.groupValues[1], it.groupValues[2]) }.toList()
+    val found = paragraphTag.findAll(listsFolded(looseLinesWrapped(block))).map { Paragraph(it.groupValues[1], it.groupValues[2]) }.toList()
     val paragraphs = foldedOptions(found)
     val lines = paragraphs.map { plainText(it.inner) }
     // The stat block as printed, for its text and for what reads it as printed: shapes and legendary actions.
@@ -94,7 +100,7 @@ private fun parseBlock(block: String, pluginId: String, secondPass: Boolean, spe
     val blockCaster = casterIn(casterLines.firstOrNull { spellcastingLabel.test(it) } ?: casterLines.firstOrNull().orEmpty(), abilities, proficiency)
     fun casterFor(text: String): Caster {
         val own = casterIn(text, abilities, proficiency)
-        return if (own.mod == null) Caster(own.dc ?: blockCaster.dc, own.toHit ?: blockCaster.toHit, blockCaster.mod) else own
+        return if (own.mod == null) Caster(own.dc ?: blockCaster.dc, own.toHit ?: blockCaster.toHit, blockCaster.mod, own.level ?: blockCaster.level) else own
     }
     val walking = field(speedLine)?.let(::jsNumber) ?: 0.0
     // Where each entry's actions start, with the shapes its label limits them to.

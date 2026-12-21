@@ -65,4 +65,17 @@ class ShippedStoriesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the haunted house keeps what its drowned brother secret says`() {
+        // Given
+        val expected = "The thing behind the cellar door is the caretaker's drowned brother." to
+            listOf("drowned brother", "her brother", "caretaker's brother")
+
+        // When
+        val actual = drafted("haunted-house").secrets.last().let { it.truth to it.spoilerTerms }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

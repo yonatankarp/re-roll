@@ -76,6 +76,7 @@ private fun parseLevels(chapter: ClassChapter, pluginId: String): Levels {
     val pactLevel = titles.indexOf("Slot Level")
     val known = chapter.features.associate { it.headingId to it.slug }
     val missing = linkedSetOf<String>()
+    val noSpellLevel = linkedSetOf<String>()
     val skills = skillChoice(chapter.traits.entries.firstOrNull { it.key.startsWith("Skill") }?.value.orEmpty())
     // An options list is offered as the table's matching column grows: "Eldritch Invocation Options" by "Invocations".
     // One list of options is offered at each level, the same value each time.
@@ -104,7 +105,12 @@ private fun parseLevels(chapter: ClassChapter, pluginId: String): Levels {
             if (!slug.isNullOrEmpty()) grants += featureId(pluginId, slug) else missing += plainText(link.groupValues[2])
         }
         val slots = if (pactSlots >= 0) {
-            List(maxOf(0.0, jsNumber(textAt(row, pactLevel)) - 1).toInt()) { 0.0 } + jsNumber(textAt(row, pactSlots))
+            val printed = textAt(row, pactLevel)
+            val pactLevelAt = jsNumber(printed)
+            // A slot level that is no spell level (not a number, a fraction, past the ninth) has no empty slots below it.
+            val isSpellLevel = pactLevelAt % 1 == 0.0 && pactLevelAt <= 9
+            if (!isSpellLevel) noSpellLevel += printed
+            List(if (isSpellLevel) maxOf(0.0, pactLevelAt - 1).toInt() else 0) { 0.0 } + jsNumber(textAt(row, pactSlots))
         } else {
             slotColumns.map { index -> jsNumber(textAt(row, index)).takeIf { it != 0.0 && !it.isNaN() } ?: 0.0 }
         }
@@ -123,6 +129,7 @@ private fun parseLevels(chapter: ClassChapter, pluginId: String): Levels {
     val notes = listOfNotNull(
         missing.takeIf { it.isNotEmpty() }?.let { "table links with no feature: ${it.joinToString(", ")}" },
         "pact slots are stored as ordinary slots, and only a granted Pact Magic feature brings them back on a short rest".takeIf { pactSlots >= 0 },
+        noSpellLevel.takeIf { it.isNotEmpty() }?.let { "pact slot levels that are no spell level, stored with no empty slots below: ${it.joinToString(", ")}" },
     )
     return Levels(levels, notes)
 }
@@ -135,21 +142,11 @@ private fun ClassLevel.value() = mapping(
     "scaling" to Value.Mapping(scaling.toList()),
 )
 
-private val spellHeader = JsRegex("""^(?:Level ([1-9]) ([A-Z][a-z]+)|([A-Z][a-z]+) Cantrip) \((.*)$""")
-private val spellFooter = JsRegex("""^(?:\d+|System Reference Document 5\.2)$""")
-private val lineBreak = JsRegex("""\r?\n""")
-
-// The slugs of the spells a page's spell text holds, each named by the line before its level and school.
-private fun ownSpellSlugs(html: String): Set<String> {
-    val lines = lineBreak.split(spellTextFromHtml(html)).map { it.orEmpty().trimmed() }.filter { it.isNotEmpty() && !spellFooter.test(it) }
-    return lines.indices.filter { it > 0 && spellHeader.test(lines[it]) }.map { slugOf(lines[it - 1]) }.toSet()
-}
-
 private class SpellList(val ids: List<String>, val unknown: List<String>)
 
 // A class a later book adds cannot be named by the spells of earlier ones, so it lists them itself.
 private fun spellListOf(chapter: ClassChapter, html: String, pluginId: String, knownIds: List<String>): SpellList {
-    val own = ownSpellSlugs(html)
+    val own = splitSpells(spellTextFromHtml(html)).map { it.slug }.toSet()
     val ids = mutableListOf<String>()
     val unknown = mutableListOf<String>()
     for (table in chapter.spellTables) {

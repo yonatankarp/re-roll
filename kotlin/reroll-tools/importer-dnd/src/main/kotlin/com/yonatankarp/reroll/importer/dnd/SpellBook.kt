@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.value.numberText
@@ -12,16 +14,23 @@ class SpellBook(private val rules: SpellRules) {
     /** Whether every spell [items] lists is one a fight never needs, so the entry is handled with no actions. */
     fun nothingToCast(items: List<String>): Boolean = items.isNotEmpty() && items.all { item ->
         val parts = partsOf(item)
-        castBefore(parts.aside) || rules.spell(parts.name)?.get("outOfCombat") != null
+        castBefore(parts.aside) || rules.spell(parts.name)?.let(::outOfCombat) == true
     }
 
-    /** The spell [item] names, cast with [use] and [caster]'s numbers, as an action; null with a note where it cannot be. */
-    fun spellAction(item: String, use: SpellUse, caster: Caster, notes: MutableList<String>): Value.Mapping? {
+    /**
+     * The spell [item] names, cast with [use] and [caster]'s numbers, as an action; null with a note where it cannot
+     * be. A spell the rules hold and left out because they play none of it or it does nothing in a fight is told in
+     * [dropped].
+     */
+    fun spellAction(item: String, use: SpellUse, caster: Caster, notes: MutableList<String>, dropped: MutableList<String>): Value.Mapping? {
         val parts = partsOf(item)
         if (parts.name.isEmpty() || castBefore(parts.aside)) return null
         val spell = rules.spell(parts.name) ?: return null
-        val activation = spell["activation"] as? Value.Mapping ?: return null
         val spellName = spell.textAt("name").orEmpty()
+        // A spell the rules mark for outside a fight, left out, has no combat use; any other they do not play is not
+        // automated.
+        val leftOut = "${if (outOfCombat(spell)) "no combat use" else "not automated"}: $spellName"
+        val activation = (spell["activation"] as? Value.Mapping)?.let { marked(spell, it) } ?: return null.also { dropped += leftOut }
         // "(snakes only)" narrows a creature-type limit to a kind no type names, so the spell would reach more than the
         // book allows: it is left out.
         val targetsTypes = (activation["targeting"] as? Value.Mapping)?.get("creatureTypes") != null
@@ -34,13 +43,15 @@ class SpellBook(private val rules: SpellRules) {
         // A reaction spell is kept only from a Reactions entry that casts it.
         val reacts = REACTION in use.cost
         val resolution = activation["resolution"] as? Value.Mapping ?: mapping()
-        if ((activation["trigger"] != null || REACTION in cost) != reacts || !rules.doesSomething(resolution)) return null
+        if ((activation["trigger"] != null || REACTION in cost) != reacts) return null
+        if (!rules.doesSomething(resolution)) return null.also { dropped += leftOut }
         // A higher level the spell's data cannot express is cast at its own level.
         val higher = upcast(spell, activation, level)
         if (higher == null) notes += "partial: $spellName: left out its higher level"
+        val grown = cantripGrown(spell, higher ?: activation, caster.level)
         val mod = caster.mod ?: 0.0
         val dc = caster.dc ?: (8 + mod)
-        val numbered = withNumbers(limitedShape(chosenType(higher ?: activation, parts.aside), parts.aside), dc, mod) as? Value.Mapping ?: mapping()
+        val numbered = withNumbers(limitedShape(chosenType(grown, parts.aside), parts.aside), dc, mod) as? Value.Mapping ?: mapping()
         val written = numbered["resolution"] as? Value.Mapping ?: mapping()
         return mapping(
             "name" to (spell["name"] ?: Value.Null),
@@ -57,6 +68,15 @@ class SpellBook(private val rules: SpellRules) {
                 },
             ),
         )
+    }
+
+    // A cantrip of a caster whose level the block prints ("a 9th-level spellcaster") grown by its tier at that level, as
+    // a character's is; a block that prints none casts it as written.
+    private fun cantripGrown(spell: Value.Mapping, activation: Value.Mapping, casterLevel: Double?): Value.Mapping {
+        val step = ((spell["cantrip"] as? Value.Mapping)?.get("perTier")) as? Value.Mapping
+        val tier = casterLevel?.let { Level.parse(it.toInt()) }?.let(CantripTier::at)
+        if (spell.numberAt("level") != 0.0 || step == null || tier == null || tier.upgrades == 0) return activation
+        return rules.scaleActivation(activation, step, tier.upgrades.toDouble())
     }
 
     // "Fireball (level 5 version)": the spell as if cast with a higher slot, where its upcast says how; null where it
@@ -105,6 +125,27 @@ class SpellBook(private val rules: SpellRules) {
         return activation.with("resolution" to resolution.with("effects" to Value.Sequence(listOf(heal.with("amount" to healAmount.with("dice" to dice.text))) + effects.drop(1))))
     }
 }
+
+// The rules mark a spell for outside a fight on the spell ("castingTime", "utility") or on its activation ("scene", true).
+private fun outOfCombat(spell: Value.Mapping): Boolean =
+    spell["outOfCombat"] != null || (spell["activation"] as? Value.Mapping)?.get("outOfCombat") != null
+
+/**
+ * A spell's [activation] as a monster's action writes it: marked for outside a fight as the activation marks it, or for a
+ * scene ("scene", after its cost) where only the spell is marked, so it is kept for scenes between fights and plays in
+ * none. A spell taken on a trigger, which the reader keeps only as a Reaction its trigger answers in a fight, is
+ * unmarked.
+ */
+private fun marked(spell: Value.Mapping, activation: Value.Mapping): Value.Mapping {
+    val mark = if (activation["trigger"] != null) null else activation["outOfCombat"] ?: spell["outOfCombat"]?.let { SCENE }
+    return Value.Mapping(
+        activation.entries.filter { it.first != "outOfCombat" }.flatMap { entry ->
+            listOfNotNull(entry, mark?.let { "outOfCombat" to it }.takeIf { entry.first == "cost" })
+        },
+    )
+}
+
+private val SCENE = Value.Text("scene")
 
 private val SLOT = Value.Text("slot")
 private val REACTION = Value.Text("reaction")

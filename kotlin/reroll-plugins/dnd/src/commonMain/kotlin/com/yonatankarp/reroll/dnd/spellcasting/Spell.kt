@@ -216,18 +216,45 @@ class Spell(
         }
 
         /**
-         * A saving throw of [ability] against the caster's spell save DC, made by one foe, and by [moreTargets] more for
-         * each level of a higher slot, each chosen by the caster; or by every creature an [area] catches: a failure does
-         * what [onFail] says, a success nothing unless the failure's damage is [OnFail.Damages.halved].
+         * A saving throw of [ability] against the caster's spell save DC, made by up to [targets] foes, and by
+         * [moreTargets] more for each level of a higher slot, each chosen by the caster and kept [together] where it
+         * says so; or by every creature an [area] catches: a failure does what [onFail] says, a success nothing unless
+         * the failure's damage is [OnFail.Damages.halved].
          */
-        class Save(val ability: Ability, val onFail: OnFail, val area: Area? = null, val moreTargets: Int = 0) : Resolution {
+        class Save(
+            val ability: Ability,
+            val onFail: OnFail,
+            val area: Area? = null,
+            val moreTargets: Int = 0,
+            val targets: Int = 1,
+            val together: Together? = null,
+        ) : Resolution {
             init {
                 require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
+                require(targets >= 1) { "A save strikes at least one foe, not $targets" }
                 require(area == null || moreTargets == 0) { "An area catches whom it catches; a higher slot adds no target to it" }
+                require(area == null || targets == 1 && together == null) { "An area catches whom it catches, not foes chosen" }
             }
 
-            /** Whom it strikes cast [levelsAbove] its own level: one foe, and [moreTargets] more for each level. */
-            fun targetsAbove(levelsAbove: Int): Targets.Creatures = Targets.Creatures(1 + moreTargets * levelsAbove)
+            /** Whom it strikes cast [levelsAbove] its own level: its [targets] foes, and [moreTargets] more for each level. */
+            fun targetsAbove(levelsAbove: Int): Targets.Creatures = Targets.Creatures(targets + moreTargets * levelsAbove)
+
+            /** How the foes a caster chooses must stand. */
+            sealed interface Together {
+                /** The first within the spell's range, and every other within [feet] of the first. */
+                data class NearTheFirst(val feet: Int) : Together {
+                    init {
+                        require(feet >= TOUCH) { "Targets kept near the first are kept at least $TOUCH feet off, not $feet" }
+                    }
+                }
+
+                /** All inside one cube [side] feet across, aimed at a square within the spell's range. */
+                data class InACube(val side: Int) : Together {
+                    init {
+                        require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
+                    }
+                }
+            }
 
             /** What a failed save does. */
             sealed interface OnFail {
@@ -278,7 +305,8 @@ class Spell(
                  * creature can shake it out of them when they are [shaken]; and damage that hurts it gives it the save
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
-                 * ending them all.
+                 * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
+                 * that one either.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -287,8 +315,11 @@ class Spell(
                     val shaken: Boolean = false,
                     val savesOnDamage: Boolean = false,
                     val breaksFree: Skill? = null,
+                    immuneWith: Map<Condition, Condition> = emptyMap(),
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
+
+                    val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
 
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
@@ -296,13 +327,15 @@ class Spell(
                         require(breaksFree == null || worse == null && !savesOnDamage) {
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
+                        require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
-                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree
+                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith
 
-                    override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree).hashCode()
+                    override fun hashCode(): Int =
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */

@@ -15,12 +15,19 @@ private val ACTING = setOf(
 private val IDLE_CONDITIONS = setOf("deafened", "grappled")
 
 /**
- * Whether a spell's [activation], as its file writes it, does something, played or not: its resolution deals damage, or
- * one of its effects (those an automatic resolution has, those on a hit or a miss of an attack, or on a failed or a
- * made save) acts. A spell with no activation only tells.
+ * Whether a spell's [activation], as its file writes it, does something, played or not: it has a resolution that
+ * [doesSomething]. A spell with no activation only tells.
  */
-internal fun acts(activation: Yaml?): Boolean {
-    val resolution = activation["resolution"] ?: return false
+internal fun acts(activation: Yaml?): Boolean = activation["resolution"]?.let(::doesSomething) ?: false
+
+/**
+ * Whether a [resolution], as a file writes it, does anything in a fight, played or not: it deals damage, or one of its
+ * effects acts (those an automatic resolution has, those on a hit or a miss of an attack, or on a failed or a made
+ * save). An effect acts when it heals or wards, changes a creature's numbers or conditions (any condition but being
+ * deafened or grappled), fills a place, calls up or changes a creature, moves one, clears exhaustion, or mends, raises
+ * or restores one between fights. A spell whose resolution does nothing would only waste a slot in a fight.
+ */
+fun doesSomething(resolution: Yaml): Boolean {
     if (resolution["damage"].items.isNotEmpty()) return true
     val effects = when (resolution["kind"].text) {
         "automatic" -> resolution["effects"].items
@@ -34,20 +41,3 @@ internal fun acts(activation: Yaml?): Boolean {
             (kind == "applyCondition" && effect["condition"].text !in IDLE_CONDITIONS)
     }
 }
-
-private operator fun Yaml?.get(key: String): Yaml? = when (this) {
-    is Yaml.Mapping -> this[key]
-    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing, null -> null
-}
-
-private val Yaml?.items: List<Yaml>
-    get() = when (this) {
-        is Yaml.Sequence -> items
-        is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing, null -> emptyList()
-    }
-
-private val Yaml?.text: String?
-    get() = when (this) {
-        is Yaml.Text -> text
-        is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing, null -> null
-    }

@@ -11,8 +11,10 @@ class BestiarySystem : ImportSystem {
 
     override val parsers: Map<String, HtmlParser> = mapOf("monsters" to HtmlParser { _, plugin -> creatures(plugin) })
 
-    override fun accepts(folder: String, entry: Value): Boolean =
-        (entry as? Value.Mapping)?.entries?.any { (name, value) -> name == "id" && value is Value.Text } == true
+    override val importKinds: Map<String, ImportKind<*>> = emptyMap()
+
+    override fun refusals(folder: String, entry: Value): List<String> =
+        if ((entry as? Value.Mapping)?.entries?.any { (name, value) -> name == "id" && value is Value.Text } == true) emptyList() else listOf("no id")
 }
 
 private fun text(text: String) = Value.Text(text)

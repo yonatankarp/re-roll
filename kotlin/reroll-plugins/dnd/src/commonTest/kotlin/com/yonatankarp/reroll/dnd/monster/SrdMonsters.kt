@@ -28,9 +28,9 @@ private fun immuneTo(vararg types: DamageType) =
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
-// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
-// the condition immunities, the ape's Rock that recharges, the creature type (other passives, speeds, size and the rest
-// arrive with the slices that read them).
+// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the condition immunities, the ape's Rock
+// that recharges, the creature type (other passives, speeds, size and the rest arrive with the slices that read them; the
+// xorn's Charge, a move straight toward an enemy it senses, is left out of the YAML until such a move plays).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -41,7 +41,7 @@ object SrdMonsters {
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(
             action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
-            action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
+            Monster.Action("Shortbow", Attack(4, listOf(printed("1d6", 2, DamageType.Piercing)), Attack.Range(320, normal = 80))),
         ),
         text,
         initiative = 2,
@@ -118,7 +118,7 @@ object SrdMonsters {
         speed = 20,
         damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
-        bonusTactics = setOf(Tactic.Dash),
+        bonusTactics = emptySet(),
         creatureType = Monster.CreatureType.Elemental,
         conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
     )
@@ -146,7 +146,7 @@ object SrdMonsters {
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(
             action("Javelin", 6, 5, printed("3d6", 4, DamageType.Piercing)),
-            action("Javelin (ranged)", 6, 30, printed("3d6", 4, DamageType.Piercing)),
+            Monster.Action("Javelin (ranged)", Attack(6, listOf(printed("3d6", 4, DamageType.Piercing)), Attack.Range(120, normal = 30))),
             action("Longsword", 6, 5, printed("2d10", 4, DamageType.Slashing)),
         ),
         "Actions Multiattack. The guard makes two attacks, using Javelin or Longsword in any combination. " +

@@ -206,7 +206,7 @@ class OriginsTest {
     }
 
     @Test
-    fun `each entry prints into its draft as the oracle's does, a value placed twice referred back to`() {
+    fun `each entry prints into its draft as recorded, a value placed twice referred back to`() {
         // Given
         val parsers = listOf("species", "species-traits", "backgrounds", "feats", "feat-features")
         val expected = parsers.map(OriginsPage::expectedYaml)

@@ -5715,11 +5715,8 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   (`{"kind":"start","settings":{"difficulty":"story"}}`), as the old command line wrote its inputs. A blank one
   chooses none, where the old one passed spaces on as the option; an empty one chooses none in both.
 - `--rests` is played since S10: the bot takes the last rest a scene offers.
-- `--avoid-endings` stays refused, exit 2: the old bot drops a choice that ends the adventure with the dice as they
-  fall (`wouldEnd` without `certain`), and the only reading the session has, `endsEarly` (`endsForCertain`), counts a
-  choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
-  one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
-  dice and reports any ending (the engine's).
+- `--avoid-endings` is played: the bot tries each choice through `Session.tried`, with the dice the answer would see,
+  and drops those that end the adventure for up to 20 decisions in a scene.
 - `--smart` is played through the engine's seam (engine plan, section 48): `RandomBot` asks `SuggestAnswer` with its
   own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
@@ -8765,6 +8762,441 @@ as the old schema refuses them. No domain, save, view or policy change.
   `MonsterFlawsTest` and `SharedKeysToldTest`; all 30 killed, the control survived. One that would not compile was
   rewritten (`m29b`).
 
+**IR2: a rules plugin read with what it requires, no adventure (2026-12-21).** From the coordinator's `REMAINING.md`
+section 8, item IR2: request R2 of the books session's importer port plan (#282, `audit/importer-port-plan.md`
+sections 5 and 6), the Kotlin stand-in for the importer's `loadRun` over `--requires` and its `knownIds` and
+`contentOf`. No engine change: the kernel's `Selection.of` already chooses a run for a rules plugin (`checkPack` does
+it for every plugin), so `dnd-files` gets a `jvmMain` source set that chooses the plugins and hands them to
+content-yaml's `scanPlugins` and `readContent` with `DndFiles`, as a run of the game does. No behaviour changes:
+saves, parity and `DndBlackBoxPartsTest` are untouched.
+
+The API, in package `com.yonatankarp.reroll.dnd.yaml` (`dnd-files/src/jvmMain/.../RulesRead.kt`):
+
+```kotlin
+sealed interface RulesRead {
+    class Read : RulesRead { val ids: List<ContentId>; fun entry(id: ContentId): DndEntry? }
+    class Unchosen : RulesRead { val findings: List<Selection.Finding> }  // a requirement missing, a cycle, ...
+    class Refused : RulesRead { val issues: List<Issue> }                  // the scan's, then the content's
+    companion object { fun of(storage: Folders, roots: List<String>, plugin: PluginId): RulesRead }
+}
+```
+
+- `ids` are the old `contentIds()`: every entry that plays under its own id, ranked by the rules' precedence of the
+  plugins and then by id; an id another entry replaces is left out, as there. `entry` is the old `contentOf` with the
+  defaults filled as the readers fill them (a spell that writes no `ritual` reads as none), a replaced id giving the
+  entry that replaces it. The importer picks a kind with `as?` (`SpellEntry`, `MonsterEntry`, ...).
+- What the scan found wrong with a chosen plugin's folder refuses the read, before what the content refuses; a plugin
+  not chosen is not told. Every expected value comes from the oracle (`<scratchpad>/ir2-oracle.ts`,
+  `ir2-oracle2.ts`, `loadRun` over `plugins` and over the fixture shelf): srd52's 1250 ids in order, Fireball's and the
+  fixtures' fields, the refusals' plugins and files.
+- Deviation, the refusal of choosing: `Unchosen` carries the kernel's typed `Selection.Finding`s, not the wording the
+  game gives them (`missing plugin "x"`): that wording is content-yaml's internal `Selection.Refused.issues`, and
+  making it public is an engine change. The importer words them itself or asks for that change.
+- Deliberate difference, derived entries: the old `contentOf` makes a version of an item (a +2 Longsword) for any id
+  asked; here `entry` finds one only when some entry read names it, as the game's library holds them. No parser reads a
+  version yet.
+- The books (IR2 fix, after the validator's FIX): `RulesRead` chooses and reads with a copy of D&D's definition that
+  also declares each folder of `UNPLAYED_FOLDERS` as a kind (`UNPLAYED_KINDS`, `tables` holding `table`, the same id
+  kinds the old system declared), so their entries are read by `DndFiles` as kinds not played, kept by id and listed,
+  where a run of the game still refuses the folder. A world plugin a rules plugin requires is left out of the choice,
+  as `checkPack` leaves it, since no rule system reads lore. No engine module changes.
+- Deliberate difference, world lore: the old `knownIds` also lists the entries of the world plugins required; here
+  none is read. Over the books (a clone, removed after; the old side over its own pinned `plugins`, the new over this
+  tree's, srd52's 1250 ids alike on both): phb 2912 ids, all the old list's in its order, but 4 `phb-world` places;
+  dmg 1979, but 205 `dmg-world` entries (places, NPCs, factions, deities and others); monster-manual 2005, but 1
+  `monster-manual-world` event; srd52 1250 of 1250. No id is listed here and not there.
+- Tests: `RulesReadTest` (15: the ids of a plugin and the one it requires ranked by id, a spell of the one required
+  found typed, no `ritual` written read as none, an id of a plugin not read finding nothing, an adventure on the rules
+  not read with them, a missing requirement not chosen, a required plugin's file of a type not allowed refused, one
+  not required not told, the scan's refusal before the content's, a spell with no level refused in its file, a version
+  of an item another entry names found but not listed, every disallowed file told in order, a table's and a rule
+  term's ids listed, a table found as an entry kept whole, a world plugin required read without) over the invented
+  shelf in `RulesShelf.kt`; `ShippedRulesReadTest` (2: every id srd52 writes, by id; Fireball typed).
+- Mutation (`<scratchpad>/mutate.sh`, `mutants.py`, `mutants.log`): 21 and a control in `RulesRead.kt`, counted in
+  `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived. The fix (`<scratchpad>/fixmut/`):
+  15 and a control in `RulesRead.kt` and `UnplayedFolders.kt`, all killed in `RulesReadTest`, the control survived.
+
+**IR10: whether a spell does something, and an activation scaled by a step, public for the importer (2026-12-21).**
+From `re-roll-coord/REMAINING.md` section 8, item IR10, the books session's request for the Kotlin importer's
+monster spells (#282): public equivalents of the rules' `doesSomething(resolution)` and
+`scaleActivation(activation, step, times)` (ts-final `core/stats/resolution.ts` and `core/stats/scaling.ts`). The
+importer's `SpellRules` seam already asks for exactly these two, over its own value tree.
+
+The API, in `dnd-files`, package `com.yonatankarp.reroll.dnd.yaml`, both over content as a file writes it (`Yaml`):
+
+```kotlin
+fun doesSomething(resolution: Yaml): Boolean                                          // SpellActs.kt
+fun scaleActivation(activation: Yaml.Mapping, step: Yaml.Mapping, times: Double): Yaml.Mapping // ActivationScaling.kt
+```
+
+- `doesSomething` is D30d's `acts` with its resolution step split out: `acts(activation)` is now `doesSomething` of
+  its resolution, so the logic exists once. The tree readers it used (`get`, `items`, `text`) moved from private in
+  `SpellActs.kt` to `ContentTree.kt`, shared with the scaling.
+- `scaleActivation` is new code. D9b's scaling (`Step`, `Spell`'s `scaled`/`added`) works on the typed model after
+  reading, and only for the steps the rules play (`addDice`, `addTargets`, `addBonus` alone); the importer needs the
+  whole step (`slotOnly`, `durations`, `addRadius`, `addTargets`, `at`, `every`/`max`, `addBonus`, `initial`,
+  `hitDice`) applied to the content tree and written back, which the typed model cannot give. So it is a data
+  transform over `Yaml` (`ActivationScaling.kt`, the step's choice; `Growth.kt`, dice, bonus and Hit Point Dice added
+  to all an activation does). A key it changes keeps its place; a key it adds goes last, as an object spread does.
+  A list the oracle reads unguarded (`damage`, `onFail`, ...) is changed only where present, so a file without the
+  schema's defaults is not given new empty lists.
+- Importer wiring (not done here; the importer belongs to the books session): `importer-dnd` already depends on
+  `dnd-files` (`implementation(project(":reroll-adapters:output:dnd-files"))`), which exposes `content-yaml`'s `Yaml`
+  through `api`, so no dependency line is needed. Its `SpellRules` works on the importer's own `Value` tree, so an
+  implementation converts `Value.Mapping` to `Yaml` (`Yaml.Mapping.of`, `Yaml.Sequence.of`, `Yaml.Text`,
+  `Yaml.Number`, `Yaml.TrueOrFalse`, `Yaml.Nothing`) and the scaled `Yaml.Mapping` back.
+
+Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): every shipped srd52 spell parsed by
+`SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
+in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
+(no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases (67 after the fix rounds below) in
+`jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
+result; 26 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 and 3
+up; Ice Storm, Ice Knife's burst, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5
+up, Magic Weapon 1 and 4 up, Aid, Dispel Magic 1 and 7 up, Vitriolic Sphere, Acid Arrow, Spirit Guardians, Conjure
+Animals, Cure Wounds, False Life, Hellish Rebuke, Divine Smite) and 12 made where no shipped spell has the shape (a
+reaction's reach, Hit Point Dice healing, an attack's durations, a bonus of dice, damage lingering after a save, a
+quiver's hits and uses, a damage bonus, what strikes back, damage for moving, a save's `chosen` effect, what strikes
+in a hit's place as Lightning Arrow's `replacesHit`, and a step with `addBonus: 0`, which the schema refuses but the
+oracle still scales: it adds no bonus). Kotlin agrees on all 38, key order included.
+
+Tests: `DoesSomethingTest` (2: the 289, and 8 resolution shapes the shipped list leaves out, each the oracle's
+answer, in `resolutions-that-do-something.json`), `DiceScalingTest` (24), `ReachScalingTest` (10),
+`ModifierScalingTest` (4), `EffectScalingTest` (15) and `StepScalingTest` (14), over 67 scaling cases. `SpellActsTest`
+and `SpellActsShapesTest` are unchanged and still pass.
+
+Fix rounds (validator, 2026-12-21). The first added five cases (`every` rounding down, a burst, `chosen`,
+`replacesHit`, a zero step value). The second added the rest of the 65, after walking every branch and `when` arm of
+`ActivationScaling.kt`, `Growth.kt`, `ContentTree.kt` and `doesSomething` and giving each a case that fails without
+it: `transference`; `reduceDamage` with and without an amount; `every` with no `max`; an attack's miss giving
+Temporary Hit Points; a save healing on a success; a cast below the spell's level; `slotOnly` beside a step that
+names targets; a duration not yet reached and an automatic spell's (Hunter's Mark 1 and 2 up); a save's timed and
+untimed effects on both outcomes; a wider area for a spell with neither area nor reach, and for a reaction with no
+`within` (Hellish Rebuke); more targets for a spell with neither darts nor creatures; an `at` not reached, with and
+without a bonus already written; what an area does to the creature it holds, beside a turn's resolution (Conjure
+Elemental) and alone; a damage bonus, Dispel Magic and Hit Point Dice healing by dice alone; a bonus that adds a
+modifier, on an amount and on a modifier's bonus; a die written with no count; empty dice text, on an amount with
+dice and one without; and `initial: false`. The third added a reaction with `within` whose targeting names no range (left as it is) and a
+modifier's bonus written with no flat part (`bonus: {base: 2, add: []}` written).
+
+Mutation (`<scratchpad>/ir10/mutate.py`, `mutants3.txt`, `mutate3.log` and `tally3b.txt`): one mutant per arm, 94 and
+a control, kills counted only by the six classes above (the third round's two in `tally4.txt`). 93 killed; the control survived. Two that would not compile
+(an always-true elvis) were rewritten and killed. The one that survives is equivalent: `changed` adding a key the map
+lacks. Every caller either checks the key first or reads a list the oracle reads unguarded, so on any tree the oracle
+scales the key is there.
+
+Deliberate differences: none in a value. Where the oracle would throw on a tree its schema refuses (a list missing,
+`addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
+hex counts, which no file writes, read differently.
+
+**#302: an attack's more damage after a charge of so many feet (2026-12-21).** From #302 (queue #238), the books
+session's request: seven stat blocks print more damage on an attack made after moving a number of feet straight
+first, `altDamage: { when: charge, feet: <n>, damage: [...] }`. RQ1 already told `when: charge` and left it off; the
+reader now also reads its distance. No engine change and no expected value from the oracle: the old game has no
+`altDamage`, so the values come from the rule as #302 words it. Saves, parity and `DndBlackBoxPartsTest` untouched.
+- Read in `MonsterActionFile.kt`'s `ALT_DAMAGE`: with `when: charge`, `feet` is required, a whole number of at least 1
+  (missing, text, part of a foot, 0 or fewer each refused at `altDamage.feet`); with any other `when` it is an unknown
+  key of `altDamage`, refused as any other.
+- Told: the charge is told at `altDamage.when` (`charge`), as RQ1 tells it, and the attack plays its printed (weaker)
+  damage; the stat block still plays. `feet` is checked and not kept (rule 5): the tell names only the occasion, and
+  no rule reads the distance until the charge plays.
+- Tests: `MonsterAltDamageReadTest` (8 more, 15 in all: a charge of 20 feet told with the printed damage playing; a
+  charge with no feet refused; feet with `notBloodied` and with `advantage` refused; feet 0, -10, `twenty` and 2.5
+  each refused); RQ1's 7 unchanged.
+- Mutation (`<scratchpad>/r302/mut.py`, `mut.out`): 14 and a control in `ALT_DAMAGE`,
+  counted in `MonsterAltDamageReadTest`; 13 killed, the control survived. The survivor, `allPlayed` dropped from the
+  damage kept, is equivalent here: a told occasion already reads as none, so the charge's damage is never kept;
+  `allPlayed` guards a tell inside the damage list, which is RQ1's.
+- Not played over the shipped plugins: unchanged (srd52's seven `altDamage` are all `notBloodied`; none is a charge),
+  so no test's expected not-played counts move.
+- Owed: playing the charge, the more damage after the monster moves `feet` straight toward its target first (D40
+  movement), which reads `feet` onto `Monster.Action` then.
+
+**RQ5 (#303): a stat block's damage of a type its creature picks (2026-12-21).** From #303 (queue #238): an attack's
+damage may print `types: [...]`, of which the creature picks one on each use. Before, the shared `DEALT` told `types`,
+leaving the attack (and a stat block with no other attack) out. Oracle `<scratchpad>/rq5/oracle.ts` (`.out`): the old
+game's `typeAgainst` on the six defence rows below, and its schema's verdicts on the shapes the reader refuses.
+- Model: `Damage.types` (the types picked from, in the order written; empty for a fixed type). No engine change.
+- Reader (`MonsterActionFile.kt`, `PICKED_DEALT`, a stat block attack's damage only): `types` read beside `type`, which
+  must be among them; empty `types`, an unknown type, a type written twice, or a `type` the `types` leave out are each
+  refused; `types` with no `type` is told as `DEALT` tells it. Any other damage key is told as before. More damage
+  while not Bloodied on an attack with a picked part is told and left off (no one printed part to take the place of).
+  Saves' and other damage still read through `DEALT`, which tells `types`.
+- Rule: R4's pick, reused (`typedAgainst`, `DamageResponse.mostTakenOf`), now for every part printed with `types` as
+  well as a spell attack's first: on each hit, and as the judge weighs it, the type the target takes the most from,
+  vulnerable before undefended before resisted and vulnerable both before resisted alone before immune or absorbed;
+  of equals, the first written. Nobody is asked: a player never controls a monster. The pick draws no dice, so seeded
+  dice keep their order, with `types` or without.
+- Oracle: the old game picks the same way for any attack's damage (its `againstTarget`), with the same ranks and
+  tie-break; all six rows match. Reader differences, deliberate: its schema takes a `type` outside `types` (then
+  ignored) and a type written twice, both refused here; it refuses a one-type list, read here as the spell reader reads
+  it. As R4 records, its judge weighs the written type; here the picked one.
+- Census: no shipped srd52 stat block prints damage `types` (its one `types:` is a polymorph's creature types), and no
+  book stat block today (0, counted over a copy of the books). So nothing
+  told moves, and `SmartPlayParityTest` gains and loses no seed. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterDamageTypesReadTest` (10: read with its types; plays and tells nothing; a fixed part beside it; empty,
+  unknown, twice and left-out-type each refused; no `type` told; `altDamage` on it told; another key told),
+  `MonsterPickedTypeTest` (9: no defences takes the first and draws one die; immune, resistant, immune-and-resistant,
+  vulnerable, both resisted; a fixed part after and before a picked one; the judge's weight); `SharedKeysToldTest`'s
+  stat block damage keys lose `types`, now read.
+- Mutation (`<scratchpad>/rq5/mut.py`, `mut.out`): a control and 31 mutants in `SpellAttackDamage.kt`,
+  `DamageResponse.kt`, `Hit.kt`, `Threat.kt` and `MonsterActionFile.kt`, each alone, kills counted in the two classes
+  above; the control survived, 30 killed (one after the test of a picked part printed second was added). One
+  survives, equivalent: `allPlayed` dropped from `PICKED_DEALT`, as a key told inside the damage already leaves the
+  attack out by the attack's own `allPlayed`.
+- Owed: `types` on a stat block's save damage, and on a character's or a spell's save damage (R4's owed), still told.
+- Fix (the validator, 2026-12-21): a target both resistant and vulnerable to a type was ranked as merely resisted
+  (R4's rank). SRD 5.2.1's Order of Application applies both, halving rounded down then doubling, so near full
+  damage: the rank is now vulnerable, undefended, resisted and vulnerable both, resisted alone, immune or absorbed. The
+  oracle ranks it as resisted alone; deliberate difference (the rule text decides), for Chromatic Orb's pick as for a
+  stat block's. `DamagePickedTest` (three rows added, one renamed), `MonsterPickedTypeTest` and `ChromaticOrbTypeTest`
+  (one each). Mutation (`<scratchpad>/rq5/mut2.py`, `mut2.out`, with #317's natural 20 fix below): a control and 14
+  (8 in the rank, 6 in the natural 20 guard), kills counted in these, `MonsterStabilizeReadTest` and
+  `MonsterDamageTypesReadTest`; the control survived and all 14 were killed, three after a rank row, a stabilizing on
+  a natural 20 and a rerun's sharper mutant were added. No census move; `SmartPlayParityTest` unchanged (no recorded orb's target resists and is vulnerable to
+  one type). `Damage`'s KDoc now says `type` is one of `types` as written, which the reader requires, not the first.
+
+**#317: a monster's hit that leaves its target Stable, and the guard on softening riders (2026-12-21).** From #317
+(queue #238): srd52's phase spider Bite prints `onHit: [kind: stabilize]` (the books session's batch 14, 7a8dc729, not
+on main yet). Before, every rider on a stat block attack was told and the attack played without it, which assumed a
+rider only adds; a rider that softens the attack would have played it stronger than printed.
+- Model: `Monster.Action.stabilizes`. No engine change; `DndEvent.Stabilized` and its save record already exist, so
+  saves are untouched (no new event kind).
+- Rule (`Hit.kt`, `stabilized`): a stat block's hit whose action stabilizes and whose damage drops its target from
+  above 0 to 0 Hit Points, without killing it, adds `Stabilized` after the damage (before any spell rider); the target
+  is Stable, so its turn is passed over and it makes no Death Saving Throws (SRD 5.2: "If this damage reduces the
+  target to 0 Hit Points, the target becomes Stable"; Stable, Death Saving Throws). It draws no dice, so seeded dice
+  keep their order. A target already at 0 takes the hit's failed save and stays dying; one massive damage kills, or
+  that dies by the failures, is not made Stable.
+- Oracle (read at cc1526809, `combat/attack/hit.ts` line 629 and `combat/effects/leaf.ts` line 1288): the old game
+  plays a monster's `onHit: stabilize` through the leaf, but passes it the target as it was before the hit, so it
+  stabilizes only a target that was already at 0 (and failed a save from the hit) and never one the hit drops.
+  Deliberate difference: the rule text decides, the hit that drops the target makes it Stable, and one already at 0
+  is left as the hit left it. Draw order is the same (the leaf draws nothing).
+- Reader (`MonsterActionFile.kt`): a hit's effects (`onHit`) are read apart from the other riders. A hit whose only
+  effects are `{ kind: stabilize }` plays whole and tells nothing; one with any other effect is told as the `onHit`
+  rider, as before, and its stabilizing still plays. The guard: every effect in `onHit`, `onMiss`,
+  `onHitOncePerTurn`, `onHitSave`'s `onFail` and `onSuccess`, and `natural20`'s `onHit` and `onHitSave` (added after
+  the validator's round) that is not known to only add, and a stabilizing
+  anywhere but alone on a hit (written with more than its kind, or on a miss, once a turn or after a save, where it
+  cannot play), is told by its kind at its place (`onMiss.0`: `stabilize`), past the riders' count, so the whole action
+  is left out. The known adding effects are a whitelist, so an effect of a kind not met yet leaves its action out
+  rather than playing it stronger.
+- Rider classification, every rider on a stat block attack (counts of effects in shipped srd52 on main; in srd52 at
+  7a8dc729; and, by count only, over a copy of the books, deleted after):
+  - Adding, told and left off as before: `applyCondition` on a hit (srd52 80; books 215), on a failed save (srd52 6;
+    books 15); `forcedMove` on a hit (srd52 2, 4 at 7a8dc729; books 0); `zone` on a hit or a miss (books 1 and 1);
+    `modifier` of the target: `actionLimit` (3), `advantage` on attacks against it (4; books 4), `disadvantage` on its
+    attacks (2; books 1), `bonus` with `subtract` (its speed, 3; books 4), `lingeringDamage` (2 and 1 after a save;
+    books 4 and 1), `mark` (3 and 5 after a save; books 8), `noHealing` (2), `areaImmunity` on a successful save (5:
+    it shields only from that action's own save, left off with it); and the keyed riders `onHitSave` (srd52 11; books
+    13), `missDamage` (2; books 2), `burst` (2), `drain`, `natural20`, `breaksConcentration`, `vs`, `leap` (none in
+    stat blocks), each only more harm or harm to more creatures.
+  - Known edges of the whitelist, no code change: `forcedMove` is counted as adding though a push away on a hit,
+    strictly, played without, keeps the target in reach; `areaImmunity` on a success left off is harmless, as it
+    shields only from the same action's save, left off with it; `zone` is whitelisted whatever the zone does.
+  - Softening: `stabilize` on a hit (srd52 0 on main, 1 at 7a8dc729, the phase spider's Bite; books 0), which plays.
+    No other softening effect is written in srd52 or the books; the whitelist leaves any future one's action out.
+- Census: shipped srd52 on main prints no stabilizing and no effect outside the whitelist, so `MonstersTest` and every
+  not-played count stay as they were, and `SmartPlayParityTest` gains and loses no seed. With 7a8dc729's data the phase
+  spider stays "all": its Bite plays, stabilizing, and tells nothing. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterStabilizeTest` (6: the hit that drops the target leaves it Stable after the damage, one die drawn; its
+  turn is passed over; a hit that leaves it standing adds nothing; a target already at 0 fails a save and stays dying;
+  massive damage kills and adds nothing; the same hit from a stat block printing no stabilizing leaves it dying),
+  `MonsterStabilizeReadTest` (9: alone on a hit, plays and tells nothing; beside a condition, plays and the rider is
+  told; nothing on a hit does not stabilize; on a miss, once a turn and after a successful save, and after a failed
+  save, told by its kind and the action left out; written with more than its kind, left out; effects that may help the
+  target (a speed bonus, advantage on its attacks, disadvantage on attacks against it, resistance, healing, a teleport,
+  a modifier written as no map) left out; each adding effect told with its rider and the attack playing; adding
+  effects on a miss, once a turn and after a save leave it playing; after the validator's round, 2 more: an effect
+  that may help, or a stabilizing, on a natural 20's hit, failed save or successful save left out, and adding ones there leave it
+  playing). `MonsterActionsTest`'s riders unchanged.
+- Mutation (`<scratchpad>/r317/mut.py`, `mut.out`): a control and 42 mutants, 35 in `MonsterActionFile.kt` and 7 in
+  `Hit.kt`, each alone, kills counted in the two classes above; the control survived and all 42 were killed. One
+  (the stabilizing's kind unchecked, so any effect written as its kind alone would play as one) survived the first
+  pass and was killed by the teleport case added to the effects that may help the target.
+- Owed: the rest of the phase spider's Bite (Poisoned for an hour, Paralyzed while Poisoned) is the data's to print;
+  a spell's or a feature's `stabilize` is outside this slice.
+
+**#318 and #319: effects tied to a condition, and a condition kept off by immunity to another (2026-12-21).** From
+#318 and #319 (queue #238), book cases re-roll-books#31 and #33. No engine change. #319 has no expected value from the
+oracle: its schema has no `immuneWith` on `applyCondition`, so the values come from the rule text (SRD 5.2.1: a venom's
+"While Poisoned, the target has the Unconscious condition", so a creature immune to Poisoned is never Unconscious from
+it). Saves untouched (spells are content, not saved; `ActiveEffect` unchanged), so the first golden is byte-identical.
+- #318, the rule. An effect the source ties to a condition (the pit fiend's Bite: "While Poisoned, the target can't
+  regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns"; Dominate Beast, Person and
+  Monster: "a telepathic link with the Charmed target") lasts only while the target has that condition from that source,
+  and ends when it ends, whatever ends it (a save, a cure's `conditionRemoved`, immunity, the duration). The sibling is
+  linked to its condition by `immuneWith: <condition>` on the sibling, beside an `applyCondition` of that condition in
+  the same list (one application, so one source); the shape alone (siblings in one `onFail` or `effects` list) cannot
+  tell. In srd52 it misleads on: Command and its monster copies (Prone beside halting and grovelling, each under its own
+  `option`, alternatives, not ties); Power Word Stun (Stunned at `hpAtMost: 150`, the Speed 0 at `hpAbove: 150`,
+  alternatives); the Swallows (behir, kraken, purple worm, remorhaz, tarrasque) and Engulfs (gelatinous cube, shambling
+  mound), which give two or three conditions and tie the damage to being swallowed or engulfed, not to one of them; and
+  instants and ground beside a condition (`drop`, `forcedMove`, `endConcentration`, `zone`, `disperse`, `sendAway`,
+  `slay`), which last no while. So the rule is read on `immuneWith`, and nothing is guessed from the shape.
+- #318, what is affected. srd52: 78 lists give a condition beside another effect (71 `onFail`, 4 `onHit`, 2 `effects`,
+  1 `alsoSelf`); 6 siblings carry the link (Dominate Beast, Person and Monster and the aboleth's Dominate Mind,
+  `controlled` with `immuneWith: charmed`; the pit fiend's Bite, `lingeringDamage` and `noHealing` with `immuneWith:
+  poisoned`). Tied by the text but with no link yet (the data field the books session would add, `immuneWith: <the
+  condition>` on the sibling): bearded devil Beard (`noHealing`, until the poison ends) and bone devil Infernal Sting (`noHealing`, while Poisoned), vrock
+  Spores (`lingeringDamage`, while Poisoned), dretch Fetid Cloud and Stinking Cloud (`actionLimit`, while Poisoned),
+  Contagion (`disadvantage`, while Poisoned), Ensnaring Strike (`lingeringDamage`, while Restrained), Weird
+  (`lingeringDamage`, on a Frightened target), Irresistible Dance (four modifiers, while
+  Charmed), Abjure Foes (`actionLimit`, while Frightened). Books, by count over a scratch copy: 335 such lists (305
+  `onFail`, 19 `effects`, 3 `onHitSave.onFail`, 3 `onHit`, 5 in passives), with 58 `lingeringDamage`, 32 `controlled` and
+  1 `noHealing` siblings, none carrying `immuneWith` yet, and no `applyCondition` carrying it.
+- #318, what plays today: nothing. No reader plays a lasting sibling beside a condition from the same application: a
+  spell's save that deals no damage plays only conditions and rough ground, so any modifier beside them keeps the spell
+  from playing (Dominate, Irresistible Dance, Contagion's failure); a damaging spell leaves its condition off as a rider
+  that is told, and its one played rider (Disadvantage on the next attack) is not tied to one; a feature's save plays
+  damage alone (`onFail` told); a monster's `onHitSave` and save actions are told and left off (the pit fiend's Bite
+  plays its piercing damage alone); and a modifier carrying `immuneWith` is told wherever it is read
+  (`KnownKeys.modifierEffect`), so a linked sibling never plays without its condition. No census or count moves, and
+  nothing plays stronger than printed, so no tie is built yet (rule 5): it is owed to the first slice that plays a
+  sibling.
+- #319, read in `AfflictionFile.kt`: `immuneWith`, one of the conditions, on a failed save's `applyCondition` (a word
+  that is none is refused); `afflictionOf` keeps each condition's in `Afflicts.immuneWith` (given condition to the one
+  it is kept off with). Played in `ConditionImmunity.kt`'s `givenOf`, which `Casting`'s affliction and `SpellWorth`'s
+  worth both read: a target immune to a condition, or to the condition that one is kept off with, is not given it. On a
+  spell's hit (`OnHitFile.kt`) and in a command's Prone (`CommandFile.kt`) it is told and that condition left off
+  (weaker, never stronger); no content writes it there.
+- Tests: `ImmuneWithTest` (5: a made-up venom gives a goblin Poisoned and Unconscious; a goblin immune to Poisoned gets
+  neither; one immune to Unconscious still gets Poisoned; one immune to Poisoned is still Blinded by a venom that also
+  blinds; the judge counts nothing for it at a lone goblin immune to
+  Poisoned); `SpellAfflictionReadTest` (1 more: a condition kept off by immunity to another reads beside it);
+  `HitConditionReadTest` (1 more row) and `CommandReadTest` (1 more): `immuneWith` told there.
+- Mutation (`<scratchpad>/s318/mutants.py`, `run.py`, `out.txt`): 22 and a control in `ConditionImmunity.kt`,
+  `Spell.kt`'s `Afflicts`, `Casting.kt`, `SpellWorth.kt`, `AfflictionFile.kt`, `OnHitFile.kt` and `CommandFile.kt`,
+  counted in this slice's four test classes; 19 killed, the control survived. Survivors: `Afflicts.equals` and
+  `hashCode` without `immuneWith` (value equality, which no behaviour reads apart from the reader tests' comparison;
+  the reader's own loss of it, read as nothing, a wrong key, an empty map, the pair swapped or the first piece's alone,
+  is killed); and the judge dropping `foe.has` (behaviour from before this slice, which its own worth tests hold:
+  `EntangleWorthTest`, `PartyLaughterTest` and `PartySleepTest`).
+- SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged (no shipped content writes `immuneWith` on a condition,
+  and no sibling plays).
+- Owed: (1) the tie itself, with the first slice that plays a sibling beside its condition (a monster's `onHitSave`,
+  the pit fiend's Bite first; D41a's `controlled`): an effect carrying the link ends with its condition from its source
+  on every path, which needs the link kept on `ActiveEffect` (a save addition) and the cure ending the tied effects,
+  since `conditionRemoved` drops only the condition. (2) The same gap for #319's pair once a spell writes it: Lesser
+  Restoration curing Poisoned leaves the Unconscious that is kept off with it until the save, Concentration or the
+  minute ends it (every other way ends the spell's conditions together); no content writes it yet. (3) The books
+  session's `immuneWith` on each tied sibling listed above, and over the books' 335 lists where the text ties them.
+
+**#320: foes a save strikes kept together, near the first or in one cube (2026-12-21).** From #320 (queue #238), moved
+out of #307. Two targeting shapes for a save spell's foes chosen by the caster: the rest within N feet of the first
+(Chain Lightning's bolts within 30 feet of the first target) and up to N creatures of the caster's choice inside one
+cube (Slow's six in a 40-foot Cube). Neither is written in the data yet: srd52 cut Chain Lightning to one target
+(books e343c730) and writes Slow (and the stone golem's Slow) as six creatures anywhere in range, whose failure's
+`modifier` effects #307 has yet to play; the books' restore list (re-roll-books#33, `targets-near-each-other`) names
+the first shape `within: N`. The old rules played both as N creatures anywhere in range; the SRD wins (deliberate
+difference below). Expected values come from the SRD 5.2.1 text and the fixtures' own geometry.
+- Proposed keys (Kotlin-only; the books session adds the data): `within: N` on a targeting of creatures, side
+  `enemy` (Chain Lightning: `{ creatures: 4, range: 150, side: enemy, within: 30 }` with `upcast.perSlotLevel.addTargets: 1`);
+  `creatures: N` on an area targeting of a cube with `choice: true` (Slow: `{ area: { shape: cube, radius: 40 }, range:
+  120, side: enemy, choice: true, creatures: 6 }`).
+- Domain: `Spell.Resolution.Save` gains `targets` (the foes it strikes, 1 by default) and `together`
+  (`Together.NearTheFirst(feet)` or `Together.InACube(side)`), an area keeping neither; `targetsAbove` is `targets` plus
+  `moreTargets` a level.
+- Reader (`AimFile.kt`, `SpellMaking.kt`): `within` (whole, at least 5) on foes reads `Aim.Creatures(near)`; on another
+  side it is told at `within`. A cube of the caster's choice with `creatures` reads `Aim.ChosenInCube`; `creatures`
+  on a cube not of the caster's choice, or on a sphere or a cube from the caster, is told. Kept foes play for a save
+  dealing damage or afflicting; a spell attack, darts, a command or a gift at kept foes is told at `targeting`.
+  `within` joins `KnownKeys.creatures`, so a feature's or stat block's targeting tells it rather than refusing it.
+- Rules (`KeptTogether.kt`): the player picks through the existing `ChooseTargets`/`PickTargets` path, offered only
+  creatures that keep the shape, so any other answer is refused (`Not a choice of target now`). Near the first: the
+  first in reach as before; then the spell's side within the feet of the first, not behind Total Cover from it,
+  wherever they stand from the caster (the bolts leap from the first). Taking back the first keeps only the picks near
+  the new first, and none when that one is out of reach. In a cube: those that fit with every pick inside one cube
+  aimed at a square of the map within range (the aim and squares as `RoughCube` lays them), so a creature past range
+  inside such a cube counts, and none behind Total Cover from the aim square (the glossary's Area of Effect rule, the
+  check `CubeAt` and `RoughCube` make, `unwalled`). Fewer creatures than the count cast at those picked, as before. Each target saves against
+  one roll of damage, or is afflicted, as a save at more foes already played.
+- Bot (`keptPool`, `nextTarget`): each foe struck counts the same, as an area's foes do, so it maximises how many it
+  strikes (at most the count). Near the first: the first is the foe in reach keeping the most eligible within the feet
+  of it, ties to `nextTarget`'s order (still standing nearest to dropping, then the Initiative order); then the
+  eligible near the first in that order. In a cube: the cube aimed row by row holding every pick and the most eligible,
+  the first of equals; then those inside in `nextTarget`'s order. `castWorth` weighs a kept cast as the foes the caster
+  would pick (`picksOf`), not the best in reach. Spells without `together` pick, weigh and draw as before.
+- Tests: `KeptNearTheFirstTest` (12), `KeptInACubeTest` (20), `SpellKeptTogetherReadTest` (12); `SpellSeen` shows
+  `together`.
+- Mutation (`<scratchpad>/s320-impl/run.py`, `mutants.py`, `mutants.log`): 32 planted in `KeptTogether.kt`, `TargetPicking.kt`, `Casting.kt`, `SpellWorth.kt`, `Spell.kt`,
+  `AimFile.kt` and `SpellMaking.kt`, each run alone, kills counted in the three classes above; the controls passed.
+  31 killed (five after the first pass, by the row, column, re-anchoring, capped-first and one-target-attack cases
+  added). The one survivor, the first kept by its own id, was equivalent (the first stands 0 feet from itself) and
+  the guard was removed. The validator's pass then found five survivors (a chosen cube's range, the cover near the
+  first, the cube's bounds one off on each axis, `creatures` told on a cube from the caster); the fix adds a test for
+  each, and Total Cover from a cube's aim (`mutants2.py`, `mutants2.log`): 9 planted on the touched lines, all killed
+  (one after the bot's walled-cube case was added), controls passed. Re-validation then found cover measured
+  from the caster surviving (both cube checks and `unwalled`), as the walled fight hid each goblin from both; four cases
+  where the caster and the aim differ, for the offers and the bot, killed all 3 (`mutants3.py`, `mutants3.log`).
+- Saves: none new (the frames and choices are the existing ones). Parity, census, `DndBlackBoxPartsTest`: no shipped
+  data writes either shape, so nothing plays differently:
+  `SmartPlayParityTest` gains and loses no seed, the censuses and `DndBlackBoxPartsTest` pass unchanged. Full check
+  after merging main at 12143d60: 11007 tests, 4 skipped, 0 failed; after the fix, 11014 tests, 4 skipped, 0 failed; after the cover cases, 11018 tests, 4 skipped, 0 failed.
+- Deliberate difference: the old rules let every one of Chain Lightning's and Slow's targets stand anywhere in range;
+  the SRD keeps the bolts within 30 feet of the first and Slow's creatures inside one 40-foot Cube.
+- Owed: the data (books session: srd52 Chain Lightning restored with `within: 30` and `addTargets: 1`; Slow and the
+  stone golem's Slow with the cube once #307 plays a failure's `modifier`); monster save actions are not read yet, so a
+  stat block's own kept targets wait for them; objects as targets (Chain Lightning); a sphere or other area with a
+  count.
+
+**#322: a Multiattack's alternative to one counted attack, and an attack used beside a full count (2026-12-21).** From
+#322 (queue #238, split out of RQ6, #304). `monster/MultiattackRoutines.kt` only; no engine change, saves untouched.
+- Rule (the stat blocks' own Multiattack sentences): an attack named as the alternative to a counted one, in a count
+  over names joined by "or" ("one Bite or Tongue attack", "two Bite, Spear, or Longbow attacks"), is made in place of
+  that one counted attack: the canoloth's "one Bite or Tongue attack and one Claw attack" chosen by Tongue is Tongue,
+  Claw (was Tongue, Tongue); the tlincalli's Spiked Chain is Spiked Chain, Sting (was twice); the drow house captain's
+  "two Scimitar attacks and one Whip or Hand Crossbow attack" chosen by Hand Crossbow is Scimitar, Scimitar, Hand
+  Crossbow (was Hand Crossbow as often as the count). The counted attack is the name the count stands in front of,
+  wherever it is printed. Where the alternative shares the only count ("two Javelin or Morningstar attacks"), the
+  swap gives Morningstar, Morningstar, as before.
+- Rule: of a routine whose counted attacks leave no room, each other attack the sentence names beside them ("two Grave
+  Strike attacks and uses Bite"; "two Bite attacks and two Claw attacks, using Sting too") is made once after the
+  counted ones, whichever attack of the routine is chosen. Before, the counted ones were made alone, and the other
+  attack chosen was made as often as the count. `MultiattackRoutinesTest`'s "with no room left an attack named beside
+  the counted ones is made alone as often" pinned that wrong rule; it is now "with no room left an attack used beside
+  the counted ones is made once after them" (the vampire's shape), and "with more counted than the multiattack makes
+  an attack named beside them is made alone as often" is now "... is made once after them".
+- Deliberate difference: the old engine's routines (D8's port) repeat the alternative and the attack named beside a
+  full count as often as the count. The sentence decides; the old engine is left alone. No oracle value: the expected
+  routines come from the printed sentences, through a port of the reader old and new (`<scratchpad>/s322-impl/port.py`,
+  `cases.py`, `cases.out`).
+- Census, the port over every stat block of shipped srd52 and of the books at origin/main 009f87b7 (947 with a
+  Multiattack sentence and a count; `census.out`): shipped srd52, none changes, so `MonstersTest` and the other census
+  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the canoloth's
+  Tongue, the tlincalli's Spiked Chain and the drow house captain's Hand Crossbow, as above (the captain's count is 1
+  in the data, so its Hand Crossbow went from once to Scimitar, Scimitar, Hand Crossbow), and Krik'thir the
+  Gatewatcher's "makes a Bite attack and two Claw attacks" (count 2; "a" is no count word, so its Bite is named beside
+  a full count): Bite and Claw were Bite, Bite and Claw, Claw; both are now Claw, Claw, Bite, as printed. The vampire's
+  and vampire spawn's Bite is a save, read as told, so it joins no routine and their routines are unchanged.
+- Tests: `MultiattackRoutinesTest` (13 to 18, 5 new: the canoloth's shape; the counted attack found by its count with the
+  alternative printed first; the drow house captain's shape; "two Javelin or Morningstar attacks"; the gnoll's "two
+  Bite, Spear, or Longbow attacks"; and the two rewritten above).
+- Mutation (`<scratchpad>/s322-impl/mut.py`, `mut.out`): a control and 30 mutants in `MultiattackRoutines.kt`, each
+  alone, kills counted in `MultiattackRoutinesTest`; the control survived, 28 were killed (one, the counted attack
+  taken as any name in the run, after the printed-first test was added). Two survive, equivalent on every stat block
+  (`equiv.py`: 0 of 947 differ): the counted attack taken as the last name at the run's start rather than the first
+  (two names start a run together only when one name begins another, which the count reading already misreads), and a
+  name in the run allowed to span a comma (the run's list already admits commas between names, and none is in a name).
+- Owed: none.
+
+**#323: the srd52 xorn's and troll's Charge left out (2026-12-21).** From #323 (queue #238). Data and fixture only, no
+engine change. The srd52 YAML wrote each Charge as a Bonus Action Dash (`bonusTactics: [dash]`, the troll's with
+`half: true`), but the printed Charge is a move straight toward an enemy the creature senses (xorn) or sees (troll),
+up to its Speed (or Burrow Speed) or half of it.
+- Deliberate difference: the Charge isn't played yet, so it is left out of `plugins/rules/srd52/monsters/srd.yaml`
+  (a `shortcut: charge:` comment on each stat block) rather than played as a Dash in any direction, which plays
+  stronger than printed. The xorn no longer dashes with its Bonus Action; the troll never did (its `half` was told and
+  gave no tactic), so for it only that tell goes.
+- Fixture: `SrdMonsters.xorn` has no bonus tactics, and its header note no longer names the Charge. `MonstersTest`
+  (which compares the shipped xorn with it) passes with it; no census or count moves, since no count reads bonus
+  tactics or the `half` tell.
+- SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged (no shipped adventure places a xorn or a troll).
+- Owed: the Charge itself, when a bonus move straight toward a sensed or seen enemy plays (a movement key, or
+  #320-style targeting); then both stat blocks write it again.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -9279,3 +9711,9 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## Tools
+
+- `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It keeps `.mp3` clips, which the TypeScript game still plays; `npm run narrate` refuses an index that lists `.ogg` clips.
+- `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"`: publishing needs `gh`.

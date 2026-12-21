@@ -1,0 +1,49 @@
+sourceHash: 7a70b4a6498764cb3e33922a1f38d60b
+status: encoded
+notes:
+  - mechanics reused from fixture:spell/ember-ward
+entry:
+  id: ember-spells:spell/ember-ward
+  name: Ember Ward
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: Self
+  components: V, S
+  duration: instantaneous
+  text: You gain 1d8 Temporary Hit Points. Using a Higher-Level Spell Slot. You
+    gain 1d8 more for each slot level above 1.
+  automation: full
+  activation:
+    cost:
+      - action
+      - slot
+    targeting:
+      self: true
+    resolution:
+      kind: automatic
+      damage: []
+      effects:
+        - kind: tempHp
+          amount:
+            dice: 1d8
+  lasting:
+    cost:
+      - action
+    targeting:
+      creatures: 1
+      range: 60
+      side: enemy
+    resolution:
+      kind: automatic
+      damage:
+        - amount:
+            dice: 1d8
+          type: force
+      effects: []
+  upcast:
+    perSlotLevel:
+      addDice: 1d8

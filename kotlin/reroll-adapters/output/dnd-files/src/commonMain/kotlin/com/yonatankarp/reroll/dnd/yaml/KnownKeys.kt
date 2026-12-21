@@ -25,7 +25,7 @@ internal object KnownKeys {
     /** The keys of a targeting of some creatures beside their count, range and side. */
     val creatures = arrayOf(
         "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
-        "afflicted",
+        "afflicted", "within",
     )
 
     /** The options of a targeting of some creatures, each played by none of its readers when true. */

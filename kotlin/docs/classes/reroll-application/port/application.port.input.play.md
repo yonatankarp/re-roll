@@ -178,6 +178,7 @@ classDiagram
         +suggested(dice: Dice)* Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +tried(option: Option.Id) Trial?
         +undoable: Boolean
         +undone() Undone
         +unforgiving: Boolean
@@ -192,6 +193,16 @@ classDiagram
         +load(text: SavedText)* Loaded
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
+    }
+    class `Trial` {
+        <<enum>>
+        Ends
+        GoesOn
+        Rejected
+    }
+    class `TryChoice` {
+        <<interface>>
+        +invoke(session: Session, option: Option.Id)* Trial?
     }
     class `UndoAnswer` {
         <<interface>>

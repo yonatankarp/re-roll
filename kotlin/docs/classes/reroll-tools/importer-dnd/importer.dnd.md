@@ -12,7 +12,7 @@ classDiagram
     }
     class `BookFeature` {
         +headingId: String
-        +level: Int?
+        +level: Double?
         +name: String
         +optionOf: String?
         +slug: String
@@ -42,6 +42,7 @@ classDiagram
     }
     class `Caster` {
         +dc: Double?
+        +level: Double?
         +mod: Double?
         +toHit: Double?
     }
@@ -59,16 +60,20 @@ classDiagram
         +traits: Map#lt;String, String#gt;
     }
     class `DndImportSystem` {
-        <<object>>
-        +accepts(folder: String, entry: Value) Boolean
         +id: String
+        +importKinds: Map#lt;String, ImportKind#lt;*#gt;#gt;
         +parsers: Map#lt;String, HtmlParser#gt;
+        +refusals(folder: String, entry: Value) List#lt;String#gt;
     }
     class `Elsewhere` {
         <<data>>
         +book: String
         +file: String
         +heading: String
+    }
+    class `EncodingsReport` {
+        +lines: List#lt;String#gt;
+        +problems: Int
     }
     class `EntryOption` {
         +name: String
@@ -146,6 +151,10 @@ classDiagram
         +others: Boolean
         +rest: String
     }
+    class `OldSpellSchema` {
+        <<object>>
+        +read(written: Yaml) Value.Mapping?
+    }
     class `OneOff` {
         +actions: List#lt;Value#gt;
         +notes: List#lt;String#gt;
@@ -197,6 +206,11 @@ classDiagram
         Lair
         Owner
     }
+    class `RulesSpells` {
+        +doesSomething(resolution: Value.Mapping) Boolean
+        +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
+        +spell(name: String) Value.Mapping?
+    }
     class `Shapes` {
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
@@ -209,13 +223,42 @@ classDiagram
     }
     class `SpellBook` {
         +nothingToCast(items: List#lt;String#gt;) Boolean
-        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;) Value.Mapping?
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;, dropped: List#lt;String#gt;) Value.Mapping?
+    }
+    class `SpellFacts` {
+        <<data>>
+        +castingTime: String
+        +classNames: List#lt;String#gt;
+        +components: String
+        +description: String
+        +duration: Value
+        +level: Int
+        +name: String
+        +range: String
+        +ritual: Boolean
+        +school: String
+    }
+    class `SpellImportKind` {
+        <<object>>
+        +build(source: SpellSource, draft: Value?, reference: Value?, plugin: String, knownIds: List#lt;String#gt;) Built
+        +idPrefix: String
+        +matchesReference(source: SpellSource, reference: Value) Boolean
+        +split(text: String) List#lt;SpellSource#gt;
+        +validateProvided(encoding: Value, source: SpellSource) Checked
     }
     class `SpellRules` {
         <<interface>>
         +doesSomething(resolution: Value.Mapping)* Boolean
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double)* Value.Mapping
         +spell(name: String)* Value.Mapping?
+    }
+    class `SpellSource` {
+        <<data>>
+        +facts: SpellFacts?
+        +name: String
+        +problem: String?
+        +slug: String
+        +text: String
     }
     class `SpellUse` {
         +cost: List#lt;Value#gt;
@@ -227,9 +270,23 @@ classDiagram
         +label: String
         +text: String
     }
+    class `Written` {
+        <<sealed interface>>
+    }
+    class `Written.Read` {
+        +entries: Map#lt;ContentId, Yaml.Mapping#gt;
+    }
+    class `Written.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
+    `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
+    `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
+    `SpellRules` <|.. `RulesSpells`
+    `Written` <|.. `Written.Read`
+    `Written` <|.. `Written.Refused`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures
@@ -239,4 +296,5 @@ classDiagram
     `LinkRef` --> `Rel` : rel
     `Readers` --> `ActionReader` : attack, save
     `SpellBook` --> `SpellRules` : rules
+    `SpellSource` --> `SpellFacts` : facts
 ```

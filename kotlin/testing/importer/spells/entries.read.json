@@ -1,0 +1,618 @@
+{
+  "a cantrip": [
+    {
+      "name": "Glimmer Spark",
+      "slug": "glimmer-spark",
+      "text": "Glimmer Spark\nEvocation Cantrip (Sorcerer, Wizard)\nCasting Time: Action\nRange: 60 feet\nComponents: V, S\nDuration: Instantaneous\nA mote of light leaps from your finger.\nIt flickers out after a moment.",
+      "data": {
+        "name": "Glimmer Spark",
+        "level": 0,
+        "school": "evocation",
+        "classNames": [
+          "Sorcerer",
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "60 feet",
+        "components": "V, S",
+        "duration": "instantaneous",
+        "description": "A mote of light leaps from your finger. It flickers out after a moment."
+      },
+      "problem": null
+    }
+  ],
+  "a levelled spell": [
+    {
+      "name": "Hollow Ward",
+      "slug": "hollow-ward",
+      "text": "Hollow Ward\nLevel 2 Abjuration (Cleric, Wizard)\nCasting Time: Action\nRange: Touch\nComponents: V, S, M (a pinch of ash)\nDuration: Concentration, up to 1 hour\nA pale ring of light circles the creature you touch.",
+      "data": {
+        "name": "Hollow Ward",
+        "level": 2,
+        "school": "abjuration",
+        "classNames": [
+          "Cleric",
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V, S, M (a pinch of ash)",
+        "duration": {
+          "concentration": true,
+          "minutes": 60
+        },
+        "description": "A pale ring of light circles the creature you touch."
+      },
+      "problem": null
+    }
+  ],
+  "classes wrapping onto later lines": [
+    {
+      "name": "Thornwake",
+      "slug": "thornwake",
+      "text": "Thornwake\nLevel 4 Conjuration (Druid,\nRanger,\nWarden)\nCasting Time: Action\nRange: Self\nComponents: V\nDuration: 10 minutes\nVines trail behind you.",
+      "data": {
+        "name": "Thornwake",
+        "level": 4,
+        "school": "conjuration",
+        "classNames": [
+          "Druid",
+          "Ranger",
+          "Warden"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "V",
+        "duration": {
+          "minutes": 10
+        },
+        "description": "Vines trail behind you."
+      },
+      "problem": null
+    }
+  ],
+  "a singular component label": [
+    {
+      "name": "Quiet Step",
+      "slug": "quiet-step",
+      "text": "Quiet Step\nLevel 1 Illusion (Bard)\nCasting Time: Bonus Action\nRange: Self\nComponent: S\nDuration: 1 round\nYour steps make no sound.",
+      "data": {
+        "name": "Quiet Step",
+        "level": 1,
+        "school": "illusion",
+        "classNames": [
+          "Bard"
+        ],
+        "castingTime": "Bonus Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "S",
+        "duration": {
+          "until": "yourNextTurnStart"
+        },
+        "description": "Your steps make no sound."
+      },
+      "problem": null
+    }
+  ],
+  "a field wrapping onto the next line": [
+    {
+      "name": "Long Reach",
+      "slug": "long-reach",
+      "text": "Long Reach\nLevel 3 Transmutation (Wizard)\nCasting Time: Action\nRange: 120 feet or a creature\nyou can see\nComponents: V, S\nDuration: Instantaneous\nYour arm stretches far.",
+      "data": {
+        "name": "Long Reach",
+        "level": 3,
+        "school": "transmutation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "120 feet or a creature you can see",
+        "components": "V, S",
+        "duration": "instantaneous",
+        "description": "Your arm stretches far."
+      },
+      "problem": null
+    }
+  ],
+  "a field with its value on the next line": [
+    {
+      "name": "Far Call",
+      "slug": "far-call",
+      "text": "Far Call\nLevel 1 Divination (Cleric)\nCasting Time:\n1 minute\nRange: 1 mile\nComponents: V\nDuration: 1 hour\nYou call out to a friend.",
+      "data": {
+        "name": "Far Call",
+        "level": 1,
+        "school": "divination",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "1 minute",
+        "ritual": false,
+        "range": "1 mile",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "You call out to a friend."
+      },
+      "problem": null
+    }
+  ],
+  "lines after the duration are the description": [
+    {
+      "name": "Ember Veil",
+      "slug": "ember-veil",
+      "text": "Ember Veil\nLevel 2 Evocation (Sorcerer)\nCasting Time: Action\nRange: Self\nComponents: V, S\nDuration: 1 minute\nEmbers swirl\naround you.",
+      "data": {
+        "name": "Ember Veil",
+        "level": 2,
+        "school": "evocation",
+        "classNames": [
+          "Sorcerer"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "V, S",
+        "duration": {
+          "minutes": 1
+        },
+        "description": "Embers swirl around you."
+      },
+      "problem": null
+    }
+  ],
+  "a field again after its value": [
+    {
+      "name": "Twin Sight",
+      "slug": "twin-sight",
+      "text": "Twin Sight\nLevel 1 Divination (Wizard)\nCasting Time: Action\nRange: 30 feet\nRange: or 60 feet in moonlight\nComponents: V\nDuration: Instantaneous\nDuration: forever\nYou see twice as far.",
+      "data": {
+        "name": "Twin Sight",
+        "level": 1,
+        "school": "divination",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "30 feet Range: or 60 feet in moonlight",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "Duration: forever You see twice as far."
+      },
+      "problem": null
+    }
+  ],
+  "a field after the description begins": [
+    {
+      "name": "Late Ash",
+      "slug": "late-ash",
+      "text": "Late Ash\nLevel 1 Necromancy (Warlock)\nCasting Time: Action\nRange: 10 feet\nDuration: 1 minute\nGrey ash falls.\nComponents: V, M (ash)\nand a feather\nIt settles slowly.",
+      "data": {
+        "name": "Late Ash",
+        "level": 1,
+        "school": "necromancy",
+        "classNames": [
+          "Warlock"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "10 feet",
+        "components": "V, M (ash) and a feather It settles slowly.",
+        "duration": {
+          "minutes": 1
+        },
+        "description": "Grey ash falls."
+      },
+      "problem": null
+    }
+  ],
+  "a missing field": [
+    {
+      "name": "Lost Range",
+      "slug": "lost-range",
+      "text": "Lost Range\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nComponents: V\nDuration: Instantaneous\nNothing is said of its reach.",
+      "data": null,
+      "problem": "missing field: Range"
+    }
+  ],
+  "a duration the rules cannot hold": [
+    {
+      "name": "Endless Hum",
+      "slug": "endless-hum",
+      "text": "Endless Hum\nLevel 5 Enchantment (Bard)\nCasting Time: Action\nRange: 60 feet\nComponents: V\nDuration: Permanent\nThe hum never stops.",
+      "data": null,
+      "problem": "duration can't be represented yet"
+    }
+  ],
+  "a ritual": [
+    {
+      "name": "Still Water",
+      "slug": "still-water",
+      "text": "Still Water\nLevel 1 Divination (Druid)\nCasting Time: 1 minute or Ritual\nRange: Touch\nComponents: V, S\nDuration: 1 hour\nThe water shows a face.",
+      "data": {
+        "name": "Still Water",
+        "level": 1,
+        "school": "divination",
+        "classNames": [
+          "Druid"
+        ],
+        "castingTime": "1 minute or Ritual",
+        "ritual": true,
+        "range": "Touch",
+        "components": "V, S",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "The water shows a face."
+      },
+      "problem": null
+    }
+  ],
+  "ritual inside a word": [
+    {
+      "name": "Kind Spirit",
+      "slug": "kind-spirit",
+      "text": "Kind Spirit\nLevel 1 Abjuration (Cleric)\nCasting Time: Action (spiritual)\nRange: Touch\nComponents: V\nDuration: 1 hour\nA spirit stands by.",
+      "data": {
+        "name": "Kind Spirit",
+        "level": 1,
+        "school": "abjuration",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "Action (spiritual)",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "A spirit stands by."
+      },
+      "problem": null
+    }
+  ],
+  "a header on the first line": [],
+  "page footers blank lines and spaces": [
+    {
+      "name": "Pale Lantern",
+      "slug": "pale-lantern",
+      "text": "Pale Lantern\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nRange: 30 feet\nComponents: V\nDuration: 1 hour\nA lantern of\t pale   light hangs in the air.",
+      "data": {
+        "name": "Pale Lantern",
+        "level": 1,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "30 feet",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "A lantern of pale light hangs in the air."
+      },
+      "problem": null
+    }
+  ],
+  "two headers in a row": [
+    {
+      "name": "Broken Page",
+      "slug": "broken-page",
+      "text": "Broken Page",
+      "data": null,
+      "problem": "unreadable header"
+    },
+    {
+      "name": "Level 1 Evocation (Wizard)",
+      "slug": "level-1-evocation-wizard",
+      "text": "Level 1 Evocation (Wizard)\nLevel 2 Evocation (Wizard)\nCasting Time: Action\nRange: 5 feet\nComponents: V\nDuration: Instantaneous\nA spell named by another's header.",
+      "data": {
+        "name": "Level 1 Evocation (Wizard)",
+        "level": 2,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "5 feet",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "A spell named by another's header."
+      },
+      "problem": null
+    }
+  ],
+  "classes never closed": [
+    {
+      "name": "Open Hand",
+      "slug": "open-hand",
+      "text": "Open Hand\nLevel 2 Abjuration (Cleric, Wizard\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: Instantaneous\nThe hand stays open.",
+      "data": null,
+      "problem": "missing field: Casting Time"
+    }
+  ],
+  "no classes and stray commas": [
+    {
+      "name": "Bare Word",
+      "slug": "bare-word",
+      "text": "Bare Word\nLevel 3 Necromancy (, ,)\nCasting Time: Action\nRange: Self\nComponents: V\nDuration: Instantaneous\nNo one teaches it.",
+      "data": {
+        "name": "Bare Word",
+        "level": 3,
+        "school": "necromancy",
+        "classNames": [],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "No one teaches it."
+      },
+      "problem": null
+    }
+  ],
+  "words after the classes": [
+    {
+      "name": "Loud Bell",
+      "slug": "loud-bell",
+      "text": "Loud Bell\nLevel 1 Illusion (Bard) printed twice\nCasting Time: Action\nRange: 60 feet\nComponents: V\nDuration: Instantaneous\nA bell rings.",
+      "data": {
+        "name": "Loud Bell",
+        "level": 1,
+        "school": "illusion",
+        "classNames": [
+          "Bard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "60 feet",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "A bell rings."
+      },
+      "problem": null
+    }
+  ],
+  "lines that are no header": [
+    {
+      "name": "Odd Spark",
+      "slug": "odd-spark",
+      "text": "Odd Spark\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nRange: 5 feet\nComponents: V\nDuration: Instantaneous\nLevel 1 evocation (lower case)\nLevel 10 Evocation (Wizard)\nFire Cantrip(Wizard)",
+      "data": {
+        "name": "Odd Spark",
+        "level": 1,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "5 feet",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "Level 1 evocation (lower case) Level 10 Evocation (Wizard) Fire Cantrip(Wizard)"
+      },
+      "problem": null
+    }
+  ],
+  "a name with punctuation": [
+    {
+      "name": "Mordo's Ember-Flame!",
+      "slug": "mordo-s-ember-flame",
+      "text": "Mordo's Ember-Flame!\nFire Cantrip (Wizard)\nCasting Time: Action\nRange: 5 feet\nComponents: V\nDuration: Instantaneous\nA small flame.",
+      "data": {
+        "name": "Mordo's Ember-Flame!",
+        "level": 0,
+        "school": "fire",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "5 feet",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "A small flame."
+      },
+      "problem": null
+    }
+  ],
+  "a field line broken by a line separator": [
+    {
+      "name": "Split Line",
+      "slug": "split-line",
+      "text": "Split Line\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nRange: 30 feet\nRange: 40 feet\nComponents: V\nDuration: Instantaneous\nA line split strangely.",
+      "data": {
+        "name": "Split Line",
+        "level": 1,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action Range: 30 feet",
+        "ritual": false,
+        "range": "40 feet",
+        "components": "V",
+        "duration": "instantaneous",
+        "description": "A line split strangely."
+      },
+      "problem": null
+    }
+  ],
+  "several spells in a row": [
+    {
+      "name": "First Glow",
+      "slug": "first-glow",
+      "text": "First Glow\nLight Cantrip (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nA glow.",
+      "data": {
+        "name": "First Glow",
+        "level": 0,
+        "school": "light",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "A glow."
+      },
+      "problem": null
+    },
+    {
+      "name": "Second Glow",
+      "slug": "second-glow",
+      "text": "Second Glow\nLevel 1 Evocation (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nA brighter glow.",
+      "data": {
+        "name": "Second Glow",
+        "level": 1,
+        "school": "evocation",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "A brighter glow."
+      },
+      "problem": null
+    },
+    {
+      "name": "Second Glow",
+      "slug": "second-glow",
+      "text": "Second Glow\nLevel 2 Evocation (Cleric)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nThe same name again.",
+      "data": {
+        "name": "Second Glow",
+        "level": 2,
+        "school": "evocation",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "The same name again."
+      },
+      "problem": null
+    }
+  ],
+  "no spells": [],
+  "range and components on their next lines": [
+    {
+      "name": "Slow Reach",
+      "slug": "slow-reach",
+      "text": "Slow Reach\nLevel 1 Transmutation (Wizard)\nCasting Time: Action\nRange:\nTouch\nComponents:\nV, S\nDuration: Instantaneous\nYour touch lingers.",
+      "data": {
+        "name": "Slow Reach",
+        "level": 1,
+        "school": "transmutation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V, S",
+        "duration": "instantaneous",
+        "description": "Your touch lingers."
+      },
+      "problem": null
+    }
+  ],
+  "a note after the classes": [
+    {
+      "name": "Glint",
+      "slug": "glint",
+      "text": "Glint\nLight Cantrip (Bard) (see notes)\nCasting Time: Action\nRange: 30 feet\nComponents: V\nDuration: 1 minute\nA small light glints.",
+      "data": {
+        "name": "Glint",
+        "level": 0,
+        "school": "light",
+        "classNames": [
+          "Bard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "30 feet",
+        "components": "V",
+        "duration": {
+          "minutes": 1
+        },
+        "description": "A small light glints."
+      },
+      "problem": null
+    }
+  ],
+  "a no-break space or a tab after a field label": [
+    {
+      "name": "Still Air",
+      "slug": "still-air",
+      "text": "Still Air\nLevel 1 Abjuration (Druid)\nCasting Time: Action\nRange:\tSelf\nComponents: S\nDuration: 1 hour\nThe air around you goes still.",
+      "data": {
+        "name": "Still Air",
+        "level": 1,
+        "school": "abjuration",
+        "classNames": [
+          "Druid"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "S",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "The air around you goes still."
+      },
+      "problem": null
+    }
+  ],
+  "no-break spaces around the name": [
+    {
+      "name": "Glow",
+      "slug": "glow",
+      "text": "Glow\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nAn object glows softly.",
+      "data": {
+        "name": "Glow",
+        "level": 0,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "Touch",
+        "components": "V",
+        "duration": {
+          "minutes": 60
+        },
+        "description": "An object glows softly."
+      },
+      "problem": null
+    }
+  ],
+  "a line separator inside the classes": []
+}

@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "glassblower-s-tools",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/glassblower-s-tools",
+      "name": "Glassblower’s Tools",
+      "type": "tool",
+      "ability": "wis",
+      "text": "Ability: Wisdom and Intelligence.\nWeight: 3/4 lb.\nGlassblowing\nBlow a bubble.",
+      "weightLb": 0.75
+    }
+  },
+  {
+    "slug": "bellows-kit",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/bellows-kit",
+      "name": "Bellows Kit",
+      "type": "tool",
+      "text": "Pump it.",
+      "costCp": 300
+    }
+  },
+  {
+    "slug": "ember-skiff",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/ember-skiff",
+      "name": "Ember Skiff",
+      "type": "gear",
+      "category": "vehicle",
+      "costCp": 30000,
+      "text": "Speed: 3 mph"
+    }
+  },
+  {
+    "slug": "coal-orb",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/coal-orb",
+      "name": "Coal Orb",
+      "type": "gear",
+      "category": "focus",
+      "costCp": 1000
+    }
+  },
+  {
+    "slug": "ash-sprig",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/ash-sprig",
+      "name": "Ash Sprig (held)",
+      "type": "gear",
+      "category": "focus",
+      "costCp": 100
+    }
+  },
+  {
+    "slug": "ember-pack",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/ember-pack",
+      "name": "Ember Pack",
+      "type": "gear",
+      "category": "pack",
+      "costCp": 200
+    }
+  },
+  {
+    "slug": "kiln-pack-small",
+    "notes": [],
+    "entry": {
+      "id": "ember-workshop:item/kiln-pack-small",
+      "name": "Kiln Pack, Small",
+      "type": "gear",
+      "category": "adventuring",
+      "costCp": 300
+    }
+  }
+]

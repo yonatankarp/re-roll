@@ -1,0 +1,9 @@
+sourceHash: 414b197469fa86af7e0cc4ad7ddb47a4
+status: textOnly
+notes:
+  - "mechanics rejected: A power must be a number. A scroll needs its power."
+entry:
+  id: tome:scroll/gust
+  name: Gust
+  text: A breath of wind.
+  automation: text

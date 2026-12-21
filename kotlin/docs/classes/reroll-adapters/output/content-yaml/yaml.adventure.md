@@ -93,10 +93,13 @@ classDiagram
     class `FactionDraft` {
         +clocks: List#lt;FactionDraft.ClockDraft#gt;
         +faction: Function2#lt;Yaml?, String, Got#lt;FactionDraft#gt;#gt;$
+        +goal: String
         +id: Faction.Id
+        +name: String
     }
     class `FactionDraft.ClockDraft` {
         +id: Clock.Id
+        +label: String
         +max: Int
         +thresholds: List#lt;Pair#lt;Int, List#lt;EffectDraft#gt;#gt;#gt;
     }
@@ -244,6 +247,7 @@ classDiagram
         <<data>>
         +file: StoryFile
         +flaw: Flaw
+        +item: String?
         +message: String
     }
     class `StoryRead.Finding.MissingArt` {

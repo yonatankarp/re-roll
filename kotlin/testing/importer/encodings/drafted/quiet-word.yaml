@@ -1,0 +1,17 @@
+sourceHash: f70272b06091868e4fb8b02aacbc0d56
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+entry:
+  id: ember-spells:spell/quiet-word
+  name: Quiet Word
+  level: 1
+  school: enchantment
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration: instantaneous
+  text: Quiet Word
+  automation: text

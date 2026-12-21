@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { parse, stringify } from "yaml";
+const [F] = process.argv.slice(2);
+const entry = (slug: string) => parse(readFileSync(`${F}/drafted/${slug}.yaml`, "utf8")).entry;
+const write = (slug: string, value: unknown) => writeFileSync(`${F}/check/rules/${slug}.yaml`, stringify([value]));
+write("ember-dart", entry("ember-dart"));
+write("hand-fire", entry("hand-fire"));
+const aim = entry("blessed-aim"); aim.activation.resolution.effects[0].modifier.amount.dice = "1d6"; write("blessed-aim", aim);
+const glint = entry("parry-glint"); delete glint.activation.resolution.damage; write("parry-glint", glint);
+const enc = JSON.parse(readFileSync(`${F}/ember-spells.encodings.json`, "utf8")); enc["ghost-spell"] = null; enc["broken-spell"] = null;
+writeFileSync(`${F}/check/encodings.json`, JSON.stringify(enc, null, 2) + "\n");

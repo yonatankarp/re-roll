@@ -125,7 +125,7 @@ class SystemPartsTest {
             "scenes.yaml",
             "0.text: must be at least 1 character long",
             "1.choices.0: unknown key \"x\"",
-        ) + inAdventure("factions.yaml", "0.name: must be at least 1 character long") +
+        ) + inAdventure("factions.yaml", "f: 0.name: must be at least 1 character long") +
             inAdventure("beats.yaml", "0.weight: must be more than 0") +
             inAdventure("adventure.yaml", "unknown scene \"start\"") +
             inAdventure(

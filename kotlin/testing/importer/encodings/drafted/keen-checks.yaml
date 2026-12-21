@@ -1,0 +1,20 @@
+sourceHash: 1f4307019c5ef8a7f6222a92512dbe1a
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+  - "mechanics rejected: A bonus to ability checks can't be encoded yet."
+entry:
+  id: ember-spells:spell/keen-checks
+  name: Keen Checks
+  level: 1
+  school: divination
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature adds 1d4 to its ability checks for the duration.
+  automation: text

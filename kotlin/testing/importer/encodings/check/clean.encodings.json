@@ -1,0 +1,91 @@
+{
+  "ember-dart": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "half"
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  "glow-bolt": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 120,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon"
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10"
+            },
+            "type": "radiant"
+          }
+        ]
+      },
+      "cantrip": {
+        "perTier": {
+          "addDice": "1d10"
+        }
+      }
+    }
+  },
+  "swift-mend": {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "dice": "1d4",
+              "bonus": {
+                "add": [
+                  {
+                    "kind": "spellMod"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

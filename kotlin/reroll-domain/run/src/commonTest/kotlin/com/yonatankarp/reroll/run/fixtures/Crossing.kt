@@ -54,7 +54,7 @@ internal val crossing: Adventure<Nothing, Nothing, Nothing, Nothing> = when (
             ),
             Scene(sceneId("shore"), "The far shore.", emptyList(), emptyList()),
         ),
-        listOf(Npc(Npc.Id(slug("ferryman")), 1, emptyList(), null)),
+        listOf(Npc(Npc.Id(slug("ferryman")), 1, emptyList(), null, name = "Someone", pronouns = "they/them", motive = "To get by.")),
         emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Party(),
     )
 ) {

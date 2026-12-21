@@ -189,6 +189,7 @@
             duration:
               minutes: 1
             endsOnDamage: true
+            immuneWith: frightened
         onSuccess: []
 - id: srd52:feature/aura-of-courage
   name: Aura of Courage
