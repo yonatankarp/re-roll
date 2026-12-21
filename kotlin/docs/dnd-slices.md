@@ -8798,20 +8798,26 @@ sealed interface RulesRead {
 - Deliberate difference, derived entries: the old `contentOf` makes a version of an item (a +2 Longsword) for any id
   asked; here `entry` finds one only when some entry read names it, as the game's library holds them. No parser reads a
   version yet.
-- Owed (engine, the owner's approval): a book rules plugin with a folder of `UNPLAYED_FOLDERS` (every book has
-  `tables`) is refused here ("unknown content folder"), as a run of it in the game is. `checkPack` reads round it with
-  content-yaml's internal `Catalog.keeping`; the importer over a book `--requires` needs the same, proposed as making
-  `Catalog.keeping` public (`content-yaml/src/commonMain/.../yaml/plugin/Catalog.kt`, one word: drop `internal` from
-  `fun keeping(kept: (Plugin, String) -> Boolean): Catalog`, with `Plugin`'s `root` and `files` readable to the
-  caller, or a `RulesRead.of` parameter `left: Set<String>` of folders dropped) and the old `knownIds`' ids of those
-  folders, which no typed reader reads yet (IR1, RQ2). The default `--requires srd52` needs none of it.
-- Tests: `RulesReadTest` (10: the ids of a plugin and the one it requires ranked by id, a spell of the one required
+- The books (IR2 fix, after the validator's FIX): `RulesRead` chooses and reads with a copy of D&D's definition that
+  also declares each folder of `UNPLAYED_FOLDERS` as a kind (`UNPLAYED_KINDS`, `tables` holding `table`, the same id
+  kinds the old system declared), so their entries are read by `DndFiles` as kinds not played, kept by id and listed,
+  where a run of the game still refuses the folder. A world plugin a rules plugin requires is left out of the choice,
+  as `checkPack` leaves it, since no rule system reads lore. No engine module changes.
+- Deliberate difference, world lore: the old `knownIds` also lists the entries of the world plugins required; here
+  none is read. Over the books (a clone, removed after; the old side over its own pinned `plugins`, the new over this
+  tree's, srd52's 1250 ids alike on both): phb 2912 ids, all the old list's in its order, but 4 `phb-world` places;
+  dmg 1979, but 205 `dmg-world` entries (places, NPCs, factions, deities and others); monster-manual 2005, but 1
+  `monster-manual-world` event; srd52 1250 of 1250. No id is listed here and not there.
+- Tests: `RulesReadTest` (15: the ids of a plugin and the one it requires ranked by id, a spell of the one required
   found typed, no `ritual` written read as none, an id of a plugin not read finding nothing, an adventure on the rules
   not read with them, a missing requirement not chosen, a required plugin's file of a type not allowed refused, one
-  not required not told, the scan's refusal before the content's, a spell with no level refused in its file) over the
-  invented shelf in `RulesShelf.kt`; `ShippedRulesReadTest` (2: every id srd52 writes, by id; Fireball typed).
+  not required not told, the scan's refusal before the content's, a spell with no level refused in its file, a version
+  of an item another entry names found but not listed, every disallowed file told in order, a table's and a rule
+  term's ids listed, a table found as an entry kept whole, a world plugin required read without) over the invented
+  shelf in `RulesShelf.kt`; `ShippedRulesReadTest` (2: every id srd52 writes, by id; Fireball typed).
 - Mutation (`<scratchpad>/mutate.sh`, `mutants.py`, `mutants.log`): 21 and a control in `RulesRead.kt`, counted in
-  `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived.
+  `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived. The fix (`<scratchpad>/fixmut/`):
+  15 and a control in `RulesRead.kt` and `UnplayedFolders.kt`, all killed in `RulesReadTest`, the control survived.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

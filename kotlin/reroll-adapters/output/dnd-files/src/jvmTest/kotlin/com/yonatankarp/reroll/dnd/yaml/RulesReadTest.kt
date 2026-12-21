@@ -140,4 +140,71 @@ class RulesReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a version of an item another entry names is found by its id and not listed`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_BLADE_GRANTED))
+        val expected = listOf(contentId("tome:feat/gifted"), contentId("tome:item/blade-plus"), contentId("tome:spell/glow")) to
+            "Blade, +2"
+
+        // When
+        val read = RulesRead.of(shelf, PLUGINS, TOME).read()
+        val actual = read.ids to (read.entry(contentId("tome:item/blade-plus--2")) as? EquipmentEntry)?.item?.name
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every file of a type not allowed in a plugin required is told, in order`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = mapOf("run.sh" to "echo\n", "start.bat" to "echo\n")), aLore())
+        val expected = listOf("plugins/rules/tome/run.sh", "plugins/rules/tome/start.bat")
+
+        // When
+        val actual = (RulesRead.of(shelf, PLUGINS, LORE) as? RulesRead.Refused)?.issues?.map { it.file }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ids of a table and a rule term are listed, as kinds the rules do not play`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_TABLE_AND_A_TERM))
+        val expected = listOf(contentId("tome:rule-term/omen"), contentId("tome:spell/glow"), contentId("tome:table/omens"))
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().ids
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table is found by its id as an entry kept whole`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = A_TABLE_AND_A_TERM))
+        val expected = contentId("tome:table/omens")
+
+        // When
+        val actual = (RulesRead.of(shelf, PLUGINS, TOME).read().entry(contentId("tome:table/omens")) as? UnplayedEntry)?.id
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin requiring a world plugin is read without it`() {
+        // Given
+        val shelf = aShelfOf(aRealm(), aPlugin("tome", listOf("realm"), mapOf("spells/core.yaml" to GLOW)))
+        val expected = listOf(contentId("tome:spell/glow"))
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().ids
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

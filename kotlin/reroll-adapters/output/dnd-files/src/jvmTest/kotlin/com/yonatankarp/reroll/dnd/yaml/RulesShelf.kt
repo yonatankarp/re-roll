@@ -82,3 +82,25 @@ fun RulesRead.read(): RulesRead.Read = when (this) {
 
 /** The content id [text] writes. */
 fun contentId(text: String): ContentId = requireNotNull(ContentId.parse(text))
+
+/** The tome's blade, a magic weapon of three versions, and a feat that grants its second, named and declared nowhere. */
+val A_BLADE_GRANTED = mapOf(
+    "equipment/core.yaml" to "- { id: tome:item/blade-plus, name: 'Blade, +1, +2, or +3', type: magicItem, category: weapon, " +
+        "rarity: varies, attunement: false, text: T, automation: full, " +
+        "variants: [{ rarity: uncommon, bonuses: [{ to: attack, amount: 1 }] }, " +
+        "{ rarity: rare, bonuses: [{ to: attack, amount: 2 }] }, { rarity: veryRare, bonuses: [{ to: attack, amount: 3 }] }] }\n",
+    "feats/core.yaml" to "- { id: tome:feat/gifted, name: Gifted, category: general, text: T, grants: ['tome:item/blade-plus--2'] }\n",
+)
+
+/** A table and a rule term of the tome, two folders of kinds the rules do not play. */
+val A_TABLE_AND_A_TERM = mapOf(
+    "tables/core.yaml" to "- { id: tome:table/omens, name: Omens, die: d4, columns: [Omen], " +
+        "rows: [{ min: 1, max: 4, cells: [Rain] }], source: Tome }\n",
+    "rule-terms/core.yaml" to "- { id: tome:rule-term/omen, name: Omen, text: T, source: Tome }\n",
+)
+
+/** The realm, a world plugin of lore, one place in it. */
+fun aRealm() = mapOf(
+    "plugins/worlds/realm/plugin.yaml" to "id: realm\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: shipped\n",
+    "plugins/worlds/realm/places/core.yaml" to "- { id: realm:place/keep, name: Keep, text: T, source: Realm }\n",
+)

@@ -1609,8 +1609,8 @@ dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.dam
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
             dnd.environment, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster,
             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content,
-            kernel.encounter, kernel.library, kernel.plugin, kernel.selection, yaml.adventure, yaml.content, yaml.plugin,
-            yaml.system
+            kernel.encounter, kernel.library, kernel.plugin, kernel.selection, kernel.system, kernel.version,
+            yaml.adventure, yaml.content, yaml.library, yaml.plugin, yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
