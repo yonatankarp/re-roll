@@ -15265,6 +15265,7 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: the curse is a mark with no rule of its own: no Short Rest benefit lost (weaker).
     - name: Restless Touch
       activation:
         cost:
@@ -15293,6 +15294,8 @@
               duration:
                 text: until it ends
           onMiss: []
+    # shortcut: the Speed 0 while Charmed is left out (weaker): a modifier can't be shaken off as the Charmed and
+    # Incapacitated are, so it would outlast a shake.
     - name: Hypnotic Pattern
       perDay: 1
       activation:
@@ -15330,14 +15333,6 @@
               repeatSave: false
               endsOnDamage: true
               shake: true
-            - kind: modifier
-              modifier:
-                kind: actionLimit
-                speed: none
-              duration:
-                concentration: true
-                minutes: 1
-              endsOnDamage: true
           onSuccess: []
     # shortcut: the 4d8 Psychic to a target with more than 20 Hit Points is left out: a save's damage can't depend on
     # the target's Hit Points, and dealing it to every target would hurt the ones the book only puts to sleep (weaker).
@@ -15476,8 +15471,9 @@
     # shortcut: multiattack-replace: Vortex can't take the place of one of the three Wind Swipes, so it costs the whole
     # action (weaker).
     # Vortex reaches a creature within 5 feet, as the gelatinous cube's Engulf, rather than one in the stalker's own
-    # space, which Air Form lets it walk into. The Verbal-component ban is left out (weaker), and the thunder lands at
-    # the start of the target's turns rather than the stalker's, ending with the grapple (shared source).
+    # space, which Air Form lets it walk into. The Verbal-component ban is left out (weaker). The 2d6 Thunder at the
+    # start of each of the stalker's turns is left out (weaker): a modifier ticks only on the target's own turns,
+    # where its first tick lands before the target can try to escape, more often than printed.
     - name: Vortex
       activation:
         cost:
@@ -15508,17 +15504,6 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: modifier
-              modifier:
-                kind: lingeringDamage
-                when: turnStart
-                damage:
-                  - amount:
-                      dice: 2d6
-                    type: thunder
-                once: false
-              duration:
-                minutes: 1
           onSuccess: []
   text: |-
     Large Elemental, Neutral
@@ -15937,8 +15922,9 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: Fling throws the creature a Tentacle holds 30 feet straight away, out of the Tentacle's reach so the
-    # hold ends, rather than to any space within 60 feet, and the creatures in the landing space are left out (weaker).
+    # shortcut: Fling throws the creature a Tentacle holds 30 feet straight away rather than to any space within 60
+    # feet, and the creatures in the landing space are left out (weaker). It ends the Tentacle's Grappled and
+    # Restrained even where the throw is blocked, as the thrown creature leaves the tentacle.
     - name: Fling
       activation:
         cost:
@@ -15963,6 +15949,10 @@
               type: bludgeoning
           onSuccessDamage: half
           onFail:
+            - kind: removeCondition
+              condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: prone
               duration:
@@ -15973,6 +15963,10 @@
               feet: 30
               direction: away
           onSuccess:
+            - kind: removeCondition
+              condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: forcedMove
               feet: 30
               direction: away
@@ -16000,7 +15994,8 @@
     # shortcut: swallow: Total Cover inside the kraken isn't played (the accepted swallow exception). It swallows only
     # a creature its own Tentacle holds (afflicted), and only one at a time (oneTarget; the book allows four, weaker),
     # within 5 feet (weaker than the Tentacle's 30). The hold lasts at most 1 minute and ends at once if the kraken is
-    # Incapacitated or dies (casterIncapacitated; the book frees it only on death, weaker).
+    # Incapacitated or dies (casterIncapacitated; the book frees it only on death, weaker). It ends the Tentacle's
+    # Restrained, which would otherwise outlast the kraken, before the swallow's own.
     - name: Swallow
       activation:
         cost:
@@ -16031,6 +16026,8 @@
           onFail:
             - kind: removeCondition
               condition: grappled
+            - kind: removeCondition
+              condition: restrained
             - kind: applyCondition
               condition: restrained
               maxSize: large
