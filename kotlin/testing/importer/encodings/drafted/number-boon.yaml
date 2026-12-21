@@ -1,0 +1,20 @@
+sourceHash: e7528efb130a939d8b84c175f7e2231c
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+  - "mechanics rejected: The bonus 3 doesn't appear in the spell's text."
+entry:
+  id: ember-spells:spell/number-boon
+  name: Number Boon
+  level: 1
+  school: enchantment
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature feels luckier on its attack rolls.
+  automation: text

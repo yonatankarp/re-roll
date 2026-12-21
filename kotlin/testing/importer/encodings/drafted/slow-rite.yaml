@@ -1,0 +1,18 @@
+sourceHash: 10a1fe6f3e120b4ec27b0cb55fb30288
+status: textOnly
+notes:
+  - "mechanics dropped: casting time isn't supported yet"
+entry:
+  id: ember-spells:spell/slow-rite
+  name: Slow Rite
+  level: 1
+  school: divination
+  classes:
+    - fixture:class/wizard
+  castingTime: 1 minute or Ritual
+  ritual: true
+  range: 30 feet
+  components: V, S, M (a candle)
+  duration: instantaneous
+  text: A creature regains 1d8 Hit Points as the rite ends.
+  automation: text

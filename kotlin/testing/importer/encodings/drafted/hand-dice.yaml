@@ -1,0 +1,19 @@
+sourceHash: 255ac1cb9e7f153d36408d5af09fc1a8
+status: textOnly
+notes:
+  - "mechanics rejected: The dice 4d6 don't appear in the spell's text."
+entry:
+  id: ember-spells:spell/hand-dice
+  name: Hand Dice
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking 3d6 Fire damage on a
+    failed save.
+  automation: text

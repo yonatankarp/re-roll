@@ -1,0 +1,17 @@
+sourceHash: bb399065d49d1c45d4f3262be56a859f
+status: textOnly
+notes:
+  - "unknown class dropped: Druid"
+entry:
+  id: ember-spells:spell/null-mist
+  name: Null Mist
+  level: 1
+  school: conjuration
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A grey mist rolls out and fades.
+  automation: text

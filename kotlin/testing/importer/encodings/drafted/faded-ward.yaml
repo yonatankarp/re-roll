@@ -1,0 +1,17 @@
+sourceHash: 6dec5862a6b989273cca972091461db7
+status: textOnly
+notes: []
+entry:
+  id: ember-spells:spell/faded-ward
+  name: Faded Ward
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: Self
+  components: V, S
+  duration: instantaneous
+  text: You gain 2d8 Temporary Hit Points against the dark.
+  automation: text

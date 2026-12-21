@@ -1,0 +1,268 @@
+Ember Dart
+Level 1 Evocation (Wizard, Artificer)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A dart of embers flies at a creature, which makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much on a success.
+Using a Higher-Level Spell Slot. The damage increases by 1d6 for each slot level above 1.
+Glow Bolt
+Evocation Cantrip (Sorcerer)
+Casting Time: Action
+Range: 120 feet
+Components: V, S
+Duration: Instantaneous
+Make a ranged spell attack against a creature. On a hit, it takes 1d10 Radiant damage.
+Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5, 11 and 17.
+Swift Mend
+Level 1 Abjuration (Cleric)
+Casting Time: Bonus Action
+Range: 60 feet
+Components: V
+Duration: Instantaneous
+A creature you can see regains Hit Points equal to 1d4 plus your spellcasting ability modifier.
+Hissing Rebuke
+Level 1 Evocation (Warlock)
+Casting Time: Reaction, which you take in response to taking damage from a creature you can see
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+The creature makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much on a success.
+Parry Glint
+Level 1 Abjuration (Wizard)
+Casting Time: Reaction, which you take when you are hit by an attack roll
+Range: Self
+Components: V, S
+Duration: 1 round
+You gain a +5 bonus to Armor Class until the start of your next turn.
+Warding Word
+Level 3 Abjuration (Wizard)
+Casting Time: Reaction, which you take when you see a creature cast a spell
+Range: 60 feet
+Components: S
+Duration: Instantaneous
+The creature makes a Constitution saving throw, taking 3d8 Psychic damage on a failed save.
+Ember Smite
+Level 1 Evocation (Paladin)
+Casting Time: Bonus Action, which you take immediately after hitting a creature with a weapon
+Range: Touch
+Components: V
+Duration: Instantaneous
+The target makes a Constitution saving throw, taking 2d6 Fire damage on a failed save.
+Slow Rite
+Level 1 Divination (Wizard)
+Casting Time: 1 minute or Ritual
+Range: 30 feet
+Components: V, S, M (a candle)
+Duration: Instantaneous
+A creature regains 1d8 Hit Points as the rite ends.
+Blessed Aim
+Level 1 Enchantment (Cleric)
+Casting Time: Action
+Range: 30 feet
+Components: V, S
+Duration: Concentration, up to 1 minute
+Up to three creatures add 1d4 to their attack rolls for the duration.
+Self Burst
+Level 1 Evocation (Sorcerer)
+Casting Time: Action
+Range: Self (15-foot cube)
+Components: V, S
+Duration: Instantaneous
+Each creature in the cube makes a Dexterity saving throw, taking 2d8 Thunder damage on a failed save.
+Empty Boon
+Level 1 Enchantment (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature feels luckier on its attack rolls.
+Number Boon
+Level 1 Enchantment (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature feels luckier on its attack rolls.
+Missing Dice
+Level 2 Evocation (Wizard)
+Casting Time: Action
+Range: 90 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save.
+Upcast Dice
+Level 2 Evocation (Wizard)
+Casting Time: Action
+Range: 90 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking Fire damage on a failed save.
+Using a Higher-Level Spell Slot. It takes 3d6 more for each slot level above 2.
+Wrong Save
+Level 2 Evocation (Wizard)
+Casting Time: Action
+Range: 90 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save.
+No Attack
+Level 2 Evocation (Wizard)
+Casting Time: Action
+Range: 90 feet
+Components: V, S
+Duration: Instantaneous
+A creature takes 2d6 Fire damage.
+Lasting Burn
+Level 2 Evocation (Wizard)
+Casting Time: Action
+Range: 90 feet
+Components: V, S
+Duration: Concentration, up to 1 minute
+A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save.
+Nothing Done
+Level 1 Illusion (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Instantaneous
+A creature hears a faint bell.
+Cleansing Light
+Level 2 Abjuration (Cleric)
+Casting Time: Action
+Range: Touch
+Components: V, S
+Duration: Instantaneous
+A creature you touch is no longer Blinded.
+Steady Mind
+Level 1 Abjuration (Cleric)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature has Advantage on Wisdom saving throws for the duration.
+Keen Checks
+Level 1 Divination (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature adds 1d4 to its ability checks for the duration.
+Short Boon
+Level 1 Enchantment (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature adds 1d4 to its attack rolls for the duration.
+Null Mist
+Level 1 Conjuration (Druid)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A grey mist rolls out and fades.
+Extra Key
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save.
+Hand Fire
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much on a success.
+Hand Text
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+Sparks dance in the air.
+Hand Dice
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save.
+Hand Extra
+Level 1 Divination (Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Instantaneous
+You learn the way north.
+Ember Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Instantaneous
+You gain 1d8 Temporary Hit Points.
+Using a Higher-Level Spell Slot. You gain 1d8 more for each slot level above 1.
+Faded Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Instantaneous
+You gain 2d8 Temporary Hit Points against the dark.
+Plain Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Instantaneous
+You gain 1d6 Temporary Hit Points.
+Mended Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Instantaneous
+You gain 1d10 Temporary Hit Points.
+Mind Spark
+Level 1 Enchantment (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V
+Duration: 1 round
+A creature makes an Intelligence saving throw, taking 1d6 Psychic damage on a failed save.
+Glare Shot
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+Make a ranged spell attack, dealing 1d8 Radiant damage on a hit. On a miss, the target is no longer Blinded.
+Knack Boon
+Level 1 Enchantment (Cleric)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Concentration, up to 1 minute
+A creature adds your spellcasting ability modifier to its attack rolls for the duration.
+Broken Spell
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Components: V
+Duration: Instantaneous
+A spell with no range.
+Quiet Word
+Level 1 Enchantment (Bard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: Instantaneous
+Ember-Dart
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A second dart of embers.
