@@ -10725,13 +10725,15 @@
     damage on a failed save or half as much damage on a successful one. Using a
     Higher-Level Spell Slot. One additional bolt leaps from the first target to
     another target for each spell slot level above 6.
-  automation: full
+  automation: partial
+  # shortcut: targets-near-each-other: the bolt strikes only its first target; the three more, and a higher slot's
+  # extra ones, must be within 30 feet of the first, and no field keeps them there (weaker).
   activation:
     cost:
       - action
       - slot
     targeting:
-      creatures: 4
+      creatures: 1
       range: 150
       side: enemy
     resolution:
@@ -10748,9 +10750,6 @@
       onSuccessDamage: half
       onFail: []
       onSuccess: []
-  upcast:
-    perSlotLevel:
-      addTargets: 1
 - id: srd52:spell/circle-of-death
   name: Circle of Death
   level: 6
