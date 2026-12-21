@@ -3,23 +3,14 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 
-// A monster's spells become ordinary actions with its own numbers. Which spell a name is, and what it does as an
-// action, comes from the run's content through a SpellBook; the lists and the caster's numbers are read here.
+// A monster's spells become ordinary actions with its own numbers: the lists, the caster's numbers and a spell an
+// entry casts are read here, and each spell made an action by the SpellBook.
 
 /** A caster's numbers: its spell save DC, its spell attack bonus and its spellcasting modifier, each where it is told. */
 class Caster(val dc: Double?, val toHit: Double?, val mod: Double?)
 
 /** How a spell is cast as an action: the cost it takes (none for the spell's own), and the uses it spends. */
 class SpellUse(val cost: List<Value>, val perDay: Double? = null, val resource: String? = null, val recharge: Double? = null)
-
-/** The spells a monster may cast, as the run's content gives them. */
-interface SpellBook {
-    /** The spell [item] names, cast with [use] and [caster]'s numbers, as an action; null with a note where it cannot be. */
-    fun spellAction(item: String, use: SpellUse, caster: Caster, notes: MutableList<String>): Value.Mapping?
-
-    /** Whether every spell [items] lists is one a fight never needs, so the entry is handled with no actions. */
-    fun nothingToCast(items: List<String>): Boolean
-}
 
 private val ABILITY_WORDS = abilityByName.keys.joinToString("|")
 private val spellcastingAbility = JsRegex("""\b($ABILITY_WORDS) as (?:the|its) spellcasting ability|spellcasting ability is ($ABILITY_WORDS)""", "i")

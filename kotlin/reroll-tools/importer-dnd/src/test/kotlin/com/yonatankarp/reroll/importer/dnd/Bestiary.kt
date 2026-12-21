@@ -6,18 +6,17 @@ import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.yamlText
 import java.io.File
 
-// The invented stat blocks of `testing/importer/pages/ember-bestiary.html`, read with the spell book of
-// `testing/importer/monsters/spells.json`, beside what reading them gives.
+// The invented stat blocks of `testing/importer/pages/ember-bestiary.html`, read with the invented spells of
+// `testing/importer/monsters/spell-content.json` and the rules' answers of `ember-bestiary.rules.json`, beside what
+// reading them gives.
 object Bestiary {
     private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
     private val page = File(folder, "pages/ember-bestiary.html").readText()
-    private val spells = readYamlValue(File(folder, "monsters/spells.json").readText()) as Value.Mapping
+    private val rules = (readYamlValue(File(folder, "monsters/ember-bestiary.rules.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
     private val reads = (readYamlValue(File(folder, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
 
-    private fun names(field: String) = (spells[field] as Value.Sequence).items.map { (it as Value.Text).text }
-
     /** The spell book the bestiary's spellcasters cast from. */
-    val book = FakeSpellBook(names("known"), names("unplayable"), names("outOfCombat"))
+    val book = SpellBook(FakeSpellRules(rules))
 
     /** Each monster the page reads as, with its slug, notes and entry, as the oracle gives them. */
     val monsters: List<Value.Mapping> by lazy {

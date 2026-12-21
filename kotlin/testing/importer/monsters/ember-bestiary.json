@@ -7,12 +7,8 @@
       "not automated: Ember Mood",
       "partial: Sun Sickness: left out its death after an hour in sunlight",
       "partial: Blink: left out what follows it",
-      "partial: Light: left out",
-      "partial: Shield: left out",
       "not automated: Ponder",
       "not automated: Fade",
-      "partial: Shield: left out",
-      "not automated: Counterflame (1/Day)",
       "not automated: Sulk",
       "partial: Step: left out what follows it",
       "partial: Shift: left out teleporting a willing creature",
@@ -390,17 +386,53 @@
               "action"
             ],
             "targeting": {
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 6
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Light",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
               "self": true
             },
             "resolution": {
               "kind": "automatic",
               "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 14,
-              "toHit": 6,
-              "mod": 2
+              "effects": [
+                {
+                  "kind": "zone",
+                  "zone": "light",
+                  "radius": 20,
+                  "duration": {
+                    "minutes": 60
+                  },
+                  "follows": true,
+                  "dim": 20
+                }
+              ]
             }
           }
         },
@@ -415,17 +447,31 @@
               }
             ],
             "targeting": {
-              "self": true
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 14,
-              "toHit": 6,
-              "mod": 2
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "9d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
             }
           }
         },
@@ -440,17 +486,26 @@
               }
             ],
             "targeting": {
-              "self": true
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 14,
-              "toHit": 6,
-              "mod": 2
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 6
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
             }
           }
         },
@@ -464,17 +519,31 @@
               }
             ],
             "targeting": {
-              "self": true
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 14,
-              "toHit": 6,
-              "mod": 2
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
             }
           }
         },
@@ -537,6 +606,46 @@
                 {
                   "kind": "acAgainstHit",
                   "bonus": 3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Shield",
+          "perDay": 1,
+          "activation": {
+            "cost": [
+              "reaction",
+              {
+                "resource": "day:counterflame"
+              }
+            ],
+            "trigger": {
+              "hitByAttack": true
+            },
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "modifier",
+                  "modifier": {
+                    "kind": "bonus",
+                    "to": "ac",
+                    "amount": {
+                      "bonus": {
+                        "base": 5,
+                        "add": []
+                      }
+                    }
+                  },
+                  "duration": {
+                    "until": "yourNextTurnStart"
+                  }
                 }
               ]
             }
@@ -705,17 +814,31 @@
             "activation": {
               "cost": [],
               "targeting": {
-                "self": true
+                "area": {
+                  "shape": "sphere",
+                  "radius": 20
+                },
+                "range": 150,
+                "side": "enemy"
               },
               "resolution": {
-                "kind": "automatic",
-                "damage": [],
-                "effects": []
-              },
-              "caster": {
-                "dc": 14,
-                "toHit": 6,
-                "mod": 2
+                "kind": "save",
+                "ability": "dex",
+                "dc": {
+                  "base": 14,
+                  "add": []
+                },
+                "damage": [
+                  {
+                    "amount": {
+                      "dice": "8d6"
+                    },
+                    "type": "fire"
+                  }
+                ],
+                "onSuccessDamage": "half",
+                "onFail": [],
+                "onSuccess": []
               }
             }
           }
@@ -1646,19 +1769,30 @@
         {
           "name": "Fire Bolt",
           "activation": {
-            "cost": [],
+            "cost": [
+              "action"
+            ],
             "targeting": {
-              "self": true
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 13,
-              "toHit": 5,
-              "mod": 3
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 5
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
             }
           }
         },
@@ -1667,46 +1801,37 @@
           "perDay": 4,
           "activation": {
             "cost": [
+              "action",
               {
                 "resource": "day:level-1-slots"
               }
             ],
             "targeting": {
-              "self": true
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 13,
-              "toHit": 5,
-              "mod": 3
-            }
-          }
-        },
-        {
-          "name": "Create or Destroy Water",
-          "perDay": 4,
-          "activation": {
-            "cost": [
-              {
-                "resource": "day:level-1-slots"
-              }
-            ],
-            "targeting": {
-              "self": true
-            },
-            "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 13,
-              "toHit": 5,
-              "mod": 3
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 13,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
             }
           }
         },
@@ -1751,9 +1876,7 @@
   {
     "slug": "ember-lamp",
     "notes": [
-      "partial: Light: left out",
       "no combat use: Spellcasting",
-      "partial: Light: left out",
       "no combat use: Glow"
     ],
     "entry": {
@@ -1786,22 +1909,36 @@
               "action"
             ],
             "targeting": {
-              "self": true
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
             },
             "resolution": {
-              "kind": "automatic",
-              "damage": [],
-              "effects": []
-            },
-            "caster": {
-              "dc": 12,
-              "toHit": null,
-              "mod": 2
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
             }
           }
         }
       ],
-      "text": "Small Construct, Unaligned\nAC 13\nHP 10 (3d6)\nSpeed 20 ft.\nCR 1 (XP 200; PB +2)\nActions\nSpellcasting. The ember lamp casts one of the following spells, using Charisma as the spellcasting ability:\nAt Will: Light\nFlash. The ember lamp casts Fireball, using the same spellcasting ability as Spellcasting.\nGlow. The ember lamp casts Light."
+      "text": "Small Construct, Unaligned\nAC 13\nHP 10 (3d6)\nSpeed 20 ft.\nCR 1 (XP 200; PB +2)\nActions\nSpellcasting. The ember lamp casts one of the following spells, using Charisma as the spellcasting ability:\nAt Will: Comprehend Ash\nFlash. The ember lamp casts Fireball, using the same spellcasting ability as Spellcasting.\nGlow. The ember lamp casts Comprehend Ash."
     }
   },
   {
