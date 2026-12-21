@@ -1,0 +1,421 @@
+[
+  {
+    "slug": "coal-knife",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/coal-knife",
+      "name": "Coal Knife",
+      "type": "weapon",
+      "category": "simple",
+      "damage": {
+        "dice": "1d4",
+        "type": "piercing"
+      },
+      "properties": [
+        "finesse",
+        "light",
+        "thrown"
+      ],
+      "mastery": "nick",
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "costCp": 200,
+      "weightLb": 1
+    }
+  },
+  {
+    "slug": "",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/",
+      "name": "",
+      "type": "weapon",
+      "category": "simple",
+      "damage": {
+        "dice": "",
+        "type": ""
+      },
+      "properties": [
+        ""
+      ],
+      "mastery": ""
+    }
+  },
+  {
+    "slug": "poker",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/poker",
+      "name": "Poker",
+      "type": "weapon",
+      "category": "simple",
+      "damage": {
+        "flat": 1,
+        "type": "bludgeoning"
+      },
+      "properties": [],
+      "mastery": "sap",
+      "costCp": 10,
+      "weightLb": 0.5
+    }
+  },
+  {
+    "slug": "ember-bow",
+    "notes": [
+      "not held: Ammunition (Range 80/320; Arrow)"
+    ],
+    "entry": {
+      "id": "ember-armoury:item/ember-bow",
+      "name": "Ember Bow",
+      "type": "weapon",
+      "category": "martial",
+      "damage": {
+        "dice": "1d8",
+        "type": "fire"
+      },
+      "properties": [
+        "ammunition",
+        "heavy",
+        "twoHanded"
+      ],
+      "mastery": "slow",
+      "costCp": 105000,
+      "weightLb": 2000
+    }
+  },
+  {
+    "slug": "ash-net",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/ash-net",
+      "name": "Ash Net",
+      "type": "weapon",
+      "category": "martial",
+      "damage": {
+        "dice": "—",
+        "type": ""
+      },
+      "properties": [
+        ""
+      ],
+      "mastery": ""
+    }
+  },
+  {
+    "slug": "soot-jerkin",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/soot-jerkin",
+      "name": "Soot Jerkin",
+      "costCp": 500,
+      "weightLb": 8,
+      "type": "armor",
+      "armorType": "light",
+      "base": 11,
+      "addDex": true,
+      "stealthDisadvantage": true
+    }
+  },
+  {
+    "slug": "slag-plate",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/slag-plate",
+      "name": "Slag Plate",
+      "costCp": 5000,
+      "weightLb": 20,
+      "type": "armor",
+      "armorType": "medium",
+      "base": 14,
+      "addDex": true,
+      "maxDex": 2,
+      "stealthDisadvantage": true
+    }
+  },
+  {
+    "slug": "cinder-vest",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/cinder-vest",
+      "name": "Cinder Vest",
+      "costCp": 2000,
+      "weightLb": 10,
+      "type": "armor",
+      "armorType": "medium",
+      "base": 12,
+      "addDex": false
+    }
+  },
+  {
+    "slug": "kiln-mail",
+    "notes": [
+      "not held: Loud when wet"
+    ],
+    "entry": {
+      "id": "ember-armoury:item/kiln-mail",
+      "name": "Kiln Mail",
+      "costCp": 150000,
+      "weightLb": 65,
+      "type": "armor",
+      "armorType": "heavy",
+      "base": 18,
+      "addDex": false,
+      "strength": 15
+    }
+  },
+  {
+    "slug": "ash-cloak",
+    "notes": [
+      "not held: "
+    ],
+    "entry": {
+      "id": "ember-armoury:item/ash-cloak",
+      "name": "Ash Cloak",
+      "type": "armor",
+      "armorType": "heavy",
+      "base": 10,
+      "addDex": true
+    }
+  },
+  {
+    "slug": "bellows-shield",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/bellows-shield",
+      "name": "Bellows Shield",
+      "costCp": 1000,
+      "weightLb": 6,
+      "type": "shield",
+      "bonus": 2
+    }
+  },
+  {
+    "slug": "stoker-s-tools",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/stoker-s-tools",
+      "name": "Stoker’s Tools",
+      "type": "tool",
+      "ability": "con",
+      "text": "Ability: Constitution Weight: 5 lb.\nUtilize: Bank a fire (DC 10).\nCraft\nTongs and a shovel.",
+      "costCp": 2000,
+      "weightLb": 5
+    }
+  },
+  {
+    "slug": "ember-dice",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/ember-dice",
+      "name": "Ember Dice",
+      "type": "tool",
+      "text": "Ability: Luck\nA game of Charisma and nerve."
+    }
+  },
+  {
+    "slug": "fire-kit",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/fire-kit",
+      "name": "Fire Kit",
+      "type": "tool",
+      "text": "A flint and steel."
+    }
+  },
+  {
+    "slug": "coal-sack",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/coal-sack",
+      "name": "Coal Sack",
+      "type": "gear",
+      "category": "adventuring",
+      "costCp": 50,
+      "weightLb": 1,
+      "text": "Weight: 1 lb.\nIt holds coal."
+    }
+  },
+  {
+    "slug": "stoker-s-pack",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/stoker-s-pack",
+      "name": "Stoker’s Pack",
+      "type": "gear",
+      "category": "pack",
+      "costCp": 1000,
+      "weightLb": 12,
+      "text": "Weight: 12 lb.\nIt holds a Coal Sack.\nSymbol | Weight | Cost\nBrass Flame (worn or held) | — | 5 GP\nItem | Weight | Cost\nSaddle\nPack | 15 lb. | 5 GP\nCoal Cart | 200 lb. | 15 GP\nItem | Carrying Capacity | Cost\nAsh Mule | 420 lb. | 8 GP\nItem | Cost | Weight\nSpark Pot | 2 PP | 1 lb.\nType | Amount | Storage\nCinder Darts | 20 | Case\nBar | Value | Weight\nSlag Bar | 3 SP | 2 lb.\n1d6 | Stone\n1 | Coalstone (glossy black)\n2\n1d4 | Object\n1 | Gilded bellows\n1d4 | Trinket\n1 | A cold ember"
+    }
+  },
+  {
+    "slug": "cinder-scroll-faint",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/cinder-scroll-faint",
+      "name": "Cinder Scroll (Faint)",
+      "type": "gear",
+      "category": "adventuring"
+    }
+  },
+  {
+    "slug": "cinder-scroll-bright",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/cinder-scroll-bright",
+      "name": "Cinder Scroll (Bright)",
+      "type": "gear",
+      "category": "adventuring",
+      "costCp": 100
+    }
+  },
+  {
+    "slug": "bellows",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/bellows",
+      "name": "Bellows",
+      "type": "gear",
+      "category": "adventuring",
+      "costCp": 100,
+      "weightLb": 2,
+      "text": "Weight: 2 lb."
+    }
+  },
+  {
+    "slug": "brass-flame",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/brass-flame",
+      "name": "Brass Flame (worn or held)",
+      "type": "gear",
+      "category": "focus",
+      "costCp": 500
+    }
+  },
+  {
+    "slug": "saddle-pack",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/saddle-pack",
+      "name": "Saddle, Pack",
+      "type": "gear",
+      "category": "tack",
+      "costCp": 500,
+      "weightLb": 15,
+      "text": "Weight: 15 lb."
+    }
+  },
+  {
+    "slug": "coal-cart",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/coal-cart",
+      "name": "Coal Cart",
+      "type": "gear",
+      "category": "tack",
+      "costCp": 1500,
+      "weightLb": 200,
+      "text": "Weight: 200 lb."
+    }
+  },
+  {
+    "slug": "ash-mule",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/ash-mule",
+      "name": "Ash Mule",
+      "type": "gear",
+      "category": "mount",
+      "costCp": 800,
+      "text": "Carrying Capacity: 420 lb."
+    }
+  },
+  {
+    "slug": "spark-pot",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/spark-pot",
+      "name": "Spark Pot",
+      "type": "gear",
+      "category": "explosive",
+      "costCp": 2000,
+      "weightLb": 1,
+      "text": "Weight: 1 lb."
+    }
+  },
+  {
+    "slug": "cinder-darts",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/cinder-darts",
+      "name": "Cinder Darts",
+      "type": "gear",
+      "category": "ammunition",
+      "text": "Amount: 20\nStorage: Case"
+    }
+  },
+  {
+    "slug": "slag-bar",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/slag-bar",
+      "name": "Slag Bar",
+      "type": "gear",
+      "category": "treasure",
+      "costCp": 30,
+      "weightLb": 2,
+      "text": "Weight: 2 lb."
+    }
+  },
+  {
+    "slug": "coalstone",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/coalstone",
+      "name": "Coalstone",
+      "type": "gear",
+      "category": "treasure",
+      "costCp": 1000,
+      "text": "glossy black"
+    }
+  },
+  {
+    "slug": "",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/",
+      "name": "",
+      "type": "gear",
+      "category": "treasure",
+      "costCp": 1000
+    }
+  },
+  {
+    "slug": "gilded-bellows",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/gilded-bellows",
+      "name": "Gilded bellows",
+      "type": "gear",
+      "category": "treasure",
+      "costCp": 100000
+    }
+  },
+  {
+    "slug": "everburning-coal",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/everburning-coal",
+      "name": "Everburning Coal",
+      "type": "magicItem",
+      "category": "wondrousItem",
+      "rarity": "common",
+      "attunement": false,
+      "text": "Wondrous Item, Common\nIt never goes out.",
+      "automation": "text"
+    }
+  }
+]

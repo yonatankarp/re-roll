@@ -1,0 +1,125 @@
+{
+  "forms": [
+    [
+      "wolf",
+      "hybrid"
+    ],
+    [
+      "individual"
+    ],
+    null,
+    [
+      "bat",
+      "mist",
+      "wolf"
+    ]
+  ],
+  "ashwolf": {
+    "shapes": [
+      {
+        "name": "humanoid",
+        "size": "medium",
+        "speed": 30,
+        "speeds": {
+          "walk": 30
+        },
+        "passives": [],
+        "multiattack": true
+      },
+      {
+        "name": "hybrid",
+        "size": "large",
+        "speed": 30,
+        "speeds": {
+          "walk": 30,
+          "climb": 20
+        },
+        "passives": [],
+        "multiattack": true
+      },
+      {
+        "name": "wolf",
+        "size": "medium",
+        "speed": 40,
+        "speeds": {
+          "walk": 40
+        },
+        "passives": [],
+        "multiattack": false
+      }
+    ],
+    "cost": "action"
+  },
+  "witch": {
+    "shapes": [
+      {
+        "name": "humanoid",
+        "size": "medium",
+        "speed": 30,
+        "speeds": {
+          "walk": 30,
+          "fly": 60
+        },
+        "passives": [],
+        "multiattack": true
+      },
+      {
+        "name": "moth",
+        "size": "tiny",
+        "speed": 5,
+        "speeds": {
+          "walk": 5
+        },
+        "passives": [],
+        "multiattack": true
+      }
+    ],
+    "cost": "bonusAction"
+  },
+  "unread": null,
+  "none": null,
+  "actions": [
+    {
+      "name": "Shape-Shift (humanoid)",
+      "activation": {
+        "cost": [
+          "bonusAction"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "shapeShift",
+              "shape": "humanoid"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Shape-Shift (moth)",
+      "activation": {
+        "cost": [
+          "bonusAction"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "shapeShift",
+              "shape": "moth"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+[
+  {
+    "slug": "ashwarden-",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/ashwarden-",
+      "name": "",
+      "class": "ember-classes:class/ashwarden",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/ashwarden--stray"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ashwarden-path-of-soot",
+    "notes": [
+      "no level in the heading of Smoke Lore"
+    ],
+    "entry": {
+      "id": "ember-classes:subclass/ashwarden-path-of-soot",
+      "name": "Path of Soot",
+      "class": "ember-classes:class/ashwarden",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/ashwarden-path-of-soot-soot-cloak"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-classes:feature/ashwarden-path-of-soot-soot-step",
+            "ember-classes:feature/ashwarden-path-of-soot-soot-step-6"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ashwarden-path-of-flame",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/ashwarden-path-of-flame",
+      "name": "Path of Flame",
+      "class": "ember-classes:class/ashwarden",
+      "levels": [
+        {
+          "level": 10,
+          "grants": [
+            "ember-classes:feature/ashwarden-path-of-flame-flame-crown"
+          ]
+        },
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/ashwarden-path-of-flame-flame-heart"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hexweaver-hollow-patron",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/hexweaver-hollow-patron",
+      "name": "Hollow Patron",
+      "class": "ember-classes:class/hexweaver",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/hexweaver-hollow-patron-hollow-gift"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-classes:feature/hexweaver-hollow-patron-hollow-echo"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hexweaver-ember-patron",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/hexweaver-ember-patron",
+      "name": "Ember Patron",
+      "class": "ember-classes:class/hexweaver",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/hexweaver-ember-patron-spark"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ashwarden-circle-of-cinders",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/ashwarden-circle-of-cinders",
+      "name": "Circle of Cinders",
+      "class": "ember-classes:class/ashwarden",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight",
+            "ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight-3"
+          ],
+          "slots": [
+            2
+          ],
+          "scaling": {
+            "spellsKnown": 3
+          }
+        },
+        {
+          "level": 4,
+          "grants": [],
+          "slots": [
+            3
+          ],
+          "scaling": {
+            "spellsKnown": 4
+          }
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-classes:feature/ashwarden-circle-of-cinders-ember-step"
+          ]
+        },
+        {
+          "level": 7,
+          "grants": [],
+          "slots": [
+            4
+          ],
+          "scaling": {
+            "spellsKnown": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "paladin-oath-of-embers",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/paladin-oath-of-embers",
+      "name": "Oath of Embers",
+      "class": "ember-classes:class/paladin",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/paladin-oath-of-embers-ember-oath"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "rogue-thief-of-sparks",
+    "notes": [],
+    "entry": {
+      "id": "ember-classes:subclass/rogue-thief-of-sparks",
+      "name": "Thief of Sparks",
+      "class": "ember-classes:class/rogue",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-classes:feature/rogue-thief-of-sparks-spark-hands"
+          ]
+        }
+      ]
+    }
+  }
+]

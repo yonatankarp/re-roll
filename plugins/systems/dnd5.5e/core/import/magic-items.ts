@@ -27,8 +27,12 @@ interface Variant {
   readonly healing?: unknown;
 }
 
+// An older book can put the item's picture between its heading and its type line.
 function typeLineAfter(html: string, end: number): RegExpExecArray | null {
-  const block = /^\s*<p\b[^>]*>([\s\S]*?)<\/p>/.exec(html.slice(end));
+  const block =
+    /^\s*(?:<figure\b[\s\S]*?<\/figure>\s*)*<p\b[^>]*>([\s\S]*?)<\/p>/.exec(
+      html.slice(end),
+    );
   return block ? TYPE_LINE.exec(plainText(block[1] ?? "")) : null;
 }
 

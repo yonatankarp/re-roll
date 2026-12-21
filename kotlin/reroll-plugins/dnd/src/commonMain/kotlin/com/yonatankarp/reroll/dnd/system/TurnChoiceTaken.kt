@@ -1,0 +1,164 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// What a creature does with the choice it took on its turn, and what follows it doing so.
+
+/**
+ * What [frame]'s creature does with the choice it took, paid for apart ([TurnCost.paidAround]): its events and what
+ * follows.
+ */
+internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (frame.choice) {
+    TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
+    TurnChoice.DeathSave -> SystemResult(
+        events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
+        next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
+    )
+    is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor, rulebook))))
+    is TurnChoice.StandUp -> SystemResult(events = standUp(frame.actor))
+    is TurnChoice.Dash -> SystemResult(events = took(frame.actor, Tactic.Dash, frame.choice.spending))
+    is TurnChoice.Disengage -> SystemResult(events = took(frame.actor, Tactic.Disengage, frame.choice.spending))
+    is TurnChoice.Dodge -> {
+        val dodged = took(frame.actor, Tactic.Dodge, frame.choice.spending)
+        // Dodging with the action is done with it, as an attack is; with the Bonus Action the turn goes on.
+        when (frame.choice.spending) {
+            TurnChoice.Spending.Action -> SystemResult(events = dodged, next = doneActing(frame.actor))
+            TurnChoice.Spending.BonusAction -> SystemResult(events = dodged)
+        }
+    }
+    is TurnChoice.Hide -> SystemResult(
+        events = state.hidden(state.actors.getValue(frame.actor), rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    TurnChoice.Search ->
+        SystemResult(events = state.searched(frame.actor, rulebook, dice), next = doneActing(frame.actor))
+    is TurnChoice.Study -> SystemResult(
+        events = state.studied(frame.actor, frame.choice.foe, frame.choice.skill, rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.HelpAttack -> SystemResult(
+        events = listOf(helped(frame.actor, frame.choice.foe, Modifier.OpenToTheNextAttack)),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.HelpCheck -> SystemResult(
+        events = listOf(helped(frame.actor, frame.choice.ally, Modifier.AdvantageOnChecks)),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.Shake -> SystemResult(
+        events = state.actors.getValue(frame.choice.ally).shakenAwake(),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.BreakFree -> SystemResult(
+        events = state.brokeFree(frame.actor, frame.choice, rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.Stabilise -> SystemResult(
+        events = state.stabilised(state.actors.getValue(frame.actor), frame.choice.ally, rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.Grapple -> SystemResult(
+        events = state.grappled(frame.actor, frame.choice.foe, frame.choice.dc, rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.Shove -> SystemResult(
+        events = state.shoved(
+            frame.actor, frame.choice.foe, frame.choice.how, frame.choice.dc, rulebook, dice,
+        ),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.Escape -> SystemResult(
+        events = state.escaped(frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice),
+        next = doneActing(frame.actor),
+    )
+    is TurnChoice.OffHand -> {
+        state.actors.getValue(frame.actor).offHand(frame.choice).thenDoneActing(frame.actor)
+    }
+    is TurnChoice.PickUp ->
+        SystemResult(events = listOf(Occurrence.Own(DndEvent.ItemPickedUp(frame.actor, frame.choice.place))))
+    is TurnChoice.Flee -> {
+        val attacks = state.provokedByFleeing(state.actors.getValue(frame.actor), rulebook)
+        SystemResult(
+            events = attacks.map { reactionSpent(it) },
+            next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
+                Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
+        )
+    }
+    is TurnChoice.Drink -> SystemResult(
+        events = drunkInFight(frame.choice, state, rulebook, dice),
+        next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
+    )
+    is TurnChoice.Extend ->
+        SystemResult(events = extended(frame.choice), next = doneActing(frame.actor))
+    is TurnChoice.MoveMark -> state.markMoved(state.actors.getValue(frame.actor), frame.choice, rulebook).thenDoneActing(frame.actor)
+    is TurnChoice.UseFeature -> when (frame.choice.aim) {
+        is TurnChoice.UseFeature.Aim.Choose -> SystemResult(
+            next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),
+        )
+        TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.At ->
+            SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+    }
+    is TurnChoice.Cast -> {
+        val choice = frame.choice
+        when (val aim = choice.aim) {
+            is TurnChoice.Cast.Aim.Choose ->
+                SystemResult(next = listOf(Next.Run(DndFrame.ChooseTargets(frame.actor, choice.spell, choice.slot, emptyList()))))
+            is TurnChoice.Cast.Aim.At ->
+                state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice, choice.free) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }
+                    .thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.LowestHitPoints ->
+                state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }
+                    .thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.Area ->
+                SystemResult(next = listOf(Next.Run(DndFrame.AimingArea(frame.actor, choice.spell, choice.slot))))
+        }
+    }
+    is TurnChoice.Read -> {
+        val read = frame.choice
+        when (val aim = read.aim) {
+            is TurnChoice.Cast.Aim.Choose -> SystemResult(next = listOf(Next.Run(DndFrame.ChooseReadTargets(frame.actor, read.scroll, emptyList()))))
+            is TurnChoice.Cast.Aim.At ->
+                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }.thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.LowestHitPoints ->
+                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }.thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
+        }
+    }
+    is TurnChoice.Use -> {
+        val attacker = state.actors.getValue(frame.actor)
+        val slot = attacker.slotFor(frame.choice.action, frame.choice.slot)
+        val routine = attacker.routineOf(frame.choice.action, rulebook, slot)
+        val paid = (slot?.let { attacker.slotSpent(it, state) }.orEmpty() + attacker.useSpentOn(frame.choice.action, rulebook))
+            .map { Occurrence.Own(it) }
+        val rolls = routine.map {
+            Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target, slot = slot))
+        }
+        // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
+        val throws = routine.mapNotNull { it.thrownWeapon }
+            .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it, frame.choice.target)) }
+        val marked = attacker.lightAttackMarks(frame.choice.action, rulebook).map { Occurrence.Own(it) }
+        SystemResult(
+            events = paid + marked,
+            next = rolls + throws + doneActing(frame.actor),
+        )
+    }
+}
+
+/** The Reaction a foe spends on its Opportunity [attack]. */
+internal fun reactionSpent(attack: OpportunityAttack) =
+    Occurrence.Own(DndEvent.BudgetSpent(attack.foe.id, Actor.Budget.Part.Reaction))
+
+/** What [this] did, then what follows [actor] doing what it chose with its action ([doneActing]). */
+internal fun Stepped.thenDoneActing(actor: ActorId): Stepped = SystemResult(events = events, next = next + doneActing(actor))
+
+/** What follows [actor] doing what it chose with its action: whether the fight is over, then what is left to do. */
+internal fun doneActing(actor: ActorId) =
+    listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(actor)))

@@ -237,6 +237,25 @@ function olderSpellText(
       onLists.set(slug, [...(onLists.get(slug) ?? []), className]);
     }
   });
+  // Tasha's lists its spells in one table instead, with a column of the classes that have each.
+  for (const table of html.matchAll(/<table\b[\s\S]*?<\/table>/g)) {
+    const rows = [...table[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(
+      (row) =>
+        [...(row[1] ?? "").matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)].map(
+          (cell) => plainText(cell[1] ?? ""),
+        ),
+    );
+    const header = rows[0] ?? [];
+    const spell = header.indexOf("Spell");
+    const classes = header.indexOf("Class");
+    if (spell < 0 || classes < 0) continue;
+    for (const row of rows.slice(1)) {
+      const slug = slugOf(row[spell] ?? "");
+      for (const className of (row[classes] ?? "").split(/,\s*/))
+        if (SPELL_LIST_CLASS.test(className))
+          onLists.set(slug, [...(onLists.get(slug) ?? []), className]);
+    }
+  }
   return headings.flatMap((heading, index) => {
     const next = headings
       .slice(index + 1)
@@ -326,6 +345,46 @@ const DraftSchema = z.strictObject({
   encoding: z.union([EncodedSchema, z.null()]),
 });
 
+// An encoding written by hand, in the content schema's own shape, for what the model's format can't say: zones,
+// lasting actions, triggers, summons and the rest. The spell's entry takes it as written.
+const MechanicsSchema = SpellSchema.pick({
+  automation: true,
+  activation: true,
+  lasting: true,
+  scene: true,
+  granted: true,
+  rolled: true,
+  spheres: true,
+  castRounds: true,
+  outOfCombat: true,
+  companion: true,
+  familiar: true,
+  upcast: true,
+  cantrip: true,
+})
+  .strict()
+  .refine((mechanics) => mechanics.automation !== "text", {
+    error: "Mechanics written by hand must play, so automation can't be text.",
+  })
+  .refine(
+    (mechanics) =>
+      mechanics.activation !== undefined ||
+      mechanics.outOfCombat !== undefined ||
+      mechanics.companion !== undefined ||
+      mechanics.familiar !== undefined,
+    { error: "Mechanics need an activation, or why the spell needs none." },
+  );
+type Mechanics = z.infer<typeof MechanicsSchema>;
+
+const HandDraftSchema = z.strictObject({ mechanics: MechanicsSchema });
+
+// The mechanics as written, or null for a draft in the model's format.
+function handMechanics(draft: unknown): Mechanics | null {
+  return HandDraftSchema.safeParse(draft).success
+    ? (draft as { readonly mechanics: Mechanics }).mechanics
+    : null;
+}
+
 // The format has no way to say many things spells do. All three wrong encodings in testing came from
 // this gap, so anything outside these shapes stays text only.
 export function shapeProblems(
@@ -341,7 +400,13 @@ export function shapeProblems(
         ? [...resolution.onHit, ...resolution.onMiss]
         : [...resolution.onFail, ...resolution.onSuccess];
   const problems: string[] = [];
-  if (damage.length > 0 && duration !== "instantaneous") {
+  // A spell of one round, as Mind Sliver, deals its damage on casting; only its riders wait for the next turn.
+  const oneRound =
+    typeof duration === "object" &&
+    "until" in duration &&
+    duration.until !== "rest" &&
+    duration.until !== "longRest";
+  if (damage.length > 0 && duration !== "instantaneous" && !oneRound) {
     problems.push("Damage that lasts over several turns can't be encoded.");
   }
   if (damage.length === 0 && effects.length === 0) {
@@ -610,6 +675,42 @@ function baseRules(description: string): string {
   return base.trim();
 }
 
+function validateDraft(value: unknown, source: ImportSource) {
+  return DraftSchema.superRefine((draft, context) => {
+    if (draft.encoding === null) return;
+    for (const message of [
+      ...sourceProblems(
+        draft.encoding,
+        baseRules(factsOf(source).description),
+        factsOf(source).range,
+      ),
+      ...shapeProblems(draft.encoding, factsOf(source).duration),
+    ]) {
+      context.addIssue({ code: "custom", message });
+    }
+  }).safeParse(value);
+}
+
+// Mechanics written by hand are checked against the schema, and their dice against the spell's text. A valid draft
+// keeps them as written, without the defaults parsing fills in, so the rules file approved from it reads the same.
+export function validateMechanics(
+  value: unknown,
+  source: ImportSource,
+): z.ZodSafeParseResult<unknown> {
+  const text = factsOf(source).description.toLowerCase();
+  const checked = HandDraftSchema.superRefine((draft, context) => {
+    for (const dice of diceIn(draft.mechanics)) {
+      if (!text.includes(dice.toLowerCase())) {
+        context.addIssue({
+          code: "custom",
+          message: `The dice ${dice} don't appear in the spell's text.`,
+        });
+      }
+    }
+  }).safeParse(value);
+  return checked.success ? { success: true, data: value } : checked;
+}
+
 function factsOf(source: ImportSource): SpellFacts {
   if (source.data === null)
     throw new Error(`${source.name} has no parsed facts`);
@@ -630,20 +731,12 @@ export const spellImportKind: ImportKind = {
     const facts = factsOf(source);
     return `${EXAMPLES}\n\nSpell: ${facts.name}\nRange: ${facts.range}\nDuration: ${JSON.stringify(facts.duration)}\nDescription: ${facts.description}`;
   },
-  validate: (value, source) =>
-    DraftSchema.superRefine((draft, context) => {
-      if (draft.encoding === null) return;
-      for (const message of [
-        ...sourceProblems(
-          draft.encoding,
-          baseRules(factsOf(source).description),
-          factsOf(source).range,
-        ),
-        ...shapeProblems(draft.encoding, factsOf(source).duration),
-      ]) {
-        context.addIssue({ code: "custom", message });
-      }
-    }).safeParse(value),
+  validate: validateDraft,
+  // Only an encoding written ahead of time may carry mechanics in the content schema's shape; a model's answer can't.
+  validateProvided: (value, source) =>
+    typeof value === "object" && value !== null && "mechanics" in value
+      ? validateMechanics(value, source)
+      : validateDraft(value, source),
   matchesReference: (source, reference) => {
     const parsed = SpellSchema.safeParse(reference);
     return (
@@ -692,6 +785,28 @@ export const spellImportKind: ImportKind = {
       }
       return [known];
     });
+
+    const hand = handMechanics(draft);
+    if (hand !== null) {
+      notes.push("mechanics written by hand");
+      return {
+        notes,
+        entry: {
+          id: `${pluginId}:spell/${source.slug}`,
+          name: facts.name,
+          level: facts.level,
+          school: facts.school,
+          classes,
+          castingTime: facts.castingTime,
+          ritual: facts.ritual,
+          range: facts.range,
+          components: facts.components,
+          duration: facts.duration,
+          text: facts.description || facts.name,
+          ...hand,
+        },
+      };
+    }
 
     const encoded = DraftSchema.safeParse(draft).data?.encoding ?? null;
     const cost = costFor(facts);

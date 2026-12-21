@@ -1,0 +1,64 @@
+{
+  "decision": {
+    "id": "dnd5.5e:found:5:0",
+    "actor": "player",
+    "prompt": "Found: 30 gp, Potion of Healing, Ring of Protection, Scale Mail.",
+    "options": [
+      "done"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": null,
+      "choices": [
+        {
+          "option": "done",
+          "label": "Carry on",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "cues": [
+    {
+      "kind": "Rolled",
+      "by": "player",
+      "at": "rearguard:chief-1",
+      "attack": {
+        "with": "Shortbow",
+        "style": "Ranged"
+      },
+      "roll": {
+        "actor": "Corin Vale",
+        "label": "Shortbow → Goblin Chief",
+        "math": "12 + 6 = 18 vs AC 17",
+        "outcome": "Hit",
+        "kept": {
+          "sides": 20,
+          "face": 12
+        },
+        "foe": false,
+        "mine": true
+      }
+    },
+    {
+      "kind": "Hurt",
+      "fighter": "rearguard:chief-1",
+      "amount": 3,
+      "said": "Goblin Chief takes 3 piercing damage.",
+      "dice": "1d6+2",
+      "critical": false,
+      "health": 0
+    },
+    {
+      "kind": "Down",
+      "fighter": "rearguard:chief-1",
+      "said": "Goblin Chief is defeated."
+    },
+    {
+      "kind": "Ended",
+      "outcome": "Victory"
+    }
+  ]
+}

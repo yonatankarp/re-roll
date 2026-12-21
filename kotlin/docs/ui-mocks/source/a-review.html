@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Review your hero</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:50% 40%}
+.hero{display:flex;align-items:center;gap:var(--s5)}
+.hero .t-display{text-box:trim-both cap alphabetic}
+.hero .t-body{margin-top:var(--s3)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+.picks{display:grid;grid-template-columns:auto 1fr auto;border-bottom:var(--b-hair) solid var(--border)}
+.pick{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;column-gap:var(--s4);min-height:var(--hit);padding:var(--s2) 0 var(--s2) var(--s1);border-top:var(--b-hair) solid var(--border);border-radius:var(--r-s)}
+.pick dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.pick .icon{color:var(--accent)}
+.pick dd span{white-space:nowrap}
+.foot{margin-top:auto;display:flex;justify-content:flex-end}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Make your hero">
+  <div class="topbar__lead">
+    <button class="icon-btn" aria-label="Back to name" title="Back to name"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  </div>
+  <nav class="topbar__centre" aria-label="Steps">
+    <ol class="track">
+      <li><button class="track__step is-done" aria-label="Species: dwarf. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Species</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Class: fighter. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Class</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Background: soldier. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Background</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Abilities: set. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Abilities</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Skills and spells: chosen. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Skills &amp; spells</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Name: Bruni Ironhold. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Name</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-current="step"><span class="track__mark"></span>Review</span></li>
+    </ol>
+  </nav>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Your hero">
+    <figure class="plate"><img src="assets/road.webp" alt="A sunlit road through tall pines."></figure>
+    <div class="hero">
+      <span class="medallion medallion--l" aria-hidden="true">B</span>
+      <div>
+        <h1 class="t-display">Bruni Ironhold</h1>
+        <p class="t-body t-muted">Level 1 dwarf fighter, soldier</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value">13</span></div>
+      <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">17</span></div>
+      <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+      <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+1</span></div>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="Review your hero">
+    <div class="step-head">
+      <h2 class="t-title">Your hero</h2>
+    </div>
+
+    <dl class="picks">
+      <button class="pick" aria-label="Change name: Bruni Ironhold"><dt>Name</dt><dd>Bruni Ironhold</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change species: Dwarf"><dt>Species</dt><dd>Dwarf</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change class: Fighter"><dt>Class</dt><dd>Fighter</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change background: Soldier"><dt>Background</dt><dd>Soldier</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change abilities: Str 17, Dex 13, Con 15, Int 8, Wis 12, Cha 10"><dt>Abilities</dt><dd><span>Str 17</span>, <span>Dex 13</span>, <span>Con 15</span>, <span>Int 8</span>, <span>Wis 12</span>, <span>Cha 10</span></dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick is-focus" aria-label="Change skills: Athletics, Intimidation, Acrobatics, Perception"><dt>Skills</dt><dd>Athletics, Intimidation, Acrobatics, Perception</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change Fighting Style: Defense"><dt>Fighting Style</dt><dd>Defense</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change Weapon Mastery: Greatsword, Flail, Javelin"><dt>Weapon Mastery</dt><dd>Greatsword, Flail, Javelin</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+    </dl>
+
+    <div class="foot">
+      <button class="btn btn--primary">Begin the adventure</button>
+    </div>
+  </section>
+</main>
+</body></html>

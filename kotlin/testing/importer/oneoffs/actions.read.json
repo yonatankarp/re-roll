@@ -1,0 +1,2766 @@
+{
+  "no combat use by name": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "no combat use: Chime"
+    ]
+  },
+  "carrying a willing friend": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "no combat use: Ember Wrap"
+    ]
+  },
+  "a move as an action": {
+    "actions": [
+      {
+        "name": "Ember Scuttle",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "dash"
+              },
+              {
+                "kind": "disengage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "a move as an action underwater": {
+    "actions": [
+      {
+        "name": "Ember Glide",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "dash"
+              },
+              {
+                "kind": "disengage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Glide: left out needing water"
+    ]
+  },
+  "a move as an action with a recharge": null,
+  "a half move as an action": null,
+  "a half move as a bonus action with more after it": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "bonusTactics",
+        "tactics": [
+          "dash"
+        ],
+        "half": true
+      }
+    ],
+    "notes": [
+      "partial: Ember Charge: left out what follows it"
+    ]
+  },
+  "a safe move as a bonus action underwater": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "bonusTactics",
+        "tactics": [
+          "dash"
+        ],
+        "safe": true
+      }
+    ],
+    "notes": [
+      "partial: Ember Drift: left out needing water"
+    ]
+  },
+  "a dash as a bonus action": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "bonusTactics",
+        "tactics": [
+          "dash"
+        ]
+      }
+    ],
+    "notes": [
+      "partial: Ember Hop: left out what it requires"
+    ]
+  },
+  "a dash and a disengage": {
+    "actions": [
+      {
+        "name": "Ember Flit",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "dash"
+              },
+              {
+                "kind": "disengage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "an attack after hurting the bloodied": {
+    "actions": [
+      {
+        "name": "Ember Rampage",
+        "activation": {
+          "cost": [
+            "bonusAction"
+          ],
+          "afterAction": true,
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy",
+            "bloodied": true
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "bonus": 4
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d6"
+                },
+                "type": "piercing"
+              }
+            ],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Rampage: left out its move of half its Speed"
+    ]
+  },
+  "an attack after hurting the bloodied that is no attack": null,
+  "an ally urged to attack": {
+    "actions": [
+      {
+        "name": "Ember Incite",
+        "activation": {
+          "cost": [
+            "bonusAction"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "reactionAttack"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "a body stolen": {
+    "actions": [
+      {
+        "name": "Ember Steal",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy",
+            "maxSize": "medium",
+            "targetConditions": [
+              "incapacitated"
+            ],
+            "creatureTypes": [
+              "humanoid",
+              "giant"
+            ]
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "int",
+            "dc": {
+              "base": 15,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "slay",
+                "hpAtMost": 20
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Steal: left out taking over the body it kills"
+    ]
+  },
+  "a life consumed": {
+    "actions": [
+      {
+        "name": "Ember Feast",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:ember-feast"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy",
+            "downed": true
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 10,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "slay",
+                "hpAtMost": 1
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Feast: left out its healing"
+    ]
+  },
+  "temporary hit points with advantage and armour": {
+    "actions": [
+      {
+        "name": "Ember Bolster",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 10,
+                    "add": []
+                  }
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "advantage",
+                  "on": "attacks"
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "ac",
+                  "amount": {
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  }
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "temporary hit points shared": {
+    "actions": [
+      {
+        "name": "Ember Blessing",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "dice": "2d6"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "temporary hit points shared with no range": {
+    "actions": [
+      {
+        "name": "Ember Gift",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "temporary hit points with a nap": {
+    "actions": [
+      {
+        "name": "Ember Slumber",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 15,
+                    "add": []
+                  }
+                }
+              },
+              {
+                "kind": "applyCondition",
+                "condition": "unconscious",
+                "duration": {
+                  "until": "yourNextTurnEnd"
+                },
+                "repeatSave": false,
+                "endsOnDamage": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "temporary hit points with an edge on checks and saves": {
+    "actions": [
+      {
+        "name": "Ember Focus",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 20,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "advantage",
+                  "on": "checks"
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "advantage",
+                  "on": "saves"
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "temporary hit points given to others too": {
+    "actions": [
+      {
+        "name": "Ember Rally",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 8,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Rally: left out what it gives others",
+      "partial: Ember Rally: left out what follows it"
+    ]
+  },
+  "temporary hit points on a save are no boon": null,
+  "invisible until its next turn": {
+    "actions": [
+      {
+        "name": "Ember Fade",
+        "activation": {
+          "cost": [
+            "bonusAction"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "applyCondition",
+                "condition": "invisible",
+                "duration": {
+                  "until": "itsNextTurnStart"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false,
+                "endsOn": "attack"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "invisible while it concentrates with a rider": {
+    "actions": [
+      {
+        "name": "Ember Veil",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "applyCondition",
+                "condition": "invisible",
+                "duration": {
+                  "concentration": true,
+                  "minutes": 10
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Veil: left out its rider",
+      "partial: Ember Veil: left out its flight"
+    ]
+  },
+  "invisible until it ends it": {
+    "actions": [
+      {
+        "name": "Ember Shimmer",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "applyCondition",
+                "condition": "invisible",
+                "duration": {
+                  "text": "until it ends it"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "invisible but aimed at a target": null,
+  "one held creature pulled": {
+    "actions": [
+      {
+        "name": "Ember Reel",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy",
+            "targetConditions": [
+              "restrained"
+            ]
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "forcedMove",
+                "feet": 25,
+                "direction": "toward"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "each held creature pulled": {
+    "actions": [
+      {
+        "name": "Ember Haul",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 6,
+            "range": 30,
+            "side": "enemy",
+            "targetConditions": [
+              "grappled"
+            ]
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "forcedMove",
+                "feet": 30,
+                "direction": "toward"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "trees animated": {
+    "actions": [
+      {
+        "name": "Ember Grove",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "animate",
+                "count": 2,
+                "range": 60,
+                "lacks": [
+                  "Ember Grove"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Grove: left out its end when the animator dies"
+    ]
+  },
+  "three trees animated": {
+    "actions": [
+      {
+        "name": "Ember Grove",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "animate",
+                "count": 3,
+                "range": 30,
+                "lacks": [
+                  "Ember Grove"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Grove: left out its end when the animator dies"
+    ]
+  },
+  "a tattoo animated": {
+    "actions": [
+      {
+        "name": "Ember Tattoo",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "animate",
+                "monster": "monster-manual:monster/shadow",
+                "count": 1,
+                "range": 5,
+                "lacks": []
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "a deadly touch": {
+    "actions": [
+      {
+        "name": "Ember Finger",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:ember-finger"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "8d12"
+                },
+                "type": "necrotic"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "slay",
+                "hpAtMost": 80
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "darkness round itself": {
+    "actions": [
+      {
+        "name": "Ember Gloom",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "zone",
+                "zone": "darkness",
+                "radius": 15,
+                "duration": {
+                  "concentration": true,
+                  "minutes": 10
+                },
+                "follows": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "blindsight for a while": {
+    "actions": [
+      {
+        "name": "Ember Sense",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "sense",
+                  "sense": "blindsight",
+                  "feet": 60
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Sense: left out seeing through thin walls and its end when Blinded"
+    ]
+  },
+  "damage to the poisoned round it": {
+    "actions": [
+      {
+        "name": "Ember Intensify",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 30
+            },
+            "range": "self",
+            "side": "enemy",
+            "targetConditions": [
+              "poisoned"
+            ]
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d6"
+                },
+                "type": "poison"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "damage to the cursed": {
+    "actions": [
+      {
+        "name": "Ember Strike",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 60
+            },
+            "range": "self",
+            "side": "enemy",
+            "afflicted": "Hex Touch"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "4d6"
+                },
+                "type": "lightning"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "damage to the cursed with no curse": null,
+  "a change of shape that heals": {
+    "actions": [
+      {
+        "name": "Ember Shift",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "dice": "2d8"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Shift: left out the shape it takes"
+    ]
+  },
+  "a breath of the chosen type": {
+    "actions": [
+      {
+        "name": "Ember Breath",
+        "recharge": 5,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "recharge:ember-breath"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Breath: left out the other types, as Fire is chosen",
+      "partial: Ember Breath: left out the burn"
+    ]
+  },
+  "a breath of a type no trait offers": null,
+  "a step into the ethereal plane": {
+    "actions": [
+      {
+        "name": "Ember Phase",
+        "activation": {
+          "cost": [
+            "bonusAction"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "teleport",
+                "feet": 30,
+                "movement": 0
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Phase: left out its time out of reach on the Ethereal Plane"
+    ]
+  },
+  "a step into the ethereal plane with no speed": null,
+  "a form whose end frightens": {
+    "actions": [
+      {
+        "name": "Ember Visage",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Visage: left out the form and its Charm Person, as the fear of its end comes when it's taken",
+      "partial: Ember Visage: left out the dread"
+    ]
+  },
+  "a corpse possessed": {
+    "actions": [
+      {
+        "name": "Ember Possession",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 50,
+                    "add": []
+                  }
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "speed",
+                  "amount": {
+                    "bonus": {
+                      "base": 10,
+                      "add": []
+                    }
+                  }
+                },
+                "duration": {
+                  "text": "while it possesses the corpse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Possession: left out needing a corpse",
+      "partial: Ember Possession: left out the possession's end"
+    ]
+  },
+  "a dire wound": {
+    "actions": [
+      {
+        "name": "Ember Spear",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "bonus": 6
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10",
+                  "bonus": {
+                    "base": 4,
+                    "add": []
+                  }
+                },
+                "type": "piercing"
+              }
+            ],
+            "onHit": [
+              {
+                "kind": "exhaustion",
+                "levels": 1
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "speed",
+                  "amount": {
+                    "bonus": {
+                      "base": 10,
+                      "add": []
+                    }
+                  },
+                  "subtract": true
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "lingeringDamage",
+                  "when": "turnStart",
+                  "damage": [
+                    {
+                      "amount": {
+                        "dice": "1d10"
+                      },
+                      "type": "necrotic"
+                    }
+                  ],
+                  "once": false
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onMiss": []
+          }
+        }
+      },
+      {
+        "name": "Ember Spear (ranged)",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "bonus": 6,
+              "normalRange": 20
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10",
+                  "bonus": {
+                    "base": 4,
+                    "add": []
+                  }
+                },
+                "type": "piercing"
+              }
+            ],
+            "onHit": [
+              {
+                "kind": "exhaustion",
+                "levels": 1
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "speed",
+                  "amount": {
+                    "bonus": {
+                      "base": 10,
+                      "add": []
+                    }
+                  },
+                  "subtract": true
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "lingeringDamage",
+                  "when": "turnStart",
+                  "damage": [
+                    {
+                      "amount": {
+                        "dice": "1d10"
+                      },
+                      "type": "necrotic"
+                    }
+                  ],
+                  "once": false
+                },
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Spear: left out the spear",
+      "partial: Ember Spear: left out closing the wound with a check or healing"
+    ]
+  },
+  "a dire wound from a reach weapon": {
+    "actions": [
+      {
+        "name": "Ember Glaive",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 10,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "bonus": 6
+            },
+            "damage": [],
+            "onHit": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "speed",
+                  "amount": {
+                    "bonus": {
+                      "base": 10,
+                      "add": []
+                    }
+                  },
+                  "subtract": true
+                },
+                "duration": {
+                  "minutes": 10
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "lingeringDamage",
+                  "when": "turnStart",
+                  "damage": [
+                    {
+                      "amount": {
+                        "dice": "1d6"
+                      },
+                      "type": "necrotic"
+                    }
+                  ],
+                  "once": false
+                },
+                "duration": {
+                  "minutes": 10
+                }
+              }
+            ],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Glaive: left out closing the wound with a check or healing"
+    ]
+  },
+  "a choice of boons for allies": {
+    "actions": [
+      {
+        "name": "Ember Inspire",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 6,
+            "range": 60,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "advantage",
+                  "on": "attacks",
+                  "once": true
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Ember Inspire (Resistance)",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 6,
+            "range": 60,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "resistance",
+                  "damage": "acid"
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "resistance",
+                  "damage": "necrotic"
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "resistance",
+                  "damage": "poison"
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "allies moved": {
+    "actions": [
+      {
+        "name": "Ember March",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 3,
+            "range": 60,
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "reactionMove"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember March: left out where they move, as each goes beside its nearest foe"
+    ]
+  },
+  "a vulnerability to its own damage": {
+    "actions": [
+      {
+        "name": "Ember Doom",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 15,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "vulnerability",
+                  "damage": "fire"
+                },
+                "duration": {
+                  "text": "until the curse ends"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Doom: left out the curse",
+      "partial: Ember Doom: left out choosing the type, as its own damage's is chosen"
+    ]
+  },
+  "a vulnerability with no damage of its own": null,
+  "a mark for hours": {
+    "actions": [
+      {
+        "name": "Ember Mark",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 150,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "advantage",
+                  "on": "attacksAgainst",
+                  "casterOnly": true
+                },
+                "duration": {
+                  "minutes": 120
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Mark: left out seeing it while it's Invisible"
+    ]
+  },
+  "an antimagic cone": {
+    "actions": [
+      {
+        "name": "Ember Eye",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "cone",
+              "radius": 150
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "actionLimit",
+                  "spellFailure": 100
+                },
+                "duration": {
+                  "until": "yourNextTurnStart"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Eye: left out magic items and effects in it",
+      "partial: Ember Eye: left out its hold on its own rays"
+    ]
+  },
+  "a prison": {
+    "actions": [
+      {
+        "name": "Ember Prison",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 16,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "sealed"
+                },
+                "duration": {
+                  "text": "until released"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Prison: left out its release as a Bonus Action"
+    ]
+  },
+  "a prison of no ability": null,
+  "a strand": {
+    "actions": [
+      {
+        "name": "Ember Strand",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "flatBonus": 13
+            },
+            "damage": [
+              {
+                "amount": {
+                  "bonus": {
+                    "base": 0,
+                    "add": []
+                  }
+                },
+                "type": "bludgeoning"
+              }
+            ],
+            "onHit": [
+              {
+                "kind": "applyCondition",
+                "condition": "grappled",
+                "duration": {
+                  "text": "until it escapes"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Strand: left out its own escape DC",
+      "partial: Ember Strand: left out attacking the strand"
+    ]
+  },
+  "swallowed from afar": {
+    "actions": [
+      {
+        "name": "Ember Maw",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "cone",
+              "radius": 60
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "cha",
+            "dc": {
+              "base": 17,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "removeCondition",
+                "condition": "grappled"
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "mark"
+                },
+                "duration": {
+                  "text": "until it ends"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "engulfed as it moves": {
+    "actions": [
+      {
+        "name": "Ember Engulf",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 5
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "str",
+            "dc": {
+              "base": 23,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "removeCondition",
+                "condition": "grappled"
+              },
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "text": "while engulfed"
+                },
+                "repeatSave": true,
+                "endsOnDamage": false
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "lingeringDamage",
+                  "when": "turnStart",
+                  "damage": [
+                    {
+                      "amount": {
+                        "dice": "6d6",
+                        "bonus": {
+                          "base": -2,
+                          "add": []
+                        }
+                      },
+                      "type": "force"
+                    }
+                  ],
+                  "once": false
+                },
+                "duration": {
+                  "text": "while engulfed"
+                },
+                "repeatSave": true
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Engulf: left out its move through creatures, as it engulfs those beside it",
+      "partial: Ember Engulf: left out suffocating"
+    ]
+  },
+  "the bloodied possessed": {
+    "actions": [
+      {
+        "name": "Ember Puppet",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy",
+            "bloodied": true
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 15,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "incapacitated",
+                "duration": {
+                  "text": "until the possession ends"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Puppet: left out the possessor hiding in the body and moving it",
+      "partial: Ember Puppet: left out the types that succeed"
+    ]
+  },
+  "a whirlwind that pounds": {
+    "actions": [
+      {
+        "name": "Ember Whirl",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 20
+            },
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "str",
+            "dc": {
+              "base": 17,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "concentration": true,
+                  "minutes": 1
+                },
+                "repeatSave": true,
+                "endsOnDamage": false
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "lingeringDamage",
+                  "when": "turnStart",
+                  "damage": [
+                    {
+                      "amount": {
+                        "dice": "6d6"
+                      },
+                      "type": "thunder"
+                    }
+                  ],
+                  "once": false
+                },
+                "duration": {
+                  "concentration": true,
+                  "minutes": 1
+                },
+                "repeatSave": true
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Whirl: left out moving the whirlwind and carrying those inside",
+      "partial: Ember Whirl: left out catching those who walk in later"
+    ]
+  },
+  "a whirlwind that only holds": {
+    "actions": [
+      {
+        "name": "Ember Whirl",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 10
+            },
+            "range": 60,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "concentration": true,
+                  "minutes": 1
+                },
+                "repeatSave": true,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Whirl: left out moving the whirlwind and carrying those inside",
+      "partial: Ember Whirl: left out catching those who walk in later"
+    ]
+  },
+  "a stench": {
+    "actions": [
+      {
+        "name": "Ember Spray",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 10,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "poisoned",
+                "duration": {
+                  "minutes": 60
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Spray: left out the stench round the target"
+    ]
+  },
+  "a graft": {
+    "actions": [
+      {
+        "name": "Ember Graft",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 15,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "text": "while grafted"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "disadvantage",
+                  "on": "saves",
+                  "ability": "wis"
+                },
+                "duration": {
+                  "text": "while grafted"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Graft: left out the pull",
+      "partial: Ember Graft: left out pulling it in and its escape check",
+      "partial: Ember Graft: left out healing when the grafted dies"
+    ]
+  },
+  "a drain on the held": {
+    "actions": [
+      {
+        "name": "Ember Drain",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy",
+            "afflicted": "Hex Touch"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "3d6",
+                  "bonus": {
+                    "base": 2,
+                    "add": []
+                  }
+                },
+                "type": "necrotic"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Drain: left out its healing",
+      "partial: Ember Drain: left out the types it can't feed on"
+    ]
+  },
+  "uses in order": {
+    "actions": [
+      {
+        "name": "First Roar",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:first-roar"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Second Roar",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:second-roar"
+            }
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 30
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: First Roar: left out the echo"
+    ]
+  },
+  "uses in order with one unread": null,
+  "a rolled damage type": {
+    "actions": [
+      {
+        "name": "Ember Bolt",
+        "recharge": 6,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "recharge:ember-bolt"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "randomAction",
+                "of": [
+                  "Ember Bolt (Acid)",
+                  "Ember Bolt (Fire)"
+                ],
+                "times": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Ember Bolt (Acid)",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Ember Bolt (Fire)",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Bolt (Fire): left out the burn",
+      "partial: Ember Bolt: left out Ember Bolt (Cold)"
+    ]
+  },
+  "a rolled damage type at hand": {
+    "actions": [
+      {
+        "name": "Ember Touch",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 5,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "randomAction",
+                "of": [
+                  "Ember Touch (Thunder)",
+                  "Ember Touch (Lightning)"
+                ],
+                "times": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Ember Touch (Thunder)",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 10
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Ember Touch (Lightning)",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "rolled numbered options": {
+    "actions": [
+      {
+        "name": "Ember Gifts",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 90,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "randomAction",
+                "of": [
+                  "Hive Swarm",
+                  "Ember Lash"
+                ],
+                "times": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Hive Swarm",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "creatures": 1,
+            "range": 90,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 12,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Ember Lash",
+        "rolled": true,
+        "activation": {
+          "cost": [],
+          "targeting": {
+            "creatures": 1,
+            "range": 10,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "weapon",
+              "bonus": 5
+            },
+            "damage": [],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Hive Swarm: left out the aim",
+      "partial: Ember Lash: left out the lash",
+      "partial: Ember Gifts: left out Odd Gift",
+      "partial: Ember Gifts: left out a second roll while Bloodied"
+    ]
+  },
+  "too few rolled options": null,
+  "a song of chosen effects": {
+    "actions": [
+      {
+        "name": "Ember Song (Charming)",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:ember-song"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Ember Song (Frightening)",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:ember-song"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "ability": "wis",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Charming: left out the charm",
+      "partial: Ember Song: left out Dull"
+    ]
+  },
+  "serums of chosen effects": {
+    "actions": [
+      {
+        "name": "Ember Syringe (Weak Serum)",
+        "recharge": 5,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "recharge:ember-syringe"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "disadvantage",
+                  "on": "attacks"
+                },
+                "duration": {
+                  "minutes": 1
+                },
+                "repeatSave": true
+              },
+              {
+                "kind": "applyCondition",
+                "condition": "poisoned",
+                "duration": {
+                  "minutes": 1
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Ember Syringe (Slow Serum)",
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "recharge:ember-syringe"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "speed"
+                },
+                "duration": {
+                  "minutes": 1
+                },
+                "repeatSave": true
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Slow Serum: left out the slow"
+    ]
+  },
+  "unknown": null
+}

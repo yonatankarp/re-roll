@@ -1,0 +1,287 @@
+package com.yonatankarp.reroll.importer.dnd
+
+import com.yonatankarp.reroll.importer.approve.ApproveRequest
+import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.dnd.yaml.RulesRead
+import com.yonatankarp.reroll.importer.draft.importParsed
+import com.yonatankarp.reroll.importer.draft.writeWhole
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.selection.Selection
+import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.scanPlugins
+import com.yonatankarp.reroll.yaml.run.issues
+import com.yonatankarp.reroll.installed.dndCheck
+import com.yonatankarp.reroll.yaml.check.PackFinding
+import com.yonatankarp.reroll.importer.library.LibrarySection
+import com.yonatankarp.reroll.importer.library.buildLibrary
+import com.yonatankarp.reroll.importer.library.libraryHtml
+import com.yonatankarp.reroll.importer.picture.CwebpCodec
+import com.yonatankarp.reroll.importer.picture.PictureCodec
+import com.yonatankarp.reroll.importer.picture.convertBooks
+import com.yonatankarp.reroll.importer.picture.gigabytes
+import com.yonatankarp.reroll.importer.library.writeLibrary
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readYamlValue
+import com.yonatankarp.reroll.importer.yaml.rewriteEntry
+import java.io.File
+
+/**
+ * The importer's command line: `<command> [--books <folder>] …`, the books folder being `books` under the folder it is
+ * run from unless named; a file named by `--input` is read from the folder it is run from. It exits 2, saying how it is used,
+ * when no command or one it does not know is named, an option it does not know or one with no value is given, or a
+ * command lacks what it needs. Each command is ported apart, and one not ported yet is refused, exit 2.
+ */
+class ImportCommandLine(
+    private val out: Appendable,
+    private val err: Appendable,
+    private val codec: PictureCodec = CwebpCodec(),
+    private val checkPack: (books: File) -> List<String> = ::dndIssues,
+) {
+    /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
+    fun run(args: List<String>): Int {
+        val invocation = invocationOf(args) ?: return usage()
+        return when (invocation.command) {
+            ImportCommand.Library -> library(invocation)
+            ImportCommand.Approve -> approve(invocation)
+            ImportCommand.Webp -> webp(invocation)
+            ImportCommand.Extract -> extract(invocation)
+            ImportCommand.Parse -> parse(invocation)
+            ImportCommand.Split, ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
+            -> notPorted(invocation.command)
+        }
+    }
+
+    // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires.
+    // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
+    // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
+    private fun parse(invocation: Invocation): Int {
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
+        if (folder == "monsters") {
+            err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
+            return 2
+        }
+        if (folder !in PARSED_FOLDERS) {
+            err.appendLine("System $DND can't parse \"$folder\" yet")
+            return 2
+        }
+        val knownIds = when (val rules = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> rules.ids.map(ContentId::toString)
+            is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
+            is RulesRead.Refused -> return refused(rules.issues)
+        }
+        val html = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val summary = importParsed(invocation.books, DndImportSystem(knownIds), plugin, folder, html)
+        out.appendLine("Written: ${summary.written}")
+        out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
+        out.appendLine("Duplicates: ${summary.duplicates.size}")
+        out.appendLine("Abilities not automated: ${summary.notAutomated}")
+        return 0
+    }
+
+    // Why the rules a book requires cannot be read, each reason on a line of its own.
+    private fun refused(reasons: List<Issue>): Int {
+        reasons.forEach { err.appendLine("$it") }
+        return 1
+    }
+
+    private fun notPorted(command: ImportCommand): Int {
+        err.appendLine("${command.word} is not ported yet.")
+        return 2
+    }
+
+    private fun usage(): Int {
+        err.appendLine(USAGE)
+        return 2
+    }
+
+    /** What [args] ask for, or null where they are refused. */
+    fun invocationOf(args: List<String>): Invocation? {
+        val options = mutableMapOf<String, String>()
+        val flags = mutableSetOf<String>()
+        val positionals = mutableListOf<String>()
+        var index = 0
+        while (index < args.size) {
+            val arg = args[index++]
+            if (!arg.startsWith("--")) {
+                positionals += arg
+                continue
+            }
+            val name = arg.removePrefix("--").substringBefore('=')
+            when {
+                name in FLAGS && '=' !in arg -> flags += name
+                name in OPTIONS && '=' in arg -> options[name] = arg.substringAfter('=')
+                name in OPTIONS -> options[name] = args.getOrNull(index++)?.takeUnless { it.startsWith("--") } ?: return null
+                else -> return null
+            }
+        }
+        val command = ImportCommand.entries.find { it.word == positionals.firstOrNull() } ?: return null
+        val books = options["books"] ?: "books"
+        if (books.isEmpty()) return null
+        return Invocation(command, File(books), OPTION_DEFAULTS + options, flags)
+    }
+
+    // One Markdown file per section, written by code, for reading and DM prep.
+    private fun library(invocation: Invocation): Int {
+        val id = invocation.options["plugin"]
+        val input = invocation.options["input"]
+        if (id == null || input == null || !PLUGIN_ID.matches(id)) return usage()
+        val systemKind = if (invocation.options["system"] == DND) ::libraryKindOf else { _: String -> null }
+        val library = buildLibrary(File(input).readText(), systemKind)
+        writeLibrary(invocation.books.resolve("library").resolve(id), id, library)
+        val kinds = library.entries.groupingBy { it.kind.word }.eachCount()
+        val words = library.entries.sumOf { it.words }
+        val counted = kinds.entries.joinToString(",", "{", "}") { (kind, count) -> "\"$kind\":$count" }
+        out.appendLine("$id: ${library.entries.size} sections, $words words $counted")
+        return 0
+    }
+
+    // Drafts never load in the game: approving copies them where the rules are read, merging with any hand edits.
+    private fun approve(invocation: Invocation): Int {
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val slugs = if ("all" in invocation.flags) null else options["slugs"]?.split(",")
+        if (options["system"] != DND || folder == null || plugin == null || ("all" !in invocation.flags && slugs == null)) return usage()
+        val base = options["base"]?.let(::File)
+        val dryRun = "dry-run" in invocation.flags
+        val request = ApproveRequest(
+            invocation.books, DND, plugin, folder, slugs, checkNotNull(options["requires"]),
+            readBase = base?.let { folder -> { slug: String -> folder.resolve("$slug.yaml").takeIf { it.isFile }?.readText() } },
+            dryRun = dryRun,
+        )
+        val result = approveImport(request, ::rewriteEntry)
+        if (dryRun) out.appendLine("Dry run: nothing written.")
+        out.appendLine("Approved: ${result.approved.size}")
+        if (result.missing.isNotEmpty()) out.appendLine("Not found: ${result.missing.joinToString(", ")}")
+        if (result.merged.isNotEmpty()) out.appendLine("Merged, keeping their hand edits: ${result.merged.joinToString(", ")}")
+        if (result.noBase.isNotEmpty()) {
+            out.appendLine("Kept as they are, with no earlier draft to merge against (pass --base): ${result.noBase.joinToString(", ")}")
+        }
+        if (result.conflicts.isNotEmpty()) {
+            out.appendLine("Conflicts, where the hand edit was kept over the draft's change: ${result.conflicts.size}")
+            result.conflicts.forEach { out.appendLine("  ${it.slug} ${it.path}") }
+        }
+        if (dryRun) return 0
+        val issues = checkPack(invocation.books)
+        issues.forEach { err.appendLine(it) }
+        out.appendLine("check-pack: ${issues.size} issues")
+        return if (issues.isEmpty()) 0 else 1
+    }
+
+    // A book's spells as the plain text they are split and drafted from.
+    private fun extract(invocation: Invocation): Int {
+        val output = invocation.options["output"]
+        if (invocation.options["system"] != DND || invocation.options["kind"] == null || output == null) return usage()
+        val html = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        writeWhole(File(output), spellTextFromHtml(html))
+        out.appendLine("Wrote $output")
+        return 0
+    }
+
+    private sealed interface Input {
+        class Read(val html: String) : Input
+
+        class Refused(val code: Int) : Input
+    }
+
+    // The page a command reads: a library's book made again from its files where `--library` names one (for a book
+    // whose saved page is gone), else the file `--input` names.
+    private fun readInput(invocation: Invocation): Input {
+        val book = invocation.options["library"]?.takeIf { PLUGIN_ID.matches(it) }
+        if (book != null) {
+            val root = invocation.books.resolve("library/$book")
+            return try {
+                val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
+                val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
+                val sections = entries.map { entry ->
+                    LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+                }
+                Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
+            } catch (_: java.io.IOException) {
+                err.appendLine("Can't read the library $root")
+                Input.Refused(1)
+            }
+        }
+        val input = invocation.options["input"] ?: return Input.Refused(usage())
+        return try {
+            Input.Read(File(input).readText())
+        } catch (_: java.io.IOException) {
+            err.appendLine("Can't read $input")
+            Input.Refused(1)
+        }
+    }
+
+    // The books' pictures as WebP, battle maps cropped to the part their fights use.
+    private fun webp(invocation: Invocation): Int {
+        val report = convertBooks(invocation.books, codec) { out.appendLine(it) }
+        out.appendLine()
+        out.appendLine("Converted ${report.converted} pictures, cropped ${report.cropped.size} battle maps.")
+        out.appendLine("Pictures: ${gigabytes(report.bytesBefore)} before, ${gigabytes(report.bytesAfter)} after.")
+        report.cropped.forEach { out.appendLine("cropped: $it") }
+        report.uncropped.forEach { out.appendLine("uncropped (a scene shows it whole): $it") }
+        report.shrunk.forEach { out.appendLine("shrunk: $it") }
+        report.skipped.forEach { out.appendLine("skipped: $it") }
+        report.missing.forEach { out.appendLine("missing (not in the books in any format): $it") }
+        return 0
+    }
+
+    /** A [command] asked for, over the [books] folder, with its [options] by name and the [flags] given. */
+    data class Invocation(val command: ImportCommand, val books: File, val options: Map<String, String>, val flags: Set<String>)
+}
+
+private const val DND = "dnd5.5e"
+
+// What the installed game's check finds broken in the plugins beside the [books] folder and in it, each as a line.
+private fun dndIssues(books: File): List<String> {
+    val folder = books.absoluteFile
+    return dndCheck(folder.parentFile.toPath(), listOf("plugins", folder.name))
+        .findings.filterIsInstance<PackFinding.Broken>().map { "${it.issue}" }
+}
+
+// The rules the [books] folder's book requires, read from the plugins beside it and in it, with [plugin] and every
+// plugin it requires. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
+private fun readRules(books: File, plugin: PluginId): RulesRead {
+    val folder = books.absoluteFile
+    return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
+}
+
+// Why the rules the [books] folder's book requires cannot be chosen, as the game tells it: each of the [findings] by
+// what it is, or by what the scan found wrong with the plugin's folder, a plugin installed twice by where its copies are.
+private fun unchosen(books: File, findings: List<Selection.Finding>): List<Issue> {
+    val folder = books.absoluteFile
+    val catalog = scanPlugins(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name))
+    return findings.flatMap { finding ->
+        if (finding is Selection.Finding.InstalledTwice) {
+            catalog.findings.filter { it.plugin == finding.plugin.value }.map { it.issue }
+        } else {
+            finding.issues(catalog)
+        }
+    }
+}
+
+// The content folders parse reads a page into, monsters not among them yet.
+private val PARSED_FOLDERS = DndImportSystem(emptyList()).parsers.keys
+
+private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
+
+// The options each command may take, and the defaults of those that have one.
+private val OPTIONS = setOf(
+    "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
+)
+private val FLAGS = setOf("all", "allow-remote", "dry-run")
+private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
+
+private val USAGE = "Usage: import <command> [--books <folder>] …\n" +
+    ImportCommand.entries.joinToString("\n") { "  ${it.word} ${it.arguments}".trimEnd() }

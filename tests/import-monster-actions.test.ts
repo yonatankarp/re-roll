@@ -1398,6 +1398,7 @@ describe("monster reactions to being hit", () => {
       kind: "forcedMove",
       feet: 10,
       direction: "away",
+      maxSize: "large",
     });
     expect(byName(monster, "Hex")?.activation.trigger).toEqual({
       hitByAttack: true,

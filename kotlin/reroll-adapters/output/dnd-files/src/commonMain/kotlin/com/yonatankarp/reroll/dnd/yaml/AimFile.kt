@@ -1,0 +1,176 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Shape
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
+
+/** Whom a spell reaches, as the rules play it. */
+internal sealed interface Aim {
+    /** Its caster alone. */
+    data object Itself : Aim
+
+    /** Up to [count] creatures of one [side] within [feet]. */
+    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int) : Aim
+
+    /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet]. */
+    class Area(val radius: Int, val feet: Int) : Aim
+
+    /** Every creature in a cube [side] feet across that starts at its caster. */
+    class Cube(val side: Int) : Aim
+
+    /** Every creature but its caster in a cube [side] feet across round a point within [feet]. */
+    class CubeAt(val side: Int, val feet: Int) : Aim
+}
+
+/** The feet of a touch, and the least a spell reaches. */
+internal const val TOUCH = 5
+
+private val SIDES = mapOf("enemy" to Spell.Side.Foes, "ally" to Spell.Side.Allies)
+
+private val SHAPES = setOf("cone", "cube", "line", "emanation", "wall", "ring")
+
+private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
+
+/**
+ * A spell's targeting: itself, creatures of a side within a range, a sphere of foes of the caster's choice, or every
+ * creature in a cube from the caster or round a point in range. Every other way of picking creatures, any other area,
+ * a sphere that also catches the caster's own side and a cube of the caster's choice are told.
+ */
+internal val AIM: Reads<Aim> = { value, at, found ->
+    val form = when (value) {
+        is Yaml.Mapping -> when {
+            value["self"] != null -> ITSELF
+            value["area"] != null -> AREA
+            else -> CREATURES
+        }
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> CREATURES
+    }
+    form(value, at, found)
+}
+
+private val ITSELF: Reads<Aim> = Keys.map {
+    val itself = required("self", Values.trueOrFalse)
+    if (itself == false) refuse("self", Problem.NotOneOf(listOf("true")))
+    Aim.Itself.takeIf { itself == true }
+}
+
+private val CREATURES: Reads<Aim> = Keys.map {
+    val count = required("creatures", Values.whole(least = 1))
+    val feet = required("range", SPELL_RANGE)
+    val side = required("side", Values.oneOf(SIDES, setOf("any")))
+    val other = tells {
+        notPlayed(*KnownKeys.creatures)
+        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
+    }
+    if (count != null && feet != null && side != null && !other) Aim.Creatures(count, side, feet) else null
+}
+
+private val AREA: Reads<Aim> = Keys.map {
+    when {
+        writtenText("range") == "self" -> cubeFromItself()
+        shapeWritten() == "cube" -> cubeAt()
+        else -> sphere()
+    }
+}
+
+// The shape its area is written with, if any.
+private fun Keys.shapeWritten(): String? = when (val area = written("area")) {
+    is Yaml.Mapping -> (area["shape"] as? Yaml.Text)?.text
+    null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+// A cube round a point in range, which plays catching every creature in it, the caster's own side too.
+private fun Keys.cubeAt(): Aim? {
+    val side = required("area", CUBE)
+    val feet = required("range", SPELL_RANGE)
+    val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
+    val chosen = optional("choice", Values.trueOrFalse) == true
+    val other = tells {
+        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayedWhenTrue("bloodied")
+    }
+    // The grid lays a cube out in whole squares.
+    if (side != null && side % TOUCH != 0) tellAt("area.radius", "radius")
+    return when {
+        side == null || feet == null || foes == null || other || side % TOUCH != 0 -> null
+        chosen -> tellWhole("area")
+        else -> Aim.CubeAt(side, feet)
+    }
+}
+
+// A sphere round a point in range, which plays catching only the foes of the caster's choice.
+private fun Keys.sphere(): Aim? {
+    val radius = required("area", SPHERE)
+    val feet = required("range", SPELL_RANGE)
+    val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
+    val chosen = optional("choice", Values.trueOrFalse) == true
+    val other = tells {
+        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayedWhenTrue("bloodied")
+    }
+    return when {
+        radius == null || feet == null || foes == null || other -> null
+        chosen -> Aim.Area(radius, feet)
+        // An area that is not of the caster's choice catches its own side too.
+        else -> tellWhole("area")
+    }
+}
+
+// A cube from the caster, which plays catching every creature in it, the caster's own side too.
+private fun Keys.cubeFromItself(): Aim? {
+    val side = required("area", CUBE)
+    required("range", Values.oneOf(mapOf("self" to Unit)))
+    val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
+    val chosen = optional("choice", Values.trueOrFalse) == true
+    val other = tells {
+        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayedWhenTrue("bloodied")
+    }
+    return when {
+        side == null || foes == null || other -> null
+        chosen -> tellWhole("area")
+        else -> Aim.Cube(side)
+    }
+}
+
+private val CUBE: Reads<Int> = Keys.map {
+    val cube = required("shape", Values.oneOf(mapOf("cube" to Unit), SHAPES_FROM_ITSELF))
+    val side = required("radius", NUMBER)
+    val wide = tells { notPlayed("width") }
+    val feet = side?.let(::feet)
+    if (side != null && feet == null) tellAt("radius", "radius")
+    feet?.takeIf { cube != null && !wide }
+}
+
+private val SPHERE: Reads<Int> = Keys.map {
+    val sphere = required("shape", Values.oneOf(mapOf("sphere" to Unit), SHAPES))
+    val radius = required("radius", NUMBER)
+    val wide = tells { notPlayed("width") }
+    val feet = radius?.let(::feet)
+    if (radius != null && feet == null) tellAt("radius", "radius")
+    feet?.takeIf { sphere != null && !wide }
+}
+
+/**
+ * A range: a touch, or a number of feet, at least a touch's and whole. A range of the caster itself, as an area
+ * spreads from, and a number the rules cannot measure on the grid, are told.
+ */
+internal val SPELL_RANGE: Reads<Int> = { value, at, found ->
+    when (value) {
+        is Yaml.Text -> Values.oneOf(mapOf("touch" to TOUCH), setOf("self"))(value, at, found)
+        is Yaml.Number -> NUMBER(value, at, found)?.let { number ->
+            feet(number) ?: null.also { found.notPlayed += NotPlayedYet(at, "range") }
+        }
+        null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            null.also { found.flaws += Flaw(at, Problem.WrongShape(Shape.Number, value?.shape ?: Shape.Absent)) }
+    }
+}
+
+// A whole number of feet, at least a touch's.
+private fun feet(number: Double): Int? = number.takeIf { it % 1.0 == 0.0 && it >= TOUCH && it <= Int.MAX_VALUE }?.toInt()

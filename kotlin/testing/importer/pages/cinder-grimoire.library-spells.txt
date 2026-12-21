@@ -1,0 +1,11 @@
+Cinder Wall
+Level 4 Evocation (Druid)
+Casting Time: 1 action or Ritual
+Range: 60 feet
+A wall of glowing cinders rises.
+2014 rules.
+Glow
+Evocation Cantrip (Druid, Bard, Sorcerer)
+Casting Time: 1 action
+A faint glow surrounds an object.
+2014 rules.

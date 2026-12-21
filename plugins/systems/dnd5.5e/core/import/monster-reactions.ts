@@ -542,19 +542,27 @@ function ridersOf(
   left: string[],
 ): Resolution {
   const push = /pushed up to (\d+) feet straight away from/.exec(text);
+  // "If the target is Large or smaller, it is pushed …" moves only a target that size or smaller.
+  const pushLargest =
+    /\bIf the target is (?:a )?(Medium|Large|Huge|Gargantuan) or smaller(?: creature)?, it is pushed\b/i
+      .exec(text)?.[1]
+      ?.toLowerCase() as "medium" | "large" | "huge" | "gargantuan" | undefined;
   const onFail = resolution.onFail.map((effect) =>
     effect.kind === "applyCondition" &&
     text.includes("condition until the end of its turn") &&
     typeof effect.duration === "object" &&
     "minutes" in effect.duration
       ? { ...effect, duration: { until: "yourNextTurnStart" as const } }
-      : effect,
+      : effect.kind === "forcedMove" && pushLargest && !effect.maxSize
+        ? { ...effect, maxSize: pushLargest }
+        : effect,
   );
   if (push?.[1] && !onFail.some((effect) => effect.kind === "forcedMove")) {
     onFail.push({
       kind: "forcedMove",
       feet: Number(push[1]),
       direction: "away",
+      ...(pushLargest ? { maxSize: pushLargest } : {}),
     });
   }
   if (/\bis cursed\b/.test(text)) left.push("the curse");

@@ -11,13 +11,22 @@ import {
 } from "./book.ts";
 import { plainText, slugOf } from "./spells.ts";
 
+// A 2014 book (Monsters of the Multiverse) prints a label as a trait's name instead: "Size. You are Medium."
 function labelled(body: string, label: string): string {
-  const open = `<strong>${label}:</strong>`;
-  const start = body.indexOf(open);
-  if (start < 0) return "";
-  const from = start + open.length;
+  const open = [
+    `<strong>${label}:</strong>`,
+    `<em><strong>${label}.</strong></em>`,
+    `<strong><em>${label}.</em></strong>`,
+  ].find((item) => body.includes(item));
+  if (open === undefined) return "";
+  const from = body.indexOf(open) + open.length;
   return plainText(body.slice(from, body.indexOf("</p>", from)));
 }
+
+// The labels a 2014 book prints like traits, which are the species' own fields.
+const NOT_A_TRAIT = /^(?:Creature Type|Size|Speed)$/;
+const CREATURE_TYPE =
+  /^You are (?:an? )?(Aberration|Beast|Celestial|Construct|Dragon|Elemental|Fey|Fiend|Giant|Humanoid|Monstrosity|Ooze|Plant|Undead)\b/;
 
 interface SpeciesSection {
   readonly name: string;
@@ -26,30 +35,76 @@ interface SpeciesSection {
   readonly rest: string;
 }
 
-// Found by its "X Traits" heading under a heading named X, wherever a book puts its species.
+// The headings a heading sits under, nearest first.
+function ancestorsOf(
+  headings: readonly Heading[],
+  heading: Heading,
+): readonly Heading[] {
+  const chain: Heading[] = [];
+  for (const item of headings.toReversed()) {
+    if (
+      item.start < heading.start &&
+      item.tag < (chain.at(-1) ?? heading).tag
+    ) {
+      chain.push(item);
+    }
+  }
+  return chain;
+}
+
+// Found by its "X Traits" heading under a heading named X, wherever a book puts its species. A heading can hold
+// several, as Genasi holds "Air Genasi Traits" and the rest, which share its introduction. World of Warcraft puts the
+// traits a level down, under "X Renown", and prints Mechagnome's under "Gnome Traits" in the Gnome section, where a
+// "Mechagnome" heading introduces it.
 function speciesSections(html: string): readonly SpeciesSection[] {
   const headings = headingsIn(html);
   return headings.flatMap((heading) => {
     const name = /^(.*) Traits$/.exec(heading.title)?.[1];
-    const parent = headings.findLast(
-      (item) => item.start < heading.start && item.tag < heading.tag,
-    );
+    if (name === undefined) return [];
     const traits = bodyOf(html, headings, heading);
-    if (
-      name === undefined ||
-      parent?.title !== name ||
-      !traits.includes("<strong>Creature Type:</strong>")
-    ) {
-      return [];
-    }
+    // Only its own text: "Gnome Traits" sends a Mechagnome on to the traits under it, and isn't a species itself.
+    const ownTraits = bodyOf(
+      html,
+      headings,
+      heading,
+      (next) => next.tag <= heading.tag || next.title.endsWith(" Traits"),
+    );
+    if (labelled(ownTraits, "Creature Type") === "") return [];
+    const ancestors = ancestorsOf(headings, heading);
+    const sectionIn = (item: Heading): Heading | undefined =>
+      headingsUnder(headings, item).find(
+        (under) => under.title === name && under.start < heading.start,
+      );
+    const parent = ancestors.find(
+      (item) =>
+        item.title === name ||
+        name.endsWith(` ${item.title}`) ||
+        sectionIn(item) !== undefined,
+    );
+    if (parent === undefined) return [];
     const body = bodyOf(html, headings, parent);
+    const under = headingsUnder(headings, parent);
+    const variants = under.filter((item) => item.title.endsWith(" Traits"));
+    const own = parent.title === name;
+    const section = own ? undefined : sectionIn(parent);
+    const next = variants.find((item) => item.start > heading.start);
+    const shared = html.slice(
+      parent.end,
+      own ? heading.start : (under[0]?.start ?? heading.start),
+    );
     return [
       {
         name,
-        intro: html.slice(parent.end, heading.start),
+        intro:
+          section === undefined
+            ? shared
+            : shared + bodyOf(html, headings, section),
         traits,
         // Anything printed after the traits, such as a table of origins.
-        rest: body.slice(heading.end + traits.length - parent.end),
+        rest: body.slice(
+          heading.end + traits.length - parent.end,
+          own || !next ? body.length : next.start - parent.end,
+        ),
       },
     ];
   });
@@ -82,7 +137,9 @@ export function parseSpeciesFromHtml(
           ]
             .filter(Boolean)
             .join("\n") || name,
-        creatureType: labelled(traits, "Creature Type"),
+        creatureType: ((type) => CREATURE_TYPE.exec(type)?.[1] ?? type)(
+          labelled(traits, "Creature Type"),
+        ),
         size: sizes[0],
         speed: Number(/\d+/.exec(labelled(traits, "Speed"))?.[0]),
         traits: traitsIn(traits).map(
@@ -99,11 +156,26 @@ function traitsIn(
   const italic = [
     ...html.matchAll(/<p\b[^>]*>\s*<strong><em>([\s\S]*?)<\/em><\/strong>/g),
   ];
-  // Plain bold labels sub-options in most books, so it only names traits in a section with no bold italics.
+  const reversed = [
+    ...html.matchAll(/<p\b[^>]*>\s*<em><strong>([\s\S]*?)<\/strong><\/em>/g),
+  ];
+  // A 2014 book prints every trait, its creature type and size among them, in italic bold the other way round.
+  const older = html.includes("<em><strong>Creature Type.</strong></em>")
+    ? reversed.filter(
+        (label) =>
+          !NOT_A_TRAIT.test(plainText(label[1] ?? "").replace(/\.$/, "")),
+      )
+    : [];
+  // World of Warcraft prints its traits that way round too, with its creature type and size in plain bold. Plain bold
+  // labels sub-options in most books, so it only names traits in a section with no bold italics.
   const labels =
-    italic.length > 0
-      ? italic
-      : [...html.matchAll(/<p\b[^>]*>\s*<strong>([^<]*\.)<\/strong>/g)];
+    older.length > 0
+      ? older
+      : italic.length > 0
+        ? italic
+        : reversed.length > 0
+          ? reversed
+          : [...html.matchAll(/<p\b[^>]*>\s*<strong>([^<]*\.)<\/strong>/g)];
   return labels.map((label, index) => ({
     name: plainText(label[1] ?? "").replace(/\.$/, ""),
     text: blockText(
@@ -297,14 +369,23 @@ export function parseFeatsFromHtml(
       },
     };
   };
+  const kindOf = (heading: Heading): string | undefined =>
+    FEAT_LINE.exec(
+      plainText(FIRST_PARAGRAPH.exec(html.slice(heading.end))?.[1] ?? ""),
+    )?.[1];
   return [
     ...headings.flatMap((heading) => {
-      const [, kind] =
-        FEAT_LINE.exec(
-          plainText(FIRST_PARAGRAPH.exec(html.slice(heading.end))?.[1] ?? ""),
-        ) ?? [];
+      const kind = kindOf(heading);
       return kind ? [feat(heading, FEAT_CATEGORIES[kind])] : [];
     }),
+    // A 2014 book (Tasha's) prints a chapter of feats taken in place of an Ability Score Improvement, one heading each
+    // and none with a line saying what it is.
+    ...headings
+      .filter((heading) => heading.tag === 1 && heading.title === "Feats")
+      .map((chapter) => headingsUnder(headings, chapter))
+      .filter((under) => !under.some(kindOf))
+      .flatMap((under) => under.filter((heading) => heading.tag === 2))
+      .map((heading) => feat(heading, "general")),
     // 2014 books have a chapter of racial feats and no line saying what each one is. No level asks for this category,
     // so these never join a character's choices.
     ...headings

@@ -1,0 +1,9 @@
+- id: ashfall-bestiary:monster/soot-wraith
+  name: Soot Wraith
+  lore: >-
+    A wraith of soot and ash that drifts over the cinder plains, whispering of
+    the fires that made it.
+  cry: |
+    Ash to ash.
+    Soot to soot.
+  hp: 45

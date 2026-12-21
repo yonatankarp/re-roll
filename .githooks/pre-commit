@@ -9,6 +9,8 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^|/)(books|priv
   exit 1
 fi
 
+# Nothing here checks kotlin/: the compiler (warnings are errors) runs only through Gradle, which takes tens of
+# seconds to configure the Kotlin build, so ./gradlew check and CI's kotlin job check it.
 npm run typecheck
 npm run lint
 

@@ -1,0 +1,174 @@
+{
+  "contract": "blackbox/1",
+  "about": "Deliberate differences of the Kotlin game from the old one that a black-box screen could show. The runner tolerates only what is listed here, and only where an entry says how. visible: yes, no, notWithShippedContent (no shipped pack reaches it; a book adventure might), or undetermined (whether a screen shows it is not known yet; the slice that settles it updates the entry).",
+  "differences": [
+    {
+      "id": "empty-seed",
+      "what": "A run with an empty seed is refused; the old game opens one (start, or restart with an empty seed).",
+      "visible": "yes",
+      "tolerate": "Nothing to tolerate: no case starts or restarts with an empty seed, and none may.",
+      "plan": "engine-slices.md#24-slice-17-in-detail (Deliberate differences from the old engine; 14.4, the empty seed row)"
+    },
+    {
+      "id": "blank-setting-choice",
+      "what": "A setting answered with an empty choice (such as difficulty \"\") cannot be written; the old game plays it as the setting's default. StartRun takes the settings typed (slice 22), so whoever reads them as text (the black-box adapter's start, built in slice 31, and the UI's setup screen) gives no choice for a blank one, and the opening plays the setting's default.",
+      "visible": "no",
+      "tolerate": "Nothing: a blank choice read as none plays the default, as the old game plays it. No case sends one.",
+      "plan": "engine-slices.md#15-slice-9-in-detail (Deliberate differences from the TS: a blank choice cannot be written); #29-slice-22-in-detail (decision 6); #39-slice-31-in-detail (built: the black box's start drops a blank setting)"
+    },
+    {
+      "id": "narrative-events-not-folded-into-the-system",
+      "what": "A narrative event (encounter ended, actor defeated, GM opportunity) is not handed to the rule system's fold. d6 ignores them either way; the D&D system's settle passes do run on them in the old game, and settleSides is not idempotent.",
+      "visible": "undetermined",
+      "tolerate": "Nothing for d6 (no screen can differ). For D&D, D13 decides whether each own event settles to a fixed point or settles once and lags; if it lags, the combat screens of the dnd cases may differ and D13 records how.",
+      "plan": "engine-slices.md#16-slice-10-in-detail and #23-slice-16-in-detail (Deliberate differences); 14.4, the row on D&D's settle passes; dnd-slices.md D13 on branch claude/kotlin-dnd"
+    },
+    {
+      "id": "money-in-copper",
+      "what": "D&D money is a whole number of copper; the old game keeps gold pieces as a float rounded to 2 decimal places.",
+      "visible": "undetermined",
+      "tolerate": "Nothing yet. Gold is shown as text on treasure cards and sheets (shown.card, shown.party, choice details in a shop); the texts match if Kotlin prints copper as the old game prints gold. The D&D slice that first prints money settles it.",
+      "plan": "https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#3-slices (deliberate differences that apply everywhere; D12)"
+    },
+    {
+      "id": "blank-choice-label",
+      "what": "A story choice with a blank label cannot be built; the old game offers it.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped scene has one. A book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#11-slice-7b-in-detail (Deliberate differences from the TS); #33-slice-26a-in-detail (built: the adventure reader refuses it)"
+    },
+    {
+      "id": "variant-weight-overflow",
+      "what": "An adventure whose variant or beat weights sum past 2^31 - 1 is refused; the old game sums them as doubles.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped adventure comes near.",
+      "plan": "engine-slices.md#144-where-each-owed-note-went (the variant weights row); #33-slice-26a-in-detail (built: the adventure reader refuses it)"
+    },
+    {
+      "id": "rules-data-bounds",
+      "what": "D&D rules data outside the bounds the Kotlin types hold cannot be built: ability scores outside 1..30, levels outside 1..20, a die of another size than d4 to d100, a weapon range that breaks its rules, an amount with neither dice nor bonus, a grid under 1 by 1, a battle map outside 2 to 60 squares, a dice count written as an ability modifier (Sear Undead). The old game takes them.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing for the shipped corpus: the D&D track's surveys found every shipped entry within bounds. In a book adventure such content is a load finding (NotPlayedYet or refused), visible only as an adventure that does not start; the book goldens record which.",
+      "plan": "https://github.com/yonatankarp/re-roll/blob/claude/kotlin-dnd/kotlin/docs/dnd-slices.md#phase-1-pure-rules-kernel-as-it-is-today-start-now (D1, D2, D4a, D4b, D5, D6)"
+    },
+    {
+      "id": "unoffered-answer-refused-by-the-resume",
+      "what": "A scene's resume refuses a choice that was not on offer; the old game refuses it in its step.",
+      "visible": "no",
+      "tolerate": "Nothing: both refuse, and the contract shows a refusal as notAChoice whoever refuses it.",
+      "plan": "engine-slices.md#17-slice-11-in-detail (Deliberate differences from the TS)"
+    },
+    {
+      "id": "work-limit",
+      "what": "Settling past 10,000 pieces of work throws an IllegalStateException with the old engine's words.",
+      "visible": "no",
+      "tolerate": "Nothing: only a runaway adventure reaches it, and no case does.",
+      "plan": "engine-slices.md#25-slice-18-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "every-save-finding-reported",
+      "what": "A save of the adventure being played that cannot be taken up is refused for every finding at once (another rule system, no run start, started twice, damaged); the old game names only the first. A save naming another adventure is refused as that alone, whatever else is wrong with it (engine-slices.md section 30, decision 8).",
+      "visible": "no",
+      "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no save that is wrong in two ways.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "unsettled-save-refused",
+      "what": "A save whose log leaves the run unsettled (the rule system's work still to do, a decision for another actor waiting, or nothing stacked before the first scene) is refused as Unsettled; the old game loads most of them and hands the player the rules' work or another actor's decision.",
+      "visible": "no",
+      "tolerate": "Nothing: a session saves only where its run settled, so no save the game writes is unsettled, and the corpus loads only saves it wrote.",
+      "plan": "engine-slices.md#28-slice-21-in-detail (Deliberate differences; Slice 21, validator round)"
+    },
+    {
+      "id": "manifest-version-numbers",
+      "what": "A plugin manifest whose version or caret range has a number past 2^31 - 1 is refused (\"version: must be x.y.z\", and the range's words); the old game takes any run of digits. Zeros written before a number are dropped, so such a version prints without them.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every manifest under plugins/ and kotlin/testing/d6 prints as it is written (ShippedPluginsTest).",
+      "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "manifest-yaml-edges",
+      "what": "Where the YAML reader's edges differ, a plugin manifest, a content file or a story file is read in one game and refused in the other: a %YAML 1.1 directive (the old game reads YAML 1.1 under it; here YAML 1.2 always, and %YAML 2.0 cannot be read), !!binary, !!timestamp, !!set and !!omap (the old game's own types; here text, a map or a list), a raw control character or NUL in a scalar (refused here), lone carriage returns as line ends (refused there), a byte order mark before a list written in block style (refused there; here the mark is dropped and the list read), nesting past 500 (refused here; the old game reads some 900), aliases (at most 10,000 values repeated here; the old game weighs each alias by what it holds), and a worlds/ copy of an adventure's id (the old game scans worlds/).",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no file under plugins/ or kotlin/testing/d6 has any of them; each manifest prints as written and every .yaml file there reads (ShippedPluginsTest).",
+      "plan": "engine-slices.md#31-slice-24-in-detail (Deliberate differences from the old engine; Slice 24, validator round); #32-slice-25-in-detail (Slice 25, validator round)"
+    },
+    {
+      "id": "content-world-folders",
+      "what": "A folder named for a world kind in a rules or adventure plugin (places/, rulings/ and the rest) is an unknown content folder, which refuses the run; the old game tells a lore folder that it belongs in a world plugin, and reads rulings/ as entries.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no plugin under plugins/ or kotlin/testing/d6 has such a folder.",
+      "plan": "engine-slices.md#32-slice-25-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "odd-plugin-roots",
+      "what": "A root of plugins is the folder its path leads to: y/, y//, ./y and z/../y are the root y, whose plugins are read. The old game cuts each path it lists by the length of the root as written, so it finds no plugin under such a root: under y//, ./y or z/../y it tells of a stray file under a name cut from the middle of a path, and under y/ of a missing plugin.yaml under the plugin \"\" at y//rules//plugin.yaml. A root, or a rules/ or adventures/ folder, that is a file holds no plugin here; the old game stops the scan there. A root written from the top of the file system is refused here, as one outside the storage is in both; the old game scans one inside the storage and finds no plugin there. A root that leads out of the storage and back in (../<storage>/y) is refused here, since the check reads the path as written; the old game scans it and tells a stray file outside a plugin at y/rules/p/plugin.yaml. The empty root is refused by both.",
+      "visible": "no",
+      "tolerate": "Nothing: the game and the tests scan the roots plugins and kotlin/testing/d6 as written, and no kind folder there is a file.",
+      "plan": "engine-slices.md#32-slice-25-in-detail (Slice 25, validator round); engine-slices.md#35-slice-26b-in-detail (Slice 26b, validator round); engine-slices.md#36-slice-27-in-detail (Slice 27, validator round)"
+    },
+    {
+      "id": "story-number-bounds",
+      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"must be at most 2147483647\" (or \"must be at least -2147483648\") at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound. A save holding such a number where the story counts (a clock, a visit, a resource, an NPC's attitude) or where a die was rolled (its value, or the number it was rolled below), or a state of the dice past what an Int holds, is refused as malformed at it, where the old game loads one from -9007199254740991 to 9007199254740991.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no adventure under plugins/ or kotlin/testing/d6 writes such a number. A book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#33-slice-26a-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (attitudes, rolls and the dice's state)"
+    },
+    {
+      "id": "another-adventures-save-refused",
+      "what": "A save kept under one adventure's name whose header names another adventure is refused as another adventure's; the old game opens the adventure the save's own header names and plays it.",
+      "visible": "no",
+      "tolerate": "Nothing: a run is saved only among its own adventure's saves, and the corpus loads only saves the game wrote that way.",
+      "plan": "engine-slices.md#30-slice-23-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "d6-number-bounds",
+      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"must be at most 2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own. Luck a run holds is counted past an Int, so luck gained past 2147483647 still meets an atLeast as it does in the old game. A save holds luck up to 9007199254740991 from 0, as the old game's does, and refuses it past that as malformed where the old says the system state is invalid; luck gained past 9223372036854775807 in play wraps, where the old game's loses its last digits. A save whose first state holds the player's luck as true, false, null or -9007199254740992 is refused as malformed at it; the old game loads one only because the luckChanged event after it writes the luck over before anything reads it.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no d6 pack under kotlin/testing/d6 writes such a number.",
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (luck that is no number)"
+    },
+    {
+      "id": "blank-encounter-id",
+      "what": "An encounter of d6 whose id is empty or only whitespace (spaces, tabs, a no-break space) is refused, \"must not be blank\" at its id, so the story cannot start it; the old game takes it under that id.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every encounter under kotlin/testing/d6 has an id of words.",
+      "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "refused-choice-not-read",
+      "what": "A run whose plugins cannot be chosen (a plugin missing, a ring, a version, the SDK, the rule system, a plugin installed twice) is told only what is in the way of choosing them; the old game, when the run's one system is installed, also reads the content of the plugins that load and tells what it holds after.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: every pack under plugins/ and kotlin/testing/d6 can be chosen, so no recorded case meets a refused choice.",
+      "plan": "engine-slices.md#35-slice-26b-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-checked-against-its-log",
+      "what": "A save whose seed is not the one its log was played from (the dice its start holds are not the ones its seed gives), whose answer names another decision than the one the run waited on, whose start lost the event of entering its first scene (so its first answer was not asked, or, with none, it has not settled), or that holds a blank answer, a blank decision id or an empty seed is refused as it is loaded; the old game loads each, the blank ones and the empty seed as they are, another seed or decision to diverge later.",
+      "visible": "no",
+      "tolerate": "Nothing: a session saves only the seed and the answers its run played, and the corpus loads only saves the game wrote.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-refusal-words",
+      "what": "A save file that cannot be read is refused in words of its own: \"The save file isn't a save\" where the old game says it isn't valid JSON, and \"Invalid save file: nothing readable at <place>\" or \"Invalid save file: unknown kind \\\"<kind>\\\" at <place>\" where the old game lists its schema's issues or says the event is invalid. A format version is told as the save writes it (2.0, 1e20, -0), where the old game tells the number (2, 100000000000000000000, 0). The rule system is checked before the shape of the log, and keys the format does not read are passed over, where the old game checks the shape first and refuses a key it does not know. A save whose log cannot have happened under the rules and the adventure as they are is told \"The save is damaged: what it holds cannot happen under the rules and the adventure as they are\", where the old game adds the rules' own message to \"The save is damaged: \".",
+      "visible": "no",
+      "tolerate": "Nothing: the contract compares only the refusal code of a load, never its words, and the corpus loads no damaged file.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "save-files-by-adventure",
+      "what": "Saves are kept as <saves>/<adventure>/<name>.json, the name with every character but lower case letters, digits, - and _ written as %xx of its UTF-8 bytes; the old game keeps saves/<adventure>-<name>.json with the name as given, so two names could share a file, as names differing only in case or in how an accent is written do where file names are told apart by neither. A name whose file name would pass 255 bytes is not kept, and saving it is told so: 84 capitals or 42 accented letters already pass, where the old game keeps any name its file name holds.",
+      "visible": "no",
+      "tolerate": "Nothing: the contract names a save only by its name, and no case saves under two names that would share an old file.",
+      "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "plugin-author-words",
+      "what": "What a plugin's author is told of a value of a plugin's files that does not read is said in plain YAML words: \"expected text, found a number\", \"missing, expected a map\", \"must be at most 5\", \"must be one of \\\"low\\\", \\\"high\\\"\", \"unknown key \\\"x\\\"\", \"not written in any way allowed here\" and the like, where the old game tells its schema library's words (\"Invalid input: expected string, received number\", \"received undefined\", \"Too big: expected number to be <=5\", \"Invalid discriminator value\", \"Unrecognized key\", \"Invalid input\"). An entry that plays as another and whose id is not text is named in words (\"an entry whose id is a map\", \".inf\"), where the old game writes undefined, Infinity, NaN, [object Object] or a list's items joined by commas, and such an entry is told it plays as a different kind even when its id is a list whose one item is an id of that kind, which the old game reads and refuses at the id. A numeric id is named as the old game writes the number, but for 8 numbers (16 with their signs), all at or below 1e-322 (5e-324, 1e-323, 5e-323, 6e-323, 7e-323, 8e-323, 9e-323 and 1e-322), written with two digits where the old game writes one (4.9e-324 for 5e-324, 9.9e-323 for 1e-322).",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped pack and no case holds a file that does not read; a book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#56-plugin-authors-words-in-detail"
+    }
+  ]
+}

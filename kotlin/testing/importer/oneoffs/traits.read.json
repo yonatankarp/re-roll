@@ -1,0 +1,632 @@
+{
+  "bloodied regeneration": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "regeneration",
+        "hp": 10,
+        "stoppedBy": [],
+        "bloodied": true
+      }
+    ],
+    "notes": []
+  },
+  "metabolism": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "regeneration",
+        "hp": 5,
+        "stoppedBy": [],
+        "cures": true
+      }
+    ],
+    "notes": []
+  },
+  "bloodied save advantage": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "saveAdvantage",
+        "abilities": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "conditions": [],
+        "bloodied": true
+      }
+    ],
+    "notes": []
+  },
+  "bloodied condition immunities": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "conditionImmunity",
+        "condition": "charmed",
+        "bloodied": true
+      },
+      {
+        "kind": "conditionImmunity",
+        "condition": "poisoned",
+        "bloodied": true
+      },
+      {
+        "kind": "conditionImmunity",
+        "condition": "frightened",
+        "bloodied": true
+      }
+    ],
+    "notes": []
+  },
+  "bloodied resistances": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "resistance",
+          "damage": "cold"
+        },
+        "bloodied": true
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "resistance",
+          "damage": "fire"
+        },
+        "bloodied": true
+      }
+    ],
+    "notes": []
+  },
+  "bloodied but nothing known": null,
+  "fortitude": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "undeadFortitude",
+        "except": [
+          "lightning"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "fortitude by its own name": null,
+  "sleepless": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "spellImmunity",
+        "spells": [
+          "srd52:spell/sleep"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "sleepless and charm resistant": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "saveAdvantage",
+        "abilities": [],
+        "conditions": [
+          "charmed"
+        ]
+      },
+      {
+        "kind": "spellImmunity",
+        "spells": [
+          "srd52:spell/sleep"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "prone deficiency": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "proneDeficiency",
+        "ability": "dex",
+        "dc": 10
+      }
+    ],
+    "notes": []
+  },
+  "prone deficiency of no ability": null,
+  "dispel shutdown": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "dispelShutdown",
+        "condition": "unconscious"
+      }
+    ],
+    "notes": []
+  },
+  "initiative": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "initiativeAdvantage"
+      }
+    ],
+    "notes": []
+  },
+  "cast surge": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "castRider",
+        "damage": "lightning",
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "dice": "1d8"
+            }
+          }
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "cast surge of an unknown spell": null,
+  "sculptor": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "sculptor",
+        "creatures": 3
+      }
+    ],
+    "notes": []
+  },
+  "sculptor with no count": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "sculptor",
+        "creatures": 1
+      }
+    ],
+    "notes": []
+  },
+  "slowed": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "onDamage",
+        "damage": [
+          "cold"
+        ],
+        "modifiers": [
+          {
+            "kind": "bonus",
+            "to": "speed",
+            "amount": {
+              "bonus": {
+                "base": 20,
+                "add": []
+              }
+            },
+            "subtract": true
+          }
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "slowed with disadvantage": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "onDamage",
+        "damage": [
+          "cold"
+        ],
+        "modifiers": [
+          {
+            "kind": "bonus",
+            "to": "speed",
+            "amount": {
+              "bonus": {
+                "base": 10,
+                "add": []
+              }
+            },
+            "subtract": true
+          },
+          {
+            "kind": "disadvantage",
+            "on": "saves"
+          }
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "slowed by an unknown type": null,
+  "ward": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "ward",
+        "suppressed": "incapacitated"
+      }
+    ],
+    "notes": []
+  },
+  "berserk": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "berserk"
+      }
+    ],
+    "notes": []
+  },
+  "charm weakness": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "saveDisadvantage",
+        "conditions": [
+          "charmed"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "difficult ground": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "aura",
+        "name": "Ember Mire",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "difficult": true
+        }
+      }
+    ],
+    "notes": []
+  },
+  "barbs": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "aura",
+        "name": "Ember Barbs",
+        "zone": "area",
+        "radius": 5,
+        "area": {
+          "when": "ownerTurnStart",
+          "grappling": true,
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10"
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "babble": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "aura",
+        "name": "Ember Babble",
+        "zone": "area",
+        "radius": 20,
+        "area": {
+          "when": "turnStart",
+          "awake": true,
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 10,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "confused"
+                },
+                "duration": {
+                  "until": "itsNextTurnEnd"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "frightening appearance": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "aura",
+        "name": "Ember Visage",
+        "zone": "area",
+        "radius": 30,
+        "area": {
+          "when": "turnStart",
+          "creatureTypes": [
+            "beast",
+            "humanoid"
+          ],
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 11,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "until": "itsNextTurnStart"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "areaImmunity"
+                },
+                "duration": {
+                  "minutes": 1440
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "frightening appearance of an unknown condition": null,
+  "death curse": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "deathBurst",
+        "name": "Ember Doom",
+        "radius": 5,
+        "resolution": {
+          "kind": "save",
+          "ability": "cha",
+          "dc": {
+            "base": 13,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "blinded",
+              "duration": {
+                "text": "until the curse ends"
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "deafened",
+              "duration": {
+                "text": "until the curse ends"
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    ],
+    "notes": []
+  },
+  "cursed escape": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "deathBurst",
+        "name": "Ember Escape",
+        "radius": 60,
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "modifier",
+              "modifier": {
+                "kind": "disadvantage",
+                "on": "checks"
+              },
+              "duration": {
+                "text": "until the curse ends"
+              }
+            },
+            {
+              "kind": "modifier",
+              "modifier": {
+                "kind": "disadvantage",
+                "on": "saves"
+              },
+              "duration": {
+                "text": "until the curse ends"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "notes": []
+  },
+  "heads": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "heads",
+        "heads": 5,
+        "damage": 25,
+        "regrow": 2,
+        "heal": 20,
+        "stoppedBy": [
+          "fire"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "heads in digits": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "heads",
+        "heads": 3,
+        "damage": 10,
+        "regrow": 1,
+        "heal": 5,
+        "stoppedBy": []
+      }
+    ],
+    "notes": []
+  },
+  "missile proof": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "spellImmunity",
+        "spells": [
+          "srd52:spell/magic-missile"
+        ],
+        "rangedAttacks": true
+      }
+    ],
+    "notes": []
+  },
+  "unhurt": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "immunity",
+          "damage": "lightning"
+        }
+      }
+    ],
+    "notes": []
+  },
+  "succumbs": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "reborn",
+        "monster": "monster-manual:monster/werewolf",
+        "hp": "full"
+      }
+    ],
+    "notes": []
+  },
+  "revives with a boon": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "reborn",
+        "hp": "half"
+      }
+    ],
+    "notes": [
+      "partial: Ember Tattoo: left out its random boon"
+    ]
+  },
+  "revives with a boon as undead": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "reborn",
+        "hp": "half"
+      }
+    ],
+    "notes": [
+      "partial: Ember Tattoo: left out its random boon and becoming Undead"
+    ]
+  },
+  "with a note": {
+    "actions": [],
+    "passives": [
+      {
+        "kind": "ward",
+        "suppressed": "incapacitated"
+      }
+    ],
+    "notes": [
+      "partial: False Appearance: left out telling it apart by a check"
+    ]
+  },
+  "no combat use": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "no combat use: Coven Magic"
+    ]
+  },
+  "played by another entry": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "partial: Ooze Cube: left out creatures walking into it, who meet its Engulf"
+    ]
+  },
+  "played by another entry with nothing left out": {
+    "actions": [],
+    "passives": [],
+    "notes": []
+  },
+  "another variant": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "no combat use: Ember Bite (Sage Only) (another variant)"
+    ]
+  },
+  "the variant played": null,
+  "unknown": null
+}

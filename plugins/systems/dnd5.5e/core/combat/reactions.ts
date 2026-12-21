@@ -11,6 +11,7 @@ import {
 } from "#sdk";
 import {
   type Actor,
+  type DndState,
   dndEvent,
   EffectAddedSchema,
   equipped,
@@ -20,6 +21,7 @@ import {
   isDead,
   isDown,
   NS,
+  shrugsOff,
 } from "../state.ts";
 import { distanceFeet, squareKey, type Square } from "../grid.ts";
 import { seeing } from "../sight.ts";
@@ -939,7 +941,7 @@ function responderTo(
         inRange(bearer, item, culprit(moment, context, item)) &&
         strikeReaches(bearer, item, culprit(moment, context, item), context) &&
         !healsCulprit(item, culprit(moment, context, item), context) &&
-        !shrugsOff(culprit(moment, context, item), item, bearer),
+        !shrugged(culprit(moment, context, item), item, bearer, context.state),
     );
     if (action) return { reactor: bearer, action };
   }
@@ -947,19 +949,13 @@ function responderTo(
 }
 
 // A creature that saved against this bearer's reaction and so stopped minding it, as with Unnerving Gaze.
-function shrugsOff(
+function shrugged(
   target: Actor | undefined,
   action: KnownAction,
   bearer: Actor,
+  state: DndState,
 ): boolean {
-  return (
-    target?.activeEffects.some(
-      ({ modifier, sourceId, casterId }) =>
-        modifier.kind === "areaImmunity" &&
-        sourceId === action.id &&
-        casterId === bearer.id,
-    ) ?? false
-  );
+  return target !== undefined && shrugsOff(target, action.id, bearer, state);
 }
 
 // Hellish Rebuke's fire on an iron golem would only heal it, so it isn't offered.

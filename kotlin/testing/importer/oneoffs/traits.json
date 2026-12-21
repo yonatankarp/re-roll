@@ -1,0 +1,182 @@
+{
+  "bloodied regeneration": [
+    "Ember Resolve",
+    "The ember knight regains 10 Hit Points at the start of each of its turns if it is Bloodied and has at least 1 Hit Point."
+  ],
+  "metabolism": [
+    "Ember Metabolism",
+    "At the start of each of its turns, if the ember knight has at least 1 Hit Point, it regains 5 Hit Points and can end one condition on itself."
+  ],
+  "bloodied save advantage": [
+    "Ember Will",
+    "While Bloodied, the ember knight has Advantage on saving throws."
+  ],
+  "bloodied condition immunities": [
+    "Ember Calm",
+    "While Bloodied, the ember knight has Immunity to the Charmed, Glowing, Poisoned and Frightened conditions."
+  ],
+  "bloodied resistances": [
+    "Ember Hide",
+    "While Bloodied, the ember knight has Resistance to Fire and Cold damage."
+  ],
+  "bloodied but nothing known": [
+    "Ember Wrath",
+    "While Bloodied, the ember knight has a terrible temper."
+  ],
+  "fortitude": [
+    "Clockwork Resolve",
+    "If damage reduces the ember knight to 0 Hit Points, it makes a Constitution saving throw with a DC of 5 plus the damage taken unless the damage is Lightning or from a Critical Hit."
+  ],
+  "fortitude by its own name": [
+    "Undead Fortitude",
+    "If damage reduces the ember knight to 0 Hit Points, it makes a Constitution saving throw with a DC of 5 plus the damage taken, unless the damage is Radiant or from a Critical Hit."
+  ],
+  "sleepless": [
+    "Ember Ancestry",
+    "Magic can't put the ember knight to sleep."
+  ],
+  "sleepless and charm resistant": [
+    "Ember Ancestry",
+    "The ember knight has Advantage on saving throws it makes to avoid or end the Charmed condition, and magic can’t put it to sleep."
+  ],
+  "prone deficiency": [
+    "Wobbly",
+    "If the ember puff receives the Prone condition, roll a die. On an odd number, it has the Incapacitated condition. At the end of each of its turns, the ember puff makes a DC 10 Dexterity saving throw, ending the Incapacitated condition on a success."
+  ],
+  "prone deficiency of no ability": [
+    "Wobbly",
+    "If the ember puff receives the Prone condition, roll a die. On an odd number, it has the Incapacitated condition. At the end of each of its turns, the ember puff makes a DC 10 Luck saving throw."
+  ],
+  "dispel shutdown": [
+    "Ember Core",
+    "If targeted by dispel magic, the ember golem must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute."
+  ],
+  "initiative": [
+    "Ember Ambush",
+    "If the ember cat is hidden at the start of combat, it has advantage on its initiative roll."
+  ],
+  "cast surge": [
+    "Ember Surge",
+    "When the ember mage casts Witch Bolt, roll 1d8. On an even number, the ember mage gains a number of Temporary Hit Points equal to the number rolled."
+  ],
+  "cast surge of an unknown spell": [
+    "Ember Surge",
+    "When the ember mage casts Fire Bolt, roll 1d8. On an even number, the ember mage gains a number of Temporary Hit Points equal to the number rolled."
+  ],
+  "sculptor": [
+    "Evocation Sculptor",
+    "When the ember mage casts an evocation spell, it can choose up to three other creatures to spare."
+  ],
+  "sculptor with no count": [
+    "Evocation Sculptor",
+    "The ember mage spares its friends."
+  ],
+  "slowed": [
+    "Ember Chill",
+    "If the ember knight takes Cold damage, its Speed decreases by 20 feet until the end of its next turn."
+  ],
+  "slowed with disadvantage": [
+    "Ember Chill",
+    "If an ember knight takes Cold damage, until the end of its next turn, its Speed decreases by 10 feet and it has Disadvantage on saving throws."
+  ],
+  "slowed by an unknown type": [
+    "Ember Chill",
+    "If the ember knight takes Sparkly damage, its Speed decreases by 10 feet."
+  ],
+  "ward": [
+    "Ember Shroud",
+    "Attack rolls against the ember wisp are made with Disadvantage unless the ember wisp has the Incapacitated condition."
+  ],
+  "berserk": [
+    "Ember Frenzy",
+    "Whenever the ember brute starts its turn Bloodied, roll 1d6. On a 6, the ember brute goes berserk."
+  ],
+  "charm weakness": [
+    "Ember Heart",
+    "The ember knight has Disadvantage on saving throws to avoid or end the Charmed condition."
+  ],
+  "difficult ground": [
+    "Ember Mire",
+    "The ground in a 10-foot Emanation originating from the ember mouth is Difficult Terrain."
+  ],
+  "barbs": [
+    "Ember Barbs",
+    "At the start of each of its turns, the ember devil deals 5 (1d10) Fire damage to any creature it is grappling or any creature grappling it."
+  ],
+  "babble": [
+    "Ember Babble",
+    "The ember mouth babbles nonsense while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 10, any creature that starts its turn within 20 feet of the mouth. Failure: The target rolls 1d8 to determine what it does."
+  ],
+  "frightening appearance": [
+    "Ember Visage",
+    "Wisdom Saving Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of the ember hag and can see it. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this hag's visage for 24 hours."
+  ],
+  "frightening appearance of an unknown condition": [
+    "Ember Visage",
+    "Wisdom Saving Throw: DC 11, any Fey that starts its turn within 30 feet of the ember hag. Failure: The target has the Glowing condition until the start of its next turn. Success: The target is immune."
+  ],
+  "death curse": [
+    "Ember Doom",
+    "Charisma Saving Throw: DC 13, each creature in a 5-foot Emanation originating from the ember wanderer when it dies. Failure: The target is cursed. While cursed, the target has the Blinded and Deafened conditions."
+  ],
+  "cursed escape": [
+    "Ember Escape",
+    "When the ember hag would drop to 0 Hit Points, it instead drops to 1 Hit Point and teleports to a place it knows. Then each creature within 60 feet of the space it left is cursed. Until the curse ends, a creature has Disadvantage on ability checks and saving throws."
+  ],
+  "heads": [
+    "Ember Heads",
+    "The ember hydra has five heads. Whenever the ember hydra takes 25 damage or more on a single turn, one of its heads dies. At the end of its turn, it grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. It regains 20 Hit Points for each head regrown."
+  ],
+  "heads in digits": [
+    "Ember Heads",
+    "The ember hydra has 3 heads. Whenever the ember hydra takes 10 damage or more on a single turn, one of its heads dies. It grows many heads for each of its heads that died, unless it has taken Sparkly damage. It regains 5 Hit Points."
+  ],
+  "missile proof": [
+    "Ember Shell",
+    "If the ember turtle is targeted by a Magic Missile spell or a spell that requires a ranged attack roll, roll 1d6. On a 1–5, the ember turtle is unaffected. On a 6, the ember turtle is unaffected, and the effect is reflected."
+  ],
+  "unhurt": [
+    "Ember Sap",
+    "If the ember tree is subjected to lightning damage, it is unhurt and grows."
+  ],
+  "succumbs": [
+    "Ember Curse",
+    "If reduced to 0 Hit Points, the ember lady succumbs to lycanthropy. Her statistics are replaced by those of the Werewolf stat block, and she revives at once with all her Hit Points."
+  ],
+  "revives with a boon": [
+    "Ember Tattoo",
+    "If damage reduces the ember priest to 0 Hit Points, it receives a random boon. It revives at the start of its next turn with half its Hit Points."
+  ],
+  "revives with a boon as undead": [
+    "Ember Tattoo",
+    "If damage reduces the ember priest to 0 Hit Points, it receives a random boon. Its body is now Undead, and it revives at the start of its next turn with half its Hit Points."
+  ],
+  "with a note": [
+    "False Appearance",
+    "Attack rolls against the ember statue are made with Disadvantage unless the ember statue has the Incapacitated condition."
+  ],
+  "no combat use": [
+    "Coven Magic",
+    "The ember hag casts spells with its sisters."
+  ],
+  "played by another entry": [
+    "Ooze Cube",
+    "The cube fills its space."
+  ],
+  "played by another entry with nothing left out": [
+    "Reactive Heads",
+    "Each head can take a Reaction."
+  ],
+  "another variant": [
+    "Ember Bite (Sage Only)",
+    "The ember lord bites."
+  ],
+  "the variant played": [
+    "Ember Bite (Hunter Only)",
+    "The ember lord bites."
+  ],
+  "unknown": [
+    "Ember Glow",
+    "The ember knight glows faintly."
+  ]
+}

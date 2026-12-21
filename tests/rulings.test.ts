@@ -252,6 +252,42 @@ describe("what a ruling rules on", () => {
       },
     });
   });
+
+  it("lists a ruling beside a section linked to a copy of what it rules on", () => {
+    const rulings = [
+      {
+        plugin: "sa",
+        library: ["sa/0001-x#Ring of Quiet (p. 9)"],
+        about: ["hb:item/ring-of-quiet"],
+      },
+    ];
+    const all: Verdict[] = [
+      ...verdicts,
+      {
+        heading: {
+          id: "free/0003-ring",
+          book: "free",
+          file: "0003-ring.md",
+          level: 2,
+          text: "Ring of Quiet",
+          body: "",
+        },
+        status: "linked",
+        kind: "item",
+        entity: "copy:item/ring-of-quiet",
+      },
+    ];
+    expect(Object.fromEntries(rulingIndex(rulings, all))).toEqual({ sa: {} });
+    const same = (id: string) =>
+      id === "copy:item/ring-of-quiet" ? ["hb:item/ring-of-quiet"] : [];
+    expect(Object.fromEntries(rulingIndex(rulings, all, same))).toEqual({
+      sa: {
+        "free/0003-ring.md": [
+          { book: "sa", file: "0001-x.md", heading: "Ring of Quiet (p. 9)" },
+        ],
+      },
+    });
+  });
 });
 
 describe("ruling entities", () => {

@@ -1,0 +1,36 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.run.start.Seed
+
+/** The party in the goblin ambush's first fight, as the old game showed it: Corin Vale the wizard first, then Tobin, Bram and Oren. */
+val THE_PARTY_IN_A_FIGHT: List<Sheet> get() = RecordedView.of("sheet-in-a-fight").party
+
+/**
+ * The party as Corin changes gear after the fight, as the old game showed it: the shortbow can be stowed and the ring
+ * attuned, and the potion not drunk, at full health.
+ */
+val THE_PARTY_CHANGING_GEAR: List<Sheet> get() = RecordedView.of("sheet-changing-gear").party
+
+/** The party at the goblins' camp, as the old game showed it. */
+val THE_PARTY_AT_CAMP: List<Sheet> get() = RecordedView.of("camp").party
+
+/** The rolls of the goblin ambush from its start to the merchant, a list for each input. */
+val THE_AMBUSH_ROLLS get() = RecordedView.of("rolls").rolls
+
+/** Stowing Corin's shortbow, offered while the party changes gear. */
+val STOW_THE_SHORTBOW = Option.Id("stow:srd52:item/shortbow")
+
+/** Drinking Corin's potion, not offered at full health. */
+val DRINK_THE_POTION = Option.Id("drink:srd52:item/potion-of-healing")
+
+/** The answer [option] gives on a row of [party]'s sheets. */
+fun answerOf(party: List<Sheet>, option: Option.Id): Sheet.Answer =
+    party.flatMap { sheet -> sheet.sections.flatMap { section -> section.rows.mapNotNull { it.answer } } }.first { it.option == option }
+
+/** A walk on the old road with the party changing gear beside it, stowing the shortbow leading up the hill path. */
+fun aWalkChangingGear(seed: String = "1"): Walk {
+    val road = THE_ROAD_STOPS.getValue("road")
+    return Walk(THE_ROAD_STOPS + ("road" to road.copy(ways = road.ways + (STOW_THE_SHORTBOW to "fight"))), Seed(seed), "road", THE_PARTY_CHANGING_GEAR)
+}

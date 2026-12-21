@@ -1,0 +1,882 @@
+{
+  "an attack cantrip and a save at a higher level": {
+    "actions": [
+      {
+        "name": "Fire Bolt",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "spell",
+              "flatBonus": 6
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10"
+                },
+                "type": "fire"
+              }
+            ],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      },
+      {
+        "name": "Fireball",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 20
+            },
+            "range": 150,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "9d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a save spell with no printed numbers": {
+    "actions": [
+      {
+        "name": "Fireball",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 20
+            },
+            "range": 150,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 8,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "8d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "an attack spell with only a modifier": {
+    "actions": [
+      {
+        "name": "Scorching Ray",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "spell",
+              "flatBonus": 2
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "2d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "notes": [
+      "partial: Scorching Ray: left out its higher level"
+    ]
+  },
+  "a reaction spell from an action": {
+    "actions": [],
+    "notes": []
+  },
+  "a reaction spell from a reaction": {
+    "actions": [
+      {
+        "name": "Shield",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "reaction",
+            {
+              "resource": "day:ward"
+            }
+          ],
+          "trigger": {
+            "hitByAttack": true
+          },
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "bonus",
+                  "to": "ac",
+                  "amount": {
+                    "bonus": {
+                      "base": 5,
+                      "add": []
+                    }
+                  }
+                },
+                "duration": {
+                  "until": "yourNextTurnStart"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a spell that does nothing in a fight": {
+    "actions": [],
+    "notes": []
+  },
+  "a kind no creature type names": {
+    "actions": [],
+    "notes": [
+      "partial: Beast Bond: left out, limited to a kind no creature type names"
+    ]
+  },
+  "a self only limit is kept": {
+    "actions": [
+      {
+        "name": "Beast Bond",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy",
+            "creatureTypes": [
+              "beast"
+            ]
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "charmed",
+                "duration": {
+                  "minutes": 1440
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a spell before combat or in the armour class": {
+    "actions": [],
+    "notes": []
+  },
+  "more targets and a wider area at higher levels": {
+    "actions": [
+      {
+        "name": "Fire Darts",
+        "recharge": 5,
+        "activation": {
+          "cost": [
+            "bonusAction",
+            {
+              "resource": "recharge:volley"
+            }
+          ],
+          "targeting": {
+            "creatures": 5,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d4",
+                  "bonus": {
+                    "base": 1,
+                    "add": []
+                  }
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": []
+          }
+        }
+      },
+      {
+        "name": "Ember Ring",
+        "activation": {
+          "cost": [
+            "bonusAction",
+            {
+              "resource": "recharge:volley"
+            }
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 20
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "2d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "healing dice and a slot-only step at higher levels": {
+    "actions": [
+      {
+        "name": "Mend",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "dice": "3d8",
+                  "bonus": {
+                    "base": 3,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Ward of Ash",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a level the data cannot reach": {
+    "actions": [
+      {
+        "name": "Cinder Wave",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 30
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "5d6"
+                },
+                "type": "thunder"
+              },
+              {
+                "amount": {
+                  "dice": "5d6"
+                },
+                "type": "radiant",
+                "types": [
+                  "radiant",
+                  "necrotic"
+                ]
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": [
+      "partial: Cinder Wave: left out its higher level"
+    ]
+  },
+  "a damage type chosen": {
+    "actions": [
+      {
+        "name": "Cinder Wave",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "emanation",
+              "radius": 30
+            },
+            "range": "self",
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "5d6"
+                },
+                "type": "thunder"
+              },
+              {
+                "amount": {
+                  "dice": "5d6"
+                },
+                "type": "necrotic"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a shape limited to forms without hit points or concentration": {
+    "actions": [
+      {
+        "name": "Shape of Ash",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "polymorph",
+                "duration": {
+                  "minutes": 60
+                },
+                "tempHp": false,
+                "forms": {
+                  "types": [
+                    "beast",
+                    "undead"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "the and spell words around a name": {
+    "actions": [
+      {
+        "name": "Fire Bolt",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "spell",
+              "flatBonus": 6
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10"
+                },
+                "type": "fire"
+              }
+            ],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a spell no content plays or holds": {
+    "actions": [],
+    "notes": []
+  },
+  "lists with uses per day and slots": {
+    "actions": [
+      {
+        "name": "Fire Bolt",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "attack",
+            "attack": {
+              "type": "spell",
+              "flatBonus": 6
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10"
+                },
+                "type": "fire"
+              }
+            ],
+            "onHit": [],
+            "onMiss": []
+          }
+        }
+      },
+      {
+        "name": "Light",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "self": true
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "zone",
+                "zone": "light",
+                "radius": 20,
+                "duration": {
+                  "minutes": 60
+                },
+                "follows": true,
+                "dim": 20
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Fireball",
+        "perDay": 2,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:fireball"
+            }
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 20
+            },
+            "range": 150,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "8d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      },
+      {
+        "name": "Mend",
+        "perDay": 2,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:mend"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "dice": "1d8",
+                  "bonus": {
+                    "base": 3,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Fire Darts",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:spells-1"
+            }
+          ],
+          "targeting": {
+            "creatures": 3,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d4",
+                  "bonus": {
+                    "base": 1,
+                    "add": []
+                  }
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": []
+          }
+        }
+      },
+      {
+        "name": "Fire Darts",
+        "perDay": 4,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:level-1-slots"
+            }
+          ],
+          "targeting": {
+            "creatures": 3,
+            "range": 120,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d4",
+                  "bonus": {
+                    "base": 1,
+                    "add": []
+                  }
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": []
+          }
+        }
+      },
+      {
+        "name": "Mend",
+        "perDay": 4,
+        "activation": {
+          "cost": [
+            "action",
+            {
+              "resource": "day:level-1-slots"
+            }
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": "touch",
+            "side": "ally"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "dice": "1d8",
+                  "bonus": {
+                    "base": 3,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "nothing to cast for spells out of combat": {
+    "nothing": true
+  },
+  "something to cast among them": {
+    "nothing": false
+  },
+  "an empty list": {
+    "nothing": false
+  },
+  "a cast with no cost of its own takes the spell's": {
+    "actions": [
+      {
+        "name": "Fireball",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "area": {
+              "shape": "sphere",
+              "radius": 20
+            },
+            "range": 150,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "dex",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "8d6"
+                },
+                "type": "fire"
+              }
+            ],
+            "onSuccessDamage": "half",
+            "onFail": [],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "notes": []
+  },
+  "a rider grows with the slot": {
+    "actions": [
+      {
+        "name": "Searing Mark",
+        "activation": {
+          "cost": [
+            "action"
+          ],
+          "targeting": {
+            "creatures": 1,
+            "range": 60,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "4d4"
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "dice": "3d4"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "notes": []
+  }
+}

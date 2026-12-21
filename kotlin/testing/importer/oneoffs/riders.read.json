@@ -1,0 +1,293 @@
+{
+  "exhaustion in digits": {
+    "riders": [
+      {
+        "kind": "exhaustion",
+        "levels": 2
+      }
+    ],
+    "either": [
+      {
+        "kind": "exhaustion",
+        "levels": 2
+      }
+    ]
+  },
+  "one exhaustion level": {
+    "riders": [
+      {
+        "kind": "exhaustion",
+        "levels": 1
+      }
+    ],
+    "either": [
+      {
+        "kind": "exhaustion",
+        "levels": 1
+      }
+    ]
+  },
+  "capitalised exhaustion count": {
+    "riders": [
+      {
+        "kind": "exhaustion",
+        "levels": null
+      }
+    ],
+    "either": [
+      {
+        "kind": "exhaustion",
+        "levels": null
+      }
+    ]
+  },
+  "curse until its own turn": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "until": "yourNextTurnEnd"
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "until": "yourNextTurnEnd"
+        }
+      }
+    ]
+  },
+  "curse until the target's turn": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "until": "itsNextTurnStart"
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "until": "itsNextTurnStart"
+        }
+      }
+    ]
+  },
+  "curse with no end": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "text": "until it ends"
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "mark"
+        },
+        "duration": {
+          "text": "until it ends"
+        }
+      }
+    ]
+  },
+  "confused": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      }
+    ]
+  },
+  "confused with no reactions until a turn": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "actionLimit",
+          "noReactions": true
+        },
+        "duration": {
+          "until": "yourNextTurnStart"
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "actionLimit",
+          "noReactions": true
+        },
+        "duration": {
+          "until": "yourNextTurnStart"
+        }
+      }
+    ]
+  },
+  "confused with no reactions": {
+    "riders": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "actionLimit",
+          "noReactions": true
+        },
+        "duration": {
+          "minutes": 1
+        }
+      }
+    ],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "confused"
+        },
+        "duration": {
+          "until": "itsNextTurnEnd"
+        }
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "actionLimit",
+          "noReactions": true
+        },
+        "duration": {
+          "minutes": 1
+        }
+      }
+    ]
+  },
+  "marked as prey": {
+    "riders": [],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "advantage",
+          "on": "attacksAgainst",
+          "casterOnly": true
+        },
+        "duration": {
+          "until": "yourNextTurnEnd"
+        }
+      }
+    ]
+  },
+  "marked as prey until the target's turn": {
+    "riders": [],
+    "either": [
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "advantage",
+          "on": "attacksAgainst",
+          "casterOnly": true
+        },
+        "duration": {
+          "until": "itsNextTurnStart"
+        }
+      }
+    ]
+  },
+  "marked as prey and exhausted": {
+    "riders": [
+      {
+        "kind": "exhaustion",
+        "levels": 1
+      }
+    ],
+    "either": [
+      {
+        "kind": "exhaustion",
+        "levels": 1
+      },
+      {
+        "kind": "modifier",
+        "modifier": {
+          "kind": "advantage",
+          "on": "attacksAgainst",
+          "casterOnly": true
+        },
+        "duration": {
+          "until": "yourNextTurnStart"
+        }
+      }
+    ]
+  },
+  "nothing": {
+    "riders": [],
+    "either": []
+  },
+  "empty": {
+    "riders": [],
+    "either": []
+  }
+}

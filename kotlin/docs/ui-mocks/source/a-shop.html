@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tam the Peddler</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+.folio__body{display:flex;flex-direction:column}
+.trade{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
+.buyers{display:flex;align-items:center;gap:var(--s3)}
+.buyers .t-meta{color:var(--muted)}
+.buyer{position:relative;border-radius:var(--r-round)}
+.buyer .medallion{width:var(--hit);height:var(--hit)}
+.buyer[aria-checked=true] .medallion{box-shadow:0 0 0 var(--medallion-ring) var(--fill),0 0 0 calc(var(--medallion-ring) + var(--b-hair)) var(--brass-lo),var(--sh-sunk)}
+.buyer__check{position:absolute;right:calc(var(--s1) * -1);bottom:calc(var(--s1) * -1);width:var(--icon-s);height:var(--icon-s);color:var(--fill);--knockout:var(--panel)}
+.purse{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-title);font-size:var(--fs-heading);color:var(--ink);padding-top:var(--s1)}
+.purse .icon{color:var(--accent)}
+.stock{list-style:none}
+.item{display:grid;grid-template-columns:var(--seal) 1fr auto calc(var(--btn-min) + var(--s4));column-gap:var(--s4);align-items:center;min-height:calc(var(--row-min) + var(--s3));padding:var(--s2) 0}
+.item__name .t-meta{display:block;color:var(--muted)}
+.price{font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--ink);text-align:right;white-space:nowrap}
+.item .btn{min-width:calc(var(--btn-min) - var(--s5));justify-self:end;padding:0 var(--s4)}
+.need{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--danger);text-align:right;white-space:nowrap}
+.item.is-short .seal{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 var(--b-control) var(--border);text-shadow:none}
+.done{margin-top:auto;display:flex;justify-content:flex-end;align-items:center;gap:var(--s4)}
+.toast-slot{position:absolute;z-index:30;top:calc(var(--bar-h) + var(--s4));left:var(--bar-pad)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="scrim scrim--folio" aria-hidden="true"></div>
+<div class="toast-slot"><div class="toast" role="status"><svg class="icon"><use href="icons.svg#check"/></svg>Bought a dagger, 38 gp left<button class="toast__action">Undo</button></div></div>
+<aside class="folio" role="dialog" aria-modal="false" aria-labelledby="folio-title">
+  <div class="folio__head">
+    <h2 class="t-title" id="folio-title">Tam the Peddler</h2>
+    <div class="ribbons" role="tablist" aria-label="Trade"><button class="ribbon" role="tab" aria-selected="true">Buy</button><button class="ribbon" role="tab" aria-selected="false">Sell</button></div>
+  </div>
+  <div class="folio__body" role="tabpanel" aria-label="Buy">
+    <div class="trade">
+      <div class="buyers" role="radiogroup" aria-label="Buying for">
+        <span class="t-meta">Buying for</span>
+        <button class="buyer" role="radio" aria-checked="true" aria-label="Ash"><span class="medallion" aria-hidden="true">A</span><svg class="icon buyer__check"><use href="icons.svg#success"/></svg></button>
+        <button class="buyer" role="radio" aria-checked="false" aria-label="Wren"><span class="medallion" aria-hidden="true">W</span></button>
+      </div>
+      <p class="purse" aria-label="Your purse: 38 gp"><svg class="icon"><use href="icons.svg#coin"/></svg>38 gp</p>
+    </div>
+    <ul class="stock rows" aria-label="Tam’s goods">
+      <li class="item is-short"><span class="seal" aria-hidden="true">1</span><span class="item__name"><span class="t-body">Potion of Healing</span><span class="t-meta">Heals 2d4 + 2. 3 left</span></span><span class="price">50 gp</span><span class="need">Need 12 more gp</span></li>
+      <li class="item"><span class="seal" aria-hidden="true">2</span><span class="item__name"><span class="t-body">Dagger</span><span class="t-meta">1d4 piercing; Finesse, Light, Thrown (20/60 ft)</span></span><span class="price">2 gp</span><button class="btn btn--secondary" aria-label="Buy the dagger for 2 gp">Buy</button></li>
+      <li class="item"><span class="seal" aria-hidden="true">3</span><span class="item__name"><span class="t-body">Shortsword</span><span class="t-meta">1d6 piercing; Finesse, Light</span></span><span class="price">10 gp</span><button class="btn btn--secondary is-focus" aria-label="Buy the shortsword for 10 gp">Buy</button></li>
+      <li class="item"><span class="seal" aria-hidden="true">4</span><span class="item__name"><span class="t-body">Shortbow</span><span class="t-meta">1d6 piercing; Ammunition (80/320 ft), Two-Handed</span></span><span class="price">25 gp</span><button class="btn btn--secondary" aria-label="Buy the shortbow for 25 gp">Buy</button></li>
+      <li class="item"><span class="seal" aria-hidden="true">5</span><span class="item__name"><span class="t-body">Leather Armor</span><span class="t-meta">Light armor, AC 11 + Dexterity modifier</span></span><span class="price">10 gp</span><button class="btn btn--secondary" aria-label="Buy the leather armor for 10 gp">Buy</button></li>
+      <li class="item"><span class="seal" aria-hidden="true">6</span><span class="item__name"><span class="t-body">Shield</span><span class="t-meta">+2 Armor Class</span></span><span class="price">10 gp</span><button class="btn btn--secondary" aria-label="Buy the shield for 10 gp">Buy</button></li>
+    </ul>
+    <div class="done"><button class="btn btn--secondary" aria-keyshortcuts="Escape">Done trading<span class="keycap" aria-hidden="true">Esc</span></button></div>
+  </div>
+</aside>
+</body></html>

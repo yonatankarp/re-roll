@@ -1,0 +1,76 @@
+[
+  {
+    "slug": "druid-circle-of-smolder",
+    "notes": [],
+    "entry": {
+      "id": "ember-options:subclass/druid-circle-of-smolder",
+      "name": "Circle of Smolder",
+      "class": "fixture:class/druid",
+      "edition": "2014",
+      "levels": [
+        {
+          "level": 2,
+          "grants": [
+            "ember-options:feature/druid-circle-of-smolder-circle-spells",
+            "ember-options:feature/druid-circle-of-smolder-smolder-sight",
+            "ember-options:feature/druid-circle-of-smolder-circle-spells-null"
+          ]
+        },
+        {
+          "level": 3,
+          "grants": [
+            "ember-options:feature/druid-circle-of-smolder-blaze"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-options:feature/druid-circle-of-smolder-banked-fire"
+          ]
+        },
+        {
+          "level": 10,
+          "grants": [
+            "ember-options:feature/druid-circle-of-smolder-ash-cloak"
+          ]
+        },
+        {
+          "level": 14,
+          "grants": [
+            "ember-options:feature/druid-circle-of-smolder-ash-cloak-14"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "druid-circle-of-soot",
+    "notes": [],
+    "entry": {
+      "id": "ember-options:subclass/druid-circle-of-soot",
+      "name": "Circle of Soot",
+      "class": "fixture:class/druid",
+      "edition": "2014",
+      "levels": [
+        {
+          "level": 2,
+          "grants": [
+            "ember-options:feature/druid-circle-of-soot-soot-sight"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-options:feature/druid-circle-of-soot-soot-step"
+          ]
+        },
+        {
+          "level": 10,
+          "grants": [
+            "ember-options:feature/druid-circle-of-soot-soot-storm"
+          ]
+        }
+      ]
+    }
+  }
+]

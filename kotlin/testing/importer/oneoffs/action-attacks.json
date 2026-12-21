@@ -1,0 +1,95 @@
+[
+  {
+    "contains": "Ember Lash",
+    "left": [],
+    "result": null
+  },
+  {
+    "contains": "Bludgeoning damage",
+    "left": [
+      "the lash"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "bonus": 5
+        },
+        "damage": [],
+        "onHit": [],
+        "onMiss": []
+      }
+    }
+  },
+  {
+    "contains": "Piercing damage.",
+    "left": [
+      "the spear"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "bonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [
+          {
+            "kind": "exhaustion",
+            "levels": 1
+          }
+        ],
+        "onMiss": []
+      },
+      "thrownRange": 60,
+      "thrownNormalRange": 20
+    }
+  },
+  {
+    "contains": "Slashing damage.",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "bonus": 6
+        },
+        "damage": [],
+        "onHit": [],
+        "onMiss": []
+      },
+      "advantageDice": [
+        "1d4"
+      ]
+    }
+  }
+]
