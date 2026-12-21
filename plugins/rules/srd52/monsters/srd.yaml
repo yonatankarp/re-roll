@@ -18577,6 +18577,8 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: charge: Gore's extra 3d6 Piercing and Prone on a Large or smaller target after a 10-foot straight move
+    # are left out (weaker).
     - name: Gore
       recharge: 5
       activation:
@@ -18654,6 +18656,9 @@
   initiative: -1
   multiattack: 2
   actions:
+    # shortcut: maxhp-drain-hit: Rotting Fist's curse (no healing, no Long Rest recovery, 3d6 Hit Point maximum lost each
+    # 24 hours) is left out (weaker).
+    # shortcut: dies-at-threshold: turning to dust a creature it drops to 0 Hit Points is left out (weaker).
     - name: Rotting Fist
       activation:
         cost:
@@ -18679,6 +18684,7 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Dreadful Glare, which the Multiattack also uses, takes its own action (weaker).
     - name: Dreadful Glare
       activation:
         cost:
@@ -18764,6 +18770,9 @@
   initiative: 10
   multiattack: 1
   actions:
+    # shortcut: maxhp-drain-hit: Rotting Fist's curse (no healing, no benefit from a Long Rest, 3d6 Hit Point maximum
+    # lost each 24 hours) is left out (weaker).
+    # shortcut: dies-at-threshold: turning to dust a creature it drops to 0 Hit Points is left out (weaker).
     - name: Rotting Fist
       activation:
         cost:
@@ -18811,6 +18820,7 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Dreadful Glare, which the Multiattack also uses, takes its own action (weaker).
     - name: Dreadful Glare
       activation:
         cost:
@@ -18841,6 +18851,7 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+    # shortcut: Thaumaturgy and Animate Dead are left out (weaker; neither acts in a fight).
     - name: Harm
       perDay: 1
       activation:
@@ -18862,7 +18873,8 @@
                 dice: 14d6
               type: necrotic
           onSuccessDamage: half
-          onFail: []
+          onFail:
+            - kind: drainMaxHp
           onSuccess: []
     - name: Insect Plague
       perDay: 1
@@ -18889,7 +18901,7 @@
           onSuccessDamage: half
           onFail:
             - kind: zone
-              zone: area
+              zone: haze
               radius: 20
               duration:
                 concentration: true
@@ -18905,13 +18917,13 @@
               add: []
             damage:
               - amount:
-                  dice: 4d10
+                  dice: 6d10
                 type: piercing
             onSuccessDamage: half
             onFail: []
             onSuccess: []
           enters: true
-          difficult: true
+          terrain: ground
     - name: Dispel Magic
       activation:
         cost:
@@ -18919,13 +18931,14 @@
         targeting:
           creatures: 1
           range: 120
-          side: ally
+          side: any
         resolution:
           kind: automatic
           damage: []
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
     - name: Whirlwind of Sand
       activation:
         cost:
@@ -18963,6 +18976,7 @@
         moves: false
         makes:
           - Dreadful Glare
+      # shortcut: Necrotic Strike makes only the Rotting Fist, not the Channel Negative Energy the book also allows (weaker).
       - name: Necrotic Strike
         cost: 1
         oncePerRound: false
@@ -18987,12 +19001,54 @@
               add: []
             damage: []
             onSuccessDamage: none
+            # As the SRD's Command plays it at level 2: two targets, the spell's five commands.
             onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Halt
               - kind: applyCondition
                 condition: prone
                 duration: instantaneous
-                repeatSave: false
-                endsOnDamage: false
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  toward: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Approach
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  dash: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Flee
+              - kind: drop
+                option: Drop
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Drop
             onSuccess: []
   text: |-
     Medium or Small Undead (Cleric), Lawful Evil
@@ -19128,11 +19184,14 @@
                 dice: 8d6
               type: psychic
           onSuccessDamage: none
+          # shortcut: Horror Nimbus's Frightened lasts only to the end of the target's next turn (weaker): no field ends
+          # it when the target ends a turn out of the nalfeshnee's line of sight, and kept 1 minute it would outlast that
+          # end (stronger).
           onFail:
             - kind: applyCondition
               condition: frightened
               duration:
-                minutes: 1
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: true
           onSuccess:
@@ -19233,13 +19292,16 @@
               type: slashing
           onHit: []
           onMiss: []
+    # Magic Missile at level 4: six darts, as the SRD spell plays it.
+    # shortcut: Detect Magic, Etherealness, Plane Shift, Coven Magic and Nightmare Haunting are left out (weaker; none
+    # of them acts in a fight here).
     - name: Magic Missile
       activation:
         cost:
           - action
-        projectiles: 3
+        projectiles: 6
         targeting:
-          creatures: 4
+          creatures: 1
           range: 120
           side: enemy
         resolution:
@@ -24860,6 +24922,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's extra 2d8 Piercing and Prone on a Large or smaller target after a 20-foot straight move
+    # are left out (weaker).
     - name: Gore
       activation:
         cost:
