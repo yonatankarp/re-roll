@@ -716,7 +716,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     oracle's importer, D&D's import code and `yaml`'s writer (slice 0's inventory, with the ones built at run time)
     compiled through the new `JsRegex`: one of them is refused for it (the other refused is one of slice 0's own edge
     cases, `(?=(a))?b`, in no parser), the save's area (`(?:,?[^.]*?)?` before the
-    shape, so "a 15-foot cone of fire or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
+    shape, so "a 15-foot cone of sparks or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
     pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
     tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
     with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.

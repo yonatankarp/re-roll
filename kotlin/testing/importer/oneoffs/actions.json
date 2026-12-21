@@ -191,7 +191,7 @@
   },
   "an ally urged to attack": {
     "label": "Ember Incite",
-    "text": "The ember gnoll targets another creature it can see within 60 feet of itself that has the Rampage Bonus Action. The target can take a Reaction to make one melee attack.",
+    "text": "The ember gnoll targets another creature it can see within 60 feet of itself that has the Frenzy Bonus Action. The target can take a Reaction to make one melee attack.",
     "section": "bonus actions",
     "known": [],
     "speed": 0,
@@ -271,7 +271,7 @@
   },
   "invisible until its next turn": {
     "label": "Ember Fade",
-    "text": "The ember rogue has the Invisible condition until the start of its next turn. This invisibility ends early immediately after the ember rogue makes an attack roll.",
+    "text": "The ember rogue has the Invisible condition until the start of its next turn. The ember rogue loses it early, right after it makes an attack roll.",
     "section": "bonus actions",
     "known": [],
     "speed": 0,
@@ -335,7 +335,7 @@
   },
   "a tattoo animated": {
     "label": "Ember Tattoo",
-    "text": "The ember priest magically animates a soul tattoo on its body that becomes a Shadow in an unoccupied space within 5 feet of it.",
+    "text": "The ember priest magically animates a glowing sigil on its skin that becomes a Shadow in an unoccupied space within 5 feet of it.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -488,7 +488,7 @@
   },
   "a change of shape that heals": {
     "label": "Ember Shift",
-    "text": "The ember beast shape-shifts into its land form, sea form, or sky form and regains 9 (2d8) Hit Points.",
+    "text": "The ember beast shape-shifts into its ash form, ember form, or smoke form and regains 9 (2d8) Hit Points.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -528,7 +528,7 @@
   },
   "a form whose end frightens": {
     "label": "Ember Visage",
-    "text": "The ember hag takes a lovely form for 8 hours. When the ember hag reverts to her true form, each creature in a 30-foot Emanation originating from her is subjected to the following effect. Wisdom Saving Throw: DC 14 (the hag's own). Failure: The target has the Frightened condition for 1 minute.",
+    "text": "The ember hag wears a borrowed face for 8 hours. When the ember hag reverts to her true form, each creature in a 30-foot Emanation originating from her is subjected to the following effect. Wisdom Saving Throw: DC 14 (the hag's own). Failure: The target has the Frightened condition for 1 minute.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -536,7 +536,7 @@
   },
   "a corpse possessed": {
     "label": "Ember Possession",
-    "text": "The ember spirit raises a Medium or Small Humanoid corpse within 5 feet of itself and possesses it. The corpse's Attack Roll uses the spirit's bonus. The ember spirit gains 50 Temporary Hit Points, and its statistics are the same, except its Speed increases to 30 feet.",
+    "text": "The ember spirit raises a fresh Small or Medium Humanoid corpse within 5 feet of itself and possesses it. The corpse's Attack Roll uses the spirit's bonus. The ember spirit gains 50 Temporary Hit Points, and its statistics are the same, except its Speed increases to 30 feet.",
     "section": "actions",
     "known": [],
     "speed": 20,
@@ -544,7 +544,7 @@
   },
   "a dire wound": {
     "label": "Ember Spear",
-    "text": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 9 (1d10 + 4) Piercing damage and the target receives a dire wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute.",
+    "text": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 9 (1d10 + 4) Piercing damage and the target receives a searing wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -552,7 +552,7 @@
   },
   "a dire wound from a reach weapon": {
     "label": "Ember Glaive",
-    "text": "Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Slashing damage and the target receives a dire wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 3 (1d6) Hit Points at the start of each of its turns. The wound closes after 10 minutes.",
+    "text": "Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Slashing damage and the target receives a searing wound. While the target is wounded, its speed is reduced by 10 feet, and it loses 3 (1d6) Hit Points at the start of each of its turns. The wound closes after 10 minutes.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -631,7 +631,7 @@
   },
   "a vulnerability with no damage of its own": {
     "label": "Ember Doom",
-    "text": "The ember hag chooses a damage type. Wisdom Saving Throw: DC 15, one target within 30 feet. Failure: The target is cursed. Until the curse ends, the target has Vulnerability to the chosen damage type.",
+    "text": "The ember hag names a damage type. Wisdom Saving Throw: DC 15, one target within 30 feet. Failure: The target is cursed. The target has Vulnerability to the chosen damage type until the curse ends.",
     "section": "actions",
     "known": [
       {
@@ -656,7 +656,7 @@
   },
   "a mark for hours": {
     "label": "Ember Mark",
-    "text": "The ember hunter magically marks one creature it can see within 150 feet. The mark lasts for 2 hours. While the mark lasts, the ember hunter has Advantage on attack rolls against the target.",
+    "text": "The ember hunter magically marks one creature it can see within 150 feet. The mark lasts for 2 hours. For as long as it does, the ember hunter has Advantage on attack rolls against the target.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -672,7 +672,7 @@
   },
   "a prison": {
     "label": "Ember Prison",
-    "text": "The ember jinn targets one creature of its size or smaller in its space. The target must succeed on a DC 16 Dexterity saving throw or be imprisoned in a lamp.",
+    "text": "The ember jinn targets one creature of its size or smaller in its space. The target must succeed on a DC 16 Dexterity saving throw or be imprisoned in a bottle.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -680,7 +680,7 @@
   },
   "a prison of no ability": {
     "label": "Ember Prison",
-    "text": "The ember jinn targets one creature of its size or smaller in its space. The target must succeed on a DC 16 Luck saving throw or be imprisoned.",
+    "text": "The ember jinn reaches for one creature in its space that is its size or smaller. The target must succeed on a DC 16 Luck saving throw or be imprisoned.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -704,7 +704,7 @@
   },
   "engulfed as it moves": {
     "label": "Ember Engulf",
-    "text": "The ember blob moves up to its Speed and can move through the spaces of Huge or smaller creatures. Strength Saving Throw: DC 23, each creature or object whose space the ember blob enters for the first time this turn. Failure: The target is engulfed. An engulfed target takes 21 (6d6 − 2) Force damage at the start of each of its turns, is suffocating, has the Restrained condition, and repeats the save at the end of each of its turns.",
+    "text": "The ember blob moves up to its Speed and can move through the spaces of creatures no bigger than Huge. Strength Saving Throw: DC 23, each creature or object whose space the ember blob rolls into this turn. Failure: The target is engulfed. An engulfed target takes 21 (6d6 − 2) Force damage at the start of each of its turns, is suffocating, has the Restrained condition, and repeats the save at the end of each of its turns.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -736,7 +736,7 @@
   },
   "a stench": {
     "label": "Ember Spray",
-    "text": "Dexterity Saving Throw: DC 10, one creature the ember skunk can see within 15 feet. Failure: The target is coated in a foul-smelling oil, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts.",
+    "text": "Dexterity Saving Throw: DC 10, one creature the ember skunk can see within 15 feet. Failure: The target is coated in sour soot, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts.",
     "section": "actions",
     "known": [],
     "speed": 0,
@@ -744,7 +744,7 @@
   },
   "a graft": {
     "label": "Ember Graft",
-    "text": "Strength Saving Throw: DC 15, one Medium or Small creature the ember hulk can see within 5 feet. Failure: The target is pulled into the ember hulk's space and becomes grafted to its body. It can escape. While grafted, the target has the Restrained condition and Disadvantage on Wisdom saving throws.",
+    "text": "Strength Saving Throw: DC 15, one Medium or Small creature the ember hulk can see within 5 feet. Failure: The target is pulled into a fold of the ember hulk's hide and becomes grafted to its body. It can escape. While grafted, the target has the Restrained condition and Disadvantage on Wisdom saving throws.",
     "section": "actions",
     "known": [],
     "speed": 0,
