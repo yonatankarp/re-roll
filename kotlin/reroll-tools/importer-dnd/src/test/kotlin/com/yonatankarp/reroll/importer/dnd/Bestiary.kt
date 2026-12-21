@@ -13,7 +13,19 @@ object Bestiary {
     private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
     private val page = File(folder, "pages/ember-bestiary.html").readText()
     private val rules = (readYamlValue(File(folder, "monsters/ember-bestiary.rules.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
+    // A deliberate difference: a listed spell the rules hold and left out, where the list casts others, is told among
+    // the monster's notes.
+    private val toldSpells = mapOf("ember-adept" to listOf("not automated: Create or Destroy Water"))
+
     private val reads = (readYamlValue(File(folder, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
+        .map(::withToldSpells)
+        .map { if (it["slug"] == Value.Text("ember-knight")) markedForScene(it, "Light") else it }
+
+    private fun withToldSpells(read: Value.Mapping): Value.Mapping {
+        val told = toldSpells[(read["slug"] as Value.Text).text] ?: return read
+        val notes = (read["notes"] as Value.Sequence).items + told.map(Value::Text)
+        return Value.Mapping(read.entries.map { (key, value) -> key to if (key == "notes") Value.Sequence(notes) else value })
+    }
 
     /** The spell book the bestiary's spellcasters cast from. */
     val book = SpellBook(FakeSpellRules(rules))
@@ -43,12 +55,28 @@ object Bestiary {
     /** The [fields] of the monster [slug] read from the page (its notes as "notes"), written as JSON. */
     fun readPart(slug: String, fields: List<String>): String = partOf(monsters.first { (it["slug"] as Value.Text).text == slug }, fields)
 
+    /** How many notes the oracle gives each monster, in order. */
+    val expectedNotes: List<Int> get() = reads.map { ((it["notes"] as? Value.Sequence)?.items.orEmpty()).size }
+
+    /**
+     * The invented spells the bestiary's spellcasters cast, as a rules plugin's spells file writes them: all but the
+     * one whose activation has nothing to resolve, which D&D's reader refuses and no monster casts.
+     */
+    val spellsFile: String = (readYamlValue(File(folder, "monsters/spell-content.json").readText()) as Value.Sequence).items
+        .filter { (it as Value.Mapping)["id"] != Value.Text("fixture:spell/no-play") }
+        .joinToString("") { "- ${jsonText(it)}\n" }
+
     /** The oracle's slugs, in order. */
     val expectedSlugs: List<String> get() = slugs(reads)
 
     /** Each monster's entry as the oracle prints it into its draft. */
-    val expectedYaml: List<String> = File(folder, "monsters/ember-bestiary.yaml").readText().split("---\n")
+    val expectedYaml: List<String> = File(folder, "monsters/ember-bestiary.yaml").readText().split("---\n").map { printed ->
+        // The ember knight's Light is marked for a scene (markedForScene), after its cost.
+        if (printed.startsWith("id: ember-bestiary:monster/ember-knight\n")) printed.replace(knightLightCost, "$1      outOfCombat: scene\n") else printed
+    }
 
     /** Each monster's entry read from the page, as a draft prints it. */
     fun yaml(): List<String> = monsters.map { yamlText(it["entry"] ?: Value.Null) }
 }
+
+private val knightLightCost = Regex("""^(  - name: Light\n(?: {4}\S.*\n)*? {4}activation:\n {6}cost:\n(?: {8}.*\n)+)""", RegexOption.MULTILINE)

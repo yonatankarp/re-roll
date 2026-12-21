@@ -42,6 +42,7 @@ classDiagram
     }
     class `Caster` {
         +dc: Double?
+        +level: Double?
         +mod: Double?
         +toHit: Double?
     }
@@ -145,6 +146,10 @@ classDiagram
         +others: Boolean
         +rest: String
     }
+    class `OldSpellSchema` {
+        <<object>>
+        +read(written: Yaml) Value.Mapping?
+    }
     class `OneOff` {
         +actions: List#lt;Value#gt;
         +notes: List#lt;String#gt;
@@ -196,6 +201,11 @@ classDiagram
         Lair
         Owner
     }
+    class `RulesSpells` {
+        +doesSomething(resolution: Value.Mapping) Boolean
+        +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
+        +spell(name: String) Value.Mapping?
+    }
     class `Shapes` {
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
@@ -208,7 +218,7 @@ classDiagram
     }
     class `SpellBook` {
         +nothingToCast(items: List#lt;String#gt;) Boolean
-        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;) Value.Mapping?
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;, dropped: List#lt;String#gt;) Value.Mapping?
     }
     class `SpellRules` {
         <<interface>>
@@ -226,9 +236,21 @@ classDiagram
         +label: String
         +text: String
     }
+    class `Written` {
+        <<sealed interface>>
+    }
+    class `Written.Read` {
+        +entries: Map#lt;ContentId, Yaml.Mapping#gt;
+    }
+    class `Written.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportSystem` <|.. `DndImportSystem`
+    `SpellRules` <|.. `RulesSpells`
+    `Written` <|.. `Written.Read`
+    `Written` <|.. `Written.Refused`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures

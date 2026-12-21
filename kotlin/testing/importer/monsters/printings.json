@@ -1,0 +1,242 @@
+{
+  "Ash Lance": {
+    "id": "b-book:spell/ash-lance",
+    "name": "Ash Lance",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "a-book:class/ember-adept"
+    ],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "60 feet",
+    "components": "V, S",
+    "duration": {
+      "minutes": 1
+    },
+    "text": "An invented spell, Ash Lance, printed again.",
+    "automation": "full",
+    "activation": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 0,
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "upcast": {
+      "perSlotLevel": {
+        "addTargets": 1
+      }
+    }
+  },
+  "ASH  lance!": {
+    "id": "b-book:spell/ash-lance",
+    "name": "Ash Lance",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "a-book:class/ember-adept"
+    ],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "60 feet",
+    "components": "V, S",
+    "duration": {
+      "minutes": 1
+    },
+    "text": "An invented spell, Ash Lance, printed again.",
+    "automation": "full",
+    "activation": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 0,
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "upcast": {
+      "perSlotLevel": {
+        "addTargets": 1
+      }
+    }
+  },
+  "Cinder Veil": {
+    "id": "a-book:spell/cinder-veil",
+    "name": "Cinder Veil",
+    "level": 1,
+    "school": "abjuration",
+    "classes": [],
+    "castingTime": "Bonus Action",
+    "ritual": true,
+    "range": "Self",
+    "components": "V",
+    "duration": "instantaneous",
+    "text": "An invented spell, Cinder Veil.",
+    "automation": "full",
+    "activation": {
+      "cost": [
+        "bonusAction",
+        {
+          "resource": "embers"
+        }
+      ],
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "dice": "1d4",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Quiet Hum": {
+    "id": "a-book:spell/quiet-hum",
+    "name": "Quiet Hum",
+    "level": 0,
+    "school": "illusion",
+    "classes": [],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "Touch",
+    "components": "V",
+    "duration": "instantaneous",
+    "text": "An invented spell, Quiet Hum.",
+    "automation": "text"
+  },
+  "Wild Surge": null,
+  "Stray Key": {
+    "id": "b-book:spell/stray-key",
+    "name": "Stray Key",
+    "level": 1,
+    "school": "evocation",
+    "classes": [],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "Self",
+    "components": "V",
+    "duration": "instantaneous",
+    "text": "An invented spell, Stray Key, printed again.",
+    "automation": "text"
+  },
+  "Nothing Here": null,
+  "Lone Feat": null,
+  "Odd Cost": null,
+  "Even Cost": {
+    "id": "a-book:spell/even-cost",
+    "name": "Even Cost",
+    "level": 1,
+    "school": "evocation",
+    "classes": [],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "Self",
+    "components": "V",
+    "duration": "instantaneous",
+    "text": "An invented spell, Even Cost.",
+    "automation": "text",
+    "activation": {
+      "cost": [
+        "action"
+      ],
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": []
+      }
+    }
+  },
+  "Endless Hum": null,
+  "Long Wait": null,
+  "Ninth Bell": {
+    "id": "a-book:spell/ninth-bell",
+    "name": "Ninth Bell",
+    "level": 9,
+    "school": "evocation",
+    "classes": [],
+    "castingTime": "Action",
+    "ritual": false,
+    "range": "Self",
+    "components": "V",
+    "duration": "instantaneous",
+    "text": "An invented spell, Ninth Bell, of the highest level.",
+    "automation": "text"
+  },
+  "Half Step": null,
+  "Bad Class": null,
+  "Numbered Name": null,
+  "Shy Rite": null
+}

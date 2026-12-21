@@ -1096,6 +1096,7 @@
               - amount:
                   dice: 1d6
                 type: piercing
+          immuneWith: restrained
       onSuccess: []
       edges:
         - minSize: large
@@ -3123,6 +3124,7 @@
               noActions: true
             duration:
               until: turnEnd
+            immuneWith: poisoned
         onSuccess: []
 - id: srd52:spell/summon-dragon
   name: Summon Dragon
@@ -5398,6 +5400,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
         - kind: modifier
           modifier:
             kind: disadvantage
@@ -5405,6 +5408,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
         - kind: modifier
           modifier:
             kind: disadvantage
@@ -5413,6 +5417,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
         - kind: modifier
           modifier:
             kind: advantage
@@ -5420,6 +5425,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
       onSuccess:
         - kind: modifier
           modifier:
@@ -5702,6 +5708,7 @@
             kind: pacified
           duration: *a6
           endsOnDamage: true
+          immuneWith: charmed
 - id: srd52:spell/meteor-swarm
   name: Meteor Swarm
   level: 9
@@ -7577,6 +7584,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
 - id: srd52:spell/conjure-elemental
   name: Conjure Elemental
   level: 5
@@ -7739,6 +7747,7 @@
             - str
             - int
             - cha
+          immuneWith: poisoned
       onSuccess: []
 - id: srd52:spell/counterspell
   name: Counterspell
@@ -13704,6 +13713,7 @@
                   - kind: spellSaveDc
               onSuccess: none
               endsEffect: true
+          immuneWith: frightened
       onSuccess: []
 - id: srd52:spell/zone-of-truth
   name: Zone of Truth
@@ -16757,13 +16767,15 @@
     chance the spell fails as a result of the target making the spell’s gestures
     too slowly. An affected target repeats the save at the end of each of its
     turns, ending the spell on itself on a success.
-  automation: full
+  automation: partial
+  # shortcut: targets-near-each-other: Slow takes one target; the SRD's up to six must stand in a 40-foot Cube, and no
+  # field keeps six targets within one Cube, so six anywhere within 120 feet would be stronger.
   activation:
     cost:
       - action
       - slot
     targeting:
-      creatures: 6
+      creatures: 1
       range: 120
       side: enemy
     resolution:
@@ -16937,6 +16949,7 @@
             kind: pacified
           duration: *a5
           endsOnDamage: true
+          immuneWith: charmed
 - id: srd52:spell/telekinesis
   name: Telekinesis
   level: 5
