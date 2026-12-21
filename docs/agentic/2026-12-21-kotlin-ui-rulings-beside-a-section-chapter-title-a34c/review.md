@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 6 |
+| Rounds | 7 |
 
 ## Round 1: 32 blocking, sent back to the build
 
@@ -370,3 +370,50 @@ The change builds all three pieces in the Kotlin UI as the spec and plan say. Fi
 - **Closing a ruling while it loads, then opening it again, reads it twice** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): The read is a `LaunchedEffect` inside the opened row. Closing the row before `read` returns cancels it, and opening it again starts a new read, which breaks R3's 'once only' whenever the read really suspends (it would after the dispatcher fix above). Start the read from a remembered coroutine scope that survives closing, or remember an in-flight `Deferred` for each ref.
 - **The ruling text renderer is basic** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): No Markdown composable existed in ui-compose, so the drawer has its own private `BookText`. It strips paired emphasis marks and shows lists and tables as raw lines. R6 asks for the book's text 'as the book has them', so when U11 builds the reader, it should share one renderer with the drawer and draw emphasis and lists properly.
 - **A comment is on the wrong constant** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/frame/MenuItems.kt`): The comment 'The Menu's button that takes back the last choice.' now sits above the new `SAVE_GAME` constant instead of `UNDO`. Move it back to `UNDO` and give `SAVE_GAME` its own comment.
+
+## Round 1: passed
+
+2026-12-21 23:14:59 UTC · strong (high), opus
+
+The change builds all three pieces in the Kotlin UI and departs from the plan only in ways that are equivalent or required by the spec. The pieces are a Rulings port, adapter and drawer (tested and pictured on their own, since U11 places it), a chapter title page shown once per run and keyed outside the save, and shortcut names that use the platform's modifier on desktop and are never named on Android. Every acceptance criterion and every planned test is present, some split across several test files; the suggestions are small robustness and accessibility points.
+
+### Acceptance criteria
+
+- ✓ **AC1**: `RulingsService.on`/`read` with `headingPart` (it stops at the next heading of the same or higher level). `RulingsOnAndReadTest` checks that read returns only the "Is Hush loud?" part, without "Is Gloom dark?". `RulingsListTest` checks "Rulings (1)" lists the heading. `RulingsDrawer` starts closed.
+- ✓ **AC2**: `RulingsService.on` merges `rulingMaps()` of every book. `RulingsOnAndReadTest` lists two refs from two books, and `RulingsListTest` shows "Rulings (2)".
+- ✓ **AC3**: `RulingsDrawer` returns early on empty refs. `RulingsDrawerTest` "a section without rulings has no drawer"; `on` returns empty for feats.md.
+- ✓ **AC4**: `RulingText.Unreadable` renders `UNREADABLE` ("This ruling's book can't be read."). `RulingsDrawerTest` opens a lost ruling after a readable one. `FolderRulingsSourceTest` covers a missing book or file, a bad path and a malformed rulings.json.
+- ✓ **AC5**: `on` doesn't call `section` (`RulingsOnAndReadTest` asserts `read` is empty). The drawer caches in a `mutableStateMapOf` and calls `read` only when nothing is cached. `RulingsDrawerTest` opens a ruling three times and gets one read.
+- ✓ **AC6**: `BoundSession.chapter` comes from `Presentation.chapterPicture` (art index `chapter`). `PlayHolder` builds a `ChapterOpening` with the adventure title and scene title only when `page.making == null`. `ChapterPlate` draws the kicker, title and picture. Tests: `ChapterOpeningTest` (desktop), `PlayChapterHolderTest`, `ChapterPlateTest`, `ChapterPlatePictureShownTest`.
+- ✓ **AC7**: `SeenChaptersFile` (a file next to the saves) keyed by adventure and seed. `ChapterOpeningTest` checks undo, an earlier save and a new `SeenChaptersFile` (relaunch); `PlayChapterHolderTest` checks the same run taken up again.
+- ✓ **AC8**: `ChapterOpeningTest` "a run started again shows it again" (RestartRunService with RandomSeeds), and `ChapterOpeningServiceTest`.
+- ✓ **AC9**: `Play.kt` shows `ChapterPlate` instead of `FirstSight` while `screen.chapter` is set. `PlayHolder` carries `waiting` sighted foes over. Test: `PlayChapterThenFoeTest`.
+- ✓ **AC10**: Escape is handled in Play's onPreviewKeyEvent with `putAwayTheChapter`. A tap anywhere on the plate calls `detectTapGestures`. An answer clears `chapter` because `next !== session`. Continue has `canFocus = false`. Tests: `PlayChapterPlateTest` (esc, press, number key answers and closes) and `ChapterPlateTest`.
+- ✓ **AC11**: `PlayChapterPlateTest` "a scene with no chapter picture puts none up" and "none goes up while a hero is made"; `ChapterOpeningTest` checks `chapter` is null during creation.
+- ✓ **AC12**: `KeyNames.command` gives ⌘X or Ctrl+X, and `Desktop.kt` provides it from os.name. The menu has Save game (desktop only), Load ("Load a game") and Undo with `command`. The bar's Journal and Party buttons, and Vitals, show `KeyTip` on hover and focus. The plate's Continue shows the Esc keycap. Tests: `KeyNamesTest`, `KeyNamesEscTest`, `ShortcutControlsTest`, `ShortcutScreenTest`, `TooltipWordsTest`. The labels keep the existing Kotlin names (see the suggestion).
+- ✓ **AC13**: `FrameShortcut` lists S, L, Z, J, I, + and −. `ShortcutNamesTest` checks that the set of Ctrl keys `barKeys` and `TextSize.keyed` take equals `FrameShortcut`'s letters. Keys are hidden when a control is disabled or has nothing to offer (`BookButton` `live`, `BarButton`, Tab).
+- ✓ **AC14**: `MenuItems` leaves out Undo when `undoForbidden` (unforgiving and not undoable, via `PlayBar`/`Page.unforgiving`). `ShortcutScreenTest` "a difficulty that takes nothing back shows no undo and no key for it".
+- ✓ **AC15**: The key goes into the control's own contentDescription list, while `Keycap` and `KeyTip` clear their semantics. `ShortcutControlsTest` asserts the list `[control, key]` and that no text node holds the key.
+- ✓ **AC16**: Android's `platformKeyNames` is null, and with it `BookButton`, `BarButton`, Tab, Vitals, `KeyHint` and `ZoomKeyHint` name nothing. `ShortcutScreenTest` (no node names ⌘, Ctrl+ or Esc), `ShortcutLabelsTest` and `NoKeyHintsTest`.
+- ✓ **AC17**: `RulingsDrawerPicturesTest`, `ChapterPlatePicturesTest` (desktop, phone, phone sideways) and `ShortcutNamesPicturesTest` (menu on desktop and phone, tooltip on desktop), with baseline PNGs committed. Decision 3 accepts the pictures being recorded on CI.
+
+### Planned tests
+
+- ✓ **frame/KeyNamesTest**: `KeyNamesTest` checks ⌘S and Ctrl+S; `KeyNamesEscTest` checks that Esc stays Esc on both platforms.
+- ✓ **frame/ShortcutNamesTest**: `ShortcutNamesTest` compares Ctrl+A–Z plus + and − taken by the handlers with `FrameShortcut`'s letters, in both directions.
+- ✓ **frame/ShortcutLabelsTest**: The planned checks are spread over `ShortcutLabelsTest` (⌘S and Ctrl+S, none when null or disabled), `ShortcutControlsTest` (menu ⌘L, ⌘Z and ⌘+ said once with the cap cleared; Undo without a key when not undoable), `ShortcutScreenTest` (Ctrl+S, L and Z in the menu; Undo forbidden; no key named when null) and `TooltipWordsTest` ("Journal (⌘J)", "Party (⌘I)", Ctrl variants).
+- ✓ **board/ChapterPlateTest**: `ChapterPlateTest` (titles, closing by a press and by Continue, Esc not named when null), `ChapterPlatePictureShownTest` (picture drawn), `PlayChapterPlateTest` (Esc, press, number key answers and closes, none without art, none during creation).
+- ✓ **table/PlayChapterThenFoeTest**: `PlayChapterThenFoeTest`: the title page shows first, and the foe plate shows after `chapter` is cleared.
+- ✓ **ChapterOpeningTest**: `reroll-app/desktop` `ChapterOpeningTest`, end to end with the shipped goblin-ambush: creation null, undo, earlier save, relaunch, restart. `ChapterOpeningServiceTest` in the usecase module as well.
+- ✓ **SeenChaptersFileTest**: `SeenChaptersFileTest`: written, reopened and read back; an unknown run reads empty.
+- ✓ **RulingsServiceTest**: `RulingsOnAndReadTest`: two books, none on a section, no read during `on`, a readable part only, unreadable without the book. The once-only read is covered in `RulingsDrawerTest`.
+- ✓ **headingPart cases**: `RulingsServiceTest`: a deeper heading continues, the same level stops, a heading not found gives null.
+- ✓ **library/RulingsDrawerTest**: `RulingsDrawerTest` (empty draws nothing, read once over repeated opens, Unreadable message) and `RulingsListTest` (Rulings (1) and (2)).
+- ✓ **RulingsDrawerPicturesTest / ChapterPlatePicturesTest / ShortcutNamesPicturesTest**: All three are present with desktop and phone captures (the chapter plate also sideways), and baselines are committed under jvmTest/screenshots.
+
+### Suggestions
+
+- **Reading a ruling blocks the caller's thread, and only IOException becomes Unreadable** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt`): `section()` is `suspend` but reads the file on whatever thread calls it. `RulingsDrawer` calls `read` from a `LaunchedEffect` on the UI thread, so a large file stalls it. Only `IOException` is caught, so any other error (a `SecurityException`, say) would crash the screen instead of showing "This ruling's book can't be read." (R5). Move the read to a background thread (`withContext(Dispatchers.IO)`) and map any failure in `RulingsService.read` to `RulingText.Unreadable`.
+- **Drawer and ruling rows don't tell screen readers whether they are open** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): The "Rulings (n)" header and each ruling row are plain BookButtons that toggle. Nothing tells a screen reader whether the drawer or a ruling is expanded or collapsed. Adding expanded/collapsed semantics, or a state description, would make R7 better for screen-reader users.
+- **Menu and badge labels differ from AC12's wording** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/frame/MenuItems.kt`): AC12 quotes "Load game ⌘L" and a Character control. The Kotlin UI keeps its existing labels: "Load a game", described as "Load a saved game", and "Party", whose tooltip reads "Party (⌘I)". The keys named are right, and renaming wasn't asked for, but if the owner wants the spec's wording it's a rename.
+- **A run is identified by adventure and seed only** (`kotlin/reroll-application/usecase/src/commonMain/kotlin/com/yonatankarp/reroll/application/usecase/ChapterOpeningService.kt`): `run(session)` is `"${session.adventure}:${session.seed}"`. Two separate runs of one adventure that start with the same seed would share the chapters already seen. A restart only counts as a new run because the desktop draws random seeds. That's fine in real play, but fixed seeds (bot seeds, tests) would collide. A run id kept in the save would make R10 independent of how seeds are drawn.

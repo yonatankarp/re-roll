@@ -16,6 +16,7 @@
 | 12 | 2026-12-21 18:53:56 UTC | full check | build | passed | 0 | 66.6s |
 | 13 | 2026-12-21 19:08:25 UTC | full check | build | passed | 0 | 54.3s |
 | 14 | 2026-12-21 22:33:18 UTC | full check | build | passed | 0 | 427.5s |
+| 15 | 2026-12-21 23:10:41 UTC | full check | build | passed | 0 | 506.9s |
 
 ## Run 1
 
@@ -2651,6 +2652,200 @@ Caught exception: Could not start the FSEvents stream: /Users/yonatankarp-rudin/
 
 
 BUILD SUCCESSFUL in 7s
+11 actionable tasks: 2 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+```
+
+## Run 15
+
+Command: `cd kotlin && ./gradlew check --continue -x :reroll-adapters:input:ui-compose:compileAndroidMain && RE_ROLL_ROOTS=plugins ./gradlew :reroll-app:headless:checkPack && ./gradlew verifyTestCounts -PtestCountLabel=macOS`
+
+End of the output:
+
+```
+ played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 323.activation.resolution.effects.1: zone is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 323.activation.area: area is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 323.activation.area.resolution: resolution is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 323.activation.area.enters: enters is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 324.school: evocation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 324.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.school: illusion is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.activation.targeting.side: any is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.activation.resolution.willing: willing is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.activation.resolution.onFail.0: modifier is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 325.outOfCombat: utility is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 326.school: abjuration is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 326.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 326.activation.trigger.targetedBySpell: targetedBySpell is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.school: illusion is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.ritual: ritual is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.targeting: area is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.resolution.effects.0: zone is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.area: area is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.area.conditions: conditions is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.area.grants: grants is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 327.activation.area.noSpells: noSpells is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 328.school: transmutation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 328.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 328.activation.resolution.onFail.0: modifier is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 328.activation.resolution.onFail.1: modifier is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 328.activation.resolution.onFail.2: modifier is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 329.school: transmutation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 329.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 329.outOfCombat: utility is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 329: spell is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 330.school: evocation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 330.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 330.activation.resolution.onHit.0.modifier: outlined is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 331.school: enchantment is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 331.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 331.activation.resolution.onFail.0: applyCondition is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 331.activation.resolution.onFail.1: modifier is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.school: transmutation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.activation.resolution.onFail.0: forcedMove is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.activation.resolution.onFail.1.duration: duration is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.activation.resolution.onFail.1: applyCondition is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.activation.shapes: shapes is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 332.lasting: lasting is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 333.school: evocation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 333.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 333.scene: scene is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 334.school: conjuration is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 334.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 334.scene: scene is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 334.outOfCombat: utility is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 334: spell is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.school: conjuration is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.targeting.area.shape: wall is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.targeting.area.width: width is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.resolution.onFail.0: zone is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.area: area is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.area.when: when is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.area.drifts: drifts is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.area.schedule: schedule is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.activation.area.carries: carries is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 335.castRounds: castRounds is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.school: evocation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.targeting.area.shape: ring is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.resolution.onFail.0: zone is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.resolution.onFail.1: zone is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.area: area is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.area.when: when is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.area.resolution: resolution is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.activation.area.enters: enters is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 336.upcast.perSlotLevel: addDice is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.school: abjuration is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.0.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.1.modifier.amount: amount is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.1.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.2.modifier: bonded is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.2.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.3.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.3.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.4.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.4.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.5.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.5.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.6.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.6.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.7.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.7.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.8.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.8.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.9.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.9.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.10.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.10.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.11.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.11.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.12.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.12.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.13.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.13.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.14.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.14.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.15.modifier: resistance is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.resolution.effects.15.casterIncapacitated: casterIncapacitated is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 337.activation.oneTarget: oneTarget is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 338.school: transmutation is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 338.components: components is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 338.scene: scene is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 338.outOfCombat: castingTime is not played yet
+[srd52] plugins/rules/srd52/spells/core.yaml: 338: spell is not played yet
+[srd52] plugins/rules/srd52/subclasses/bard.yaml: 0.levels.0.choices: choices is not played yet
+[srd52] plugins/rules/srd52/subclasses/bard.yaml: 0.levels.1.choices: choices is not played yet
+[srd52] plugins/rules/srd52/subclasses/fighter.yaml: 0.levels.1.choices: choices is not played yet
+Checked 3 plugins: goblin-ambush, haunted-house, srd52
+0 issues
+4211 not played yet: 4211 pieces of content
+Library coverage: no books
+
+BUILD SUCCESSFUL in 18s
+61 actionable tasks: 19 executed, 42 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-logic:checkKotlinCompilerVersion
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+Caught exception: Could not start the FSEvents stream: /Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxx2pl66-a34c/kotlin
+
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+
+> Task :verifyTestCounts
+::notice title=Test count:::reroll-adapters:output:dnd-files ran 1054 tests, more than 10% above floor 906; raise the floor
+::notice title=Test count:::reroll-adapters:output:dnd-view ran 310 tests, more than 10% above floor 281; raise the floor
+### Kotlin test counts (macOS)
+
+| Module | Ran | Floor | Status |
+|---|---|---|---|
+| :reroll-adapters:input:blackbox | 80 | 80 | ok |
+| :reroll-adapters:input:bot | 78 | 74 | ok |
+| :reroll-adapters:input:ui-compose | 1938 | 1899 | ok |
+| :reroll-adapters:output:content-yaml | 395 | 375 | ok |
+| :reroll-adapters:output:dnd-files | 1054 | 906 | raise floor |
+| :reroll-adapters:output:dnd-view | 310 | 281 | raise floor |
+| :reroll-adapters:output:github-releases | 37 | 37 | ok |
+| :reroll-adapters:output:save | 46 | 46 | ok |
+| :reroll-adapters:output:save-json | 115 | 113 | ok |
+| :reroll-app:desktop | 80 | 73 | ok |
+| :reroll-app:headless | 180 | 173 | ok |
+| :reroll-app:installed | 1 | 1 | ok |
+| :reroll-application:usecase | 426 | 420 | ok |
+| :reroll-domain:kernel | 252 | 250 | ok |
+| :reroll-domain:run | 268 | 268 | ok |
+| :reroll-domain:story | 204 | 204 | ok |
+| :reroll-fixtures:system-d6 | 22 | 22 | ok |
+| :reroll-fixtures:system-d6-files | 94 | 94 | ok |
+| :reroll-plugins:dnd | 4958 | 4650 | ok |
+| :reroll-tools:architecture | 140 | 136 | ok |
+| :reroll-tools:cli | 19 | 19 | ok |
+| :reroll-tools:fidelity | 18 | 18 | ok |
+| :reroll-tools:importer | 119 | 119 | ok |
+| :reroll-tools:importer-dnd | 356 | 356 | ok |
+| :reroll-tools:notices | 8 | 8 | ok |
+
+
+BUILD SUCCESSFUL in 19s
 11 actionable tasks: 2 executed, 9 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```

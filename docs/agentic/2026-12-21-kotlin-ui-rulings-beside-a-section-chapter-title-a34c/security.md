@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 2 |
+| Rounds | 3 |
 
 ## Round 1: passed
 
@@ -37,3 +37,19 @@ I found nothing that blocks shipping. FolderRulingsSource normalizes each ruling
 ### Suggestions
 
 - **The containment check is lexical, so a symlink inside a book folder can still point the ruling read outside it** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt:24`): A book whose rulings.json names a file that is a symlink inside the book folder (for example `link.md -> ~/.ssh/config`) passes the normalize-and-startsWith check, because normalize() doesn't follow links. readText then follows the link, and the target's text could be shown in the Rulings drawer. The impact is small: the reader only shows the text locally to the same user, books are content the user installed themselves, and this class isn't wired into the app yet (U11 will place it). — Fix: Before reading, compare real paths: `path.toRealPath().startsWith(folder.toRealPath())`, and catch IOException. Or open the file with LinkOption.NOFOLLOW_LINKS. Do this when U11 wires the source in.
+
+## Round 1: passed
+
+2026-12-21 23:15:43 UTC · strong (high), opus
+
+Nothing here blocks shipping. Ruling paths are joined to the book's folder, cleaned up and refused if they leave it. The seen-chapters file has one fixed path next to the saves, and chapter picture paths go through the existing path check that refuses `..` and other unsafe parts. The rest of the change only affects what the UI shows; it adds no new permissions, network access or commands.
+
+### Trigger
+
+- kotlin/docs/classes/reroll-adapters/input/ui-compose/ui.library.md: +[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+- kotlin/docs/classes/reroll-application/port/application.port.input.library.md: +[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+- reviewer: FolderRulingsSource reads book files by paths given in the content (guarded with normalize/startsWith), and SeenChaptersFile writes a new file next to the saves.
+
+### Suggestions
+
+- **The folder check doesn't follow symbolic links, so a link inside a book can reach files outside it** (`kotlin/reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/FolderRulingsSource.kt:24`): An installed book's rulings.json names a file that is a symbolic link inside that book's folder, pointing elsewhere (for example ~/.ssh/config). The joined and cleaned-up path still starts with the book's folder, so read() follows the link and the rulings drawer would show that file. Impact is low: it only reads and displays the file, only from content the player installed, and nothing outside the tests creates this class yet. — Fix: Compare real paths: use folder.toRealPath() and path.toRealPath() (catching IOException) before the startsWith check, or open the file with LinkOption.NOFOLLOW_LINKS.
