@@ -595,7 +595,7 @@ all 2,077 identical as values and as the YAML their drafts print.
 
 ### The review of slices 17 and 18, fixed
 
-Books `audit/importer-review-17-18.md`. Beside the two differences recorded above (pact slot levels, a class's name in
+The review on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7906152631). Beside the two differences recorded above (pact slot levels, a class's name in
 its spell captions):
 
 - A level in a chapter's "Level N: Feature" heading, a subclass's printed apart, and an older book's "Nth level" in a

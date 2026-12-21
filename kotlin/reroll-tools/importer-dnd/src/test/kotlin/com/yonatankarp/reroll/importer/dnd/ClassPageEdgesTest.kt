@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The invented class pages with one thing changed: a shape no page holds whole, each read as recorded over the same
-// edited page, or as the port chooses where the plan records a difference (books audit/importer-review-17-18.md).
+// edited page, or as the port chooses where the plan records a difference (the review on re-roll#282).
 class ClassPageEdgesTest {
     private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
 
