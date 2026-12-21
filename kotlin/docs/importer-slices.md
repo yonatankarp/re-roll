@@ -423,13 +423,20 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   takes that one's duration as the very same value, so a draft refers back to it as the oracle's does. Tested on
   invented saves and attacks (`kotlin/testing/importer/readers/`) against the oracle's reads (a scratch copy of the
   oracle exporting its attack reader, which it keeps private). Mutation pass: all 42 planted defects killed.
-  - **The empty check.** The flavour the parsers are written in refuses a repetition of a group whose body matched
-    nothing (ECMAScript's RepeatMatcher: an iteration past the minimum that ends where it began fails), where Java
-    takes it. `JsRegex` does not model it, so a group under `?`, `*` or `+` whose body can match nothing may match
-    differently. The parity runs found one such pattern so far, the save's area (`(?:,?[^.]*?)?` before the
-    shape, so "a 15-foot cone of fire or a line" is the line, as the oracle reads it): it is written so its body
-    cannot match nothing (`(?:,[^.]*?|[^.]+?)?`), which Java then reads as the oracle does. Each parser slice's parity
-    run is what finds the rest.
+  - **The empty check.** The flavour the parsers are written in refuses a repetition past a part's least count that
+    matches nothing (ECMAScript's RepeatMatcher), and takes another way through the part that matches something, or
+    none of it; Java takes the empty repetition, and sets the captures inside it to the empty text where the flavour
+    leaves them unset. Java's matcher cannot be made to refuse it, so `JsRegex` now refuses the shape outright: a
+    group, a lookaround, a word boundary, an anchor or a back reference that can match nothing, under `?`, `*`, `+` or
+    a count that is not exact (`JsRegexEmptyCheckTest`, written failing first). A pattern of that shape must be written
+    so its repeated part cannot match nothing, as the oracle reads it. The scan: every one of the 848 patterns of the
+    oracle's importer, D&D's import code and `yaml`'s writer (slice 0's inventory, with the ones built at run time)
+    compiled through the new `JsRegex`: one of them is refused for it (the other refused is one of slice 0's own edge
+    cases, `(?=(a))?b`, in no parser), the save's area (`(?:,?[^.]*?)?` before the
+    shape, so "a 15-foot cone of fire or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
+    pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
+    tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
+    with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
 
 - The stat block itself, `monsters.ts` but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
   block's reader (`MonsterBlocks.kt`: the numbers, abilities and saves, the entries by section, the actions an entry's
@@ -474,9 +481,6 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
   world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- The empty check (slice 14's general readers): a one-time scan of the importer's patterns, as slice 0 compiled all
-  723, listing every group under `?`, `*` or `+` whose body can match nothing, so `JsRegex` refuses or models them
-  rather than reading them the Java way until a parity run stumbles on one.
 - `parse monsters` waits on a real `SpellBook`, the spell lookup over the run's content with its defaults (R2) and
   the rules' `doesSomething` and `scaleActivation` (R10): wired with none, every spellcaster's draft would lose its
   spells. The rest of the parse command (reading `--requires`, `--library`) comes with it.
