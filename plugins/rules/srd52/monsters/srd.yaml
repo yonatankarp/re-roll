@@ -19753,13 +19753,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 6
+            normalRange: 30
           damage:
             - amount:
                 dice: 2d6
@@ -19867,6 +19868,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: multiattack-replace: Spellcasting costs the action here, where the book lets it replace one of the two
+    # attacks (weaker). Gaseous Form is left out (weaker).
     - name: Charm Person
       perDay: 1
       activation:
@@ -19885,6 +19888,7 @@
           dc:
             base: 13
             add: []
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
@@ -19907,6 +19911,7 @@
             radius: 5
           range: 60
           side: enemy
+          choice: true
         resolution:
           kind: save
           ability: wis
@@ -19923,15 +19928,26 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: true
+              shake: true
+              secondFailure:
+                condition: unconscious
+                duration:
+                  concentration: true
+                  minutes: 1
+                endsOnDamage: true
           onSuccess: []
+          edges:
+            - creatureTypes:
+                - elf
+                - construct
+                - undead
+              roll: succeed
     - name: Invisibility
       activation:
         cost:
           - bonusAction
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -19943,6 +19959,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Darkness
       perDay: 1
       activation:
@@ -20064,7 +20081,8 @@
   initiative: 0
   multiattack: 3
   actions:
-    # shortcut: the save the book adds to a hit is left out (weaker).
+    # shortcut: long-interval-save: Bite's Poisoned lasts 1 minute here, where the book keeps it until a save after a
+    # Long Rest; the Hit Point maximum loss on each failed save (maxhp-drain-hit) is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -20093,10 +20111,13 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two tentacles hold two; a new
+    # hold ends the old one (weaker).
     - name: Tentacle
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -20128,10 +20149,11 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 10
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Tentacle
         resolution:
           kind: save
           ability: con
@@ -20305,6 +20327,8 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: Bite's target dropped to 0 Hit Points becomes Stable; its Poisoned and Paralyzed for 1 hour are left
+    # out (weaker: healing brings it back).
     - name: Bite
       activation:
         cost:
@@ -20328,21 +20352,11 @@
             - amount:
                 dice: 2d8
               type: poison
-          onHit: []
+          onHit:
+            - kind: stabilize
           onMiss: []
-    - name: Ethereal Jaunt
-      activation:
-        cost:
-          - bonusAction
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: teleport
-              feet: 30
-              movement: 0
+    # shortcut: Ethereal Jaunt is left out (weaker): no field puts a creature on the Ethereal Plane, and the 30-foot
+    # teleport that stood for it gave the spider movement the book doesn't (stronger).
   passives:
     - kind: webWalker
   text: |-
@@ -20411,13 +20425,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d4
@@ -20427,6 +20442,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Enthralling Panache costs the action here, where the book lets it replace one Dagger
+    # attack (weaker).
     - name: Enthralling Panache
       activation:
         cost:
@@ -20486,6 +20503,7 @@
   initiative: 7
   multiattack: 3
   actions:
+    # shortcut: Rapier's Advantage on the pirate's next attack roll this turn is left out (weaker).
     - name: Rapier
       activation:
         cost:
@@ -20514,13 +20532,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 90
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 30
           damage:
             - amount:
                 dice: 2d10
@@ -20707,6 +20726,13 @@
                   once: false
                 duration:
                   minutes: 1
+                immuneWith: poisoned
+              - kind: modifier
+                modifier:
+                  kind: noHealing
+                duration:
+                  minutes: 1
+                immuneWith: poisoned
             onSuccess: []
     - name: Devilish Claw
       activation:
@@ -20755,6 +20781,8 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: Hellfire Spellcasting casts one Fireball where the book casts two, and its Hold Monster (level 7) or Wall
+    # of Fire in place of one is left out (weaker).
     - name: Fireball
       recharge: 4
       activation:
@@ -20885,6 +20913,8 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
+    # Control Weather and Raise Dead are left out (weaker).
     - name: Cure Wounds
       perDay: 2
       activation:
@@ -20903,7 +20933,7 @@
               amount:
                 dice: 2d8
                 bonus:
-                  base: 0
+                  base: 7
                   add: []
     - name: Invisibility
       perDay: 2
@@ -20926,6 +20956,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Dispel Evil and Good
       perDay: 1
       activation:
@@ -35366,6 +35397,7 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: advantage-against: Bite's Advantage against a target missing any Hit Points is left out (weaker).
     - name: Bite
       activation:
         cost:
