@@ -3,6 +3,7 @@
 | # | Time | Check | Round | Result | Exit | Duration |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-21 09:44:14 UTC | full check | build | passed | 0 | 148.8s |
+| 2 | 2026-12-21 14:43:30 UTC | full check | build | passed | 0 | 250.2s |
 
 ## Run 1
 
@@ -159,6 +160,151 @@ End of the output:
 [2m      Tests [22m [1m[32m2162 passed[39m[22m[2m | [22m[33m176 skipped[39m[90m (2338)[39m
 [2m   Start at [22m 10:43:13
 [2m   Duration [22m 60.66s[2m (tests 76%, import 12%, transform 8%, setup 3%)[22m
+
+```
+
+## Run 2
+
+Command: `npm run typecheck && npm run lint && npm run format:check && npm run check-pack && npm run check-pack:fixtures && npm run check-bundle && npm test`
+
+End of the output:
+
+```
+49m[39m tests/charm.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 4713[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/feat-spells.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 4778[2mms[22m[39m
+   [32m✓[39m spell-table feats [2m(7)[22m
+     [33m[2m✓[22m[39m casts a feat's spells with the ability chosen for it, the one it raised, or the one of the feat it follows[33m 4677[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/movement-r3.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 4767[2mms[22m[39m
+   [32m✓[39m swimming and water [2m(3)[22m
+     [33m[2m✓[22m[39m costs a walker double in water, but not a swimmer or one walking on it[33m 4692[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/condition-rules.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 4162[2mms[22m[39m
+   [32m✓[39m condition rules (#214) [2m(10)[22m
+     [33m[2m✓[22m[39m makes a Prone creature crawl, at 1 extra foot for each foot[33m 4071[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/random-tables.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3340[2mms[22m[39m
+   [32m✓[39m random tables and open-ended effects (#177) [2m(8)[22m
+     [33m[2m✓[22m[39m surges on a d20 of 20 after a slot spell of its class, once a turn, and rolls the table[33m 3248[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/variant-rules.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 3231[2mms[22m[39m
+   [32m✓[39m variant rules (#190) [2m(5)[22m
+     [33m[2m✓[22m[39m keeps the rules a run turns on in its state, and none when it turns none on[33m 3216[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/grapple-drag.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3286[2mms[22m[39m
+   [32m✓[39m dragging a grappled creature [2m(3)[22m
+     [33m[2m✓[22m[39m costs double out of the hold's reach, and farther only by letting go[33m 3242[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/travel.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 3035[2mms[22m[39m
+   [32m✓[39m travel, shelters and wards between scenes (#152) [2m(3)[22m
+     [33m[2m✓[22m[39m gets the party away from a fight it may flee, and does nothing where it may not[33m 3028[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/social.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3118[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/store-pack.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 382[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/engine.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 2126[2mms[22m[39m
+   [32m✓[39m the test bot [2m(7)[22m
+     [33m[2m✓[22m[39m any seed gives a replayable run (with seed=20261112)[33m 1086[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/webp.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 245[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/older-entries.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2930[2mms[22m[39m
+   [32m✓[39m older books' entries (#182) [2m(4)[22m
+     [33m[2m✓[22m[39m raises any two abilities, or any three by 1, for a background listing all six[33m 2913[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/node-storage.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 276[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/srd-twins.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 3041[2mms[22m[39m
+   [32m✓[39m SRD copies [2m(2)[22m
+     [33m[2m✓[22m[39m play their encoding in the shipped adventures[33m 3041[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/loader.test.ts [2m([22m[2m78 tests[22m[2m)[22m[32m 297[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/crafting.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 3035[2mms[22m[39m
+   [32m✓[39m crafting, downtime and spell preparation (#175) [2m(3)[22m
+     [33m[2m✓[22m[39m replicates a plan its level allows where the party can rest, the oldest vanishing past the cap[33m 3031[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/trust-boundaries.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-monster-oneoffs.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 242[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/check-bundle.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/kokoro-files.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 124[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/srd52-summons.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2930[2mms[22m[39m
+   [32m✓[39m srd52's summons [2m(1)[22m
+     [33m[2m✓[22m[39m name only srd52 entries that load[33m 2924[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-monster-actions.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 311[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/llama-client.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/coverage.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-older-books.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-items.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-books.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/save-kinds.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/multiattack-uses.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/plugin-install.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/srd-data.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 444[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/fill-read-aloud.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/dice.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/dice-3d.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/run-job.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/store.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/rulings.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/system.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/tauri-files.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+(node:46476) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[42m unit [49m[39m tests/sound-credits.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/read-aloud.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/cues.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/markdown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/families.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/semver.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/world.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/board.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/sound.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/properties.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4357[2mms[22m[39m
+   [32m✓[39m D&D state [2m(2)[22m
+     [33m[2m✓[22m[39m a save of any run loads back to the same state (with seed=20261112)[33m 4166[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/import-class-choices.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/desktop.test.ts [2m([22m[2m60 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 90003[2mms[22m[39m
+   [32m✓[39m the content endpoint [2m(7)[22m
+     [33m[2m✓[22m[39m keeps at most a few reads in flight, so a whole book loads in a browser[33m 421[2mms[22m[39m
+   [32m✓[39m playing through the shell's session [2m(25)[22m
+     [33m[2m✓[22m[39m starts with the chosen difficulty and keeps it through a save and a restart[33m 6381[2mms[22m[39m
+     [33m[2m✓[22m[39m undoes the last choice on Story, and the same choice rolls the same dice again[33m 4496[2mms[22m[39m
+     [33m[2m✓[22m[39m offers no undo on Normal or Hard[33m 6228[2mms[22m[39m
+     [33m[2m✓[22m[39m makes a character on the sheet, with Back on Normal only while making it[33m 3839[2mms[22m[39m
+     [33m[2m✓[22m[39m asks before a story choice that ends the adventure while another carries on[33m 3490[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the clues found as leads, and the rolls made, from the events[33m 3153[2mms[22m[39m
+     [33m[2m✓[22m[39m plays a fight, saves mid-fight, loads and reaches an end[33m 6299[2mms[22m[39m
+     [33m[2m✓[22m[39m tells a dead character from a fallen party and from a win[33m 8507[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps an earlier run's autosave when a new run starts[33m 3545[2mms[22m[39m
+     [32m✓[39m save slots [2m(2)[22m
+       [33m[2m✓[22m[39m keeps manual saves beside the autosave, newest first, and Continue takes the newest[33m 2986[2mms[22m[39m
+       [33m[2m✓[22m[39m loads saves from before save cards, and fills in their details[33m 7300[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the shipped adventures' own art and credits with no books[33m 7274[2mms[22m[39m
+     [33m[2m✓[22m[39m finds a monster's picture by name and ignores art that isn't an image[33m 4222[2mms[22m[39m
+     [33m[2m✓[22m[39m finds chapter, item and coin pictures, a monster's through subjects, a save's cover, and a book's cover for the rest[33m 3926[2mms[22m[39m
+     [33m[2m✓[22m[39m offers rests at the campfire, apart from the scene's choices[33m 3634[2mms[22m[39m
+     [33m[2m✓[22m[39m finds nothing to recover after resting at full health[33m 7834[2mms[22m[39m
+     [33m[2m✓[22m[39m groups a character's combat options and explains them[33m 2820[2mms[22m[39m
+     [33m[2m✓[22m[39m names the caster of a spell that never rolls, before its effect[33m 3414[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/frame-kinds.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m tests/skills.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/ability-check-books.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/builder-grants-books.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m7 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/buffs-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/auras-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/companions-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/explore-books.test.ts [2m([22m[2m8 tests[22m[2m | [22m[33m8 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/charm-books.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/combat-extras-books.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/familiar-feats.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/feat-spells-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/granted-options-books.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/magic-item-books.test.ts [2m([22m[2m29 tests[22m[2m | [22m[33m29 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/illusions-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/older-entries-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/reactions-defence-books.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/reused-spells-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/senses-movement-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/resource-pools-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/shape-changing-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/social-books.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/spell-features-books.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/strike-options-books.test.ts [2m([22m[2m16 tests[22m[2m | [22m[33m16 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/weapon-riders-books.test.ts [2m([22m[2m18 tests[22m[2m | [22m[33m18 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/terrain-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m [30m[42m unit [49m[39m tests/summons-books.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m131 passed[39m[22m[2m | [22m[33m25 skipped[39m[90m (156)[39m
+[2m      Tests [22m [1m[32m2162 passed[39m[22m[2m | [22m[33m176 skipped[39m[90m (2338)[39m
+[2m   Start at [22m 15:41:54
+[2m   Duration [22m 95.73s[2m (tests 79%, import 12%, transform 5%, setup 4%)[22m
 
 ```
 
