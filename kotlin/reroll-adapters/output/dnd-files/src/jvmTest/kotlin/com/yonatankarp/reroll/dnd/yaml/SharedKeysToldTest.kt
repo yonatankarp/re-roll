@@ -69,9 +69,9 @@ class SharedKeysToldTest {
     }
 
     @Test
-    fun `each key of damage a stat block's attack deals is told`() {
+    fun `each key of damage a stat block's attack deals is told, besides the types its creature picks from`() {
         // Given
-        val rows = keys("types", "hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted")
+        val rows = keys("hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted")
         val expected = rows.toldOnAStatBlockAt("actions.0.activation.resolution.damage.0")
 
         // When

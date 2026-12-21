@@ -8916,6 +8916,112 @@ reader now also reads its distance. No engine change and no expected value from 
 - Owed: playing the charge, the more damage after the monster moves `feet` straight toward its target first (D40
   movement), which reads `feet` onto `Monster.Action` then.
 
+**RQ5 (#303): a stat block's damage of a type its creature picks (2026-12-21).** From #303 (queue #238): an attack's
+damage may print `types: [...]`, of which the creature picks one on each use. Before, the shared `DEALT` told `types`,
+leaving the attack (and a stat block with no other attack) out. Oracle `<scratchpad>/rq5/oracle.ts` (`.out`): the old
+game's `typeAgainst` on the six defence rows below, and its schema's verdicts on the shapes the reader refuses.
+- Model: `Damage.types` (the types picked from, in the order written; empty for a fixed type). No engine change.
+- Reader (`MonsterActionFile.kt`, `PICKED_DEALT`, a stat block attack's damage only): `types` read beside `type`, which
+  must be among them; empty `types`, an unknown type, a type written twice, or a `type` the `types` leave out are each
+  refused; `types` with no `type` is told as `DEALT` tells it. Any other damage key is told as before. More damage
+  while not Bloodied on an attack with a picked part is told and left off (no one printed part to take the place of).
+  Saves' and other damage still read through `DEALT`, which tells `types`.
+- Rule: R4's pick, reused (`typedAgainst`, `DamageResponse.mostTakenOf`), now for every part printed with `types` as
+  well as a spell attack's first: on each hit, and as the judge weighs it, the type the target takes the most from,
+  vulnerable before undefended before resisted and vulnerable both before resisted alone before immune or absorbed;
+  of equals, the first written. Nobody is asked: a player never controls a monster. The pick draws no dice, so seeded
+  dice keep their order, with `types` or without.
+- Oracle: the old game picks the same way for any attack's damage (its `againstTarget`), with the same ranks and
+  tie-break; all six rows match. Reader differences, deliberate: its schema takes a `type` outside `types` (then
+  ignored) and a type written twice, both refused here; it refuses a one-type list, read here as the spell reader reads
+  it. As R4 records, its judge weighs the written type; here the picked one.
+- Census: no shipped srd52 stat block prints damage `types` (its one `types:` is a polymorph's creature types), and no
+  book stat block today (0, counted over a copy of the books). So nothing
+  told moves, and `SmartPlayParityTest` gains and loses no seed. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterDamageTypesReadTest` (10: read with its types; plays and tells nothing; a fixed part beside it; empty,
+  unknown, twice and left-out-type each refused; no `type` told; `altDamage` on it told; another key told),
+  `MonsterPickedTypeTest` (9: no defences takes the first and draws one die; immune, resistant, immune-and-resistant,
+  vulnerable, both resisted; a fixed part after and before a picked one; the judge's weight); `SharedKeysToldTest`'s
+  stat block damage keys lose `types`, now read.
+- Mutation (`<scratchpad>/rq5/mut.py`, `mut.out`): a control and 31 mutants in `SpellAttackDamage.kt`,
+  `DamageResponse.kt`, `Hit.kt`, `Threat.kt` and `MonsterActionFile.kt`, each alone, kills counted in the two classes
+  above; the control survived, 30 killed (one after the test of a picked part printed second was added). One
+  survives, equivalent: `allPlayed` dropped from `PICKED_DEALT`, as a key told inside the damage already leaves the
+  attack out by the attack's own `allPlayed`.
+- Owed: `types` on a stat block's save damage, and on a character's or a spell's save damage (R4's owed), still told.
+- Fix (the validator, 2026-12-21): a target both resistant and vulnerable to a type was ranked as merely resisted
+  (R4's rank). SRD 5.2.1's Order of Application applies both, halving rounded down then doubling, so near full
+  damage: the rank is now vulnerable, undefended, resisted and vulnerable both, resisted alone, immune or absorbed. The
+  oracle ranks it as resisted alone; deliberate difference (the rule text decides), for Chromatic Orb's pick as for a
+  stat block's. `DamagePickedTest` (three rows added, one renamed), `MonsterPickedTypeTest` and `ChromaticOrbTypeTest`
+  (one each). Mutation (`<scratchpad>/rq5/mut2.py`, `mut2.out`, with #317's natural 20 fix below): a control and 14
+  (8 in the rank, 6 in the natural 20 guard), kills counted in these, `MonsterStabilizeReadTest` and
+  `MonsterDamageTypesReadTest`; the control survived and all 14 were killed, three after a rank row, a stabilizing on
+  a natural 20 and a rerun's sharper mutant were added. No census move; `SmartPlayParityTest` unchanged (no recorded orb's target resists and is vulnerable to
+  one type). `Damage`'s KDoc now says `type` is one of `types` as written, which the reader requires, not the first.
+
+**#317: a monster's hit that leaves its target Stable, and the guard on softening riders (2026-12-21).** From #317
+(queue #238): srd52's phase spider Bite prints `onHit: [kind: stabilize]` (the books session's batch 14, 7a8dc729, not
+on main yet). Before, every rider on a stat block attack was told and the attack played without it, which assumed a
+rider only adds; a rider that softens the attack would have played it stronger than printed.
+- Model: `Monster.Action.stabilizes`. No engine change; `DndEvent.Stabilized` and its save record already exist, so
+  saves are untouched (no new event kind).
+- Rule (`Hit.kt`, `stabilized`): a stat block's hit whose action stabilizes and whose damage drops its target from
+  above 0 to 0 Hit Points, without killing it, adds `Stabilized` after the damage (before any spell rider); the target
+  is Stable, so its turn is passed over and it makes no Death Saving Throws (SRD 5.2: "If this damage reduces the
+  target to 0 Hit Points, the target becomes Stable"; Stable, Death Saving Throws). It draws no dice, so seeded dice
+  keep their order. A target already at 0 takes the hit's failed save and stays dying; one massive damage kills, or
+  that dies by the failures, is not made Stable.
+- Oracle (read at cc1526809, `combat/attack/hit.ts` line 629 and `combat/effects/leaf.ts` line 1288): the old game
+  plays a monster's `onHit: stabilize` through the leaf, but passes it the target as it was before the hit, so it
+  stabilizes only a target that was already at 0 (and failed a save from the hit) and never one the hit drops.
+  Deliberate difference: the rule text decides, the hit that drops the target makes it Stable, and one already at 0
+  is left as the hit left it. Draw order is the same (the leaf draws nothing).
+- Reader (`MonsterActionFile.kt`): a hit's effects (`onHit`) are read apart from the other riders. A hit whose only
+  effects are `{ kind: stabilize }` plays whole and tells nothing; one with any other effect is told as the `onHit`
+  rider, as before, and its stabilizing still plays. The guard: every effect in `onHit`, `onMiss`,
+  `onHitOncePerTurn`, `onHitSave`'s `onFail` and `onSuccess`, and `natural20`'s `onHit` and `onHitSave` (added after
+  the validator's round) that is not known to only add, and a stabilizing
+  anywhere but alone on a hit (written with more than its kind, or on a miss, once a turn or after a save, where it
+  cannot play), is told by its kind at its place (`onMiss.0`: `stabilize`), past the riders' count, so the whole action
+  is left out. The known adding effects are a whitelist, so an effect of a kind not met yet leaves its action out
+  rather than playing it stronger.
+- Rider classification, every rider on a stat block attack (counts of effects in shipped srd52 on main; in srd52 at
+  7a8dc729; and, by count only, over a copy of the books, deleted after):
+  - Adding, told and left off as before: `applyCondition` on a hit (srd52 80; books 215), on a failed save (srd52 6;
+    books 15); `forcedMove` on a hit (srd52 2, 4 at 7a8dc729; books 0); `zone` on a hit or a miss (books 1 and 1);
+    `modifier` of the target: `actionLimit` (3), `advantage` on attacks against it (4; books 4), `disadvantage` on its
+    attacks (2; books 1), `bonus` with `subtract` (its speed, 3; books 4), `lingeringDamage` (2 and 1 after a save;
+    books 4 and 1), `mark` (3 and 5 after a save; books 8), `noHealing` (2), `areaImmunity` on a successful save (5:
+    it shields only from that action's own save, left off with it); and the keyed riders `onHitSave` (srd52 11; books
+    13), `missDamage` (2; books 2), `burst` (2), `drain`, `natural20`, `breaksConcentration`, `vs`, `leap` (none in
+    stat blocks), each only more harm or harm to more creatures.
+  - Known edges of the whitelist, no code change: `forcedMove` is counted as adding though a push away on a hit,
+    strictly, played without, keeps the target in reach; `areaImmunity` on a success left off is harmless, as it
+    shields only from the same action's save, left off with it; `zone` is whitelisted whatever the zone does.
+  - Softening: `stabilize` on a hit (srd52 0 on main, 1 at 7a8dc729, the phase spider's Bite; books 0), which plays.
+    No other softening effect is written in srd52 or the books; the whitelist leaves any future one's action out.
+- Census: shipped srd52 on main prints no stabilizing and no effect outside the whitelist, so `MonstersTest` and every
+  not-played count stay as they were, and `SmartPlayParityTest` gains and loses no seed. With 7a8dc729's data the phase
+  spider stays "all": its Bite plays, stabilizing, and tells nothing. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterStabilizeTest` (6: the hit that drops the target leaves it Stable after the damage, one die drawn; its
+  turn is passed over; a hit that leaves it standing adds nothing; a target already at 0 fails a save and stays dying;
+  massive damage kills and adds nothing; the same hit from a stat block printing no stabilizing leaves it dying),
+  `MonsterStabilizeReadTest` (9: alone on a hit, plays and tells nothing; beside a condition, plays and the rider is
+  told; nothing on a hit does not stabilize; on a miss, once a turn and after a successful save, and after a failed
+  save, told by its kind and the action left out; written with more than its kind, left out; effects that may help the
+  target (a speed bonus, advantage on its attacks, disadvantage on attacks against it, resistance, healing, a teleport,
+  a modifier written as no map) left out; each adding effect told with its rider and the attack playing; adding
+  effects on a miss, once a turn and after a save leave it playing; after the validator's round, 2 more: an effect
+  that may help, or a stabilizing, on a natural 20's hit, failed save or successful save left out, and adding ones there leave it
+  playing). `MonsterActionsTest`'s riders unchanged.
+- Mutation (`<scratchpad>/r317/mut.py`, `mut.out`): a control and 42 mutants, 35 in `MonsterActionFile.kt` and 7 in
+  `Hit.kt`, each alone, kills counted in the two classes above; the control survived and all 42 were killed. One
+  (the stabilizing's kind unchecked, so any effect written as its kind alone would play as one) survived the first
+  pass and was killed by the teleport case added to the effects that may help the target.
+- Owed: the rest of the phase spider's Bite (Poisoned for an hour, Paralyzed while Poisoned) is the data's to print;
+  a spell's or a feature's `stabilize` is outside this slice.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

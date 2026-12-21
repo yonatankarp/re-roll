@@ -22,6 +22,8 @@ owner's decisions in force are in #314. `kotlin/docs/dnd-slices.md` records ever
 - Books (`books/`, private): read ids and keys only, never prose; never write there.
 - No Co-Authored-By or attribution lines, never `--no-verify`, never force-push. If a permission check blocks anything,
   stop and ask the coordinator; never do it another way.
+- Each agent keeps its scratch files in its own subfolder named for its slice and role,
+  and never runs another agent's scripts.
 
 ## Implementer (one slice)
 1. Start from `origin/main` in the lane worktree you are given (unless told to keep work).
@@ -59,4 +61,7 @@ In the integration worktree on `claude/kotlin-dnd-rules`:
 5. Push the branch (never force); verify the remote sha.
 6. Merging to `main` follows CLAUDE.md: CI green on the branch, Kotlin checkPack over the books and `npm run test:books`
    counts in the merge commit, `--no-ff`.
-7. Comment on the slice's issue (edit a comment only by its id). Reply in at most 3 lines.
+7. Comment on the slice's issue (edit a comment only by its id).
+8. Last, once main's CI is green: close the slice's issue with a comment giving the merge sha and the counts (keep it open
+   only if the coordinator says a follow-up is pending).
+9. Reply in at most 3 lines.
