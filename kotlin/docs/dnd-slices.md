@@ -9087,6 +9087,21 @@ it). Saves untouched (spells are content, not saved; `ActiveEffect` unchanged), 
   minute ends it (every other way ends the spell's conditions together); no content writes it yet. (3) The books
   session's `immuneWith` on each tied sibling listed above, and over the books' 335 lists where the text ties them.
 
+**#323: the srd52 xorn's and troll's Charge left out (2026-12-21).** From #323 (queue #238). Data and fixture only, no
+engine change. The srd52 YAML wrote each Charge as a Bonus Action Dash (`bonusTactics: [dash]`, the troll's with
+`half: true`), but the printed Charge is a move straight toward an enemy the creature senses (xorn) or sees (troll),
+up to its Speed (or Burrow Speed) or half of it.
+- Deliberate difference: the Charge isn't played yet, so it is left out of `plugins/rules/srd52/monsters/srd.yaml`
+  (a `shortcut: charge:` comment on each stat block) rather than played as a Dash in any direction, which plays
+  stronger than printed. The xorn no longer dashes with its Bonus Action; the troll never did (its `half` was told and
+  gave no tactic), so for it only that tell goes.
+- Fixture: `SrdMonsters.xorn` has no bonus tactics, and its header note no longer names the Charge. `MonstersTest`
+  (which compares the shipped xorn with it) passes with it; no census or count moves, since no count reads bonus
+  tactics or the `half` tell.
+- SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged (no shipped adventure places a xorn or a troll).
+- Owed: the Charge itself, when a bonus move straight toward a sensed or seen enemy plays (a movement key, or
+  #320-style targeting); then both stat blocks write it again.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

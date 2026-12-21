@@ -27437,10 +27437,7 @@
       stoppedBy:
         - acid
         - fire
-    - kind: bonusTactics
-      tactics:
-        - dash
-      half: true
+    # shortcut: charge: the bonus move straight toward a seen enemy is left out until such a move plays (weaker); a free Dash would play stronger.
     - kind: severedLimbs
       monster: srd52:monster/troll-limb
       slashing: 15
@@ -31035,9 +31032,7 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
-    - kind: bonusTactics
-      tactics:
-        - dash
+    # shortcut: charge: the bonus move straight toward a sensed enemy is left out until such a move plays (weaker); a free Dash would play stronger.
     - kind: moveThrough
       walls: true
       costly: false
