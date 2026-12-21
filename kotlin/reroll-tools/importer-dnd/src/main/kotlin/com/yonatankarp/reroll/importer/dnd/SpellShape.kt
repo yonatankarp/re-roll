@@ -48,9 +48,10 @@ internal class SpellShape private constructor(private val fields: List<Pair<Stri
             )
         }
 
-        // A damage as its dice and type, the dice left blank where its amount has none.
+        // A damage as its dice and type, as the oracle wrote them in a string, the dice left blank where its amount has
+        // none or null.
         private fun damageText(damage: Value.Mapping): Value =
-            Value.Text("${damage.mapAt("amount")?.textAt("dice").orEmpty()} ${damage.textAt("type") ?: "undefined"}")
+            Value.Text("${damage.mapAt("amount")?.get("dice")?.takeUnless { it == Value.Null }?.let(::jsString).orEmpty()} ${jsString(damage["type"])}")
 
         private val NOTHING = Value.Mapping(emptyList())
         private val SAVE = Value.Text("save")

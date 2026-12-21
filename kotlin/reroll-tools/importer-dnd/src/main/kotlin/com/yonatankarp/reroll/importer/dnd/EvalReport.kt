@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.importer.draft.ImportSource
 import com.yonatankarp.reroll.importer.draft.SplitSources
 import com.yonatankarp.reroll.importer.draft.SourceSummary
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.value.numberText
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -64,10 +65,10 @@ private fun compared(expected: Value.Mapping, draft: Value.Mapping?): Pair<Boole
     return differing.isEmpty() to listOf(
         "### ${expected.textAt("name")}: ${if (differing.isEmpty()) "matches" else "differs in ${differing.joinToString(", ")}"}",
         "",
-        "- Automation: ${draft?.mapAt("entry")?.textAt("automation") ?: "none"}",
+        "- Automation: ${draft?.mapAt("entry")?.get("automation")?.takeUnless { it == Value.Null }?.let(::jsString) ?: "none"}",
     ) +
         (if (differing.isEmpty()) emptyList() else listOf("- Expected: `${want.json()}`", "- Got: `${got.json()}`")) +
-        (if (notes.isEmpty()) emptyList() else listOf("- Notes: ${notes.joinToString("; ")}")) +
+        (if (notes.isEmpty()) emptyList() else listOf("- Notes: ${joined(notes, "; ")}")) +
         ""
 }
 
@@ -79,16 +80,31 @@ private fun listed(slug: String, draft: Value.Mapping?): List<String> {
     val activation = entry.mapAt("activation")
     val notes = notesOf(draft)
     return listOf(
-        "### ${entry.textAt("name")}: ${entry.textAt("automation")}",
+        "### ${jsString(entry["name"])}: ${jsString(entry["automation"])}",
         "",
         "> ${entry.textAt("text").orEmpty().replace("\n", " ")}",
         "",
     ) +
         (if (activation == null) emptyList() else listOf("`${SpellShape.of(activation).json()}`", "", "Game: ${describeEncoding(activation)}", "")) +
-        (if (notes.isEmpty()) emptyList() else listOf("Notes: ${notes.joinToString("; ")}", ""))
+        (if (notes.isEmpty()) emptyList() else listOf("Notes: ${joined(notes, "; ")}", ""))
 }
 
-private fun notesOf(draft: Value.Mapping): List<String> = draft.itemsAt("notes").mapNotNull { (it as? Value.Text)?.text }
+private fun notesOf(draft: Value.Mapping): List<Value> = draft.itemsAt("notes")
+
+// [value] as the oracle's report wrote it in a line, as JavaScript writes a value in a string: one left out as
+// undefined, null as null, a list's items joined by commas.
+internal fun jsString(value: Value?): String = when (value) {
+    null -> "undefined"
+    Value.Null -> "null"
+    is Value.Text -> value.text
+    is Value.Number -> numberText(value.number)
+    is Value.Flag -> value.flag.toString()
+    is Value.Sequence -> joined(value.items, ",")
+    is Value.Mapping -> "[object Object]"
+}
+
+// [items] joined by [separator], as JavaScript joins a list: a null item blank.
+private fun joined(items: List<Value>, separator: String): String = items.joinToString(separator) { if (it == Value.Null) "" else jsString(it) }
 
 // [number] with [digits] after the point, the nearer of the two at a tie taken upward.
 internal fun fixed(number: Double, digits: Int): String = BigDecimal(number).setScale(digits, RoundingMode.HALF_UP).toPlainString()

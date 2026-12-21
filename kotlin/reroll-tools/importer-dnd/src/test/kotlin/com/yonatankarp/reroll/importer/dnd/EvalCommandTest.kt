@@ -182,6 +182,50 @@ class EvalCommandTest {
     }
 
     @Test
+    fun `the spell text is read from the file named by --input`() {
+        // Given
+        val shelf = aShelf()
+        val elsewhere = shelf.resolve("made-up-spells.txt")
+        shelf.resolve("out/import-eval/srd-spells.txt").renameTo(elsewhere)
+        val expected = recordedRun("sampled", shelf)
+
+        // When
+        val actual = evaluate(shelf, { _, _ -> ScriptedModel(fixtures.resolve("sampled.answers.json")) }, aClock(1000, 9451000), "--sample", "2", "--input", elsewhere.path)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the spells encoded by hand are read from the rules named by --requires`() {
+        // Given
+        val shelf = aShelf()
+        val rules = shelf.resolve("plugins/rules/made-up-rules")
+        shelf.resolve("plugins/rules/srd52").renameTo(rules)
+        rules.walk().filter { it.isFile }.forEach { it.writeText(it.readText().replace("srd52", "made-up-rules")) }
+        val expected = recordedRun("sampled", shelf)
+
+        // When
+        val actual = evaluate(shelf, { _, _ -> ScriptedModel(fixtures.resolve("sampled.answers.json")) }, aClock(1000, 9451000), "--sample", "2", "--requires", "made-up-rules")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sample of none drafts the spells encoded by hand only, the spell unreadable overall not run`() {
+        // Given
+        val shelf = aShelf()
+        val expected = recordedRun("none", shelf)
+
+        // When
+        val actual = evaluate(shelf, { _, _ -> ScriptedModel(fixtures.resolve("none.answers.json")) }, aClock(500, 4500), "--sample", "0")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a draft edited to leave out its automation and its damage's type is listed with the automation told as undefined and the type as null`() {
         // Given
         val shelf = aShelf()
