@@ -11391,36 +11391,9 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage is a Rend at a Bloodied creature after the action, where the book sets it off by
-    # damaging an already Bloodied creature and lets the Rend go anywhere after a half-Speed move. Stronger when the
-    # action dealt that creature no damage or only now Bloodied it; weaker in the target and the lost move. As the
-    # giant hyena's.
-    - name: Rampage
-      perDay: 1
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:rampage
-        afterAction: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          bloodied: true
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 4
-          damage:
-            - amount:
-                dice: 1d6
-                bonus:
-                  base: 2
-                  add: []
-              type: piercing
-          onHit: []
-          onMiss: []
+    # shortcut: rampage: Rampage (a Rend after damaging an already Bloodied creature and a half-Speed
+    # move) is left out (weaker): no field sets it off by damage, and a Rend at any Bloodied creature after the
+    # action would play when the action missed or only now Bloodied its target (stronger).
   passives: []
   text: |-
     Medium Fiend, Chaotic Evil
@@ -33575,35 +33548,9 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage is a Bite at a Bloodied creature after the action, where the book sets it off by
-    # damaging an already Bloodied creature and lets the Bite go anywhere after a half-Speed move. Stronger when the
-    # action's Bite missed or only now Bloodied its target; weaker in the target and the lost move. As the gnolls'.
-    - name: Rampage
-      perDay: 1
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:rampage
-        afterAction: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          bloodied: true
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 5
-          damage:
-            - amount:
-                dice: 2d6
-                bonus:
-                  base: 3
-                  add: []
-              type: piercing
-          onHit: []
-          onMiss: []
+    # shortcut: rampage: Rampage (a Bite after damaging an already Bloodied creature and a half-Speed
+    # move) is left out (weaker): no field sets it off by damage, and a Bite at any Bloodied creature after the
+    # action would play when the action missed or only now Bloodied its target (stronger).
   passives: []
   text: |-
     Large Beast, Unaligned
