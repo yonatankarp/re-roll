@@ -257,6 +257,9 @@ classDiagram
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
         +whole(least: Int) Function3#lt;Yaml?, String, Found, Coins?#gt;
     }
+    class `Growth` {
+        +of(activation: Yaml.Mapping) Yaml.Mapping
+    }
     class `KnownKeys` {
         <<object>>
         +actionLimit: Array#lt;String#gt;

@@ -8765,6 +8765,59 @@ as the old schema refuses them. No domain, save, view or policy change.
   `MonsterFlawsTest` and `SharedKeysToldTest`; all 30 killed, the control survived. One that would not compile was
   rewritten (`m29b`).
 
+**IR10: whether a spell does something, and an activation scaled by a step, public for the importer (2026-12-21).**
+From `re-roll-coord/REMAINING.md` section 8, item IR10, the books session's request for the Kotlin importer's
+monster spells (#282): public equivalents of the rules' `doesSomething(resolution)` and
+`scaleActivation(activation, step, times)` (ts-final `core/stats/resolution.ts` and `core/stats/scaling.ts`). The
+importer's `SpellRules` seam already asks for exactly these two, over its own value tree.
+
+The API, in `dnd-files`, package `com.yonatankarp.reroll.dnd.yaml`, both over content as a file writes it (`Yaml`):
+
+```kotlin
+fun doesSomething(resolution: Yaml): Boolean                                          // SpellActs.kt
+fun scaleActivation(activation: Yaml.Mapping, step: Yaml.Mapping, times: Double): Yaml.Mapping // ActivationScaling.kt
+```
+
+- `doesSomething` is D30d's `acts` with its resolution step split out: `acts(activation)` is now `doesSomething` of
+  its resolution, so the logic exists once. The tree readers it used (`get`, `items`, `text`) moved from private in
+  `SpellActs.kt` to `ContentTree.kt`, shared with the scaling.
+- `scaleActivation` is new code. D9b's scaling (`Step`, `Spell`'s `scaled`/`added`) works on the typed model after
+  reading, and only for the steps the rules play (`addDice`, `addTargets`, `addBonus` alone); the importer needs the
+  whole step (`slotOnly`, `durations`, `addRadius`, `addTargets`, `at`, `every`/`max`, `addBonus`, `initial`,
+  `hitDice`) applied to the content tree and written back, which the typed model cannot give. So it is a data
+  transform over `Yaml` (`ActivationScaling.kt`, the step's choice; `Growth.kt`, dice, bonus and Hit Point Dice added
+  to all an activation does). A key it changes keeps its place; a key it adds goes last, as an object spread does.
+  A list the oracle reads unguarded (`damage`, `onFail`, ...) is changed only where present, so a file without the
+  schema's defaults is not given new empty lists.
+- Importer wiring (not done here; the importer belongs to the books session): `importer-dnd` already depends on
+  `dnd-files` (`implementation(project(":reroll-adapters:output:dnd-files"))`), which exposes `content-yaml`'s `Yaml`
+  through `api`, so no dependency line is needed. Its `SpellRules` works on the importer's own `Value` tree, so an
+  implementation converts `Value.Mapping` to `Yaml` (`Yaml.Mapping.of`, `Yaml.Sequence.of`, `Yaml.Text`,
+  `Yaml.Number`, `Yaml.TrueOrFalse`, `Yaml.Nothing`) and the scaled `Yaml.Mapping` back.
+
+Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): every shipped srd52 spell parsed by
+`SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
+in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
+(no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 33 cases in
+`jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
+result; 24 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 up; Ice
+Storm, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5 up, Magic Weapon 1 and 4
+up, Aid, Dispel Magic 1 and 7 up, Vitriolic Sphere, Acid Arrow, Spirit Guardians, Conjure Animals, Cure Wounds,
+False Life, Hellish Rebuke, Divine Smite) and 9 made where no shipped spell has the shape (a reaction's reach, Hit
+Point Dice healing, an attack's durations, a bonus of dice, damage lingering after a save, a quiver's hits and uses,
+a damage bonus, what strikes back, damage for moving). Kotlin agrees on all 33, key order included.
+
+Tests: `DoesSomethingTest` (1, the 289), `DiceScalingTest` (19), `ReachScalingTest` (10), `ModifierScalingTest` (4).
+`SpellActsTest` and `SpellActsShapesTest` are unchanged and still pass. Mutation (`<scratchpad>/ir10/mutate.py`, `mutate.log`): 31 and a control, counted in those six classes. 29 killed,
+the control survived. One that would not compile (an unused value) was rewritten and killed. The 2 that survive are
+equivalent: `times < 0` for `times <= 0` (at 0 every branch adds nothing, so the result is the same tree), and a
+`slotOnly` step not stopped early (the step has no other key, so growing by it adds nothing).
+
+Deliberate differences: none in a value. Where the oracle would throw on a tree its schema refuses (a list missing,
+`addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
+hex counts, which no file writes, read differently.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -1,0 +1,3234 @@
+{
+ "fireball two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d6"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "10d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "fireball at its own level": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d6"
+  },
+  "times": 0,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "fireball by a step that reads only the slot": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "slotOnly": true
+  },
+  "times": 3,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "fireball every second level at most twice": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d6",
+   "every": 2,
+   "max": 2
+  },
+  "times": 7,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "10d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "ice storm one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 300,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d10"
+      },
+      "type": "bludgeoning"
+     },
+     {
+      "amount": {
+       "dice": "4d6"
+      },
+      "type": "cold"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 20,
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   },
+   "area": {
+    "terrain": "ice"
+   }
+  },
+  "step": {
+   "addDice": "1d10"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 300,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "3d10"
+      },
+      "type": "bludgeoning"
+     },
+     {
+      "amount": {
+       "dice": "4d6"
+      },
+      "type": "cold"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 20,
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   },
+   "area": {
+    "terrain": "ice"
+   }
+  }
+ },
+ "magic missile two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "projectiles": 3,
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d4",
+       "bonus": {
+        "base": 1,
+        "add": []
+       }
+      },
+      "type": "force"
+     }
+    ],
+    "effects": []
+   }
+  },
+  "step": {
+   "addTargets": 1
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "projectiles": 5,
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d4",
+       "bonus": {
+        "base": 1,
+        "add": []
+       }
+      },
+      "type": "force"
+     }
+    ],
+    "effects": []
+   }
+  }
+ },
+ "eldritch blast at its third tier": {
+  "activation": {
+   "cost": [
+    "action"
+   ],
+   "projectiles": 1,
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d10"
+      },
+      "type": "force"
+     }
+    ],
+    "onHit": [],
+    "onMiss": []
+   }
+  },
+  "step": {
+   "addTargets": 1
+  },
+  "times": 3,
+  "out": {
+   "cost": [
+    "action"
+   ],
+   "projectiles": 4,
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d10"
+      },
+      "type": "force"
+     }
+    ],
+    "onHit": [],
+    "onMiss": []
+   }
+  }
+ },
+ "hold person three levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy",
+    "creatureTypes": [
+     "humanoid"
+    ]
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "applyCondition",
+      "condition": "paralyzed",
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true,
+      "endsOnDamage": false
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addTargets": 1
+  },
+  "times": 3,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 4,
+    "range": 60,
+    "side": "enemy",
+    "creatureTypes": [
+     "humanoid"
+    ]
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "applyCondition",
+      "condition": "paralyzed",
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true,
+      "endsOnDamage": false
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "confusion one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 10
+    },
+    "range": 90,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "confused",
+       "spell": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "actionLimit",
+       "noReactions": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addRadius": 5
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 15
+    },
+    "range": 90,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "confused",
+       "spell": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "actionLimit",
+       "noReactions": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "repeatSave": true
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "bestow curse two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "mark",
+       "curse": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "caster",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "1d8"
+        },
+        "type": "necrotic"
+       }
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Necrotic"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "attacks",
+       "casterOnly": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Attacks against you"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "dodgeSave",
+       "ability": "wis"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Dodge"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "saves"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "checks"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "durations": [
+    {
+     "at": 1,
+     "duration": {
+      "concentration": true,
+      "minutes": 10
+     }
+    },
+    {
+     "at": 2,
+     "duration": {
+      "minutes": 480
+     }
+    },
+    {
+     "at": 4,
+     "duration": {
+      "minutes": 1440
+     }
+    },
+    {
+     "at": 6,
+     "duration": {
+      "minutes": 525600
+     }
+    }
+   ]
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "mark",
+       "curse": true
+      },
+      "duration": {
+       "minutes": 480
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "caster",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "1d8"
+        },
+        "type": "necrotic"
+       }
+      },
+      "duration": {
+       "minutes": 480
+      },
+      "option": "Necrotic"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "attacks",
+       "casterOnly": true
+      },
+      "duration": {
+       "minutes": 480
+      },
+      "option": "Attacks against you"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "dodgeSave",
+       "ability": "wis"
+      },
+      "duration": {
+       "minutes": 480
+      },
+      "option": "Dodge"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "saves"
+      },
+      "duration": {
+       "minutes": 480
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "checks"
+      },
+      "duration": {
+       "minutes": 480
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "bestow curse five levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "mark",
+       "curse": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "caster",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "1d8"
+        },
+        "type": "necrotic"
+       }
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Necrotic"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "attacks",
+       "casterOnly": true
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Attacks against you"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "dodgeSave",
+       "ability": "wis"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Dodge"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "saves"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "checks"
+      },
+      "duration": {
+       "concentration": true,
+       "minutes": 1
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "durations": [
+    {
+     "at": 1,
+     "duration": {
+      "concentration": true,
+      "minutes": 10
+     }
+    },
+    {
+     "at": 2,
+     "duration": {
+      "minutes": 480
+     }
+    },
+    {
+     "at": 4,
+     "duration": {
+      "minutes": 1440
+     }
+    },
+    {
+     "at": 6,
+     "duration": {
+      "minutes": 525600
+     }
+    }
+   ]
+  },
+  "times": 5,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "wis",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "mark",
+       "curse": true
+      },
+      "duration": {
+       "minutes": 1440
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "caster",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "1d8"
+        },
+        "type": "necrotic"
+       }
+      },
+      "duration": {
+       "minutes": 1440
+      },
+      "option": "Necrotic"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "attacks",
+       "casterOnly": true
+      },
+      "duration": {
+       "minutes": 1440
+      },
+      "option": "Attacks against you"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "dodgeSave",
+       "ability": "wis"
+      },
+      "duration": {
+       "minutes": 1440
+      },
+      "option": "Dodge"
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "saves"
+      },
+      "duration": {
+       "minutes": 1440
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "disadvantage",
+       "on": "checks"
+      },
+      "duration": {
+       "minutes": 1440
+      },
+      "option": "Ability",
+      "pick": [
+       "wis",
+       "con",
+       "dex",
+       "str",
+       "int",
+       "cha"
+      ]
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "magic weapon one level up": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "bonus": {
+         "base": 1,
+         "add": []
+        }
+       },
+       "weapon": true
+      },
+      "duration": {
+       "minutes": 60
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "bonus": {
+         "base": 1,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 1,
+   "at": [
+    1,
+    4
+   ]
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "bonus": {
+         "base": 2,
+         "add": []
+        }
+       },
+       "weapon": true
+      },
+      "duration": {
+       "minutes": 60
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "bonus": {
+         "base": 2,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  }
+ },
+ "magic weapon four levels up": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "bonus": {
+         "base": 1,
+         "add": []
+        }
+       },
+       "weapon": true
+      },
+      "duration": {
+       "minutes": 60
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "bonus": {
+         "base": 1,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 1,
+   "at": [
+    1,
+    4
+   ]
+  },
+  "times": 4,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "bonus": {
+         "base": 3,
+         "add": []
+        }
+       },
+       "weapon": true
+      },
+      "duration": {
+       "minutes": 60
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "bonus": {
+         "base": 3,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  }
+ },
+ "aid two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 3,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "maxHp",
+       "amount": {
+        "bonus": {
+         "base": 5,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 480
+      }
+     },
+     {
+      "kind": "heal",
+      "amount": {
+       "bonus": {
+        "base": 5,
+        "add": []
+       }
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 5
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 3,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "maxHp",
+       "amount": {
+        "bonus": {
+         "base": 15,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 480
+      }
+     },
+     {
+      "kind": "heal",
+      "amount": {
+       "bonus": {
+        "base": 15,
+        "add": []
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "dispel magic seven levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "any"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "dispel",
+      "maxLevel": 3,
+      "check": true
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 1
+  },
+  "times": 7,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "any"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "dispel",
+      "maxLevel": 9,
+      "check": true
+     }
+    ]
+   }
+  }
+ },
+ "dispel magic one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "any"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "dispel",
+      "maxLevel": 3,
+      "check": true
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 1
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 120,
+    "side": "any"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "dispel",
+      "maxLevel": 4,
+      "check": true
+     }
+    ]
+   }
+  }
+ },
+ "vitriolic sphere one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "10d4"
+      },
+      "type": "acid"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "5d4"
+         },
+         "type": "acid"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "2d4",
+   "initial": true
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "12d4"
+      },
+      "type": "acid"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "5d4"
+         },
+         "type": "acid"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "acid arrow one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 90,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "4d4"
+      },
+      "type": "acid"
+     }
+    ],
+    "onHit": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "2d4"
+         },
+         "type": "acid"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onMiss": [],
+    "missDamage": "half"
+   }
+  },
+  "step": {
+   "addDice": "1d4"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 90,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "5d4"
+      },
+      "type": "acid"
+     }
+    ],
+    "onHit": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "3d4"
+         },
+         "type": "acid"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onMiss": [],
+    "missDamage": "half"
+   }
+  }
+ },
+ "spirit guardians two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "emanation",
+     "radius": 15
+    },
+    "range": "self",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 15,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "follows": true,
+      "choose": [
+       "radiant",
+       "necrotic"
+      ]
+     }
+    ]
+   },
+   "area": {
+    "side": "enemy",
+    "when": "turnEnd",
+    "resolution": {
+     "kind": "save",
+     "ability": "wis",
+     "dc": {
+      "base": 0,
+      "add": [
+       {
+        "kind": "spellSaveDc"
+       }
+      ]
+     },
+     "damage": [
+      {
+       "amount": {
+        "dice": "3d8"
+       },
+       "type": "radiant"
+      }
+     ],
+     "onSuccessDamage": "half",
+     "onFail": [],
+     "onSuccess": []
+    },
+    "enters": true,
+    "difficult": true
+   }
+  },
+  "step": {
+   "addDice": "1d8"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "emanation",
+     "radius": 15
+    },
+    "range": "self",
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 15,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "follows": true,
+      "choose": [
+       "radiant",
+       "necrotic"
+      ]
+     }
+    ]
+   },
+   "area": {
+    "side": "enemy",
+    "when": "turnEnd",
+    "resolution": {
+     "kind": "save",
+     "ability": "wis",
+     "dc": {
+      "base": 0,
+      "add": [
+       {
+        "kind": "spellSaveDc"
+       }
+      ]
+     },
+     "damage": [
+      {
+       "amount": {
+        "dice": "5d8"
+       },
+       "type": "radiant"
+      }
+     ],
+     "onSuccessDamage": "half",
+     "onFail": [],
+     "onSuccess": []
+    },
+    "enters": true,
+    "difficult": true
+   }
+  }
+ },
+ "conjure animals one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 10
+    },
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 10,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "part": 0
+     },
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 5,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "part": 1
+     }
+    ]
+   },
+   "areas": [
+    {
+     "side": "enemy",
+     "when": "turnEnd",
+     "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+       "base": 0,
+       "add": [
+        {
+         "kind": "spellSaveDc"
+        }
+       ]
+      },
+      "damage": [
+       {
+        "amount": {
+         "dice": "3d10"
+        },
+        "type": "slashing"
+       }
+      ],
+      "onSuccessDamage": "none",
+      "onFail": [],
+      "onSuccess": []
+     },
+     "enters": true,
+     "moves": 30,
+     "moveWith": "free",
+     "appears": true
+    },
+    {
+     "side": "ally",
+     "grants": [
+      {
+       "kind": "advantage",
+       "on": "saves",
+       "ability": "str"
+      }
+     ]
+    }
+   ]
+  },
+  "step": {
+   "addDice": "1d10"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 10
+    },
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 10,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "part": 0
+     },
+     {
+      "kind": "zone",
+      "zone": "area",
+      "radius": 5,
+      "duration": {
+       "concentration": true,
+       "minutes": 10
+      },
+      "part": 1
+     }
+    ]
+   },
+   "areas": [
+    {
+     "side": "enemy",
+     "when": "turnEnd",
+     "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+       "base": 0,
+       "add": [
+        {
+         "kind": "spellSaveDc"
+        }
+       ]
+      },
+      "damage": [
+       {
+        "amount": {
+         "dice": "4d10"
+        },
+        "type": "slashing"
+       }
+      ],
+      "onSuccessDamage": "none",
+      "onFail": [],
+      "onSuccess": []
+     },
+     "enters": true,
+     "moves": 30,
+     "moveWith": "free",
+     "appears": true
+    },
+    {
+     "side": "ally",
+     "grants": [
+      {
+       "kind": "advantage",
+       "on": "saves",
+       "ability": "str"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "cure wounds two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": {
+       "dice": "2d8",
+       "bonus": {
+        "base": 0,
+        "add": [
+         {
+          "kind": "spellMod"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "2d8"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": "touch",
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": {
+       "dice": "6d8",
+       "bonus": {
+        "base": 0,
+        "add": [
+         {
+          "kind": "spellMod"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "false life two levels up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "self": true
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "2d4",
+       "bonus": {
+        "base": 4,
+        "add": []
+       }
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 5
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "self": true
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "2d4",
+       "bonus": {
+        "base": 14,
+        "add": []
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "hellish rebuke one level up": {
+  "activation": {
+   "cost": [
+    "reaction",
+    "slot"
+   ],
+   "trigger": {
+    "damaged": true
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d10"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d10"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "reaction",
+    "slot"
+   ],
+   "trigger": {
+    "damaged": true
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "3d10"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "divine smite one level up": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "trigger": {
+    "afterHit": "meleeWeapon"
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 5,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d8"
+      },
+      "type": "radiant",
+      "vs": {
+       "creatureTypes": [
+        "fiend",
+        "undead"
+       ],
+       "dice": "1d8"
+      }
+     }
+    ],
+    "effects": []
+   }
+  },
+  "step": {
+   "addDice": "1d8"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "trigger": {
+    "afterHit": "meleeWeapon"
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 5,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [
+     {
+      "amount": {
+       "dice": "3d8"
+      },
+      "type": "radiant",
+      "vs": {
+       "creatureTypes": [
+        "fiend",
+        "undead"
+       ],
+       "dice": "1d8"
+      }
+     }
+    ],
+    "effects": []
+   }
+  }
+ },
+ "a reaction's reach widened": {
+  "activation": {
+   "cost": [
+    "reaction"
+   ],
+   "trigger": {
+    "damaged": true,
+    "within": 10
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 10,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "1d6"
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addRadius": 10
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "reaction"
+   ],
+   "trigger": {
+    "damaged": true,
+    "within": 30
+   },
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "1d6"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "hit point dice healing with more dice": {
+  "activation": {
+   "cost": [
+    "action"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "hitDieHeal",
+      "bonus": {
+       "base": 0,
+       "add": []
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d6",
+   "hitDice": 1
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "hitDieHeal",
+      "bonus": {
+       "base": 0,
+       "add": []
+      },
+      "dice": 3
+     }
+    ]
+   }
+  }
+ },
+ "a spell attack lasting longer on a hit only": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d6"
+      },
+      "type": "radiant"
+     }
+    ],
+    "onHit": [
+     {
+      "kind": "applyCondition",
+      "condition": "blinded",
+      "duration": {
+       "minutes": 1
+      },
+      "repeatSave": false,
+      "endsOnDamage": false
+     }
+    ],
+    "onMiss": [
+     {
+      "kind": "applyCondition",
+      "condition": "poisoned",
+      "duration": {
+       "minutes": 1
+      },
+      "repeatSave": false,
+      "endsOnDamage": false
+     }
+    ]
+   }
+  },
+  "step": {
+   "durations": [
+    {
+     "at": 1,
+     "duration": {
+      "minutes": 10
+     }
+    }
+   ]
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d6"
+      },
+      "type": "radiant"
+     }
+    ],
+    "onHit": [
+     {
+      "kind": "applyCondition",
+      "condition": "blinded",
+      "duration": {
+       "minutes": 10
+      },
+      "repeatSave": false,
+      "endsOnDamage": false
+     }
+    ],
+    "onMiss": [
+     {
+      "kind": "applyCondition",
+      "condition": "poisoned",
+      "duration": {
+       "minutes": 1
+      },
+      "repeatSave": false,
+      "endsOnDamage": false
+     }
+    ]
+   }
+  }
+ },
+ "a bonus of dice by a flat bonus": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "dice": "1d4"
+       }
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 1
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "bonus",
+       "to": "attacks",
+       "amount": {
+        "dice": "1d4"
+       }
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  }
+ },
+ "damage lingering after a failed save": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "con",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d6"
+      },
+      "type": "poison"
+     }
+    ],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "1d6"
+         },
+         "type": "poison"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d6"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "con",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "4d6"
+      },
+      "type": "poison"
+     }
+    ],
+    "onSuccessDamage": "none",
+    "onFail": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "lingeringDamage",
+       "when": "turnEnd",
+       "damage": [
+        {
+         "amount": {
+          "dice": "3d6"
+         },
+         "type": "poison"
+        }
+       ],
+       "once": true
+      },
+      "duration": {
+       "until": "yourNextTurnEnd"
+      }
+     }
+    ],
+    "onSuccess": []
+   }
+  }
+ },
+ "a quiver's extra hits": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "bearer",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "1d6"
+        },
+        "type": "fire"
+       },
+       "uses": 12
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d6",
+   "addBonus": 2
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "hitDamage",
+       "dealtBy": "bearer",
+       "weaponOnly": false,
+       "damage": {
+        "amount": {
+         "dice": "3d6"
+        },
+        "type": "fire"
+       },
+       "uses": 16
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  }
+ },
+ "a flat damage bonus": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "dice": "1d4",
+        "bonus": {
+         "base": 2,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d4",
+   "addBonus": 1
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "damageBonus",
+       "amount": {
+        "dice": "3d4",
+        "bonus": {
+         "base": 4,
+         "add": []
+        }
+       }
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  }
+ },
+ "cold that strikes back": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "self": true
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "bonus": {
+        "base": 5,
+        "add": []
+       }
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "retaliate",
+       "damage": [
+        {
+         "amount": {
+          "bonus": {
+           "base": 5,
+           "add": []
+          }
+         },
+         "type": "cold"
+        }
+       ]
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addBonus": 5
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "self": true
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "bonus": {
+        "base": 15,
+        "add": []
+       }
+      }
+     },
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "retaliate",
+       "damage": [
+        {
+         "amount": {
+          "bonus": {
+           "base": 15,
+           "add": []
+          }
+         },
+         "type": "cold"
+        }
+       ]
+      },
+      "duration": {
+       "minutes": 60
+      }
+     }
+    ]
+   }
+  }
+ },
+ "thunder for moving": {
+  "activation": {
+   "cost": [
+    "action"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 5,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "moveDamage",
+       "damage": [
+        {
+         "amount": {
+          "dice": "1d8"
+         },
+         "type": "thunder"
+        }
+       ]
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d8"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 5,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "modifier",
+      "modifier": {
+       "kind": "moveDamage",
+       "damage": [
+        {
+         "amount": {
+          "dice": "3d8"
+         },
+         "type": "thunder"
+        }
+       ]
+      },
+      "duration": {
+       "minutes": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}
