@@ -144,6 +144,20 @@ class MonsterAltDamageReadTest {
     }
 
     @Test
+    fun `a charge longer than 30 feet is told like any other`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.when", "charge")) to
+            (listOf(ONE_D4_PIERCING) to null)
+
+        // When
+        val read = aMonsterWith("actions: [${bitesWith("{ when: charge, feet: 40, damage: $TWO_D4 }")}]")
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `more damage after a charge printing no feet is refused`() {
         // Given
         val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: missing, expected a number")
