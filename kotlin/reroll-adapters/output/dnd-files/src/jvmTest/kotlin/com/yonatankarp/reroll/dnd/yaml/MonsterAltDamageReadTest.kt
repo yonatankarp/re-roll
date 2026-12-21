@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 
 // An attack's damage on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied it takes the
 // place of the printed part of its type; on any other occasion it is told and left off, and the attack plays as printed.
+// A charge prints the feet moved first, a whole number of at least 1, which no other occasion may print.
 
 /** Bites at 5 feet, +2, for 1d4 Piercing and [more] beside it, with `altDamage` written as [alt]. */
 private fun bitesWith(alt: String, more: String = "") =
@@ -123,6 +124,104 @@ class MonsterAltDamageReadTest {
 
         // When
         val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: always, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `more damage after a charge of so many feet is told and the attack plays as printed`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.when", "charge")) to
+            (listOf(ONE_D4_PIERCING) to null)
+
+        // When
+        val read = aMonsterWith("actions: [${bitesWith("{ when: charge, feet: 20, damage: $TWO_D4 }")}]")
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `more damage after a charge printing no feet is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: missing, expected a number")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: charge, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `feet printed with more damage while not bloodied are refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage: unknown key \"feet\"")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: notBloodied, feet: 20, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `feet printed with more damage with advantage are refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage: unknown key \"feet\"")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: advantage, feet: 20, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charge of no feet is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: must be at least 1")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: charge, feet: 0, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charge of fewer than no feet is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: must be at least 1")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: charge, feet: -10, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charge of feet written as text is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: expected a number, found text")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: charge, feet: twenty, damage: $TWO_D4 }")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a charge of part of a foot is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.activation.resolution.altDamage.feet: must be a whole number")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${bitesWith("{ when: charge, feet: 2.5, damage: $TWO_D4 }")}]")
 
         // Then
         assertEquals(expected, actual)
