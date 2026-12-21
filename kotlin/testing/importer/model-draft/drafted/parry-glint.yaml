@@ -1,0 +1,40 @@
+sourceHash: 087518388afa061ae5aa9a3b7a48353b
+status: encoded
+notes: []
+entry:
+  id: ember-spells:spell/parry-glint
+  name: Parry Glint
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/wizard
+  castingTime: Reaction, which you take when you are hit by an attack roll
+  ritual: false
+  range: Self
+  components: V, S
+  duration:
+    until: yourNextTurnStart
+  text: You gain a +5 bonus to Armor Class until the start of your next turn.
+  automation: partial
+  activation:
+    cost:
+      - reaction
+      - slot
+    trigger:
+      hitByAttack: true
+    targeting:
+      self: true
+    resolution:
+      kind: automatic
+      damage: []
+      effects:
+        - kind: modifier
+          modifier:
+            kind: bonus
+            to: ac
+            amount:
+              bonus:
+                base: 5
+                add: []
+          duration:
+            until: yourNextTurnStart

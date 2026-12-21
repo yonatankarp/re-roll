@@ -1,0 +1,33 @@
+package com.yonatankarp.reroll.importer.json
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A model's answer read as strict JSON, and a value written back on one line as a request sends it.
+class JsonValueTest {
+    @Test
+    fun `strict JSON is read with a name given twice taking its last value in its first place`() {
+        // Given
+        val answers = listOf("""{"b":1,"a":[true,null,"x",2.5],"b":3}""", """ "hello" """, "[1e3, -0.5]")
+        val expected = listOf("""{"b":3,"a":[true,null,"x",2.5]}""", "\"hello\"", "[1000,-0.5]")
+
+        // When
+        val actual = answers.map { jsonValue(it)?.let(::jsonLine) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an answer that is not strict JSON is none`() {
+        // Given
+        val answers = listOf("hello", """{"x":1,}""", "{}x", "", "{a:1}")
+        val expected = List(answers.size) { null }
+
+        // When
+        val actual = answers.map(::jsonValue)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

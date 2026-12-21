@@ -1,0 +1,37 @@
+EXTRA KEY ember-spells ghost-spell
+ember-dart [partial] Affects 1 enemy creature(s) within 60 feet. Each target makes one Dexterity saving throw. On a failure: 2d6 fire damage. On a success: half damage. upcast {"perSlotLevel":{"addDice":"1d6"}}
+glow-bolt [partial] Affects 1 enemy creature(s) within 120 feet. One spell attack roll per target. On a hit: 1d10 radiant damage. On a miss: nothing. cantrip {"perTier":{"addDice":"1d10"}}
+swift-mend [partial] Affects 1 ally creature(s) within 60 feet. No roll. Each target regains 1d4 + the caster's spellcasting modifier hit points.
+hissing-rebuke [partial] Affects 1 enemy creature(s) within 60 feet. Each target makes one Dexterity saving throw. On a failure: 2d10 fire damage. On a success: half damage.
+DIFFERS ember-spells parry-glint: the rules file's mechanics aren't what the encoding builds
+parry-glint [partial] Affects the caster. No roll. Each target adds 5 to ac for the spell's duration.
+DROPPED ember-spells warding-word: mechanics dropped: casting time isn't supported yet
+DROPPED ember-spells ember-smite: mechanics dropped: casting time isn't supported yet
+DROPPED ember-spells slow-rite: mechanics dropped: casting time isn't supported yet
+DIFFERS ember-spells blessed-aim: the rules file's mechanics aren't what the encoding builds
+blessed-aim [partial] Affects 3 ally creature(s) within 30 feet. No roll. Each target adds 1d4 to attacks for the spell's duration.
+REJECTED ember-spells self-burst: The range is Self, so the target must be self or an area around the caster.
+REJECTED ember-spells empty-boon: A bonus effect has no amount.
+REJECTED ember-spells number-boon: The bonus 3 doesn't appear in the spell's text.
+REJECTED ember-spells missing-dice: The dice 3d8 don't appear in the spell's text. The damage type cold doesn't appear in the spell's text.
+REJECTED ember-spells upcast-dice: The dice 3d6 don't appear in the spell's text.
+REJECTED ember-spells wrong-save: The con saving throw doesn't appear in the spell's text.
+REJECTED ember-spells no-attack: The spell's text doesn't mention an attack.
+REJECTED ember-spells lasting-burn: Damage that lasts over several turns can't be encoded.
+REJECTED ember-spells nothing-done: The encoding does nothing.
+REJECTED ember-spells cleansing-light: The effect cure can't be encoded yet.
+REJECTED ember-spells steady-mind: The effect modifier can't be encoded yet.
+REJECTED ember-spells keen-checks: A bonus to ability checks can't be encoded yet.
+REJECTED ember-spells short-boon: A bonus must last as long as the spell.
+REJECTED ember-spells extra-key: Unrecognized key: "note"
+hand-fire [full] mechanics written by hand
+REJECTED ember-spells hand-text: Mechanics written by hand must play, so automation can't be text. Mechanics need an activation, or why the spell needs none.
+REJECTED ember-spells hand-dice: The dice 4d6 don't appear in the spell's text.
+REJECTED ember-spells hand-extra: Unrecognized key: "foo"
+mended-ward [partial] Affects the caster. No roll. Each target gains 1d10 temporary hit points.
+mind-spark [partial] Affects 1 enemy creature(s) within 60 feet. Each target makes one Intelligence saving throw. On a failure: 1d6 psychic damage. On a success: nothing.
+REJECTED ember-spells glare-shot: The effect cure can't be encoded yet.
+knack-boon [partial] Affects 1 ally creature(s) within 30 feet. No roll. Each target adds the caster's spellcasting modifier to attacks for the spell's duration.
+REJECTED ember-spells ember-dart: The dice 2d6 don't appear in the spell's text. The damage type fire doesn't appear in the spell's text. The dex saving throw doesn't appear in the spell's text.
+ember-spells: 38 spells, 9 encoded (partial), 1 with mechanics written by hand, 1 text only, 2 rules files differing, 4 with no key: ember-ward faded-ward plain-ward quiet-word
+25 problems

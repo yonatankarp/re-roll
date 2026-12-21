@@ -1,0 +1,44 @@
+sourceHash: e6e16d8369aae2ff4156427f3be960db
+status: encoded
+notes: []
+entry:
+  id: ember-spells:spell/knack-boon
+  name: Knack Boon
+  level: 1
+  school: enchantment
+  classes:
+    - fixture:class/cleric
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature adds your spellcasting ability modifier to its attack rolls for
+    the duration.
+  automation: partial
+  activation:
+    cost:
+      - action
+      - slot
+    targeting:
+      creatures: 1
+      range: 30
+      side: ally
+    resolution:
+      kind: automatic
+      damage: []
+      effects:
+        - kind: modifier
+          modifier:
+            kind: bonus
+            to: attacks
+            amount:
+              bonus:
+                base: 0
+                add:
+                  - kind: spellMod
+          duration:
+            concentration: true
+            minutes: 1

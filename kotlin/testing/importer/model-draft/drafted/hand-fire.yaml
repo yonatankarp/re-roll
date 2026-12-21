@@ -1,0 +1,18 @@
+sourceHash: 4a361545e0920179486bc0fbcd38502d
+status: textOnly
+notes: []
+entry:
+  id: ember-spells:spell/hand-fire
+  name: Hand Fire
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking 3d6 Fire damage on a
+    failed save or half as much on a success.
+  automation: text

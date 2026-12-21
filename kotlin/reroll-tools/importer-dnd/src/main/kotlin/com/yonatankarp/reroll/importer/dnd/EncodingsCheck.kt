@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.draft.Checked
+import com.yonatankarp.reroll.importer.json.jsonLine
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.value.same
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
@@ -16,9 +17,11 @@ class EncodingsReport(lines: List<String>, val problems: Int) {
  * its [text] that can be read is checked, built and read as D&D reads a spell, and compared with its rules file under
  * [rules] (`<slug>.yaml`) where there is one, since the encodings are their source. A key no spell has, an encoding
  * rejected, a spell D&D does not read, a rules file whose mechanics are not what the encoding builds, and an encoding
- * in the model's format that builds no mechanics are each a problem; a spell with no key is counted.
+ * in the model's format that builds no mechanics are each a problem; a spell with no key is counted. Asked to [show],
+ * it also tells each spell that passed as its encoding plays it, in plain English with its scaling, and the slugs
+ * with no key.
  */
-fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: File): EncodingsReport {
+fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: File, show: Boolean): EncodingsReport {
     val sources = SpellImportKind.split(text)
     val lines = mutableListOf<String>()
     var problems = 0
@@ -26,7 +29,7 @@ fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: 
     var hand = 0
     var textOnly = 0
     var differ = 0
-    var missing = 0
+    val missing = mutableListOf<String>()
     for ((key) in encodings.entries) {
         if (sources.none { it.slug == key }) {
             lines += "EXTRA KEY $book $key"
@@ -37,7 +40,7 @@ fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: 
         if (source.problem != null) continue
         val value = encodings[source.slug]
         if (value == null) {
-            missing += 1
+            missing += source.slug
             continue
         }
         val check = SpellImportKind.validateProvided(value, source)
@@ -74,9 +77,18 @@ fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: 
             text -> textOnly += 1
             else -> encoded += 1
         }
+        val automation = entry.textAt("automation")
+        val encoding = ((check as? Checked.Passed)?.encoding as? Value.Mapping)?.mapAt("encoding")
+        if (show && isHand) {
+            lines += "${source.slug} [$automation] mechanics written by hand"
+        } else if (show && encoding != null) {
+            val scaling = listOf("upcast", "cantrip").filter { entry.isSet(it) }.joinToString("") { " $it ${jsonLine(checkNotNull(entry[it]))}" }
+            lines += "${source.slug} [$automation] ${describeEncoding(encoding)}$scaling"
+        }
     }
+    val unkeyed = if (show && missing.isNotEmpty()) ": ${missing.joinToString(" ")}" else ""
     lines += "$book: ${sources.size} spells, $encoded encoded (partial), $hand with mechanics written by hand, $textOnly text only, " +
-        "$differ rules files differing, $missing with no key"
+        "$differ rules files differing, ${missing.size} with no key$unkeyed"
     lines += if (problems == 0) "ok: 0 rejected, 0 dropped, no extra keys" else "$problems problems"
     return EncodingsReport(lines, problems)
 }

@@ -498,6 +498,94 @@ from srd52) and the 4 reports identical, and every summary line. `--check` again
 identical output, World of Warcraft's one `DIFFERS` (serpent-sting, its rules file not what its encoding builds) in
 both. `conditions.json` and `new-spells.json` in `books/encodings` have no spell text and were not run.
 
+## Slice 24: the model
+
+`draft` without `--encodings` asks a model for each spell's encoding, as the oracle did.
+
+In the importer, naming no rule system:
+
+- `importer.model`: the port, `ModelClient` (`ModelRequest`: system prompt, prompt, JSON schema, tokens, temperature,
+  seed; `ModelResponse`: text and finish reason), a model that cannot be asked throwing a `ModelFailure`; and its
+  adapter, `LlamaClient`, a llama-server's `/v1/chat/completions` asked with the request as `json_schema` response
+  format, strict, the first choice its answer (no content an empty answer, no reason `unknown`), a server off this
+  machine refused unless `allowRemote` (`isLoopbackUrl`: `127.0.0.1`, `localhost` or `[::1]`), one silent for 15
+  minutes given up, and a reply refused when it is not JSON or no chat completion (a choice at least, each with a
+  reason and a message whose content are text or null, and a count of the tokens taken).
+- `importer.draft`: `runJob`, a `ModelJob` (prompts, schema, tokens, the check of an answer as a `Checked` and one
+  `JobReview`) asked up to three times from seed 42 at 0.2, each attempt after the first told the last one's problems
+  in the oracle's words; an answer cut off, not JSON or rejected has problems, one taken is reviewed where the review
+  applies (from the same seed, 250 tokens, temperature 0), its `Verdict` passing it, telling a problem, or unreadable
+  (as is a verdict cut off), which is a problem too. `ImportKind.job` gives a source's job; `importSource` asks it for
+  each source no reviewed entry lends to when no encodings are given (`SourceRequest.encodings` null), and a source
+  whose three attempts failed is told in its notes as `mechanics rejected after 3 attempts: <the last problems>`; a
+  model that cannot be asked stops the run.
+- `importer.json`: `jsonValue`, an answer read as strict JSON (kotlinx-serialization-json; a name given twice takes its
+  last value in its first place, as `JSON.parse` does), and `jsonLine`, a value on one line as `JSON.stringify` writes
+  it.
+
+D&D's part, `spellJob`: the oracle's system prompt, examples, review system prompt and review prompt, verbatim (they
+hold no book text; the examples are the format's own); the prompt the spell's name, range, duration as one line of
+JSON and text; 500 tokens; an answer checked as an encoding written ahead of time in the model's format is
+(`checkEncoding`, slice 23: read by `dnd-files`, then the text and shape checks; mechanics written by hand are not the
+model's to give); the review, named `mechanics`, applying where the answer encodes something, shows the spell's rules
+before any higher-level slot or cantrip upgrade and the encoding in plain English (`describeEncoding`), and counts a
+difference only where its quote's words are in the spell's text (a verdict is exactly `{differences: [{quote,
+problem}]}`, three at most, else unreadable). The two schemas are the oracle's, committed as data and not rebuilt:
+the draft's, `spell-draft-schema.json.gz` (`JSON.stringify` of the oracle's model schema, 7.6 MB, its subschemas inlined
+as the oracle sent it, so gzipped: 221 KB; SHA-256 of the JSON `dff04123…c057`), and the verdict's,
+`spell-verdict-schema.json`.
+
+`draft --check --show` is the books skill's `SHOW=1`: each spell that passed told as its encoding plays (`<slug>
+[<automation>] <plain English>`, with ` upcast <json>` and ` cantrip <json>` where set, or `mechanics written by
+hand`), and the slugs with no key after the counts; a flag where the script read the environment.
+
+The command: `--server <url>` (default `http://127.0.0.1:8181`) and `--allow-remote`, as before. A server off this
+machine without `--allow-remote` is refused once the rules and encodings are read, as the oracle made its client
+there, even when encodings are given.
+
+Deliberate differences:
+
+- **A rejected answer's problems carry no path.** The oracle told each schema issue after its path (`encoding: …`) and
+  each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
+  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
+  where the reader refuses an answer its words differ from the schema library's, as in slice 23.
+- **The review's prompt is made from the answer as checked**, the encoding shaped as slice 23 shapes it, where the
+  oracle parsed the answer's text again with the same schema; the same encoding either way.
+- **What no import reads is left out**: the job's id, kind, spoiler terms and fallback (always none), a review that
+  passes when unreadable, the default review prompt (`REVIEW_SYSTEM`: the import's review names its own), several
+  reviews, and the tokens and time each answer took (no import reads them; the eval, slice 13, will).
+- **A failure is told, not thrown at the player.** A server off this machine, one that cannot be reached, is silent,
+  refuses, or replies with no chat completion is told in a line on the error stream, exit 1, where the oracle stopped
+  with a stack trace. A reply that is no chat completion is told without the schema library's list of what is
+  missing. A connection refused is told as `llama-server at <url> can't be reached: …`, where the oracle's was the
+  runtime's `fetch failed`.
+- **Loopback is read by `java.net.URI`**, so a loopback address spelled otherwise (`127.1`, `[0:0:0:0:0:0:0:1]`),
+  which the URL standard rewrote to one the oracle took, is refused: stricter, never looser.
+- **`--check` needs `--encodings`**, exit 2 with the usage, now that `draft` alone is the model's.
+
+Tests: `ModelImportTest` (the made-up scroll kind drafted by a fake model through `importSource`: every branch of the
+run, an answer whose review is not JSON then one passed, one cut off, one not JSON and one rejected, one passed for a
+scroll the reader refuses, a review with a problem, one cut off and an answer not reviewed; the drafts, summary and
+every request sent compared with the oracle's `scrolls-model.ts` over the same answers; and a model that cannot be
+asked stopping the run), `LlamaClientTest` (the oracle's own table of addresses, the request's body as the oracle
+sends it, through a llama-server faked on this machine, the replies read and refused, a timeout rounded to seconds,
+a server gone), `JsonValueTest`, `ModelDraftCommandTest` (the invented spell book drafted by the command with a fake
+model giving the answers the oracle's `model-draft.ts` gave its own command through a fake llama-server: every draft,
+the output and every request, 90, the prompts with the encodings in plain English among them; the server and
+`--allow-remote` handed to the client; a server off this machine and a model that cannot be asked, exit 1),
+`EncodingWordsTest` (eight invented encodings, every branch of the plain English, from the oracle's
+`describeEncoding`), `EncodingsCheckTest`'s `--show` over the book and the clean one (the books skill's script run with
+`SHOW=1` over the same setup as `encodings.sh`), and `DraftCommandTest`'s refusals.
+
+**Checked over the books** (replay): no recorded model answers exist in the books (`books/import`, `books/audit` and
+the save-book skill hold none), so the four books with spell encodings and a spell text (Heroes of Faerûn, the
+Player's Handbook, Tasha's, World of Warcraft) were drafted with no encodings by the oracle and by the port, each into
+a shelf of its own over `ts-final`'s plugins, against one fake llama-server on this machine (Node) that answers each
+spell with its encoding from the book's encodings file (`{encoding: null}` for one written by hand or none) and passes
+every review, both through their real llama clients: all 500 drafts (19, 391, 21, 69) and the 4 reports identical, the
+command's output identical, and every request's body (249 over the four books, 220 asking for an encoding and 29 reviews)
+identical byte for byte by SHA-256, the 7.6 MB schema among them.
+
 ## Slice 10, first part: families, links and the SRD's originals
 
 D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
@@ -1179,10 +1267,8 @@ may cast more than one of them), each draft the spell's new encoding; no srd52 s
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
 - Slice 20.
-- Slice 24: the llama client and `importSource`'s model path (`draft` without `--encodings`), with the verifier's
-  plain English of an encoding (`describeEncoding`), which `--check`'s `SHOW=1` printed.
-- Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
-  the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
+- Slice 13 (eval): it runs `importSource` through the model over the SRD's spells; slices 22 to 24 are in, so it waits
+  only on the run's content (R2). It will want each answer's tokens and time, which `ModelResponse` leaves out.
 - `RulesRead` handing an entry as its file writes it (asked of the rules session), so `writtenEntries` need not read
   the plugins a second time.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

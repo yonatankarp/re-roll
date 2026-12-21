@@ -1,0 +1,30 @@
+package com.yonatankarp.reroll.importer.json
+
+import com.yonatankarp.reroll.importer.value.Value
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+
+/** The value [text] writes as strict JSON, a name given twice taking its last value; null where it is not JSON. */
+fun jsonValue(text: String): Value? = try {
+    valueOf(Json.parseToJsonElement(text))
+} catch (_: SerializationException) {
+    null
+} catch (_: IllegalArgumentException) {
+    null
+}
+
+private fun valueOf(element: JsonElement): Value = when (element) {
+    JsonNull -> Value.Null
+    is JsonPrimitive -> when {
+        element.isString -> Value.Text(element.content)
+        else -> element.booleanOrNull?.let(Value::Flag) ?: Value.Number(element.content.toDouble())
+    }
+    is JsonArray -> Value.Sequence(element.map(::valueOf))
+    is JsonObject -> Value.Mapping(element.entries.map { (name, item) -> name to valueOf(item) })
+}

@@ -40,7 +40,7 @@ private fun checkMechanics(provided: Value.Mapping, slug: String, facts: SpellFa
 
 // The model's format: its targeting and resolution read as a spell's activation, then held to the spell's text before
 // any higher-level slot or cantrip upgrade, and to the shapes the format plays.
-private fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Checked {
+internal fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Checked {
     if (provided !is Value.Mapping) return Checked.Rejected(listOf("An encoding must be a map."))
     val outer = unrecognized(provided, setOf("encoding"))
     val encoding = when (val written = provided["encoding"]) {

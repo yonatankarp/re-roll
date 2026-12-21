@@ -1,0 +1,18 @@
+sourceHash: 1a439ce09848e734c0f203ee03592b37
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+  - "mechanics rejected after 3 attempts: : The encoding does nothing."
+entry:
+  id: ember-spells:spell/nothing-done
+  name: Nothing Done
+  level: 1
+  school: illusion
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration: instantaneous
+  text: A creature hears a faint bell.
+  automation: text

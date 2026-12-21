@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 // A book's text drafted by a rule system's import kind.
 class SourceImportTest {
     private fun aRequest(plugin: String, folder: String) = SourceRequest(
-        createTempDirectory("books").toFile(), BestiarySystem(), plugin, folder, "", emptyList(), { null }, emptyMap(), { _, _ -> },
+        createTempDirectory("books").toFile(), BestiarySystem(), plugin, folder, "", emptyList(), { null }, emptyMap(), AnsweringModel(emptyList()), { _, _ -> },
     )
 
     @Test
