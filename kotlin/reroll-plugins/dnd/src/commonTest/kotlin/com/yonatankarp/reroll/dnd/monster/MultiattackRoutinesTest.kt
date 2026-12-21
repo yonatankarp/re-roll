@@ -56,14 +56,14 @@ class MultiattackRoutinesTest {
     }
 
     @Test
-    fun `with more counted than the multiattack makes an attack named beside them is made alone as often`() {
+    fun `with more counted than the multiattack makes an attack named beside them is made once after them`() {
         // Given
         val beast = aBeast(
             3, "Bite", "Claw", "Sting",
             text = "Multiattack. The beast makes two Bite attacks and two Claw attacks, using Sting too.",
         )
-        val counted = listOf(place(0), place(0), place(1), place(1))
-        val expected = mapOf(place(0) to counted, place(1) to counted, place(2) to List(3) { place(2) })
+        val routine = listOf(place(0), place(0), place(1), place(1), place(2))
+        val expected = mapOf(place(0) to routine, place(1) to routine, place(2) to routine)
 
         // When
         val actual = beast.stats().routines
@@ -73,10 +73,14 @@ class MultiattackRoutinesTest {
     }
 
     @Test
-    fun `with no room left an attack named beside the counted ones is made alone as often`() {
-        // Given
-        val beast = aBeast(2, "Bite", "Claw", text = "Multiattack. The beast makes two Bite attacks and uses Claw.")
-        val expected = mapOf(place(0) to listOf(place(0), place(0)), place(1) to listOf(place(1), place(1)))
+    fun `with no room left an attack used beside the counted ones is made once after them`() {
+        // Given: the vampire's shape, its Bite an attack here
+        val beast = aBeast(
+            2, "Grave Strike", "Bite",
+            text = "Multiattack. The vampire makes two Grave Strike attacks and uses Bite.",
+        )
+        val routine = listOf(place(0), place(0), place(1))
+        val expected = mapOf(place(0) to routine, place(1) to routine)
 
         // When
         val actual = beast.stats().routines
@@ -210,6 +214,97 @@ class MultiattackRoutinesTest {
 
         // When
         val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an alternative to one counted attack is made in its place`() {
+        // Given: the canoloth's shape
+        val beast = aBeast(
+            2, "Bite", "Claw", "Tongue",
+            text = "Multiattack. The canoloth makes one Bite or Tongue attack and one Claw attack.",
+        )
+        val counted = listOf(place(0), place(1))
+        val expected = mapOf(place(0) to counted, place(1) to counted, place(2) to listOf(place(2), place(1)))
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the counted attack is the one the count names even when its alternative is printed first`() {
+        // Given
+        val beast = aBeast(
+            2, "Tongue", "Claw", "Bite",
+            text = "Multiattack. The canoloth makes one Bite or Tongue attack and one Claw attack.",
+        )
+        val counted = listOf(place(1), place(2))
+        val expected = mapOf(place(0) to listOf(place(1), place(0)), place(1) to counted, place(2) to counted)
+
+        // When
+        val actual = beast.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an alternative to the last counted attack is made in its place after the others`() {
+        // Given: the drow house captain's shape
+        val drow = aBeast(
+            3, "Scimitar", "Whip", "Hand Crossbow",
+            text = "Multiattack. The drow makes two Scimitar attacks and one Whip or Hand Crossbow attack.",
+        )
+        val counted = listOf(place(0), place(0), place(1))
+        val expected = mapOf(
+            place(0) to counted,
+            place(1) to counted,
+            place(2) to listOf(place(0), place(0), place(2)),
+        )
+
+        // When
+        val actual = drow.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an alternative sharing the count is made as often as the count`() {
+        // Given
+        val bugbear = aBeast(
+            2, "Javelin", "Morningstar",
+            text = "Multiattack. The bugbear makes two Javelin or Morningstar attacks.",
+        )
+        val expected = mapOf(place(0) to listOf(place(0), place(0)), place(1) to listOf(place(1), place(1)))
+
+        // When
+        val actual = bugbear.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each of a list of alternatives sharing the count is made as often as the count`() {
+        // Given
+        val gnoll = aBeast(
+            2, "Bite", "Spear", "Longbow",
+            text = "Multiattack. The gnoll makes two Bite, Spear, or Longbow attacks.",
+        )
+        val expected = mapOf(
+            place(0) to listOf(place(0), place(0)),
+            place(1) to listOf(place(1), place(1)),
+            place(2) to listOf(place(2), place(2)),
+        )
+
+        // When
+        val actual = gnoll.stats().routines
 
         // Then
         assertEquals(expected, actual)

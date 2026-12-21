@@ -28,9 +28,9 @@ private fun immuneTo(vararg types: DamageType) =
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
-// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
-// the condition immunities, the ape's Rock that recharges, the creature type (other passives, speeds, size and the rest
-// arrive with the slices that read them).
+// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the condition immunities, the ape's Rock
+// that recharges, the creature type (other passives, speeds, size and the rest arrive with the slices that read them; the
+// xorn's Charge, a move straight toward an enemy it senses, is left out of the YAML until such a move plays).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -118,7 +118,7 @@ object SrdMonsters {
         speed = 20,
         damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
-        bonusTactics = setOf(Tactic.Dash),
+        bonusTactics = emptySet(),
         creatureType = Monster.CreatureType.Elemental,
         conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
     )

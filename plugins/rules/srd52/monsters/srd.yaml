@@ -31055,11 +31055,7 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
-    # Charge (its Speed or Burrow Speed straight toward an enemy it can sense) plays as a Bonus Action Dash, which may go
-    # in any direction (stronger than printed): held because reroll-plugins/dnd's SrdMonsters pins this Dash.
-    - kind: bonusTactics
-      tactics:
-        - dash
+    # shortcut: charge: the bonus move straight toward a sensed enemy is left out until such a move plays (weaker); a free Dash would play stronger.
     - kind: moveThrough
       walls: true
       costly: false
