@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q4vn-1a22` |
-| Rounds | 3 |
+| Rounds | 4 |
 
 ## Round 1: 2 blocking, sent back to the build
 
@@ -116,3 +116,53 @@ The code and workflow changes do what the plan asks. The Kotlin release builds f
 
 - **Comment above compose.desktop still describes DMG/MSI/DEB/RPM via packageDistributionForCurrentOS** (`kotlin/reroll-app/desktop/build.gradle.kts`): Plan step 1 says to rewrite this comment to say that createDistributable builds the app folder with its runtime bundled (build/compose/binaries/main/app/), and that the release zips or tars it unsigned. Lines 200–202 still name packageDistributionForCurrentOS and the four installer formats, which no longer exist.
 - **Docs and README still describe installers that are downloaded and hash-checked** (`kotlin/docs/architecture.md`): Lines 101 and 146 of architecture.md still say installers are downloaded and their hashes checked. The root README tells readers to run packageDmg, packageMsi, packageDeb or packageRpm. The ci.yml `installers` input text says 'installers'. Plan step 9 asks for the archives and the browser-based update to be described instead.
+
+## Round 1: 4 blocking, sent back to the build
+
+2026-12-21 15:27:28 UTC · strong (high), opus
+
+The code, workflow and script changes do what the plan describes. Each OS now gets one zip or tar.gz, built and smoke-tested on that OS. Installer formats are gone, the update offer opens the release page, and nothing in TypeScript or Tauri changed. Two things block it: nothing shows that the #294 comment and close (AC8) were done, and the committed update screenshots weren't re-recorded after the offer's text changed. The generated class docs and parts of the hand-written docs still describe the old installer updater.
+
+### Acceptance criteria
+
+- ✓ **AC1**: kotlin-release.yml: every matrix entry runs createDistributable. The Archive step writes one .zip (macOS/Windows) or .tar.gz (Linux) per platform and fails unless dist/ holds exactly one such file. build.gradle.kts no longer sets targetFormats, and the uploads are archives-*. The platforms are the same four as before.
+- ✓ **AC2**: The Windows smoke step unpacks with Expand-Archive and runs Re-roll/Re-roll.exe under timeout 120, with JAVA_HOME unset and Java dropped from PATH. Main.kt's reroll.smoke makes the game exit after 5s.
+- ✓ **AC3**: The macOS smoke steps unpack with ditto -x -k and run Re-roll.app/Contents/MacOS/Re-roll. The app stays unsigned like the DMG, and the release notes keep the same Open Anyway steps.
+- ✓ **AC4**: The ubuntu-22.04 smoke step runs tar -xzf, then xvfb-run Re-roll/bin/Re-roll. The release notes say it works on any distribution.
+- ✓ **AC5**: Save and settings locations are unchanged, and the archive carries only the packs resources. The existing desktop jvmTest suite covers the save folders, as the plan intends.
+- ✓ **AC6**: Archive and smoke steps run in the installers job, and publish/preview still need it, so a failure on any OS publishes nothing.
+- ✓ **AC7**: The smoke step checks THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common folder. The packs Sync that bundles content and narration is unchanged.
+- ✗ **AC8**: Nothing in the change shows the #294 comment, the leftovers issue or the close (plan step 10), and I couldn't check them.
+- ✓ **AC9**: The diff doesn't touch release.yml, app/, engine/ or any TypeScript.
+
+### Planned tests
+
+- ✓ **InstallUpdateTest: the release page of the update chosen is shown**: InstallUpdateTest checks that computer.shown == listOf(update).
+- ✓ **InstallUpdateTest: a release page shown is told as handed over**: InstallUpdateTest
+- ✓ **InstallUpdateTest: a page the system cannot open is told with what it said**: InstallUpdateTest uses Computer(opened = failure("xdg-open was not found")) and expects Installed.Failed.
+- ✓ **InstallUpdateTest: choosing an update downloads nothing**: Dropped as the plan allows, because ReleaseSource.download was removed.
+- ✓ **InstallUpdateTest: delete tampered and download-failure tests**: Both deleted.
+- ✓ **CheckForUpdateTest: LINUX_X64 in 'a release with no installer for this machine offers nothing'**: CheckForUpdateTest updated.
+- ✓ **ThisComputerTest: each system is told its platform**: Covers macOS aarch64/x86_64, Windows amd64/aarch64, Linux amd64→LINUX_X64, Linux aarch64→null and FreeBSD.
+- ✓ **ThisComputerTest: the release page is opened with the system's opener**: Checks open, explorer and xdg-open each with the tag page URL.
+- ✓ **ThisComputerTest: an opener that answers non-zero fails with what it answered**: Linux opener answering 3 gives "xdg-open answered 3".
+- ✓ **ThisComputerTest: an opener that cannot start fails with its message**: Present.
+- ✓ **ThisComputerTest: releasePageOf rejects a url that is not a release download**: assertFailsWith<IllegalArgumentException>
+- ✓ **github-releases tests and JSON fixtures updated to linux-x86_64**: LatestJsonTest uses .zip/.tar.gz and LINUX_X64. GitHubReleasesTest's download tests were rewritten against latest().
+- ✓ **ui-compose fixtures/Updates.kt urls to .zip/.tar.gz**: RE_ROLL_1_2 now points at a .zip.
+- ≠ **Update offer view tests and recorded fixtures updated to new text**: UpdateOfferTest, UpdateHolderTest, R2ReadAloudTest and UpdatePicturesTest use the new text, but the committed baseline PNGs (update-offered/installing/refused-*) weren't re-recorded.
+
+### Blocking
+
+- **Update screenshot baselines not re-recorded after the offer's text changed** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`): UpdatePicturesTest compares update-offered-*, update-installing-* and update-refused-* with committed PNGs when CI verifies. This change rewrites every one of those screens: the body text, the Install→Download label, "Opening the page of…", and "The download page couldn't be opened." The diff has no binary changes to those PNGs. Plan step 6 says to update the view's recorded fixtures, so CI's picture check will fail. Re-record them the CI way (on Linux) and commit them.
+- **AC8 / R10 / R11 GitHub issue work not shown**: Plan step 10 has two parts. First, open or reuse an issue for the licence-field and narration-notice leftovers. Second, comment on #294 with the decision and that link, then close #294. Nothing in the change shows either was done, and I couldn't check with gh. It has to happen, and be confirmed with `gh issue view 294 --json state,comments`, before the ticket counts as done.
+- **AC8 is missing**: Nothing in the change shows the #294 comment, the leftovers issue or the close (plan step 10), and I couldn't check them.
+- **Update offer view tests and recorded fixtures updated to new text is changed**: UpdateOfferTest, UpdateHolderTest, R2ReadAloudTest and UpdatePicturesTest use the new text, but the committed baseline PNGs (update-offered/installing/refused-*) weren't re-recorded.
+
+### Suggestions
+
+- **Docs still describe the old installer updater; the ThisMachine table row lost two columns** (`kotlin/docs/architecture.md`): In the edited ThisMachine row (~line 1872), the `built | [U6 in detail][u6]` columns are gone, so the row has fewer cells than the table. The ReleaseSource row still lists `download`/`Downloaded`. These are stale too: docs/classes/* (handOver, download, Downloaded, LINUX_X64_DEB), engine-slices.md §50 (lines 11390-11394), and ui-slices.md lines 2096-2110, 2172 and 4688, which still quote "Install it now? The game closes while the installer runs." and describe msiexec/DMG hand-over. Run `:reroll-tools:architecture:generate` and fix the hand-written U6 bullets.
+- **Tests for the still-used opened()/opening() helpers were deleted** (`kotlin/reroll-app/desktop/src/jvmTest/kotlin/com/yonatankarp/reroll/desktop/ThisComputerTest.kt`): `an opener that ends at once is heard answering whether it worked` and `the system's installer runs with its output let go` covered `opened` and `opening`. `showRelease` still uses both, and neither changed. The plan's list of rewritten tests doesn't name them, but nothing replaces them, so that coverage is lost. Keep both, renamed for the opener.
+- **Windows non-zero exit is ignored, which differs from the plan** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): The plan said to fail on any non-zero exit. The code ignores non-zero answers on Windows, with a comment that explorer returns 1 even when the page opened. That's a reasonable, tested departure. Mention it in the merge or the plan notes so it isn't taken for a slip.
+- **New HandedOver → OK → Quiet path is untested** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/update/UpdateHolder.kt`): `later()` now puts away the HandedOver letter. No UpdateHolderTest or UpdateOfferTest checks that pressing OK on "The download page is open in your browser." brings back the shelf.
+- **Leftover stale comments in the test fixtures** (`kotlin/reroll-application/usecase/src/commonTest/kotlin/com/yonatankarp/reroll/application/fixtures/Releases.kt`): Releases.kt keeps a KDoc ("The bytes of an installer that downloaded…") with nothing under it. ReleaseShelf's KDoc still mentions `[downloaded]` and the installers asked for. The UpdatePicturesTest KDoc still says "installer being fetched". Remove or reword them.
