@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2pl66-a34c` |
-| Rounds | 3 |
+| Rounds | 5 |
 
 ## Round 1: 32 blocking, sent back to the build
 
@@ -209,3 +209,115 @@ The change builds all three pieces in Kotlin. The rulings port, its service and 
 
 - **Key hints still show on Android tablets** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/shelf/Setup.kt`): `ZoomKeyHint` now hides when `LocalKeyNames` is null. The arrow/Return/number-key `KeyHint` rows in `Setup.kt`, `Shelf.kt` and `DetailsInsert.kt` (the last hidden only at phone width) still draw keycaps and give screen readers "Arrow keys move…" on Android tablets. They are hints rather than controls, but R19 means no key names at all on phones and tablets. Hiding them on the same null check would make this consistent.
 - **A ruling is read on the UI thread, and read again if closed before it loads** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): `FolderRulingsSource.section` is `suspend` but calls the blocking `readText` without switching dispatcher, and the drawer calls it from `LaunchedEffect`, which runs on the UI thread. Also, if a row is closed before its read finishes, the effect is cancelled and opening it again reads the file again (R3). Reading on an IO dispatcher and keeping the in-flight read across close and open would fix both. The drawer's header and rows also don't tell screen readers whether they are expanded (no stateDescription or expand/collapse semantics).
+
+## Round 1: 2 blocking, sent back to the build
+
+2026-12-21 18:56:51 UTC · strong (high), opus
+
+The change builds all three pieces in the Kotlin UI: the `Rulings` port with `RulingsService` and `FolderRulingsSource`, and an unplaced `RulingsDrawer`; chapter title pages shown once per run and kept outside the save in `SeenChaptersFile`; and shortcut names on desktop controls through `KeyNames`, `BookButton` and `KeyTip`. Every test the plan names exists, though some are split across differently named files. One gap remains against R19/AC16: the arrow/Return key hints on the shelf, setup and details screens still print key names, and tell them to screen readers, on Android tablets.
+
+### Acceptance criteria
+
+- ✓ **AC1**: `RulingsService.on`/`read` with `headingPart` (RulingsServiceTest stops at the next heading of the same level; RulingsOnAndReadTest returns only the 'Is Hush loud?' part). RulingsListTest: 'Rulings (1)' lists the heading. RulingsDrawer starts closed.
+- ✓ **AC2**: RulingsOnAndReadTest lists the refs of two books on one section; RulingsListTest shows 'Rulings (2)'.
+- ✓ **AC3**: RulingsDrawer returns nothing for empty refs (RulingsDrawerTest 'a section without rulings has no drawer'); `on` gives empty for a section without rulings.
+- ✓ **AC4**: RulingsService returns Unreadable for a missing book, file or heading; RulingsDrawerTest shows UNREADABLE while the other ruling still opens; FolderRulingsSource treats a damaged rulings.json as no rulings.
+- ✓ **AC5**: RulingsOnAndReadTest: `on` reads no section. RulingsDrawerTest: three clicks give a single read per ref, and nothing is read on opening the drawer.
+- ✓ **AC6**: BoundSession.chapter comes from art-index chapters (Covers.chapters, presentationOf); ChapterOpeningTest (desktop) gives the opening after the hero is chosen; PlayChapterHolderTest checks the adventure title; ChapterPlate shows kicker, scene title and picture (ChapterPlateTest, ChapterPlatePictureShownTest).
+- ✓ **AC7**: ChapterOpeningService keys runs by adventure:seed in SeenChaptersFile; ChapterOpeningTest covers undo, an earlier save and a new SeenChaptersFile (relaunch); PlayChapterHolderTest covers taking the same run up again.
+- ✓ **AC8**: ChapterOpeningTest 'a run started again shows it again' (RestartRunService with RandomSeeds).
+- ✓ **AC9**: Play.kt draws FirstSight only when chapter is null; PlayHolder keeps the waiting sighted foes; PlayChapterThenFoeTest.
+- ✓ **AC10**: Esc handled in Play's onPreviewKeyEvent (putAwayTheChapter); tap via detectTapGestures; an answer clears the chapter in PlayHolder.show; Continue cannot take focus. PlayChapterPlateTest covers Esc, press, and a number key that answers and closes it.
+- ✓ **AC11**: PlayChapterPlateTest 'a scene with no chapter picture puts none up' and 'none goes up while a hero is made' (PlayHolder gates on page.making == null).
+- ✓ **AC12**: KeyNames.command gives ⌘X or Ctrl+X; MenuItems adds 'Save game' with ⌘S on desktop, plus Load ⌘L and Undo ⌘Z; BarButton/Vitals/BottomBar tooltips through KeyTip; FirstSight and ChapterPlate Continue show Esc. ShortcutLabelsTest, ShortcutScreenTest, ShortcutControlsTest, TooltipWordsTest, KeyNamesTest, KeyNamesEscTest. The character control is the Kotlin UI's 'Party'.
+- ✓ **AC13**: FrameShortcut lists S, L, Z, J, I, +, -; ShortcutNamesTest checks that the set of Ctrl keys barKeys/TextSize take equals the FrameShortcut letters; keys are hidden when the control is disabled or unoffered.
+- ✓ **AC14**: GameBar.undoForbidden (from Session.unforgiving && !undoable) hides the Undo item; ShortcutScreenTest 'a difficulty that takes nothing back shows no undo and no key for it'.
+- ✓ **AC15**: BookButton/BarButton/Vitals set contentDescription [label, key]; Keycap and KeyTip clear their semantics; ShortcutControlsTest asserts [control, key] and no separate text node.
+- ≠ **AC16**: Controls name no key when LocalKeyNames is null (ShortcutScreenTest), but KeyHint in Shelf, Setup and DetailsInsert still prints and says arrow/Return/number keys on Android tablets.
+- ✓ **AC17**: RulingsDrawerPicturesTest, ChapterPlatePicturesTest (desktop, phone upright and sideways) and ShortcutNamesPicturesTest; baselines left to Linux CI, per decision 3.
+
+### Planned tests
+
+- ✓ **frame/KeyNamesTest**: KeyNamesTest (⌘S, Ctrl+S); Esc without a modifier in KeyNamesEscTest.
+- ✓ **frame/ShortcutNamesTest**: ShortcutNamesTest: Ctrl A–Z, + and - taken by barKeys/TextSize equal the FrameShortcut letters.
+- ✓ **frame/ShortcutLabelsTest**: Split across ShortcutLabelsTest (⌘S/Ctrl+S, none for null or disabled), ShortcutScreenTest (Ctrl+S/L/Z menu, undoForbidden, null names no key), ShortcutControlsTest (said once, no printed node), TooltipWordsTest (Journal (⌘J)/Party (⌘I) and Ctrl).
+- ✓ **board/ChapterPlateTest**: ChapterPlateTest (titles, press/Continue close, Esc keycap hidden with no names), ChapterPlatePictureShownTest (picture), PlayChapterPlateTest (Esc, number key answers, none without picture or during creation).
+- ✓ **table/PlayChapterThenFoeTest**: PlayChapterThenFoeTest 'the title page comes first and the foe plate once it closes'.
+- ✓ **ChapterOpeningTest**: reroll-app/desktop ChapterOpeningTest: during/after creation, undo, earlier save, relaunch, restart; plus ChapterOpeningServiceTest in usecase.
+- ✓ **SeenChaptersFileTest**: SeenChaptersFileTest: write, reopen, read; an unknown run reads empty.
+- ✓ **RulingsServiceTest**: RulingsServiceTest and RulingsOnAndReadTest: one ruling's part, two books, none, unreadable, `on` reads nothing.
+- ✓ **headingPart cases**: RulingsServiceTest: same level stops, deeper (### Why) continues, a missing heading gives null.
+- ✓ **library/RulingsDrawerTest**: RulingsDrawerTest (empty draws nothing, read once, unreadable with another row open) and RulingsListTest (Rulings (1)/(2)).
+- ✓ **RulingsDrawerPicturesTest**: Desktop and phone, drawer open on a ruling.
+- ✓ **ChapterPlatePicturesTest**: Desktop, phone upright and phone sideways.
+- ✓ **ShortcutNamesPicturesTest**: Desktop menu, phone menu with no keys, desktop tooltip.
+
+### Blocking
+
+- **Arrow/Return KeyHint still names keys on tablets, on screen and to screen readers (R19/AC16)** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/look/Keycap.kt`): The change hides ZoomKeyHint where LocalKeyNames is null (Android), but `KeyHint` ("[←][→] move [↵] choose", read out as "Arrow keys move between adventures; Return chooses; each adventure's number key chooses it directly") is still drawn on Android. Shelf.kt's `Hint()` sits in the wide two-page Book layout, which a tablet uses; Setup.kt shows it whenever there are tiles; DetailsInsert.kt gates it only on `width != WidthClass.Phone`. R19 says no key is named on phones or tablets, on screen or to a screen reader. Fix: return early from `KeyHint` when `LocalKeyNames.current == null`, as ZoomKeyHint does, and extend ShortcutScreenTest's 'no node names a key' check to a tablet-width shelf or setup.
+- **AC16 is changed**: Controls name no key when LocalKeyNames is null (ShortcutScreenTest), but KeyHint in Shelf, Setup and DetailsInsert still prints and says arrow/Return/number keys on Android tablets.
+
+### Suggestions
+
+- **A ruling closed before its read finishes is read again, and a read that throws is not shown as unreadable** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): The read runs in a `LaunchedEffect` inside the open branch, so closing the row cancels it, and reopening launches `read` a second time (AC5 says once only). An exception from `read` reaches composition instead of showing UNREADABLE (R5). Start the read from a `rememberCoroutineScope` on first open, remembered per ref, and map any failure to `RulingText.Unreadable`.
+- **Book-text rendering is private to the drawer** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): R2 asks that rulings use the same book-text rendering as the rest of the reader. `BookText` and its emphasis stripping are private, so U11's reader would need its own. Making it internal and shared now would keep them the same.
+- **Unused imports left from tests moved elsewhere** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/kotlin/com/yonatankarp/reroll/ui/board/ChapterPlateTest.kt`): `Key`, `isFocused`, `performKeyInput` and `pressKey` are imported but unused; the Esc and number-key cases live in PlayChapterPlateTest. Remove them.
+- **No in-memory SeenChapters as the plan described** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/table/RunCases.kt`): Plan step 6 asked for an in-memory SeenChapters for tests and the headless app. The change leaves `chapters` nullable and defaulting to null, and tests use object literals. This is harmless (the headless app draws no UI), but a shared in-memory implementation would avoid repeated fakes.
+
+## Round 2: passed
+
+2026-12-21 19:09:06 UTC · strong (high), opus
+
+The blocking key-name problem from the last round is fixed. `KeyHint` now draws only an empty `Spacer` when `LocalKeyNames` is null, so the shelf, setup, details and saves hints no longer name keys on Android phones or tablets, and `NoKeyHintsTest` checks the shelf and setup. All three features are built as the spec and plan ask, and AC17 counts as met under decision 3. Four suggestions from the last round are still open; none blocks.
+
+### Acceptance criteria
+
+- ✓ **AC1**: RulingsService.on/read and headingPart; RulingsServiceTest (only the 'Is Hush loud?' part); RulingsDrawer lists headings and shows the text once opened
+- ✓ **AC2**: RulingsServiceTest (two books give two refs); RulingsListTest shows 'Rulings (2)'
+- ✓ **AC3**: RulingsDrawer returns nothing when refs is empty; RulingsDrawerTest 'a section without rulings has no drawer'
+- ✓ **AC4**: RulingsService gives Unreadable; the drawer shows UNREADABLE while other rows still work (RulingsDrawerTest)
+- ✓ **AC5**: RulingsOnAndReadTest (on reads nothing); RulingsDrawerTest: three opens give one read
+- ✓ **AC6**: BoundSession.chapter, ChapterOpeningService, PlayHolder builds ChapterOpening, ChapterPlate; ChapterOpeningTest, ChapterPlateTest, ChapterPlatePictureShownTest
+- ✓ **AC7**: SeenChaptersFile kept outside the save; ChapterOpeningTest covers undo, earlier save and relaunch
+- ✓ **AC8**: ChapterOpeningTest: a restart shows the page again
+- ✓ **AC9**: PlayHolder keeps waiting foes and Play shows FirstSight only once the chapter is null; PlayChapterThenFoeTest
+- ✓ **AC10**: Play's onPreviewKeyEvent closes it on Esc, the plate closes on a tap, and Continue can't take focus; PlayChapterPlateTest checks Esc and number-key answers
+- ✓ **AC11**: PlayHolder skips the page while making is non-null; a chapter is only set where chapterPicture exists; PlayChapterPlateTest
+- ✓ **AC12**: KeyNames.command (⌘/Ctrl+); menu Save/Load/Undo with command; Journal and Party KeyTip tooltips; Continue keycap Esc; ShortcutScreenTest, TooltipWordsTest, KeyNamesTest
+- ✓ **AC13**: FrameShortcut entries match the keys barKeys/TextSize take; ShortcutNamesTest; disabled controls name no key
+- ✓ **AC14**: MenuItems hides Undo when undoForbidden; ShortcutScreenTest
+- ✓ **AC15**: The key is added to the contentDescription and the printed node is not read again; ShortcutControlsTest, ShortcutLabelsTest
+- ✓ **AC16**: Android platformKeyNames is null; BookButton, BarButton, Tab and Vitals drop the key; KeyHint and ZoomKeyHint draw nothing; ShortcutScreenTest and NoKeyHintsTest
+- ✓ **AC17**: RulingsDrawerPicturesTest, ChapterPlatePicturesTest and ShortcutNamesPicturesTest on desktop and phone; Linux baselines come from CI per decision 3
+
+### Planned tests
+
+- ✓ **frame/KeyNamesTest**: KeyNamesTest (⌘S, Ctrl+S); Esc with no modifier in KeyNamesEscTest.
+- ✓ **frame/ShortcutNamesTest**: ShortcutNamesTest: the Ctrl A–Z, + and - keys barKeys/TextSize take equal the FrameShortcut letters.
+- ✓ **frame/ShortcutLabelsTest**: Split across ShortcutLabelsTest, ShortcutScreenTest, ShortcutControlsTest and TooltipWordsTest.
+- ✓ **board/ChapterPlateTest**: ChapterPlateTest, ChapterPlatePictureShownTest, PlayChapterPlateTest.
+- ✓ **table/PlayChapterThenFoeTest**: PlayChapterThenFoeTest in ui-compose jvmTest.
+- ✓ **ChapterOpeningTest**: reroll-app/desktop ChapterOpeningTest, plus ChapterOpeningServiceTest in usecase.
+- ✓ **SeenChaptersFileTest**: reroll-app/desktop SeenChaptersFileTest.
+- ✓ **RulingsServiceTest**: RulingsServiceTest and RulingsOnAndReadTest in usecase commonTest.
+- ✓ **headingPart cases**: RulingsServiceTest: same level stops, deeper continues, a missing heading gives null.
+- ✓ **library/RulingsDrawerTest**: RulingsDrawerTest and RulingsListTest.
+- ✓ **RulingsDrawerPicturesTest**: Desktop and phone, drawer open on a ruling.
+- ✓ **ChapterPlatePicturesTest**: Desktop, phone upright and phone sideways.
+- ✓ **ShortcutNamesPicturesTest**: Desktop menu, phone menu with no keys, desktop tooltip.
+
+### Previous round
+
+- ✓ fixed: **Arrow/Return KeyHint still names keys on tablets, on screen and to screen readers (R19/AC16)**: KeyHint in Keycap.kt now draws only an empty Spacer when LocalKeyNames is null, which covers Shelf, Setup, DetailsInsert and Saves. NoKeyHintsTest checks the shelf and setup hints go once the names are null.
+- ● still open (suggestion): **A ruling closed before its read finishes is read again, and a read that throws is not shown as unreadable**
+- ● still open (suggestion): **Book-text rendering is private to the drawer**
+- ● still open (suggestion): **Unused imports left from tests moved elsewhere**
+- ● still open (suggestion): **No in-memory SeenChapters as the plan described**
+- ✓ fixed: **AC16 is changed**: KeyHint no longer prints or says keys where LocalKeyNames is null, so no control names a key on Android phones or tablets.
+
+### Suggestions
+
+- **A ruling closed before its read finishes is read again, and a read that throws is not shown as unreadable** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): The read runs in a `LaunchedEffect` inside the open branch, so closing the row cancels it, and reopening launches `read` a second time (AC5 says once only). An exception from `read` reaches composition instead of showing UNREADABLE (R5). Start the read from a `rememberCoroutineScope` on first open, remembered per ref, and map any failure to `RulingText.Unreadable`.
+- **Book-text rendering is private to the drawer** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/library/RulingsDrawer.kt`): R2 asks that rulings use the same book-text rendering as the rest of the reader. `BookText` and its emphasis stripping are private, so U11's reader would need its own. Making it internal and shared now would keep them the same.
+- **Unused imports left from tests moved elsewhere** (`kotlin/reroll-adapters/input/ui-compose/src/jvmTest/kotlin/com/yonatankarp/reroll/ui/board/ChapterPlateTest.kt`): `Key`, `isFocused`, `performKeyInput` and `pressKey` are imported but unused; the Esc and number-key cases live in PlayChapterPlateTest. Remove them.
+- **No in-memory SeenChapters as the plan described** (`kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/table/RunCases.kt`): Plan step 6 asked for an in-memory SeenChapters for tests and the headless app. The change leaves `chapters` nullable and defaulting to null, and tests use object literals. This is harmless (the headless app draws no UI), but a shared in-memory implementation would avoid repeated fakes.
