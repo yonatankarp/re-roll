@@ -39,7 +39,7 @@ internal fun writtenEntries(storage: Folders, roots: List<String>, plugin: Plugi
     val catalog = scanPlugins(storage, roots)
     val worlds = shelf(storage, roots).filter { it.kind == WORLD }.map { it.id }.toSet()
     val installed = catalog.installed.map { manifest ->
-        PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worlds })
+        PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worlds }, manifest.distribution)
     }
     val selected = when (val selection = Selection.of(installed, plugin, listOf(DndSystem.DEFINITION))) {
         is Selection.Refused -> return Written.Refused(selection.findings.map { Issue(plugin.value, null, "$it") })

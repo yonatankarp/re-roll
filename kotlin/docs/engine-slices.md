@@ -2871,9 +2871,18 @@ Could not place, because each waits on something no slice here brings:
   `SystemSetting.forgiving`), the steps played on a save's card, and the black box's `saves` and `delete`, so the d6
   gate case `saves-listing` passes whole. What the window still owes is in `ui-slices.md` ("The session layer: what
   the UI owes").
-- **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
-  asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
-  the game state.
+- **What only the UI reads**: adventure `title`, `blurb`, `levels`, scene `art` with "missing
+  asset", `ambience`, `Option.hidden`, the companions in the game state.
+  - Kept in the content model, each for the screen or seam that will use it:
+    - a secret's `truth`: the journal entry for a secret, shown once the player has found its clues.
+    - a secret's `spoilerTerms`: the spoiler check on generated or prepared narration, which must not leak a term
+      early.
+    - an NPC's `name` and `pronouns`: the people of a scene (#233) and lines that refer to the NPC.
+    - an NPC's `motive`: the NPC's journal entry and narration.
+    - a faction's `name` and `goal`, and a clock's `label`: the faction and clock tracker in the journal, for
+      example "The cult's ritual: 3 of 6".
+    - a manifest's `distribution`: the adventure menu's source mark (shipped or from the player's own book), and
+      the check that shipped content and public packs hold only `shipped` plugins.
 - **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), ~~coverage and the book manifest~~ (#281, section 57), the importer, narration.
 - **`suspend` ports**, when a browser target is added.
 - **`adapters/input/compose-ui`, `app/desktop`.**
