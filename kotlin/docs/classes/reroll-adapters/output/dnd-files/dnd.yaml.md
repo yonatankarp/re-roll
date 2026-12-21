@@ -33,7 +33,7 @@ classDiagram
         <<data>>
         +count: Int
         +feet: Int
-        +near: Int?
+        +kept: Spell.Resolution.Save.Together?
         +side: Spell.Side
     }
     class `Aim.Cube` {
@@ -51,6 +51,10 @@ classDiagram
         +flat(amount: Yaml?) Int?
         +formulaOfTermAlone(formula: Yaml?, kind: String) Boolean
         +termAlone(amount: Yaml?, kind: String) Boolean
+    }
+    class `AttackReach` {
+        +reach: Feature.Activation.Reach
+        +sparesItsGrappled: Boolean
     }
     class `BackgroundEntry` {
         +abilities: List#lt;Ability#gt;

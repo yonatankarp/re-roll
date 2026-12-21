@@ -25,6 +25,7 @@ classDiagram
     class `Monster.Action` {
         +attack: Attack
         +name: String
+        +sparesItsGrappled: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?

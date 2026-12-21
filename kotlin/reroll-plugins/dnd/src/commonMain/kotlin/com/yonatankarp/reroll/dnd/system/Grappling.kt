@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -28,6 +29,15 @@ private val SHOVE_SOURCE = ActiveEffect.Source.ofTactic("shove")
  */
 internal fun Actor.grapples(): List<ActiveEffect> =
     effects.filter { it.what == ActiveEffect.What.Has(Condition.Grappled) }.distinctBy { it.caster to it.source }
+
+/**
+ * Whether [this] creature's [action] may not target [target]: a stat block's action printed to spare a creature its
+ * monster grapples, at one it grapples.
+ */
+internal fun Actor.spares(action: KnownAction.Id, target: Actor, rulebook: Rulebook): Boolean {
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> monster?.let { rulebook.monster(it) }?.action(place.index) }
+    return printed?.sparesItsGrappled == true && target.grapples().any { it.caster == id }
+}
 
 /**
  * The DC to escape [grapple] in [state]: 8, the grappler's Strength modifier and its proficiency bonus, or 10 when the
