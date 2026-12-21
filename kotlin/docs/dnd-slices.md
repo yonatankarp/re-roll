@@ -5715,11 +5715,8 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   (`{"kind":"start","settings":{"difficulty":"story"}}`), as the old command line wrote its inputs. A blank one
   chooses none, where the old one passed spaces on as the option; an empty one chooses none in both.
 - `--rests` is played since S10: the bot takes the last rest a scene offers.
-- `--avoid-endings` stays refused, exit 2: the old bot drops a choice that ends the adventure with the dice as they
-  fall (`wouldEnd` without `certain`), and the only reading the session has, `endsEarly` (`endsForCertain`), counts a
-  choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
-  one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
-  dice and reports any ending (the engine's).
+- `--avoid-endings` is played: the bot tries each choice through `Session.tried`, with the dice the answer would see,
+  and drops those that end the adventure for up to 20 decisions in a scene.
 - `--smart` is played through the engine's seam (engine plan, section 48): `RandomBot` asks `SuggestAnswer` with its
   own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
@@ -9279,3 +9276,9 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## Tools
+
+- `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It keeps `.mp3` clips, which the TypeScript game still plays; `npm run narrate` refuses an index that lists `.ogg` clips.
+- `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"`: publishing needs `gh`.
