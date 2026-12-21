@@ -34,7 +34,10 @@ internal fun Value.Mapping.numberAt(name: String): Double? = (this[name] as? Val
 internal fun Value.Mapping.itemsAt(name: String): List<Value> = (this[name] as? Value.Sequence)?.items.orEmpty()
 
 /** Whether the value under [name] counts as set where an entry is read: present, and not false, zero, empty or null. */
-internal fun Value.Mapping.isSet(name: String): Boolean = when (val value = this[name]) {
+internal fun Value.Mapping.isSet(name: String): Boolean = truthy(this[name])
+
+/** Whether [value] counts as set: present, and not false, zero, empty or null. */
+internal fun truthy(value: Value?): Boolean = when (value) {
     null, Value.Null -> false
     is Value.Flag -> value.flag
     is Value.Number -> value.number != 0.0 && !value.number.isNaN()

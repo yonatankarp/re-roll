@@ -5250,8 +5250,6 @@
     Incapacitated condition and a Speed of 0. The spell ends for an affected
     creature if it takes any damage or if someone else uses an action to shake
     the creature out of its stupor.
-  # shortcut: the Speed 0 while Charmed is left out (weaker): a modifier can't be shaken off as the Charmed and
-  # Incapacitated are, so it would outlast a shake.
   automation: full
   activation:
     cost:
@@ -5287,6 +5285,15 @@
             minutes: 1
           endsOnDamage: true
           shake: true
+        - kind: modifier
+          modifier:
+            kind: actionLimit
+            speed: none
+          immuneWith: charmed
+          duration:
+            concentration: true
+            minutes: 1
+          endsOnDamage: true
       onSuccess: []
 - id: srd52:spell/imprisonment
   name: Imprisonment

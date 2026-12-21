@@ -1,0 +1,21 @@
+sourceHash: 66c18047bb9dcadb9d6c71645c4e5252
+status: textOnly
+notes:
+  - "mechanics rejected: Damage that lasts over several turns can't be encoded."
+entry:
+  id: ember-spells:spell/lasting-burn
+  name: Lasting Burn
+  level: 2
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 90 feet
+  components: V, S
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a
+    failed save.
+  automation: text

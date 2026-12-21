@@ -1,0 +1,2 @@
+clean: 3 spells, 3 encoded (partial), 0 with mechanics written by hand, 0 text only, 0 rules files differing, 0 with no key
+ok: 0 rejected, 0 dropped, no extra keys

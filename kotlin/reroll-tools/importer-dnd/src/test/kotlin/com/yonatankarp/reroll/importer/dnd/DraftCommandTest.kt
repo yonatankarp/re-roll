@@ -1,0 +1,180 @@
+package com.yonatankarp.reroll.importer.dnd
+
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The draft command: a book's spells drafted with the encodings written ahead of time, beside the rules it requires.
+class DraftCommandTest {
+    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+
+    // A folder holding the rules plugin `fixture` (two classes and four reviewed spells) and an empty books folder.
+    private fun aShelf(): File {
+        val root = createTempDirectory("draft").toFile()
+        fixtures.resolve("plugins").copyRecursively(root.resolve("plugins"))
+        root.resolve("books").mkdirs()
+        return root
+    }
+
+    // What a run told, and the files it left in the book's drafts folder, by name.
+    private class Drafted(val code: Int, val out: String, val err: String, val files: Map<String, String>)
+
+    private fun draft(shelf: File, vararg args: String, input: File = fixtures.resolve("ember-spells.txt")): Drafted {
+        val out = StringBuilder()
+        val err = StringBuilder()
+        val books = shelf.resolve("books")
+        val code = ImportCommandLine(out, err).run(
+            listOf("draft", "--books", books.path, "--plugin", "ember-spells", "--kind", "spells", "--requires", "fixture", "--input", input.path) + args,
+        )
+        return Drafted(code, out.toString(), err.toString(), filesIn(books.resolve("import/ember-spells/spells")))
+    }
+
+    private fun filesIn(folder: File): Map<String, String> = folder.listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readText() }
+
+    private fun encodings() = arrayOf("--encodings", fixtures.resolve("ember-spells.encodings.json").path)
+
+    // The report line the command ends with names the drafts folder under the books folder it was given.
+    private fun told(file: String, shelf: File) = fixtures.resolve(file).readText().replace("Report: books/", "Report: ${shelf.resolve("books").path}/")
+
+    @Test
+    fun `each spell is drafted from its encoding a reviewed spell or its text alone with a report of what to look at`() {
+        // Given
+        val shelf = aShelf()
+        val expected = Triple(0, told("drafted.out.txt", shelf), filesIn(fixtures.resolve("drafted")))
+
+        // When
+        val drafted = draft(shelf, *encodings())
+        val actual = Triple(drafted.code, drafted.out, drafted.files)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a draft made from the same text is passed over and one changed since or no draft at all is made again`() {
+        // Given
+        val shelf = aShelf()
+        draft(shelf, *encodings())
+        val drafts = shelf.resolve("books/import/ember-spells/spells")
+        drafts.resolve("glow-bolt.yaml").apply { writeText(readText().replace("status: encoded", "status: bogus")) }
+        drafts.resolve("swift-mend.yaml").apply { writeText(readText().replace(Regex("sourceHash: .*"), "sourceHash: 00000000")) }
+        val expected = Triple(0, told("redrafted.out.txt", shelf), fixtures.resolve("redrafted.report.md").readText())
+
+        // When
+        val drafted = draft(shelf, *encodings())
+        val actual = Triple(drafted.code, drafted.out, drafted.files.getValue("report.md"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run with nothing to look at says so in its report`() {
+        // Given
+        val shelf = aShelf()
+        val text = fixtures.resolve("ember-spells.txt").readText()
+        val input = shelf.resolve("one.txt").apply { writeText(text.substring(text.indexOf("Swift Mend"), text.indexOf("Hissing Rebuke"))) }
+        val expected = fixtures.resolve("clean.report.md").readText()
+
+        // When
+        val actual = draft(shelf, *encodings(), input = input).files.getValue("report.md")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell d&d does not read is left out as invalid with what its reader found`() {
+        // Given
+        val shelf = aShelf()
+        val input = shelf.resolve("blank.txt").apply {
+            writeText("Blank Range\nLevel 1 Evocation (Wizard)\nCasting Time: Action\nRange:\nComponents: V\nDuration: Instantaneous\nA spell.\n")
+        }
+        val expected = listOf("Invalid: 1", "- **Blank Range:** invalid draft: range: ")
+
+        // When
+        val drafted = draft(shelf, *encodings(), input = input)
+        val report = drafted.files.getValue("report.md").lines().first { it.startsWith("- **") }
+        val actual = listOf(drafted.out.lines().first { it.startsWith("Invalid:") }, report.substringBefore("range: ") + "range: ")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `drafting without encodings or into a folder not cut from text is refused with exit 2`() {
+        // Given
+        val shelf = aShelf()
+        val expected = listOf(
+            2 to "draft without --encodings asks a model, which is not ported yet.\n",
+            2 to "System dnd5.5e can't import \"monsters\" yet\n",
+        )
+
+        // When
+        val actual = listOf(
+            draft(shelf),
+            draft(shelf, "--kind", "monsters", *encodings()),
+        ).map { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slug given twice in the encodings is drafted from the one written last`() {
+        // Given
+        val shelf = aShelf()
+        val text = fixtures.resolve("ember-spells.txt").readText()
+        val input = shelf.resolve("one.txt").apply { writeText(text.substring(text.indexOf("Swift Mend"), text.indexOf("Hissing Rebuke"))) }
+        val heal = """{"targeting": {"creatures": 1, "range": 60, "side": "ally"}, "resolution": {"kind": "automatic", "effects": """ +
+            """[{"kind": "heal", "amount": {"dice": "1d4", "bonus": {"add": [{"kind": "spellMod"}]}}}]}}"""
+        val twice = shelf.resolve("twice.json").apply { writeText("""{"swift-mend": {"encoding": null}, "swift-mend": {"encoding": $heal}}""") }
+        val expected = 0 to "With mechanics: 1"
+
+        // When
+        val drafted = draft(shelf, "--encodings", twice.path, input = input)
+        val actual = drafted.code to drafted.out.lines().first { it.startsWith("With mechanics:") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no plugin is told how it is used and encodings that cannot be read exit 1`() {
+        // Given
+        val shelf = aShelf()
+        val missing = shelf.resolve("absent.json").path
+        val expected = listOf(2, 1) to "Can't read $missing\n"
+
+        // When
+        val err = StringBuilder()
+        val codes = listOf(
+            ImportCommandLine(StringBuilder(), StringBuilder()).run(listOf("draft", "--kind", "spells", "--encodings", missing, "--input", "x")),
+            ImportCommandLine(StringBuilder(), err).run(listOf("draft", "--plugin", "ember-spells", "--kind", "spells", "--encodings", missing, "--input", "x")),
+        )
+        val actual = codes to err.toString()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `encodings that are not JSON or not a mapping by slug are refused with exit 1 naming the file`() {
+        // Given
+        val shelf = aShelf()
+        val broken = shelf.resolve("broken.json").apply { writeText("""{"swift-mend": [1, }""") }
+        val listed = shelf.resolve("listed.json").apply { writeText("""[{"encoding": null}]""") }
+        val expected = listOf(1 to true, 1 to true) to "${listed.path} holds no encodings by slug"
+
+        // When
+        val runs = listOf(broken, listed).map { draft(shelf, "--encodings", it.path) }
+        val actual = listOf(
+            runs[0].code to (runs[0].err.startsWith("${broken.path}: ") && "line 1" in runs[0].err),
+            runs[1].code to runs[1].files.isEmpty(),
+        ) to runs[1].err.trim()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

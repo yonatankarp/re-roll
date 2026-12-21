@@ -34,6 +34,8 @@ node printings.ts $F/monsters
 node split.ts $F/spells
 node split-page.ts $F/pages/cinder-grimoire.spells.txt > $F/pages/cinder-grimoire.split.json
 node spell-schema.ts > ../re-roll/kotlin/reroll-tools/importer-dnd/src/main/resources/com/yonatankarp/reroll/importer/dnd/spell-schema.json
+cp <books>/.claude/skills/save-book/fidelity-tools/validate-encodings.ts ..
+sh encodings.sh $PWD $PWD/$F/encodings <scratch folder>
 ```
 
 Run over the committed inputs, every output is identical to the committed fixture.
@@ -46,6 +48,11 @@ Run over the committed inputs, every output is identical to the committed fixtur
 
 - `printings.ts` looks up invented spells by name among several printings (`monsters/printings.content.json`) with the
   oracle's own lookup, which reads each through the spell schema, and writes what it found (`monsters/printings.json`).
+- `encodings.sh` drafts the invented spell book (`encodings/`) with the oracle's own `draft` command over the
+  `fixture` rules, twice (the second after breaking one draft's status and changing another's hash) and once over its
+  one spell with nothing to look at, and checks its encodings with the books skill's `validate-encodings.ts`, copied
+  beside the oracle's tree, against rules files `encodings-check.ts` makes from the drafts (two changed) and the
+  encodings with a key no spell has.
 - `spell-schema.ts` writes the oracle's spell schema as data, the importer's `spell-schema.json`, which the port's
   lookup reads spells through.
 

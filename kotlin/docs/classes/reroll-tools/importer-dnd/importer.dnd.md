@@ -60,15 +60,20 @@ classDiagram
         +traits: Map#lt;String, String#gt;
     }
     class `DndImportSystem` {
-        +accepts(folder: String, entry: Value) Boolean
         +id: String
+        +importKinds: Map#lt;String, ImportKind#lt;*#gt;#gt;
         +parsers: Map#lt;String, HtmlParser#gt;
+        +refusals(folder: String, entry: Value) List#lt;String#gt;
     }
     class `Elsewhere` {
         <<data>>
         +book: String
         +file: String
         +heading: String
+    }
+    class `EncodingsReport` {
+        +lines: List#lt;String#gt;
+        +problems: Int
     }
     class `EntryOption` {
         +name: String
@@ -233,6 +238,14 @@ classDiagram
         +ritual: Boolean
         +school: String
     }
+    class `SpellImportKind` {
+        <<object>>
+        +build(source: SpellSource, draft: Value?, reference: Value?, plugin: String, knownIds: List#lt;String#gt;) Built
+        +idPrefix: String
+        +matchesReference(source: SpellSource, reference: Value) Boolean
+        +split(text: String) List#lt;SpellSource#gt;
+        +validateProvided(encoding: Value, source: SpellSource) Checked
+    }
     class `SpellRules` {
         <<interface>>
         +doesSomething(resolution: Value.Mapping)* Boolean
@@ -268,6 +281,8 @@ classDiagram
     }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
+    `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
+    `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
     `SpellRules` <|.. `RulesSpells`
     `Written` <|.. `Written.Read`
