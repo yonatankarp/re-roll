@@ -16611,6 +16611,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # Deathly Teleport's 2d10 Necrotic to each creature within 10 feet of the space it left is left out (weaker).
       - name: Deathly Teleport
         cost: 1
         oncePerRound: false
@@ -18508,17 +18509,14 @@
         walk: 20
       passives: []
       multiattack: true
+    # shortcut: Adhesive is left out (weaker): it grapples only a Huge or smaller creature, and the retaliate grapple
+    # has no size field, so it would hold a Gargantuan attacker too.
     - name: object
       size: medium
       speed: 20
       speeds:
         walk: 20
-      passives:
-        - kind: modifier
-          modifier:
-            kind: retaliate
-            damage: []
-            grapple: true
+      passives: []
       multiattack: true
   text: |-
     Medium Monstrosity, Neutral
