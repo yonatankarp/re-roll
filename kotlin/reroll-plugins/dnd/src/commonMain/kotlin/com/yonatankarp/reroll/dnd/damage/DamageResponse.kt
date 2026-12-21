@@ -37,16 +37,18 @@ class DamageResponse(
 
     /**
      * Of [types], the one it takes the most from: one it is vulnerable to, then one it has no defence against, then one
-     * it resists, and last one it is immune to or absorbs; the first written of equals. Null for no types.
+     * it both resists and is vulnerable to (halved rounded down, then doubled), then one it only resists, and last one
+     * it is immune to or absorbs; the first written of equals. Null for no types.
      */
     fun mostTakenOf(types: List<DamageType>): DamageType? = types.maxByOrNull(::rank)
 
-    // How much a type hurts it, as [mostTakenOf] ranks them; Resistance counts before Vulnerability.
-    private fun rank(type: DamageType): Int = when (type) {
-        in immunities, in absorbs -> 0
-        in resistances -> 1
-        in vulnerabilities -> 3
-        else -> 2
+    // How much a type hurts it, as [mostTakenOf] ranks them.
+    private fun rank(type: DamageType): Int = when {
+        type in immunities || type in absorbs -> 0
+        type in resistances && type in vulnerabilities -> 2
+        type in resistances -> 1
+        type in vulnerabilities -> 4
+        else -> 3
     }
 
     /**

@@ -16,11 +16,17 @@ internal fun Actor.spellAttackDamage(action: KnownAction.Id, slot: Spell.Level):
 internal fun Actor.spellAttackOf(action: KnownAction.Id): Spell.Resolution.Attack? = spellOf(action)?.resolves as? Spell.Resolution.Attack
 
 /**
- * [damages] as [this] creature's [action] deals them to [target]: the first of them of the type the target takes the
- * most from, where the spell attack lets its caster pick the type; as they are otherwise.
+ * [damages] as [this] creature's [action] deals them to [target]: each part whose type its creature picks (a stat
+ * block's `types`, or the first part where the spell attack lets its caster pick) of the type the target takes the most
+ * from (`mostTakenOf`: vulnerable, then undefended, then resisted, then immune or absorbed, the first
+ * written of equals); the others as they are. Picking draws no dice.
  */
 internal fun Actor.typedAgainst(action: KnownAction.Id, target: Actor, damages: List<Damage>, rulebook: Rulebook): List<Damage> {
-    val types = spellAttackOf(action)?.types.orEmpty()
-    val type = target.damageResponse(rulebook).mostTakenOf(types) ?: return damages
-    return damages.mapIndexed { index, damage -> if (index == 0) Damage(damage.amount, type) else damage }
+    val spellTypes = spellAttackOf(action)?.types.orEmpty()
+    if (spellTypes.isEmpty() && damages.all { it.types.isEmpty() }) return damages
+    val response = target.damageResponse(rulebook)
+    return damages.mapIndexed { index, damage ->
+        val type = response.mostTakenOf(if (index == 0 && spellTypes.isNotEmpty()) spellTypes else damage.types)
+        if (type == null) damage else Damage(damage.amount, type)
+    }
 }
