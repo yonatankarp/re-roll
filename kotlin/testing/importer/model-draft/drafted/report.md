@@ -2,7 +2,7 @@
 
 Entries with mechanics passed automatic checks, which can still miss errors. Nothing here loads in the game until it's approved.
 
-Entries: 37. Written this run: 36 (9 with mechanics, including 2 reused from reviewed entries; 27 text only). Already done: 0.
+Entries: 37. Written this run: 36 (8 with mechanics, including 2 reused from reviewed entries; 28 text only). Already done: 0.
 
 Duplicate names skipped: Ember-Dart
 
@@ -29,6 +29,7 @@ Duplicate names skipped: Ember-Dart
 - **Keen Checks:** unknown class dropped: Bard; mechanics rejected after 3 attempts: : A bonus to ability checks can't be encoded yet.
 - **Short Boon:** unknown class dropped: Bard; mechanics rejected after 3 attempts: : A bonus must last as long as the spell.
 - **Null Mist:** unknown class dropped: Druid
+- **Extra Key:** mechanics rejected after 3 attempts: encoding: Unrecognized key: "spare"
 - **Ember Ward:** mechanics reused from fixture:spell/ember-ward
 - **Glare Shot:** mechanics rejected after 3 attempts: : The effect cure can't be encoded yet.
 - **Broken Spell:** not imported: missing field: Range

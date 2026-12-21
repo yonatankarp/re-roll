@@ -553,7 +553,11 @@ Deliberate differences:
 
 - **A rejected answer's problems carry no path, only its colon.** The oracle told each schema issue after its path (`encoding: …`) and
   each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
-  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
+  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes,
+  except a key the format does not have inside the encoding, told after its path as the oracle told it (`encoding:
+  Unrecognized key: "spare"`; a problem carries the path of the part it is about, `Checked.Problem`, which
+  `draft --encodings` and `draft --check` leave out, as the oracle's import and the books skill's check told only the
+  message);
   where the reader refuses an answer its words differ from the schema library's, as in slice 23, though each is told at
   its place in the model's format (`: encoding.…: …`, where the oracle's had no colon before the path). Dice the
   reader refuses (`1d7`, `99d99`, which the oracle's schema took) are told as dice the text does not write, as the

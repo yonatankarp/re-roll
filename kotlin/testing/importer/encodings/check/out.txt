@@ -17,7 +17,7 @@ REJECTED ember-spells cleansing-light: The effect cure can't be encoded yet.
 REJECTED ember-spells steady-mind: The effect modifier can't be encoded yet.
 REJECTED ember-spells keen-checks: A bonus to ability checks can't be encoded yet.
 REJECTED ember-spells short-boon: A bonus must last as long as the spell.
-REJECTED ember-spells extra-key: Unrecognized key: "note"
+REJECTED ember-spells extra-key: Unrecognized key: "spare" Unrecognized key: "note"
 REJECTED ember-spells hand-text: Mechanics written by hand must play, so automation can't be text. Mechanics need an activation, or why the spell needs none.
 REJECTED ember-spells hand-dice: The dice 4d6 don't appear in the spell's text.
 REJECTED ember-spells hand-extra: Unrecognized key: "foo"

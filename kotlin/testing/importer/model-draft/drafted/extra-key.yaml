@@ -1,6 +1,7 @@
 sourceHash: 11fa28f20d6035a2248f39a98542d8e5
-status: encoded
-notes: []
+status: textOnly
+notes:
+  - 'mechanics rejected after 3 attempts: encoding: Unrecognized key: "spare"'
 entry:
   id: ember-spells:spell/extra-key
   name: Extra Key
@@ -15,26 +16,4 @@ entry:
   duration: instantaneous
   text: A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a
     failed save.
-  automation: partial
-  activation:
-    cost:
-      - action
-      - slot
-    targeting:
-      creatures: 1
-      range: 60
-      side: enemy
-    resolution:
-      kind: save
-      ability: dex
-      dc:
-        base: 0
-        add:
-          - kind: spellSaveDc
-      damage:
-        - amount:
-            dice: 2d6
-          type: fire
-      onSuccessDamage: none
-      onFail: []
-      onSuccess: []
+  automation: text
