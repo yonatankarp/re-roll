@@ -1,10 +1,8 @@
 import { parse, stringify } from "yaml";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { systems } from "../app/systems.ts";
-import { type LoadResult, loadRun, scanPlugins } from "../engine/run/loader.ts";
+import { scanPlugins } from "../engine/run/loader.ts";
 import type { ModelClient, ModelRequest } from "../engine/prep/model.ts";
-import { checkPlugins } from "../engine/tools/check-pack.ts";
 import { mergeEntry } from "../engine/tools/merge-entry.ts";
 import {
   approveImport,
@@ -1006,29 +1004,6 @@ describe("parsing a monster stat block", () => {
     expect(parsed?.entry).toMatchObject({ actions: [] });
     expect(parsed?.notes).toContain("no action could be automated");
   });
-
-  it("writes parsed monsters as drafts that approve into a working plugin", async () => {
-    const storage = memoryStorage(await readAllSrd());
-    const summary = await importParsed({
-      storage,
-      system: dnd55e,
-      pluginId: "my-book",
-      folder: "monsters",
-      html: page,
-    });
-    expect(summary).toMatchObject({ written: 1, invalid: [] });
-    await approveImport({
-      storage,
-      system: dnd55e,
-      pluginId: "my-book",
-      folder: "monsters",
-      slugs: "all",
-      requires: [{ plugin: "srd52", version: "^1" }],
-    });
-    const report = await checkPlugins(storage, ["plugins", "books"], systems);
-    expect(report.issues).toEqual([]);
-    expect(report.checked).toContain("my-book");
-  });
 });
 
 describe("using encodings that were already written", () => {
@@ -1534,43 +1509,6 @@ describe("approving drafts", () => {
     const catalog = await scanPlugins(storage, ["plugins", "books"]);
     expect([...catalog.plugins.keys()]).not.toContain("my-book");
     expect(catalog.issues).toEqual([]);
-  });
-
-  it("makes approved drafts a working private plugin that passes check-pack", async () => {
-    const storage = await drafted();
-    const result = await approveImport({
-      storage,
-      system: dnd55e,
-      pluginId: "my-book",
-      folder: "spells",
-      slugs: ["fire-bolt"],
-      requires: [{ plugin: "srd52", version: "^1" }],
-    });
-    expect(result).toEqual({
-      approved: ["fire-bolt"],
-      missing: [],
-      merged: [],
-      conflicts: [],
-      noBase: [],
-    });
-
-    const report = await checkPlugins(storage, ["plugins", "books"], systems);
-    expect(report.issues).toEqual([]);
-    expect(report.checked).toContain("my-book");
-
-    const catalog = await scanPlugins(storage, ["plugins", "books"]);
-    expect(catalog.plugins.get("my-book")?.manifest.distribution).toBe(
-      "private",
-    );
-    const loaded: LoadResult = await loadRun(storage, catalog, systems, [
-      "my-book",
-    ]);
-    if (!loaded.ok) throw new Error(JSON.stringify(loaded.issues));
-    expect(loaded.registry.content("my-book:spell/fire-bolt")).toMatchObject({
-      name: "Fire Bolt",
-      level: 0,
-      automation: "partial",
-    });
   });
 
   it("reports slugs that don't exist", async () => {

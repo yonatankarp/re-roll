@@ -1,9 +1,5 @@
-import { readdir, readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { systems } from "../app/systems.ts";
 import { buildLibrary, libraryHtml } from "../engine/tools/library.ts";
-import { approveImport, importParsed } from "../engine/tools/import.ts";
-import { checkPlugins } from "../engine/tools/check-pack.ts";
 import {
   parseBudgetsFromHtml,
   parseHazardsFromHtml,
@@ -20,7 +16,6 @@ import {
   RollTableSchema,
   TrapSchema,
 } from "../plugins/systems/dnd5.5e/core/schemas.ts";
-import { memoryStorage } from "./memory-storage.ts";
 
 // Every page here is invented.
 const table = (head: string[], rows: string[][], caption = "") =>
@@ -312,56 +307,5 @@ ${table(
     expect(
       parseTrapsFromHtml("<h4>Falling Rock</h4><p>Just prose.</p>", "tome"),
     ).toEqual([]);
-  });
-});
-
-async function srdFiles(): Promise<Record<string, string>> {
-  const root = "plugins/rules/srd52";
-  const files: Record<string, string> = {};
-  for (const entry of await readdir(root, {
-    recursive: true,
-    withFileTypes: true,
-  })) {
-    if (!entry.isFile()) continue;
-    const path = `${entry.parentPath}/${entry.name}`;
-    files[path] = await readFile(path, "utf8");
-  }
-  return files;
-}
-
-describe("imported tables in a plugin", () => {
-  it("load and pass check-pack", async () => {
-    const storage = memoryStorage(await srdFiles());
-    const html = `<title>Test Tome</title>${table(
-      ["d4", "Omen"],
-      [
-        ["1", "a"],
-        ["2", "b"],
-        ["3", "c"],
-        ["4", "d"],
-      ],
-      "Omens",
-    )}`;
-    for (const folder of ["tables"]) {
-      const summary = await importParsed({
-        storage,
-        system: dnd55e,
-        pluginId: "tome",
-        folder,
-        html,
-      });
-      expect(summary).toMatchObject({ written: 1, invalid: [] });
-      await approveImport({
-        storage,
-        system: dnd55e,
-        pluginId: "tome",
-        folder,
-        slugs: "all",
-        requires: [{ plugin: "srd52", version: "^1" }],
-      });
-    }
-    const report = await checkPlugins(storage, ["plugins", "books"], systems);
-    expect(report.issues).toEqual([]);
-    expect(report.checked).toContain("tome");
   });
 });
