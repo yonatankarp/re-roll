@@ -122,6 +122,25 @@ class DraftCommandTest {
     }
 
     @Test
+    fun `a slug given twice in the encodings is drafted from the one written last`() {
+        // Given
+        val shelf = aShelf()
+        val text = fixtures.resolve("ember-spells.txt").readText()
+        val input = shelf.resolve("one.txt").apply { writeText(text.substring(text.indexOf("Swift Mend"), text.indexOf("Hissing Rebuke"))) }
+        val heal = """{"targeting": {"creatures": 1, "range": 60, "side": "ally"}, "resolution": {"kind": "automatic", "effects": """ +
+            """[{"kind": "heal", "amount": {"dice": "1d4", "bonus": {"add": [{"kind": "spellMod"}]}}}]}}"""
+        val twice = shelf.resolve("twice.json").apply { writeText("""{"swift-mend": {"encoding": null}, "swift-mend": {"encoding": $heal}}""") }
+        val expected = 0 to "With mechanics: 1"
+
+        // When
+        val drafted = draft(shelf, "--encodings", twice.path, input = input)
+        val actual = drafted.code to drafted.out.lines().first { it.startsWith("With mechanics:") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no plugin is told how it is used and encodings that cannot be read exit 1`() {
         // Given
         val shelf = aShelf()
