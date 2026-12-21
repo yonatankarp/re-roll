@@ -172,7 +172,7 @@ val ARENA_RULEBOOK: Rulebook =
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
             items = emptyMap(),

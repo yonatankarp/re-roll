@@ -29,11 +29,12 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
 
 /**
  * The foes [action] reaches from where this creature stands, in the Initiative order: still standing, within its reach
- * or range, not behind Total Cover, not one that has it Charmed, and one its side knows of.
+ * or range, not behind Total Cover, not one that has it Charmed, one its side knows of, and not one it [spares].
  */
 internal fun Actor.foesInReach(action: KnownAction, state: DndState, rulebook: Rulebook): List<Actor> =
     state.foesOf(this, rulebook)
         .filter { state.feetBetween(this, it) <= action.attack.range.feet && state.coverAgainst(this, it) != Cover.Total }
+        .filterNot { spares(action.id, it, rulebook) }
 
 /** How [this] creature looks to whoever picks it as a target: a party member by its Hit Points, a foe by its wounds. */
 internal fun Actor.looks(rulebook: Rulebook): TurnChoice.Use.Looks = when (side) {

@@ -24,7 +24,8 @@ private const val LOWEST_RECHARGE = 2
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
  * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
- * Hit Points Stable, where it prints that (`stabilize` on a hit). One that also spends a use of a pool is of
+ * Hit Points Stable, where it prints that (`stabilize` on a hit); one printed not to target a creature its monster
+ * grapples (`notGrappledByUser` on its targeting) spares that one. One that also spends a use of a pool is of
  * limited use: it recharges on its printed `recharge` number, or else is used its `perDay` times (once where it prints
  * neither); a `recharge` or `perDay` with no pool to count it in is told and the action left out, as is one printing
  * both, whose pool would both recharge and count down. A rider on a hit or a miss that only adds to what the attack
@@ -56,12 +57,22 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
         }
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
-    name?.let { plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes) } ?: Monster.Told(name, withTheAction) }
+    name?.let {
+        plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction)
+    }
 }
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
-// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
-private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?, val unbloodied: List<Damage>?, val stabilizes: Boolean)
+// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
+// it spares a creature its monster grapples.
+private class ReadAttack(
+    val attack: Attack,
+    val ridersLeftOff: Int,
+    val pool: Pool?,
+    val unbloodied: List<Damage>?,
+    val stabilizes: Boolean,
+    val sparesItsGrappled: Boolean,
+)
 
 // The name of a printed action or shape, which may be anything but empty.
 internal val PRINTED_NAME: Reads<String> = { value, at, found ->
@@ -70,7 +81,8 @@ internal val PRINTED_NAME: Reads<String> = { value, at, found ->
 
 private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
-    val reach = required("targeting", REACH)
+    val targeting = required("targeting", ATTACK_REACH)
+    val reach = targeting?.reach
     val attack = required("resolution", ATTACK)
     // Keeping its effects on one creature at a time only bears on its riders, so it is left off with them.
     val toldBefore = told
@@ -99,7 +111,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         val ridersLeftOff = attack.ridersLeftOff
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
-            attack.unbloodied, attack.stabilizes,
+            attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
         )
     } else {
         null

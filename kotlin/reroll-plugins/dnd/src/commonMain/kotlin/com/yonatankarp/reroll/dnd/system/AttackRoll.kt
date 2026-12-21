@@ -18,7 +18,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 /**
  * [attacker]'s attack roll with its [action] at [target], reported with what came of it, or null when none is made. Nothing happens outside a
  * fight, nor when the attacker is down or dead. A target already down is passed over for the first foe in the
- * Initiative order the attacker may attack ([foesOf]), and with none the attack is not made.
+ * Initiative order the attacker may attack ([foesOf]), and with none the attack is not made; nor is it at one the action
+ * [spares], as a Tail is not made at the creature its monster's Bite holds.
  *
  * The d20 has Advantage and Disadvantage from each [EdgeRule] that holds for the roll as it is made. The total is the
  * d20, the attack's bonus, what effects on the attacker add to its attack rolls (rolled after the d20), and 2 less for
@@ -39,6 +40,7 @@ internal fun DndState.attackRoll(
     val aimed = actors.getValue(target).takeUnless { it.isDown }
         ?: foesOf(attacking, rulebook).firstOrNull()
         ?: return null
+    if (attacking.spares(action, aimed, rulebook)) return null
     val known = checkNotNull(attacking.knownActions(rulebook).find { it.id == action }) {
         "${attacker.value} has no action $action"
     }

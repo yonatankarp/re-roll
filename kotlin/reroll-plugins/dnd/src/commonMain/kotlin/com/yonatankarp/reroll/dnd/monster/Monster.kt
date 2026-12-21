@@ -173,7 +173,8 @@ class Monster(
      * often it can be used where that is limited ([uses]; null for an action it can take every turn), and the damage
      * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
-     * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does.
+     * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
+     * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds.
      */
     class Action(
         override val name: String,
@@ -181,6 +182,7 @@ class Monster(
         val uses: Uses? = null,
         unbloodiedDamage: List<Damage>? = null,
         val stabilizes: Boolean = false,
+        val sparesItsGrappled: Boolean = false,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 

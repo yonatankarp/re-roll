@@ -17,8 +17,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /**
  * The creatures [caster] may hold picked or add to [picked] for [spell], whose foes are kept [together], in the
  * Initiative order. Near the first: with none picked, any in reach; after, those of the spell's side within the feet
- * of the first (itself among them), not behind Total Cover from it, wherever they stand from the caster. In a cube: those
- * with a square that fit with every one picked inside one cube aimed at a square of the map within the spell's range.
+ * of the first (itself among them), not behind Total Cover from it, wherever they stand from the caster. Within each
+ * other: those in reach within the feet of every one picked (the picks among them). In a cube: those with a square that
+ * fit with every one picked inside one cube aimed at a square of the map within the spell's range.
  */
 internal fun DndState.keptWith(caster: Actor, spell: Spell, together: Together, picked: List<ActorId>, rulebook: Rulebook): List<Actor> =
     when (together) {
@@ -31,6 +32,10 @@ internal fun DndState.keptWith(caster: Actor, spell: Spell, together: Together, 
                 onSide(caster, spell.side, rulebook).filter { feetBetween(first, it) <= together.feet && coverAgainst(first, it) != Cover.Total }
             }
         }
+        is Together.WithinEachOther -> {
+            val held = picked.map(actors::getValue)
+            inReachOf(caster, spell, spell.side, rulebook).filter { creature -> held.all { feetBetween(it, creature) <= together.feet } }
+        }
         is Together.InACube -> {
             val held = picked.map(actors::getValue)
             onSide(caster, spell.side, rulebook).filter { creature ->
@@ -41,7 +46,8 @@ internal fun DndState.keptWith(caster: Actor, spell: Spell, together: Together, 
 
 /**
  * Those of [picked] still kept [together]: near the first, none when the first is out of reach (as one past range is
- * once the first before it is taken back), else those within its feet; in a cube, all, as fewer still fit.
+ * once the first before it is taken back), else those within its feet; within each other or in a cube, all, as fewer
+ * still fit.
  */
 internal fun DndState.keptPicks(caster: Actor, spell: Spell, together: Together, picked: List<ActorId>, rulebook: Rulebook): List<ActorId> {
     val first = picked.firstOrNull() ?: return picked
@@ -52,7 +58,7 @@ internal fun DndState.keptPicks(caster: Actor, spell: Spell, together: Together,
             val kept = keptWith(caster, spell, together, listOf(first), rulebook).map { it.id }.toSet()
             picked.filter { it in kept }
         }
-        is Together.InACube -> picked
+        is Together.WithinEachOther, is Together.InACube -> picked
     }
 }
 
@@ -81,7 +87,9 @@ internal fun DndState.cubesHolding(caster: Actor, spell: Spell, together: Togeth
  * The creatures the rules pick from next for [caster]'s [spell], kept [together], having [picked] those so far, among
  * the [eligible], to strike as many as they can of the [count] it strikes; each foe struck counts the same, as an
  * area's do. Near the first, with none picked: those in reach that keep the most eligible within the feet of them
- * (themselves counted, at most [count]); after, the eligible [keptWith] the first. In a cube: the eligible inside the
+ * (themselves counted, at most [count]); after, the eligible [keptWith] the first. Within each other: the eligible
+ * [keptWith] every one picked that belong to the most of them (at most [count] all told) all within the feet of each
+ * other. In a cube: the eligible inside the
  * cube that holds every one picked and the most of the eligible besides (at most [count] all told), the first such aim
  * row by row of equals. The rules then take the first of these as [nextTarget] orders them.
  */
@@ -102,6 +110,13 @@ internal fun DndState.keptPool(
         val most = kept.values.maxOrNull()
         firsts.filter { kept[it] == most }
     }
+    is Together.WithinEachOther -> {
+        val open = keptWith(caster, spell, together, picked, rulebook).filter(eligible)
+        val room = count - picked.size
+        val most = open.associateWith { mostWithin(together.feet, listOf(it), open - it, room) }
+        val best = most.values.maxOrNull()
+        open.filter { most[it] == best }
+    }
     is Together.InACube -> {
         val others = onSide(caster, spell.side, rulebook).filter(eligible)
         val cube = Area.Shape.Cube(together.side)
@@ -112,3 +127,31 @@ internal fun DndState.keptPool(
         best?.let(inside).orEmpty()
     }
 }
+
+/**
+ * How many of [kept] and [rest] at most stand all within [feet] of each other, [kept] among them, up to [room]: sets
+ * are tried depth first in the order given, passing over those that could not beat the best found. With no set of
+ * [room], every set lies in one box [feet] across of fewer than [room] creatures, so a 30-foot keeping of nine tries
+ * at most some 49 boxes of 2^8 sets for each creature.
+ * shortcut: past [SETS_TRIED] sets it keeps the best found so far (the first tried is taken greedily in the order
+ * given), so a crowd may count fewer than fit; raise it if the bot is seen to pick a smaller group than fits.
+ */
+private fun DndState.mostWithin(feet: Int, kept: List<Actor>, rest: List<Actor>, room: Int): Int {
+    var left = SETS_TRIED
+    fun tried(kept: List<Actor>, rest: List<Actor>): Int {
+        left--
+        if (kept.size >= room) return room
+        val fits = rest.filter { creature -> kept.all { feetBetween(it, creature) <= feet } }
+        var most = kept.size
+        for ((place, next) in fits.withIndex()) {
+            // A set from here holds at most the fits left; it can't beat the best once those can't.
+            if (left <= 0 || kept.size + fits.size - place <= most) break
+            most = maxOf(most, tried(kept + next, fits.drop(place + 1)))
+            if (most == room) break
+        }
+        return most
+    }
+    return tried(kept, rest)
+}
+
+private const val SETS_TRIED = 20_000

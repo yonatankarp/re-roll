@@ -9197,6 +9197,81 @@ up to its Speed (or Burrow Speed) or half of it.
 - Owed: the Charge itself, when a bonus move straight toward a sensed or seen enemy plays (a movement key, or
   #320-style targeting); then both stat blocks write it again.
 
+**#324: targets kept within reach of each other, and stat-block targeting that spares the grappled, the user and those outside its space (2026-12-21).** From #324, #320's second part (queue #238), widened by the books session (re-roll-books#33).
+Four Kotlin-only targeting keys, the books session to write the data. Rules text: Xanathar's Cause Fear and Elemental
+Bane (books' printed `text`, "within 30 feet of each other"), the giant crocodile's and tyrannosaurus rex's Tail (MM and
+srd52 `text`), the swarms' and the water elemental's "in its space", the unicorn's Blessing ("another creature").
+Expected values come from that text and the fixtures' geometry; the old rules had no such keys.
+- Proposed keys:
+  - `withinEachOther: N` on a targeting of creatures, side `enemy`: every two targets within N feet of each other, each
+    within range (Cause Fear: `targeting: { creatures: 1, range: 60, side: enemy, withinEachOther: 30 }` with
+    `upcast: { perSlotLevel: { addTargets: 1 } }`; Elemental Bane: `{ creatures: 1, range: 90, side: enemy,
+    withinEachOther: 30 }`, same upcast). A separate key, not a shape of `within`: `within` measures from the first
+    target, which may stand past range (Chain Lightning's leaping bolts), while this measures every pair and keeps every
+    target in range; the printed words map one to one and neither key's reader changes. Writing both is told
+    (`withinEachOther`), as is either on another side.
+  - `notGrappledByUser: true` on a stat block attack's targeting: it may not target a creature its monster grapples
+    (crocodile and tyrannosaurus Tail: `targeting: { creatures: 1, range: 10, side: enemy, notGrappledByUser: true }`,
+    with the stat block's `multiattack: 2`). Anything but true or false is refused; on a spell's or a feature's
+    targeting it is told.
+  - `inOwnSpace: true` on a targeting of creatures: only creatures in the user's own space (swarm of ravens'
+    Cacophony, water elemental's Whelm). Read and told everywhere, so the action is left out as today.
+  - `notSelf: true` on a targeting of creatures, side `ally`: not the user itself (unicorn's Blessing, pirate admiral's
+    Rally: `targeting: { creatures: 1, range: 5, side: ally, notSelf: true }`). Read and told everywhere.
+- Domain: `Spell.Resolution.Save.Together.WithinEachOther(feet)`; `Monster.Action.sparesItsGrappled`.
+- Reader: `AimFile`'s `Aim.Creatures` keeps a `Together` (`within` or `withinEachOther`) in place of #320's `near`;
+  `ReachFile`'s `ATTACK_REACH` (MonsterActionFile's targeting) reads `notGrappledByUser`, every other reader telling it
+  through `KnownKeys.creaturesWhenTrue`, which also holds `inOwnSpace` and `notSelf`; `KnownKeys.creatures` holds
+  `withinEachOther`.
+- Rules, within each other (`KeptTogether.kt`): the player is offered those in reach (range, not behind Total Cover)
+  within the feet of every one picked, so any other is refused (`Not a choice of target now`); taking one back keeps the
+  rest. The bot picks from the eligible that belong to the largest set all within the feet of each other, at most the
+  count left (`mostWithin`), then `nextTarget`'s order; `castWorth` weighs it by those picks as #320 does. The search
+  goes depth first, passing over sets that can't beat the best found. With no set of the count, every set lies in one
+  box N feet across holding fewer than the count, so a 30-foot keeping of nine tries at most about 49 boxes of 2^8 sets
+  for each creature, about C(n, k) at worst. It stops after 20,000 sets with the best found so far (a `shortcut:`).
+  `KeptWithinEachOtherCrowdTest` times 30 goblins in range against nine targets, scattered, packed, and spread so
+  that eight fit in any 30-foot box and nine never do (the hardest of the three). They took about 5, 7 and 22 ms here,
+  against a 2-second limit. None reaches the stop.
+- Rules, sparing the grappled (`Grappling.kt` `spares`): an action printed so is not offered at a creature that has
+  the Grappled condition from its monster (`foesInReach`), and its roll in a routine is not made at one (`attackRoll`):
+  the crocodile biting the creature it holds makes the Bite alone. Who grapples whom is the Grappled effect's caster.
+- Tests: `KeptWithinEachOtherTest` (10), `TailSparesTheGrappledTest` (4), `SpellKeptTogetherReadTest` (+5, 17),
+  `MonsterSparesTheGrappledReadTest` (5), `SharedKeysToldTest`'s spell targeting row (+3 keys). Fixtures:
+  `FEAR_RING` (KeptTogetherFixture), the made-up giant crocodile (`CrocodileFixture`, in `ARENA_RULEBOOK`).
+- Mutation (`<scratchpad>/s324-impl/run.py`, `mutants.py`, `mutants.log`): 33 planted in `KeptTogether.kt`,
+  `Grappling.kt`, `Attacking.kt`, `AttackRoll.kt`, `Monster.kt`, `AimFile.kt`, `ReachFile.kt`, `MonsterActionFile.kt`,
+  `KnownKeys.kt` and `SpellMaking.kt`, each run alone, kills counted in the five classes above; the controls passed.
+  33 killed, five after the first pass (the count left after a pick, every pair rather than any, exactly 10 feet apart,
+  a lone goblin counting itself, `withinEachOther` under 5 feet), by the four tests added for them.
+- Saves: none new (no new frame, choice or event). Parity, census, `DndBlackBoxPartsTest`: no shipped data writes any of
+  the four keys, and the crocodile of the tests is made up, so nothing plays differently: `SmartPlayParityTest` gains
+  and loses no seed, the censuses and `DndBlackBoxPartsTest` pass unchanged. When the books session restores the
+  Tails (`multiattack: 2`), the srd52 giant crocodile and tyrannosaurus rex make Bite and Tail each turn: a census of
+  played actions and any adventure fielding them move with that data commit, not this one.
+- Full check (`check --rerun-tasks`) after merging main at 98848c95: 11096 tests, 4 skipped, 0 failed.
+- Validator: PASS on b517e08c. Two tests added for its survivors: a player's weapon still offered at a creature the
+  player grapples (`spares` reading `!= false`), and `WithinEachOther(3)` refused (`SpellSaveTest`). Each was seen to fail
+  against its mutant. The pruning and the 20,000-set stop change no pick in any test. They are kept for time, not
+  results, so planting defects in them is equivalent.
+- Deliberate differences: the old rules had none of these keys, so the data cut each case. Where the data now writes
+  them, a Tail spares the creature its monster grapples and Cause Fear's and Elemental Bane's upcast targets stand
+  within 30 feet of each other, as printed.
+- Owed:
+  - the data (books session): the Tails with `notGrappledByUser` and `multiattack: 2`; Cause Fear and Elemental Bane with
+    `withinEachOther: 30` and `addTargets: 1` (Elemental Bane's `bane` modifier still waits for #307; Cause Fear's
+    construct and undead `edges` are told and play as for Sleep).
+  - a monster's Bite does not grapple yet (an `onHit` `applyCondition` is a rider told and left off), so no monster holds
+    anyone in play and `notGrappledByUser` bites only once hit riders play; a routine has one target, so a Tail whose
+    target is held is not made rather than turned on another creature in reach (weaker), and the bot's threat still
+    counts it.
+  - `inOwnSpace`: creatures never share a square (a move can't end on an occupied one, and a creature fills one square),
+    and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
+    stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
+    needs a rider condition rather than this key.
+  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
+    don't play; no spell or feature written for allies needs it yet.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

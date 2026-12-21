@@ -15,9 +15,11 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Made-up level 1 spells of 30 feet whose foes are kept together: a chain bolt striking up to three foes, the rest
-// within 10 feet of the first, each making a Dexterity save against 2d6 Lightning, half on a success; and a snare
+// within 10 feet of the first, each making a Dexterity save against 2d6 Lightning, half on a success; a snare
 // catching up to three foes of the caster's choice inside one 10-foot cube aimed within range, each making a Wisdom
-// save or Restrained while its caster concentrates. The wizard at level 1 knows one of them alone.
+// save or Restrained while its caster concentrates; a fear ring striking up to three foes in range, every two within
+// 10 feet of each other, each a Wisdom save or Frightened while its caster concentrates. The wizard at level 1 knows
+// one of them alone.
 
 /** The chain bolt: up to three foes, the rest within 10 feet of the first. */
 val CHAIN_BOLT = Spell(
@@ -50,6 +52,18 @@ val WIDE_SNARE = Spell(
         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained)),
         targets = 3,
         together = Together.InACube(20),
+    ),
+    concentration = 1,
+)
+
+/** The fear ring: up to three foes within range, every two within 10 feet of each other, each a Wisdom save or Frightened. */
+val FEAR_RING = Spell(
+    testSpellId("fear-ring"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Frightened)),
+        targets = 3,
+        together = Together.WithinEachOther(10),
     ),
     concentration = 1,
 )

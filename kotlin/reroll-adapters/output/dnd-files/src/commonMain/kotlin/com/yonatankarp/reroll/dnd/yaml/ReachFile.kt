@@ -29,6 +29,21 @@ internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
     form(value, at, found)
 }
 
+/**
+ * Whom a stat block's attack reaches, as [REACH] reads it, and whether it may not target a creature its user grapples
+ * (`notGrappledByUser`), as a giant crocodile's Tail spares the one its Bite holds.
+ */
+internal val ATTACK_REACH: Reads<AttackReach> = { value, at, found ->
+    if (value is Yaml.Mapping && value["self"] == null && value["area"] == null) {
+        SPARING(value, at, found)
+    } else {
+        REACH(value, at, found)?.let { AttackReach(it, sparesItsGrappled = false) }
+    }
+}
+
+/** Whom a stat block's attack reaches, and whether it spares a creature its user grapples. */
+internal class AttackReach(val reach: Feature.Activation.Reach, val sparesItsGrappled: Boolean)
+
 private val SELF: Reads<Feature.Activation.Reach> = Keys.map {
     val itself = required("self", Values.trueOrFalse)
     if (itself == false) refuse("self", Problem.NotOneOf(listOf("true")))
@@ -41,7 +56,15 @@ private val AREA: Reads<Feature.Activation.Reach> = Keys.map {
     tellWhole("area")
 }
 
-private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
+private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map { creatures() }
+
+private val SPARING: Reads<AttackReach> = Keys.map {
+    val spares = optional("notGrappledByUser", Values.trueOrFalse) == true
+    creatures("notGrappledByUser")?.let { AttackReach(it, spares) }
+}
+
+// Creatures of a side within a range, each option in [read] read already.
+private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     val count = required("creatures", Values.whole(least = 1))
     val feet = when (val range = written("range")) {
         is Yaml.Text -> null.also { notPlayed("range") }
@@ -52,10 +75,10 @@ private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
-    notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied"))
+    notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
     val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
-    reach?.takeIf { allPlayed }
+    return reach?.takeIf { allPlayed }
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
