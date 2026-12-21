@@ -32,6 +32,9 @@ open class RecordedPages(
     /** The slugs recorded as read from [page] with [parser], in order. */
     fun expectedSlugs(page: String, parser: String): List<String> = reads(page, parser).map(::slugOfRead)
 
+    /** How many notes each entry recorded as read from [page] with [parser] has, in order. */
+    fun expectedNotes(page: String, parser: String): List<Int> = reads(page, parser).map { (it["notes"] as Value.Sequence).items.size }
+
     /** The slugs [parser] reads from [page], in order. */
     fun slugs(page: String, parser: String): List<String> = read(page, parser).map { it.slug }
 

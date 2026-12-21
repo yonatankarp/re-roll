@@ -2,7 +2,12 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.dnd.yaml.RulesRead
+import com.yonatankarp.reroll.importer.draft.importParsed
 import com.yonatankarp.reroll.importer.draft.writeWhole
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.yaml.check.PackFinding
 import com.yonatankarp.reroll.importer.library.LibrarySection
@@ -44,12 +49,44 @@ class ImportCommandLine(
         }
     }
 
+    // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires.
     // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
     // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
     private fun parse(invocation: Invocation): Int {
-        if (invocation.options["kind"] != "monsters") return notPorted(invocation.command)
-        err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
-        return 2
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
+        if (folder == "monsters") {
+            err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
+            return 2
+        }
+        if (folder !in PARSED_FOLDERS) {
+            err.appendLine("System $DND can't parse \"$folder\" yet")
+            return 2
+        }
+        val knownIds = when (val rules = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> rules.ids.map(ContentId::toString)
+            is RulesRead.Unchosen -> return refused(rules.findings)
+            is RulesRead.Refused -> return refused(rules.issues)
+        }
+        val html = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val summary = importParsed(invocation.books, DndImportSystem(knownIds), plugin, folder, html)
+        out.appendLine("Written: ${summary.written}")
+        out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
+        out.appendLine("Duplicates: ${summary.duplicates.size}")
+        out.appendLine("Abilities not automated: ${summary.notAutomated}")
+        return 0
+    }
+
+    // Why the rules a book requires cannot be read, each reason on a line of its own.
+    private fun refused(reasons: List<Any>): Int {
+        reasons.forEach { err.appendLine("$it") }
+        return 1
     }
 
     private fun notPorted(command: ImportCommand): Int {
@@ -203,6 +240,17 @@ private fun dndIssues(books: File): List<String> {
     return dndCheck(folder.parentFile.toPath(), listOf("plugins", folder.name))
         .findings.filterIsInstance<PackFinding.Broken>().map { "${it.issue}" }
 }
+
+// The rules the [books] folder's book requires, read from the plugins beside it and in it, with [plugin] and every
+// plugin it requires.
+private fun readRules(books: File, plugin: PluginId): RulesRead {
+    val folder = books.absoluteFile
+    return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
+}
+
+// The content folders parse reads a page into, monsters not among them yet.
+private val PARSED_FOLDERS = DndImportSystem(emptyList()).parsers.keys
+
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 
 // The options each command may take, and the defaults of those that have one.

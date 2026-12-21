@@ -148,7 +148,7 @@ last three headings', else `adventure` for a read-aloud box, else `other` (`kind
 letters and digits with their apostrophes and hyphens; `slugOf` takes accents off (NFKD) and keeps lower-case ASCII
 letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/library/<id>` with the files and an
 `index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
-again from a library's sections, for `--library`, which `parse` takes (wired when `parse` is ported).
+again from a library's sections, for `--library`, which `parse` takes.
 
 D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
 class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
@@ -514,7 +514,7 @@ Books `audit/importer-review-14-16.md`, in its history before cc217d6f. Beside t
 - `jsNumber` reads `Infinity` with its sign and unsigned `0x`, `0b` and `0o` integers as JavaScript's `Number` does
   (`JsNumberTest`, its cases from Node).
 - `parse monsters` is refused by name, exit 2, saying it needs the run's spells (`ImportCommandLineTest`); `parse` of
-  any other kind is refused as not ported yet.
+  any other kind was refused as not ported yet, until the parse command (below) wired the kinds of slices 17 to 19.
 - The test floors count test methods, and most of the parser's tests read many fixture entries in one: a guard
   (`FixtureCoverageTest`) pins each fixture's count, checks each entry has the oracle's read, and checks each is named
   by a test that reads it.
@@ -537,8 +537,7 @@ feat raises, `abilityIncreaseOf`), and the feature each feat grants (`parseFeatF
 slice 9's kit. A Hit Point increase's level terms are one value placed once for each point, so the draft refers back to
 it as the oracle's does. A species printing no number for its Speed has NaN, as the oracle's does.
 
-Not wired to `parse` yet: the command loads the `--requires` plugin's ids for a background's known feats, which waits
-on reading a rules plugin with no adventure (R2). Tested on an invented page (`pages/ember-origins.html`, with invented
+Wired to `parse` since (see the parse command below), a background's known feats among the `--requires` plugin's ids. Tested on an invented page (`pages/ember-origins.html`, with invented
 known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
 `origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. The first mutation pass counted
 all 24 planted defects killed, four of them once the page reached a branch it missed (a traits heading that only leads
@@ -581,8 +580,7 @@ back to it as the oracle's does.
   ("Level 1 Hexweaver Spells", or the same in brackets) as text, and lists that class's spells (`ClassPageEdgesTest`).
   No saved page has such a name.
 
-Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind, and classes and subclasses
-read its ids (R2). Tested on four invented pages (`pages/ember-classes.html`, a 2024 book's chapters, one class with
+Wired to `parse` since (see the parse command below), classes and subclasses reading the `--requires` plugin's ids. Tested on four invented pages (`pages/ember-classes.html`, a 2024 book's chapters, one class with
 a chapter of its own, subclasses printed apart; `ember-handbook.html`, the 2014 handbook's shapes; `ember-options.html`,
 an older book's subclasses and optional features with a species and a feat; `ember-guards.html`, a page with a whole
 class that holds the older shapes, which it must not read), each read with invented known ids
@@ -659,8 +657,7 @@ run's content: neither parser looks a spell or any other id up.
   the entry for a missing base rather than a value that is not a number, and a reviewer fills it in
   (`EquipmentPageEdgesTest`). No saved page has such a row.
 
-Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind (R2), though this kind reads
-nothing of it. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
+Wired to `parse` since (see the parse command below), though this kind reads nothing of the `--requires` plugin. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
 weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
 descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
 reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
@@ -701,16 +698,52 @@ start), each run over all of `importer-dnd`'s tests. The first pass left one ali
 since by a heading whose next block is a `<pre>` (`MagicItemsTest`, recorded from the oracle); the second killed all
 26, each by a test that names its behaviour as well as the whole-page YAML test.
 
+## The parse command: classes, origins and equipment
+
+`parse --plugin <id> --kind <folder> (--input <page> | --library <book>) [--requires <id>] [--books <folder>]` writes
+the drafts D&D's parser for the folder reads from a book's page (`importParsed`) and prints what the old command
+printed: `Written: n`, `Invalid: <slugs>` (or `none`), `Duplicates: n` and `Abilities not automated: n`. The folders
+it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats` and
+`equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
+apart; nor has D&D's reader, which reads them as equipment). `DndImportSystem` is now made with the ids the book can
+name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
+`plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`), each id as its file writes it
+(`srd52:spell/fireball`), ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
+
+Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
+that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; `monsters`
+keeps its refusal (it waits on the spell book over the run's content and R10's `doesSomething` and
+`scaleActivation`), exit 2; any other folder with no parser (`tables`, `companions`, …) prints `System dnd5.5e can't
+parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
+refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing; a page that cannot be
+read prints `Can't read <file>`, exit 1.
+
+Deliberate differences, none of which changes a draft:
+
+- The old command threw where the rules could not be loaded and where the folder had no parser (exit 1, with a stack
+  trace); the port tells each reason on a line and exits 1 for the rules, and refuses a folder with no parser with
+  exit 2 before it reads the rules or the page, as it refuses other wrong arguments.
+- A plugin id with a dot (`a.book`), which the old one took, prints the usage, as `library`'s does.
+- The old command's folders the port has no parser for yet (`companions`, `tables`, `lookups`, `bastions`, `traps`,
+  `hazards`, `poisons`, `budgets`) are refused as above until their slices (20 and 21) port them.
+- Which drafts are written still follows `DndImportSystem.accepts`, D&D's reader, not the old schemas (slice 4).
+
+Tests (`ParseCommandTest`): each wired folder through the command over the invented pages, beside a rules plugin made
+for the test that holds the classes, spells and feats `classes/known-ids.json` and `origins/known-ids.json` name: the
+drafts written are the oracle's recorded entries that D&D's reader takes, each printed as recorded, and the summary
+counts them; classes (`ember-classes`), subclasses (`ember-options`), features (`ember-handbook`), species, backgrounds
+and feats (`ember-origins`), equipment (`ember-armoury`) and magic items read with equipment (`ember-hoard`). The
+refusals: rules not installed, rules that cannot be read, the usage cases and a page that cannot be read; monsters and a
+folder with no parser in `ImportCommandLineTest`.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
 - Slices 20 and 21.
-- `parse` for species, backgrounds and feats, for classes, subclasses and features, with the `--requires`
-  plugin's ids (R2), and for equipment, which reads none of them but waits on the same reading of `--requires`.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the
   rules' `doesSomething` and `scaleActivation` (R10). Wired with none, every spellcaster's draft would lose its spells.
-  The rest of the parse command (reading `--requires`, `--library`) comes with it, then the monsters folder's parity
-  run through the command.
+  The command already reads `--requires` and `--library`; the monsters folder's parity run through it comes then.
+- The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

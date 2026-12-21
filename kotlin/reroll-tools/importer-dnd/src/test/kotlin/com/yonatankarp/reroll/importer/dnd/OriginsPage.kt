@@ -26,6 +26,9 @@ object OriginsPage {
     /** The slugs recorded as read with [parser], in order. */
     fun expectedSlugs(parser: String): List<String> = page.expectedSlugs(ORIGINS_PAGE, parser)
 
+    /** How many notes each entry recorded as read with [parser] has, in order. */
+    fun expectedNotes(parser: String): List<Int> = page.expectedNotes(ORIGINS_PAGE, parser)
+
     /** The slugs [parser] reads from the page, in order. */
     fun slugs(parser: String): List<String> = page.slugs(ORIGINS_PAGE, parser)
 
