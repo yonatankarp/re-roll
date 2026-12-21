@@ -46,10 +46,10 @@ class BotProgramTest {
     @Test
     fun `the program refuses an option of the D&D bot on its error stream and exits with two`() {
         // Given
-        val expected = Ran(emptyList(), listOf("--avoid-endings is not played yet: no session tells which choices end the adventure as the dice fall"), 2)
+        val expected = Ran(emptyList(), listOf("--check is not played yet: no defeat bands are set"), 2)
 
         // When
-        val actual = ranAsAProgram("1", "--avoid-endings")
+        val actual = ranAsAProgram("1", "--check")
 
         // Then
         assertEquals(expected, actual)
