@@ -13224,9 +13224,7 @@
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -13238,6 +13236,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Ray of Sickness
       activation:
         cost:
@@ -13259,7 +13258,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
@@ -13343,10 +13342,13 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as all four tentacles hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Tentacles
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -13406,10 +13408,13 @@
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as both front claws hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Rend
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -13569,6 +13574,7 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Poisonous Spittle, which may replace any Bite, takes its own action (weaker).
     - name: Poisonous Spittle
       activation:
         cost:
@@ -13639,7 +13645,7 @@
                 dice: 6d6
               type: fire
             - amount:
-                dice: 5d6
+                dice: 6d6
               type: radiant
           onSuccessDamage: half
           onFail: []
@@ -13727,13 +13733,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d6
@@ -13794,6 +13801,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: Javelin's long range (30/120) is held at 30 until the rules tests' SrdMonsters guard captain reads it
+    # (weaker).
     - name: Javelin (ranged)
       activation:
         cost:
@@ -13871,6 +13880,8 @@
   initiative: 5
   multiattack: 2
   actions:
+    # shortcut: Draconic Origin's chosen type is played as Acid throughout (resistance, Claw, Dragon's Breath); a chosen
+    # damage type has no field yet (RQ5).
     - name: Claw
       activation:
         cost:
@@ -13891,6 +13902,9 @@
                   base: 4
                   add: []
               type: slashing
+            - amount:
+                dice: 2d6
+              type: acid
           onHit: []
           onMiss: []
     - name: Leap
@@ -13931,7 +13945,11 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
-  passives: []
+  passives:
+    - kind: modifier
+      modifier:
+        kind: resistance
+        damage: acid
   text: |-
     Medium Dragon, Neutral
     AC 18 Initiative +5
@@ -13992,6 +14010,9 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: Luring Song's pull (a Charmed target walks toward the harpy on its turn) is left out (weaker); its
+    # save on damage comes from any source, the harpy's own included (weaker); the song has no length but its
+    # Concentration, played as 1 minute (weaker).
     - name: Luring Song
       activation:
         cost:
@@ -14017,9 +14038,19 @@
             - kind: applyCondition
               condition: charmed
               duration:
+                concentration: true
                 minutes: 1
               repeatSave: true
               endsOnDamage: false
+              saveOnDamage: true
+            - kind: applyCondition
+              condition: incapacitated
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+              endsOnDamage: false
+              saveOnDamage: true
           onSuccess:
             - kind: modifier
               modifier:
@@ -14442,13 +14473,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -14538,13 +14570,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -14604,6 +14637,8 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: fail-by-margin: failing the save by 5 or more (Poisoned for 1 minute, and Unconscious while Poisoned
+    # until it takes damage) is left out (weaker); every failure plays as the short Poisoned.
     - name: Bite
       activation:
         cost:
