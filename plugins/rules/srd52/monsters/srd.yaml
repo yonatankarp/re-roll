@@ -18133,6 +18133,9 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: Steam Breath's Speed decrease of 10 feet until the end of the mephit's next turn is left out (weaker):
+    # a recharged breath on the mephit's next turn would stack a second decrease while the first lasts, where the
+    # book's same effect doesn't combine (not-already-affected, sahuagin baron shape).
     - name: Steam Breath
       recharge: 6
       activation:
@@ -25040,8 +25043,9 @@
               type: radiant
           onHit: []
           onMiss: []
-    # shortcut: the outright death of a target with 100 Hit Points or fewer is left out (weaker): the engine's slay
-    # checks Hit Points after the damage, which would kill more than the book does.
+    # shortcut: dies-at-threshold: the outright death of a target with 100 Hit Points or fewer is left out (weaker): the
+    # engine's slay checks Hit Points after the damage, which would kill more than the book does. Slaying Bow takes its
+    # own action, not one of the two Flying Sword attacks it may replace (multiattack-replace, weaker).
     - name: Slaying Bow
       activation:
         cost:
@@ -25069,6 +25073,8 @@
           onSuccessDamage: none
           onFail: []
           onSuccess: []
+    # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
+    # Control Weather and Resurrection are left out (weaker).
     - name: Cure Wounds
       perDay: 3
       activation:
@@ -25134,6 +25140,7 @@
                 - deafened
                 - paralyzed
                 - poisoned
+              disease: true
   legendaryResistance:
     perDay: 4
   legendary:
@@ -25165,6 +25172,8 @@
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
+      # shortcut: Radiant Teleport's teleport up to 60 feet is left out; the burst goes off where the solar stands
+      # (weaker).
       - name: Radiant Teleport
         cost: 1
         oncePerRound: false
@@ -25307,6 +25316,8 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: maxhp-drain-hit: Life Drain's Hit Point maximum loss equal to the damage taken is left out (weaker):
+    # drainMaxHp follows a failed save, not a hit.
     - name: Life Drain
       activation:
         cost:
@@ -25532,6 +25543,8 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+    # shortcut: Legend Lore, Locate Object, Plane Shift, Remove Curse, Tongues and the at-will spells are left out
+    # (weaker).
     - name: Dispel Magic
       perDay: 1
       activation:
@@ -25541,13 +25554,14 @@
         targeting:
           creatures: 1
           range: 120
-          side: ally
+          side: any
         resolution:
           kind: automatic
           damage: []
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
   legendaryResistance:
     perDay: 3
     inLair: 4
@@ -25555,6 +25569,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -25651,6 +25666,11 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: roar-sequence: Second Roar (Paralyzed) and Third Roar (8d10 Thunder and Prone) are left out (weaker).
+    # The book's roars come in a fixed order, the first, then the second, then the third, and no field keeps that
+    # order, so as three 1/Day actions the sphinx could open with the Paralyzed or the Thunder (stronger). First Roar
+    # takes its own action, where the Multiattack uses it beside the two Claws (weaker). Dispel Magic, Greater
+    # Restoration, Heroes' Feast, Zone of Truth and the at-will spells are left out (weaker).
     - name: First Roar
       perDay: 1
       activation:
@@ -25674,65 +25694,6 @@
           onFail:
             - kind: applyCondition
               condition: frightened
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-          onSuccess: []
-    - name: Second Roar
-      perDay: 1
-      activation:
-        cost:
-          - action
-          - resource: day:second-roar
-        targeting:
-          area:
-            shape: emanation
-            radius: 500
-          range: self
-          side: enemy
-        resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 20
-            add: []
-          damage: []
-          onSuccessDamage: none
-          onFail:
-            - kind: applyCondition
-              condition: paralyzed
-              duration:
-                minutes: 1
-              repeatSave: true
-              endsOnDamage: false
-          onSuccess: []
-    - name: Third Roar
-      perDay: 1
-      activation:
-        cost:
-          - action
-          - resource: day:third-roar
-        targeting:
-          area:
-            shape: emanation
-            radius: 500
-          range: self
-          side: enemy
-        resolution:
-          kind: save
-          ability: con
-          dc:
-            base: 20
-            add: []
-          damage:
-            - amount:
-                dice: 8d10
-              type: thunder
-          onSuccessDamage: half
-          onFail:
-            - kind: applyCondition
-              condition: prone
               duration:
                 minutes: 1
               repeatSave: false
@@ -25762,6 +25723,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -25887,6 +25849,7 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: Detect Thoughts and the at-will spells are left out (weaker).
     - name: Dimension Door
       perDay: 2
       activation:
@@ -25902,6 +25865,10 @@
             - kind: teleport
               feet: 500
               movement: 0
+              bring:
+                count: 1
+                within: 5
+                near: 5
     - name: Hold Person
       perDay: 2
       activation:
@@ -26021,13 +25988,14 @@
           - action
         targeting:
           creatures: 1
-          range: 40
+          range: 160
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 6
+            normalRange: 40
           damage:
             - amount:
                 bonus:
@@ -26042,14 +26010,13 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: Heart Sight is left out (it reads emotions and alignment, nothing a fight plays).
     - name: Invisibility
       activation:
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -26061,6 +26028,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
   text: |-
     Tiny Fey, Neutral Good
     AC 15 Initiative +4
@@ -26133,13 +26101,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 30
           damage:
             - amount:
                 dice: 1d6
@@ -26187,6 +26156,9 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: attach: Proboscis' attaching (no Proboscis attacks while attached, 2d4 Necrotic at the start of each of
+    # the stirge's turns until it or a creature detaches it) is left out; the mark has no rule of its own. The stirge
+    # attacks each turn instead, which the book's stirge can do too by detaching for 5 feet of movement (weaker).
     - name: Proboscis
       activation:
         cost:
@@ -26275,13 +26247,14 @@
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 240
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 9
+            normalRange: 60
           damage:
             - amount:
                 dice: 2d8
@@ -26632,6 +26605,8 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: Detect Magic and Control Weather are left out (weaker); Lightning Storm's 40-foot-high Cylinder plays as
+    # a 10-foot-radius Sphere, alike on the ground.
     - name: Light
       activation:
         cost:
@@ -26645,6 +26620,8 @@
             - kind: zone
               zone: light
               radius: 20
+              dim: 20
+              follows: true
               duration:
                 minutes: 60
   text: |-
@@ -26721,6 +26698,8 @@
               type: psychic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Charm (Dominate Person) and Draining Kiss, which the Multiattack uses beside the
+    # Fiendish Touch, each take their own action (weaker).
     - name: Dominate Person
       activation:
         cost:
@@ -26737,6 +26716,9 @@
           dc:
             base: 15
             add: []
+          # As the SRD's Dominate Person plays it at level 8 (up to 8 hours): Advantage on the save while fighting the
+          # caster, a save on each damage, and the target controlled (immuneWith: never one immune to Charmed).
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
@@ -26744,10 +26726,20 @@
               condition: charmed
               duration:
                 concentration: true
-                minutes: 1
+                minutes: 480
               repeatSave: false
               endsOnDamage: false
+              saveOnDamage: true
+            - kind: modifier
+              modifier:
+                kind: controlled
+              duration:
+                concentration: true
+                minutes: 480
+              immuneWith: charmed
           onSuccess: []
+    # Only a creature its own Charm holds (afflicted). shortcut: the Hit Point maximum loss after a successful save
+    # (equal to the half damage) is left out; drainMaxHp follows a failed save only (weaker).
     - name: Draining Kiss
       activation:
         cost:
@@ -26758,6 +26750,7 @@
           side: enemy
           targetConditions:
             - charmed
+          afflicted: Dominate Person
         resolution:
           kind: save
           ability: con
@@ -26769,7 +26762,8 @@
                 dice: 3d8
               type: psychic
           onSuccessDamage: half
-          onFail: []
+          onFail:
+            - kind: drainMaxHp
           onSuccess: []
     - name: Shape-Shift (true)
       activation:
