@@ -74,22 +74,29 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         // A cube from its caster is offered while a foe stands within its side's feet.
         is Aim.Cube -> aim.side
         is Aim.CubeAt -> aim.feet
+        is Aim.ChosenInCube -> aim.feet
     }
     return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
     val oneFoe = when (val aim = cast.aim) {
-        is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes
-        Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> false
+        is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes && aim.near == null
+        Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
+    }
+    // Foes a save strikes, chosen by the caster: one, or several kept together.
+    val chosen: Pair<Int, Save.Together?>? = when (val aim = cast.aim) {
+        is Aim.Creatures -> aim.near?.let { aim.count to Save.Together.NearTheFirst(it) } ?: (1 to null).takeIf { oneFoe }
+        is Aim.ChosenInCube -> aim.count to Save.Together.InACube(aim.side)
+        Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
     }
     val sphere = when (val aim = cast.aim) {
         is Aim.Area -> Save.Sphere(aim.radius)
-        Aim.Itself, is Aim.Creatures, is Aim.Cube, is Aim.CubeAt -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> null
     }
     val cube = when (val aim = cast.aim) {
         is Aim.Cube -> Save.Cube(aim.side)
-        Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.CubeAt -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.CubeAt, is Aim.ChosenInCube -> null
     }
     val darted = cast.darts != null
     // Only a failed save's ground in a cube round a point plays: any other resolution's area is told.
@@ -107,22 +114,23 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 resolved.damage.types, resolved.leap, if (cast.darts != null) steps.upcastTargets(level) else 0,
             )
         }
-        is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null || cube != null) && !darted) {
+        is SpellResolved.SaveDamage -> if ((chosen != null || sphere != null || cube != null) && !darted) {
             val damages = Save.OnFail.Damages(
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
                 resolved.halved,
             )
-            Save(resolved.ability, damages, sphere ?: cube, if (oneFoe) steps.upcastTargets(level) else 0)
+            Save(resolved.ability, damages, sphere ?: cube, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
         } else {
             misaimed(darted)
         }
         is SpellResolved.SaveAffliction -> when (val aim = cast.aim) {
             is Aim.CubeAt -> if (darted) misaimed(true) else roughCubeOf(aim, resolved, cast)?.let { Save(resolved.ability, resolved.afflicts, it) }
-            Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.Cube -> when {
+            Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.Cube, is Aim.ChosenInCube -> when {
                 darted -> misaimed(true)
                 resolved.roughZone != null -> tellAt("activation.resolution.onFail", "zone")
                 cast.roughGround -> tellAt("activation.area", "area")
-                oneFoe || sphere != null -> Save(resolved.ability, resolved.afflicts, sphere, if (oneFoe) steps.upcastTargets(level) else 0)
+                chosen != null || sphere != null ->
+                    Save(resolved.ability, resolved.afflicts, sphere, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
                 else -> misaimed(false)
             }
         }
@@ -134,8 +142,8 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
 private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spell.Level, steps: Steps): Automatic? {
     val reaches = when (val aim = cast.aim) {
         Aim.Itself -> Spell.Side.Itself to 1
-        is Aim.Creatures -> aim.side to aim.count
-        is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
+        is Aim.Creatures -> (aim.side to aim.count).takeIf { aim.near == null }
+        is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> null
     }
     val darts = cast.darts
     return when (gift) {
@@ -181,6 +189,10 @@ private fun Keys.roughCubeOf(aim: Aim.CubeAt, affliction: SpellResolved.SaveAffl
     if (!cast.roughGround) return tellAt("activation.resolution.onFail", "zone")
     return if (zone.radius * 2 == aim.side) Save.RoughCube(aim.side) else tellAt("activation.resolution.onFail", "zone")
 }
+
+// The targets each level of a higher slot adds to the foes a save strikes, chosen; none for an area.
+private fun chosenTargets(chosen: Pair<Int, Save.Together?>?, level: Spell.Level, steps: Steps): Int =
+    if (chosen != null) steps.upcastTargets(level) else 0
 
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")

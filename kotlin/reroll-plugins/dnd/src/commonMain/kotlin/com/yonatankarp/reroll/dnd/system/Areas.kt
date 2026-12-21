@@ -69,7 +69,7 @@ internal fun DndState.caughtBy(caster: Actor, area: Spell.Resolution.Save.Area, 
 }
 
 /** Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from. */
-private fun DndState.unwalled(caster: Actor, square: Square, creature: Actor): Boolean =
+internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor): Boolean =
     coverBetween(square, checkNotNull(squareOf(creature)), setOf(caster.id, creature.id)) != Cover.Total
 
 /** The squares of the fight's map within [feet] of [origin], row by row. */
