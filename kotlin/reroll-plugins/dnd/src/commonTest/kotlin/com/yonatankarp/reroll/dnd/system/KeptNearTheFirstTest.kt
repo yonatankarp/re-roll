@@ -56,6 +56,22 @@ class KeptNearTheFirstTest {
     }
 
     @Test
+    fun `a goblin within 10 feet of the first but behind a wall from it is not offered`() {
+        // Given
+        val fight = anArena(
+            aWizardKnowingOnly(CHAIN_BOLT) to Square(5, 10), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(7, 4),
+            terrain = walledOn(Square(6, 3), Square(6, 4), Square(6, 5)),
+        )
+        val expected = listOf("cast", "-goblin", "back")
+
+        // When
+        val actual = fight.pickOptions(CHAIN_BOLT, listOf(GOBLIN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with fewer goblins near the first than the bolt strikes it is cast at those picked`() {
         // Given
         val fight = theChainFight()

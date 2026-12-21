@@ -58,8 +58,8 @@ internal fun DndState.keptPicks(caster: Actor, spell: Spell, together: Together,
 
 /**
  * The squares of the map a cube kept [together] for [caster]'s [spell] can be aimed at, within the spell's range, that
- * hold every one of [held], row by row; with none held, every square in range. None where one of them, or the caster,
- * has no square.
+ * hold every one of [held], none of them behind Total Cover from it, row by row; with none held, every square in range.
+ * None where one of them, or the caster, has no square.
  */
 internal fun DndState.cubesHolding(caster: Actor, spell: Spell, together: Together.InACube, held: List<Actor>): List<Square> {
     val grid = combat?.placement?.grid ?: return emptyList()
@@ -74,6 +74,7 @@ internal fun DndState.cubesHolding(caster: Actor, spell: Spell, together: Togeth
         .filter { (x, y) -> x in 0 until grid.width && y in 0 until grid.height }
         .map { (x, y) -> Square(x, y) }
         .filter { origin.feetTo(it) <= spell.range }
+        .filter { aim -> held.all { unwalled(caster, aim, it) } }
 }
 
 /**
@@ -104,7 +105,9 @@ internal fun DndState.keptPool(
     is Together.InACube -> {
         val others = onSide(caster, spell.side, rulebook).filter(eligible)
         val cube = Area.Shape.Cube(together.side)
-        val inside = { aim: Square -> others.filter { squareOf(it)?.let { at -> at in Area.aimedAt(cube, aim, aim) } == true } }
+        val inside = { aim: Square ->
+            others.filter { squareOf(it)?.let { at -> at in Area.aimedAt(cube, aim, aim) } == true && unwalled(caster, aim, it) }
+        }
         val best = cubesHolding(caster, spell, together, picked.map(actors::getValue)).maxByOrNull { minOf(count - picked.size, inside(it).size) }
         best?.let(inside).orEmpty()
     }

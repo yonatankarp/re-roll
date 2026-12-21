@@ -60,6 +60,18 @@ class SpellKeptTogetherReadTest {
     }
 
     @Test
+    fun `creatures chosen in a cube are reached within the spell's range`() {
+        // Given
+        val expected = 120
+
+        // When
+        val actual = aSpellCast("cost: [action, slot], $SIX_IN_A_CUBE, $A_DEX_SAVE").spell?.range
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `foes kept in a cube may be afflicted`() {
         // Given
         val expected = Together.InACube(40)
@@ -97,6 +109,20 @@ class SpellKeptTogetherReadTest {
         // When
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { area: { shape: sphere, radius: 20 }, range: 120, side: enemy, choice: true, creatures: 6 }, $A_DEX_SAVE",
+        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a count on a cube from the caster is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.targeting.creatures", "creatures")) to false
+
+        // When
+        val actual = aSpellCast(
+            "cost: [action, slot], targeting: { area: { shape: cube, radius: 15 }, range: self, side: enemy, creatures: 3 }, $A_DEX_SAVE",
         ).let { it.notPlayed.drop(2) to (it.spell != null) }
 
         // Then

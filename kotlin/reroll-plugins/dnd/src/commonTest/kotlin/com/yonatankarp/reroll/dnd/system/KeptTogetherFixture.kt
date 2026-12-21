@@ -42,6 +42,18 @@ val CUBE_SNARE = Spell(
     concentration = 1,
 )
 
+/** The wide snare: the snare in a 20-foot cube (four squares each way). */
+val WIDE_SNARE = Spell(
+    testSpellId("wide-snare"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained)),
+        targets = 3,
+        together = Together.InACube(20),
+    ),
+    concentration = 1,
+)
+
 /** The wizard as the player at level 1 knowing [spell] alone of its levelled spells. */
 fun aWizardKnowingOnly(spell: Spell): Actor = aWizardOnlyKnowing(spell, 1, 8)
 
