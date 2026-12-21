@@ -18133,9 +18133,9 @@
               type: fire
           onHit: []
           onMiss: []
-    # shortcut: Steam Breath's Speed decrease of 10 feet until the end of the mephit's next turn is left out (weaker):
-    # a recharged breath on the mephit's next turn would stack a second decrease while the first lasts, where the
-    # book's same effect doesn't combine (not-already-affected, sahuagin baron shape).
+    # shortcut: not-already-affected: Steam Breath's Speed decrease of 10 feet until the end of the mephit's next turn is
+    # left out (weaker): a second steam mephit's breath would stack another 10 feet, where the book's same-named effects
+    # don't combine (sahuagin baron shape).
     - name: Steam Breath
       recharge: 6
       activation:
@@ -25669,8 +25669,8 @@
     # shortcut: roar-sequence: Second Roar (Paralyzed) and Third Roar (8d10 Thunder and Prone) are left out (weaker).
     # The book's roars come in a fixed order, the first, then the second, then the third, and no field keeps that
     # order, so as three 1/Day actions the sphinx could open with the Paralyzed or the Thunder (stronger). First Roar
-    # takes its own action, where the Multiattack uses it beside the two Claws (weaker). Dispel Magic, Greater
-    # Restoration, Heroes' Feast, Zone of Truth and the at-will spells are left out (weaker).
+    # takes its own action, where the Multiattack uses it beside the two Claws (weaker). Greater Restoration, Heroes'
+    # Feast, Zone of Truth and the at-will spells are left out (weaker).
     - name: First Roar
       perDay: 1
       activation:
@@ -25699,6 +25699,23 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+    - name: Dispel Magic
+      perDay: 1
+      activation:
+        cost:
+          - action
+          - resource: day:dispel-magic
+        targeting:
+          creatures: 1
+          range: 120
+          side: any
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: dispel
+              maxLevel: 3
+              check: true
   passives:
     - kind: modifier
       modifier:
@@ -26407,6 +26424,8 @@
               type: force
           onHit: []
           onMiss: []
+    # shortcut: targets-near-each-other: Slow takes one target; the book's up to six must stand in a 40-foot Cube, and
+    # no field keeps six targets within one Cube, so six anywhere within 120 feet would be stronger.
     - name: Slow
       recharge: 5
       activation:
@@ -26414,7 +26433,7 @@
           - bonusAction
           - resource: recharge:slow
         targeting:
-          creatures: 6
+          creatures: 1
           range: 120
           side: enemy
         resolution:
