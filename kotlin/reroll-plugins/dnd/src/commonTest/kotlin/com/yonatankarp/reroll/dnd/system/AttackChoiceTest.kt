@@ -175,9 +175,9 @@ class AttackChoiceTest {
     }
 
     @Test
-    fun `the goblin's shortbow does not reach the fighter 85 feet off`() {
+    fun `the goblin's shortbow does not reach the fighter 325 feet off`() {
         // Given
-        val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 21))
+        val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 69), terrain = openGround(30, 75))
         val expected = listOf(MOVE) + A_GOBLINS_TACTICS + PASS
 
         // When
