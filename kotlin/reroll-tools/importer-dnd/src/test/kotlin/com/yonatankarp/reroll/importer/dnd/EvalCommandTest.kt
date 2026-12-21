@@ -180,6 +180,27 @@ class EvalCommandTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a draft edited to leave out its automation and its damage's type is listed with the automation told as undefined and the type as null`() {
+        // Given
+        val shelf = aShelf()
+        evaluate(shelf, { _, _ -> ScriptedModel(fixtures.resolve("default.answers.json")) }, aClock(250, 27750))
+        // Its automation left out and its damage's type null.
+        fixtures.resolve("edited-ember-dart.yaml").copyTo(shelf.resolve("out/import-eval/verified-drafts/srd-eval/spells/ember-dart.yaml"), overwrite = true)
+        val expected = listOf(
+            "### Ember Dart: undefined",
+            "`{\"cost\":[\"action\",\"slot\"],\"targeting\":\"creatures\",\"count\":1,\"side\":\"enemy\",\"resolution\":\"save\",\"damage\":[\"2d6 null\"],\"ability\":\"dex\",\"onSuccessDamage\":\"half\",\"effects\":[]}`",
+            "Game: Affects 1 enemy creature(s) within 60 feet. Each target makes one Dexterity saving throw. On a failure: 2d6 null damage. On a success: half damage.",
+        )
+
+        // When
+        val report = evaluate(shelf, { _, _ -> ScriptedModel(fixtures.resolve("everything.answers.json")) }, aClock(0, 1500), "--all").report.orEmpty().lines()
+        val actual = report.dropWhile { !it.startsWith("### Ember Dart:") }.filter { it.startsWith("### Ember Dart") || it.startsWith("`") || it.startsWith("Game:") }.take(3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 private const val NANOS_IN_A_MILLISECOND = 1_000_000L
