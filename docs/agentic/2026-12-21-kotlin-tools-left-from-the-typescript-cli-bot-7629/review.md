@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q9rx-7629` |
-| Rounds | 2 |
+| Rounds | 3 |
 
 ## Round 1: 37 blocking, sent back to the build
 
@@ -170,3 +170,62 @@ I found four blocking gaps. The three tools are in place: `--avoid-endings` thro
 
 - **The AC8 test asserts less than the plan's NarratorTest** (`kotlin/reroll-tools/cli/src/test/kotlin/com/yonatankarp/reroll/tools/NarrationTest.kt`): The test checks the clip count (4, including the kept bm_george clip), that the files exist, and one clip's seconds. It doesn't assert that the three new keys are `af_heart/<hex>.ogg`, that each file starts with `OggS`, or that each index entry has the right scene. Asserting the exact key set (`clipFile` of each text) and the scenes would pin AC8 down.
 - **No check that the Kotlin game plays `.ogg` clips through this index (R17)** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): R17 requires the game to find and play clips through `narration/index.yaml`. An existing test, `PluginStampsTest`, uses a different index shape (`start: 1a2b.ogg`). Nothing in this change shows the game reading the `version`/`clips` shape that narration writes. Either add a test in which the game's reader loads an index this tool wrote, or confirm the game's reader already accepts this shape.
+
+## Round 1: 5 blocking, sent back to the build
+
+2026-12-21 15:28:16 UTC · strong (high), opus
+
+The bot's `--avoid-endings` flag and store packing and publishing are done as the spec asks, with tests for each, though under different test names than the plan gave. The narration tool goes against R18 and AC10 on purpose: when it runs for a voice, it keeps that voice's `.mp3` clips and index entries instead of deleting and replacing them, and its test checks that they stay. Issue #293's checklist (AC24) isn't ticked anywhere in the change.
+
+### Acceptance criteria
+
+- ✓ **AC1**: BotCommandLine now accepts AVOID_ENDINGS. AvoidEndingsOnDndTest 'the command line takes every flag together…' runs `3 goblin-ambush --avoid-endings --smart --rests --difficulty=normal` and gets exit 0 and '3 runs'.
+- ✓ **AC2**: AvoidingEndingsTest 'an ending is taken only without the flag…' plays 50 runs: with the flag, none reach 'fell'; without it, some do.
+- ✓ **AC3**: AvoidingEndingsTest 'an ending is taken when every choice ends the adventure' reports Failures: 0. RandomBot.carryingOn falls back to all choices with `.ifEmpty { choices }`.
+- ✓ **AC4**: MAX_SCENE_VISITS = 20 in RandomBot. VisitLimitTest asserts 40 trials (20 visits × 2 options), and AvoidingEndingsTest's loop test ends all 50 runs at 'fell'.
+- ✓ **AC5**: AvoidEndingsOnDndTest 'trials leave the run…' compares inputs, rolls and story with and without 5× trials, then replays. The CLI test also checks that two runs report the same.
+- ✓ **AC6**: RandomBot calls the tactics before carryingOn. BoundSession.tried returns null for Pending.OfSystem, and AvoidEndingsOnDndTest asserts tried is null whenever tactics suggest an answer, and that the fights stay the same.
+- ✓ **AC7**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing': exit 0 and 'Adventures: x'; with `--voice=xx_none`, exit 1, 'Unknown voice xx_none', and no narration folder.
+- ✓ **AC8**: NarrationFilesTest checks the three af_heart/<hash>.ogg clips and the index; NarrationTest checks seconds 1.0. SpeechTest runs the real ffmpeg Opus encoding where ffmpeg is installed.
+- ✓ **AC9**: NarrationTest checks 'x, af_heart: 0 to read, 3 unchanged, 0 stale' on a second run, and then '1 to read, 2 unchanged, 1 stale' after a change. Narrator deletes stale files and their entries, though the test doesn't assert the deletion.
+- ≠ **AC10**: planNarration excludes `.mp3` keys from stale, so the af_heart MP3 and its index entry stay. NarrationTest asserts `"af_heart/0a.mp3" in clips()`, the opposite of AC10.
+- ✓ **AC11**: CLIP_KEY rejects '../escape.ogg'. NarrationTest 'a key that leaves the folder deletes nothing' gets exit 1 and finds the sentinel still there.
+- ✓ **AC12**: ModelFiles.ensure; NarrationTest 'a cached model file that doesn't match is fetched again, and a bad download fails'.
+- ✓ **AC13**: NarrationFilesTest 'a book adventure's clips…nothing is written outside its folder' checks every changed file is under books/adventures/x.
+- ✓ **AC14**: NarrationTest 'a missing ffmpeg is named…': the message starts with 'ffmpeg is needed' and the index lists 1 clip.
+- ✓ **AC15**: StorePackTest: one.zip and two.zip, each passing zipRefusal == null. StoreOutputTest checks store.json's fields. No Kotlin Store client parser exists to test against; the test uses the generic documentOf.
+- ✓ **AC16**: StorePackTest compares two packStore runs with assertContentEquals.
+- ✓ **AC17**: StorePackTest 'a bad manifest writes nothing' covers a duplicate id, a part in two packages and a missing part; the output folder doesn't exist afterwards.
+- ✓ **AC18**: StorePackTest's entries exclude hidden.png and .DS_Store, with untagged == [hidden.png] and 'Left out 1 pictures'. StoreOutputTest covers the folder without an index.
+- ✓ **AC19**: StorePackTest 'a folder in no package is warned about' sees 'In no package: adventures/z'.
+- ✓ **AC20**: StorePackTest 'private plugins never go to a public repository…' names 'a, r' and records no uploads.
+- ✓ **AC21**: StorePackTest 'only changed zips are uploaded, retried, with the index last': uploads are [two.zip, store.json] after two failures, and three failures give exit 1.
+- ✓ **AC22**: The REPO check runs before packStore and GitHub. StorePackTest asserts 0 calls for 'not-a-repo'.
+- ✓ **AC23**: The new tests use stubs and temp folders, and the ffmpeg test returns early when ffmpeg isn't on PATH. The reported checks pass.
+- ✗ **AC24**: Nothing shows #293 edited.
+
+### Planned tests
+
+- ✓ **BotAvoidEndingsTest**: Split across AvoidingEndingsTest and VisitLimitTest (bot module, with a stub TryChoice) and AvoidEndingsOnDndTest (headless, real engine). Together they cover cliAcceptsAvoidEndings, never-takes-ending, all-end, loop, trialsLeaveNoTrace, trialDoesNotMoveDice and the fight case.
+- ≠ **NarrationPlanTest**: Folded into NarrationTest. The AC10 case asserts the opposite of the plan: af_heart .mp3 keys are kept, not stale.
+- ✓ **NarrationIndexTest**: NarrationFilesTest covers the round trip (with a legacy .mp3) and the non-hex key; NarrationTest covers '../escape.ogg'.
+- ✓ **ModelFilesTest**: NarrationTest 'a cached model file that doesn't match is fetched again, and a bad download fails'.
+- ✓ **NarratorTest**: NarrationTest and NarrationFilesTest cover three clips, a second run reading 0, the ffmpeg failure keeping earlier clips, the escaping key and the book-folder confinement.
+- ✓ **NarrateMainTest**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing', through runNarrate's return code.
+- ✓ **FfmpegOpusEncoderTest**: SpeechTest 'ffmpeg writes Ogg Opus, where it is installed', which checks PATH instead of using @EnabledIf.
+- ✓ **StorePackerTest**: StorePackTest and StoreOutputTest cover AC15 to AC19.
+- ✓ **StorePublisherTest**: StorePackTest's publishing cases, with FakeGitHub, cover AC20 to AC22.
+
+### Blocking
+
+- **Narration keeps the chosen voice's .mp3 clips, which R18 and AC10 say to delete** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `planNarration` filters out stale entries with `!file.endsWith(".mp3")`, with the comment "The TypeScript game still plays the .mp3 clips, so they and their entries stay". `NarrationTest` then asserts `"af_heart/0a.mp3" in clips()` and expects 5 clips. The spec says this voice's existing `.mp3` clips are stale: they must be deleted from disk and removed from the index (R18). AC10 says the `af_heart` MP3s are deleted and replaced by `.ogg` clips. The docs note in dnd-slices.md states the same departure. Neither the spec nor the plan agreed to it; the plan expected the `af_heart` `.mp3` keys to be stale. To fix: drop the `.mp3` exclusion, and change the test to assert that the `af_heart` `.mp3` file and its index entry are gone while the `bm_george` ones stay. If the owner wants to keep MP3s for the TypeScript game, that needs a change to the spec, not a quiet departure.
+- **Issue #293's rows aren't ticked (AC24)**: Nothing in the change shows the three checklist rows of #293 ticked with the Gradle tasks that replace each tool: `:reroll-app:headless:dndBot`, `:reroll-tools:cli:narrate` and `:reroll-tools:cli:storePack`. The plan does put this after CI goes green, but it has to happen before the work counts as done.
+- **AC10 is changed**: planNarration excludes `.mp3` keys from stale, so the af_heart MP3 and its index entry stay. NarrationTest asserts `"af_heart/0a.mp3" in clips()`, the opposite of AC10.
+- **AC24 is missing**: Nothing shows #293 edited.
+- **NarrationPlanTest is changed**: Folded into NarrationTest. The AC10 case asserts the opposite of the plan: af_heart .mp3 keys are kept, not stale.
+
+### Suggestions
+
+- **AC9's test checks only the printed counts, not that A's old clip is gone** (`kotlin/reroll-tools/cli/src/test/kotlin/com/yonatankarp/reroll/tools/NarrationTest.kt`): After the text changes, the test checks only the line "1 to read, 2 unchanged, 1 stale". It should also assert that the old `af_heart/<hash of First.>.ogg` file and its index entry are removed, and that the new clip is listed.
+- **Scene ids are written to index.yaml without escaping** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `writtenIndex` writes `scene: "${clip.scene}"` as it is. A scene id that holds `"` or `\` would make the index unreadable, and the next run would then refuse it. Escape the value, or write it through the YAML library.
+- **store.json is checked with a generic parser, not the Store client's** (`kotlin/reroll-tools/cli/src/test/kotlin/com/yonatankarp/reroll/tools/StoreOutputTest.kt`): The repository has no Kotlin Store client that parses store.json yet, so the test only checks the key names through `documentOf`. When U11's client lands, its own parser should read this output in a test, so the two formats can't drift apart.
