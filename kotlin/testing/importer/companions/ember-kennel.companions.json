@@ -67,6 +67,77 @@
     }
   },
   {
+    "slug": "chunk-lantern",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/chunk-lantern",
+      "name": "Chunk Lantern",
+      "size": "small",
+      "ac": "11 + your level",
+      "hp": "6 + your level",
+      "speed": "20 ft.",
+      "abilities": {},
+      "text": "Chunk Lantern\nSmall Construct\nAC 11 + your level\nHP 6 + your level\nSpeed 20 ft."
+    }
+  },
+  {
+    "slug": "summoner-s-shade",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/summoner-s-shade",
+      "name": "Summoner's Shade",
+      "size": "medium",
+      "ac": "13",
+      "hp": "half the summoner's hit point maximum",
+      "speed": "30 ft.",
+      "abilities": {},
+      "text": "Summoner's Shade\nMedium Undead\nAC 13\nHP half the summoner's hit point maximum\nSpeed 30 ft."
+    }
+  },
+  {
+    "slug": "shouting-spirit",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/shouting-spirit",
+      "name": "Shouting Spirit",
+      "size": "small",
+      "ac": "12 + YOUR LEVEL",
+      "hp": "5",
+      "speed": "",
+      "abilities": {},
+      "text": "Shouting Spirit\nSmall Fey\nAC 12 + YOUR LEVEL\nHP 5\nspeed 30 ft."
+    }
+  },
+  {
+    "slug": "gutter-hound",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/gutter-hound",
+      "name": "Gutter Hound",
+      "size": "medium",
+      "ac": "12 + your level",
+      "hp": "5",
+      "speed": "",
+      "abilities": {
+        "dex": 15
+      },
+      "text": "Gutter Hound\nMedium Beast\nAC 12 + your level\nHP 5\nDEX | 15\nActions\nBite. The hound bites."
+    }
+  },
+  {
+    "slug": "lantern-swarm",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/lantern-swarm",
+      "name": "Lantern Swarm",
+      "ac": "12 + your level",
+      "hp": "8",
+      "speed": "",
+      "abilities": {},
+      "text": "Lantern Swarm\nSwarm of Tiny Beasts\nAC 12 + your level\nHP 8\nSmall enough to fit in a lantern."
+    }
+  },
+  {
     "slug": "hearth-spirit",
     "notes": [],
     "entry": {
@@ -95,6 +166,48 @@
       "speed": "20 ft.",
       "abilities": {},
       "text": "Grate Imp\nGargantuan fiend\nArmor Class 13\nHit Points 15 + your spellcasting ability modifier\nSpeed 20 ft."
+    }
+  },
+  {
+    "slug": "flue-spirit",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/flue-spirit",
+      "name": "Flue Spirit",
+      "size": "medium",
+      "ac": "12 + your spell level",
+      "hp": "10",
+      "speed": "",
+      "abilities": {},
+      "text": "Flue Spirit\nMedium elemental\nArmor Class 12 + your spell level\nHit Points 10\nFlue Spirit Variant"
+    }
+  },
+  {
+    "slug": "bellows-imp",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/bellows-imp",
+      "name": "Bellows Imp",
+      "size": "tiny",
+      "ac": "12 + your spell level",
+      "hp": "4",
+      "speed": "",
+      "abilities": {},
+      "text": "Bellows Imp\nTiny fiend\nArmor Class 12 + your spell level\nHit Points 4"
+    }
+  },
+  {
+    "slug": "small-echo",
+    "notes": [],
+    "entry": {
+      "id": "ember-kennel:companion/small-echo",
+      "name": "Small Echo",
+      "size": "small",
+      "ac": "12 + your spell level",
+      "hp": "6",
+      "speed": "",
+      "abilities": {},
+      "text": "Small Echo\nSmall Echo\nMedium elemental\nArmor Class 12 + your spell level\nHit Points 6"
     }
   }
 ]

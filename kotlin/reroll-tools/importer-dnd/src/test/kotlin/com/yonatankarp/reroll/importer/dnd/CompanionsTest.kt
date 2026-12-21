@@ -96,7 +96,127 @@ class CompanionsTest {
     }
 
     @Test
-    fun `no other stat block is a companion, not one with printed numbers, no hit points, no title or an empty heading, a label run into its number, a sidebar or the example`() {
+    fun `a companion's lines are read from paragraphs that carry attributes, as saved pages print them`() {
+        // Given
+        val slugs = listOf(
+            "chunk-lantern",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hit points worded after the summoner alone make a companion`() {
+        // Given
+        val slugs = listOf(
+            "summoner-s-shade",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `caster words in capitals make a companion, while a speed label in lower case is not read`() {
+        // Given
+        val slugs = listOf(
+            "shouting-spirit",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the first of two headings names a companion, and an ability cell's markup is read as plain text`() {
+        // Given
+        val slugs = listOf(
+            "gutter-hound",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the size comes from the first line only, not a later one starting with a size`() {
+        // Given
+        val slugs = listOf(
+            "lantern-swarm",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an older block is named by its first title paragraph, a later one kept among its lines`() {
+        // Given
+        val slugs = listOf(
+            "flue-spirit",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an older block's title paragraph is named by its plain text`() {
+        // Given
+        val slugs = listOf(
+            "bellows-imp",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a title paragraph printed twice is taken out of the lines once, the second read as the first line`() {
+        // Given
+        val slugs = listOf(
+            "small-echo",
+        )
+        val expected = CompanionsPage.expected("ember-kennel", "companions", slugs)
+
+        // When
+        val actual = CompanionsPage.actual("ember-kennel", "companions", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no other stat block is a companion, not one with printed numbers, no hit points, no title or an empty heading, a label run into its number, an attack whose bonus is printed with a minus sign, a heading worded like a caster's attack, a sidebar or the example`() {
         // Given
         val expected = CompanionsPage.expectedSlugs("ember-kennel", "companions")
 

@@ -109,6 +109,78 @@ text: |-
   Speed 10 ft., Fly 40 ft.
   Cha | 7
 ---
+id: ember-kennel:companion/chunk-lantern
+name: Chunk Lantern
+size: small
+ac: 11 + your level
+hp: 6 + your level
+speed: 20 ft.
+abilities: {}
+text: |-
+  Chunk Lantern
+  Small Construct
+  AC 11 + your level
+  HP 6 + your level
+  Speed 20 ft.
+---
+id: ember-kennel:companion/summoner-s-shade
+name: Summoner's Shade
+size: medium
+ac: "13"
+hp: half the summoner's hit point maximum
+speed: 30 ft.
+abilities: {}
+text: |-
+  Summoner's Shade
+  Medium Undead
+  AC 13
+  HP half the summoner's hit point maximum
+  Speed 30 ft.
+---
+id: ember-kennel:companion/shouting-spirit
+name: Shouting Spirit
+size: small
+ac: 12 + YOUR LEVEL
+hp: "5"
+speed: ""
+abilities: {}
+text: |-
+  Shouting Spirit
+  Small Fey
+  AC 12 + YOUR LEVEL
+  HP 5
+  speed 30 ft.
+---
+id: ember-kennel:companion/gutter-hound
+name: Gutter Hound
+size: medium
+ac: 12 + your level
+hp: "5"
+speed: ""
+abilities:
+  dex: 15
+text: |-
+  Gutter Hound
+  Medium Beast
+  AC 12 + your level
+  HP 5
+  DEX | 15
+  Actions
+  Bite. The hound bites.
+---
+id: ember-kennel:companion/lantern-swarm
+name: Lantern Swarm
+ac: 12 + your level
+hp: "8"
+speed: ""
+abilities: {}
+text: |-
+  Lantern Swarm
+  Swarm of Tiny Beasts
+  AC 12 + your level
+  HP 8
+  Small enough to fit in a lantern.
+---
 id: ember-kennel:companion/hearth-spirit
 name: Hearth Spirit
 size: huge
@@ -139,3 +211,44 @@ text: |-
   Armor Class 13
   Hit Points 15 + your spellcasting ability modifier
   Speed 20 ft.
+---
+id: ember-kennel:companion/flue-spirit
+name: Flue Spirit
+size: medium
+ac: 12 + your spell level
+hp: "10"
+speed: ""
+abilities: {}
+text: |-
+  Flue Spirit
+  Medium elemental
+  Armor Class 12 + your spell level
+  Hit Points 10
+  Flue Spirit Variant
+---
+id: ember-kennel:companion/bellows-imp
+name: Bellows Imp
+size: tiny
+ac: 12 + your spell level
+hp: "4"
+speed: ""
+abilities: {}
+text: |-
+  Bellows Imp
+  Tiny fiend
+  Armor Class 12 + your spell level
+  Hit Points 4
+---
+id: ember-kennel:companion/small-echo
+name: Small Echo
+size: small
+ac: 12 + your spell level
+hp: "6"
+speed: ""
+abilities: {}
+text: |-
+  Small Echo
+  Small Echo
+  Medium elemental
+  Armor Class 12 + your spell level
+  Hit Points 6

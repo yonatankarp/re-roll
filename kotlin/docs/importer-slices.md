@@ -713,8 +713,8 @@ In `reroll-tools/importer-dnd`, a page's companions (`parseCompanionsFromHtml`, 
 kit finds (`statBlocksIn`) whose numbers come from whoever brings the creature (`dependsOnCaster`), such as a summoned
 spirit or a ranger's beast, and that prints hit points. Its name is its first heading, or in an older block the
 paragraph styled as its title, which is then left out of its lines; a block with an empty heading or no name is none.
-Each `<p>` after that is a line: the size is the first word of the first line where it is one of the six sizes, in lower
-case, and left out otherwise; armour class, hit points and speed are what follows their label ("AC" or "Armor Class",
+Each `<p>` after that, whatever its attributes, is a line: the size is the first line's first word, if it is one of the
+six sizes, in lower case, and left out otherwise; armour class, hit points and speed are what follows their label ("AC" or "Armor Class",
 "HP" or "Hit Points", "Speed" and a space) on the first line holding it, kept as the words printed, "" where there is
 none. The abilities are an older block's score divs where it has any (the heading trimmed and in lower case, its score),
 else every table row whose first cell is an ability's three letters in any case and whose second is only digits, a
@@ -728,9 +728,9 @@ checks nothing else of it, the old schema's types among them; IR1 (#301) is wher
 Wired to `parse`. Tested on one invented page (`pages/ember-kennel.html`: a 2024 book's hounds and spirits, one whose
 attack alone is its caster's, one with printed numbers, one with no hit points, one with no name and one with an empty
 heading over a title paragraph, a label run into its number, a type line with no size first, rows a companion's table
-must pass over, older background and plain frames with score divs and a table, a sidebar and the example block), against
+must pass over, older background and plain frames with score divs and a table, a sidebar and the example block, and the cases the review below added), against
 the oracle's reads and each entry's YAML (`companions/ember-kennel.companions.json` and `.yaml`, made by
-`oracle/companions.ts`), the fixture guard counting its 6 companions (`CompanionsTest`, `FixtureCoverageTest`,
+`oracle/companions.ts`), the fixture guard counting its 14 companions (`CompanionsTest`, `FixtureCoverageTest`,
 `ParseCommandTest`).
 
 No deliberate difference. **Checked over the books.** `parse --kind companions` over the 32 saved pages, the oracle's
@@ -746,6 +746,27 @@ two scores kept, a label left on its line or without its space, armour class by 
 text of the lines only, a monster's id, the size after the numbers, a note on each, and the folder not wired), each run
 over all of `importer-dnd`'s tests: all 28 killed, each by a test naming its behaviour as well as the whole-page YAML
 and parse tests.
+
+### The review of slice 21, fixed
+
+The review on #282 found the port correct and the tests weak: 12 of its 18 mutants lived, none changing a book draft
+but two that would have (every saved page's paragraphs carry attributes; "summoner" alone names two books'
+avatar-of-death). No code changed. `ember-kennel.html` now holds, recorded from the oracle (`oracle/companions.ts`
+from `ts-final`) and each named by a `CompanionsTest`: a companion whose paragraphs carry a `data-content-chunk-id` and a
+class (`chunk-lantern`), hit points worded after the summoner alone (`summoner-s-shade`), caster words in capitals and a
+speed label in lower case, which is not read (`shouting-spirit`), a second heading and an ability cell holding markup
+(`gutter-hound`), a size word starting a later line only (`lantern-swarm`), an older block with two title paragraphs
+(`flue-spirit`), one with markup in its title (`bellows-imp`) and one printing it twice (`small-echo`), and two blocks
+that are not companions: an attack whose bonus is printed with a minus sign (`ash-archer`) and a heading worded like a
+caster's attack (`mirror-shade`). The fixture guard now counts 14 companions.
+
+Mutation pass after the fix: the review's 18 mutants, each run over all of `importer-dnd`'s tests: all 18
+killed, the 12 the review left alive (J and K among them, a title paragraph printed twice and a speed label in lower
+case) each by a test naming its behaviour as well as the whole-page YAML and parse tests.
+
+Known oracle behaviour, kept and left to IR1 (#301): a size printed as a range ("X or smaller") is drafted as X, the
+largest size allowed; and the errata pages reprint two companions in a stat block class `statBlocksIn`
+does not match, so neither reads them, while their originals are drafted.
 
 ## The parse command: classes, origins, equipment and companions
 
