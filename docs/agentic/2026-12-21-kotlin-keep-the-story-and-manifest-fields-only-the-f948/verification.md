@@ -5,6 +5,7 @@
 | 1 | 2026-12-21 09:44:14 UTC | full check | build | passed | 0 | 148.8s |
 | 2 | 2026-12-21 14:43:30 UTC | full check | build | passed | 0 | 250.2s |
 | 3 | 2026-12-21 15:26:05 UTC | full check | build | failed | 1 | 73.7s |
+| 4 | 2026-12-21 15:40:22 UTC | full check | build | failed | 1 | 94.2s |
 
 ## Run 1
 
@@ -310,6 +311,43 @@ End of the output:
 ```
 
 ## Run 3
+
+Command: `npm run typecheck && npm run lint && npm run format:check && npm run check-pack && npm run check-pack:fixtures && npm run check-bundle && npm test`
+
+End of the output:
+
+```
+
+> re-roll@0.1.0 typecheck
+> tsc -p tsconfig.core.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.test.json && tsc -p tsconfig.ui.json
+
+
+> re-roll@0.1.0 lint
+> eslint .
+
+
+> re-roll@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> re-roll@0.1.0 check-pack
+> node app/cli/check-pack.ts
+
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 53.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 307.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 308.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 309.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 310.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 311.actions.0.activation.resolution: Unrecognized key: "altDamage"
+[srd52] plugins/rules/srd52/monsters/srd.yaml: 312.actions.0.activation.resolution: Unrecognized key: "altDamage"
+Checked 3 plugins: goblin-ambush, haunted-house, srd52
+7 issues
+Library coverage: no books
+```
+
+## Run 4
 
 Command: `npm run typecheck && npm run lint && npm run format:check && npm run check-pack && npm run check-pack:fixtures && npm run check-bundle && npm test`
 
