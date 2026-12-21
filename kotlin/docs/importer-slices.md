@@ -906,6 +906,42 @@ of Strahd casters differ by (c), only in the dice, beside (b)'s notes: Strahd's 
 Ezmerelda's Fire Bolt 2d10 at 7th, and Baba Lysaga's Acid Splash 3d6 and Fire Bolt 3d10 and Madam Eva's Sacred Flame
 3d8 at 16th. Every other summary line is identical on every page.
 
+- **(d) A spell the rules mark for outside a fight is an action marked for one.** The oracle (`monster-spells.ts`)
+  made an action of any listed spell whose resolution does something, and read `outOfCombat` only to word an entry
+  that casts nothing. The rules mark a spell for outside a fight on the spell (`outOfCombat: castingTime` or
+  `utility`) or on its activation (`activation.outOfCombat: scene` or `true`). Such a spell is now still the monster's
+  action, as the oracle made it, with `activation.outOfCombat` written: the activation's own mark where it has one,
+  else `scene` (after its cost) for the spell's mark. D&D's reader tells a marked action not played, so fights do not
+  change, and the data stays for scenes between fights (the rules session's ruling, D43, re-roll #312). A spell taken
+  on a trigger is unmarked: the reader keeps such a spell only as a Reaction its trigger answers in a fight (Feather
+  Fall's `utility` beside its falling trigger). No note tells a marked action, as the books' rules data carries none;
+  a marked spell left out (no activation, or doing nothing in a fight) is told "no combat use: X", and an entry whose
+  casts all are such spells "no combat use" whole. `SpellBook.marked` writes the mark; `outOfCombat` reads both marks
+  for the notes.
+
+Tests of (d): `SpellListFidelityTest` 3 (a list casting a spell marked on its activation, `true`, and one marked on the
+spell, both actions, marked `true` and `scene` after their cost, with no note; a cast of only an activation-marked spell
+an action with no note; a Reaction casting, on their triggers, a spell marked on the spell and one marked on its
+activation, both unmarked), and the oracle's fixtures read with the difference applied in the tests (`markedForScene`):
+the invented Light (`outOfCombat: utility`) is the ember knight's and the "lists with uses per day and slots" cast's
+action with `outOfCombat: scene`. importer-dnd: 323 tests. Mutation pass (`<scratchpad>/ooc2/mut.py`): 10 defects, 10
+killed (either mark ignored, always `scene`, a trigger keeping the mark, the mark after the resolution, an activation's
+own mark kept on a triggered spell, the marked spell dropped as before, a left-out marked spell told "not automated",
+`nothingToCast` reading no mark, no mark at all).
+
+**Books check of (d)** (`<scratchpad>/ooc2/`, `parse --kind monsters` over the 32 saved pages, the srd52 copy of the
+first books check of (d) in a real folder). Against the books' rules data (re-roll-books d93690a4): every one of its 157
+marked actions (154 `scene`, 3 `true`) is drafted identical, mark and key order included; the 5 Feather Fall reactions
+(githzerai monk, psion and zerth, aarakocra aeromancer, lyrandar scion) are not drafted, as D&D's `doesSomething` counts
+no `slowFall` effect as acting, so the spell is left out, told "no combat use" (the githzerai's) or its Reactions entry
+"not automated" whole (the aarakocra's and the scion's). The drafts hold 455 more marked actions the books' data does
+not: 334 in 149 monsters it encodes without them (Detect Magic 81, Detect Thoughts 50, Scrying 26, Minor Illusion 26,
+...), and 121 in 47 drafts with no rules file. Against the parser before (d) (`<scratchpad>/ooc/base`): 1,400 of 1,514
+drafts identical; 114 differ, by 134 actions that gain `outOfCombat: scene` and nothing else (Minor Illusion 51, Major
+Image 36, Disguise Self 32, Project Image 7, Silent Image 4, Seeming 3, Imprisonment 1), and 24 notes "not automated: X"
+now "no combat use: X" (Animate Dead, Create Undead, Awaken and one Spellcasting entry, marked on their activations and
+doing nothing in a fight). Against the first (d), 280 drafts regain its 612 actions and its notes.
+
 Tests: `RulesSpellsTest` (12) over invented printings (`monsters/printings.content.json`, beside the oracle's lookups
 in `printings.json`, made by `oracle/printings.ts`): the printing with an activation read with its defaults in the
 schema's order, a name finding its spell by slug, the first of two with an activation, the first of two with none, a

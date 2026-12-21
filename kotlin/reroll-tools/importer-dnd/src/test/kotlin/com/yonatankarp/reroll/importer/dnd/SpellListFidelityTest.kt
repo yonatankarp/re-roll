@@ -27,6 +27,22 @@ class SpellListFidelityTest {
         """{ id: "tome:spell/dry-gust", name: Dry Gust, level: 1, school: evocation, classes: [], castingTime: Action,
             range: 60 feet, components: V, duration: instantaneous, text: T, automation: full,
             activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [] } } }""",
+        """{ id: "tome:spell/far-glare", name: Far Glare, level: 2, school: divination, classes: [], castingTime: Action,
+            range: 60 feet, components: V, duration: instantaneous, text: T, automation: full,
+            activation: { cost: [action, slot], outOfCombat: true, targeting: { creatures: 1, range: 60, side: enemy },
+              resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 2d6 }, type: radiant }] } } }""",
+        """{ id: "tome:spell/slow-mend", name: Slow Mend, level: 3, school: necromancy, classes: [], castingTime: 1 hour,
+            range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, outOfCombat: castingTime,
+            activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy },
+              resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 3d6 }, type: necrotic }] } } }""",
+        """{ id: "tome:spell/soft-drop", name: Soft Drop, level: 1, school: transmutation, classes: [], castingTime: Reaction,
+            range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, outOfCombat: utility,
+            activation: { cost: [reaction, slot], trigger: { falls: true, within: 60 }, targeting: { self: true },
+              resolution: { kind: automatic, effects: [{ kind: teleport, distance: 30 }] } } }""",
+        """{ id: "tome:spell/quick-ward", name: Quick Ward, level: 1, school: abjuration, classes: [], castingTime: Reaction,
+            range: self, components: V, duration: instantaneous, text: T, automation: full,
+            activation: { cost: [reaction, slot], outOfCombat: scene, trigger: { hitByAttack: true }, targeting: { self: true },
+              resolution: { kind: automatic, effects: [{ kind: teleport, distance: 30 }] } } }""",
     ).map { readYamlValue(it) as Value.Mapping }
     private val ids = spells.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }
     private val book = SpellBook(RulesSpells(ids) { id -> spells.firstOrNull { it["id"] == Value.Text("$id") }?.let(::yamlOf) })
@@ -110,6 +126,81 @@ class SpellListFidelityTest {
 
         // When
         val actual = parseMonstersFromHtml(html, "hollow", book).single().notes
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Each action's name, its activation's keys in order, and its mark for outside a fight.
+    private fun marks(html: String): Value = Value.Mapping(
+        ((parseMonstersFromHtml(html, "hollow", book).single().entry as Value.Mapping).itemsAt("actions")).map { action ->
+            val activation = (action as Value.Mapping)["activation"] as Value.Mapping
+            action.textAt("name").orEmpty() to Value.Mapping(
+                listOf("keys" to Value.Sequence(activation.entries.map { Value.Text(it.first) }), "outOfCombat" to (activation["outOfCombat"] ?: Value.Null)),
+            )
+        },
+    )
+
+    @Test
+    fun `a spell the rules mark for outside a fight is an action marked as its activation is, or for a scene, and is not told`() {
+        // Given
+        val html = block(
+            "Hollow Seer",
+            """<p class="monster-header">Actions</p><p><strong><em>Spellcasting.</em></strong> The seer casts one of the following spells, """ +
+                """using Intelligence as the spellcasting ability (spell save DC 16, +8 to hit with spell attacks):</p><p><strong>At Will:</strong> Spark</p>""" +
+                """<p><strong>1/Day Each:</strong> Far Glare, Slow Mend</p>""",
+        )
+        val expected = jsonText(
+            readYamlValue(
+                """{ actions: ["Spark at will", "Far Glare 1", "Slow Mend 1"], spark: 1d8, notes: [],
+                     marks: { Spark: { keys: [cost, targeting, resolution], outOfCombat: null },
+                       Far Glare: { keys: [cost, outOfCombat, targeting, resolution], outOfCombat: true },
+                       Slow Mend: { keys: [cost, outOfCombat, targeting, resolution], outOfCombat: scene } } }""",
+            ),
+        )
+
+        // When
+        val actual = jsonText(read(html).with("marks" to marks(html)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cast of spells marked for outside a fight only is a marked action, with no note`() {
+        // Given
+        val html = block(
+            "Hollow Scout",
+            """<p class="monster-header">Actions</p><p><strong><em>Bite.</em></strong> <em>Melee Attack Roll:</em> +5, reach 5 ft. """ +
+                """<em>Hit:</em> 6 (1d8 + 2) Piercing damage.</p><p><strong><em>Watch.</em></strong> The scout casts Far Glare, """ +
+                """using Intelligence as the spellcasting ability.</p>""",
+        )
+        val expected = jsonText(readYamlValue("""{ actions: ["Bite at will", "Far Glare at will"], spark: null, notes: [] }"""))
+
+        // When
+        val actual = jsonText(read(html))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell marked for outside a fight, on the spell or on its activation, that a Reaction casts on its trigger is unmarked`() {
+        // Given
+        val html = block(
+            "Hollow Glider",
+            """<p class="monster-header">Reactions</p><p><strong><em>Soft Landing (1/Day).</em></strong> The glider casts Soft Drop """ +
+                """or Quick Ward in response to the spell's trigger, using Intelligence as the spellcasting ability.</p>""",
+        )
+        val expected = jsonText(
+            readYamlValue(
+                """{ Soft Drop: { keys: [cost, trigger, targeting, resolution], outOfCombat: null },
+                     Quick Ward: { keys: [cost, trigger, targeting, resolution], outOfCombat: null } }""",
+            ),
+        )
+
+        // When
+        val actual = jsonText(marks(html))
 
         // Then
         assertEquals(expected, actual)
