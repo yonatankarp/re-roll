@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
+import com.yonatankarp.reroll.application.port.input.play.TryChoice
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -30,6 +31,9 @@ private const val SMART = "--smart"
 
 /** The option that has every run rest wherever a scene allows. */
 private const val RESTS = "--rests"
+
+/** The option that has every run keep clear of choices that end the adventure while another carries it on. */
+private const val AVOID_ENDINGS = "--avoid-endings"
 
 /** The option that names the difficulty every run starts at. */
 private const val DIFFICULTY = "--difficulty="
@@ -61,6 +65,7 @@ class BotCommandLine(
     private val replayRun: ReplayRun,
     private val suggestAnswer: SuggestAnswer,
     private val bands: List<DefeatBand> = emptyList(),
+    private val tryChoice: TryChoice? = null,
 ) {
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err], an adventure's refusals after its id. Gives the
@@ -70,7 +75,7 @@ class BotCommandLine(
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
-        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART && it != RESTS && (it != CHECK || bands.isEmpty()) }?.let { flag ->
+        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART && it != RESTS && it != AVOID_ENDINGS && (it != CHECK || bands.isEmpty()) }?.let { flag ->
             err(refusal(flag))
             return 2
         }
@@ -88,7 +93,7 @@ class BotCommandLine(
         var code = 0
         for (adventure in chosen) {
             val tactics = suggestAnswer.takeIf { SMART in flags }
-            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags)
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags, tryChoice = tryChoice.takeIf { AVOID_ENDINGS in flags })
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err("${adventure.value}: $it") } }
@@ -186,7 +191,6 @@ private const val LINE_ENDS_AND_SPACES = "\t\n\u000B\u000C\r\u2028\u2029\uFEFF"
  * knows.
  */
 private fun refusal(flag: String): String = when (flag) {
-    "--avoid-endings" -> "--avoid-endings is not played yet: no session tells which choices end the adventure as the dice fall"
     "--check" -> "--check is not played yet: no defeat bands are set"
     else -> "Unknown option $flag"
 }

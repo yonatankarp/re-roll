@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
+import com.yonatankarp.reroll.application.port.input.play.Trial
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -180,6 +181,15 @@ internal data class BoundSession<
             }
             is Pending.OfSystem, null -> emptySet()
         }
+    }
+
+    // `step` gives a new state and leaves this one, its dice among it, as it was, so a trial leaves no trace.
+    override fun tried(option: Option.Id): Trial? = when (waiting) {
+        is Pending.OfStory -> when (val step = game.step(state, Input.Answer(waiting.decision.id, option))) {
+            is Step.Taken -> if (step.turn.state.story.ended == null) Trial.GoesOn else Trial.Ends
+            is Step.Refused -> Trial.Rejected
+        }
+        is Pending.OfSystem, null -> null
     }
 
     override val ending: String?

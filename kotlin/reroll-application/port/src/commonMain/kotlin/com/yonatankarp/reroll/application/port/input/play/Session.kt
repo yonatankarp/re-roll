@@ -150,6 +150,10 @@ interface Session {
      */
     val endsEarly: Set<Option.Id>
 
+    /** What answering the scene's decision with [option] would come to, or none for any other decision. */
+    @PlaysTheRun
+    fun tried(option: Option.Id): Trial? = null
+
     /** The title of the ending the story came to, or none while it goes on or when it ended otherwise. */
     val ending: String?
 

@@ -152,12 +152,11 @@ class CommandLineArgumentsTest {
     fun `the options of the D&D bot it cannot play yet are refused for what they wait on and nothing is played`() {
         // Given
         val expected = listOf(
-            Ran(emptyList(), listOf("--avoid-endings is not played yet: no session tells which choices end the adventure as the dice fall"), 2),
             Ran(emptyList(), listOf("--check is not played yet: no defeat bands are set"), 2),
         )
 
         // When
-        val actual = listOf("--avoid-endings", "--check").map { ranWith("1", it, trails = crossroads) }
+        val actual = listOf("--check").map { ranWith("1", it, trails = crossroads) }
 
         // Then
         assertEquals(expected, actual)
