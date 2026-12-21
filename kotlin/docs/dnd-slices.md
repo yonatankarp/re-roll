@@ -8893,6 +8893,29 @@ Deliberate differences: none in a value. Where the oracle would throw on a tree 
 `addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
 hex counts, which no file writes, read differently.
 
+**#302: an attack's more damage after a charge of so many feet (2026-12-21).** From #302 (queue #238), the books
+session's request: seven stat blocks print more damage on an attack made after moving a number of feet straight
+first, `altDamage: { when: charge, feet: <n>, damage: [...] }`. RQ1 already told `when: charge` and left it off; the
+reader now also reads its distance. No engine change and no expected value from the oracle: the old game has no
+`altDamage`, so the values come from the rule as #302 words it. Saves, parity and `DndBlackBoxPartsTest` untouched.
+- Read in `MonsterActionFile.kt`'s `ALT_DAMAGE`: with `when: charge`, `feet` is required, a whole number of at least 1
+  (missing, text, part of a foot, 0 or fewer each refused at `altDamage.feet`); with any other `when` it is an unknown
+  key of `altDamage`, refused as any other.
+- Told: the charge is told at `altDamage.when` (`charge`), as RQ1 tells it, and the attack plays its printed (weaker)
+  damage; the stat block still plays. `feet` is checked and not kept (rule 5): the tell names only the occasion, and
+  no rule reads the distance until the charge plays.
+- Tests: `MonsterAltDamageReadTest` (8 more, 15 in all: a charge of 20 feet told with the printed damage playing; a
+  charge with no feet refused; feet with `notBloodied` and with `advantage` refused; feet 0, -10, `twenty` and 2.5
+  each refused); RQ1's 7 unchanged.
+- Mutation (`<scratchpad>/r302/mut.py`, `mut.out`): 14 and a control in `ALT_DAMAGE`,
+  counted in `MonsterAltDamageReadTest`; 13 killed, the control survived. The survivor, `allPlayed` dropped from the
+  damage kept, is equivalent here: a told occasion already reads as none, so the charge's damage is never kept;
+  `allPlayed` guards a tell inside the damage list, which is RQ1's.
+- Not played over the shipped plugins: unchanged (srd52's seven `altDamage` are all `notBloodied`; none is a charge),
+  so no test's expected not-played counts move.
+- Owed: playing the charge, the more damage after the monster moves `feet` straight toward its target first (D40
+  movement), which reads `feet` onto `Monster.Action` then.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
