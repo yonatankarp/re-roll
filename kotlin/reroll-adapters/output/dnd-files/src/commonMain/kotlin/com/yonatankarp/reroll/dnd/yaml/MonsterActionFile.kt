@@ -127,7 +127,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
-            val damage = required("damage", Values.list(DEALT, atLeastOne = true))
+            val damage = required("damage", Values.list(PICKED_DEALT, atLeastOne = true))
             // An Oathbow's sworn enemy also puts Disadvantage on the bearer's other attacks, so it is never left off.
             notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
@@ -143,6 +143,23 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
     KnownKinds.resolutions,
 )
 
+// A stat block attack's damage: as [DEALT] reads it, or of whichever of `types` its creature picks on each use, each
+// written once, its `type` among them. A `types` empty, of a type the rules do not know, written twice or leaving out
+// the `type` beside it is refused.
+private val PICKED_DEALT: Reads<Damage> = Keys.map {
+    val amount = required("amount", AMOUNT)
+    val type = optional("type", Values.oneOf(Words.damageTypes))
+    val types = optional("types", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true)).orEmpty()
+    notPlayed(*KnownKeys.damage.filter { it != "types" }.toTypedArray())
+    if (!has("type")) tellWhole("damage")
+    val names = types.map { it.name.lowercase() }
+    when {
+        types.distinct() != types -> refuse("types", Problem.InvalidInput)
+        type != null && types.isNotEmpty() && type !in types -> refuse("type", Problem.NotOneOf(names))
+    }
+    if (amount != null && type != null && allPlayed) Damage(amount, type, types) else null
+}
+
 // The damage an attack deals on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied,
 // which plays; when the target is Bloodied, with Advantage or after a charge, each told and left off. A charge prints the
 // feet moved straight first (`feet`), which no other occasion may print; it is checked and not kept, as the charge is told.
@@ -154,10 +171,10 @@ private val ALT_DAMAGE: Reads<List<Damage>> = Keys.map {
 }
 
 // The printed damage with each part of [more] in place of the printed part of its type; null where [more] deals a type
-// the attack does not print, which has no part to take the place of, or where either lists a type more than once, which
-// leaves no one part to take the place of another.
+// the attack does not print, which has no part to take the place of, where either lists a type more than once, which
+// leaves no one part to take the place of another, or where a printed part's type is picked on each use.
 private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = when {
-    hasARepeatedType() || more.hasARepeatedType() -> null
+    hasARepeatedType() || more.hasARepeatedType() || any { it.types.isNotEmpty() } -> null
     more.all { part -> any { it.type == part.type } } -> map { printed -> more.firstOrNull { it.type == printed.type } ?: printed }
     else -> null
 }

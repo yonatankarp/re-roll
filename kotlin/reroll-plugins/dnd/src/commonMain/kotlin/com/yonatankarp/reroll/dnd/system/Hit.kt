@@ -24,7 +24,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
  * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says. A spell
- * attack whose caster picks its type deals the one the target takes the most from ([typedAgainst]); one that leaps
+ * attack whose caster picks its type, and a stat block's damage printed with `types`, deal the one the target takes the
+ * most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
  */
 internal fun DndState.hit(

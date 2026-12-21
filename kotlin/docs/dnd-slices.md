@@ -8842,6 +8842,40 @@ reader now also reads its distance. No engine change and no expected value from 
 - Owed: playing the charge, the more damage after the monster moves `feet` straight toward its target first (D40
   movement), which reads `feet` onto `Monster.Action` then.
 
+**RQ5 (#303): a stat block's damage of a type its creature picks (2026-12-21).** From #303 (queue #238): an attack's
+damage may print `types: [...]`, of which the creature picks one on each use. Before, the shared `DEALT` told `types`,
+leaving the attack (and a stat block with no other attack) out. Oracle `<scratchpad>/rq5/oracle.ts` (`.out`): the old
+game's `typeAgainst` on the six defence rows below, and its schema's verdicts on the shapes the reader refuses.
+- Model: `Damage.types` (the types picked from, in the order written; empty for a fixed type). No engine change.
+- Reader (`MonsterActionFile.kt`, `PICKED_DEALT`, a stat block attack's damage only): `types` read beside `type`, which
+  must be among them; empty `types`, an unknown type, a type written twice, or a `type` the `types` leave out are each
+  refused; `types` with no `type` is told as `DEALT` tells it. Any other damage key is told as before. More damage
+  while not Bloodied on an attack with a picked part is told and left off (no one printed part to take the place of).
+  Saves' and other damage still read through `DEALT`, which tells `types`.
+- Rule: R4's pick, reused (`typedAgainst`, `DamageResponse.mostTakenOf`), now for every part printed with `types` as
+  well as a spell attack's first: on each hit, and as the judge weighs it, the type the target takes the most from,
+  vulnerable before undefended before resisted (Resistance counted first where both apply) before immune or absorbed;
+  of equals, the first written. Nobody is asked: a player never controls a monster. The pick draws no dice, so seeded
+  dice keep their order, with `types` or without.
+- Oracle: the old game picks the same way for any attack's damage (its `againstTarget`), with the same ranks and
+  tie-break; all six rows match. Reader differences, deliberate: its schema takes a `type` outside `types` (then
+  ignored) and a type written twice, both refused here; it refuses a one-type list, read here as the spell reader reads
+  it. As R4 records, its judge weighs the written type; here the picked one.
+- Census: no shipped srd52 stat block prints damage `types` (its one `types:` is a polymorph's creature types), and no
+  book stat block today (0, counted over a copy of the books). So nothing
+  told moves, and `SmartPlayParityTest` gains and loses no seed. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterDamageTypesReadTest` (10: read with its types; plays and tells nothing; a fixed part beside it; empty,
+  unknown, twice and left-out-type each refused; no `type` told; `altDamage` on it told; another key told),
+  `MonsterPickedTypeTest` (9: no defences takes the first and draws one die; immune, resistant, immune-and-resistant,
+  vulnerable, both resisted; a fixed part after and before a picked one; the judge's weight); `SharedKeysToldTest`'s
+  stat block damage keys lose `types`, now read.
+- Mutation (`<scratchpad>/rq5/mut.py`, `mut.out`): a control and 31 mutants in `SpellAttackDamage.kt`,
+  `DamageResponse.kt`, `Hit.kt`, `Threat.kt` and `MonsterActionFile.kt`, each alone, kills counted in the two classes
+  above; the control survived, 30 killed (one after the test of a picked part printed second was added). One
+  survives, equivalent: `allPlayed` dropped from `PICKED_DEALT`, as a key told inside the damage already leaves the
+  attack out by the attack's own `allPlayed`.
+- Owed: `types` on a stat block's save damage, and on a character's or a spell's save damage (R4's owed), still told.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

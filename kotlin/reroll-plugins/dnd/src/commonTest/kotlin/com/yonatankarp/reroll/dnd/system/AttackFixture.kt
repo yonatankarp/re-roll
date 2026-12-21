@@ -134,6 +134,24 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
+    "radiant-or-slashing" to aGoblinWarriorWith(
+        damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
+    ),
+    "radiant-or-slashing-and-poison" to aGoblinWarriorWith(
+        damage = listOf(
+            Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing)),
+            printed("1d4", null, DamageType.Poison),
+        ),
+    ),
+    "poison-and-radiant-or-slashing" to aGoblinWarriorWith(
+        damage = listOf(
+            printed("1d4", null, DamageType.Poison),
+            Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing)),
+        ),
+    ),
+    "radiant-immune-slash-resistant" to
+        aGoblinWarriorWith(damageResponse(resistances = SLASHING, immunities = setOf(DamageType.Radiant))),
+    "radiant-and-slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant)),
     "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
 
