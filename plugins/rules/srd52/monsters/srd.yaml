@@ -14013,6 +14013,8 @@
     # shortcut: Luring Song's pull (a Charmed target walks toward the harpy on its turn) is left out (weaker); its
     # save on damage comes from any source, the harpy's own included (weaker); the song has no length but its
     # Concentration, played as 1 minute (weaker).
+    # Not yet expressible: a target Charmed by one harpy ignores other harpies' songs, but here a second harpy's song
+    # can charm it too, and it must save off both (stronger with several harpies; needs a field, rules coordinator).
     - name: Luring Song
       activation:
         cost:
@@ -33678,10 +33680,13 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as all eight tentacles hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Tentacles
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
