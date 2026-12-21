@@ -8818,6 +8818,21 @@ sealed interface RulesRead {
 - Mutation (`<scratchpad>/mutate.sh`, `mutants.py`, `mutants.log`): 21 and a control in `RulesRead.kt`, counted in
   `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived. The fix (`<scratchpad>/fixmut/`):
   15 and a control in `RulesRead.kt` and `UnplayedFolders.kt`, all killed in `RulesReadTest`, the control survived.
+- Follow-ups (#299, 2026-12-21). The deviation on the refusal of choosing is closed: `Unchosen` also carries
+  `issues: List<Issue>`, everything the game reports for the refused choice in its own words (`missing plugin "x"`,
+  then what the scan found wrong with the plugins that load), from content-yaml's `Selection.Refused.issues(catalog)`,
+  made public with the owner's approval (visibility and a doc comment only; `Finding.issues` stays public until the
+  importer switches). `Read.written(id: ContentId): Yaml.Mapping?` gives the entry `entry(id)` gives as its file
+  writes it, nothing filled (a spell with no `ritual` has no `ritual` key), for the importer's monster spell book
+  (activation, upcast, `outOfCombat`). `RulesRead` reads through `DndFiles` wrapped (`Writing`, a `SystemFiles` by
+  delegation), which keeps each entry read with the map it was read from, by identity; no map is copied. A twin
+  reaches `entry` already filled by the reader, so it is written filled from the entry it plays as, and a version of
+  an item as the rules make it. Owed: the parsed maps of every entry stay held as long as the `Read` is (the books
+  session drops `WrittenEntries.kt` once it switches). Tests: `RulesReadTest` +2 (the missing plugin worded; the
+  scan's issue of a plugin that loads after it), `RulesWrittenTest` (4: a spell's keys as written, a twin filled
+  under its own id and name, a replaced id written as its replacement, an id not read written nowhere). Mutation
+  (`<scratchpad>/s299-impl/mutate.sh`, `mutants.py`, `mutants.log`): 13 and a control in `RulesRead.kt`, all killed
+  in `RulesReadTest` or `RulesWrittenTest`, the control survived.
 
 **IR10: whether a spell does something, and an activation scaled by a step, public for the importer (2026-12-21).**
 From `re-roll-coord/REMAINING.md` section 8, item IR10, the books session's request for the Kotlin importer's

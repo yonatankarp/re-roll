@@ -207,4 +207,33 @@ class RulesReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a rules plugin requiring one not installed is told as the game tells it`() {
+        // Given
+        val shelf = aShelfOf(aTome(), aLore(requires = "absent"))
+        val expected = listOf(Issue("lore", null, "missing plugin \"absent\""))
+
+        // When
+        val actual = (RulesRead.of(shelf, PLUGINS, LORE) as? RulesRead.Unchosen)?.issues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin not chosen is told with what the scan found wrong with one it requires`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = mapOf("run.sh" to "echo\n")), aPlugin("lore", listOf("tome", "absent"), mapOf("spells/core.yaml" to WHISPER)))
+        val expected = listOf(
+            Issue("lore", null, "missing plugin \"absent\""),
+            Issue("tome", "plugins/rules/tome/run.sh", "file type is not allowed"),
+        )
+
+        // When
+        val actual = (RulesRead.of(shelf, PLUGINS, LORE) as? RulesRead.Unchosen)?.issues
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
