@@ -3230,5 +3230,432 @@
     ]
    }
   }
+ },
+ "fireball every second level below the most": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "8d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d6",
+   "every": 2,
+   "max": 2
+  },
+  "times": 3,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 20
+    },
+    "range": 150,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "9d6"
+      },
+      "type": "fire"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "ice knife one level up": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d10"
+      },
+      "type": "piercing"
+     }
+    ],
+    "onHit": [],
+    "onMiss": [],
+    "burst": {
+     "radius": 5,
+     "ability": "dex",
+     "dc": {
+      "base": 0,
+      "add": [
+       {
+        "kind": "spellSaveDc"
+       }
+      ]
+     },
+     "damage": [
+      {
+       "amount": {
+        "dice": "2d6"
+       },
+       "type": "cold"
+      }
+     ]
+    }
+   }
+  },
+  "step": {
+   "addDice": "1d6"
+  },
+  "times": 1,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "attack",
+    "attack": {
+     "type": "spell"
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "1d10"
+      },
+      "type": "piercing"
+     }
+    ],
+    "onHit": [],
+    "onMiss": [],
+    "burst": {
+     "radius": 5,
+     "ability": "dex",
+     "dc": {
+      "base": 0,
+      "add": [
+       {
+        "kind": "spellSaveDc"
+       }
+      ]
+     },
+     "damage": [
+      {
+       "amount": {
+        "dice": "3d6"
+       },
+       "type": "cold"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "a save whose chosen effect heals": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "con",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d6"
+      },
+      "type": "necrotic"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": [],
+    "chosen": [
+     {
+      "kind": "heal",
+      "amount": {
+       "dice": "2d6"
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d6"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 60,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "con",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "4d6"
+      },
+      "type": "necrotic"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": [],
+    "chosen": [
+     {
+      "kind": "heal",
+      "amount": {
+       "dice": "4d6"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "an arrow striking in a hit's place": {
+  "activation": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "trigger": {
+    "afterHit": "rangedWeapon",
+    "replacesHit": [
+     {
+      "amount": {
+       "dice": "4d8"
+      },
+      "type": "lightning"
+     }
+    ]
+   },
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 10
+    },
+    "range": 600,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "2d8"
+      },
+      "type": "lightning"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  },
+  "step": {
+   "addDice": "1d8"
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "bonusAction",
+    "slot"
+   ],
+   "trigger": {
+    "afterHit": "rangedWeapon",
+    "replacesHit": [
+     {
+      "amount": {
+       "dice": "6d8"
+      },
+      "type": "lightning"
+     }
+    ]
+   },
+   "targeting": {
+    "area": {
+     "shape": "sphere",
+     "radius": 10
+    },
+    "range": 600,
+    "side": "enemy"
+   },
+   "resolution": {
+    "kind": "save",
+    "ability": "dex",
+    "dc": {
+     "base": 0,
+     "add": [
+      {
+       "kind": "spellSaveDc"
+      }
+     ]
+    },
+    "damage": [
+     {
+      "amount": {
+       "dice": "4d8"
+      },
+      "type": "lightning"
+     }
+    ],
+    "onSuccessDamage": "half",
+    "onFail": [],
+    "onSuccess": []
+   }
+  }
+ },
+ "a step adding no bonus": {
+  "activation": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "1d4"
+      }
+     }
+    ]
+   }
+  },
+  "step": {
+   "addDice": "1d4",
+   "addBonus": 0
+  },
+  "times": 2,
+  "out": {
+   "cost": [
+    "action",
+    "slot"
+   ],
+   "targeting": {
+    "creatures": 1,
+    "range": 30,
+    "side": "ally"
+   },
+   "resolution": {
+    "kind": "automatic",
+    "damage": [],
+    "effects": [
+     {
+      "kind": "tempHp",
+      "amount": {
+       "dice": "3d4"
+      }
+     }
+    ]
+   }
+  }
  }
 }

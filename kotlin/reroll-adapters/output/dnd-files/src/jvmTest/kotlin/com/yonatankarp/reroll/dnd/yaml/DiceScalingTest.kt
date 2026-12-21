@@ -251,4 +251,69 @@ class DiceScalingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `dice added every second level count only the whole steps reached`() {
+        // Given
+        val case = aScalingCase("fireball every second level below the most")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst's damage grows with the slot`() {
+        // Given
+        val case = aScalingCase("ice knife one level up")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what a creature may choose instead of its save grows with the slot`() {
+        // Given
+        val case = aScalingCase("a save whose chosen effect heals")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what strikes in a hit's place grows with the slot`() {
+        // Given
+        val case = aScalingCase("an arrow striking in a hit's place")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step adding no bonus adds none`() {
+        // Given
+        val case = aScalingCase("a step adding no bonus")
+        val expected = shown(case.grown)
+
+        // When
+        val actual = scaled(case)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

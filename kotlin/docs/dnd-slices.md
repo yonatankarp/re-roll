@@ -8799,20 +8799,25 @@ Oracle (`<scratchpad>/ir10/gen.ts`, at cc1526809 with `RE_ROLL_ROOTS=plugins`): 
 `SpellSchema`; of 339, 289 have an activation, 274 of which do something. The list (ids and booleans only) is checked
 in as `jvmTest/resources/spells-that-do-something.txt`; Kotlin reads each spell's resolution as the file writes it
 (no schema defaults) and agrees on all 289. The 50 with no activation are left out: `doesSomething` takes a
-resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 33 cases in
+resolution, and `acts` already reads them as only telling (`SpellActsTest`). Scaling: 38 cases in
 `jvmTest/resources/scaled-activations.json`, each the schema-defaulted activation, step, times and the oracle's
-result; 24 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 up; Ice
-Storm, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5 up, Magic Weapon 1 and 4
-up, Aid, Dispel Magic 1 and 7 up, Vitriolic Sphere, Acid Arrow, Spirit Guardians, Conjure Animals, Cure Wounds,
-False Life, Hellish Rebuke, Divine Smite) and 9 made where no shipped spell has the shape (a reaction's reach, Hit
-Point Dice healing, an attack's durations, a bonus of dice, damage lingering after a save, a quiver's hits and uses,
-a damage bonus, what strikes back, damage for moving). Kotlin agrees on all 33, key order included.
+result; 26 from shipped spells (Fireball 2 up, at its own level, by `slotOnly`, by a made `every: 2, max: 2` 7 and 3
+up; Ice Storm, Ice Knife's burst, Magic Missile, Eldritch Blast tier 3, Hold Person, Confusion, Bestow Curse 2 and 5
+up, Magic Weapon 1 and 4 up, Aid, Dispel Magic 1 and 7 up, Vitriolic Sphere, Acid Arrow, Spirit Guardians, Conjure
+Animals, Cure Wounds, False Life, Hellish Rebuke, Divine Smite) and 12 made where no shipped spell has the shape (a
+reaction's reach, Hit Point Dice healing, an attack's durations, a bonus of dice, damage lingering after a save, a
+quiver's hits and uses, a damage bonus, what strikes back, damage for moving, a save's `chosen` effect, what strikes
+in a hit's place as Lightning Arrow's `replacesHit`, and a step with `addBonus: 0`, which the schema refuses but the
+oracle still scales: it adds no bonus). Kotlin agrees on all 38, key order included.
 
-Tests: `DoesSomethingTest` (1, the 289), `DiceScalingTest` (19), `ReachScalingTest` (10), `ModifierScalingTest` (4).
-`SpellActsTest` and `SpellActsShapesTest` are unchanged and still pass. Mutation (`<scratchpad>/ir10/mutate.py`, `mutate.log`): 31 and a control, counted in those six classes. 29 killed,
-the control survived. One that would not compile (an unused value) was rewritten and killed. The 2 that survive are
-equivalent: `times < 0` for `times <= 0` (at 0 every branch adds nothing, so the result is the same tree), and a
-`slotOnly` step not stopped early (the step has no other key, so growing by it adds nothing).
+Tests: `DoesSomethingTest` (1, the 289), `DiceScalingTest` (24), `ReachScalingTest` (10), `ModifierScalingTest` (4).
+`SpellActsTest` and `SpellActsShapesTest` are unchanged and still pass. Mutation (`<scratchpad>/ir10/mutate.py`,
+`mutate2.log`, rerun whole after the validator's round): 36 and a control. 31 killed by the slice's new classes; 3 (a
+grappled condition acting, an attack's miss ignored, exhaustion's `clear` ignored) killed only by D30d's
+`SpellActsShapesTest`, which this slice keeps; the control survived. The 2 that survive are equivalent: `times < 0`
+for `times <= 0` (at 0 every branch adds nothing, so the result is the same tree), and a `slotOnly` step not stopped
+early (the step has no other key, so growing by it adds nothing). The validator's five unpinned behaviours (`every`
+rounding down, a burst, `chosen`, `replacesHit`, a zero step value) are among the 36, each killed by `DiceScalingTest`.
 
 Deliberate differences: none in a value. Where the oracle would throw on a tree its schema refuses (a list missing,
 `addDice` not text), this keeps the tree as it is. A dice count is read as a decimal number (`countOf`); forms such as
