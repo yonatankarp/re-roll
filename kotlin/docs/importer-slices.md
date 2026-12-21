@@ -629,7 +629,7 @@ No code changed, and no TypeScript: the TypeScript importer stays as it is until
 
 What still runs in the TypeScript, until its slice: `parse` of tables, lookups, bastions, traps, hazards, poisons and
 budgets (slice 20; the port's `parse` refuses those folders, exit 2), `glossary` (slice 7), `import:world` (slice 11)
-and `import:eval` (slice 13); the port refuses each of those commands, exit 2.
+and `import:eval` (slice 13, since ported); the port refuses each of those commands, exit 2.
 
 The books skill (`books/.claude/skills/save-book`) is not switched yet: the books repository's guard hook refuses a
 script or Markdown written under `books/`, so its `SKILL.md` (step 3 and the description), the thin alias that
@@ -654,6 +654,71 @@ spells left out ((b): 27 "no combat use", 2 "not automated"), 2 spells written a
 file's entry, approved where the oracle kept them for want of a base. Every `approve` exits 0 where the oracle exits 1:
 its check of the plugins is the installed game's, which reads today's Player's Handbook with no issue (`check-pack: 0
 issues`), where the oracle's check refuses 18 keys written since `ts-final`.
+
+## Slice 13: eval
+
+`eval` measures how well the model drafts a spell text, as `npm run import:eval` did: the eight spells the rules
+encode by hand (`HAND_ENCODED`: Bless, Cure Wounds, Fire Bolt, Fireball, Healing Word, Magic Missile, Sacred Flame and
+Shield) and a sample of the others, drawn one at a time from those left by the kernel's seeded dice from the seed
+`import-eval` (`sampleOf`), are drafted by the model at `--server` through `importSource`, with no reviewed spell lent
+and no encodings, as plugin `srd-eval` under `<output>/verified-drafts`; then `<output>/report.md` gives the counts,
+the seconds per drafted spell and the projected hours for every spell (each rounded as JavaScript's `toFixed` rounds,
+`fixed`), each spell encoded by hand against the shape of its draft (`SpellShape`: cost, targeting, count, side,
+resolution, damage, ability, what a success saves and effects, a field the activation leaves out printed as nothing
+and compared as such, a spell not encoded `{"encoded":false}`), and each sampled spell with its text on one line, its
+shape, its encoding in plain English (`describeEncoding`) and its notes. The command prints each `Entry n of m` and
+the report's path with the seconds taken.
+
+`importSource` takes two more fields, as the oracle's request did: `only`, the sources to draft (the summary's total
+and the progress count those), and `drafts`, the folder drafts are written under (the books folder's `import` unless
+named). The command line takes its clock, so tests read fixed times.
+
+The command: `eval [--input <file>] [--output <folder>] [--sample <n> | --all] [--requires <id>] [--server <url>
+[--allow-remote]]`, with `--output` `out/import-eval` and `--input` `<output>/srd-spells.txt` by default, as the oracle's
+fixed paths were, and `--sample` 25, `--all` and `--server` where the oracle read `SAMPLE_SIZE`, `RUN_ALL` and
+`LLAMA_URL` from the environment.
+
+The model's per-answer tokens and timings are still left out of `ModelResponse`: the eval reads none of them, only the
+drafting's summary and the clock around it.
+
+Deliberate differences:
+
+- **The rules are read as `draft` reads them**: the `--requires` plugin (`srd52` by default) from the plugins beside
+  the books folder and in it, where the oracle loaded `srd52` from `plugins` under the folder it ran from; each spell
+  encoded by hand is read through `OldSpellSchema`, as a reviewed spell is, where the oracle parsed it with its spell
+  schema.
+- **Refusals are told, not thrown.** A spell text that cannot be read exits 1 (`Can't read <file>`), a rules plugin
+  with no spell of a slug encoded by hand exits 1 (`[srd52] no spell srd52:spell/<slug> to compare with`), before the
+  model is asked, and a model that cannot be asked exits 1 with its failure, where the oracle stopped with a stack
+  trace; a `--sample` that is no whole number of 0 or more exits 2 with the usage, where the oracle's `Number` read
+  one as no sample at all.
+- **A draft or a shape missing a part the drafts always hold** (an activation with no targeting or resolution, a damage
+  with no amount, a resolution with no effects list) is read as having none, where the oracle threw.
+
+Tests: `EvalCommandTest`, on the invented shelf `kotlin/testing/importer/eval/` (a rules plugin `srd52` with two
+classes and the eight spells encoded by hand, written for the test, and a spell text of twelve spells, a duplicate and
+one unreadable), every expected report, output, answer and request from the oracle's own eval (`oracle/eval.ts`)
+against a llama-server faked on this machine with its clock stubbed: two spells sampled, the default sample (more than
+the spells not encoded by hand), and `--all` over the second run's drafts, none asked again, one edited by hand (its
+cost and what a success saves left out, its text on two lines, `edited-fireball.yaml`); the spells encoded by hand
+cover a match, a different targeting, a draft left as text after three rejected answers with its notes, damage with
+no dice, a different save and a spell not in the text; the sampled ones a spell not drafted, one encoded, one text
+only and one with notes; the times a tie rounded up, a run that drafted nothing and hours to one place. Also the server
+and `--allow-remote` handed to the client, a sample refused, and the refusals above.
+
+Mutation pass: 33 planted (the shape's fields, the comparison's keys and order, the counts, the rounding, the report's
+sections, the sample's draw, the selection, no reviewed spell lent, the seed, the default sample, the clock, and
+`importSource`'s `only` and counts), one of them in a second form after the first did not compile: 29 killed at once;
+the three survivors (a field left out printed as null, the seconds per entry over at least two drafts, the text's line
+breaks kept) are killed now by the edited draft and a run timed at 1.5 seconds.
+
+**Checked over the books.** The eval run by the oracle and by the port, each on a shelf of its own over `ts-final`'s
+`plugins`, against one fake llama-server on this machine (slice 24's, answering each spell with its encoding from the
+Player's Handbook's encodings file and passing every review), with two texts as the spell text: the SRD 5.2.1's
+spells chapter (`sources/srd52/text/07-spells.txt`, 339 spells) and the Player's Handbook's (391), each with the default
+sample and with `--all`. All four reports identical but their two timed lines, the output identical but the seconds
+and the report's path, every draft identical (34, 340, 34 and 392 files) and every request's body identical by SHA-256
+(33, 343, 33 and 405).
 
 ## Slice 10, first part: families, links and the SRD's originals
 
