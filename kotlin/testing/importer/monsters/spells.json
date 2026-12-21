@@ -1,1 +1,1 @@
-{ "known": ["Fire Bolt", "Fireball", "Light", "Shield"], "unplayable": ["Light", "Shield"], "outOfCombat": ["Light"] }
+{ "known": ["Fire Bolt", "Fireball", "Light", "Shield", "Create or Destroy Water"], "unplayable": ["Light", "Shield"], "outOfCombat": ["Light"] }

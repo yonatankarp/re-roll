@@ -448,7 +448,11 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   same fake run in the oracle, each block against the oracle's entry (`monsters/ember-bestiary.json`) and each entry's
   draft text against the oracle's YAML (`ember-bestiary.yaml`, its references back included); and invented traits
   (`monsters/traits.json`) read as areas and as passives. The scratch copy of the oracle exports the area reader,
-  which it keeps private.
+  which it keeps private. Mutation pass: all 69 planted defects killed, six of them in a second form after the
+  first was refused by the compiler (a dropped check a later line needs, or a value left unread); the first run left 23
+  alive, each a branch the bestiary did not reach, which it now does (an older spellcaster with slots, a spellcaster
+  with nothing to cast, heads counted from a trait, a familiar worded after its caster, a numbered line folded into its
+  entry, among others).
 
 **Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
 into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each

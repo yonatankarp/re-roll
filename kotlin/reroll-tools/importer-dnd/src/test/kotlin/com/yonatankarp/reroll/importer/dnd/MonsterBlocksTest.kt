@@ -78,7 +78,43 @@ class MonsterBlocksTest {
     }
 
     @Test
-    fun `a block with no armour class is no monster`() {
+    fun `an older spellcaster's lists slots and caster numbers are read`() {
+        // Given
+        val expected = Bestiary.expected("ember-adept")
+
+        // When
+        val actual = Bestiary.read("ember-adept")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spellcaster with nothing to cast in a fight has no combat use`() {
+        // Given
+        val expected = Bestiary.expected("ember-lamp")
+
+        // When
+        val actual = Bestiary.read("ember-lamp")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a multiattack that counts heads takes them from a trait`() {
+        // Given
+        val expected = Bestiary.expected("ember-hydra")
+
+        // When
+        val actual = Bestiary.read("ember-hydra")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a block with no armour class or worded after its caster is no monster`() {
         // Given
         val expected = Bestiary.expectedSlugs
 

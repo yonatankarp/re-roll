@@ -60,6 +60,18 @@ passives:
             type: fire
         effects: []
       awake: true
+  - kind: attackAdvantage
+    when: bloodied
+  - kind: saveAdvantage
+    abilities:
+      - str
+      - dex
+      - con
+      - int
+      - wis
+      - cha
+    conditions: []
+    bloodied: true
   - kind: lightSensitive
     light: sunlight
     disadvantage:
@@ -241,6 +253,63 @@ actions:
         dc: 14
         toHit: 6
         mod: 2
+  - name: Fire Bolt
+    recharge: 6
+    activation:
+      cost:
+        - action
+        - resource: recharge:hex-volley
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 14
+        toHit: 6
+        mod: 2
+  - name: Fireball
+    activation:
+      cost:
+        - action
+        - resource: recharge:hex-volley
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 14
+        toHit: 6
+        mod: 2
+  - name: Glare
+    recharge: 5
+    activation:
+      cost:
+        - action
+        - resource: recharge:glare
+      targeting:
+        creatures: 1
+        range: 30
+        side: enemy
+      resolution:
+        kind: save
+        ability: wis
+        dc:
+          base: 14
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: frightened
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
   - name: Parry
     activation:
       cost:
@@ -248,7 +317,7 @@ actions:
       trigger:
         hitByAttack: true
         melee: true
-      targeting:
+      targeting: &a5
         self: true
       resolution:
         kind: automatic
@@ -256,6 +325,23 @@ actions:
         effects:
           - kind: acAgainstHit
             bonus: 3
+  - name: Flame Ward
+    recharge: 5
+    activation:
+      cost:
+        - reaction
+        - resource: recharge:flame-ward
+      trigger:
+        damaged: true
+        damagedBy:
+          - fire
+      targeting: *a5
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: reduceDamage
+            halve: true
 legendaryResistance:
   perDay: 3
   inLair: 4
@@ -268,6 +354,7 @@ legendary:
       oncePerRound: false
       moves: false
       makes:
+        - Longsword
         - Longsword
     - name: Step
       cost: 1
@@ -283,6 +370,36 @@ legendary:
           effects:
             - kind: teleport
               feet: 20
+              movement: 0
+    - name: Shift
+      cost: 1
+      oncePerRound: false
+      moves: false
+      activation:
+        cost: []
+        targeting:
+          self: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: teleport
+              feet: 60
+              movement: 0
+    - name: Mist
+      cost: 1
+      oncePerRound: false
+      moves: false
+      activation:
+        cost: []
+        targeting:
+          self: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: teleport
+              feet: 30
               movement: 0
     - name: Scorch
       cost: 2
@@ -357,7 +474,7 @@ text: >-
 
   Speed 30 ft., Climb 20 ft.
 
-  Resistances Fire; Bludgeoning, Piercing from nonmagical attacks
+  Resistances Fire; Bludgeoning, Piercing from nonmagical attacks; Frightened
 
   Immunities Poison; Poisoned, Exhaustion
 
@@ -385,6 +502,9 @@ text: >-
   Amphibious. The ember knight can breathe air and water.
 
   Ember Mood. The ember knight is cranky.
+
+  Bloodied Fury. While Bloodied, the ember knight has Advantage on attack rolls
+  and saving throws.
 
   Sun Sickness. While in sunlight, the ember knight has Disadvantage on D20
   Tests. It takes 5 Radiant damage if it starts its turn in sunlight.
@@ -419,6 +539,11 @@ text: >-
 
   Ponder. The ember knight thinks deeply.
 
+  Hex Volley (Recharge 6). The ember knight casts Fire Bolt or Fireball.
+
+  Glare (Recharge 5–6). Wisdom Saving Throw: DC 14, one creature within 30 feet.
+  Failure: The target has the Frightened condition for 1 minute.
+
   Bonus Actions
 
   Nimble. The ember knight takes the Disengage or Hide action.
@@ -439,15 +564,23 @@ text: >-
 
   Sulk. The ember knight sulks.
 
+  Flame Ward (Recharge 5–6). Trigger: The ember knight takes Fire damage.
+  Response: The ember knight halves the damage to itself.
+
   Legendary Actions
 
   Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's
   turn, the ember knight can expend a use.
 
-  Strike. The ember knight makes one Longsword attack.
+  Strike. The ember knight makes two Longsword attacks.
 
   Step. The ember knight teleports up to 20 feet to an unoccupied space it can
-  see.
+  see. It then glows.
+
+  Shift. The ember knight teleports itself or a willing creature it can see
+  within 10 feet of itself up to 60 feet to an unoccupied space it can see.
+
+  Mist. The ember knight casts Misty Step.
 
   Scorch (Costs 2 Actions). Dexterity Saving Throw: DC 15, each creature in a
   10-foot Emanation originating from the ember knight. Failure: 7 (2d6) Fire
@@ -484,7 +617,7 @@ proficiency: 2
 saves:
   - dex
 initiative: 2
-multiattack: 1
+multiattack: 2
 actions:
   - name: Bite
     activation:
@@ -592,6 +725,8 @@ text: >-
 
   Actions
 
+  Multiattack. The ember wolf uses Howl twice.
+
   Bite (Wolf Form Only). Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d4 + 2)
   Piercing damage.
 
@@ -668,6 +803,31 @@ actions:
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
+  - name: Shove
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: save
+        ability: str
+        dc:
+          base: 14
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: prone
+            maxSize: medium
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
   - name: Swallow
     activation:
       cost:
@@ -751,6 +911,9 @@ text: >-
   (2d8 + 4) bludgeoning damage, and the target must succeed on a DC 13 Strength
   saving throw or be knocked prone.
 
+  Shove. Strength Saving Throw: DC 14, one creature within 5 feet. Failure: If
+  the target is its size or smaller, it has the Prone condition.
+
   Swallow. The ember brute swallows a Medium or smaller target it is grappling.
   While swallowed, the target has the Blinded and Restrained conditions, and it
   is no longer Grappled. The swallowed target takes 7 (2d6) Acid damage at the
@@ -779,7 +942,7 @@ proficiency: 2
 saves:
   - dex
 initiative: 2
-multiattack: 1
+multiattack: 2
 actions:
   - name: Ram
     activation:
@@ -881,6 +1044,30 @@ actions:
             repeatSave: false
             endsOnDamage: false
         onSuccess: []
+  - name: Curse
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 30
+        side: enemy
+      resolution:
+        kind: save
+        ability: wis
+        dc:
+          base: 12
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: frightened
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
   - name: Eye Rays
     activation:
       cost:
@@ -957,6 +1144,9 @@ text: >-
 
   Actions
 
+  Multiattack. The ember satyr uses Song if available. It also makes two Ram
+  attacks.
+
   Ram. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d8 + 2) Bludgeoning damage.
 
   Song (1/Day). Wisdom Saving Throw: DC 12, each creature in a 30-foot Emanation
@@ -973,6 +1163,11 @@ text: >-
   Captivated (Forager Only). The target has the Charmed condition for 1 minute.
 
   Fearful (Hunter Only). The target has the Frightened condition for 1 minute.
+
+  Curse. Wisdom Saving Throw: DC 12, one creature within 30 feet. Failure: The
+  target suffers one of the following effects:
+
+  1: The target has the Frightened condition for 1 minute.
 
   Eye Rays. The ember satyr shoots rays at one creature within 60 feet; roll
   1d4: • Fire Ray. Dexterity Saving Throw: DC 12. Failure: 7 (2d6) Fire damage.
@@ -999,9 +1194,39 @@ abilities:
 proficiency: 2
 saves:
   - dex
+passives:
+  - kind: moveThrough
+    creatures: any
+    walls: false
+    costly: false
+    squeeze: false
+    open: true
+    terrain: false
+  - kind: shareSpace
+    who: self
+    cover: false
 initiative: 2
 multiattack: 1
 actions:
+  - name: Bite
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 2
+        damage:
+          - amount:
+              dice: 1d4
+            type: piercing
+        onHit: []
+        onMiss: []
   - name: Spit
     activation:
       cost:
@@ -1037,12 +1262,24 @@ text: >-
 
   CR 0 (XP 10; PB +2)
 
+  Traits
+
+  Swarm. The ember husk can occupy another creature’s space and vice versa.
+
   Actions
+
+  Bite. Melee Attack Roll: +2, reach 5 ft. Hit: 2 (1d4) Piercing damage.
 
   Crumble. The ember husk crumbles to (1d4 + 1) Acid or Necrotic damage dust.
 
   Spit. Dexterity Saving Throw: DC 11, one creature within 5 feet. Failure: 5
   (1d4 + 3) Acid or Necrotic damage.
+
+  Legendary Actions
+
+  Legendary Action Uses: 2.
+
+  Rattle. The ember husk rattles.
 ---
 id: ember-bestiary:monster/ember-mote
 name: Ember Mote
@@ -1074,3 +1311,222 @@ text: |-
   CR 0 (XP 0; PB +2)
   Actions
   Flicker. The ember mote flickers.
+---
+id: ember-bestiary:monster/ember-adept
+name: Ember Adept
+size: medium
+creatureType: humanoid
+ac: 12
+hp: 22
+speed: 30
+abilities:
+  str: 9
+  dex: 14
+  con: 11
+  int: 17
+  wis: 12
+  cha: 11
+proficiency: 2
+saves: []
+initiative: 2
+multiattack: 1
+actions:
+  - name: Fire Bolt
+    activation:
+      cost: []
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 13
+        toHit: 5
+        mod: 3
+  - name: Fireball
+    perDay: 4
+    activation:
+      cost:
+        - resource: day:level-1-slots
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 13
+        toHit: 5
+        mod: 3
+  - name: Create or Destroy Water
+    perDay: 4
+    activation:
+      cost:
+        - resource: day:level-1-slots
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 13
+        toHit: 5
+        mod: 3
+  - name: Dagger
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 4
+        damage:
+          - amount:
+              dice: 1d4
+              bonus:
+                base: 2
+                add: []
+            type: piercing
+        onHit: []
+        onMiss: []
+text: >-
+  Medium humanoid, any alignment
+
+  Armor Class 12
+
+  Hit Points 22 (5d8)
+
+  Speed 30 ft.
+
+  Challenge 2 (450 XP)
+
+  Spellcasting. The ember adept is a 5th-level spellcaster. Its spellcasting
+  ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It
+  has the following spells prepared:
+
+  Cantrips (at will): Fire Bolt
+
+  1st level (4 slots): Fireball, Create or Destroy Water
+
+  Actions
+
+  Dagger. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 +
+  2) piercing damage.
+---
+id: ember-bestiary:monster/ember-lamp
+name: Ember Lamp
+size: small
+creatureType: construct
+ac: 13
+hp: 10
+speed: 20
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 2
+saves:
+  - dex
+initiative: 2
+multiattack: 1
+actions:
+  - name: Fireball
+    activation:
+      cost:
+        - action
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 12
+        toHit: null
+        mod: 2
+text: >-
+  Small Construct, Unaligned
+
+  AC 13
+
+  HP 10 (3d6)
+
+  Speed 20 ft.
+
+  CR 1 (XP 200; PB +2)
+
+  Actions
+
+  Spellcasting. The ember lamp casts one of the following spells, using Charisma
+  as the spellcasting ability:
+
+  At Will: Light
+
+  Flash. The ember lamp casts Fireball, using the same spellcasting ability as
+  Spellcasting.
+
+  Glow. The ember lamp casts Light.
+---
+id: ember-bestiary:monster/ember-hydra
+name: Ember Hydra
+size: huge
+creatureType: monstrosity
+ac: 15
+hp: 100
+speed: 30
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 3
+saves:
+  - dex
+initiative: 2
+multiattack: 5
+actions:
+  - name: Bite
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 10
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 8
+        damage:
+          - amount:
+              dice: 1d10
+              bonus:
+                base: 5
+                add: []
+            type: piercing
+        onHit: []
+        onMiss: []
+text: |-
+  Huge Monstrosity, Unaligned
+  AC 15
+  HP 100 (10d12 + 30)
+  Speed 30 ft.
+  CR 8 (XP 3,900; PB +3)
+  Traits
+  Many Heads. The ember hydra has five heads, and it grows more.
+  Actions
+  Multiattack. The ember hydra makes as many Bite attacks as it has heads.
+  Bite. Melee Attack Roll: +8, reach 10 ft. Hit: 10 (1d10 + 5) Piercing damage.
