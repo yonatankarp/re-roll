@@ -388,6 +388,93 @@ after.
 read from their libraries alone, with the oracle and with Kotlin: the same text from all 35, and 1,278 spells on 11 of
 them, every one identical as name, slug, text, facts and problem (one, on one page, `duration can't be represented yet` in both). No difference.
 
+## Slice 23: `draft --encodings`
+
+The import source is the seam a rule system fills, in `importer.draft`, naming no rule system:
+
+- `ImportSource` (a name, a slug, the text as found and the problem that keeps it from being drafted) and
+  `ImportKind<S>`: its id prefix, `split`, `validateProvided` (giving `Checked.Passed` with the encoding taken or
+  `Checked.Rejected` with each problem), `matchesReference` and `build` (a `Built`: the entry and its notes).
+  `ImportSystem` lists its `importKinds` by folder beside its parsers, and its check of an entry is now `refusals`
+  (each thing its reader finds wrong, none where it reads it), which `importParsed` and the draft's report both read.
+- `splitSource(kind, text)`: the dedupe by slug the `split` command did, moved here; `split` reads it.
+- `importSource(SourceRequest)`: each source drafted under `<books>/import/<plugin>/<folder>`, written whole as it is
+  made, with a `report.md`, and a `SourceSummary`, as before: a source that cannot be read is told and passed over; a
+  draft whose file records the same source hash (a file read as a draft: text hash, a status of the two, notes all
+  text) is passed over, so a run stopped part way goes on; the first of the rules' ids ending `:<prefix>/<slug>` lends
+  its reviewed entry where the kind says its text matches; an encoding written ahead of time for the slug is
+  checked, and one rejected is told in the draft's notes as `mechanics rejected: <problems>`; an entry the system
+  refuses is invalid. The model's path, run where no encodings are given, is slice 24's.
+
+D&D's part, in `reroll-tools/importer-dnd`: `SpellImportKind` (idPrefix `spell`, the split of slice 22, and `build`
+as the oracle builds a spell: its classes by the rules' ids, mechanics written by hand spread over the book's facts,
+a reviewed spell's activation, automation, lasting, granted and rolled, else an encoding's targeting and resolution
+under the spell's cost and trigger as `partial`, a spell attack always the caster's, a casting time no fight plays,
+a reaction with no trigger the rules know and a spell cast after hitting dropped with a note, and the scaling with
+the mechanics it scales, none where they are dropped); `checkProvided`, mechanics written by hand (`{mechanics: …}`, the spell file's thirteen
+mechanics keys) or the model's format (`{encoding: …}` or null); `shapeProblems` and `sourceProblems`, the format's
+shapes and the numbers, dice, damage types, save and attack its text must write (before a higher-level slot or a
+cantrip upgrade); and `refusalsOf`, D&D's reader's flaws in an entry.
+
+**The command.** `draft --plugin <id> --kind spells --input <file> --encodings <file> [--requires <id>]` reads the
+`--requires` rules (their ids, and each reviewed spell as its file writes it, `writtenEntries`), drafts the text and
+prints the oracle's progress (`\rEntry n of m`) and summary, the report's path under the books folder given.
+`--check` replaces the books skill's `validate-encodings.ts`: one book a run, named by `--plugin`, its encodings
+checked as drafting reads them and nothing written (`checkEncodings`): `EXTRA KEY`, `REJECTED`, `INVALID`, `DIFFERS`
+(against `<books>/rules/<plugin>/spells/<slug>.yaml`), `DROPPED`, the counts and `ok: …` or `n problems`, exit 1 on a
+problem. It reads every spell of the text, a repeated slug among them, as the script did, and no rules.
+
+Deliberate differences:
+
+- **Well formed is D&D's reader's to say.** The oracle read an encoding through its spell schema (the model's format
+  as `targeting`, `resolution`, `upcast`, `cantrip`; mechanics as the spell schema's thirteen keys). The port reads the
+  spell it would make through `dnd-files` (`refusalsOf`): the book's facts with the mechanics, or with the encoding as an
+  action's activation (a slot spent past the cantrips). An encoding the reader reads and the old schema refused is
+  taken (targets kept `within` feet of each other); one the reader refuses is rejected with the reader's flaws, and
+  the checks of its own are not run then, as the schema library ran none after a value of the wrong type (an amount
+  with nothing in it is the reader's flaw, where the oracle said `A bonus effect has no amount.`; `{bonus: {}}` still
+  reaches that check). `ProvidedSpellTest` pins both. A key a format does not name is told in the schema library's
+  words (`Unrecognized key: "x"`, `Unrecognized keys: "a", "b"`), in its order (the inner map's, its refinements, the
+  outer map's, then the checks); an encoding that is no map, one neither a map nor null, one with no targeting or
+  resolution and mechanics that are no map are told in the port's words.
+- **The draft is shaped as the first drafts were.** An encoding in the model's format that is taken is read through
+  the spell schema drafts were first written against (`OldSpellSchema`, as `parse --kind monsters` reads the rules'
+  spells): every default filled and each map in the schema's order, so drafts and the rules files approved from them
+  read alike, and the check's comparison with a rules file holds. One that schema refuses, though the reader reads it,
+  is kept as written. A reviewed spell is read the same way. Mechanics written by hand are kept as written, as before.
+  `OldSpellSchema` now fills each default as a value of its own: two empty lists filled in one resolution printed as
+  an anchor and an alias (`&a1 []`, `*a1`).
+- **An invalid draft is told in the reader's words**, its flaws joined by `; `.
+- **The command line.** `draft` without `--encodings` is refused (exit 2) until the model comes (slice 24), where the
+  oracle asked it; an encodings file that cannot be read exits 1 (`Can't read <file>`), where the oracle took it as
+  none and asked the model, and one that is no map of slugs exits 1; the encodings file is read from any path, as
+  `--input` is, where the oracle's storage refused one outside the folder it ran from; a folder but `spells` exits 2
+  (`System dnd5.5e can't import "<folder>" yet`), where the oracle threw. The usage line names `--encodings` as needed.
+- **The check** builds with no known class ids (the script used made-up ids for nine classes; no check reads the
+  classes) and has no `SHOW=1`: the encoding in plain English is the verifier's, which comes with the model.
+
+Tests, on the invented spell book `kotlin/testing/importer/encodings/` (38 spells, 32 encodings, the rules plugin
+`fixture` with two classes, four reviewed spells and two feats whose ids end as a spell's and hold a class's name), every expected file from the oracle (`oracle/encodings.sh`, with
+`oracle/encodings-check.ts` and the books skill's `validate-encodings.ts`): `DraftCommandTest` (each draft and the
+report and summary, a second run with one draft's status broken and another's hash changed, a run with nothing to
+look at, an invalid spell told in the reader's words, the refusals), `EncodingsCheckTest` (every kind of line, and a
+book with none), `ProvidedSpellTest` (the deliberate differences), `SourceImportTest` (the refusals), and
+`FixtureCoverageTest`'s counts of the book. The book's spells cover each branch of the check, the build and the run:
+each shape problem and each source problem (an effect on a miss among them), a spell of one round that deals damage, a bonus of the caster's modifier alone, every refinement, a reaction to damage and to a hit and one to neither, a
+spell cast after hitting, one of a minute, a ritual, an attack's bonus replaced, a reviewed spell reused with its
+lasting and upcast and a text with the same words in other case and punctuation, one whose text differs, one that is text only, one with no activation lending its upcast, an
+unreadable spell, a duplicate, a spell with no description, and classes the rules do not hold. Mutation pass: of 64
+planted defects 62 killed, eight of them in a second form after the first did not compile; one showed a check that
+could never fail, now taken out; the survivor in the check's `DROPPED` line is equivalent, since notes are dropped only
+from a spell left as text.
+
+**Checked over the books.** The four books with spell encodings and a spell text (Heroes of Faerûn, the Player's
+Handbook, Tasha's, World of Warcraft), each drafted by the oracle and the port into a shelf of its own over
+`ts-final`'s `plugins/rules` and a copy of the books: all 500 drafts (19, 391, 21, 69; 280 of the Handbook's reused
+from srd52) and the 4 reports identical, and every summary line. `--check` against the script over the same four:
+identical output, World of Warcraft's one `DIFFERS` (serpent-sting, its rules file not what its encoding builds) in
+both. `conditions.json` and `new-spells.json` in `books/encodings` have no spell text and were not run.
+
 ## Slice 10, first part: families, links and the SRD's originals
 
 D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
@@ -1069,6 +1156,8 @@ may cast more than one of them), each draft the spell's new encoding; no srd52 s
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
 - Slice 20.
+- Slice 24: the llama client and `importSource`'s model path (`draft` without `--encodings`), with the verifier's
+  plain English of an encoding (`describeEncoding`), which `--check`'s `SHOW=1` printed.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `RulesRead` handing an entry as its file writes it (asked of the rules session), so `writtenEntries` need not read
