@@ -22,7 +22,7 @@ class DndImportSystemTest {
         val expected = listOf(true, false)
 
         // When
-        val actual = listOf(DndImportSystem(emptyList()).accepts("spells", spell), DndImportSystem(emptyList()).accepts("spells", misnamed))
+        val actual = listOf(DndImportSystem(emptyList(), null).accepts("spells", spell), DndImportSystem(emptyList(), null).accepts("spells", misnamed))
 
         // Then
         assertEquals(expected, actual)
@@ -34,7 +34,7 @@ class DndImportSystemTest {
         val expected = false
 
         // When
-        val actual = DndImportSystem(emptyList()).accepts("monsters", acidArrow())
+        val actual = DndImportSystem(emptyList(), null).accepts("monsters", acidArrow())
 
         // Then
         assertEquals(expected, actual)

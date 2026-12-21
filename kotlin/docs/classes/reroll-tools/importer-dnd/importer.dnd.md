@@ -145,6 +145,10 @@ classDiagram
         +others: Boolean
         +rest: String
     }
+    class `OldSpellSchema` {
+        <<object>>
+        +read(written: Yaml) Value.Mapping?
+    }
     class `OneOff` {
         +actions: List#lt;Value#gt;
         +notes: List#lt;String#gt;
@@ -196,6 +200,11 @@ classDiagram
         Lair
         Owner
     }
+    class `RulesSpells` {
+        +doesSomething(resolution: Value.Mapping) Boolean
+        +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
+        +spell(name: String) Value.Mapping?
+    }
     class `Shapes` {
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
@@ -229,6 +238,7 @@ classDiagram
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportSystem` <|.. `DndImportSystem`
+    `SpellRules` <|.. `RulesSpells`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures

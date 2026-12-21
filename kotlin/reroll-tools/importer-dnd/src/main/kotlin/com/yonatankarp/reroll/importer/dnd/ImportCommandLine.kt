@@ -53,25 +53,20 @@ class ImportCommandLine(
         }
     }
 
-    // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires.
-    // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
-    // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
+    // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires, and
+    // a monster's spells read from those rules.
     private fun parse(invocation: Invocation): Int {
         val options = invocation.options
         val plugin = options["plugin"]
         val folder = options["kind"]
         val requires = PluginId.parse(checkNotNull(options["requires"]))
         if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
-        if (folder == "monsters") {
-            err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
-            return 2
-        }
         if (folder !in PARSED_FOLDERS) {
             err.appendLine("System $DND can't parse \"$folder\" yet")
             return 2
         }
-        val knownIds = when (val rules = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> rules.ids.map(ContentId::toString)
+        val ids = when (val rules = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> rules.ids
             is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
             is RulesRead.Refused -> return refused(rules.issues)
         }
@@ -79,7 +74,9 @@ class ImportCommandLine(
             is Input.Read -> input.html
             is Input.Refused -> return input.code
         }
-        val summary = importParsed(invocation.books, DndImportSystem(knownIds), plugin, folder, html)
+        val spells = if (folder == MONSTERS) writtenEntries(invocation.books, requires) else emptyMap()
+        val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, spells::get))
+        val summary = importParsed(invocation.books, system, plugin, folder, html)
         out.appendLine("Written: ${summary.written}")
         out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
         out.appendLine("Duplicates: ${summary.duplicates.size}")
@@ -271,8 +268,14 @@ private fun unchosen(books: File, findings: List<Selection.Finding>): List<Issue
     }
 }
 
-// The content folders parse reads a page into, monsters not among them yet.
-private val PARSED_FOLDERS = DndImportSystem(emptyList()).parsers.keys
+// The content folders parse reads a page into.
+private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
+
+private const val MONSTERS = "monsters"
+
+// Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them.
+private fun writtenEntries(books: File, plugin: PluginId) =
+    books.absoluteFile.let { folder -> writtenEntries(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin) }
 
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 

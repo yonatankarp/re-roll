@@ -43,6 +43,17 @@ object Bestiary {
     /** The [fields] of the monster [slug] read from the page (its notes as "notes"), written as JSON. */
     fun readPart(slug: String, fields: List<String>): String = partOf(monsters.first { (it["slug"] as Value.Text).text == slug }, fields)
 
+    /** How many notes the oracle gives each monster, in order. */
+    val expectedNotes: List<Int> get() = reads.map { ((it["notes"] as? Value.Sequence)?.items.orEmpty()).size }
+
+    /**
+     * The invented spells the bestiary's spellcasters cast, as a rules plugin's spells file writes them: all but the
+     * one whose activation has nothing to resolve, which D&D's reader refuses and no monster casts.
+     */
+    val spellsFile: String = (readYamlValue(File(folder, "monsters/spell-content.json").readText()) as Value.Sequence).items
+        .filter { (it as Value.Mapping)["id"] != Value.Text("fixture:spell/no-play") }
+        .joinToString("") { "- ${jsonText(it)}\n" }
+
     /** The oracle's slugs, in order. */
     val expectedSlugs: List<String> get() = slugs(reads)
 

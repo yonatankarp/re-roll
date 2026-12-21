@@ -768,23 +768,22 @@ Known oracle behaviour, kept and left to IR1 (#301): a size printed as a range (
 largest size allowed; and the errata pages reprint two companions in a stat block class `statBlocksIn`
 does not match, so neither reads them, while their originals are drafted.
 
-## The parse command: classes, origins, equipment and companions
+## The parse command: classes, origins, equipment, companions and monsters
 
 `parse --plugin <id> --kind <folder> (--input <page> | --library <book>) [--requires <id>] [--books <folder>]` writes
 the drafts D&D's parser for the folder reads from a book's page (`importParsed`) and prints what the old command
 printed: `Written: n`, `Invalid: <slugs>` (or `none`), `Duplicates: n` and `Abilities not automated: n`. The folders
 it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats`,
 `equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
-apart; nor has D&D's reader, which reads them as equipment), and `companions`. `DndImportSystem` is now made with the ids the book can
+apart; nor has D&D's reader, which reads them as equipment), `companions` and `monsters`, whose spells are read from
+the rules (below, "Parse monsters"). `DndImportSystem` is now made with the ids the book can
 name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
 `plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`). Those two roots are always under
 the `--books` folder's parent; `RE_ROLL_ROOTS`, which the game reads, is not read, as `approve`'s check does not read it
 either. Each id is written as its file writes it (`srd52:spell/fireball`), and they are ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
 
 Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
-that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; `monsters`
-keeps its refusal (it waits on the spell book over the run's content and R10's `doesSomething` and
-`scaleActivation`), exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
+that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
 refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
 the game tells it (`Finding.issues(catalog)`, `ChoiceIssues.kt`): a required plugin that is not installed as `[id]
@@ -815,8 +814,107 @@ them: a thrown weapon drafted with its range, rules read from a plugin in the bo
 both hold named as the book's when the book's id sorts after `srd52` (so the rank, not the id, decides), and a library
 parsed into drafts that match the page's. The refusals: rules not installed, a required plugin whose manifest cannot
 be read and one installed twice (each told as the game tells it), rules that cannot be read, a `--requires` that is no
-id, the usage cases, a page and a library that cannot be read; monsters and a folder with no parser in
+id, the usage cases, a page and a library that cannot be read; a folder with no parser in
 `ImportCommandLineTest`.
+
+## Parse monsters: the spells of the rules
+
+`parse --kind monsters` is wired: `DndImportSystem` takes, beside the ids, the `SpellRules` a monster's spells are read
+through (`null` plays no Spellcasting, as the parser did with no content), and the command hands it `RulesSpells` over
+the `--requires` rules.
+
+- **The lookup** (`RulesSpells.spell`), the oracle's `spellLookup`: the ids `RulesRead` lists (ranked as D&D ranks its
+  plugins, then by id, an id another entry replaces left out), those of kind `spell` whose name is the slug of the name
+  asked (`slugOf`), in that order; each printing as its file writes it, read through the spell schema (below); of
+  those, the first with an `activation`, else the first; none, null. An entry of another kind by the name is no spell.
+- **The defaults** (`OldSpellSchema`): the oracle read each printing through `SpellSchema.safeParse`, so a spell's
+  activation came to the monster with every default its file leaves out (`onHit: []`, `damage: []`, a DC's `base: 0`,
+  `repeatSave: false`, …) and each map's keys in the schema's order. `kotlin/testing/importer/oracle/spell-schema.ts`
+  writes that schema at `ts-final` as data (`importer-dnd`'s resource `spell-schema.json`, 2,052 nodes: strict
+  objects, arrays, unions, with a discriminating key or tried in order, optional, default, literal, enum, string,
+  number, boolean, unknown, and the checks min and max length, greater and less than, inclusive or not, a safe integer
+  and a pattern); `OldSpellSchema` reads a printing through it as the schema library does: a default filled where the
+  key is missing, a key the object does not name refused, an optional key missing left out, a discriminated union
+  reading only the option its key names, any other the first option that reads, a number refused unless finite. The
+  two refinements written as code (creature types) are not data and not checked; the rules' reader has already read
+  the spell.
+- **The spell's file as written** (`writtenEntries`): `RulesRead` keeps no entry as its file writes it, and `SpellEntry`
+  holds the played `Spell`, not the activation the spell book works on, so the plugins are read a second time with D&D's
+  own reader wrapped to keep each item it reads, by id (a twin filled from the entry it plays as, as the reader is
+  handed it), chosen as `RulesRead` chooses them (a world plugin required left out). Only `parse --kind monsters` reads
+  it. A `shortcut:` until `RulesRead` hands an entry as written (requested of the rules session).
+- **The rules' answers**: `doesSomething` and `scaleActivation` are IR10's, in `dnd-files`, over the value turned into
+  the content's YAML value and back (`YamlValues.kt`).
+
+Deliberate difference:
+
+- **A printing the old schema refuses is kept as its file writes it.** The oracle dropped it (the lookup then found a
+  later printing, or none); the content it read had passed that schema when it loaded, so it never met one. The port
+  reads today's content, which D&D's reader takes and the schema frozen at `ts-final` may not (a key or a value added
+  since): dropping it would lose a spell the game plays. Its own defaults then come from D&D's
+  reader when the draft is read. No srd52 spell is refused by the old schema today.
+
+Tests: `RulesSpellsTest` (12) over invented printings (`monsters/printings.content.json`, beside the oracle's lookups
+in `printings.json`, made by `oracle/printings.ts`): the printing with an activation read with its defaults in the
+schema's order, a name finding its spell by slug, the first of two with an activation, the first of two with none, a
+name no spell has, a feat by the name, a level past the ninth kept as written, the schema's edges taken (a cost of the list, the ninth level), and refused for
+one flaw each (an item no option takes, a word no literal is, a number past any count, a level between two, a class by
+no id, a name that is a number, a flag written as a word), one refused before a later printing, and the rules' answers
+to every question recorded for the bestiary and the casts. `ParseCommandTest`: the bestiary (`ember-bestiary`) drafted
+over a rules plugin holding the invented spells (all but the one D&D's reader refuses, which no monster casts), every
+draft the oracle's YAML, and again over rules that require a world plugin. The old refusal test is gone.
+
+Mutation pass (`<scratchpad>/parsemon/mut/`, `mutants.py`, `run.py`): 30 defects, each run over all of `importer-dnd`'s
+tests. The first run left 13 alive; the tests above (the edges, the refusals, the feat, the world) killed 9, two were
+removed with the code they mutated (`writtenEntries` keeps every entry, by id, the last read, since a spell is only
+asked for by a spell's id and no id is read twice). 26 of 30 killed; 4 equivalent: an array's item read as nothing
+(an item present never reads as nothing), a non-discriminated union tried last option first and a discriminated union
+tried in order (no value in this schema reads under two options with different results, checked with the schema
+library over every union), and the entries read for every folder, not only monsters (slower only).
+
+**Checked over the books.** `parse --kind monsters` over the 32 saved pages, `--requires srd52`, the oracle's command
+at `ts-final` and the port's each into a shelf of its own, both over `ts-final`'s `plugins/rules` (today's srd52 is
+refused by the oracle's loader):
+
+| Page | Oracle's drafts | Port's drafts | Identical | Differences |
+|---|---|---|---|---|
+| adventures-in-faerun | 42 | 42 | 42 | none |
+| arcana-unleashed | 19 | 19 | 19 | none |
+| arcana-unleashed-deadfall | 6 | 6 | 6 | none |
+| arcana-unleashed-play-along | 8 | 8 | 8 | none |
+| astarions-book | 5 | 5 | 5 | none |
+| basic-rules | 335 | 335 | 335 | none |
+| curse-of-strahd-rules | 18 | 18 | 18 | none |
+| deadmines-dungeon | 0 | 0 | 0 | none |
+| dmg | 1 | 1 | 1 | none |
+| dragon-delves-rules | 0 | 0 | 0 | none |
+| eberron-forge-of-the-artificer | 25 | 25 | 25 | none |
+| frozen-sick-rules | 0 | 0 | 0 | none |
+| heroes-of-faerun | 1 | 1 | 1 | none |
+| heroes-of-the-borderlands-rules | 42 | 42 | 42 | none |
+| lorwyn-first-light | 8 | 8 | 8 | none |
+| monster-manual | 503 | 503 | 503 | none |
+| monsters-of-the-multiverse | 261 | 261 | 261 | none |
+| netherils-fall | 8 | 8 | 8 | none |
+| phb | 52 | 52 | 52 | none |
+| project-lamordia | 14 | 14 | 14 | none |
+| ravenloft-horrors-within | 68 | 68 | 68 | none |
+| red-wizards-gambit-rules | 0 | 0 | 0 | none |
+| sage-advice-errata | 0 | 0 | 0 | none |
+| spelljammer-creatures | 10 | 10 | 10 | none |
+| stormwreck-isle-rules | 0 | 0 | 0 | none |
+| sword-coast-guide | 0 | 0 | 0 | none |
+| tarokka | 0 | 0 | 0 | none |
+| tashas-cauldron | 3 | 3 | 3 | none |
+| tenebrous-stone-rules | 0 | 0 | 0 | none |
+| unearthed-arcana | 0 | 0 | 0 | none |
+| world-of-warcraft | 84 | 84 | 84 | none |
+| xanathars-guide | 1 | 1 | 1 | none |
+| **all 32** | **1,514** | **1,514** | **1,514** | **none** |
+
+Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not automated`) identical on every page.
+
+Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 9, Chain Lightning 5, Dominate Beast 2), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
 
 ## Next
 
@@ -825,7 +923,6 @@ id, the usage cases, a page and a library that cannot be read; monsters and a fo
 - Slice 20.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the
-  rules' `doesSomething` and `scaleActivation` (R10). Wired with none, every spellcaster's draft would lose its spells.
-  The command already reads `--requires` and `--library`; the monsters folder's parity run through it comes then.
+- `RulesRead` handing an entry as its file writes it (asked of the rules session), so `writtenEntries` need not read
+  the plugins a second time.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

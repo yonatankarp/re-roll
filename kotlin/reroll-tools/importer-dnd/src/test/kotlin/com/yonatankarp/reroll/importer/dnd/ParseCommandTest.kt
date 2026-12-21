@@ -145,6 +145,41 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a book's monsters are drafted casting the spells its rules hold`() {
+        // Given
+        val shelf = aShelf(extra = mapOf("spells/core.yaml" to Bestiary.spellsFile))
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's monsters cast the spells of rules that require a world`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf(
+                "spells/core.yaml" to Bestiary.spellsFile,
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: realm, version: ^1 }\ndistribution: shipped\n",
+            ),
+            others = mapOf("plugins/worlds/realm/plugin.yaml" to "id: realm\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: shipped\n"),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
     @Test
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
@@ -405,7 +440,7 @@ class ParseCommandTest {
 
     private companion object {
         // What D&D reads as an entry of each folder.
-        val rules = DndImportSystem(emptyList())
+        val rules = DndImportSystem(emptyList(), null)
 
         // A slug a draft's file may be named by.
         val FILE_NAME = Regex("[a-z0-9][a-z0-9.-]*")

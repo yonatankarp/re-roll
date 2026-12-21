@@ -59,19 +59,6 @@ class ImportCommandLineTest {
     }
 
     @Test
-    fun `parse monsters is refused with exit 2 until the run's spells can be read`() {
-        // Given
-        val told = StringBuilder()
-        val expected = 2 to "parse monsters needs the run's spells, read through a spell book that is not ported yet.\n"
-
-        // When
-        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("parse", "--kind", "monsters", "--plugin", "a-book")) to told.toString()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `parse of a kind with no parser is refused with exit 2`() {
         // Given
         val told = StringBuilder()
