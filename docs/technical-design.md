@@ -1,6 +1,6 @@
 # Technical Design: Re-roll
 
-> **History.** This is the design of the TypeScript game, which the Kotlin game in `kotlin/` replaced. Its UI, Tauri app, saves, drivers and game tests are deleted; every path and command below refers to the tag [`ts-final`](https://github.com/yonatankarp/re-roll/tree/ts-final) (cc1526809), the last tree that had them. The plugin and content schemas (sections 4, 7 and 8) still describe the files in `plugins/`, which the Kotlin game reads, and section 11 still describes the importer (`npm run import`). The Kotlin design is in `kotlin/CLAUDE.md` and `kotlin/docs/`.
+> **History.** This is the design of the TypeScript game, which the Kotlin game in `kotlin/` replaced. Its UI, Tauri app, saves, drivers and game tests are deleted; every path and command below refers to the tag [`ts-final`](https://github.com/yonatankarp/re-roll/tree/ts-final) (cc1526809), the last tree that had them. The plugin and content schemas (sections 4, 7 and 8) still describe the files in `plugins/`, which the Kotlin game reads, and section 11 still describes the importer, which now runs in Kotlin (`kotlin/docs/importer-slices.md`, slice 25). The Kotlin design is in `kotlin/CLAUDE.md` and `kotlin/docs/`.
 
 **Status:** Draft for review. The engine, the D&D 5.5e plugin, the importer and the UI are playable in the browser, the Tauri app and the terminal.
 **Checked:** 5 November 2026. Package versions came from the npm registry that day. Sections 3, 7.1 to 7.4, 8.12 to 8.17 and 9 were brought up to date against the code on 12 November 2026, and section 3's domain model was written against it on 18 November 2026.
@@ -1143,14 +1143,16 @@ The importer turns the owner's saved book pages and PDFs into private plugins un
 
 | Content | Method |
 |---|---|
-| Monsters, classes, subclasses, features, species, backgrounds, feats, equipment, magic items, roll tables, lookups, traps, hazards, poisons, bastions, companions | Code parses the HTML with `npm run import -- parse`, and `approve` creates the private plugin |
+| Monsters, classes, subclasses, features, species, backgrounds, feats, equipment, magic items, roll tables, lookups, traps, hazards, poisons, bastions, companions | Code parses the HTML with `parse`, and `approve` creates the private plugin |
 | Spell facts and text | Code. A spell whose text matches a reviewed SRD spell reuses its mechanics |
 | Spell, class feature, feat and species trait mechanics that code can't read | Claude agents encode them, then code checks them. They write mechanics only, and code copies the book's wording |
-| Adventures | Agents write the scene graph in their own words, and `tests/tools/fill-read-aloud.ts` copies read-aloud text |
-| Reference library | `npm run import -- library` writes each book's sections and an index to `books/library/` |
+| Adventures | Agents write the scene graph in their own words, and the fidelity tool's `readAloud` copies read-aloud text |
+| Reference library | `library` writes each book's sections and an index to `books/library/` |
 | Images | `pdfimages` from local PDFs to `books/assets/`, matched to monsters and scenes by page |
 
-Leaving out `--encodings` on `draft` uses the local model instead, which is free but slower and less accurate.
+Leaving out `--encodings` on `draft` uses the local model instead, which is free but slower and less accurate. `draft --encodings <file> --check` checks a book's encodings and writes nothing (`--show` adds each in plain English).
+
+**The commands.** The importer runs in Kotlin, from `kotlin/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`, with `library`, `parse`, `extract`, `split`, `draft`, `approve` and `webp`, paths read from the repository's folder and `--books <folder>` naming another books folder. Its usage names each command's options. What it does not run yet still runs in the TypeScript, until the slices in `kotlin/docs/importer-slices.md` port it: `parse` of tables, lookups, bastions, traps, hazards, poisons and budgets (`npm run import -- parse`, slice 20), `npm run import -- glossary` (slice 7), `npm run import:world` (slice 11) and `npm run import:eval` (slice 13). The read-aloud text: `./gradlew -q :reroll-tools:fidelity:readAloud --args="<book.html> <scenes.yaml> <map.json>"`. The plugins checked: `./gradlew :reroll-app:headless:checkPack`.
 
 **Rules when re-importing**
 - Never run `approve --all` on PHB features, feats, species or spells, or on any book's feats, feat features or species: their mechanics and choices exist only in the approved files.

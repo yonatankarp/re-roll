@@ -620,6 +620,41 @@ every review, both through their real llama clients: all 500 drafts (19, 391, 21
 command's output identical, and every request's body (249 over the four books, 220 asking for an encoding and 29 reviews)
 identical byte for byte by SHA-256, the 7.6 MB schema among them.
 
+## Slice 25: the switch-over
+
+A book's import runs on this importer: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"` from
+`kotlin/`, paths read from the repository's folder (the task's working folder) and `--books <folder>` naming another
+books folder. The design doc's section 11 (`docs/technical-design.md`), the README and both `CLAUDE.md` files name it.
+No code changed, and no TypeScript: the TypeScript importer stays as it is until stage 8 of #240 deletes it.
+
+What still runs in the TypeScript, until its slice: `parse` of tables, lookups, bastions, traps, hazards, poisons and
+budgets (slice 20; the port's `parse` refuses those folders, exit 2), `glossary` (slice 7), `import:world` (slice 11)
+and `import:eval` (slice 13); the port refuses each of those commands, exit 2.
+
+The books skill (`books/.claude/skills/save-book`) is not switched yet: the books repository's guard hook refuses a
+script or Markdown written under `books/`, so its `SKILL.md` (step 3 and the description), the thin alias that
+replaces `fidelity-tools/validate-encodings.ts` (`draft --encodings <file> --check`, `SHOW=1` as `--show`) and the two
+`monster-merge` scripts wait for the owner.
+
+**Checked over two books** (World of Warcraft and Heroes of Faerûn), the skill's import flow run on two copies of a
+shelf (`ts-final`'s `plugins`, the two books' saved pages, encodings and spell texts, and their rules with the Player's
+Handbook's and the world plugins they require), the oracle on one and the port's Gradle command on the other, 74 steps
+a side: `library`; `parse` of the nine folders the port reads, and of feats from the library (`--library`), each with
+`--requires srd52`, since the oracle cannot read today's Player's Handbook; `extract`; `split`; `draft --encodings`;
+`draft --encodings --check` and `--check --show` against the books skill's `validate-encodings.ts` and its `SHOW=1`;
+`draft` with no encodings against one fake llama-server on this machine (slice 24's); and `approve --all`, dry and not,
+for each folder. 71 of the 74 outputs are identical, once the port's absolute paths are read as the oracle's relative
+ones and the closing check-pack line is left out; the books trees (4,395 files after the port's run) differ in 17
+monster drafts and 2 approved records alone. The libraries (453 and 298 sections), the extracted spell texts (each the
+same as the book's committed text), every other draft (the encodings' 69 and 19 spells and their reports, the model's
+69 and 19 and every request to the model, 81 and 21, by SHA-256; 439 of the 456 parsed drafts), the check's lines and the rules
+files approve left are identical. Each difference is one recorded in slices 14 to 16 and 21: 29 notes of monster
+spells left out ((b): 27 "no combat use", 2 "not automated"), 2 spells written as actions marked for outside a fight
+((d)), and so 162 abilities not automated where the oracle counted 133, and 2 monsters whose draft is now the rules
+file's entry, approved where the oracle kept them for want of a base. Every `approve` exits 0 where the oracle exits 1:
+its check of the plugins is the installed game's, which reads today's Player's Handbook with no issue (`check-pack: 0
+issues`), where the oracle's check refuses 18 keys written since `ts-final`.
+
 ## Slice 10, first part: families, links and the SRD's originals
 
 D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reader in main code until that step
