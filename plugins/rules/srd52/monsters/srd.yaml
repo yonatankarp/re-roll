@@ -19464,6 +19464,8 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: Ethereal Stride (the nightmare and up to three willing creatures to or from the Ethereal Plane) and
+    # Confer Fire Resistance on a rider are left out (weaker; no fight crosses planes, and no creature rides it here).
     - name: Hooves
       activation:
         cost:

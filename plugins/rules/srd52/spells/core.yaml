@@ -965,6 +965,7 @@
           duration:
             concentration: true
             minutes: 60
+          immuneWith: charmed
 - id: srd52:spell/earthquake
   name: Earthquake
   level: 8
@@ -4540,6 +4541,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
 - id: srd52:spell/eldritch-blast
   name: Eldritch Blast
   level: 0
@@ -14854,6 +14856,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
 - id: srd52:spell/druidcraft
   name: Druidcraft
   level: 0
