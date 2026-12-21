@@ -519,8 +519,9 @@ In the importer, naming no rule system:
   each source no reviewed entry lends to when no encodings are given (`SourceRequest.encodings` null), and a source
   whose three attempts failed is told in its notes as `mechanics rejected after 3 attempts: <the last problems>`; a
   model that cannot be asked stops the run.
-- `importer.json`: `jsonValue`, an answer read as strict JSON (kotlinx-serialization-json; a name given twice takes its
-  last value in its first place, as `JSON.parse` does), and `jsonLine`, a value on one line as `JSON.stringify` writes
+- `importer.json`: `jsonValue`, an answer read as strict JSON (kotlinx-serialization-json, each number held to JSON's
+  own form, which that library does not check; a name given twice takes its last value in its first place, as
+  `JSON.parse` does), and `jsonLine`, a value on one line as `JSON.stringify` writes
   it.
 
 D&D's part, `spellJob`: the oracle's system prompt, examples, review system prompt and review prompt, verbatim (they
@@ -545,7 +546,7 @@ there, even when encodings are given.
 
 Deliberate differences:
 
-- **A rejected answer's problems carry no path.** The oracle told each schema issue after its path (`encoding: …`) and
+- **A rejected answer's problems carry no path, only its colon.** The oracle told each schema issue after its path (`encoding: …`) and
   each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
   checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
   where the reader refuses an answer its words differ from the schema library's, as in slice 23.
@@ -575,7 +576,11 @@ the output and every request, 90, the prompts with the encodings in plain Englis
 `--allow-remote` handed to the client; a server off this machine and a model that cannot be asked, exit 1),
 `EncodingWordsTest` (eight invented encodings, every branch of the plain English, from the oracle's
 `describeEncoding`), `EncodingsCheckTest`'s `--show` over the book and the clean one (the books skill's script run with
-`SHOW=1` over the same setup as `encodings.sh`), and `DraftCommandTest`'s refusals.
+`SHOW=1` over the same setup as `encodings.sh`), `SpellJobTest` (mechanics written by hand taken ahead of time, never
+from a model, as the oracle's two checks say), and `DraftCommandTest`'s refusals. Mutation pass: of 26 planted
+defects 24 killed at once; the two survivors (a review cut off but JSON judged, and a model's answer with mechanics
+written by hand taken) are killed now by a review cut off after whole JSON among the scrolls' answers and by
+`SpellJobTest`, and a third planted after (a number not in JSON's form read) by `JsonValueTest`: 29 planted, 29 killed.
 
 **Checked over the books** (replay): no recorded model answers exist in the books (`books/import`, `books/audit` and
 the save-book skill hold none), so the four books with spell encodings and a spell text (Heroes of Faerûn, the

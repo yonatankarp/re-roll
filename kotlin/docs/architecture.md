@@ -796,6 +796,7 @@ flowchart BT
             package_importer_draft --> package_importer_page
             package_importer_draft --> package_importer_value
             package_importer_draft --> package_importer_yaml
+            package_importer_json --> package_importer_page
             package_importer_json --> package_importer_value
             package_importer_library --> package_importer_json
             package_importer_library --> package_importer_page
@@ -1644,7 +1645,7 @@ importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.
                 importer.yaml, installed, kernel.content, kernel.plugin, kernel.selection, yaml.check, yaml.content,
                 yaml.library, yaml.plugin, yaml.run
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
-importer.json -> importer.value
+importer.json -> importer.page, importer.value
 importer.library -> importer.json, importer.page, importer.value
 importer.model -> importer.json, importer.value
 importer.picture -> importer.page, importer.value, importer.yaml

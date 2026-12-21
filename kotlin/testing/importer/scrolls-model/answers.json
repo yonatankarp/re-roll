@@ -11,6 +11,6 @@
   { "text": "{\"power\":2}", "finishReason": "stop" },
   { "text": "{\"problem\":\"Too strong for a veil.\"}", "finishReason": "stop" },
   { "text": "{\"power\":1}", "finishReason": "stop" },
-  { "text": "{\"ok\":", "finishReason": "length" },
+  { "text": "{\"ok\":true}", "finishReason": "length" },
   { "text": "{\"power\":0}", "finishReason": "stop" }
 ]

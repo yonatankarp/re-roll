@@ -8,8 +8,8 @@ class JsonValueTest {
     @Test
     fun `strict JSON is read with a name given twice taking its last value in its first place`() {
         // Given
-        val answers = listOf("""{"b":1,"a":[true,null,"x",2.5],"b":3}""", """ "hello" """, "[1e3, -0.5]")
-        val expected = listOf("""{"b":3,"a":[true,null,"x",2.5]}""", "\"hello\"", "[1000,-0.5]")
+        val answers = listOf("""{"b":1,"a":[true,null,"x",2.5],"b":3}""", """ "hello" """, "[1e3, -0.5, -0, 1E+2]")
+        val expected = listOf("""{"b":3,"a":[true,null,"x",2.5]}""", "\"hello\"", "[1000,-0.5,0,100]")
 
         // When
         val actual = answers.map { jsonValue(it)?.let(::jsonLine) }
@@ -21,7 +21,7 @@ class JsonValueTest {
     @Test
     fun `an answer that is not strict JSON is none`() {
         // Given
-        val answers = listOf("hello", """{"x":1,}""", "{}x", "", "{a:1}")
+        val answers = listOf("hello", """{"x":1,}""", "{}x", "", "{a:1}", "[01]", "[+1]", "[Infinity]", "[NaN]", "[1.]", "[.5]", "[tru]")
         val expected = List(answers.size) { null }
 
         // When
