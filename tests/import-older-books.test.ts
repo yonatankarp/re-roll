@@ -9,7 +9,11 @@ import {
 import { parseEquipmentFromHtml } from "../plugins/systems/dnd5.5e/core/import/equipment.ts";
 import { parseCompanionsFromHtml } from "../plugins/systems/dnd5.5e/core/import/companions.ts";
 import { parseMonstersFromHtml } from "../plugins/systems/dnd5.5e/core/import/monsters.ts";
-import { parseFeatsFromHtml } from "../plugins/systems/dnd5.5e/core/import/origins.ts";
+import {
+  parseFeatsFromHtml,
+  parseSpeciesFromHtml,
+  parseSpeciesTraits,
+} from "../plugins/systems/dnd5.5e/core/import/origins.ts";
 import {
   parseDuration,
   spellImportKind,
@@ -369,16 +373,36 @@ describe("stat blocks the parser used to skip", () => {
     ).toEqual(["moss-doll"]);
   });
 
-  it("finds a stat block in a plain frame, and no other frame", () => {
-    const parsed = parseMonstersFromHtml(
-      `<div class="Basic-Text-Frame"><p>A sidebar.</p></div>
-       <div class="Basic-Text-Frame"><p class="Stat-Block-Styles_Stat-Block-Title">Moss Servant</p>
+  it("finds a stat block in a plain frame or a 2014 background frame, and no other frame", () => {
+    const frame = (classes: string, name: string): string =>
+      `<div class="${classes}"><p class="Stat-Block-Styles_Stat-Block-Title">${name}</p>
        <p>Tiny construct</p><p><span>Armor Class</span> 15</p><p><span>Hit Points</span> 10 (4d4)</p>
        <p><span>Speed</span> 30 ft.</p>
-       <div class="stat-block-ability-scores">${["STR", "DEX", "CON", "INT", "WIS", "CHA"].map((label) => `<div class="stat-block-ability-scores-heading">${label}</div><div class="stat-block-ability-scores-score">10</div>`).join("")}</div></div>`,
+       <div class="stat-block-ability-scores">${["STR", "DEX", "CON", "INT", "WIS", "CHA"].map((label) => `<div class="stat-block-ability-scores-heading">${label}</div><div class="stat-block-ability-scores-score">10</div>`).join("")}</div></div>`;
+    const parsed = parseMonstersFromHtml(
+      `<div class="Basic-Text-Frame"><p>A sidebar.</p></div>
+       ${frame("Basic-Text-Frame", "Moss Servant")}
+       ${frame("Basic-Text-Frame stat-block-background stat-block-finder", "Moss Guard")}`,
       "my-book",
     );
-    expect(parsed.map((item) => item.slug)).toEqual(["moss-servant"]);
+    expect(parsed.map((item) => item.slug)).toEqual([
+      "moss-servant",
+      "moss-guard",
+    ]);
+    const spirit = frame(
+      "Basic-Text-Frame stat-block-background",
+      "Moss Spirit",
+    ).replace("15</p>", "11 + the level of the spell</p>");
+    expect(parseCompanionsFromHtml(spirit, "my-book")).toMatchObject([
+      {
+        slug: "moss-spirit",
+        entry: {
+          name: "Moss Spirit",
+          size: "tiny",
+          abilities: { str: 10, cha: 10 },
+        },
+      },
+    ]);
   });
 });
 
@@ -507,6 +531,100 @@ describe("2014-format books", () => {
     expect(entryOf(feats, "mossy-luck")).toMatchObject({ category: "racial" });
   });
 
+  it("reads Tasha's: a class as a chapter, features with a level line, and a chapter of feats", () => {
+    const page = `
+      <h1>Artificer</h1><h2>Class Features</h2><h3>Magical Tinkering</h3><p>At 1st level, you tinker.</p>
+      <h1>Barbarian</h1>
+      <h2>Optional Class Features</h2><h3>Moss Knowledge</h3><p>3rd-level barbarian feature</p><p>You know moss.</p>
+      <h3>Moss Style Options</h3><p>You can pick a style.</p><h4>Moss Fighting</h4><p>You fight with moss.</p>
+      <h2>Primal Paths</h2>
+      <h3>Path of Moss</h3><p>Moss grows.</p>
+      <h4>Soft Step</h4><p>3rd-level Path of Moss feature</p><p>You can expend a 1st-level spell slot.</p>
+      <h4>Quiet Step</h4><p>6th-level Path of Moss feature</p><p>You step quietly.</p>
+      <h4>Still Step</h4><p>14th-level Path of Moss feature</p><p>You stop.</p>
+      <h1>Feats</h1>
+      <h2>Moss Chef</h2><p>You cook moss, granting you the following benefits:</p><ul><li>Increase your Constitution score by 1, to a maximum of 20.</li></ul>`;
+    const subclasses = parseSubclassesFromHtml(page, "older-book", [
+      "phb:class/barbarian",
+    ]);
+    expect(subclasses.map((item) => item.slug)).toEqual([
+      "barbarian-path-of-moss",
+    ]);
+    expect(
+      SubclassSchema.parse(subclasses[0]?.entry).levels.map((level) => [
+        level.level,
+        level.grants.length,
+      ]),
+    ).toEqual([
+      [3, 1],
+      [6, 1],
+      [14, 1],
+    ]);
+    const feats = parseFeatsFromHtml(page, "older-book");
+    expect(feats.map((item) => item.slug)).toEqual(["moss-chef"]);
+    expect(entryOf(feats, "moss-chef")).toMatchObject({ category: "general" });
+    const features = parseFeaturesFromHtml(page, "older-book").map(
+      (item) => item.slug,
+    );
+    expect(features).toEqual(
+      expect.arrayContaining([
+        "barbarian-moss-knowledge",
+        "barbarian-moss-style-options",
+        "barbarian-moss-fighting",
+      ]),
+    );
+  });
+
+  it("reads Monsters of the Multiverse's species, whose labels read like traits", () => {
+    const traits = (name: string, type: string): string =>
+      `<h3>${name} Traits</h3><p>As a ${name}, you have the following racial traits.</p>
+      <p><em><strong>Creature Type.</strong></em> You are ${type}</p>
+      <p><em><strong>Size.</strong></em> You are Medium or Small. You choose the size when you select this race.</p>
+      <p><em><strong>Speed.</strong></em> Your walking speed is 35 feet.</p>
+      <p><em><strong>Moss Step.</strong></em> You step on moss.</p>`;
+    const page = `<h1>Chapter 1: Races</h1>
+      <h2>Mossling</h2><p>Mosslings grow.</p>${traits("Mossling", "a Fey.")}
+      <h2>Genasi</h2><p>Genasi come from the elements.</p>
+      ${traits("Air Genasi", "a Humanoid. You are also considered moss.")}${traits("Earth Genasi", "a Humanoid.")}`;
+    const species = parseSpeciesFromHtml(page, "older-book");
+    expect(species.map((item) => item.slug)).toEqual([
+      "mossling",
+      "air-genasi",
+      "earth-genasi",
+    ]);
+    expect(entryOf(species, "mossling")).toMatchObject({
+      creatureType: "Fey",
+      size: "medium",
+      speed: 35,
+      traits: ["older-book:feature/mossling-moss-step"],
+    });
+    expect(entryOf(species, "earth-genasi")).toMatchObject({
+      creatureType: "Humanoid",
+    });
+    expect(entryOf(species, "earth-genasi").text).toContain("elements");
+    expect(entryOf(species, "air-genasi").text).not.toContain("Earth");
+    expect(parseSpeciesTraits(page, "older-book")).toHaveLength(3);
+  });
+
+  it("takes a spell's classes from a table of spells, as Tasha's prints them", () => {
+    const page = `<h2>Spells</h2>
+      <table><tr><th>Level</th><th>Spell</th><th>Class</th></tr>
+      <tr><td>1</td><td><a href="#x">Moss Burst</a></td><td>Druid, Wizard</td></tr></table>
+      <h2>Spell Descriptions</h2>
+      <h3>Moss Burst</h3>
+      <p class="Core-Metadata">1st-level evocation</p>
+      <p><strong>Casting Time:</strong> 1 action</p>
+      <p><strong>Range:</strong> 30 feet</p>
+      <p><strong>Components:</strong> V</p>
+      <p><strong>Duration:</strong> Instantaneous</p>
+      <p>Moss bursts.</p>`;
+    const [burst] = splitSpells(spellTextFromHtml(page));
+    expect(burst?.data).toMatchObject({
+      name: "Moss Burst",
+      classNames: ["Druid", "Wizard"],
+    });
+  });
+
   it("turns spells into plain text with the classes from their spell lists", () => {
     const [burst, spark] = splitSpells(spellTextFromHtml(olderPage));
     expect(burst?.problem).toBeNull();
@@ -627,6 +745,20 @@ describe("2014 tools", () => {
   });
 });
 
+describe("2014 magic items", () => {
+  it("reads an item whose picture comes between its heading and its type line", () => {
+    const [blade] = parseEquipmentFromHtml(
+      `<h3>Moss Blade</h3><figure><img src="moss.png" alt=""></figure>
+       <p><em>Weapon (longsword), legendary (requires attunement)</em></p><p>It glows green.</p>`,
+      "older-book",
+    );
+    expect(ItemSchema.parse(blade?.entry)).toMatchObject({
+      name: "Moss Blade",
+      text: expect.stringContaining("glows green") as unknown,
+    });
+  });
+});
+
 describe("2014 Player's Handbook layout", () => {
   const features = parseFeaturesFromHtml(handbookPage, "older-book");
 
@@ -727,6 +859,106 @@ describe("keyed tables and Bastions", () => {
         { key: "5+", cells: ["3d4"] },
       ],
     });
+  });
+
+  it("reads a table keyed by a size, card, round, color, cell, terrain or count, as adventures print them", () => {
+    const keys = [
+      "Monster Size",
+      "Natural Hazard",
+      "Card",
+      "Round",
+      "Color",
+      "Flame Color",
+      "Pool Color",
+      "Cell",
+      "Terrain",
+      "District",
+      "Familiarity",
+      "Pieces of Evidence",
+      "Failed Checks",
+      "Slowest Character Speed",
+      "Average Civilian Deaths/Group",
+      "Tithe Game",
+    ];
+    const parsed = parseLookupsFromHtml(
+      keys
+        .map(
+          (key) =>
+            `<table><caption>Moss by ${key}</caption><tr><th>${key}</th><th>Moss</th></tr>
+             <tr><td>Bog</td><td>—</td></tr><tr><td>Fen</td><td>Spores</td></tr></table>`,
+        )
+        .join(""),
+      "my-book",
+    );
+    expect(
+      parsed.map((item) => LookupTableSchema.parse(item.entry).keyedBy),
+    ).toEqual(keys);
+    expect(parsed[0]?.entry).toMatchObject({
+      id: "my-book:lookup/moss-by-monster-size",
+      columns: ["Moss"],
+      rows: [
+        { key: "Bog", cells: ["—"] },
+        { key: "Fen", cells: ["Spores"] },
+      ],
+    });
+  });
+
+  it("reads a Name or Item table only by a column that makes it a lookup, not a roster or price list", () => {
+    const parsed = parseLookupsFromHtml(
+      `<h3>High Moss</h3>
+       <table><tr><th>Name</th><th>Represents</th></tr><tr><td>Bog</td><td>Patience</td></tr></table>
+       <table><tr><th>Name</th><th>Role</th><th>Stat Block</th></tr><tr><td>Fen</td><td>Guide</td><td>Scout</td></tr></table>
+       <table><caption>Moss Evolution</caption><tr><th>Item</th><th>Evolved Item</th></tr><tr><td>+1 Moss</td><td>+2 Moss</td></tr></table>
+       <table><caption>Moss Gear</caption><tr><th>Item</th><th>Cost</th></tr><tr><td>Moss</td><td>1 GP</td></tr></table>`,
+      "my-book",
+    );
+    expect(parsed.map((item) => item.entry)).toMatchObject([
+      { name: "High Moss", keyedBy: "Name", columns: ["Represents"] },
+      { name: "Moss Evolution", keyedBy: "Item", columns: ["Evolved Item"] },
+    ]);
+  });
+
+  it("reads a roll for each level band under a die label over every column, keyed by its first band", () => {
+    const parsed = parseLookupsFromHtml(
+      `<table><caption>Moss Rarities</caption>
+         <tr><th>— 1d100 Roll —</th><th></th></tr>
+         <tr><th>Levels 1–4</th><th>Levels 5–10</th><th>Moss Rarity</th></tr>
+         <tr><td>01–80</td><td>01–30</td><td>Common</td></tr>
+         <tr><td>81–00</td><td>31–00</td><td>Rare</td></tr>
+         <tr><td>—</td><td>—</td><td>Legendary</td></tr></table>`,
+      "my-book",
+    );
+    expect(
+      parsed.map((item) => LookupTableSchema.parse(item.entry)),
+    ).toMatchObject([
+      {
+        name: "Moss Rarities",
+        keyedBy: "Levels 1–4",
+        columns: ["Levels 5–10", "Moss Rarity"],
+        rows: [
+          { key: "01–80", cells: ["01–30", "Common"] },
+          { key: "81–00", cells: ["31–00", "Rare"] },
+          { key: "—", cells: ["—", "Legendary"] },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps a grouped table's rows when its label row has fewer cells than its columns", () => {
+    const parsed = parseLookupsFromHtml(
+      `<h4>Moss Awarded</h4>
+       <table><tr><th></th><th>— Minor Moss —</th><th>— Major Moss —</th></tr>
+         <tr><th>Level/CR</th><th>Common</th><th>Rare</th><th>Rare</th></tr>
+         <tr><td>1–4</td><td>6</td><td>1</td><td>0</td></tr></table>`,
+      "my-book",
+    );
+    expect(parsed.map((item) => item.entry)).toMatchObject([
+      {
+        keyedBy: "Level/CR",
+        columns: ["Common", "Rare", "Rare"],
+        rows: [{ key: "1–4", cells: ["6", "1", "0"] }],
+      },
+    ]);
   });
 
   it("reads a facility printed alone, with its facts in its first lines", () => {

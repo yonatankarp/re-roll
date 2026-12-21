@@ -1,0 +1,233 @@
+[
+  {
+    "contains": "Unreadable",
+    "left": [
+      "the riddle"
+    ],
+    "result": null
+  },
+  {
+    "contains": "Attack roll",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "bonus": 5
+      }
+    }
+  },
+  {
+    "contains": "Inward",
+    "left": [],
+    "result": {
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "con",
+        "dc": {
+          "base": 11,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Toss",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Shove",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": "touch",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "forcedMove",
+            "feet": 10,
+            "direction": "away"
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "13)Failure: The target",
+    "left": [
+      "the cut short sentence"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Grappled",
+    "left": [
+      "the grip"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "str",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Failure: The attacker",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Failure:",
+    "left": [
+      "the dread"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          },
+          {
+            "kind": "forcedMove",
+            "feet": 5,
+            "direction": "away",
+            "maxSize": "huge"
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  }
+]

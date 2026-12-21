@@ -1,0 +1,106 @@
+id: ember-origins:feat/ember-adept
+name: Ember Adept
+category: origin
+text: |-
+  Origin Feat
+  You learn a fire trick.
+grants:
+  - ember-origins:feature/feat-ember-adept
+---
+id: ember-origins:feat/hearty
+name: Hearty
+category: general
+text: >-
+  General Feat (Prerequisite: Level 4+)
+
+  Ability Score Increase. Increase your Strength or Constitution score by 1, to
+  a maximum of 20.
+grants:
+  - ember-origins:feature/feat-hearty
+abilityIncrease:
+  - str
+  - con
+---
+id: ember-origins:feat/steady
+name: Steady
+category: general
+text: |-
+  General Feat
+  Ability Score Increase. Increase one ability score of your choice by 1.
+grants:
+  - ember-origins:feature/feat-steady
+abilityIncrease:
+  - str
+  - dex
+  - con
+  - int
+  - wis
+  - cha
+---
+id: ember-origins:feat/blade-dance
+name: Blade Dance
+category: fightingStyle
+text: |-
+  Fighting Style Feat
+  You dance.
+grants:
+  - ember-origins:feature/feat-blade-dance
+---
+id: ember-origins:feat/boon-of-ash
+name: Boon of Ash
+category: epicBoon
+text: |-
+  Epic Boon Feat
+  Ash boon.
+grants:
+  - ember-origins:feature/feat-boon-of-ash
+---
+id: ember-origins:feat/shadow-touched
+name: Shadow Touched
+category: darkGift
+text: |-
+  Dark Gift Feat
+  A gift from the dark.
+grants:
+  - ember-origins:feature/feat-shadow-touched
+---
+id: ember-origins:feat/mark-of-flame
+name: Mark of Flame
+category: dragonmark
+text: |-
+  Dragonmark Feat
+  A mark.
+grants:
+  - ember-origins:feature/feat-mark-of-flame
+---
+id: ember-origins:feat/bold-strike
+name: Bold Strike
+category: general
+text: |-
+  General Feat
+  You strike boldly.
+grants:
+  - ember-origins:feature/feat-bold-strike
+---
+id: ember-origins:feat/eager
+name: Eager
+category: general
+text: You are eager.
+grants:
+  - ember-origins:feature/feat-eager
+---
+id: ember-origins:feat/wary
+name: Wary
+category: general
+text: Ability Score Increase. Increase your Wisdom score by 1.
+grants:
+  - ember-origins:feature/feat-wary
+abilityIncrease:
+  - wis
+---
+id: ember-origins:feat/cinder-heart
+name: Cinder Heart
+category: racial
+text: Your heart burns.
+grants:
+  - ember-origins:feature/feat-cinder-heart

@@ -1424,6 +1424,27 @@ export function exhaustionEvents(
     : [changed];
 }
 
+// Whether `target` saved against `sourceId` from `caster` lately and so is immune to it (a modifier `areaImmunity`
+// it keeps for the hours printed), or with `kin` against that one from any creature of the giver's stat block.
+export function shrugsOff(
+  target: Actor,
+  sourceId: string,
+  caster: Actor,
+  state: DndState,
+): boolean {
+  const block = (actor: Actor | undefined): string | undefined =>
+    actor?.source.kind === "monster" ? actor.source.statBlockId : undefined;
+  return target.activeEffects.some(
+    ({ modifier, sourceId: from, casterId }) =>
+      modifier.kind === "areaImmunity" &&
+      from === sourceId &&
+      (casterId === caster.id ||
+        (modifier.kin === true &&
+          block(caster) !== undefined &&
+          (modifier.of ?? block(state.actors[casterId])) === block(caster))),
+  );
+}
+
 export function isDead(actor: Actor): boolean {
   if (actor.exhaustion >= 6) return true;
   if (actor.hp > 0) return false;

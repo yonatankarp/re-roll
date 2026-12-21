@@ -23,6 +23,7 @@ import {
   isDown,
   NS,
   frame,
+  shrugsOff,
 } from "../../state.ts";
 import {
   type Dice,
@@ -911,8 +912,14 @@ export function resolveAction(
             ? [edge.roll]
             : [],
         );
-        // Cause Fear: a creature of a type it can't touch is left out altogether.
-        if (edges.includes("immune")) continue;
+        // Cause Fear: a creature of a type it can't touch is left out altogether, as is one that saved against this
+        // action lately and is immune to it for some hours, as against a banshee's Horrify.
+        if (
+          edges.includes("immune") ||
+          shrugsOff(target, spellSource(action), actor, context.state)
+        ) {
+          continue;
+        }
         // shortcut: cover counts from the caster, even for a sphere whose centre is elsewhere.
         const { saved: rolledSave, events: saveEvents } = spared.has(target.id)
           ? { saved: true, events: [] }

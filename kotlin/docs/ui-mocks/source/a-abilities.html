@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Set your abilities</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+/* the card's parts sit at fixed steps from the top, so it holds still as the pages turn; a longer list runs lower */
+.page--left{display:flex;flex-direction:column;gap:calc(var(--s6) + var(--s3))}
+.hero{display:flex;align-items:center;gap:var(--s5)}
+.hero .t-display{text-box:trim-both cap alphabetic}
+.hero .t-body{margin-top:var(--s3)}
+.abilities{display:flex;flex-direction:column;gap:var(--s2)}
+.brings dl{display:grid;grid-template-columns:auto 1fr}
+.brings dt{padding-right:var(--s4)}
+.brings dt,.brings dd{padding-top:var(--s2);padding-bottom:var(--s2);border-top:var(--b-hair) solid var(--border)}
+.brings dt:last-of-type,.brings dd:last-of-type{border-bottom:var(--b-hair) solid var(--border)}
+.brings dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.brings dd{font-size:var(--fs-body);line-height:var(--lh-body)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+.method{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s5)}
+.points{display:flex;align-items:center;gap:var(--s3)}
+.points .stat__value{padding-top:0}
+.points .t-meta{color:var(--muted)}
+.scores{border-bottom:var(--b-hair) solid var(--border)}
+.score{display:flex;align-items:center;gap:var(--s4);min-height:var(--row-min);padding:var(--s2) var(--s1) var(--s2) var(--s2);border-top:var(--b-hair) solid var(--border);border-radius:var(--r-s)}
+.score__name{flex:1;display:flex;flex-direction:column}
+.score__name .t-meta{color:var(--muted)}
+.score .stepper__value{font-family:var(--f-title);font-size:var(--fs-stat);line-height:1;padding-top:var(--s1);color:var(--ink);text-shadow:var(--sh-text-emboss)}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Make your hero">
+  <div class="topbar__lead">
+    <button class="icon-btn" aria-label="Back to background" title="Back to background"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  </div>
+  <nav class="topbar__centre" aria-label="Steps">
+    <ol class="track">
+      <li><button class="track__step is-done" aria-label="Species: dwarf. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Species</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Class: fighter. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Class</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Background: soldier. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Background</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-current="step"><span class="track__mark"></span>Abilities</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step"><span class="track__mark"></span>Skills &amp; spells</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step"><span class="track__mark"></span>Name</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step"><span class="track__mark"></span>Review</span></li>
+    </ol>
+  </nav>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Your hero">
+    <div class="hero">
+      <span class="medallion medallion--l" aria-hidden="true">B</span>
+      <div>
+        <h1 class="t-display">Bruni Ironhold</h1>
+        <p class="t-body t-muted">Level 1 dwarf fighter, soldier</p>
+      </div>
+    </div>
+
+    <div class="abilities">
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value">13</span></div>
+      <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">17</span></div>
+      <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+      <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+1</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat stat--shield"><span class="stat__label">Str</span><span class="stat__value">+3</span><span class="stat__meta">17</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Dex</span><span class="stat__value">+1</span><span class="stat__meta">13</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Con</span><span class="stat__value">+2</span><span class="stat__meta">15</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Int</span><span class="stat__value">−1</span><span class="stat__meta">8</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Wis</span><span class="stat__value">+1</span><span class="stat__meta">12</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Cha</span><span class="stat__value">+0</span><span class="stat__meta">10</span></div>
+    </div>
+    </div>
+
+    <div class="brings">
+      <h2 class="group-head">What Bruni brings</h2>
+      <dl>
+        <dt>Dwarf</dt><dd>Darkvision, Dwarven Resilience, Dwarven Toughness, Stonecunning</dd>
+        <dt>Fighter</dt><dd>Fighting Style, Second Wind, Weapon Mastery</dd>
+        <dt>Soldier</dt><dd>Savage Attacker; Athletics, Intimidation</dd>
+        <dt>Gear</dt><dd>Chain Mail, Greatsword, Flail, 8 Javelins, Spear, Shortbow</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="Set your abilities">
+    <div class="step-head">
+      <h2 class="t-title">Set your abilities</h2>
+      <button class="btn btn--text" aria-label="Undo the last choice"><svg class="icon icon--s"><use href="icons.svg#undo"/></svg>Undo</button>
+    </div>
+
+    <div class="method">
+      <div class="segmented" role="radiogroup" aria-label="How to set your scores"><button role="radio" aria-checked="false">Standard array</button><button role="radio" aria-checked="true">Point buy</button></div>
+      <p class="points" role="status" aria-label="0 of 27 points left. Scores run from 8 to 15."><span class="stat__value stat__value--focal">0</span><span class="t-meta">of 27 points left<br>Scores run from 8 to 15</span></p>
+    </div>
+
+    <div class="scores">
+      <div class="score stepper" role="group" tabindex="0" aria-label="Strength 15, +2 from Soldier, key for a fighter">
+        <span class="score__name"><span class="t-heading">Strength</span><span class="t-meta">+2 from Soldier, key for a fighter</span></span>
+        <button class="icon-btn" aria-label="Lower Strength"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">15</span>
+        <button class="icon-btn" aria-label="Raise Strength. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+      <div class="score stepper" role="group" tabindex="0" aria-label="Dexterity 13, Key for a fighter">
+        <span class="score__name"><span class="t-heading">Dexterity</span><span class="t-meta">Key for a fighter</span></span>
+        <button class="icon-btn" aria-label="Lower Dexterity"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">13</span>
+        <button class="icon-btn" aria-label="Raise Dexterity. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+      <div class="score stepper is-focus" role="group" tabindex="0" aria-label="Constitution 14, +1 from Soldier">
+        <span class="score__name"><span class="t-heading">Constitution</span><span class="t-meta">+1 from Soldier</span></span>
+        <button class="icon-btn" aria-label="Lower Constitution"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">14</span>
+        <button class="icon-btn" aria-label="Raise Constitution. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+      <div class="score stepper" role="group" tabindex="0" aria-label="Intelligence 8">
+        <span class="score__name"><span class="t-heading">Intelligence</span></span>
+        <button class="icon-btn" aria-label="Lower Intelligence" aria-disabled="true" title="8 is the lowest score"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">8</span>
+        <button class="icon-btn" aria-label="Raise Intelligence. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+      <div class="score stepper" role="group" tabindex="0" aria-label="Wisdom 12">
+        <span class="score__name"><span class="t-heading">Wisdom</span></span>
+        <button class="icon-btn" aria-label="Lower Wisdom"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">12</span>
+        <button class="icon-btn" aria-label="Raise Wisdom. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+      <div class="score stepper" role="group" tabindex="0" aria-label="Charisma 10">
+        <span class="score__name"><span class="t-heading">Charisma</span></span>
+        <button class="icon-btn" aria-label="Lower Charisma"><svg class="icon"><use href="icons.svg#minus"/></svg></button>
+        <span class="stepper__value">10</span>
+        <button class="icon-btn" aria-label="Raise Charisma. No points left" aria-disabled="true" title="No points left"><svg class="icon"><use href="icons.svg#plus"/></svg></button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <p class="hint" aria-label="Up and down move between abilities; left and right lower or raise the score"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-up"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-down"/></svg></span><span>ability</span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-left"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-right"/></svg></span>change</p>
+      <button class="btn btn--primary">Choose skills</button>
+    </div>
+  </section>
+</main>
+</body></html>

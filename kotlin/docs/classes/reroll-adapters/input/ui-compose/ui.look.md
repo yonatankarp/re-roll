@@ -1,0 +1,354 @@
+# `ui.look`
+
+The classes of `com.yonatankarp.reroll.ui.look`, in `reroll-adapters/input/ui-compose`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Battle` {
+        <<object>>
+        +BADGE_LETTER_SHARE: Float
+        +CAPTION_LINES: Int
+        +CUE_RISE: Float
+        +DOWN_ALPHA: Float
+        +GLOW_SHARE: Float
+        +INITIAL_SHARE: Float
+        +MOST_ZOOM: Float
+        +SHEET_LOWERED: Float
+        +SHEET_RAISED: Float
+        +TOKEN_SHARE: Float
+        +UNOFFERED: Float
+        +ZOOM_STEP: Float
+        +actingRing: Dp
+        +ally: Color
+        +area: Color
+        +areaEdge: Color
+        +badge: Dp
+        +badgeFill: Color
+        +castGlow: Color
+        +chosen: Color
+        +chosenRing: Dp
+        +cover: Color
+        +cueDie: Dp
+        +dark: Color
+        +dash: Dp
+        +difficult: Color
+        +dim: Color
+        +grid(onMap: Boolean) Color
+        +gridLine: Dp
+        +handle: DpSize
+        +hatch: Dp
+        +healed: Color
+        +health: Color
+        +healthRing: Dp
+        +healthTrack: Color
+        +lairShadow: Color
+        +leastSquare: Dp
+        +legendaryGlow: Color
+        +lit: Color
+        +markLine: Dp
+        +movementBar: Dp
+        +movementHatch: Dp
+        +movementTrack: Color
+        +orderEntry: Dp
+        +orderToken: Dp
+        +panel: Dp
+        +pointed: Color
+        +reach: Color
+        +reachEdge: Color
+        +remembered: Color
+        +risky: Color
+        +riskyRoute: Color
+        +route: Color
+        +routeLine: Dp
+        +shield: Color
+        +shieldOut: Dp
+        +shieldShape: RoundedCornerShape
+        +sightPicture: Dp
+        +sightWidth: Dp
+        +slip: Color
+        +spot: Color
+        +spotEdge: Color
+        +swatch: Dp
+        +tokenRing: Dp
+        +turnMark: Dp
+        +unseen(x: Int, y: Int) Color
+        +wall: Color
+        +water: Color
+    }
+    class `ButtonLook` {
+        <<enum>>
+        Filled
+        Plain
+        Leather
+        Destructive
+        Text
+        +border(scheme: Scheme) Color
+        +border: Color
+        +borderWidth: Dp
+        +inset: Dp
+        +least: Dp
+        +lit(scheme: Scheme) Color
+        +lit: Color
+        +pressed(scheme: Scheme) Color
+        +pressed: Color
+        +rest(scheme: Scheme) Color
+        +rest: Color
+        +ring(scheme: Scheme) Color
+        +ring: Color
+        +text(scheme: Scheme) Color
+        +text: Color
+    }
+    class `Dice` {
+        <<object>>
+        +EDGE_SHARE: Float
+        +NUMBER_FALL: Float
+        +NUMBER_FROM: Float
+        +NUMBER_SHARE: Float
+        +SET_ASIDE_ALPHA: Float
+        +highest: Dice.Body
+        +lowest: Dice.Body
+        +plain: Dice.Body
+        +setAside: Dp
+        +thrown: Dp
+    }
+    class `Dice.Body` {
+        <<data>>
+        +edge: Color
+        +light: Color
+        +numbers: Color
+        +shade: Color
+    }
+    class `Faces` {
+        +body: FontFamily
+        +caps: FontFamily
+        +face: FontFamily
+        +heading: FontFamily
+        +read()$ Faces
+        +title: FontFamily
+    }
+    class `Glyph` {
+        <<enum>>
+        Check
+        Trash
+        Dying
+        Back
+        Minus
+        Equals
+        Plus
+        Star
+        Onward
+        Unfold
+        ArrowLeft
+        ArrowRight
+        ArrowUp
+        ArrowDown
+        Return
+        Rest
+        Party
+        Journal
+        Save
+        Menu
+        Undo
+        Story
+        Map
+        Close
+        Quiet
+        Loud
+        Ambience
+        Music
+        Effects
+        Narration
+        More
+        Hit
+        Miss
+        Spell
+        D20
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
+        Fleuron
+        +vector: ImageVector
+    }
+    class `Key` {
+        <<sealed interface>>
+    }
+    class `Key.Drawn` {
+        <<data>>
+        +glyph: Glyph
+        +said: String
+    }
+    class `Key.Typed` {
+        <<data>>
+        +digit: String
+    }
+    class `Scheme` {
+        +Dark: Scheme$
+        +Light: Scheme$
+        +accent: Color
+        +accentInk: Color
+        +band: Color
+        +brass: Color
+        +brassDeep: Color
+        +cardEdge: Color
+        +cover: Color
+        +coverDeep: Color
+        +danger: Color
+        +dangerWash: Color
+        +edge: Color
+        +fill: Color
+        +fillEdge: Color
+        +fillPressed: Color
+        +focus: Color
+        +focusDark: Color
+        +foil: Color
+        +gilt: Color
+        +giltDeep: Color
+        +giltLight: Color
+        +glow: Color
+        +gold: Color
+        +gutter: Color
+        +ink: Color
+        +label: Color
+        +leather: Color
+        +leatherDeep: Color
+        +leatherInk: Color
+        +leatherMuted: Color
+        +leatherRaised: Color
+        +leatherRing: Color
+        +muted: Color
+        +pageCentre: Color
+        +pageDeep: Color
+        +panel: Color
+        +parchment: Color
+        +selected: Color
+        +selectedDeep: Color
+        +selectedEdge: Color
+        +selectedLight: Color
+        +shade: Color
+        +stitch: Color
+        +success: Color
+        +table: Color
+        +tableLit: Color
+        +tooling: Color
+        +toolingLip: Color
+        +trackOff: Color
+        +vellum: Color
+        +wash: Color
+        +wax: Color
+        +waxDeep: Color
+        +waxLight: Color
+    }
+    class `Sizes` {
+        <<object>>
+        +apart: Dp
+        +banner: Dp
+        +bar: Dp
+        +bookFoot: Dp
+        +bookSide: Dp
+        +bookTop: Dp
+        +bottomBar: Dp
+        +button: Dp
+        +capGap: Dp
+        +cardLift: Dp
+        +choice: Dp
+        +coin: Dp
+        +control: Dp
+        +cover: Dp
+        +drawer: Dp
+        +fingertip: Dp
+        +fleuronHeight: Dp
+        +fleuronWidth: Dp
+        +float: Dp
+        +foldedMedallion: Dp
+        +giltEdge: Dp
+        +gutterFold: Dp
+        +gutterShade: Dp
+        +heroMedallion: Dp
+        +icon: Dp
+        +keyGlyph: Dp
+        +keycap: Dp
+        +leastBanner: Dp
+        +letter: Dp
+        +letterPad: Dp
+        +lift: Dp
+        +line: Dp
+        +margin: Dp
+        +medallion: Dp
+        +moulding: Dp
+        +near: Dp
+        +number: Dp
+        +pagePad: Dp
+        +pageStack: Dp
+        +phoneBar: Dp
+        +phoneMargin: Dp
+        +readingRoom: Dp
+        +ring: Dp
+        +ringGap: Dp
+        +rise: Dp
+        +rule: Dp
+        +seal: Dp
+        +sealOut: Dp
+        +sheetFoot: Dp
+        +smallMedallion: Dp
+        +stepperNumber: Dp
+        +stepperValue: Dp
+        +stitch: Dp
+        +stitchGap: Dp
+        +tabRule: Dp
+        +tabletBanner: Dp
+        +thumbWidth: Dp
+        +tie: Dp
+        +tile: Dp
+        +tilePicture: Dp
+        +tileSeal: Dp
+        +tooling: Dp
+        +wide: Dp
+    }
+    class `StillMotion` {
+        <<object>>
+        +defaultEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +defaultSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+        +fastEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +fastSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+        +slowEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +slowSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+    }
+    `Key` <|.. `Key.Drawn`
+    `Key` <|.. `Key.Typed`
+    `Key.Drawn` --> `Glyph` : glyph
+```

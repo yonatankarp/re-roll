@@ -1,0 +1,321 @@
+{
+  "a save after a change of shape": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      },
+      "advantageDice": [
+        "1d6"
+      ]
+    },
+    "left": [
+      "the dread",
+      "its change of shape first"
+    ]
+  },
+  "a change of shape before an unread effect": null,
+  "a save with disadvantage for what the target holds": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      },
+      "advantageDice": [
+        "1d6"
+      ]
+    },
+    "left": [
+      "the dread",
+      "Disadvantage for what the target holds"
+    ]
+  },
+  "temporary hit points for a friend": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 20,
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "bonus": {
+                "base": 10,
+                "add": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "going unseen": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "invisible",
+            "duration": {
+              "until": "itsNextTurnEnd"
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ]
+      }
+    },
+    "left": []
+  },
+  "a save only underwater": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      },
+      "advantageDice": [
+        "1d6"
+      ]
+    },
+    "left": [
+      "the dread",
+      "needing water",
+      "its move after"
+    ]
+  },
+  "sleep for the cursed": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 120,
+        "side": "enemy",
+        "afflicted": "Haunting Spear"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "psychic"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "minutes": 60
+            },
+            "repeatSave": false,
+            "endsOnDamage": true
+          }
+        ]
+      }
+    },
+    "left": [
+      "waking by a shake"
+    ]
+  },
+  "a short sleep for the cursed": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy",
+        "afflicted": "Dream Lance"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6"
+            },
+            "type": "psychic"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "minutes": 10
+            },
+            "repeatSave": false,
+            "endsOnDamage": true
+          }
+        ]
+      }
+    },
+    "left": [
+      "waking by a shake"
+    ]
+  },
+  "damage to the engulfed": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 6,
+        "range": 5,
+        "side": "enemy",
+        "afflicted": "Engulf"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "4d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "effects": []
+      }
+    },
+    "left": []
+  },
+  "damage to the engulfed with nothing that engulfs": null,
+  "hiding then hurting": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6"
+            },
+            "type": "necrotic"
+          }
+        ],
+        "effects": []
+      }
+    },
+    "left": [
+      "hiding first"
+    ]
+  },
+  "a quake": {
+    "activation": {
+      "cost": [],
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 60
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ]
+      }
+    },
+    "left": [
+      "breaking Concentration",
+      "its size limit",
+      "a full Speed's move"
+    ]
+  },
+  "unknown": null
+}

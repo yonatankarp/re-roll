@@ -1,0 +1,33 @@
+[
+  {
+    "slug": "druid-circle-of-the-kiln",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:subclass/druid-circle-of-the-kiln",
+      "name": "Circle of the Kiln",
+      "class": "ember-handbook:class/druid",
+      "edition": "2014",
+      "levels": [
+        {
+          "level": 2,
+          "grants": [
+            "ember-handbook:feature/druid-circle-of-the-kiln-kiln-spells",
+            "ember-handbook:feature/druid-circle-of-the-kiln-kiln-heart"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-handbook:feature/druid-circle-of-the-kiln-kiln-fire"
+          ]
+        },
+        {
+          "level": 10,
+          "grants": [
+            "ember-handbook:feature/druid-circle-of-the-kiln-kiln-crown"
+          ]
+        }
+      ]
+    }
+  }
+]

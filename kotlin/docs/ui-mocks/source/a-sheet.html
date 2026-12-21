@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Party: Ash</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+/* the folio */
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+.folio__head .btn--text{padding:0 var(--s2)}
+.folio__body{display:flex;flex-direction:column;gap:var(--s4)}
+.who{display:flex;align-items:baseline;justify-content:space-between}
+.who .t-meta{color:var(--muted)}
+.strips{display:flex;flex-direction:column;gap:var(--s2)}
+.stats:first-child .stat{justify-content:center}
+.stats .stat__label{white-space:nowrap}
+.affliction{display:flex;align-items:center;gap:var(--s3)}
+.affliction .t-meta{color:var(--muted)}
+
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);margin-top:var(--s2)}
+.lower .group-head{margin-bottom:0;display:flex;justify-content:space-between;align-items:baseline}
+.lower .group-head .t-meta{color:var(--muted);letter-spacing:0}
+.gear{list-style:none}
+.gear li{display:flex;align-items:center;gap:var(--s3);min-height:var(--row-min);padding:var(--s1) 0}
+.gear .icon{color:var(--accent)}
+.gear__name{flex:1;min-width:0}
+.gear__name .t-meta{display:block;color:var(--muted)}
+.gear .btn{min-width:0;padding:0 var(--s4)}
+
+.facts-list{display:grid;grid-template-columns:1fr}
+.facts-list dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label);padding-top:var(--s2);border-top:var(--b-hair) solid var(--border)}
+.facts-list dd{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);padding-bottom:var(--s2)}
+.facts-list dd:last-of-type{border-bottom:var(--b-hair) solid var(--border)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party" aria-expanded="true"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="scrim scrim--folio" aria-hidden="true"></div>
+<aside class="folio" role="dialog" aria-modal="false" aria-labelledby="folio-title">
+  <div class="folio__head">
+    <h2 class="t-title" id="folio-title">Party</h2>
+    <div class="ribbons" role="tablist" aria-label="Party members">
+      <button class="ribbon" role="tab" aria-selected="true">Ash</button>
+      <button class="ribbon" role="tab" aria-selected="false">Wren</button>
+    </div>
+    <button class="btn btn--text"><svg class="icon icon--s"><use href="icons.svg#print"/></svg>Print</button>
+    <button class="btn btn--text"><svg class="icon icon--s"><use href="icons.svg#document"/></svg>Fill official sheet</button>
+    <button class="icon-btn" aria-label="Close the party" title="Close (Esc)"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+  </div>
+
+  <div class="folio__body" role="tabpanel" aria-label="Ash">
+    <p class="t-body">Level 2 human fighter, soldier</p>
+
+    <div class="strips">
+      <div class="stats">
+        <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value stat__value--focal">14</span><span class="stat__meta">of 20</span></div>
+        <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">16</span></div>
+        <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+        <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+2</span></div>
+        <div class="stat"><span class="stat__label">Proficiency</span><span class="stat__value">+2</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat stat--shield"><span class="stat__label">Str</span><span class="stat__value">+1</span><span class="stat__meta">13</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Dex</span><span class="stat__value">+2</span><span class="stat__meta">15</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Con</span><span class="stat__value">+2</span><span class="stat__meta">14</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Int</span><span class="stat__value">+0</span><span class="stat__meta">10</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Wis</span><span class="stat__value">+1</span><span class="stat__meta">12</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Cha</span><span class="stat__value">−1</span><span class="stat__meta">8</span></div>
+      </div>
+    </div>
+
+    <div class="lower">
+      <section aria-labelledby="gear-head">
+        <h3 class="group-head" id="gear-head">Gear <span class="t-meta">40 gp, 62 of 195 lb</span></h3>
+        <ul class="gear rows">
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 15.5C13 13 17 9 19.5 3.5c.5 4.5-2.5 10-8.5 13.5M6.25 13.25l4.5 4.5M8.5 15.5 4.5 19.5"/></svg><span class="gear__name">Scimitar<span class="t-meta">Equipped</span></span><button class="btn btn--secondary" aria-label="Stow the Scimitar">Stow</button></li>
+          <li><svg class="icon"><use href="icons.svg#ranged"/></svg><span class="gear__name">Shortbow<span class="t-meta">Equipped, 20 arrows</span></span><button class="btn btn--secondary" aria-label="Stow the Shortbow">Stow</button></li>
+          <li><svg class="icon"><use href="icons.svg#armor"/></svg><span class="gear__name">Chain Mail<span class="t-meta">Worn</span></span><button class="btn btn--secondary" aria-label="Take off the Chain Mail">Take off</button></li>
+          <li><svg class="icon"><use href="icons.svg#potion"/></svg><span class="gear__name">Potion of Healing<span class="t-meta">Heals 2d4 + 2</span></span><button class="btn btn--secondary is-focus" aria-label="Drink the Potion of Healing">Drink</button></li>
+          <li><svg class="icon"><use href="icons.svg#gear"/></svg><span class="gear__name">Spell Scroll (Magic Missile)<span class="t-meta">Carried</span></span></li>
+        </ul>
+      </section>
+      <section aria-labelledby="prof-head">
+        <h3 class="group-head" id="prof-head">Proficiencies and features</h3>
+        <dl class="facts-list">
+          <dt>Saving throws</dt><dd>Strength +3, Constitution +4</dd>
+          <dt>Skills</dt><dd>Athletics +3, Intimidation +1, Perception +3</dd>
+          <dt>Features</dt><dd>Fighting Style (Blind Fighting), Second Wind, Weapon Mastery, Action Surge, Tactical Mind</dd>
+          <dt>Hit Dice</dt><dd>2 of 2 left, d10</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+</aside>
+</body></html>

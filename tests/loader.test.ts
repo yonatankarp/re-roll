@@ -842,3 +842,23 @@ describe("a shipped plugin's own art", () => {
     );
   });
 });
+
+describe("a book's picture an entry names", () => {
+  it("is found by its content path, and one that isn't there is reported", async () => {
+    const files = {
+      "plugins/rules/a/plugin.yaml": manifest("a"),
+      "plugins/rules/a/tricks/x.yaml":
+        '- { id: "a:trick/face", name: books/assets/bk/face.webp }\n' +
+        '- { id: "a:trick/gone", name: books/assets/bk/gone.webp }\n',
+      "books/assets/bk/face.webp": "x",
+    };
+    const report = await checkPlugins(
+      memoryStorage(files),
+      ["plugins"],
+      [d6System],
+    );
+    expect(report.issues.map((issue) => issue.message)).toEqual([
+      "a:trick/gone: names the picture books/assets/bk/gone.webp, which isn't there",
+    ]);
+  });
+});

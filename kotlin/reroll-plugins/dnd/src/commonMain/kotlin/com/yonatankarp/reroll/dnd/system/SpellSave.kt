@@ -1,0 +1,133 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+import kotlin.math.sqrt
+
+/**
+ * The damage a failed save against [this] caster's spell that [damages] takes: at the caster's tier for a cantrip, and
+ * for a levelled spell cast [levelsAbove] its own level with the dice each level adds.
+ */
+fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbove: Int = 0): Damage =
+    if (damages.upcast != null) {
+        damages.damageWith(levelsAbove)
+    } else {
+        damages.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
+    }
+
+/**
+ * [target]'s saving throw of [ability] against [caster]'s spell save DC (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
+ * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
+ * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
+ * with what is still to happen of it to run next. The save forced on a foe extends what the caster keeps up turn by turn.
+ */
+internal fun DndState.savedAgainst(
+    caster: Actor,
+    ability: Ability,
+    rolled: Map<DamageType, Int>,
+    onSuccess: SavedDamage,
+    target: ActorId,
+    rulebook: Rulebook,
+    dice: Dice,
+    spell: Spell.Id? = null,
+    rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
+): Stepped {
+    val saving = actors.getValue(target)
+    val dc = Dc.of(caster.spellSaveDc(spell, rulebook))
+    val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
+    val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
+    val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
+    val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
+    val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target) } ?: SystemResult()
+    return SystemResult(events = damaged + left.events, next = left.next)
+}
+
+/**
+ * What [caster]'s [spell] leaves on [target] when it fails its save, besides the damage it took: its [rider].
+ * Disadvantage on its next attack lasts until the end of the target's next turn; a push moves it straight away
+ * from the caster, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
+ * it. Fleeing is the target's own move with its Reaction, run next ([fledFrom]), so that it is chosen once the damage
+ * is dealt and any creature that fled before it has moved. Nothing for a spell without one.
+ */
+private fun DndState.riderOnAFailure(
+    caster: Actor,
+    spell: Spell.Id,
+    rider: Spell.Resolution.Save.OnFail.Damages.Rider?,
+    target: ActorId,
+): Stepped = when (rider) {
+    Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> owned(
+        listOf(
+            DndEvent.EffectAdded(
+            target,
+            ActiveEffect(
+                ActiveEffect.Source.ofSpell(spell), caster.id, ActiveEffect.What.Changes(Modifier.DisadvantageOnItsNextAttack),
+                ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true),
+            ),
+        ),
+        ),
+    )
+    is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway ->
+        owned(listOfNotNull(pushedTo(squareOf(caster), actors.getValue(target), rider.feet)?.let { DndEvent.Moved(target, it, 0) }))
+    Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
+        SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
+    null -> SystemResult()
+}
+
+/**
+ * [frame]'s creature's flight from the caster, its own move made with its Reaction, chosen where everyone stands now:
+ * as on its own turn, as far as its full speed takes it ([squaresToMove]), it crawls while Prone, passes its allies and
+ * creatures down or Incapacitated, and pays double for difficult terrain. It goes to the square it can reach farthest from the caster; of equals, the one whose
+ * way provokes the fewest Opportunity Attacks, then the one nearest straight away from the caster, then the cheapest,
+ * then the first found. Leaving a foe's reach so provokes an Opportunity Attack, made before the move, so one that
+ * drops it stops it where it stood. Nothing where it has no Reaction left, is down, is held in place, or can get no
+ * farther away, and it keeps its Reaction.
+ */
+internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): Stepped {
+    val fleeing = actors.getValue(frame.actor)
+    val from = squareOf(actors.getValue(frame.from))
+    val start = combat?.placement?.positions?.get(fleeing.id)
+    if (from == null || start == null || !fleeing.budget.reaction || fleeing.isDown || fleeing.isHeldInPlace) {
+        return SystemResult()
+    }
+    val farther = fleeing.squaresToMove(this, rulebook, fleeing.walkSpeed(rulebook))
+        .filter { it.reach.square.feetTo(from) > start.feetTo(from) }
+        .map { it to provokedByWalking(fleeing, it, rulebook) }
+    val (walk, attacks) = farther.minWithOrNull(
+        compareByDescending<Pair<Walk, List<OpportunityAttack>>> { (walk, _) -> walk.reach.square.feetTo(from) }
+            .thenBy { (_, attacks) -> attacks.size }
+            .thenByDescending { (walk, _) -> straightAway(from, start, walk.reach.square) }
+            .thenBy { (walk, _) -> walk.reach.feet },
+    ) ?: return SystemResult()
+    return SystemResult(
+        events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))) + attacks.map { reactionSpent(it) },
+        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, fleeing.id)) } +
+            Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
+    )
+}
+
+/** How nearly [to] lies straight away from [from] past [start]: the cosine of the angle between the two, at [from]. */
+private fun straightAway(from: Square, start: Square, to: Square): Double {
+    val (ax, ay) = (start.x - from.x).toDouble() to (start.y - from.y).toDouble()
+    val (bx, by) = (to.x - from.x).toDouble() to (to.y - from.y).toDouble()
+    return (ax * bx + ay * by) / (sqrt(ax * ax + ay * ay) * sqrt(bx * bx + by * by))
+}
+
+/** [events] as this creature's own, with nothing to run next. */
+private fun owned(events: List<DndEvent>): Stepped = SystemResult(events = events.map { Occurrence.Own(it) })

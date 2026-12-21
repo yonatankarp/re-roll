@@ -1,0 +1,79 @@
+[
+  {
+    "contains": "automatically fail",
+    "left": [
+      "the aside"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      },
+      "advantageDice": [
+        "1d6"
+      ]
+    }
+  },
+  {
+    "contains": "Unreadable",
+    "left": [],
+    "result": null
+  },
+  {
+    "contains": "Lordly dread",
+    "left": [
+      "the dread"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      },
+      "advantageDice": [
+        "1d6"
+      ]
+    }
+  }
+]

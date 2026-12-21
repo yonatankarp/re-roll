@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Journal: Rolls</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+/* the folio header, shared with the party folio */
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+
+/* the rolls made, oldest first like the Story tab, filtered by who rolled */
+.folio__body{display:flex;flex-direction:column}
+.filters{display:flex;gap:var(--s2);margin:calc(var(--s3) * -1) 0 var(--s2) calc(var(--s2) * -1)}
+.scroll{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--s1);margin:0 calc(var(--s1) * -1);-webkit-mask-image:linear-gradient(transparent,var(--ink) var(--s7));mask-image:linear-gradient(transparent,var(--ink) var(--s7))}
+.rolls{list-style:none}
+.rolls .group-head{margin:var(--s4) 0 0;padding-bottom:var(--s1)}
+.roll{border-top:var(--b-hair) solid var(--border)}
+.roll:last-child{border-bottom:var(--b-hair) solid var(--border)}
+.roll > button{width:100%;display:grid;grid-template-columns:calc(var(--s7) + var(--s3)) 1fr auto var(--icon-s);column-gap:var(--s3);align-items:center;padding:var(--s1) 0;min-height:var(--hit);border-radius:var(--r-s)}
+.roll .chev{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s);color:var(--label)}
+.die{display:flex;align-items:center;gap:var(--s2);color:var(--accent)}
+.die b{font-family:var(--f-title);font-weight:400;font-size:var(--fs-heading);line-height:1;color:var(--ink);padding-top:var(--s1);text-shadow:var(--sh-text-emboss)}
+.roll__what .t-meta{display:block;color:var(--muted)}
+.who{font-family:var(--f-caps);letter-spacing:var(--tr-event)}
+.verdict{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-caps);font-size:var(--fs-event);letter-spacing:var(--tr-event)}
+.verdict .icon{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+.verdict--good{color:var(--success)}
+.verdict--bad{color:var(--danger)}
+.why{margin:0 0 var(--s2) calc(var(--s7) + var(--s3) * 2);padding:var(--s2) var(--s3);border-radius:var(--r-s);background:var(--band);font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal" aria-expanded="true"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="scrim scrim--folio" aria-hidden="true"></div>
+<aside class="folio" role="dialog" aria-modal="false" aria-labelledby="folio-title">
+  <div class="folio__head">
+    <h2 class="t-title" id="folio-title">Journal</h2>
+    <div class="ribbons" role="tablist" aria-label="Journal"><button class="ribbon" role="tab" aria-selected="false">Story</button><button class="ribbon" role="tab" aria-selected="true">Rolls</button><button class="ribbon" role="tab" aria-selected="false">Leads</button></div>
+    <button class="icon-btn" aria-label="Close the journal" title="Close (Esc)"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+  </div>
+
+  <div class="folio__body" role="tabpanel" aria-label="Rolls">
+    <div class="filters" role="radiogroup" aria-label="Rolls by"><button class="chip" role="radio" aria-checked="true"><svg class="icon"><use href="icons.svg#check"/></svg>All</button><button class="chip" role="radio" aria-checked="false">Ash</button><button class="chip" role="radio" aria-checked="false">Wren</button><button class="chip" role="radio" aria-checked="false">Foes</button></div>
+    <div class="scroll">
+    <ol class="rolls" aria-label="Rolls, oldest first, scrolled to the latest">
+      <li><h3 class="group-head">Round 2</h3></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d20, rolled 5"><svg class="icon"><use href="icons.svg#d20"/></svg><b>5</b></span><span class="roll__what"><span class="who">Goblin Warrior</span> Dexterity save<span class="t-meta">5 + 2 = 7 against DC 11, Ash’s shove</span></span><span class="verdict verdict--good"><svg class="icon"><use href="icons.svg#failure"/></svg>Failure</span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d20, rolled 9"><svg class="icon"><use href="icons.svg#d20"/></svg><b>9</b></span><span class="roll__what"><span class="who">Goblin Warrior</span> Scimitar at Wren<span class="t-meta">9 + 4 = 13 against AC 16</span></span><span class="verdict verdict--good"><svg class="icon"><use href="icons.svg#miss"/></svg>Miss</span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d20, rolled 13"><svg class="icon"><use href="icons.svg#d20"/></svg><b>13</b></span><span class="roll__what"><span class="who">Wren</span> Guiding Bolt at Goblin Chief<span class="t-meta">13 + 5 = 18 against AC 15</span></span><span class="verdict verdict--good"><svg class="icon"><use href="icons.svg#hit"/></svg>Hit</span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d6, rolled 11"><svg class="icon"><use href="icons.svg#d6"/></svg><b>11</b></span><span class="roll__what"><span class="who">Wren</span> Guiding Bolt damage<span class="t-meta">4d6: 2 + 3 + 4 + 2 = 11 radiant</span></span><span></span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d20, rolled 16"><svg class="icon"><use href="icons.svg#d20"/></svg><b>16</b></span><span class="roll__what"><span class="who">Goblin Chief</span> Scimitar at Ash<span class="t-meta">16 + 4 = 20 against AC 16</span></span><span class="verdict verdict--bad"><svg class="icon"><use href="icons.svg#hit"/></svg>Hit</span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d6, rolled 1"><svg class="icon"><use href="icons.svg#d6"/></svg><b>1</b></span><span class="roll__what"><span class="who">Goblin Chief</span> Scimitar damage<span class="t-meta">1 + 2 = 3 slashing</span></span><span></span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li><h3 class="group-head">Round 3</h3></li>
+      <li class="roll"><button class="is-focus" aria-expanded="true"><span class="die" aria-label="d20, rolled 11"><svg class="icon"><use href="icons.svg#d20"/></svg><b>11</b></span><span class="roll__what"><span class="who">Ash</span> Scimitar at Goblin Warrior<span class="t-meta">11 + 4 = 15 against AC 15</span></span><span class="verdict verdict--good"><svg class="icon"><use href="icons.svg#hit"/></svg>Hit</span><svg class="icon chev"><use href="icons.svg#chevron-down"/></svg></button><p class="why" id="why-11">11 on the d20, Dexterity +2, proficiency +2 with the Scimitar</p></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d6, rolled 4"><svg class="icon"><use href="icons.svg#d6"/></svg><b>4</b></span><span class="roll__what"><span class="who">Ash</span> Scimitar damage<span class="t-meta">4 + 2 = 6 slashing</span></span><span></span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d20, rolled 4"><svg class="icon"><use href="icons.svg#d20"/></svg><b>4</b></span><span class="roll__what"><span class="who">Goblin Chief</span> Dexterity save<span class="t-meta">4 + 2 = 6 against DC 13, Sacred Flame</span></span><span class="verdict verdict--good"><svg class="icon"><use href="icons.svg#failure"/></svg>Failure</span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+      <li class="roll"><button class="" aria-expanded="false"><span class="die" aria-label="d8, rolled 4"><svg class="icon"><use href="icons.svg#d8"/></svg><b>4</b></span><span class="roll__what"><span class="who">Wren</span> Sacred Flame damage<span class="t-meta">4 radiant</span></span><span></span><svg class="icon chev"><use href="icons.svg#chevron-right"/></svg></button></li>
+    </ol>
+    </div>
+  </div>
+</aside>
+</body></html>

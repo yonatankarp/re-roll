@@ -1,0 +1,63 @@
+id: ember-origins:species/cinderfolk
+name: Cinderfolk
+text: >-
+  Cinderfolk are born of the hearth.
+
+  Size: Medium (about 5 feet tall) or Small (about 3 feet tall), chosen when you
+  select this species
+creatureType: Humanoid
+size: medium
+speed: 30
+traits:
+  - ember-origins:feature/cinderfolk-ember-skin
+  - ember-origins:feature/cinderfolk-hearth-bond
+  - ember-origins:feature/cinderfolk-kiln-hardy
+  - ember-origins:feature/cinderfolk-glow
+---
+id: ember-origins:species/smoke-ashborn
+name: Smoke Ashborn
+text: |-
+  Ashborn share one heritage of many kinds.
+  Smoke ashborn drift.
+creatureType: Fey
+size: small
+speed: 35
+traits:
+  - ember-origins:feature/smoke-ashborn-drift
+---
+id: ember-origins:species/flame-ashborn
+name: Flame Ashborn
+text: Ashborn share one heritage of many kinds.
+creatureType: Elemental
+size: medium
+speed: 30
+traits:
+  - ember-origins:feature/flame-ashborn-flare
+---
+id: ember-origins:species/old-ones
+name: Old Ones
+text: From an older book.
+creatureType: Humanoid
+size: medium
+speed: 25
+traits:
+  - ember-origins:feature/old-ones-stone-endurance
+---
+id: ember-origins:species/plain-kin
+name: Plain Kin
+text: Plain Kin
+creatureType: Humanoid
+size: medium
+speed: .nan
+traits:
+  - ember-origins:feature/plain-kin-keen-nose
+  - ember-origins:feature/plain-kin-quick-hands
+---
+id: ember-origins:species/clockgnome
+name: Clockgnome
+text: Clockgnomes are built, not born.
+creatureType: Construct
+size: small
+speed: 25
+traits:
+  - ember-origins:feature/clockgnome-gears

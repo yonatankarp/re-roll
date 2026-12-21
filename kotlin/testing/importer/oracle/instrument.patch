@@ -1,0 +1,181 @@
+diff --git a/plugins/systems/dnd5.5e/core/import/monster-spells.ts b/plugins/systems/dnd5.5e/core/import/monster-spells.ts
+index e8a4da5fc..bfde2ee38 100644
+--- a/plugins/systems/dnd5.5e/core/import/monster-spells.ts
++++ b/plugins/systems/dnd5.5e/core/import/monster-spells.ts
+@@ -1,6 +1,20 @@
+ import type { Activation, Spell } from "../schemas.ts";
+ import { SpellSchema } from "../schemas.ts";
+-import { doesSomething, scaleActivation } from "../stats.ts";
++import { doesSomething as doesSomethingRaw, scaleActivation as scaleActivationRaw } from "../stats.ts";
++
++// Recording: each call the spells make into the run's content and the rules, with what it gave, while a block is read.
++const ruleCall = (call: unknown) =>
++  (globalThis as { __ruleCalls?: unknown[] }).__ruleCalls?.push(JSON.parse(JSON.stringify(call)));
++const doesSomething: typeof doesSomethingRaw = (resolution) => {
++  const out = doesSomethingRaw(resolution);
++  ruleCall({ seam: "doesSomething", resolution, out });
++  return out;
++};
++const scaleActivation: typeof scaleActivationRaw = (activation, step, times) => {
++  const out = scaleActivationRaw(activation, step, times);
++  ruleCall({ seam: "scaleActivation", activation, step, times, out });
++  return out;
++};
+ import { slugOf } from "./spells.ts";
+ 
+ // A monster's spells become ordinary actions with its own numbers, so play needs nothing a stat block doesn't have.
+@@ -22,7 +36,9 @@ export function spellLookup(
+       const spell = SpellSchema.safeParse(contentOf(id)).data;
+       return spell ? [spell] : [];
+     });
+-    return spells.find((spell) => spell.activation) ?? spells[0];
++    const out = spells.find((spell) => spell.activation) ?? spells[0];
++    ruleCall({ seam: "spell", name, out: out ?? null });
++    return out;
+   };
+ }
+ 
+diff --git a/plugins/systems/dnd5.5e/core/import/monsters.ts b/plugins/systems/dnd5.5e/core/import/monsters.ts
+index 0023d43f3..74924c92c 100644
+--- a/plugins/systems/dnd5.5e/core/import/monsters.ts
++++ b/plugins/systems/dnd5.5e/core/import/monsters.ts
+@@ -8,7 +8,8 @@ import type {
+   Passive,
+   Resolution,
+ } from "../schemas.ts";
+-import { reactionOf } from "./monster-reactions.ts";
++import { reactionOf as reactionOfRaw } from "./monster-reactions.ts";
++import { appendFileSync } from "node:fs";
+ import {
+   ABILITY_NAMES as ABILITIES,
+   ConditionSchema,
+@@ -30,16 +31,70 @@ import {
+ import { plainText, slugOf } from "./spells.ts";
+ import { formsOnly, shapesIn, shapeShiftActions } from "./shapes.ts";
+ import {
+-  oneOffAction,
+-  oneOffLegendary,
+-  oneOffReaction,
+-  oneOffTrait,
++  oneOffAction as oneOffActionRaw,
++  oneOffLegendary as oneOffLegendaryRaw,
++  oneOffReaction as oneOffReactionRaw,
++  oneOffTrait as oneOffTraitRaw,
+   type Readers,
+-  eitherEffects,
+-  riderEffects,
++  eitherEffects as eitherEffectsRaw,
++  riderEffects as riderEffectsRaw,
+   VARIANT,
+ } from "./monster-oneoffs.ts";
+ 
++const record = (fn: string, args: unknown, calls: unknown[], out: unknown) => {
++  if (process.env.REC) appendFileSync(process.env.REC, JSON.stringify({ fn, args, calls, out: out ?? null }) + "\n");
++};
++// A reader handed to a piece, its calls kept with what each pushed onto left.
++const traced = (name: string, reader: (t: string, left: string[]) => unknown, calls: unknown[]) =>
++  (t: string, left: string[]) => {
++    const before = left.length;
++    const result = reader(t, left);
++    calls.push(JSON.parse(JSON.stringify({ reader: name, text: t, result: result ?? null, left: left.slice(before) })));
++    return result as never;
++  };
++const tracedReaders = (readers: Readers, calls: unknown[]): Readers => ({
++  parseSave: traced("parseSave", readers.parseSave, calls),
++  parseAttack: traced("parseAttack", readers.parseAttack, calls),
++});
++function reactionOf(text: string, save: Parameters<typeof reactionOfRaw>[1]) {
++  const calls: unknown[] = [];
++  const out = reactionOfRaw(text, traced("parseSave", save, calls));
++  record("reactionOf", [text], calls, out);
++  return out;
++}
++function oneOffTrait(label: string, text: string) {
++  const out = oneOffTraitRaw(label, text);
++  record("oneOffTrait", [label, text], [], out);
++  return out;
++}
++function oneOffReaction(label: string, text: string) {
++  const out = oneOffReactionRaw(label, text);
++  record("oneOffReaction", [label, text], [], out);
++  return out;
++}
++function riderEffects(text: string) {
++  const out = riderEffectsRaw(text);
++  record("riderEffects", [text], [], out);
++  return out;
++}
++function eitherEffects(text: string) {
++  const out = eitherEffectsRaw(text);
++  record("eitherEffects", [text], [], out);
++  return out;
++}
++function oneOffLegendary(text: string, actionNames: readonly string[], readers: Readers) {
++  const calls: unknown[] = [];
++  const out = oneOffLegendaryRaw(text, actionNames, tracedReaders(readers, calls));
++  record("oneOffLegendary", [text, actionNames], calls, out);
++  return out;
++}
++function oneOffAction(label: string, text: string, section: "actions" | "bonus actions", known: readonly unknown[], readers: Readers, speed = 0, block = "") {
++  const calls: unknown[] = [];
++  const out = oneOffActionRaw(label, text, section, known, tracedReaders(readers, calls), speed, block);
++  record("oneOffAction", [label, text, section, known, speed, block], calls, out);
++  return out;
++}
++
+ type AbilityKey = keyof typeof ABILITIES;
+ 
+ const NUMBER_WORDS: Readonly<Record<string, number>> = {
+@@ -555,6 +610,12 @@ function thrown(resolution: Resolution, normalRange?: number): Resolution {
+ }
+ 
+ function parseAttack(text: string, left: string[]): ParsedAction | null {
++  const before = left.length;
++  const out = parseAttackRaw(text, left);
++  record("parseAttack", [text], [], { out: out ?? null, left: left.slice(before) });
++  return out;
++}
++function parseAttackRaw(text: string, left: string[]): ParsedAction | null {
+   const match =
+     /^(?:Melee or Ranged|Melee|Ranged)(?: Weapon| Spell)? Attack(?: Roll)?:\s*([+−-]?\s?\d+)/.exec(
+       text,
+@@ -913,6 +974,12 @@ function newerSave(text: string): string {
+ }
+ 
+ export function parseSave(input: string, left: string[]): ParsedAction | null {
++  const before = left.length;
++  const out = parseSaveRaw(input, left);
++  record("parseSave", [input], [], { out: out ?? null, left: left.slice(before) });
++  return out;
++}
++function parseSaveRaw(input: string, left: string[]): ParsedAction | null {
+   const text = SAVE_START.test(input) ? input : newerSave(input);
+   // "The ape hurls a boulder at a point within 90 feet. Dexterity Saving Throw: …": the lead-in says where.
+   const at = text.search(SAVE_START);
+@@ -2414,6 +2481,20 @@ function parseBlock(
+   pluginId: string,
+   secondPass = false,
+   spells?: SpellLookup,
++): ParsedImport | null {
++  const g = globalThis as { __ruleCalls?: unknown[] };
++  const outer = g.__ruleCalls;
++  g.__ruleCalls = [];
++  const out = parseBlockRaw(block, pluginId, secondPass, spells);
++  record("parseBlock", [block, pluginId, secondPass], g.__ruleCalls, out);
++  g.__ruleCalls = outer;
++  return out;
++}
++function parseBlockRaw(
++  block: string,
++  pluginId: string,
++  secondPass = false,
++  spells?: SpellLookup,
+ ): ParsedImport | null {
+   const name = plainText(
+     /<(?:h[1-6]|p class="[^"]*Stat-Block-Title[^"]*")[^>]*>([\s\S]*?)<\/(?:h[1-6]|p)>/.exec(
+@@ -3048,3 +3129,5 @@ export function parseMonstersFromHtml(
+     return parsed ? [parsed] : [];
+   });
+ }
++export const parseAttackForFixtures = parseAttackRaw;
++export const areaTraitForFixtures = areaTrait;

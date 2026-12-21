@@ -1,0 +1,90 @@
+{
+  "shape-shift": {
+    "actions": [],
+    "passives": [],
+    "notes": [
+      "no combat use: Ember Control"
+    ]
+  },
+  "spell allergy": {
+    "actions": [
+      {
+        "name": "Ember Allergy",
+        "perDay": 1,
+        "activation": {
+          "cost": [
+            "reaction",
+            {
+              "resource": "day:ember-allergy"
+            }
+          ],
+          "trigger": {
+            "spellCast": true
+          },
+          "targeting": {
+            "creatures": 1,
+            "range": 30,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "bonus": {
+                    "base": 15,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": [
+      "partial: Ember Allergy: left out what follows it"
+    ]
+  },
+  "spell allergy with nothing after": {
+    "actions": [
+      {
+        "name": "Ember Allergy",
+        "activation": {
+          "cost": [
+            "reaction"
+          ],
+          "trigger": {
+            "spellCast": true
+          },
+          "targeting": {
+            "creatures": 1,
+            "range": 20,
+            "side": "enemy"
+          },
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "heal",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "passives": [],
+    "notes": []
+  },
+  "unknown": null
+}

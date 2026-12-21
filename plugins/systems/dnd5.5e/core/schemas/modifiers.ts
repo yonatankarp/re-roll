@@ -127,12 +127,22 @@ export const ModifierSchema = z.discriminatedUnion("kind", [
     casterSpells: z.literal(true).optional(),
     opportunity: z.literal(true).optional(), // attacksAgainst only Opportunity Attacks, as Escape the Horde
   }),
-  z.strictObject({ kind: z.literal("resistance"), damage: DamageTypeSchema }),
+  // `nonmagical` holds it only against nonmagical attacks, as an older stat block's Bludgeoning, Piercing and Slashing
+  // from nonmagical attacks. shortcut: no attack is told apart as magical yet, so it holds against every attack.
+  z.strictObject({
+    kind: z.literal("resistance"),
+    damage: DamageTypeSchema,
+    nonmagical: z.literal(true).optional(),
+  }),
   z.strictObject({
     kind: z.literal("vulnerability"),
     damage: DamageTypeSchema,
   }),
-  z.strictObject({ kind: z.literal("immunity"), damage: DamageTypeSchema }),
+  z.strictObject({
+    kind: z.literal("immunity"),
+    damage: DamageTypeSchema,
+    nonmagical: z.literal(true).optional(),
+  }),
   // A creature within 5 feet that hits the bearer with a melee attack takes this, as Flames of Phlegethos' flames, Fire
   // Shield or a black pudding's Corrosive Form, and with `grapple` is Grappled by the bearer, as by a mimic's Adhesive.
   // shortcut: the grapple's escape DC is the bearer's Unarmed Strike one (combat/grapple.ts), not a printed number.
@@ -404,9 +414,15 @@ export const ModifierSchema = z.discriminatedUnion("kind", [
   // The bearer can't benefit from the Invisible condition, as with a sahuagin baron's Fiendish Blood.
   // Its Fiends sensing the bearer's location adds nothing, since hiding is the Invisible condition too.
   z.strictObject({ kind: z.literal("outlined") }),
-  // Kept by a creature that saved against an area or a reaction, which no longer affects it, as a ghast's Stench
-  // or a chain devil's Unnerving Gaze.
-  z.strictObject({ kind: z.literal("areaImmunity") }),
+  // Kept by a creature that saved against an area, a reaction or an action, which no longer affects it while it
+  // lasts, as a ghast's Stench, a chain devil's Unnerving Gaze or a banshee's Horrify. With `kin`, no creature of the
+  // giver's stat block affects it with that one, as the Chilling Gaze of all yetis. `of` is that stat block, kept as
+  // it's given so it holds once the giver is gone, in a later fight.
+  z.strictObject({
+    kind: z.literal("areaImmunity"),
+    kin: z.literal(true).optional(),
+    of: ContentIdSchema.optional(),
+  }),
   // A flat increase to a weapon's own damage, optionally only with one ability, such as Rage.
   z.strictObject({
     kind: z.literal("damageBonus"),

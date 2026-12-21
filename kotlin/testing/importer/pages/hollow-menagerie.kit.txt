@@ -1,0 +1,43 @@
+heading 1 "menagerie" "The Hollow Menagerie" " id=\"menagerie\"" 61 105
+heading 2 "beasts" "Beasts of Ash" " id=\"beasts\" class=\"compendium\"" 158 211
+heading 3 "cinder-hound" "Cinder Hound" " id=\"cinder-hound\"" 468 507
+heading 3 "" "Example Creature" "" 698 723
+heading 4 "" "Soot Wraith" "" 791 811
+heading 3 "" "Ash Familiar" "" 1028 1049
+heading 3 "" "Ember Sprite" "" 1224 1245
+heading 3 "" "Cinder Mage" "" 1382 1402
+heading 3 "hounds-lore" "Hound Lore" " id=\"hounds-lore\"" 1492 1528
+heading 2 "wardens" "The Wardens" " id=\"wardens\"" 1765 1798
+under "The Hollow Menagerie": ["Beasts of Ash","Cinder Hound","Example Creature","Soot Wraith","Ash Familiar","Ember Sprite","Cinder Mage","Hound Lore","The Wardens"]
+under "Beasts of Ash": ["Cinder Hound","Example Creature","Soot Wraith","Ash Familiar","Ember Sprite","Cinder Mage","Hound Lore"]
+under "Cinder Hound": []
+under "Example Creature": ["Soot Wraith"]
+under "Soot Wraith": []
+under "Ash Familiar": []
+under "Ember Sprite": []
+under "Cinder Mage": []
+under "Hound Lore": []
+under "The Wardens": []
+body "The Hollow Menagerie": "Creatures kept by the wardens of the hollow. Beasts of Ash Art by a cinder warden Each beast resists Strength and Dexterity checks, but not Wisdom. Cinder Hound Armor Class 13Hit Points 22 (4d8 + 4)Bite. Melee Attack Roll: +4, reach 5 ft. Example CreatureArmor Class 10 Soot WraithAC 12HP 18 Ember ImpAC 11 Just a sidebar about embers. Ash FamiliarAC 11 + the spell's levelHP 5 + 5 per spell levelPeck. Melee Attack Roll: Bonus equals your spell attack modifier. Ember SpriteAC 12HP 9Flare. Ranged Attack Roll: Bonus equals your spell attack modifier. Cinder MageAC 12HP 30Bolt. Ranged Attack Roll: +5, a spell bolt. Hound Lore Hounds hunt in packs of Constitution-sapping heat. Ash Storms by season d4Storm 1Light & dry 2Heavy The Wardens Keep the gate.Feed the hounds. RankDuty"
+body "Beasts of Ash": "Art by a cinder warden Each beast resists Strength and Dexterity checks, but not Wisdom. Cinder Hound Armor Class 13Hit Points 22 (4d8 + 4)Bite. Melee Attack Roll: +4, reach 5 ft. Example CreatureArmor Class 10 Soot WraithAC 12HP 18 Ember ImpAC 11 Just a sidebar about embers. Ash FamiliarAC 11 + the spell's levelHP 5 + 5 per spell levelPeck. Melee Attack Roll: Bonus equals your spell attack modifier. Ember SpriteAC 12HP 9Flare. Ranged Attack Roll: Bonus equals your spell attack modifier. Cinder MageAC 12HP 30Bolt. Ranged Attack Roll: +5, a spell bolt. Hound Lore Hounds hunt in packs of Constitution-sapping heat. Ash Storms by season d4Storm 1Light & dry 2Heavy"
+body "Cinder Hound": "Armor Class 13Hit Points 22 (4d8 + 4)Bite. Melee Attack Roll: +4, reach 5 ft."
+body "Example Creature": "Armor Class 10 Soot WraithAC 12HP 18 Ember ImpAC 11 Just a sidebar about embers."
+body "Soot Wraith": "AC 12HP 18 Ember ImpAC 11 Just a sidebar about embers."
+body "Ash Familiar": "AC 11 + the spell's levelHP 5 + 5 per spell levelPeck. Melee Attack Roll: Bonus equals your spell attack modifier."
+body "Ember Sprite": "AC 12HP 9Flare. Ranged Attack Roll: Bonus equals your spell attack modifier."
+body "Cinder Mage": "AC 12HP 30Bolt. Ranged Attack Roll: +5, a spell bolt."
+body "Hound Lore": "Hounds hunt in packs of Constitution-sapping heat. Ash Storms by season d4Storm 1Light & dry 2Heavy"
+body "The Wardens": "Keep the gate.Feed the hounds. RankDuty"
+body to any heading: "Art by a cinder warden Each beast resists Strength and Dexterity checks, but not Wisdom."
+statblock "Cinder Hound\nArmor Class 13\nHit Points 22 (4d8 + 4)\nBite. Melee Attack Roll: +4, reach 5 ft." caster=false
+statblock "Soot Wraith\nAC 12\nHP 18" caster=false
+statblock "Ember Imp\nAC 11" caster=false
+statblock "Ash Familiar\nAC 11 + the spell's level\nHP 5 + 5 per spell level\nPeck. Melee Attack Roll: Bonus equals your spell attack modifier." caster=true
+statblock "Ember Sprite\nAC 12\nHP 9\nFlare. Ranged Attack Roll: Bonus equals your spell attack modifier." caster=true
+statblock "Cinder Mage\nAC 12\nHP 30\nBolt. Ranged Attack Roll: +5, a spell bolt." caster=false
+table "Ash Storms by season" [["d4","Storm"],["1","Light & dry"],["2","Heavy"]]
+table "" [["Rank","Duty"]]
+text "The Hollow Menagerie\nCreatures kept by the wardens of the hollow.\nBeasts of Ash\nEach beast resists Strength and Dexterity checks, but not Wisdom.\nCinder Hound\nArmor Class 13\nHit Points 22 (4d8 + 4)\nBite. Melee Attack Roll: +4, reach 5 ft.\nExample Creature\nArmor Class 10\nSoot Wraith\nAC 12\nHP 18\nEmber Imp\nAC 11\nJust a sidebar about embers.\nAsh Familiar\nAC 11 + the spell's level\nHP 5 + 5 per spell level\nPeck. Melee Attack Roll: Bonus equals your spell attack modifier.\nEmber Sprite\nAC 12\nHP 9\nFlare. Ranged Attack Roll: Bonus equals your spell attack modifier.\nCinder Mage\nAC 12\nHP 30\nBolt. Ranged Attack Roll: +5, a spell bolt.\nHound Lore\nHounds hunt in packs of Constitution-sapping heat.\nAsh Storms\nd4 | Storm\n1 | Light & dry\n2 | Heavy\nThe Wardens\nKeep the gate.\nFeed the hounds.\nRank | Duty"
+abilities ["str","dex","wis","con"]
+known ["srd52:class/wizard","phb:subclass/wizard-evoker",null]
+camel ["hitPoints","armorClass","legendaryActions","x",""]

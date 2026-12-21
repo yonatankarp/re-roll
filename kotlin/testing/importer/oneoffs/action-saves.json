@@ -1,0 +1,598 @@
+[
+  {
+    "contains": "Unreadable",
+    "left": [
+      "the riddle"
+    ],
+    "result": null
+  },
+  {
+    "contains": "Choice weakness",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "disadvantage",
+              "on": "attacks"
+            },
+            "duration": {
+              "minutes": 1
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Choice slowness",
+    "left": [
+      "the slow"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "bonus",
+              "to": "speed"
+            },
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Choice charm",
+    "left": [
+      "the charm",
+      "the charm"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Choice fear",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Roar one",
+    "left": [
+      "the echo",
+      "the echo"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 13,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Roar two",
+    "left": [],
+    "result": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 30
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "within 90 feet. Failure: Stung",
+    "left": [
+      "the aim",
+      "the aim"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Stung",
+    "left": [
+      "the sting",
+      "the sting"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 90,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 12,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Acid damage",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Fire damage",
+    "left": [
+      "the burn"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": "touch",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Cold damage",
+    "left": [],
+    "result": null
+  },
+  {
+    "contains": "Ember Origin",
+    "left": [],
+    "result": null
+  },
+  {
+    "contains": "Fire damage of",
+    "left": [],
+    "result": null
+  },
+  {
+    "contains": "Failure: 28 (8d6) Fire damage",
+    "left": [
+      "the breath",
+      "the breath"
+    ],
+    "result": {
+      "targeting": {
+        "area": {
+          "shape": "cone",
+          "radius": 30
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "originating from it. Failure: The target has the Frightened",
+    "left": [
+      "the dread"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Failure: The target is cursed.",
+    "left": [
+      "the curse"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Poisoned condition for 1 hour",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 10,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "minutes": 60
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "one Medium or smaller creature",
+    "left": [
+      "the pull"
+    ],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": 30,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 15,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Thunder damage",
+    "left": [],
+    "result": {
+      "targeting": {
+        "area": {
+          "shape": "emanation",
+          "radius": 10
+        },
+        "range": "self",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "contains": "Lightning damage",
+    "left": [],
+    "result": {
+      "targeting": {
+        "creatures": 1,
+        "range": "touch",
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "dc": {
+          "base": 14,
+          "add": []
+        },
+        "damage": [],
+        "onSuccessDamage": "none",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "minutes": 1
+            }
+          }
+        ],
+        "onSuccess": []
+      }
+    }
+  }
+]

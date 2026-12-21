@@ -1,0 +1,1 @@
+ashfall-bestiary: 9 sections, 122 words {"other":1,"monster":1,"spell":1,"item":1,"npc":4,"rules":1}

@@ -1,0 +1,212 @@
+[
+  {
+    "slug": "druid-circle-of-the-kiln-kiln-spells",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-circle-of-the-kiln-kiln-spells",
+      "name": "Kiln Spells",
+      "text": "You learn kiln spells.\nKiln Spells Table\nDruid Level | Spells\n3rd | Clay Shape",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-circle-of-the-kiln-kiln-heart",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-circle-of-the-kiln-kiln-heart",
+      "name": "Kiln Heart",
+      "text": "Starting at 2nd level, your heart is a kiln.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-circle-of-the-kiln-kiln-fire",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-circle-of-the-kiln-kiln-fire",
+      "name": "Kiln Fire",
+      "text": "At 6th level, you breathe kiln fire.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-circle-of-the-kiln-kiln-crown",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-circle-of-the-kiln-kiln-crown",
+      "name": "Kiln Crown",
+      "text": "At 10th level, a crown of kiln fire rests on you.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-hit-points",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-hit-points",
+      "name": "Hit Points",
+      "text": "Hit Dice: 1d8 per druid level",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-spellcasting",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-spellcasting",
+      "name": "Spellcasting",
+      "text": "Starting at 1st level, you cast druid spells.\nPreparing Spells\nThe rules of casting are no feature.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-wild-ember",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-wild-ember",
+      "name": "Wild Ember",
+      "text": "Starting at 2nd level, you become a coal.\nEmber Form\nA form you can take.\nKindle\nWhen you reach 4th level, your form kindles.\nLevel | Heat\n4 | Warm\nEmber Forms\nLevel | Form\n2 | Coal",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-ember-form",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-ember-form",
+      "name": "Ember Form",
+      "text": "A form you can take.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-kindle",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-kindle",
+      "name": "Kindle",
+      "text": "When you reach 4th level, your form kindles.\nLevel | Heat\n4 | Warm",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-ability-score-improvement",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "text": "When you reach 4th level, you improve.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-ability-score-improvement-2",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-ability-score-improvement-2",
+      "name": "Ability Score Improvement",
+      "text": "At 8th level, you improve again.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-rite-of-ash",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-rite-of-ash",
+      "name": "Rite of Ash",
+      "text": "You perform a rite of ash.\nAsh Chant\nThe chant of the rite.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-ash-chant",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-ash-chant",
+      "name": "Ash Chant",
+      "text": "The chant of the rite.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "druid-rite-of-coal",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/druid-rite-of-coal",
+      "name": "Rite of Coal",
+      "text": "Starting at 3rd level, you perform a rite of coal.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-pact-magic",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-pact-magic",
+      "name": "Pact Magic",
+      "text": "Your patron grants you spells.\nSpell Slots\nThe rules of slots.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-font-of-magic",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-font-of-magic",
+      "name": "Font of Magic",
+      "text": "A font of embers.\nEmber Points\nThe rules of points.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-eldritch-invocations",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-eldritch-invocations",
+      "name": "Eldritch Invocations",
+      "text": "At 2nd level, you learn invocations.\nInvocation List\nThe invocations follow.\nEmber Sight\nYou see in smoke.\nCinder Tongue\nYou speak with flames.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-invocation-list",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-invocation-list",
+      "name": "Invocation List",
+      "text": "The invocations follow.\nEmber Sight\nYou see in smoke.\nCinder Tongue\nYou speak with flames.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "hearthkeeper-ember-haven",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/hearthkeeper-ember-haven",
+      "name": "Ember Haven",
+      "text": "Any hearth welcomes you.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-ember-sight",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-ember-sight",
+      "name": "Ember Sight",
+      "text": "You see in smoke.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "warlock-cinder-tongue",
+    "notes": [],
+    "entry": {
+      "id": "ember-handbook:feature/warlock-cinder-tongue",
+      "name": "Cinder Tongue",
+      "text": "You speak with flames.",
+      "automation": "text"
+    }
+  }
+]

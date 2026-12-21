@@ -33,6 +33,14 @@ export const RollTableSchema = ContentEntrySchema.extend({
     }
   });
 
+// A book's picture by its content path, which check-pack finds on disk: the books keep their art outside the plugins.
+const BookPictureSchema = z
+  .string()
+  .regex(
+    /^books\/assets\/[a-z0-9-]+\/[^/\s]+\.(png|jpe?g|webp|gif)$/,
+    "must be a book's picture, such as books/assets/<book>/<file>.webp",
+  );
+
 // A table looked up by a printed key, such as a Challenge Rating band or a theme, rather than rolled on.
 export const LookupTableSchema = ContentEntrySchema.extend({
   name: z.string().min(1),
@@ -40,9 +48,14 @@ export const LookupTableSchema = ContentEntrySchema.extend({
   columns: z.array(z.string()).min(1), // the headings of the columns after the key
   rows: z
     .array(
-      z.strictObject({ key: z.string().min(1), cells: z.array(z.string()) }),
+      z.strictObject({
+        key: z.string().min(1),
+        cells: z.array(z.string()),
+        art: BookPictureSchema.optional(), // the row's picture, such as a tarokka card's face
+      }),
     )
     .min(1),
+  back: BookPictureSchema.optional(), // the picture every row shares the back of, such as a card deck's
   source: z.string().min(1),
 }).strict();
 
