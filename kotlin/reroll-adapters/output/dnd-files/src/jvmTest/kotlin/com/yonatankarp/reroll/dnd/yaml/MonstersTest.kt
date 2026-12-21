@@ -44,7 +44,7 @@ class MonstersTest {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
         // riders on a hit or a miss; the adult and ancient silver dragons' Ice Knife is a spell attack, which the rules
         // do not play yet, so each plays its Rend alone; a shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 162, "some" to 169, "none" to 1)
+        val expected = mapOf("all" to 163, "some" to 168, "none" to 1)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

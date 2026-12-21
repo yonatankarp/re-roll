@@ -14010,55 +14010,8 @@
               type: slashing
           onHit: []
           onMiss: []
-    # shortcut: Luring Song's pull (a Charmed target walks toward the harpy on its turn) is left out (weaker); its
-    # save on damage comes from any source, the harpy's own included (weaker); the song has no length but its
-    # Concentration, played as 1 minute (weaker).
-    # Not yet expressible: a target Charmed by one harpy ignores other harpies' songs, but here a second harpy's song
-    # can charm it too, and it must save off both (stronger with several harpies; needs a field, rules coordinator).
-    - name: Luring Song
-      activation:
-        cost:
-          - action
-        targeting:
-          area:
-            shape: emanation
-            radius: 300
-          range: self
-          side: enemy
-          creatureTypes:
-            - humanoid
-            - giant
-        resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 11
-            add: []
-          damage: []
-          onSuccessDamage: none
-          onFail:
-            - kind: applyCondition
-              condition: charmed
-              duration:
-                concentration: true
-                minutes: 1
-              repeatSave: true
-              endsOnDamage: false
-              saveOnDamage: true
-            - kind: applyCondition
-              condition: incapacitated
-              duration:
-                concentration: true
-                minutes: 1
-              repeatSave: true
-              endsOnDamage: false
-              saveOnDamage: true
-          onSuccess:
-            - kind: modifier
-              modifier:
-                kind: areaImmunity
-              duration:
-                minutes: 1440
+    # shortcut: charm-ignores-same-kind: Luring Song left out (weaker): a target it charms ignores other harpies'
+    # songs, and no field keeps a second harpy's song off it, so with several harpies it would play stronger.
   text: |-
     Medium Monstrosity, Chaotic Evil
     AC 11 Initiative +1
