@@ -52,7 +52,7 @@ private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
 
 private val SHA256 = Regex("[0-9a-f]{64}")
 
-// An installer is a hundred megabytes or so; one listed past this is no installer the game would hold in memory.
+// An archive is a hundred megabytes or so; one listed past this is no archive a release would list.
 private const val LARGEST_INSTALLER = 1L shl 30
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {

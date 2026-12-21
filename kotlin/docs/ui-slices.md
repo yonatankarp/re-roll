@@ -2063,15 +2063,15 @@ published. None is signed, and the release notes say how to open each.
 - **Owner decision taken by U6, marked:** a release of the Kotlin game is tagged **`kotlin-v<version>`**, since the old
   app's `release.yml` already fires on `v*`; once the old app is deleted (#240), the Kotlin release can take `v*`.
 
-**The release workflow** (`.github/workflows/kotlin-release.yml`): each installer built on its own GitHub-hosted runner
-(`macos-latest` for Apple silicon, `macos-15-intel` for Intel Macs, `windows-latest`, and `ubuntu-22.04` for the DEB
-and the RPM), never the self-hosted ones. A first quick `version` job reads `reroll.version` and fails a tag that is not
+**The release workflow** (`.github/workflows/kotlin-release.yml`): each archive built, unpacked and started on its own GitHub-hosted runner
+(`macos-latest` for Apple silicon, `macos-15-intel` for Intel Macs, `windows-latest`, and `ubuntu-22.04` for the Linux
+tarball, so it runs on older glibc too), never the self-hosted ones. A first quick `version` job reads `reroll.version` and fails a tag that is not
 `kotlin-v<that version>` before anything is built. `.github/scripts/latest-json.sh` then writes `latest.json`:
 `{"version": "1.0.0", "platforms": {"<platform>": {"url": …, "sha256": "<hex>", "size": <bytes>}, …}}`, the platforms
-being `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`, `linux-x86_64-deb` and `linux-x86_64-rpm`; signs the file's
+being `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64` and `linux-x86_64`; signs the file's
 exact bytes with the update key (raw Ed25519, `openssl pkeyutl -sign -rawin`) into `latest.json.sig`, 64 raw bytes;
 and checks the signature back against the key's public half. On a tag, the `publish` job does so with the key, in the
-`release` environment, and makes a draft release of the installers, `latest.json` and `latest.json.sig`, with notes
+`release` environment, and makes a draft release of the archives, `latest.json` and `latest.json.sig`, with notes
 on opening unsigned builds, and the owner publishes it. Run any other way, by hand or from CI with the `installers`
 input (`gh workflow run ci.yml --ref <branch> -f installers=true`, since GitHub dispatches a workflow by name only once
 it is on `main`), only the `preview` job runs: it never sees the key (no environment, and the secret is passed only
@@ -2092,31 +2092,24 @@ release and read only once its signature checks, each fetch bounded in size and 
 an archive for this computer (`ThisComputer`: a Mac's processor, or Windows or Linux on x64), the player is offered it,
 and on Download the system's opener (`open`, `explorer`, `xdg-open`) opens that release's page in the browser. The game
 downloads no archive.
-- **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is out. Install it
-  now? The game closes while the installer runs.", with **Not now** the prominent answer (putting the question away
-  answers Not now too) and **Install** the plain one, as `Confirmation` asks. Not now puts it off until the next launch.
-- On Install, "Getting Re-roll 1.2.0…" shows with a **Cancel** button (or the dialog's own dismiss, Escape on a
-  desktop, which the tests cannot press; never a tap beside it), which stops the download where it waits and goes back
-  to the shelf. `InstallUpdate` downloads the installer and gives it on only
-  when its SHA-256 and size are the ones the signed `latest.json` lists; one that is not, or runs past its size, is
-  refused and never run: "The update couldn't be installed.", with why under Details. One that is listed is written to
-  a new folder only the player can read, named for the new version (`Re-roll-1.2.0-update.dmg`), and opened the
-  system's own way (`open` mounts the DMG, `msiexec /i` runs the MSI, `xdg-open` opens the DEB or RPM in the software
-  installer), its output let go, each of which asks the player again before it changes anything, and the game closes.
-  The game waits up to five seconds for the opener's answer (`open` and `xdg-open` end at once; `msiexec` runs on while
-  its installer does): an installer the system cannot open, or whose opener answers that it failed, is deleted with its
-  folder. One handed over stays while its installer may be reading it, and the next launch deletes what earlier ones
-  left (`ThisComputer.sweep`). A Cancel that lands once the installer has started cannot stop it, so the game closes as
-  it would have. Downloaded by the game rather than a browser, the DMG carries no quarantine flag, so the updated app
-  opens without the first-launch warning.
+- **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is ready", with the
+  size of the download, **Not now** the prominent answer (putting the question away answers Not now too) and
+  **Download** the plain one, as `Confirmation` asks. Not now puts it off until the next launch.
+- On Download, "Opening the page of Re-roll 1.2.0…" shows with a **Cancel** button (or the dialog's own dismiss, Escape
+  on a desktop, which the tests cannot press; never a tap beside it), which stops the wait and goes back to the shelf.
+  `InstallUpdate` opens the release's page (the archive's address up to its tag) with the system's opener, its output
+  let go: `open` on a Mac, `explorer` on Windows, `xdg-open` on Linux. The game waits up to five seconds for the
+  opener's answer; one that answers non-zero (Windows' `explorer` answers 1 even when it worked, so its answer is
+  ignored there) or cannot start is told as "The download page couldn't be opened." with why under Details. Once the
+  page is open the game says "The download page is open in your browser." and stays open, with OK; a Cancel that lands
+  once the page has opened says so all the same. The player unpacks the archive over the old folder and starts it,
+  and the game keeps nothing in that folder.
 
 Deliberate differences and limits, with their reasons:
 
 - **The old app never had updates**; `docs/release.md` planned Tauri's updater. This one keeps that plan's rules: it
   asks before installing and never updates during a game.
-- **`latest.json` is signed, and the installers are checked by the hashes it lists**, rather than each installer
-  signed: a `latest.json` changed after signing (a newer version written over an old release, to offer its old signed
-  installer as an upgrade) is refused, and one replayed whole from an old release is that old release and offers
+- **`latest.json` is signed**, rather than each archive: a `latest.json` changed after signing (a newer version written over an old release, to offer its old archive as an upgrade) is refused, and one replayed whole from an old release is that old release and offers
   nothing, since it is not newer. A new release published between reading `latest.json` and its signature fails that
   launch's check; the next one reads both of the new release.
 - **`releases/latest` is the repository's**: once the old app's Tauri releases (`release.yml`, `v*` tags) are published
@@ -2124,7 +2117,7 @@ Deliberate differences and limits, with their reasons:
   until the next Kotlin release. Mark old-app releases not latest when publishing them, until #240 deletes the old app.
 - **The player downloads and unpacks the new release** (issue #294): the game opens its release page in the system's
   browser and installs nothing itself, so nothing needs admin rights.
-- **No installer for Linux or Windows on ARM**: GitHub's ARM runners are free for public repositories, but nothing has
+- **No archive for Linux or Windows on ARM**: GitHub's ARM runners are free for public repositories, but nothing has
   asked for them yet, and such a machine is offered nothing (`platform` is none). The x64 Windows build runs on ARM
   Windows.
 
@@ -2161,16 +2154,14 @@ the middle and last, every cut-short file a failure and never a throw), `Release
 byte changed, another key, signatures that are none, keys that are none; each with a key made in the test),
 `GitHubReleasesTest` (7, against a releases page served on this machine: the latest link followed, a 404, no server,
 a signed download, a tampered one, a missing one, an address that is none), `UpdateHolderTest` (13), `UpdateOfferTest`
-(4: offered over the shelf, Install installing and closing the game, Not now installing nothing, an update found
+(4: offered over the shelf, Download opening the page and saying so, Not now opening nothing, an update found
 during a run not shown over it), `ThisComputerTest` (4) and `UpdatesTest` (4).
 
 The mutation round planted 21 defects, each alone, and each was killed by the tests written for it: the version order
-without its patch, or minor before major; the same version offered, an older one offered, any platform's installer
-offered; a tampered installer handed over; an `http` installer accepted, a bad installer passed over; a signature that
-is none accepted, the bytes left out of the check, a download never checked; an update installed unasked, installed
-twice, put off while installing, a refused one's notice kept; the game not closed once the installer ran, Not now
-installing, the offer drawn over a run; RPM machines given DEBs, the MSI opened without `msiexec`; a build without
-the key still looking.
+without its patch, or minor before major; the same version offered, an older one offered, any platform's archive
+offered; an `http` archive accepted; a signature that is none accepted; an update opened unasked, opened twice, put off
+while opening, a refused one's notice kept; Not now opening a page, the offer drawn over a run; a build without the
+key still looking. (The planted defects of the download path, since removed, are not listed.)
 
 **The fix round** (the validator's findings on `8248b56`, each fixed and tested):
 
@@ -2206,13 +2197,10 @@ swapped.
 a test pins it; a listed size past 1 GiB is no installer; the deadline holds across redirect hops; tests for the four
 mutants that had survived (a redirect loop stopped at five hops, a trickling `latest.json` given up at its own 30
 seconds rather than an installer's 30 minutes, an endless body refused once past its size rather than read to the end,
-a body given up let go of so the line stops sending), and one that a redirect's wait keeps within the deadline; the next launch sweeps what was handed over; an opener's failing
-answer deletes the installer; a Cancel after the installer started closes the game; `publish`'s checkout keeps no
-credentials. Its mutation pass planted 14 defects, each alone, and each was killed by the test written for it: the
-size cap dropped or off by one; the hop deadline ignored; redirects followed without end; `latest.json` given an
-installer's deadline; the size checked only once the body ended; a body never let go of; the sweep deleting every
-folder, or never run at launch; a failing opener ignored, a zero answer taken as failing, the opener not waited for; a
-Cancel after the start keeping the game open; the built-in key changed.
+a body given up let go of so the line stops sending), and one that a redirect's wait keeps within the deadline; `publish`'s checkout keeps no credentials. Its mutation pass planted 14 defects, each alone, and each was killed by the test written for it: the
+size cap dropped or off by one; the hop deadline ignored; redirects followed without end; the size checked only once
+the body ended; a body never let go of; the built-in key changed. (The download's own, the sweep and the installer's
+opener, went with those paths.)
 
 Tests now: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (8),
 `ReleaseKeyTest` (5), `GitHubReleasesTest` (25), `UpdateHolderTest` (17), `UpdateOfferTest` (8), `ThisComputerTest`
@@ -3834,10 +3822,8 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
 - **Bundling.** The installers bundle `plugins/adventures` and `plugins/rules/srd52`, each under its own path, and
   `THIRD_PARTY_NOTICES.md`; no d6 pack and never `plugins/systems` (the old game's code). `BundledContentTest` checks
   the bundle holds exactly those, its manifests are the two adventures and the rules, and every file is byte-identical
-  to the repository's. Checked once in a real build: `packageDistributionForCurrentOS` made a 70 MB DMG, and the app it
-  packs holds 119 files (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6. The
-  DMG itself opens behind the game's licence agreement, which was not accepted on the owner's behalf, so the check read
-  the `.app` the same build packed into it.
+  to the repository's. Checked once in a real build (then a DMG, now `createDistributable` makes the same `.app`): the app holds 119 files
+  (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6.
 - **Licences of what ships.** The SRD 5.2 (CC BY 4.0) is named in `THIRD_PARTY_NOTICES.md` and attributed in
   `srd52/plugin.yaml`. Every painting and icon in both adventures' `assets/` is listed file by file. Two gaps, left
   for the owner: the adventures' manifests carry no licence field, and the recorded readings in each adventure's
@@ -4685,11 +4671,10 @@ twelve, the arrows, and the shelf's covers numbered.
   save can't be brought back, with Keep it (the Esc keycap, holding the keyboard as it opens) and Delete (destructive,
   the bin). Kept, or put away, or refused, the keyboard's focus goes back to Delete; deleted, to the row that takes the
   save's place, or with none left to Back. `Confirmation` stays for the game page's two questions (R4's `a-confirm`).
-- **The update** (`a-update`). A letter, "Re-roll 1.2.0 is ready": the game closes while the installer runs, the saved
-  games are kept, and the download's size in megabytes (`megabytes`, a million bytes, to the nearest, never none);
-  Not now (the Esc keycap) and Install (filled, holding the keyboard as it opens). While the installer is fetched,
-  "Installing the update", its words told when the reader is free, Cancel holding the keyboard and a press beside the
-  letter putting nothing away; refused, "Not updated" with why and OK.
+- **The update** (`a-update`). A letter, "Re-roll 1.2.0 is ready": the saved games are kept, the game's folder is to be replaced, and the download's size in megabytes (`megabytes`, a million bytes, to the nearest, never none);
+  Not now (the Esc keycap) and Download (filled, holding the keyboard as it opens). While the page opens,
+  "Opening the download page", its words told when the reader is free, Cancel holding the keyboard and a press beside the
+  letter putting nothing away; then "The download page is open in your browser." with OK; refused, "Not updated" with why and OK.
 - **The shelf's keys.** Each card carries its seal, numbered across the pages on a desktop and down the list on a
   phone, to twelve; a card's number key picks it, on a desktop only while its page is open (a key never picks a card
   the player cannot see); the arrows walk the open page's cards, and the keys' hint stands under them. The filter keeps

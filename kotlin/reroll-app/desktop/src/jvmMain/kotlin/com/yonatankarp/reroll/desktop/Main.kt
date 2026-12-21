@@ -35,8 +35,8 @@ internal val smoke: Boolean = System.getProperty("reroll.smoke") == "true"
  * game's name elsewhere. Closing the window, or quitting the game where the system has a way to (⌘Q on a Mac), asks
  * first while a run goes on that is not kept.
  * The player's preferences, the window's size among them, are kept beside the saves from one time to the next. An
- * installed game (one whose launcher tells its version) looks for a newer release once, and closes once the player
- * has chosen to install it and its installer runs. Nothing moves where the system's own setting asks for less motion.
+ * installed game (one whose launcher tells its version) looks for a newer release once, and opens its download page in
+ * the browser once the player has chosen to get it. Nothing moves where the system's own setting asks for less motion.
  * The player's own adventures are read from their content folder, made on the first start, or from a checkout's books.
  */
 fun main() {

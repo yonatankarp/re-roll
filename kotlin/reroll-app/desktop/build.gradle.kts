@@ -198,8 +198,9 @@ val checkNotices = tasks.register("checkNotices") {
 tasks.named("check") { dependsOn(checkNotices) }
 
 // The desktop game over the shipped D&D adventures: ./gradlew :reroll-app:desktop:run from this folder, or installed from what
-// ./gradlew :reroll-app:desktop:packageDistributionForCurrentOS builds for this system (a DMG on macOS, an MSI on Windows,
-// a DEB and an RPM on Linux). Each is unsigned: the release notes say how to open one.
+// ./gradlew :reroll-app:desktop:createDistributable builds this system's app folder, its Java runtime bundled
+// (build/compose/binaries/main/app/). The release zips it on macOS and Windows and tars it on Linux, and no installer
+// is built (no targetFormats). It is unsigned: the release notes say how to open it.
 compose.desktop {
     application {
         mainClass = "com.yonatankarp.reroll.desktop.MainKt"
