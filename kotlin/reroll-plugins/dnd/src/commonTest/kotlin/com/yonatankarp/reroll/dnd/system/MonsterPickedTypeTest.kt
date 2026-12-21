@@ -7,7 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A stat block's damage printed with `types`: on each hit its creature deals the one its target takes the most from,
-// vulnerable before undefended before resisted before immune, the first written of equals; nobody is asked, and the
+// vulnerable before undefended before resisted and vulnerable both before resisted
+// before immune, the first written of equals; nobody is asked, and the
 // pick draws no dice. A goblin warrior made up with a Scimitar of 1d6 + 2 Radiant or Slashing (Radiant written first),
 // on 5,5, hits a goblin warrior made up with defences on 5,4 at 10 Hit Points, its d6 showing 4.
 
@@ -95,6 +96,18 @@ class MonsterPickedTypeTest {
 
         // When
         val actual = slashAt(aDefendedGoblin("radiant-and-slash-resistant"), 4).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a target resisting both types and vulnerable to the second takes the second, halved then doubled`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 6, DamageType.Slashing))
+
+        // When
+        val actual = slashAt(aDefendedGoblin("radiant-and-slash-resistant-slash-vulnerable"), 4).events
 
         // Then
         assertEquals(expected, actual)

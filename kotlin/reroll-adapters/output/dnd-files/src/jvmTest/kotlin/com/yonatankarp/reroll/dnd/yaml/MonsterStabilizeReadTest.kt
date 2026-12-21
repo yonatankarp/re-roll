@@ -108,6 +108,42 @@ class MonsterStabilizeReadTest {
     }
 
     @Test
+    fun `a rider effect that may help its target, or a stabilizing, on a natural 20 is told at its place and leaves the whole action out`() {
+        // Given
+        val heal = "{ kind: heal, amount: { dice: 1d4 } }"
+        val written = mapOf(
+            "natural20.onHit.1" to ("natural20: { onHit: [$PRONE, $heal] }" to "heal"),
+            "natural20.onHit.0" to ("natural20: { onHit: [$STABILIZE] }" to "stabilize"),
+            "natural20.onHitSave.onFail.0" to ("natural20: { onHitSave: { ability: con, dc: { base: 12 }, onFail: [$heal] } }" to "heal"),
+            "natural20.onHitSave.onSuccess.0" to
+                ("natural20: { onHitSave: { ability: con, dc: { base: 12 }, onSuccess: [$heal] } }" to "heal"),
+        )
+        val expected = written.mapValues { (place, row) ->
+            listOf(NotPlayedYet("$AT.natural20", "natural20"), NotPlayedYet("$AT.$place", row.second), NONE_PLAYS) to
+                emptyList<KnownAction.Id>()
+        }
+
+        // When
+        val actual = written.mapValues { (_, row) -> read(row.first).let { it.first to it.second } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rider effect that only adds on a natural 20 leaves the attack playing`() {
+        // Given
+        val expected = listOf(NotPlayedYet("$AT.natural20", "natural20")) to THE_BITE
+
+        // When
+        val actual = read("natural20: { onHit: [$PRONE], onHitSave: { ability: con, dc: { base: 12 }, onFail: [$PRONE] } }")
+            .let { it.first to it.second }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a stabilizing written with more than its kind is told and leaves the whole action out`() {
         // Given
         val expected = listOf(NotPlayedYet("$AT.onHit", "onHit"), NotPlayedYet("$AT.onHit.0", "stabilize"), NONE_PLAYS) to

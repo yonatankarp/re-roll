@@ -149,6 +149,13 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onMiss", "onHitOncePerTurn").forEach { softening(leaves(written(it)), it, stabilizing = false) }
             val save = written("onHitSave") as? Yaml.Mapping
             listOf("onFail", "onSuccess").forEach { softening(leaves(save?.get(it)), "onHitSave.$it", stabilizing = false) }
+            // A natural 20's own hit effects and save, checked as the attack's are.
+            val natural20 = written("natural20") as? Yaml.Mapping
+            softening(leaves(natural20?.get("onHit")), "natural20.onHit", stabilizing = false)
+            val natural20Save = natural20?.get("onHitSave") as? Yaml.Mapping
+            listOf("onFail", "onSuccess").forEach {
+                softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
+            }
             if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes)) else null
         },
     ),

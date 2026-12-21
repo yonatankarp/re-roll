@@ -8928,7 +8928,7 @@ game's `typeAgainst` on the six defence rows below, and its schema's verdicts on
   Saves' and other damage still read through `DEALT`, which tells `types`.
 - Rule: R4's pick, reused (`typedAgainst`, `DamageResponse.mostTakenOf`), now for every part printed with `types` as
   well as a spell attack's first: on each hit, and as the judge weighs it, the type the target takes the most from,
-  vulnerable before undefended before resisted (Resistance counted first where both apply) before immune or absorbed;
+  vulnerable before undefended before resisted and vulnerable both before resisted alone before immune or absorbed;
   of equals, the first written. Nobody is asked: a player never controls a monster. The pick draws no dice, so seeded
   dice keep their order, with `types` or without.
 - Oracle: the old game picks the same way for any attack's damage (its `againstTarget`), with the same ranks and
@@ -8949,6 +8949,16 @@ game's `typeAgainst` on the six defence rows below, and its schema's verdicts on
   survives, equivalent: `allPlayed` dropped from `PICKED_DEALT`, as a key told inside the damage already leaves the
   attack out by the attack's own `allPlayed`.
 - Owed: `types` on a stat block's save damage, and on a character's or a spell's save damage (R4's owed), still told.
+- Fix (the validator, 2026-12-21): a target both resistant and vulnerable to a type was ranked as merely resisted
+  (R4's rank). SRD 5.2.1's Order of Application applies both, halving rounded down then doubling, so near full
+  damage: the rank is now vulnerable, undefended, resisted and vulnerable both, resisted alone, immune or absorbed. The
+  oracle ranks it as resisted alone; deliberate difference (the rule text decides), for Chromatic Orb's pick as for a
+  stat block's. `DamagePickedTest` (three rows added, one renamed), `MonsterPickedTypeTest` and `ChromaticOrbTypeTest`
+  (one each). Mutation (`<scratchpad>/rq5/mut2.py`, `mut2.out`, with #317's natural 20 fix below): a control and 14
+  (8 in the rank, 6 in the natural 20 guard), kills counted in these, `MonsterStabilizeReadTest` and
+  `MonsterDamageTypesReadTest`; the control survived and all 14 were killed, three after a rank row, a stabilizing on
+  a natural 20 and a rerun's sharper mutant were added. No census move; `SmartPlayParityTest` unchanged (no recorded orb's target resists and is vulnerable to
+  one type). `Damage`'s KDoc now says `type` is one of `types` as written, which the reader requires, not the first.
 
 **#317: a monster's hit that leaves its target Stable, and the guard on softening riders (2026-12-21).** From #317
 (queue #238): srd52's phase spider Bite prints `onHit: [kind: stabilize]` (the books session's batch 14, 7a8dc729, not
@@ -8970,7 +8980,8 @@ rider only adds; a rider that softens the attack would have played it stronger t
 - Reader (`MonsterActionFile.kt`): a hit's effects (`onHit`) are read apart from the other riders. A hit whose only
   effects are `{ kind: stabilize }` plays whole and tells nothing; one with any other effect is told as the `onHit`
   rider, as before, and its stabilizing still plays. The guard: every effect in `onHit`, `onMiss`,
-  `onHitOncePerTurn` and `onHitSave`'s `onFail` and `onSuccess` that is not known to only add, and a stabilizing
+  `onHitOncePerTurn`, `onHitSave`'s `onFail` and `onSuccess`, and `natural20`'s `onHit` and `onHitSave` (added after
+  the validator's round) that is not known to only add, and a stabilizing
   anywhere but alone on a hit (written with more than its kind, or on a miss, once a turn or after a save, where it
   cannot play), is told by its kind at its place (`onMiss.0`: `stabilize`), past the riders' count, so the whole action
   is left out. The known adding effects are a whitelist, so an effect of a kind not met yet leaves its action out
@@ -8985,6 +8996,9 @@ rider only adds; a rider that softens the attack would have played it stronger t
     it shields only from that action's own save, left off with it); and the keyed riders `onHitSave` (srd52 11; books
     13), `missDamage` (2; books 2), `burst` (2), `drain`, `natural20`, `breaksConcentration`, `vs`, `leap` (none in
     stat blocks), each only more harm or harm to more creatures.
+  - Known edges of the whitelist, no code change: `forcedMove` is counted as adding though a push away on a hit,
+    strictly, played without, keeps the target in reach; `areaImmunity` on a success left off is harmless, as it
+    shields only from the same action's save, left off with it; `zone` is whitelisted whatever the zone does.
   - Softening: `stabilize` on a hit (srd52 0 on main, 1 at 7a8dc729, the phase spider's Bite; books 0), which plays.
     No other softening effect is written in srd52 or the books; the whitelist leaves any future one's action out.
 - Census: shipped srd52 on main prints no stabilizing and no effect outside the whitelist, so `MonstersTest` and every
@@ -8998,7 +9012,9 @@ rider only adds; a rider that softens the attack would have played it stronger t
   save, told by its kind and the action left out; written with more than its kind, left out; effects that may help the
   target (a speed bonus, advantage on its attacks, disadvantage on attacks against it, resistance, healing, a teleport,
   a modifier written as no map) left out; each adding effect told with its rider and the attack playing; adding
-  effects on a miss, once a turn and after a save leave it playing). `MonsterActionsTest`'s riders unchanged.
+  effects on a miss, once a turn and after a save leave it playing; after the validator's round, 2 more: an effect
+  that may help, or a stabilizing, on a natural 20's hit, failed save or successful save left out, and adding ones there leave it
+  playing). `MonsterActionsTest`'s riders unchanged.
 - Mutation (`<scratchpad>/r317/mut.py`, `mut.out`): a control and 42 mutants, 35 in `MonsterActionFile.kt` and 7 in
   `Hit.kt`, each alone, kills counted in the two classes above; the control survived and all 42 were killed. One
   (the stabilizing's kind unchecked, so any effect written as its kind alone would play as one) survived the first

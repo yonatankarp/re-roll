@@ -153,6 +153,14 @@ val MADE_UP_GOBLINS = mapOf(
     ),
     "radiant-immune-slash-resistant" to
         aGoblinWarriorWith(damageResponse(resistances = SLASHING, immunities = setOf(DamageType.Radiant))),
+    "radiant-and-slash-resistant-slash-vulnerable" to
+        aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant, vulnerabilities = SLASHING)),
+    "orb-resistant-fire-vulnerable" to aGoblinWarriorWith(
+        damageResponse(
+            resistances = setOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+            vulnerabilities = setOf(DamageType.Fire),
+        ),
+    ),
     "radiant-and-slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant)),
     "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
     "stabilizing" to aGoblinWarriorWith(stabilizes = true),
