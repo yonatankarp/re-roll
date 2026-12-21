@@ -687,13 +687,24 @@ Deliberate differences:
   the books folder and in it, where the oracle loaded `srd52` from `plugins` under the folder it ran from; each spell
   encoded by hand is read through `OldSpellSchema`, as a reviewed spell is, where the oracle parsed it with its spell
   schema.
+- **A spell encoded by hand that `OldSpellSchema` refuses is compared as the rules file writes it**
+  (`OldSpellSchema.read(spell) ?: valueOf(spell)`), its activation shaped as written, where the oracle's spell schema
+  threw and the eval stopped; this is `draft`'s convention for an encoding that schema refuses though D&D's reader
+  reads it, kept as written.
 - **Refusals are told, not thrown.** A spell text that cannot be read exits 1 (`Can't read <file>`), a rules plugin
   with no spell of a slug encoded by hand exits 1 (`[srd52] no spell srd52:spell/<slug> to compare with`), before the
   model is asked, and a model that cannot be asked exits 1 with its failure, where the oracle stopped with a stack
-  trace; a `--sample` that is no whole number of 0 or more exits 2 with the usage, where the oracle's `Number` read
-  one as no sample at all.
+  trace. A `--sample` that is not a whole number of 0 or more in decimal digits exits 2 with the usage. The oracle read
+  `SAMPLE_SIZE` with JavaScript's `Number` and drew while fewer had been drawn, so it took `2.5` as a sample of 3, `1e1`
+  of 10, `0x2` of 2, an empty value as 0 and `Infinity` as every spell not encoded by hand; only a negative number or
+  one that is no number (NaN) gave no sample. The port refuses each of those values with exit 2.
 - **A draft or a shape missing a part the drafts always hold** (an activation with no targeting or resolution, a damage
-  with no amount, a resolution with no effects list) is read as having none, where the oracle threw.
+  with no amount, a resolution with no effects list, a draft with no entry or no notes list, an entry whose text is not
+  text) is read as having none, the text as empty, where the oracle threw. Any other value a hand edit leaves is
+  written as the oracle's JavaScript wrote it in a string (`jsString`): one left out as `undefined`, null as `null`, a
+  number as JavaScript prints it, a list's items joined by commas, a map as `[object Object]`; the automation of a
+  spell encoded by hand is `none` where it is left out or null, a damage's dice blank where left out or null, and a
+  null note blank.
 
 Tests: `EvalCommandTest`, on the invented shelf `kotlin/testing/importer/eval/` (a rules plugin `srd52` with two
 classes and the eight spells encoded by hand, written for the test, and a spell text of twelve spells, a duplicate and
@@ -705,6 +716,12 @@ cover a match, a different targeting, a draft left as text after three rejected 
 no dice, a different save and a spell not in the text; the sampled ones a spell not drafted, one encoded, one text
 only and one with notes; the times a tie rounded up, a run that drafted nothing and hours to one place. Also the server
 and `--allow-remote` handed to the client, a sample refused, and the refusals above.
+Also the spell text read from `--input`, the spells encoded by hand read from the rules named by `--requires` (an
+invented plugin id), and `--sample 0` (the oracle's run with `SAMPLE_SIZE=0`, `none.*`: the spells encoded by hand
+only, one spell unreadable overall and none in this run); a draft edited to leave out its automation and its damage's
+type made null (`edited-ember-dart.yaml`). `EvalReportTest`: `fixed` against `toFixed` (`0.15` to one place `0.1`,
+`1.005` to two `1.00`), `jsString` against JavaScript's string of each kind of value, and a damage with null dice and
+no type shaped as `" undefined"`.
 
 Mutation pass: 33 planted (the shape's fields, the comparison's keys and order, the counts, the rounding, the report's
 sections, the sample's draw, the selection, no reviewed spell lent, the seed, the default sample, the clock, and
