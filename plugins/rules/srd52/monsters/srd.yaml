@@ -9631,6 +9631,7 @@
           side: enemy
           targetConditions:
             - restrained
+          afflicted: Web Strand
         resolution:
           kind: automatic
           damage: []
@@ -10166,7 +10167,9 @@
             - amount:
                 dice: 2d6
               type: cold
-          onHit:
+          onHit: []
+          # once a turn, on its own turn: two hits' Speed cuts don't add up, as the book's one cut doesn't
+          onHitOncePerTurn:
             - kind: modifier
               modifier:
                 kind: bonus
@@ -23122,7 +23125,7 @@
   proficiency: 2
   saves: []
   initiative: 1
-  multiattack: 3
+  multiattack: 1
   # shortcut: Antennae, Destroy Metal and the Reflexive Antennae reaction are left out (weaker): no field lowers a worn
   # or carried object's AC or attack bonus, so the Multiattack makes its one Bite. Reflexive Antennae was a strike with
   # an Antennae action that isn't encoded, at 120 feet.
@@ -23630,33 +23633,9 @@
               type: slashing
           onHit: []
           onMiss: []
-    # shortcut: dies-at-threshold: a failed save drops a target with 20 Hit Points or fewer to 0 Hit Points; here
-    # every failure deals the 3d8 Psychic (weaker).
-    - name: Death Glare
-      recharge: 5
-      activation:
-        cost:
-          - action
-          - resource: recharge:death-glare
-        targeting:
-          creatures: 1
-          range: 30
-          side: enemy
-          targetConditions:
-            - frightened
-        resolution:
-          kind: save
-          ability: wis
-          dc:
-            base: 11
-            add: []
-          damage:
-            - amount:
-                dice: 3d8
-              type: psychic
-          onSuccessDamage: none
-          onFail: []
-          onSuccess: []
+    # shortcut: dies-at-threshold: Death Glare is left out (weaker). A failure drops a target with 20 Hit Points or
+    # fewer to 0 Hit Points and deals 3d8 Psychic to any other; played as 3d8 to every target, the damage past 0 could
+    # kill a low-level character outright or add a failed death save, which a drop to 0 never does (stronger).
   text: |-
     Medium Fey, Chaotic Evil
     AC 14 Initiative +1
@@ -23867,6 +23846,8 @@
           onMiss: []
     # shortcut: multiattack-replace: Engulf, which may take one Charged Tendril attack's place, takes its own action
     # (weaker). The pull into the mound's space and the held creature moving with it are left out (weaker).
+    # The hold ends once the mound is Incapacitated or dies (casterIncapacitated, checked as a turn ends), as a
+    # grapple does.
     - name: Engulf
       activation:
         cost:
@@ -23890,18 +23871,21 @@
               condition: grappled
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: blinded
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
+              casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
             - kind: modifier
@@ -23915,6 +23899,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   text: |-
     Large Plant, Unaligned
@@ -33986,7 +33971,6 @@
   initiative: 1
   multiattack: 1
   actions:
-    # shortcut: charge: Ram's 2d8 + 2 Bludgeoning in place of 2d6 + 2 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -34007,6 +33991,16 @@
                   base: 2
                   add: []
               type: bludgeoning
+          altDamage:
+            when: charge
+            feet: 20
+            damage:
+              - amount:
+                  dice: 2d8
+                  bonus:
+                    base: 2
+                    add: []
+                type: bludgeoning
           onHit: []
           onMiss: []
   text: |-
@@ -34572,7 +34566,6 @@
   initiative: 0
   multiattack: 1
   actions:
-    # shortcut: charge: Ram's 1d4 Bludgeoning in place of 1 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -34592,6 +34585,13 @@
                   base: 1
                   add: []
               type: bludgeoning
+          altDamage:
+            when: charge
+            feet: 20
+            damage:
+              - amount:
+                  dice: 1d4
+                type: bludgeoning
           onHit: []
           onMiss: []
   text: |-
