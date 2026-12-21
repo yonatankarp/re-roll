@@ -41,7 +41,7 @@ object SrdMonsters {
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(
             action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
-            action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
+            Monster.Action("Shortbow", Attack(4, listOf(printed("1d6", 2, DamageType.Piercing)), Attack.Range(320, normal = 80))),
         ),
         text,
         initiative = 2,
@@ -146,7 +146,7 @@ object SrdMonsters {
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(
             action("Javelin", 6, 5, printed("3d6", 4, DamageType.Piercing)),
-            action("Javelin (ranged)", 6, 30, printed("3d6", 4, DamageType.Piercing)),
+            Monster.Action("Javelin (ranged)", Attack(6, listOf(printed("3d6", 4, DamageType.Piercing)), Attack.Range(120, normal = 30))),
             action("Longsword", 6, 5, printed("2d10", 4, DamageType.Slashing)),
         ),
         "Actions Multiattack. The guard makes two attacks, using Javelin or Longsword in any combination. " +

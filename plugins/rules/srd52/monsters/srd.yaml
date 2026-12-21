@@ -13810,21 +13810,20 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: Javelin's long range (30/120) is held at 30 until the rules tests' SrdMonsters guard captain reads it
-    # (weaker).
     - name: Javelin (ranged)
       activation:
         cost:
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 6
+            normalRange: 30
           damage:
             - amount:
                 dice: 3d6
