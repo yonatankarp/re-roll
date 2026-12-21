@@ -1,37 +1,37 @@
 # Report: Installers: add NSIS and AppImage, or record that they are dropped
 
-As of 2026-12-21 15:28:24 UTC (in progress)
+As of 2026-12-21 15:44:18 UTC (in progress)
 
 ## Time in each status
 
 | Status | Time | Entries |
 |---|---|---|
-| Queued | 1m | 17 |
-| Running | 35m | 35 |
+| Queued | 3m | 20 |
+| Running | 36m | 37 |
 | Answer needed | 2h 10m | 24 |
 | Approve spec | 19s | 1 |
 | Checking the plan | 48s | 1 |
 | Approve plan | 2m | 1 |
-| Running checks | 25m | 11 |
+| Running checks | 26m | 12 |
 | Checks failed | 2h 31m | 5 |
-| Reviewing | 3m | 4 |
+| Reviewing | 5m | 5 |
 | Interrupted | not counted (finished) | 1 |
-| Decision needed | 7m | 2 |
+| Decision needed | 18m | 3 |
 
 ## Where the time went
 
 |  | Time | Share |
 |---|---|---|
-| Agent working | 39m | 11% |
-| Lab working | 25m | 7% |
-| Waiting for you | 4h 51m | 82% |
+| Agent working | 42m | 11% |
+| Lab working | 26m | 7% |
+| Waiting for you | 5h 02m | 81% |
 | Waiting for CI | 0s | 0% |
-| Queued | 1m | 0% |
-| Total | 5h 56m | 100% |
+| Queued | 3m | 1% |
+| Total | 6h 12m | 100% |
 
 ## Asks
 
-Needed you 55 times: 46 tool asks, 9 gates.
+Needed you 56 times: 46 tool asks, 10 gates.
 
 ### Tool asks
 
@@ -47,7 +47,7 @@ Needed you 55 times: 46 tool asks, 9 gates.
 | Reason | Count |
 |---|---|
 | Checks failed | 5 |
-| Decision needed | 2 |
+| Decision needed | 3 |
 | Approve spec | 1 |
 | Approve plan | 1 |
 
@@ -58,7 +58,7 @@ Needed you 55 times: 46 tool asks, 9 gates.
 | spec | 1 | 0 | strong (high), opus | $0.18 |
 | plan | 1 | 0 | strong (high), opus | $0.93 |
 | plancheck | 1 | 0 | strong (high), opus | $0.22 |
-| build | 10 | 0 | balanced (medium), sonnet | $3.82 |
-| review | 4 | 0 | strong (high), opus | $3.74 |
+| build | 12 | 0 | balanced (medium), sonnet | $4.03 |
+| review | 5 | 0 | strong (high), opus | $4.13 |
 
-Total: 17 runs, $8.88
+Total: 20 runs, $9.49
