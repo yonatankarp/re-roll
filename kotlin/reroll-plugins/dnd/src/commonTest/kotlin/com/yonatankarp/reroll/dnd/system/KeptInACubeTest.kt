@@ -1,0 +1,180 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.kernel.system.Refusal
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+// The snare (KeptTogetherFixture): up to three foes of the caster's choice inside one 10-foot cube (two squares each
+// way, from the square aimed at) aimed within 30 feet. The wizard on 5,10; a goblin on 5,4, 30 feet off; a goblin of 4
+// Hit Points beside it on 6,4; a third on 9,8, 20 feet off but no cube holds it with the first.
+
+private fun theSnareFight(vararg more: Pair<com.yonatankarp.reroll.dnd.state.Actor, Square>) = anArena(
+    aWizardKnowingOnly(CUBE_SNARE) to Square(5, 10), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2, hp = 4) to Square(6, 4),
+    *more,
+)
+
+private fun theThreeGoblins() = theSnareFight(aGoblin(GOBLIN_3) to Square(9, 8))
+
+class KeptInACubeTest {
+    @Test
+    fun `with none picked each goblin a cube in range can hold may be added`() {
+        // Given
+        val fight = theThreeGoblins()
+        val expected = listOf("+goblin", "+goblin-2", "+goblin-3", "back")
+
+        // When
+        val actual = fight.pickOptions(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once one is picked only a goblin sharing a cube with it may be added`() {
+        // Given
+        val fight = theThreeGoblins()
+        val expected = listOf("cast", "-goblin", "+goblin-2", "back")
+
+        // When
+        val actual = fight.pickOptions(CUBE_SNARE, listOf(GOBLIN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin outside every cube holding the first is refused`() {
+        // Given
+        val fight = theThreeGoblins()
+
+        // When
+        val refused = assertFailsWith<Refusal> { fight.answering(CUBE_SNARE, "+goblin-3", listOf(GOBLIN)) }
+
+        // Then
+        assertEquals("Not a choice of target now: +goblin-3", refused.message)
+    }
+
+    @Test
+    fun `a goblin on the first's row too far along it for one cube is refused`() {
+        // Given
+        val fight = theSnareFight(aGoblin(GOBLIN_3) to Square(9, 4))
+
+        // When
+        val refused = assertFailsWith<Refusal> { fight.answering(CUBE_SNARE, "+goblin-3", listOf(GOBLIN)) }
+
+        // Then
+        assertEquals("Not a choice of target now: +goblin-3", refused.message)
+    }
+
+    @Test
+    fun `a goblin on the first's column too far down it for one cube is refused`() {
+        // Given
+        val fight = theSnareFight(aGoblin(GOBLIN_3) to Square(5, 7))
+
+        // When
+        val refused = assertFailsWith<Refusal> { fight.answering(CUBE_SNARE, "+goblin-3", listOf(GOBLIN)) }
+
+        // Then
+        assertEquals("Not a choice of target now: +goblin-3", refused.message)
+    }
+
+    @Test
+    fun `with fewer goblins in the cube than the snare takes it is cast at those picked`() {
+        // Given
+        val fight = theThreeGoblins()
+        val expected = listOf("cast", "-goblin", "-goblin-2", "back")
+
+        // When
+        val actual = fight.pickOptions(CUBE_SNARE, listOf(GOBLIN, GOBLIN_2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin no cube aimed within range can reach is not offered`() {
+        // Given
+        val fight = theSnareFight(aGoblin(GOBLIN_3) to Square(5, 1))
+        val expected = listOf("+goblin", "+goblin-2", "back")
+
+        // When
+        val actual = fight.pickOptions(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin past range is offered where a cube aimed within range holds it`() {
+        // Given
+        val fight = theSnareFight(aGoblin(GOBLIN_3) to Square(12, 10))
+        val expected = listOf("+goblin", "+goblin-2", "+goblin-3", "back")
+
+        // When
+        val actual = fight.pickOptions(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rules pick the cube holding the most goblins, the one nearest to dropping first`() {
+        // Given
+        val fight = theThreeGoblins()
+        val expected = listOf(GOBLIN_2, GOBLIN)
+
+        // When
+        val actual = fight.thePlayersPicks(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of cubes holding as many the rules take the first aimed row by row`() {
+        // Given
+        val fight = anArena(
+            aWizardKnowingOnly(CUBE_SNARE) to Square(5, 10), aGoblin(GOBLIN_3) to Square(9, 8), aGoblin() to Square(5, 4),
+        )
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.thePlayersPicks(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube holding more goblins than the snare takes counts only as many as it takes`() {
+        // Given
+        val fight = anArena(
+            aWizardKnowingOnly(CUBE_SNARE) to Square(5, 10),
+            aGoblin(goblinNumbered(1)) to Square(8, 7), aGoblin(goblinNumbered(2)) to Square(9, 7),
+            aGoblin(goblinNumbered(3)) to Square(8, 8), aGoblin(goblinNumbered(4)) to Square(9, 8),
+            aGoblin(goblinNumbered(5)) to Square(5, 4), aGoblin(goblinNumbered(6)) to Square(6, 4), aGoblin(goblinNumbered(7)) to Square(5, 5),
+        )
+        val expected = listOf(5, 6, 7).map(::goblinNumbered)
+
+        // When
+        val actual = fight.thePlayersPicks(CUBE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each goblin picked that fails its save is restrained`() {
+        // Given
+        val fight = theThreeGoblins()
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.afflictedBy(castingAtAll(CUBE_SNARE, listOf(GOBLIN, GOBLIN_2)), 2, 19)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

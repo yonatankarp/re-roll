@@ -22,10 +22,17 @@ classDiagram
         +feet: Int
         +radius: Int
     }
+    class `Aim.ChosenInCube` {
+        <<data>>
+        +count: Int
+        +feet: Int
+        +side: Int
+    }
     class `Aim.Creatures` {
         <<data>>
         +count: Int
         +feet: Int
+        +near: Int?
         +side: Spell.Side
     }
     class `Aim.Cube` {
@@ -655,6 +662,7 @@ classDiagram
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
     }
     `Aim` <|.. `Aim.Area`
+    `Aim` <|.. `Aim.ChosenInCube`
     `Aim` <|.. `Aim.Creatures`
     `Aim` <|.. `Aim.CubeAt`
     `Aim` <|.. `Aim.Cube`

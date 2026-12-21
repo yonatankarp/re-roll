@@ -69,9 +69,15 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
             TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell, levels)
             is TurnChoice.Cast.Aim.Choose -> {
                 state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
-                state.inReachOf(actor, spell, Spell.Side.Foes, rulebook)
-                    .map { saveWorthOn(actor, it, spell, resolves, levels) }
-                    .sortedDescending().take(resolves.targetsAbove(levels).count).sumOf { maxOf(0.0, it) }
+                if (resolves.together != null) {
+                    // Foes kept together are worth those the caster would pick, as it picks them.
+                    state.picksOf(actor, cast.spell, cast.slot, rulebook)
+                        .sumOf { maxOf(0.0, saveWorthOn(actor, state.actors.getValue(it), spell, resolves, levels)) }
+                } else {
+                    state.inReachOf(actor, spell, Spell.Side.Foes, rulebook)
+                        .map { saveWorthOn(actor, it, spell, resolves, levels) }
+                        .sortedDescending().take(resolves.targetsAbove(levels).count).sumOf { maxOf(0.0, it) }
+                }
             }
             TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes creatures chosen, not the weakest")
         }

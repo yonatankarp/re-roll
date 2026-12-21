@@ -178,7 +178,9 @@ classDiagram
         +area: Spell.Resolution.Save.Area?
         +moreTargets: Int
         +onFail: Spell.Resolution.Save.OnFail
+        +targets: Int
         +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
+        +together: Spell.Resolution.Save.Together?
     }
     class `Spell.Resolution.Save.Area` {
         <<sealed interface>>
@@ -222,6 +224,17 @@ classDiagram
         <<data object>>
     }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway` {
+        <<data>>
+        +feet: Int
+    }
+    class `Spell.Resolution.Save.Together` {
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Save.Together.InACube` {
+        <<data>>
+        +side: Int
+    }
+    class `Spell.Resolution.Save.Together.NearTheFirst` {
         <<data>>
         +feet: Int
     }
@@ -288,6 +301,8 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
+    `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
     `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
     `Spell.Resolution` <|.. `Spell.Resolution.Save`
@@ -307,6 +322,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail.Damages` *-- `Spell.Resolution.Save.OnFail.Damages.Rider` : rider
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
+    `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Resolution` : resolves
