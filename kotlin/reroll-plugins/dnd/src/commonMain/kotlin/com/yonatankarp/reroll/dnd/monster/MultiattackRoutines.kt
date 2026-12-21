@@ -15,7 +15,7 @@ private val ROUTINE_BREAK =
     Regex(""",? or (?:it makes )?(?=(?:$NUMBERS)\b)|,? or (?=(?:it )?uses\b)""", RegexOption.IGNORE_CASE)
 private const val NAME = """(?:(?!\battacks?\b|\band\b)[^,.])+?"""
 
-// A count over names joined by "or", as "one Bite or Tongue attack", "two Bite, Spear, or Longbow attacks" or "one
+// A count over names joined by "or", as "one Fang or Barb attack", "two Fang, Spear, or Sling attacks" or "one
 // hoof or club".
 private val ALTERNATIVES =
     Regex("""\b(?:$NUMBERS) ((?:$NAME, )*$NAME,? or $NAME)(?: attacks?\b|(?=[,.]))""", RegexOption.IGNORE_CASE)
@@ -49,7 +49,7 @@ private class Clause(
  * an attack's name ("two Claw attacks", in the older wording "two with its claws") or after it ("uses Antennae
  * twice"). Of a routine that leaves room ("two attacks, using Claw or Sting"), the chosen attack and the others it
  * names fill it in turn; of one that leaves none ("two Claw attacks and uses Bite"), each other attack it names is
- * made once beside the counted ones. An attack named as the alternative to a counted one ("one Bite or Tongue attack")
+ * made once beside the counted ones. An attack named as the alternative to a counted one ("one Fang or Barb attack")
  * is made in its place. A sentence after it saying what the Multiattack also makes ("It also makes two Lash attacks")
  * adds to each routine, and an attack another sentence says can replace the first routine's ("It can replace one
  * attack with a Bite attack") is made in place of as many of its last attacks, or of each where it can replace any.
