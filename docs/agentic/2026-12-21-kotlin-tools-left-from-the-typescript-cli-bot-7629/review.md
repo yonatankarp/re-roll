@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q9rx-7629` |
-| Rounds | 4 |
+| Rounds | 6 |
 
 ## Round 1: 37 blocking, sent back to the build
 
@@ -296,3 +296,128 @@ The bot's `--avoid-endings` flag (G1) and store packing and publishing (G9) are 
 - **The index writer puts scene ids in quotes without escaping them** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `writtenIndex` writes `scene: "${clip.scene}"` as is. A scene id that holds a `"` or a `\` would make an index that doesn't parse, and the next run would then refuse it. Scene ids are simple today, but escaping them, or writing the index with the YAML library, would remove the risk.
 - **No test checks with the real engine that a choice into an ending is reported as Ends** (`kotlin/reroll-adapters/input/bot/src/commonTest/kotlin/com/yonatankarp/reroll/bot/AvoidingEndingsTest.kt`): `AvoidingEndingsTest` and `VisitLimitTest` use a stand-in `TryChoice` that answers by option name. `AvoidEndingsOnDndTest` checks only that trials leave no trace and return null on decisions the tactics answer. Nothing runs `BoundSession.tried` on a real story choice that ends the adventure and expects `Trial.Ends`, or on one that goes on and expects `GoesOn`. A small test on a shipped or fixture adventure would cover the real way `tried` decides.
 - **--avoid-endings is accepted and does nothing when no TryChoice is wired in** (`kotlin/reroll-adapters/input/bot/src/commonMain/kotlin/com/yonatankarp/reroll/bot/BotCommandLine.kt`): `tryChoice` defaults to null. A `BotCommandLine` built without it accepts the flag and plays as if it weren't given. `headless/Bot.kt` passes `TryChoiceService`, so today's program works. Refusing the flag when `tryChoice` is null, as `--check` is refused when no bands are set, would stop the flag being silently ignored.
+
+## Round 1: 6 blocking, sent back to the build
+
+2026-12-21 18:39:59 UTC · strong (high), opus
+
+The change adds all three tools. Store packing and publishing follow the TypeScript tool closely and are well tested, and the bot's `--avoid-endings` goes through a new `Session.tried`/`TryChoice` use case that calls the same `game.step` as a real answer. One blocking bug: narration reads scene variants from a `variants` key, but adventures write them as `textVariants`, so no variant text of a real adventure is ever narrated (R14). The test fixtures use the same wrong key, so the tests pass anyway. Also, the bot's ending filter is tested only against a stubbed trial, never the engine's own, and issue #293's rows aren't ticked yet.
+
+### Acceptance criteria
+
+- ✓ **AC1**: BotCommandLine no longer refuses `--avoid-endings`. AvoidEndingsOnDndTest's 'the command line takes every flag together…' runs `3 goblin-ambush --avoid-endings --smart --rests --difficulty=normal`, exits 0 and reports '3 runs'.
+- ≠ **AC2**: AvoidingEndingsTest's 'an ending is taken only without the flag…' shows the bot's filter over 50 seeds, but with a stub TryChoice. The engine's `BoundSession.tried`, which must find the ending, is never exercised against a real ending choice.
+- ✓ **AC3**: AvoidingEndingsTest 'an ending is taken when every choice ends the adventure': Failures: 0. RandomBot.carryingOn falls back to all choices through `ifEmpty { choices }`.
+- ✓ **AC4**: Done the way decision 1 says (R9 kept, AC4 reworded): MAX_SCENE_VISITS = 20 in RandomBot. VisitLimitTest counts exactly 40 trials (2 options × 20 visits). The loop test ends every run at 'fell' with 0 failures.
+- ✓ **AC5**: AvoidEndingsOnDndTest 'trials leave the run, its dice and its fights as they were…' compares inputs, rolls and story with and without 5× trials, and checks the replay. The command-line run twice gives identical output.
+- ✓ **AC6**: RandomBot asks the tactics before the filter. AvoidEndingsOnDndTest asserts that `TryChoiceService` returns null on every decision the tactics answer, so fights are never filtered.
+- ✓ **AC7**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing': exit 0 with 'Adventures: x', then 'Unknown voice xx_none' with exit 1 and no narration folder.
+- ≠ **AC8**: NarrationFilesTest and NarrationTest check three `af_heart/<hash>.ogg` clips and the index fields, with stubbed speech and encoding, and SpeechTest covers ffmpeg where it is installed. But the variant is read from a `variants` key that real adventures don't use (`textVariants`), so a real scene's variant gets no clip.
+- ✓ **AC9**: NarrationTest checks '0 to read, 3 unchanged, 0 stale', then after a change '1 to read, 2 unchanged, 1 stale'. `narrate` deletes stale files and their index entries. The test asserts the counts, not the old file's absence.
+- ✓ **AC10**: Per decision 1 (keep the TypeScript .mp3 clips): `planNarration` excludes `.mp3` from stale. NarrationTest asserts `af_heart/0a.mp3` stays, and that `bm_george` is untouched.
+- ✓ **AC11**: CLIP_KEY rejects `../escape.ogg`. NarrationTest 'a key that leaves the folder deletes nothing': exit 1 and the sentinel survives.
+- ✓ **AC12**: ModelFiles.ensure drops a mismatched cache file and fetches it again, and throws on a bad download. Tested in NarrationTest 'a cached model file that doesn't match…'.
+- ✓ **AC13**: NarrationFilesTest 'a book adventure's clips…': every changed file is under `books/adventures/x/narration`.
+- ✓ **AC14**: NarrationTest 'a missing ffmpeg is named…': the second clip uses `FfmpegOpusEncoder("no-such-ffmpeg")`; the message starts 'ffmpeg is needed' and the index keeps clip 1.
+- ✓ **AC15**: Done the way decision 1 says (parsing check moved to U11). StorePackTest checks two zips, each passing `zipRefusal`. StoreOutputTest checks store.json's id, title, file, size, sha256, parts and plugins.
+- ✓ **AC16**: StorePackTest: `assertContentEquals` on two packs; fixed `timeLocal` and sorted entries.
+- ✓ **AC17**: StorePackTest 'a bad manifest writes nothing': a duplicate id, a part in two packages and a missing part each give their message, and `--out` doesn't exist afterwards.
+- ✓ **AC18**: StorePackTest: the zip holds only shown.png, `untagged` is [hidden.png], and .DS_Store is left out. 'Left out 1 pictures…' is asserted in the in-no-package test. StoreOutputTest: with no index, nothing is untagged.
+- ✓ **AC19**: StorePackTest 'a folder in no package is warned about': 'In no package: adventures/z'.
+- ✓ **AC20**: StorePackTest 'private plugins never go to a public repository…': the message names 'a, r' and FakeGitHub records no uploads.
+- ✓ **AC21**: StorePackTest 'only changed zips are uploaded, retried, with the index last': uploads == [two.zip, store.json] after 2 failures, and 3 failures exit 1.
+- ✓ **AC22**: The REPO regex is checked in `runStorePack` before packing. The test asserts `FakeGitHub.calls == 0`.
+- ✓ **AC23**: The tests need no books, network, model, gh, or ffmpeg (the ffmpeg test returns early without it), and the agreed checks pass. The three-OS run is CI's to confirm.
+- ✗ **AC24**: Issue #293 as read shows only the start comment; nothing shows its three rows ticked with the Gradle task names (`:reroll-app:headless:dndBot`, `:reroll-tools:cli:narrate`, `:reroll-tools:cli:storePack`).
+
+### Planned tests
+
+- ≠ **BotAvoidEndingsTest**: Split into AvoidingEndingsTest, VisitLimitTest and AvoidEndingsOnDndTest. The fork, all-end and loop cases use a stub TryChoice over Trail fixtures, instead of the planned fixture adventures through the real session, so `Session.tried`'s Ends, GoesOn and Rejected are never checked. cliAcceptsAvoidEndings, trialsLeaveNoTrace, trialDoesNotMoveDice and fightChoicesUnchanged are covered in AvoidEndingsOnDndTest.
+- ✓ **NarrationPlanTest**: Covered by NarrationTest 'clips are made once…' (3, then 0, then 1 to read with 1 stale). AC10 follows decision 1: mp3s kept.
+- ✓ **NarrationIndexTest**: NarrationFilesTest covers the round trip (including a legacy .mp3 key) and refuses a non-hex key. `../escape.ogg` is tested in NarrationTest.
+- ✓ **ModelFilesTest**: NarrationTest 'a cached model file that doesn't match is fetched again, and a bad download fails'.
+- ✓ **NarratorTest**: NarrationTest and NarrationFilesTest cover three clips, the rerun, the ffmpeg failure keeping clip 1, the escape key, and book-folder confinement. Their fixtures use the wrong `variants` key (see finding).
+- ✓ **NarrateMainTest**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing' through `runNarrate`'s return code.
+- ✓ **FfmpegOpusEncoderTest**: SpeechTest 'ffmpeg writes Ogg Opus, where it is installed' returns early without ffmpeg instead of @EnabledIf.
+- ✓ **StorePackerTest**: StorePackTest and StoreOutputTest. The U11 parse-back is waived by decision 1.
+- ✓ **StorePublisherTest**: StorePackTest's publish tests with FakeGitHub cover AC20, AC21 and AC22.
+
+### Blocking
+
+- **narratedTexts reads `variants`, but scenes write their text variants as `textVariants`** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `narratedTexts` takes `scene["variants"]`. The adventure format uses `textVariants` (see `plugins/adventures/haunted-house/scenes.yaml` line 20, and `SceneDraft.kt`'s `defaulted("textVariants", …)`). A real adventure's variant texts are therefore never narrated, which breaks R14, while the game's `presentationOf` still looks up `narration/af_heart/<hash>.ogg` for every variant. NarrationTest and NarrationFilesTest pass only because their fixtures write `variants:` too. Fix: read `textVariants`, or better, read scenes through the Kotlin adventure loader the game uses. Change the fixtures to the real key, so the AC8 test (two scenes plus one variant gives three clips) checks the real format.
+- **The engine's trial (`BoundSession.tried`) is never tested for Ends, GoesOn or Rejected** (`kotlin/reroll-adapters/input/bot/src/commonTest/kotlin/com/yonatankarp/reroll/bot/AvoidingEndingsTest.kt`): The plan's BotAvoidEndingsTest was to run fixture adventures (`avoid-endings-fork`, `-all-end`, `-loop`) through the real session. AvoidingEndingsTest and VisitLimitTest instead pass a stub `TryChoice` that calls any option whose id starts with `end` an ending. AvoidEndingsOnDndTest checks only that trials leave no trace, and that they return null on decisions the tactics answer. No test shows that `Session.tried` reports `Ends` for a choice that ends the story, `GoesOn` for one that doesn't, or `Rejected` for a refused answer (R6, R10, AC2). If `story.ended` were read from the wrong state, every test would still pass. Fix: add a test that runs `TryChoiceService` on a real session with a known ending choice and a known going-on choice, for example on a test-kit or d6 adventure, or the plan's fixture adventures.
+- **AC2 is changed**: AvoidingEndingsTest's 'an ending is taken only without the flag…' shows the bot's filter over 50 seeds, but with a stub TryChoice. The engine's `BoundSession.tried`, which must find the ending, is never exercised against a real ending choice.
+- **AC8 is changed**: NarrationFilesTest and NarrationTest check three `af_heart/<hash>.ogg` clips and the index fields, with stubbed speech and encoding, and SpeechTest covers ffmpeg where it is installed. But the variant is read from a `variants` key that real adventures don't use (`textVariants`), so a real scene's variant gets no clip.
+- **AC24 is missing**: Issue #293 as read shows only the start comment; nothing shows its three rows ticked with the Gradle task names (`:reroll-app:headless:dndBot`, `:reroll-tools:cli:narrate`, `:reroll-tools:cli:storePack`).
+- **BotAvoidEndingsTest is changed**: Split into AvoidingEndingsTest, VisitLimitTest and AvoidEndingsOnDndTest. The fork, all-end and loop cases use a stub TryChoice over Trail fixtures, instead of the planned fixture adventures through the real session, so `Session.tried`'s Ends, GoesOn and Rejected are never checked. cliAcceptsAvoidEndings, trialsLeaveNoTrace, trialDoesNotMoveDice and fightChoicesUnchanged are covered in AvoidEndingsOnDndTest.
+
+### Suggestions
+
+- **A malformed scenes.yaml escapes as a stack trace** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `narratedTexts` calls `documentOf(file.readText())` directly. A YAML parse error is neither a `ToolError` nor an `IOException`, so `runNarrate` doesn't catch it and the tool prints a stack trace, against R3. Wrap it the way `yamlMap` does.
+- **Every package is zipped in memory at once** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/store/StorePacker.kt`): `packStore` keeps every zip as a `ByteArray` in `zips` until all are written, and `size` is an `Int`. A real book store several GB in total could exhaust the JavaExec heap. A single package over 2 GB can't fit in a ByteArray at all. Either failure would show as a JVM error with a stack trace rather than a plain message. Consider zipping each package to a temp file under `--out` that is moved into place only after every check passes, or at least catch `OutOfMemoryError` and give a plain message.
+
+## Round 2: 1 blocking, sent back to the build
+
+2026-12-21 18:52:23 UTC · strong (high), opus
+
+The change now does what the spec, plan and decisions ask for all three tools. Narration reads `textVariants`, and the new TrialOnFixturesTest runs `Session.tried` and the bot on real d6 fixture adventures (fork, all-end, loop) for Ends, GoesOn and Rejected. The one remaining block is AC24: issue #293 still shows only the start comment, so its three rows aren't ticked yet.
+
+### Acceptance criteria
+
+- ✓ **AC1**: BotCommandLine accepts `--avoid-endings` and passes TryChoiceService through `botCommandLine`. AvoidEndingsOnDndTest 'the command line takes every flag together…' runs `3 goblin-ambush --avoid-endings --smart --rests --difficulty=normal`: exit 0 and '3 runs'.
+- ✓ **AC2**: TrialOnFixturesTest 'the bot takes an ending beside a way on only without the flag': 50 runs on the real `fork` adventure give `{"home":50}` with the flag and some `fell` without it. 'a trial tells an ending from going on…' checks that `TryChoiceService` returns Ends for the ending choice and GoesOn for the other.
+- ✓ **AC3**: TrialOnFixturesTest: `all-end` with `--avoid-endings` reports 'Failures: 0'. `RandomBot.carryingOn` falls back with `.ifEmpty { choices }`.
+- ✓ **AC4**: Reworded per decision 1 (R9 kept). TrialOnFixturesTest: `loop` with the flag gives `{"fell":50}` and no tooLong. VisitLimitTest shows trials stop after 20 visits (40 trials).
+- ✓ **AC5**: AvoidEndingsOnDndTest 'trials leave the run…': inputs, rolls and story match a walk without trials, and the replay is `same`. The command-line test checks two runs report identically. `tried` uses the same `game.step(state, Input.Answer…)` as `answer` and keeps no result.
+- ✓ **AC6**: `tried` returns null for Pending.OfSystem, so tactical decisions are never filtered. The tactics answer before `carryingOn`. AvoidEndingsOnDndTest asserts null trials wherever the tactics suggest.
+- ✓ **AC7**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing': 'Adventures: x' and exit 0, then 'Unknown voice xx_none', exit 1 and no narration folder.
+- ✓ **AC8**: `narratedTexts` now reads `textVariants`. NarrationFilesTest uses `textVariants` and checks three `af_heart/<hash>.ogg` clips plus index.yaml, with the index read back (scene, voice and seconds are required by `readNarrationIndex`). NarrationTest checks seconds 1.0. SpeechTest covers real ffmpeg where it is installed.
+- ✓ **AC9**: NarrationTest 'clips are made once…': the rerun gives '0 to read, 3 unchanged, 0 stale', and the changed text gives '1 to read, 2 unchanged, 1 stale'.
+- ✓ **AC10**: Done per decision 1: `.mp3` clips are kept while TypeScript reads them. `planNarration` excludes `.mp3` from stale. NarrationTest checks that `af_heart/0a.mp3` and the bm_george entries remain.
+- ✓ **AC11**: CLIP_KEY full-match refuses `../escape.ogg`. NarrationTest 'a key that leaves the folder deletes nothing': exit 1 and the sentinel survives.
+- ✓ **AC12**: `ModelFiles.ensure` drops and refetches a mismatched cached file and throws on a bad download. NarrationTest 'a cached model file that doesn't match…'.
+- ✓ **AC13**: NarrationFilesTest 'a book adventure's clips…' checks every changed file is under `books/adventures/x`.
+- ✓ **AC14**: NarrationTest 'a missing ffmpeg is named…' uses `FfmpegOpusEncoder("no-such-ffmpeg")` on the second clip: the message starts 'ffmpeg is needed' and the index keeps 1 clip.
+- ✓ **AC15**: StorePackTest: an adventure and a rules plugin give one.zip and two.zip, each passing `zipRefusal`. StoreOutputTest checks store.json's keys (id, title, file, size, sha256, parts, plugins). Decision 1 waives the U11 parse check.
+- ✓ **AC16**: StorePackTest packs twice; `assertContentEquals` on each zip, with fixed `timeLocal` and sorted entries.
+- ✓ **AC17**: StorePackTest 'a bad manifest writes nothing': duplicate id, a part in two packages and a missing part each give the named message, exit 1 and no `--out`.
+- ✓ **AC18**: StorePackTest packs only shown.png, leaves hidden.png untagged and never packs `.DS_Store`. 'Left out 1 pictures…' is printed. StoreOutputTest packs both pictures when there is no index.
+- ✓ **AC19**: StorePackTest 'a folder in no package is warned about': 'In no package: adventures/z'.
+- ✓ **AC20**: StorePackTest: a public FakeGitHub refuses with 'a, r are marked distribution: private' and records no uploads.
+- ✓ **AC21**: StorePackTest 'only changed zips are uploaded…': uploads are [two.zip, store.json], two failures then success passes, and three failures give exit 1.
+- ✓ **AC22**: StorePackTest: `--publish not-a-repo` gives exit 1 and `calls == 0`. The REPO check runs before `packStore`.
+- ✓ **AC23**: All new tests use temp dirs and fakes, and the ffmpeg test returns early without ffmpeg. The agreed checks, including Kotlin `check`, pass.
+- ✗ **AC24**: Issue #293 as read shows only the agent-start comment. The three rows aren't ticked with `:reroll-app:headless:dndBot`, `:reroll-tools:cli:narrate` and `:reroll-tools:cli:storePack`.
+
+### Planned tests
+
+- ✓ **BotAvoidEndingsTest**: Split across AvoidingEndingsTest, VisitLimitTest, AvoidEndingsOnDndTest and the new TrialOnFixturesTest. TrialOnFixturesTest builds the fork, all-end and loop fixture adventures on the d6 rules and runs them through the real session and bot. It also checks TryChoiceService's Ends, GoesOn and Rejected directly. cliAcceptsAvoidEndings, trialsLeaveNoTrace, trialDoesNotMoveDice and fightChoicesUnchanged are covered in AvoidEndingsOnDndTest.
+- ✓ **NarrationPlanTest**: Covered by NarrationTest 'clips are made once…' (3, then 0, then 1 to read with 1 stale). AC10 follows decision 1: mp3s kept.
+- ✓ **NarrationIndexTest**: NarrationFilesTest covers the round trip (including a legacy .mp3 key) and refuses a non-hex key. `../escape.ogg` is tested in NarrationTest.
+- ✓ **ModelFilesTest**: NarrationTest 'a cached model file that doesn't match is fetched again, and a bad download fails'.
+- ✓ **NarratorTest**: NarrationTest and NarrationFilesTest cover three clips, the rerun, the ffmpeg failure keeping clip 1, the escape key and book-folder confinement. Their fixtures now use the real `textVariants` key.
+- ✓ **NarrateMainTest**: NarrationTest 'no adventure lists them, and an unknown voice writes nothing' checks `runNarrate`'s return code.
+- ✓ **FfmpegOpusEncoderTest**: SpeechTest 'ffmpeg writes Ogg Opus, where it is installed' returns early without ffmpeg instead of using @EnabledIf.
+- ✓ **StorePackerTest**: StorePackTest and StoreOutputTest. The U11 parse-back is waived by decision 1.
+- ✓ **StorePublisherTest**: StorePackTest's publish tests with FakeGitHub cover AC20, AC21 and AC22.
+
+### Previous round
+
+- ✓ fixed: **narratedTexts reads `variants`, but scenes write their text variants as `textVariants`**: `narratedTexts` now reads `scene["textVariants"]`, and NarrationTest and NarrationFilesTest write `textVariants:` with a `when:`, as real adventures do.
+- ✓ fixed: **The engine's trial (`BoundSession.tried`) is never tested for Ends, GoesOn or Rejected**: TrialOnFixturesTest 'a trial tells an ending from going on, and a refused answer from both' runs TryChoiceService on a real d6 session and checks Ends, GoesOn, Rejected and unchanged inputs.
+- ● still open (suggestion): **A malformed scenes.yaml escapes as a stack trace**: `narratedTexts` still calls `documentOf(file.readText())` directly. A YAML parse error is neither ToolError nor IOException, so `runNarrate` doesn't catch it.
+- ● still open (suggestion): **Every package is zipped in memory at once**: `packStore` still keeps every zip as a ByteArray in `zips`, and `StorePackage.size` is still an Int.
+- ✓ fixed: **AC2 is changed**: TrialOnFixturesTest runs 50 seeds on the real `fork` adventure with and without the flag through `botCommandLine` and TryChoiceService.
+- ✓ fixed: **AC8 is changed**: Variants are read from `textVariants`, and the three-clip test uses that key.
+- ● still open (blocking): **AC24 is missing**: Issue #293 still shows only the start comment, with no ticked rows naming the Gradle tasks.
+- ✓ fixed: **BotAvoidEndingsTest is changed**: TrialOnFixturesTest adds the planned fork, all-end and loop fixture adventures through the real session, including Ends, GoesOn and Rejected.
+
+### Blocking
+
+- **AC24 is missing**: Issue #293 as read shows only the start comment; nothing shows its three rows ticked with the Gradle task names (`:reroll-app:headless:dndBot`, `:reroll-tools:cli:narrate`, `:reroll-tools:cli:storePack`).
+
+### Suggestions
+
+- **Stale clips are picked by the entry's voice field, not by the voice in the key** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `planNarration` treats an entry as stale when `clip.voice == voice`, and `narrate` then deletes `folder.resolve(file)`. If a hand-edited or corrupted index has a key like `bm_george/<hash>.ogg` whose `voice:` says `af_heart`, an `af_heart` run deletes another voice's file. That goes against R18's rule that other voices are left alone. Reading the voice from the key (`file.substringBefore('/') == voice`), or refusing an index whose key and voice disagree in `readNarrationIndex`, would close this.
+- **A malformed scenes.yaml escapes as a stack trace** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Narrator.kt`): `narratedTexts` calls `documentOf(file.readText())` directly. A YAML parse error is neither a `ToolError` nor an `IOException`, so `runNarrate` doesn't catch it and the tool prints a stack trace, against R3. Wrap it the way `yamlMap` does.
+- **Every package is zipped in memory at once** (`kotlin/reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/store/StorePacker.kt`): `packStore` keeps every zip as a `ByteArray` in `zips` until all are written, and `size` is an `Int`. A real book store several GB in total could exhaust the JavaExec heap. A single package over 2 GB can't fit in a ByteArray at all. Either failure would show as a JVM error with a stack trace rather than a plain message. Consider zipping each package to a temp file under `--out` that is moved into place only after every check passes, or at least catch `OutOfMemoryError` and give a plain message.
