@@ -1183,11 +1183,11 @@ C3) were not part of this fix.
 **Books check after the fixes** (`<scratchpad>/fixpm/`, today's srd52 in a real folder, against the review's drafts
 over the same srd52 spells): 1,240 of the 1,514 drafts identical; 274 differ, on 15 pages, every one by (a), (b) or
 (c). 269 differ only by (b)'s notes (529 in all, 458 "no combat use" and 71 "not automated": Mage Hand, Prestidigitation,
-Plane Shift, Thaumaturgy, Teleport, Alter Self, Animate Dead, …). The baelnorn differs by (a): Dimension Door, Scrying
-and Clone cast from its 2/Day and 1/Day tiers, its text holding those lines, and (b)'s notes for the rest. Four Curse
-of Strahd casters differ by (c), only in the dice, beside (b)'s notes: Strahd's Ray of Frost 2d8 at 9th level,
-Ezmerelda's Fire Bolt 2d10 at 7th, and Baba Lysaga's Acid Splash 3d6 and Fire Bolt 3d10 and Madam Eva's Sacred Flame
-3d8 at 16th. Every other summary line is identical on every page.
+Plane Shift, Thaumaturgy, Teleport, Alter Self, Animate Dead, …). `arcana-unleashed:monster/baelnorn` differs by (a): three spells cast from its 2/Day and 1/Day tiers, its text
+holding those lines, and (b)'s notes for the rest. Four `curse-of-strahd-rules` casters differ by (c), only in the
+dice, beside (b)'s notes: `strahd-von-zarovich`'s Ray of Frost 2d8 at 9th level, `ezmerelda-d-avenir`'s Fire Bolt
+2d10 at 7th, and `baba-lysaga`'s Acid Splash 3d6 and Fire Bolt 3d10 and `madam-eva`'s Sacred Flame 3d8 at 16th. Every
+other summary line is identical on every page.
 
 - **(d) A spell the rules mark for outside a fight is an action marked for one.** The oracle (`monster-spells.ts`)
   made an action of any listed spell whose resolution does something, and read `outOfCombat` only to word an entry
@@ -1215,9 +1215,10 @@ own mark kept on a triggered spell, the marked spell dropped as before, a left-o
 **Books check of (d)** (`<scratchpad>/ooc2/`, `parse --kind monsters` over the 32 saved pages, the srd52 copy of the
 first books check of (d) in a real folder). Against the books' rules data (re-roll-books d93690a4): every one of its 157
 marked actions (154 `scene`, 3 `true`) is drafted identical, mark and key order included; the 5 Feather Fall reactions
-(githzerai monk, psion and zerth, aarakocra aeromancer, lyrandar scion) are not drafted, as D&D's `doesSomething` counts
-no `slowFall` effect as acting, so the spell is left out, told "no combat use" (the githzerai's) or its Reactions entry
-"not automated" whole (the aarakocra's and the scion's). The drafts hold 455 more marked actions the books' data does
+(`monster-manual`'s `githzerai-monk`, `githzerai-psion`, `githzerai-zerth` and `aarakocra-aeromancer`,
+`eberron-forge-of-the-artificer`'s `lyrandar-scion`) are not drafted, as D&D's `doesSomething` counts no `slowFall`
+effect as acting, so the spell is left out, told "no combat use" (the first three) or its Reactions entry "not
+automated" whole (the other two). The drafts hold 455 more marked actions the books' data does
 not: 334 in 149 monsters it encodes without them (Detect Magic 81, Detect Thoughts 50, Scrying 26, Minor Illusion 26,
 ...), and 121 in 47 drafts with no rules file. Against the parser before (d) (`<scratchpad>/ooc/base`): 1,400 of 1,514
 drafts identical; 114 differ, by 134 actions that gain `outOfCombat: scene` and nothing else (Minor Illusion 51, Major
@@ -1287,6 +1288,27 @@ Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not aut
 
 Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
 may cast more than one of them), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
+
+## Book wording out of the parsers' patterns
+
+A deliberate difference from `ts-final`, with no change to what any book reads as. Some of the monster parsers'
+patterns (one-off traits and actions, reactions, legendary actions, riders, defences, area traits, boons, slaying
+saves, the older classes' title) and a few of their comments spelled out a book's sentence word for word. Each is cut
+down to the game terms, numbers and structure it keys on, with the wording between them a free span (`[^.]*?`, `[^.]+`)
+under the same captures and anchors; the comments tell the shape in made-up words. The TypeScript importer keeps its
+patterns until its stage 8 removes it.
+
+Checked over every book in `books` with a saved page or library (32 pages, 33 libraries): `library`, `extract`, `parse`
+of all nine kinds from each page and from each library, and `split` of each of the 10 spell texts, 659 steps a side on a copy of the
+shelf, before and after: every exit code, message and file written byte-identical (21,882 files, manifests equal).
+
+The fixtures that had to repeat those sentences (`oneoffs/`, `reactions/entries.json`, `monsters/traits.json`,
+`readers/attacks.json`, `pages/ember-bestiary.html`, `shapes.json`'s inputs) are rewritten in made-up words that still
+read the same, and a few book names in them (a feat, two spells, three monster traits) are made-up ones. Every Kotlin
+read is unchanged but the renamed names and the rewritten text echoed in `monsters/ember-bestiary.*` and `shapes.json`.
+Where an expected read came from the oracle, the frozen TypeScript, still keyed on the book's words, may read the new
+wording otherwise; the expected value stays the Kotlin read. The oracle scripts under `oracle/` are not edited, so
+`printings.ts` and `shapes.ts` still name the old inputs.
 
 ## Next
 
