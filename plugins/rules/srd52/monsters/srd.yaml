@@ -1798,6 +1798,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Constrict
           maxSize: large
         resolution:
           kind: save
@@ -21392,6 +21393,9 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
+    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
+    # worm dies (the accepted swallow exception).
     - name: Swallow
       activation:
         cost:
@@ -21402,6 +21406,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: large
         resolution:
           kind: save
@@ -22672,6 +22677,9 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
+    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
+    # remorhaz dies (the accepted swallow exception).
     - name: Swallow
       activation:
         cost:
@@ -22682,6 +22690,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: large
         resolution:
           kind: save
