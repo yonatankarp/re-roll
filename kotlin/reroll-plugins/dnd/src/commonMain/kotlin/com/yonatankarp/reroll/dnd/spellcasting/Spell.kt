@@ -278,7 +278,8 @@ class Spell(
                  * creature can shake it out of them when they are [shaken]; and damage that hurts it gives it the save
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
-                 * ending them all.
+                 * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
+                 * that one either.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -287,8 +288,11 @@ class Spell(
                     val shaken: Boolean = false,
                     val savesOnDamage: Boolean = false,
                     val breaksFree: Skill? = null,
+                    immuneWith: Map<Condition, Condition> = emptyMap(),
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
+
+                    val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
 
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
@@ -296,13 +300,15 @@ class Spell(
                         require(breaksFree == null || worse == null && !savesOnDamage) {
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
+                        require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
-                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree
+                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith
 
-                    override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree).hashCode()
+                    override fun hashCode(): Int =
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */

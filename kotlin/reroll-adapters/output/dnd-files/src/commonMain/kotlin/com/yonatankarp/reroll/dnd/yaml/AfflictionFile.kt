@@ -14,8 +14,9 @@ import com.yonatankarp.reroll.yaml.system.Values
  * each turn, as Hold Person's with nothing else ending it, as Sleep's ended by damage or by being shaken out of it, with
  * a worse condition on a second failure, or as Hideous Laughter's saved against again with Advantage when damage hurts,
  * and Prone it cannot end by standing ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own
- * check of a skill and its ability ([Afflicted.breaksFree]). Any other way a condition is given, lasts or ends is told
- * and does not play.
+ * check of a skill and its ability ([Afflicted.breaksFree]). A creature immune to the condition it is given
+ * [Afflicted.immuneWith] is not given it either. Any other way a condition is given, lasts or ends is told and does not
+ * play.
  */
 internal class Afflicted(
     val condition: Condition,
@@ -25,6 +26,7 @@ internal class Afflicted(
     val savesOnDamage: Boolean,
     val cantStand: Boolean,
     val breaksFree: Skill?,
+    val immuneWith: Condition?,
 ) : Failure
 
 internal fun Keys.afflicted(): Afflicted? {
@@ -37,6 +39,7 @@ internal fun Keys.afflicted(): Afflicted? {
     val cantStand = optional("cantStand", Values.trueOrFalse) == true
     val worse = optional("secondFailure", WORSE)
     val breaksFree = optional("escape", ESCAPE)
+    val immuneWith = optional("immuneWith", Values.oneOf(Words.conditions))
     val other = tells {
         notPlayed(
             "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",
@@ -57,7 +60,7 @@ internal fun Keys.afflicted(): Afflicted? {
         (!cantStand || condition == Condition.Prone) ||
         heldTillFree && breaksFree != null
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree)
+        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith)
     } else {
         null
     }
@@ -92,7 +95,8 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>): Afflicts? {
     val standing = pieces.none { it.cantStand } || Condition.Incapacitated in conditions
     val worseAlone = first.worse == null || pieces.size == 1
     if (!alike || !distinct || !standing || !worseAlone) return tellAt("onFail", "onFail")
-    return Afflicts(conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree)
+    val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
+    return Afflicts(conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith)
 }
 
 // A save again when damage hurts, with Advantage; one without it is told.

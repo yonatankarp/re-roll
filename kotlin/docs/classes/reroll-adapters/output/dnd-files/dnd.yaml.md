@@ -11,6 +11,7 @@ classDiagram
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
+        +immuneWith: Condition?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
