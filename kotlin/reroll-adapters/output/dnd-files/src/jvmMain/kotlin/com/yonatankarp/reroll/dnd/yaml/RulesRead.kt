@@ -56,7 +56,7 @@ sealed interface RulesRead {
             // World plugins' lore is read by no rule system, so a plugin is read as if it did not require one.
             val worlds = shelf(storage, roots).filter { it.kind == WORLD }.map { it.id }.toSet()
             val installed = catalog.installed.map { manifest ->
-                PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worlds })
+                PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worlds }, manifest.distribution)
             }
             val selected = when (val selection = Selection.of(installed, plugin, listOf(READ))) {
                 is Selection.Refused -> return Unchosen(selection.findings)

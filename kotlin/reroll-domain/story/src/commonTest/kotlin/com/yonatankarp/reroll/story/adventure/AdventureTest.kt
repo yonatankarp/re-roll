@@ -128,7 +128,7 @@ class AdventureTest {
                 Party(),
             )
         }
-        val dread = Clock(clockId("rising-dread"), 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))))
+        val dread = Clock(clockId("rising-dread"), 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))), label = "A count")
         val ghostMood = Variant(
             variantId("ghost-mood"),
             listOf(
@@ -164,7 +164,7 @@ class AdventureTest {
                     scene("doors-seal"),
                     scene("escape"),
                 ),
-                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")), null)),
+                listOf(Npc(npcId("caretaker"), -1, listOf(secretId("buried-letter")), null, name = "Someone", pronouns = "they/them", motive = "To get by.")),
                 listOf(faction("the-house", dread)),
                 listOf(
                     secret("buried-letter", "hallway", "cellar-door"),
