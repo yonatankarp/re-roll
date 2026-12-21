@@ -26447,8 +26447,6 @@
               type: force
           onHit: []
           onMiss: []
-    # shortcut: targets-near-each-other: Slow takes one target; the book's up to six must stand in a 40-foot Cube, and
-    # no field keeps six targets within one Cube, so six anywhere within 120 feet would be stronger.
     - name: Slow
       recharge: 5
       activation:
@@ -26456,9 +26454,13 @@
           - bonusAction
           - resource: recharge:slow
         targeting:
-          creatures: 1
+          area:
+            shape: cube
+            radius: 40
           range: 120
           side: enemy
+          choice: true
+          creatures: 6
         resolution:
           kind: save
           ability: wis
