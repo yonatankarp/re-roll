@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.dnd.yaml.DndWords
 import com.yonatankarp.reroll.importer.draft.Checked
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
@@ -53,8 +54,8 @@ internal fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Ch
         return Checked.Rejected(listOfNotNull(inner, "An encoding needs its targeting and resolution.", outer))
     }
     val probe = probeOf(slug, facts, encoding)
-    val refusals = refusalsOf(SPELLS, probe)
-    if (refusals.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + refusals)
+    val unread = creatureTypeProblems(encoding, "encoding") + toldInFormat(refusalsOf(SPELLS, probe), probe, baseRules(facts.description))
+    if (unread.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + unread)
     val shaped = shapedEncoding(probe, encoding)
     val problems = listOfNotNull(inner, outer) + sourceProblems(shaped, baseRules(facts.description), facts.range) +
         shapeProblems(shaped, facts.duration)
@@ -69,6 +70,42 @@ private fun probeOf(slug: String, facts: SpellFacts, encoding: Value.Mapping): V
     )
     val scaling = listOf("upcast", "cantrip").mapNotNull { name -> encoding[name]?.let { name to it } }
     return Value.Mapping(factsEntry(slug, facts, PROBE, emptyList()) + listOf("automation" to Value.Text("partial"), "activation" to activation) + scaling)
+}
+
+// D&D's reader's refusals of a probe, told as the model's format has them: dice the reader refuses that the spell's
+// [description] does not write are told as any such dice are, and the rest at their place under `encoding`, where the
+// probe's activation holds the format's targeting and resolution.
+private fun toldInFormat(refusals: List<String>, probe: Value.Mapping, description: String): List<String> = refusals.map { refusal ->
+    val path = refusal.substringBefore(": ")
+    val steps = path.split('.')
+    val at = steps.fold<String, Value?>(probe) { value, step ->
+        when (value) {
+            is Value.Mapping -> value[step]
+            is Value.Sequence -> step.toIntOrNull()?.let(value.items::getOrNull)
+            else -> null
+        }
+    }
+    val dice = (at as? Value.Text)?.text?.takeIf { steps.last() == "dice" }
+    when {
+        dice != null && dice.lowercase() !in description.lowercase() -> "The dice $dice don't appear in the spell's text."
+        steps.first() == "activation" -> "encoding.${refusal.removePrefix("activation.")}"
+        steps.first() in ENCODED -> "encoding.$refusal"
+        else -> refusal
+    }
+}
+
+// Each creature type under [value] that is not one of the rules' own, at its [path], as the format's schema refused it.
+private fun creatureTypeProblems(value: Value?, path: String): List<String> = when (value) {
+    is Value.Sequence -> value.items.flatMapIndexed { index, item -> creatureTypeProblems(item, "$path.$index") }
+    is Value.Mapping -> value.entries.flatMap { (key, child) ->
+        if (key == "creatureTypes" && child is Value.Sequence) {
+            child.items.withIndex().filter { (_, type) -> type is Value.Text && type.text !in DndWords.creatureTypes }
+                .map { (index) -> "$path.$key.$index: must be a lowercase creature type" }
+        } else {
+            creatureTypeProblems(child, "$path.$key")
+        }
+    }
+    else -> emptyList()
 }
 
 // The encoding as the format's first drafts were written: every default its schema fills and each map's keys in the

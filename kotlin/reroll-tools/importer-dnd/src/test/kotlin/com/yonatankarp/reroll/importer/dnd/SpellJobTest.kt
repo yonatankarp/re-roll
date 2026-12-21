@@ -3,7 +3,10 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.draft.Checked
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readJsonValue
+import com.yonatankarp.reroll.importer.draft.Verdict
 import java.io.File
+import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -61,6 +64,39 @@ class SpellJobTest {
 
         // When
         val actual = answers.map { SpellImportKind.job(glowBolt).validate(it) is Checked.Rejected }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a difference counts where its quote's words are in the text whatever its case and punctuation`() {
+        // Given
+        val glowBolt = SpellImportKind.split(fixtures.resolve("ember-spells.txt").readText()).first { it.slug == "glow-bolt" }
+        val verdict = readJsonValue("""{"differences":[{"quote":"On a hit, it takes 1d10 Radiant damage.","problem":"The hit is left out."}]}""")
+        val expected = Verdict.Problem("The hit is left out.")
+
+        // When
+        val actual = SpellImportKind.job(glowBolt).review.judge(verdict)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the model's schemas are the ones committed byte for byte`() {
+        // Given
+        val resource = { name: String -> checkNotNull(SpellImportKind::class.java.getResourceAsStream(name)).use { it.readBytes() } }
+        val expected = listOf(
+            "dff041237cf01e5f63c936d15cf1e36ce4b61d4ad0c4369910813525c6e5c057",
+            "45d9c13178c88725b1eeca58d1d62455d952080a2550981146931dceec2bcae0",
+        )
+
+        // When
+        val actual = listOf(
+            GZIPInputStream(resource("spell-draft-schema.json.gz").inputStream()).use { it.readBytes() },
+            resource("spell-verdict-schema.json"),
+        ).map { bytes -> MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } }
 
         // Then
         assertEquals(expected, actual)

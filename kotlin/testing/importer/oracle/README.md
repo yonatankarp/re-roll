@@ -39,6 +39,9 @@ sh encodings.sh $PWD $PWD/$F/encodings <scratch folder>
 node scrolls-model.ts $PWD $PWD/$F/scrolls-model
 node model-draft.ts $PWD $PWD/$F/model-draft <scratch folder>
 node described.ts $PWD $PWD/$F/model-draft
+R=../re-roll/kotlin/reroll-tools/importer-dnd/src/main/resources/com/yonatankarp/reroll/importer/dnd
+node model-schemas.ts | gzip -9 -n > $R/spell-draft-schema.json.gz
+node model-schemas.ts verdict > $R/spell-verdict-schema.json
 ```
 
 Run over the committed inputs, every output is identical to the committed fixture.
@@ -68,9 +71,8 @@ Run over the committed inputs, every output is identical to the committed fixtur
   `encodings.sh` runs it, with `SHOW=1`.
 - `described.ts` writes invented encodings with what the oracle's `describeEncoding` says of each
   (`model-draft/described.json`).
-- The model's schemas in `importer-dnd`'s resources come from the oracle's spell import kind:
-  `spell-draft-schema.json.gz` is `JSON.stringify(spellImportKind.modelSchema)` gzipped (`gzip -9 -n`), and
-  `spell-verdict-schema.json` is `JSON.stringify(spellImportKind.verification.schema)` with a line end.
+- `model-schemas.ts` prints the model's schemas in `importer-dnd`'s resources from the oracle's spell import kind
+  (`SpellJobTest` pins both by SHA-256).
 - `spell-schema.ts` writes the oracle's spell schema as data, the importer's `spell-schema.json`, which the port's
   lookup reads spells through.
 

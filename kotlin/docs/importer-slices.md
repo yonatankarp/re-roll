@@ -506,8 +506,8 @@ In the importer, naming no rule system:
 
 - `importer.model`: the port, `ModelClient` (`ModelRequest`: system prompt, prompt, JSON schema, tokens, temperature,
   seed; `ModelResponse`: text and finish reason), a model that cannot be asked throwing a `ModelFailure`; and its
-  adapter, `LlamaClient`, a llama-server's `/v1/chat/completions` asked with the request as `json_schema` response
-  format, strict, the first choice its answer (no content an empty answer, no reason `unknown`), a server off this
+  adapter, `LlamaClient`, a llama-server's `/v1/chat/completions` asked over HTTP/1.1 (no h2c upgrade asked) with the
+  request as `json_schema` response format, strict, any 2xx status a reply, the first choice its answer (no content an empty answer, no reason `unknown`), a server off this
   machine refused unless `allowRemote` (`isLoopbackUrl`: `127.0.0.1`, `localhost` or `[::1]`), one silent for 15
   minutes given up, and a reply refused when it is not JSON or no chat completion (a choice at least, each with a
   reason and a message whose content are text or null, and a count of the tokens taken).
@@ -519,22 +519,27 @@ In the importer, naming no rule system:
   each source no reviewed entry lends to when no encodings are given (`SourceRequest.encodings` null), and a source
   whose three attempts failed is told in its notes as `mechanics rejected after 3 attempts: <the last problems>`; a
   model that cannot be asked stops the run.
-- `importer.json`: `jsonValue`, an answer read as strict JSON (kotlinx-serialization-json, each number held to JSON's
-  own form, which that library does not check; a name given twice takes its last value in its first place, as
+- `importer.json`: `jsonValue`, an answer read as strict JSON, as `JSON.parse` reads it (kotlinx-serialization-json,
+  with what that library does not check held to JSON: each number to JSON's own form, `true`, `false` and `null` in
+  lower case only, and no control character written as it is inside a string; a name given twice takes its last value in its first place, as
   `JSON.parse` does), and `jsonLine`, a value on one line as `JSON.stringify` writes
   it.
 
 D&D's part, `spellJob`: the oracle's system prompt, examples, review system prompt and review prompt, verbatim (they
 hold no book text; the examples are the format's own); the prompt the spell's name, range, duration as one line of
 JSON and text; 500 tokens; an answer checked as an encoding written ahead of time in the model's format is
-(`checkEncoding`, slice 23: read by `dnd-files`, then the text and shape checks; mechanics written by hand are not the
-model's to give); the review, named `mechanics`, applying where the answer encodes something, shows the spell's rules
+(`checkEncoding`, slice 23: read by `dnd-files`, each creature type named in a `creatureTypes` one of the rules' own
+(`DndWords.creatureTypes`, as the oracle's schema refined it: `encoding.targeting.creatureTypes.0: must be a lowercase
+creature type`), the reader's refusals told at their place in the model's format (`encoding.…`, not the probe's
+`activation.…`) and dice it refuses that the text does not write told as such dice are (`The dice 1d7 don't appear in
+the spell's text.`), then the text and shape checks; mechanics written by hand are not the model's to give); the review, named `mechanics`, applying where the answer encodes something, shows the spell's rules
 before any higher-level slot or cantrip upgrade and the encoding in plain English (`describeEncoding`), and counts a
 difference only where its quote's words are in the spell's text (a verdict is exactly `{differences: [{quote,
 problem}]}`, three at most, else unreadable). The two schemas are the oracle's, committed as data and not rebuilt:
 the draft's, `spell-draft-schema.json.gz` (`JSON.stringify` of the oracle's model schema, 7.6 MB, its subschemas inlined
 as the oracle sent it, so gzipped: 221 KB; SHA-256 of the JSON `dff04123…c057`), and the verdict's,
-`spell-verdict-schema.json`.
+`spell-verdict-schema.json`. `SpellJobTest` pins both by the SHA-256 of their JSON (`dff04123…c057` and
+`45d9c131…cae0`), and the oracle's `model-schemas.ts` prints them again, byte for byte through `gzip -9 -n`.
 
 `draft --check --show` is the books skill's `SHOW=1`: each spell that passed told as its encoding plays (`<slug>
 [<automation>] <plain English>`, with ` upcast <json>` and ` cantrip <json>` where set, or `mechanics written by
@@ -549,7 +554,13 @@ Deliberate differences:
 - **A rejected answer's problems carry no path, only its colon.** The oracle told each schema issue after its path (`encoding: …`) and
   each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
   checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
-  where the reader refuses an answer its words differ from the schema library's, as in slice 23.
+  where the reader refuses an answer its words differ from the schema library's, as in slice 23, though each is told at
+  its place in the model's format (`: encoding.…: …`, where the oracle's had no colon before the path). Dice the
+  reader refuses (`1d7`, `99d99`, which the oracle's schema took) are told as dice the text does not write, as the
+  oracle told them, but the oracle then also ran its other checks against the text and the shapes on that answer,
+  where the port tells only the reader's refusals; dice the reader refuses that the text does write (a printed `1d7`)
+  are told as the reader's refusal. A scaling's dice (`addDice`), which the oracle's check of dice never read, stay
+  the reader's refusal.
 - **The review's prompt is made from the answer as checked**, the encoding shaped as slice 23 shapes it, where the
   oracle parsed the answer's text again with the same schema; the same encoding either way.
 - **What no import reads is left out**: the job's id, kind, spoiler terms and fallback (always none), a review that
@@ -577,10 +588,20 @@ the output and every request, 90, the prompts with the encodings in plain Englis
 `EncodingWordsTest` (eight invented encodings, every branch of the plain English, from the oracle's
 `describeEncoding`), `EncodingsCheckTest`'s `--show` over the book and the clean one (the books skill's script run with
 `SHOW=1` over the same setup as `encodings.sh`), `SpellJobTest` (mechanics written by hand taken ahead of time, never
-from a model, as the oracle's two checks say), and `DraftCommandTest`'s refusals. Mutation pass: of 26 planted
+from a model, as the oracle's two checks say; dice of a die the rules don't roll and creature types not the rules'
+own, told as the oracle told them; a verdict's quote matched by its words whatever its case and punctuation; the
+schemas' hashes), `ProvidedSpellTest` (refusals at their place in the format), and `DraftCommandTest`'s refusals. Mutation pass: of 26 planted
 defects 24 killed at once; the two survivors (a review cut off but JSON judged, and a model's answer with mechanics
 written by hand taken) are killed now by a review cut off after whole JSON among the scrolls' answers and by
 `SpellJobTest`, and a third planted after (a number not in JSON's form read) by `JsonValueTest`: 29 planted, 29 killed.
+An independent review then found four differences from the oracle (a creature type not the rules' own taken, dice the
+reader refuses told by the probe's path, literals in another case and raw control characters read as JSON, the schema
+pinned by no test), an h2c upgrade asked of the server, and two survivors (a quote matched by its letters in lower
+case, a status of 201 refused), each now with a test. The mutation check after: 15 planted (the two survivors, the
+HTTP version, four in `jsonValue`'s new checks, the creature type check and six in `toldInFormat`): 13 killed, two
+of them only by tests added for them (an escape that never ends, a scaling's refusal left at the probe's path); the
+two that survived (dice read from an amount as well as at their own path, and repeated problems dropped) were code no
+case needed, and are gone, so a die given twice is told twice, as the oracle told it.
 
 **Checked over the books** (replay): no recorded model answers exist in the books (`books/import`, `books/audit` and
 the save-book skill hold none), so the four books with spell encodings and a spell text (Heroes of Faerûn, the

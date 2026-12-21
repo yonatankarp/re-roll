@@ -66,6 +66,19 @@ class LlamaClientTest {
     }
 
     @Test
+    fun `a request is sent over HTTP 1 1 asking no upgrade and a reply under any status of success is read`() {
+        // Given
+        val reply = """{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}],"usage":{"completion_tokens":1}}"""
+        val expected = ModelResponse("{}", "stop") to null
+
+        // When
+        val actual = FakeLlamaServer(reply, status = 201).use { server -> LlamaClient(server.url).complete(aRequest) to server.upgrade }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a choice with no content or reason is an empty answer stopped for a reason unknown`() {
         // Given
         val reply = """{"choices":[{"finish_reason":null,"message":{"content":null}}],"usage":{"completion_tokens":0}}"""

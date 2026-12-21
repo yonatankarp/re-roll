@@ -36,7 +36,8 @@ class LlamaClient(
         require(allowRemote || isLoopbackUrl(baseUrl)) { "$baseUrl isn't on this machine; pass --allow-remote to send book text there" }
     }
 
-    private val http = HttpClient.newHttpClient()
+    // HTTP/1.1 as the oracle's fetch sent it, with no h2c upgrade asked of a server that speaks only that.
+    private val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
 
     override fun complete(request: ModelRequest): ModelResponse {
         val post = HttpRequest.newBuilder(URI.create("$baseUrl/v1/chat/completions"))

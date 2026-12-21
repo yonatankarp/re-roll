@@ -43,4 +43,17 @@ class JsonValueTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an escaped quote keeps its string open and a line break after it and outside strings is told apart`() {
+        // Given
+        val answers = listOf("[\"\\\"\",\n1]", "[\"\\\\\",\"a\nb\"]")
+        val expected = listOf("[\"\\\"\",1]", null)
+
+        // When
+        val actual = answers.map { jsonValue(it)?.let(::jsonLine) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
