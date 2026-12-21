@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.damage.DamageType.Thunder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Of Chromatic Orb's six types, the one a creature takes the most from: vulnerable before undefended before resisted
-// before immune or absorbed, the first written of equals.
+// Of Chromatic Orb's six types, the one a creature takes the most from: vulnerable before undefended before resisted and
+// vulnerable both before resisted before immune or absorbed, the first written of equals.
 
 private val ORB = listOf(Acid, Cold, Fire, Lightning, Poison, Thunder)
 
@@ -27,8 +27,14 @@ class DamagePickedTest {
             "immune to acid and cold, resisting lightning: fire" to
                 (DamageResponse(emptyList(), setOf(Lightning), emptySet(), setOf(Acid, Cold), emptySet()) to Fire),
             "immune to all six: the first" to (DamageResponse(emptyList(), emptySet(), emptySet(), ORB.toSet(), emptySet()) to Acid),
-            "resisting and vulnerable to fire counts it resisted: acid" to
+            "resisting and vulnerable to fire, below one undefended: acid" to
                 (DamageResponse(emptyList(), setOf(Fire), setOf(Fire), emptySet(), emptySet()) to Acid),
+            "resisting and vulnerable to acid, nothing against cold: cold" to
+                (DamageResponse(emptyList(), setOf(Acid), setOf(Acid), emptySet(), emptySet()) to Cold),
+            "resisting all six and vulnerable to fire, above the ones only resisted: fire" to
+                (DamageResponse(emptyList(), ORB.toSet(), setOf(Fire), emptySet(), emptySet()) to Fire),
+            "immune to acid, resisting cold and fire, vulnerable to fire: fire" to
+                (DamageResponse(emptyList(), setOf(Cold, Fire), setOf(Fire), setOf(Acid, Lightning, Poison, Thunder), emptySet()) to Fire),
             "resisting five, vulnerable to thunder: thunder" to
                 (DamageResponse(emptyList(), ORB.take(5).toSet(), setOf(Thunder), emptySet(), emptySet()) to Thunder),
         )

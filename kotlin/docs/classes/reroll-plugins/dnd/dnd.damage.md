@@ -9,6 +9,7 @@ classDiagram
     class `Damage` {
         +amount: Amount
         +type: DamageType
+        +types: List#lt;DamageType#gt;
     }
     class `DamageResponse` {
         +None: DamageResponse$
@@ -49,5 +50,5 @@ classDiagram
     `DamageTaken` <|.. `DamageTaken.Healed`
     `DamageTaken` <|.. `DamageTaken.Hurt`
     `DamageResponse` --> `DamageType` : absorbs, immunities, resistances, vulnerabilities
-    `Damage` --> `DamageType` : type
+    `Damage` --> `DamageType` : type, types
 ```
