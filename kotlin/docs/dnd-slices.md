@@ -9057,7 +9057,7 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   eligible near the first in that order. In a cube: the cube aimed row by row holding every pick and the most eligible,
   the first of equals; then those inside in `nextTarget`'s order. `castWorth` weighs a kept cast as the foes the caster
   would pick (`picksOf`), not the best in reach. Spells without `together` pick, weigh and draw as before.
-- Tests: `KeptNearTheFirstTest` (12), `KeptInACubeTest` (16), `SpellKeptTogetherReadTest` (12); `SpellSeen` shows
+- Tests: `KeptNearTheFirstTest` (12), `KeptInACubeTest` (20), `SpellKeptTogetherReadTest` (12); `SpellSeen` shows
   `together`.
 - Mutation (`<scratchpad>/s320-impl/run.py`, `mutants.py`, `mutants.log`): 32 planted in `KeptTogether.kt`, `TargetPicking.kt`, `Casting.kt`, `SpellWorth.kt`, `Spell.kt`,
   `AimFile.kt` and `SpellMaking.kt`, each run alone, kills counted in the three classes above; the controls passed.
@@ -9066,11 +9066,13 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   the guard was removed. The validator's pass then found five survivors (a chosen cube's range, the cover near the
   first, the cube's bounds one off on each axis, `creatures` told on a cube from the caster); the fix adds a test for
   each, and Total Cover from a cube's aim (`mutants2.py`, `mutants2.log`): 9 planted on the touched lines, all killed
-  (one after the bot's walled-cube case was added), controls passed.
+  (one after the bot's walled-cube case was added), controls passed. Re-validation then found cover measured
+  from the caster surviving (both cube checks and `unwalled`), as the walled fight hid each goblin from both; four cases
+  where the caster and the aim differ, for the offers and the bot, killed all 3 (`mutants3.py`, `mutants3.log`).
 - Saves: none new (the frames and choices are the existing ones). Parity, census, `DndBlackBoxPartsTest`: no shipped
   data writes either shape, so nothing plays differently:
   `SmartPlayParityTest` gains and loses no seed, the censuses and `DndBlackBoxPartsTest` pass unchanged. Full check
-  after merging main at 12143d60: 11007 tests, 4 skipped, 0 failed; after the fix, 11014 tests, 4 skipped, 0 failed.
+  after merging main at 12143d60: 11007 tests, 4 skipped, 0 failed; after the fix, 11014 tests, 4 skipped, 0 failed; after the cover cases, 11018 tests, 4 skipped, 0 failed.
 - Deliberate difference: the old rules let every one of Chain Lightning's and Slow's targets stand anywhere in range;
   the SRD keeps the bolts within 30 feet of the first and Slow's creatures inside one 40-foot Cube.
 - Owed: the data (books session: srd52 Chain Lightning restored with `within: 30` and `addTargets: 1`; Slow and the

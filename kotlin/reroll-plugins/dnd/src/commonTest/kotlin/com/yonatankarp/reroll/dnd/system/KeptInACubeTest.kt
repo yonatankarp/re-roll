@@ -21,6 +21,18 @@ private fun theWalledSnareFight() = anArena(
     terrain = walledOn(*(0..9).flatMap { listOf(Square(6, it), Square(7, it)) }.toTypedArray()),
 )
 
+// The wide snare's caster on 5,10 and a goblin on 5,5 behind a wall on row 8 from it, open to the squares round it.
+private fun theScreenedGoblin() = anArena(
+    aWizardKnowingOnly(WIDE_SNARE) to Square(5, 10), aGoblin() to Square(5, 5),
+    terrain = walledOn(Square(4, 8), Square(5, 8), Square(6, 8)),
+)
+
+// The wide snare's caster on 5,10 seeing goblins on 5,4 and 8,4, a wall two squares thick between them on rows 0 to 5.
+private fun theWallBetweenGoblins() = anArena(
+    aWizardKnowingOnly(WIDE_SNARE) to Square(5, 10), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(8, 4),
+    terrain = walledOn(*(0..5).flatMap { listOf(Square(6, it), Square(7, it)) }.toTypedArray()),
+)
+
 private fun theThreeGoblins() = theSnareFight(aGoblin(GOBLIN_3) to Square(9, 8))
 
 class KeptInACubeTest {
@@ -108,6 +120,57 @@ class KeptInACubeTest {
 
         // Then
         assertEquals("Not a choice of target now: +goblin-3", refused.message)
+    }
+
+    @Test
+    fun `a goblin behind a wall from the caster but open to a cube's aim in range is offered`() {
+        // Given
+        val fight = theScreenedGoblin()
+        val expected = listOf("+goblin", "back")
+
+        // When
+        val actual = fight.pickOptions(WIDE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rules count a goblin behind a wall from the caster but open to the cube's aim`() {
+        // Given
+        val fight = theScreenedGoblin()
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.thePlayersPicks(WIDE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin the caster sees but walled off from every aim of a cube holding the first is refused`() {
+        // Given
+        val fight = theWallBetweenGoblins()
+
+        // When
+        val refused = assertFailsWith<Refusal> { fight.answering(WIDE_SNARE, "+goblin-2", listOf(GOBLIN)) }
+
+        // Then
+        assertEquals("Not a choice of target now: +goblin-2", refused.message)
+    }
+
+    @Test
+    fun `the rules count no goblin the caster sees but walled off from the cube's aim`() {
+        // Given
+        val fight = theWallBetweenGoblins()
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.thePlayersPicks(WIDE_SNARE)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
