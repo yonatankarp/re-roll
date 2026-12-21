@@ -3789,8 +3789,9 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: true
+              shake: true
               endsOnDamage: false
               secondFailure:
                 condition: unconscious
@@ -4462,6 +4463,9 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: forcedMove
+              feet: 40
+              direction: away
             - kind: applyCondition
               condition: prone
               duration:
@@ -24223,12 +24227,19 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            # shortcut: the Paralyzed of a second failure lasts to the end of the target's next turn, with no further
+            # saves; the book repeats the save at the end of each of its turns for up to 1 minute (weaker).
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
-              repeatSave: false
+                until: itsNextTurnEnd
+              repeatSave: true
               endsOnDamage: false
+              secondFailure:
+                condition: paralyzed
+                duration:
+                  until: itsNextTurnEnd
+                endsOnDamage: false
           onSuccess: []
   text: |-
     Large Dragon (Metallic), Lawful Good
@@ -30575,6 +30586,7 @@
               type: lightning
           onHit: []
           onMiss: []
+    # shortcut: Consume Life's 10 (3d6) Hit Points regained on a kill are left out (weaker).
     - name: Consume Life
       activation:
         cost:
@@ -30762,7 +30774,14 @@
                   base: 3
                   add: []
               type: piercing
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: advantage
+                on: attacksAgainst
+                once: true
+              duration:
+                until: yourNextTurnStart
           onMiss: []
   text: |-
     Large Fey, Neutral Evil
@@ -30859,6 +30878,8 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: maxhp-drain-hit: Life Drain's Hit Point maximum loss by the damage taken is left out (weaker): no field
+    # drains it on an attack's hit.
     - name: Life Drain
       activation:
         cost:
@@ -31027,6 +31048,8 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
+    # Charge (its Speed or Burrow Speed straight toward an enemy it can sense) plays as a Bonus Action Dash, which may go
+    # in any direction (stronger than printed): held because reroll-plugins/dnd's SrdMonsters pins this Dash.
     - kind: bonusTactics
       tactics:
         - dash
