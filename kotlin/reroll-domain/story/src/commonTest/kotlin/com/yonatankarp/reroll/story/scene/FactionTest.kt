@@ -22,7 +22,7 @@ class FactionTest {
     fun `keeps its clocks when the callers list changes`() {
         // Given
         val clocks = mutableListOf(clock("dread"), clock("tide"))
-        val house = Faction(Faction.Id(slug("house")), clocks)
+        val house = Faction(Faction.Id(slug("house")), clocks, name = "A side", goal = "To have its way.")
         val expected =
             listOf(UnknownReference(Reference.Clock(clockId("dusk")), ReferenceOrigin.InScene(sceneId("hall"))))
 

@@ -147,6 +147,7 @@ classDiagram
         +flaws: List#lt;Flaw#gt;
     }
     class `ManifestRead.World` {
+        +distribution: Distribution
         +id: PluginId
     }
     class `ManifestRead.Written` {

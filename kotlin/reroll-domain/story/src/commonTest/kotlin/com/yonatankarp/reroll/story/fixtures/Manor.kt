@@ -26,12 +26,14 @@ internal fun manor(
                 clue("attic", "A page under the bed"), clue("hall", "Ash in the grate"),
                 clue("hall", "A torn envelope"),
             ),
+            truth = "What is so.",
         ),
         Secret(
             secretId("knock"),
             listOf(
                 clue("cellar", "Scratches on the door"), clue("cellar", "A draught"), clue("attic", "A loose board"),
             ),
+            truth = "What is so.",
         ),
     ),
 ): Adventure<Nothing, Nothing, D6Check, D6Encounter> = built(
@@ -51,14 +53,16 @@ internal fun manor(
                         threshold(2, adjustResource("oil", -1)),
                         threshold(5, advance("tide")),
                     ),
+                    label = "A count",
                 ),
-                Clock(clockId("tide"), 3, listOf(threshold(1, setFlag("wet")), threshold(3, goto("cellar")))),
+                Clock(clockId("tide"), 3, listOf(threshold(1, setFlag("wet")), threshold(3, goto("cellar"))), label = "A count"),
             ),
             faction(
                 "sea",
                 Clock(
                     clockId("dusk"), 1,
                     listOf(threshold(1, setFlag("dim"), setFlag("dim"), adjustResource("food", -1))),
+                    label = "A count",
                 ),
             ),
         ),

@@ -101,10 +101,10 @@ internal fun caravan(
             ),
         ),
         listOf(
-            Npc(npcId("guide"), 1, emptyList(), foe("guide")),
-            Npc(npcId("cook"), 0, emptyList(), null),
-            Npc(npcId("porter"), 0, emptyList(), foe("guide")),
-            Npc(npcId("rival"), -1, emptyList(), foe("rival")),
+            Npc(npcId("guide"), 1, emptyList(), foe("guide"), name = "Someone", pronouns = "they/them", motive = "To get by."),
+            Npc(npcId("cook"), 0, emptyList(), null, name = "Someone", pronouns = "they/them", motive = "To get by."),
+            Npc(npcId("porter"), 0, emptyList(), foe("guide"), name = "Someone", pronouns = "they/them", motive = "To get by."),
+            Npc(npcId("rival"), -1, emptyList(), foe("rival"), name = "Someone", pronouns = "they/them", motive = "To get by."),
         ),
         listOf(
             faction(
@@ -115,6 +115,7 @@ internal fun caravan(
                         Clock.Threshold(1, effects(lure("scout"))),
                         Clock.Threshold(2, effects(setFlag("hunted"), lure("chief"))),
                     ),
+                    label = "A count",
                 ),
             ),
         ),

@@ -118,7 +118,7 @@ internal fun ford(
             place("road", "The road beyond."),
         ),
         listOf(npcAt("keeper", 0)),
-        listOf(faction("river", Clock(clockId("flood"), 3, emptyList()))),
+        listOf(faction("river", Clock(clockId("flood"), 3, emptyList(), label = "A count"))),
         emptyList(), emptyList(), beats, encounters,
         Party(),
     ),

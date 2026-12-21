@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.Variant
 
-private fun secret(id: String, vararg clues: Pair<String, String>) =
-    Secret(Secret.Id(slug(id)), clues.map { (scene, text) -> Clue(sceneId(scene), text) })
+private fun secret(id: String, truth: String, vararg clues: Pair<String, String>) =
+    Secret(Secret.Id(slug(id)), clues.map { (scene, text) -> Clue(sceneId(scene), text) }, truth = truth)
 
 private val DREAD = Clock.Id(slug("rising-dread"))
 
@@ -78,22 +78,26 @@ val hauntedHouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
             Npc(
                 Npc.Id(slug("caretaker")), -1, listOf(Secret.Id(slug("buried-letter"))),
                 requireNotNull(ContentId.parse("d6-base:foe/ghost")),
+                name = "Mrs. Hale", pronouns = "she/her", motive = "Keep the cellar locked until the winter is over.",
             ),
         ),
         listOf(
             Faction(
                 Faction.Id(slug("the-house")),
-                listOf(Clock(DREAD, 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))))),
+                listOf(Clock(DREAD, 3, listOf(Clock.Threshold(3, effects(goto("doors-seal")))), label = "Rising dread")),
+                name = "The House", goal = "Keep whoever enters from ever leaving.",
             ),
         ),
         listOf(
             secret(
                 "buried-letter",
+                "The caretaker sealed the cellar to protect the town.",
                 "hallway" to "Fresh mortar dust on the caretaker's sleeves.",
                 "cellar-door" to "The lock was fitted from the outside.",
             ),
             secret(
                 "what-knocks",
+                "The thing behind the cellar door is the caretaker's drowned brother.",
                 "cellar-door" to "The knocking follows the rhythm of an old sailors' song.",
                 "footsteps-above" to "Wet footprints that stop at the cellar door.",
             ),

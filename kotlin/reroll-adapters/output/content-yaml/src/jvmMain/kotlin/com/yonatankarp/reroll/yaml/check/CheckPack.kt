@@ -107,7 +107,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         plugin.manifest.requires.filter { it.plugin.value in worldIds }.forEach { tell(PackFinding.NeedsWorld(plugin.manifest.id, it.plugin)) }
     }
     val installed = catalog.installed.map { manifest ->
-        PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worldIds })
+        PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worldIds }, manifest.distribution)
     }
     for (plugin in checked) {
         val id = plugin.manifest.id

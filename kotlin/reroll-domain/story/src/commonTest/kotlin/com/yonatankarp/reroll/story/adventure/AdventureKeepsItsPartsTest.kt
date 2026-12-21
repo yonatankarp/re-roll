@@ -59,6 +59,7 @@ class AdventureKeepsItsPartsTest {
             Secret(
                 secretId("letter"),
                 listOf(clue("hall", "Ash in the grate"), clue("attic", "A page under the bed")),
+                truth = "What is so.",
             ),
         )
         val scenes = mutableListOf(scene("hall", choice(goto("attic"), label = "Climb")), scene("attic"))
@@ -80,7 +81,7 @@ class AdventureKeepsItsPartsTest {
         npcs += npcAt("crow", 3)
         resources[resourceId("gold")] = 9
         resources[resourceId("food")] = 1
-        secrets[0] = Secret(secretId("letter"), listOf(clue("hall", "Swapped"), clue("attic", "Swapped too")))
+        secrets[0] = Secret(secretId("letter"), listOf(clue("hall", "Swapped"), clue("attic", "Swapped too")), truth = "What is so.")
         scenes[0] = scene("hall", choice(goto("attic"), label = "Swapped"), choice(goto("attic")))
         scenes += scene("cellar")
         val story = adventure.begin()

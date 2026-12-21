@@ -21,6 +21,7 @@ class PluginManifestTest {
             CaretRange.of("^1"),
             SystemRequirement(PluginId.of("rules"), CaretRange.of("^1")),
             requires,
+            distribution = Distribution.Shipped,
         )
         val expected = listOf(itself, base, again)
 
