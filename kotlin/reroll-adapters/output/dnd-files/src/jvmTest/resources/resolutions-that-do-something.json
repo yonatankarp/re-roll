@@ -1,0 +1,118 @@
+{
+ "an attack only healing on a miss": {
+  "resolution": {
+   "kind": "attack",
+   "attack": {
+    "type": "spell"
+   },
+   "damage": [],
+   "onHit": [],
+   "onMiss": [
+    {
+     "kind": "heal",
+     "amount": {
+      "dice": "1d4"
+     }
+    }
+   ]
+  },
+  "out": true
+ },
+ "a save only grappling": {
+  "resolution": {
+   "kind": "save",
+   "ability": "str",
+   "damage": [],
+   "onFail": [
+    {
+     "kind": "applyCondition",
+     "condition": "grappled"
+    }
+   ],
+   "onSuccess": []
+  },
+  "out": false
+ },
+ "a save only deafening": {
+  "resolution": {
+   "kind": "save",
+   "ability": "con",
+   "damage": [],
+   "onFail": [
+    {
+     "kind": "applyCondition",
+     "condition": "deafened"
+    }
+   ],
+   "onSuccess": []
+  },
+  "out": false
+ },
+ "a save only frightening on a success": {
+  "resolution": {
+   "kind": "save",
+   "ability": "wis",
+   "damage": [],
+   "onFail": [],
+   "onSuccess": [
+    {
+     "kind": "applyCondition",
+     "condition": "frightened"
+    }
+   ]
+  },
+  "out": true
+ },
+ "an automatic clearing exhaustion": {
+  "resolution": {
+   "kind": "automatic",
+   "damage": [],
+   "effects": [
+    {
+     "kind": "exhaustion",
+     "clear": true
+    }
+   ]
+  },
+  "out": true
+ },
+ "an automatic giving exhaustion": {
+  "resolution": {
+   "kind": "automatic",
+   "damage": [],
+   "effects": [
+    {
+     "kind": "exhaustion"
+    }
+   ]
+  },
+  "out": false
+ },
+ "an automatic dealing damage": {
+  "resolution": {
+   "kind": "automatic",
+   "damage": [
+    {
+     "amount": {
+      "dice": "1d4"
+     },
+     "type": "fire"
+    }
+   ],
+   "effects": []
+  },
+  "out": true
+ },
+ "an automatic only telling": {
+  "resolution": {
+   "kind": "automatic",
+   "damage": [],
+   "effects": [
+    {
+     "kind": "light"
+    }
+   ]
+  },
+  "out": false
+ }
+}
