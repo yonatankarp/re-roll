@@ -3,7 +3,8 @@
 The importer turns a book the owner bought into rules files: its saved page into a library of sections, the sections
 into drafts, the drafts into approved rules. The TypeScript importer (`npm run import`, `import:world`, `import:eval`,
 `app/cli/webp.ts`) is the oracle and is frozen. The port plan, with the inventory, the slices, the parity method and the
-risks, is `audit/importer-port-plan.md` in the books repository, since it measures the books; this page records what
+risks, was `audit/importer-port-plan.md` in the books repository (in its history before cc217d6f); what is still open of it
+is on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7906550096). This page records what
 each slice built and every deliberate difference, so no Kotlin source has to.
 
 Expected values in tests come from the TypeScript at the tag `ts-final` (cc1526809), which keeps it after the
@@ -68,7 +69,7 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
     pair where JavaScript takes one unit, and under `m` the `^` written as a look-behind can match between the two
     halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
-    `audit/importer-review-0-1.md`). Book pages carry few characters outside the BMP, and the parity run will show
+    `audit/importer-review-0-1.md`, in its history before cc217d6f). Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.
   - Every one of the 723 distinct patterns in the TypeScript importer, D&D's import code and `yaml`'s stringify was
     compiled through it once: all but the five with `u` compile.
@@ -437,7 +438,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
     tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
     with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
-  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, compared
+  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, in its history before cc217d6f, compared
     30,000 random patterns with the flavour and found 89 accepted ones read apart): a count of two or more over a part
     that can match nothing (Java does not go back into an earlier empty repetition, so `{0}` and `{1}` alone are
     kept), a back reference to a repeated group or from inside its own group (the flavour clears a repeated group's
@@ -499,7 +500,7 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
 
 ### The review of slices 14 to 16, fixed
 
-Books `audit/importer-review-14-16.md`. Beside the five shapes JsRegex now refuses and the narrowed seam above:
+Books `audit/importer-review-14-16.md`, in its history before cc217d6f. Beside the five shapes JsRegex now refuses and the narrowed seam above:
 
 - **Deliberate difference: a block whose ability scores are not all numbers is left out.** The oracle reads a block
   whose Dexterity is a dash and that prints no Initiative with NaN for both, and the Kotlin port threw writing the
