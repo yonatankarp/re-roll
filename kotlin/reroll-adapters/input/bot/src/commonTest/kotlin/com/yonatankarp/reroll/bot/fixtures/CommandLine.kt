@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.bot.fixtures
 
+import com.yonatankarp.reroll.application.port.input.play.TryChoice
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
@@ -25,10 +26,11 @@ internal fun ranWith(
     replays: ReplayRun = ReplaysTheSame,
     tactics: SuggestAnswer = Suggesting(emptyMap()),
     bands: List<DefeatBand> = emptyList(),
+    tryChoice: TryChoice? = null,
 ): Ran {
     val out = mutableListOf<String>()
     val err = mutableListOf<String>()
-    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics, bands).run(args.toList(), out::add, err::add)
+    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics, bands, tryChoice).run(args.toList(), out::add, err::add)
     return Ran(out, err, code)
 }
 

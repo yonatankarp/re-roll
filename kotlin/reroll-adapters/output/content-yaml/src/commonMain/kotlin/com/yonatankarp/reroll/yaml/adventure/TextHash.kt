@@ -10,7 +10,7 @@ private val SPACES = Regex("[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\
  * together and none at either end, in lower-case hexadecimal, so a text changed is a new recording and an unchanged
  * one is found by its text alone.
  */
-internal fun textHash(text: String): String {
+fun textHash(text: String): String {
     val input = text.replace(SPACES, " ").trim(' ')
     var h1 = 0xDEADBEEF.toInt()
     var h2 = 0x41C6CE57

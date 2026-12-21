@@ -4,6 +4,9 @@ plugins {
 
 kotlin {
     sourceSets {
+        jvmMain.dependencies {
+            implementation(libs.kotlinx.serialization.json)
+        }
         commonMain.dependencies {
             // What is read is the kernel's plugin manifests and content, and the story's adventures, and what is
             // opened is a run of one, through the application's port ContentSource. Only the ports are read, never

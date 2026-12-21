@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.application.usecase.SuggestAnswerService
+import com.yonatankarp.reroll.application.usecase.TryChoiceService
 import com.yonatankarp.reroll.bot.BotCommandLine
 import com.yonatankarp.reroll.bot.DefeatBand
 import java.nio.file.Path
@@ -16,7 +17,7 @@ import kotlin.system.exitProcess
  * prefix, its tactics under `--smart` the rule system's own, and `--check` holding them to [bands].
  */
 fun botCommandLine(content: ContentSource, bands: List<DefeatBand> = emptyList()): BotCommandLine =
-    BotCommandLine(ListAdventuresService(content), { StartRunService(content, NumberedSeeds(it), autosave = null) }, AnswerDecisionService(autosave = null), ReplayRunService, SuggestAnswerService, bands)
+    BotCommandLine(ListAdventuresService(content), { StartRunService(content, NumberedSeeds(it), autosave = null) }, AnswerDecisionService(autosave = null), ReplayRunService, SuggestAnswerService, bands, TryChoiceService)
 
 /** The random bot over the d6 packs, run from the repository's folder: `[runs] [adventure] [--seed-prefix=<prefix>]`. */
 fun main(args: Array<String>) {
