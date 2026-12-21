@@ -19,8 +19,9 @@ import java.util.BitSet
  * Flags are `g`, `i`, `m`, `s` and `u`. The `g` flag is not the pattern's but [replace]'s: with it every match is
  * replaced, without it the first. What the flavour has and is not used here is refused rather than read another way:
  * the `y`, `d` and `v` flags, `i` with `u`, a back reference under `i` or past `\9`, an octal escape, a `\c` without a
- * letter, a `\p` naming anything but a general category, a group name that is not ASCII letters and digits, and a
- * group that may repeat more than once with a capturing group inside it.
+ * letter, a `\p` naming anything but a general category, a group name that is not ASCII letters and digits, a
+ * group that may repeat more than once with a capturing group inside it, and a part that can match nothing counted
+ * other than exactly (the flavour refuses a repetition past the least count that matches nothing; Java takes it).
  */
 class JsRegex(source: String, flags: String = "") {
     private val global = 'g' in flags
@@ -195,19 +196,66 @@ private class Translation(
 
     // Each group open, by depth: whether a back reference names it, closed with its marker, whether it captures, and
     // whether a group inside it does.
-    private class Open(val referenced: Boolean, val capturing: Boolean, var holdsCapture: Boolean = false)
+    private class Open(val referenced: Boolean, val capturing: Boolean, val number: Int?, var holdsCapture: Boolean = false) {
+        val captures = mutableListOf<Int>()
+    }
+
+    // The groups a quantifier repeats, and the groups back references name, checked once the whole pattern is read.
+    private val repeated = mutableSetOf<Int>()
+    private val referencedNumbers = mutableListOf<Int>()
 
     private val opened = ArrayDeque<Open>()
     private var written = 0
+
+    // Whether what is read so far can match nothing: by depth, the alternative being read and whether an earlier
+    // alternative can; the atom read last, until a count or the next atom settles it; and whether a count was the last
+    // thing read, so that a "?" after it makes it lazy rather than counting again.
+    private class Level(val lookaround: Boolean, val negative: Boolean = false, val behind: Boolean = false) {
+        var alternative = true
+        var earlierAlternative = false
+    }
+
+    private val levels = ArrayDeque<Level>().apply { addLast(Level(lookaround = false)) }
+    private var pending: Boolean? = null
+    private var counted = false
+
+    private fun settle() {
+        pending?.let { levels.last().alternative = levels.last().alternative && it }
+        pending = null
+        counted = false
+    }
+
+    private fun atom(matchesNothing: Boolean) {
+        settle()
+        pending = matchesNothing
+    }
+
+    // A count of [least] to [most] (null for no end) on the atom before it. The flavour refuses a repetition past the
+    // least that matches nothing, where Java takes it, so an atom that can match nothing may only be counted exactly.
+    private fun counting(least: Int, most: Int?) {
+        val atom = pending
+        if (atom != null) {
+            require(!atom || (most == least && least <= 1)) { "A repeated part can match nothing, which the flavour refuses to repeat: $source" }
+            pending = atom || least == 0
+        }
+        counted = true
+        // The flavour matches a lookbehind of any length; Java's must have a bound, and reads some without one apart.
+        require(most != null || levels.none { it.behind }) { "A lookbehind of no bound: $source" }
+    }
 
     val pattern: String
 
     init {
         while (index < source.length) step()
+        // The flavour clears a repeated group's capture at each repetition and reverts one it backtracks out of, where
+        // Java keeps it, so a back reference to a repeated group reads apart.
+        require(referencedNumbers.none { it in repeated }) { "A back reference to a repeated group: $source" }
         pattern = out.toString()
     }
 
     private fun close() {
+        settle()
+        val level = if (levels.size > 1) levels.removeLast() else null
         val group = opened.removeLastOrNull()
         out.append(if (group?.referenced == true) ")())" else ")")
         if (group == null) return
@@ -215,7 +263,20 @@ private class Translation(
         require(!(group.holdsCapture && repeatsMoreThanOnce())) {
             "A group that may repeat holds a capture, cleared at each repetition only in the flavour: $source"
         }
-        opened.lastOrNull()?.let { it.holdsCapture = it.holdsCapture || group.capturing || group.holdsCapture }
+        val inside = group.captures + listOfNotNull(group.number)
+        if (isCounted()) repeated += inside
+        opened.lastOrNull()?.let {
+            it.holdsCapture = it.holdsCapture || group.capturing || group.holdsCapture
+            it.captures += inside
+        }
+        if (level != null) pending = level.lookaround || level.alternative || level.earlierAlternative
+    }
+
+    // Whether a quantifier other than an exact count of one follows at the cursor.
+    private fun isCounted(): Boolean = when (source.getOrNull(index)) {
+        '*', '+', '?' -> true
+        '{' -> Regex("""\{(\d+)(,\d*)?}""").matchAt(source, index)?.let { it.value != "{1}" } == true
+        else -> false
     }
 
     // Whether the quantifier at the cursor lets the atom before it match more than once.
@@ -236,6 +297,8 @@ private class Translation(
     // the marker after it.
     private fun backReference(number: Int) {
         require(!ignoreCase) { "A back reference under the i flag: $source" }
+        require(opened.none { it.number == number }) { "A back reference from inside its own group: $source" }
+        referencedNumbers += number
         val java = groups.java[number - 1]
         val marker = checkNotNull(groups.marker[number - 1]) { "A back reference with no marker: $source" }
         out.append("(?:\\").append(java).append("|(?!\\").append(marker).append("))")
@@ -244,22 +307,66 @@ private class Translation(
     private fun step() {
         when (val char = source[index++]) {
             '\\' -> escape()
-            '[' -> characterClass()
-            '.' -> out.append(dot)
-            '^' -> out.append(start)
-            '$' -> out.append(end)
-            '(' -> group()
+            '[' -> {
+                atom(matchesNothing = false)
+                characterClass()
+            }
+            '.' -> {
+                atom(matchesNothing = false)
+                out.append(dot)
+            }
+            '^' -> {
+                atom(matchesNothing = true)
+                out.append(start)
+            }
+            '$' -> {
+                atom(matchesNothing = true)
+                out.append(end)
+            }
+            '(' -> {
+                settle()
+                group()
+            }
             ')' -> close()
-            '{' -> out.append(count() ?: "\\{")
-            '}' -> out.append("\\}")
-            ']' -> out.append("\\]")
-            '*', '+', '?', '|' -> out.append(char)
-            else -> literal(char.code)
+            '{' -> count()?.let { out.append(it) } ?: run {
+                atom(matchesNothing = false)
+                out.append("\\{")
+            }
+            '}', ']' -> {
+                atom(matchesNothing = false)
+                out.append('\\').append(char)
+            }
+            '*' -> {
+                counting(0, null)
+                out.append(char)
+            }
+            '+' -> {
+                counting(1, null)
+                out.append(char)
+            }
+            '?' -> {
+                // After a count, it makes the count lazy.
+                if (counted) counted = false else counting(0, 1)
+                out.append(char)
+            }
+            '|' -> {
+                settle()
+                levels.last().earlierAlternative = levels.last().earlierAlternative || levels.last().alternative
+                levels.last().alternative = true
+                out.append(char)
+            }
+            else -> {
+                atom(matchesNothing = false)
+                literal(char.code)
+            }
         }
     }
 
     private fun escape() {
         val char = source.getOrNull(index++) ?: throw IllegalArgumentException("A pattern ends in a backslash: $source")
+        // A word boundary and a back reference can match nothing; any other escape matches one character.
+        val reference = (char in '1'..'9' && char.digitToInt() <= groups.java.size) || char == 'k'
+        atom(matchesNothing = char == 'b' || char == 'B' || reference)
         when (char) {
             'd', 'D', 'w', 'W' -> out.append('\\').append(char)
             'b' -> out.append("(?:(?<=$WORD)(?!$WORD)|(?<!$WORD)(?=$WORD))")
@@ -344,7 +451,12 @@ private class Translation(
         val capturing = source.getOrNull(index) != '?' || (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!'))
         val referenced = capturing && groups.marker[written] != null
         if (capturing) written += 1
-        opened.addLast(Open(referenced, capturing))
+        // A capture from a failed attempt leaks out of a negative lookaround in Java, and the flavour reads a
+        // lookbehind right to left, greedily, where Java tries the shortest first.
+        require(!capturing || levels.none { it.negative || it.behind }) { "A capture inside a negative lookaround or a lookbehind: $source" }
+        opened.addLast(Open(referenced, capturing, if (capturing) written else null))
+        val lookaround = listOf("?=", "?!", "?<=", "?<!").firstOrNull { source.startsWith(it, index) }
+        levels.addLast(Level(lookaround != null, lookaround == "?!" || lookaround == "?<!", lookaround?.startsWith("?<") == true))
         if (referenced) out.append("(?:")
         if (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!')) {
             val close = source.indexOf('>', index)
@@ -354,7 +466,10 @@ private class Translation(
             out.append("(?").append(bracketed)
             index = close + 1
         } else {
-            out.append('(')
+            // A group's kind is read here, so that its question mark is not read as a count.
+            val kind = lookaround ?: "?:".takeIf { source.startsWith(it, index) }.orEmpty()
+            out.append('(').append(kind)
+            index += kind.length
         }
     }
 
@@ -372,6 +487,8 @@ private class Translation(
         val body = if (close == -1) null else source.substring(index, close)
         if (body == null || !Regex("""\d+(,\d*)?""").matches(body)) return null
         index = close + 1
+        val least = body.substringBefore(',').toInt()
+        counting(least, if (',' in body) body.substringAfter(',').toIntOrNull() else least)
         return "{$body}"
     }
 

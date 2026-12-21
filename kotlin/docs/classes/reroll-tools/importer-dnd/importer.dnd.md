@@ -6,16 +6,54 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `ActionReader` {
+        <<interface>>
+        +read(text: String, left: List#lt;String#gt;)* ParsedAction?
+    }
+    class `BookHeading` {
+        <<data>>
+        +attributes: String
+        +end: Int
+        +id: String
+        +start: Int
+        +tag: Int
+        +title: String
+    }
+    class `Boon` {
+        +effects: List#lt;Value#gt;
+        +left: List#lt;String#gt;
+        +targeting: Value
+    }
+    class `Caster` {
+        +dc: Double?
+        +mod: Double?
+        +toHit: Double?
+    }
+    class `DndImportSystem` {
+        <<object>>
+        +accepts(folder: String, entry: Value) Boolean
+        +id: String
+        +parsers: Map#lt;String, HtmlParser#gt;
+    }
     class `Elsewhere` {
         <<data>>
         +book: String
         +file: String
         +heading: String
     }
+    class `EntryOption` {
+        +name: String
+        +text: String
+    }
     class `Granting` {
         +id: String
         +levels: List#lt;List#lt;String#gt;#gt;
         +ofClass: String?
+    }
+    class `Guard` {
+        +effect: Value.Mapping
+        +left: String?
+        +melee: Boolean
     }
     class `ImportCommand` {
         <<enum>>
@@ -49,6 +87,14 @@ classDiagram
         +flags: Set#lt;String#gt;
         +options: Map#lt;String, String#gt;
     }
+    class `Legendary` {
+        +fields: List#lt;Pair#lt;String, Value#gt;#gt;
+        +notes: List#lt;String#gt;
+    }
+    class `LegendaryAction` {
+        +activation: Value.Mapping
+        +left: List#lt;String#gt;
+    }
     class `LinkRef` {
         <<data>>
         +book: String?
@@ -61,12 +107,55 @@ classDiagram
         +named: Function1#lt;String, String?#gt;
         +people: List#lt;Pair#lt;String, String#gt;#gt;
     }
+    class `Move` {
+        +feet: Double
+        +movement: Double
+        +others: Boolean
+        +rest: String
+    }
+    class `OneOff` {
+        +actions: List#lt;Value#gt;
+        +notes: List#lt;String#gt;
+        +passives: List#lt;Value#gt;
+    }
+    class `OwnEffect` {
+        +effect: Value.Mapping
+        +left: List#lt;String#gt;
+    }
+    class `Paragraph` {
+        +attributes: String
+        +inner: String
+    }
+    class `ParsedAction` {
+        +fields: Value.Mapping
+        +resolution: Value.Mapping
+        +targeting: Value
+    }
+    class `ParticularActions` {
+        +actions: List#lt;Value.Mapping#gt;
+        +left: List#lt;String#gt;
+    }
     class `Placed` {
         +body: String
         +entity: String?
         +file: String
         +level: Int
         +text: String
+    }
+    class `ReadReaction` {
+        +left: List#lt;String#gt;
+        +resolution: Value.Mapping
+        +targeting: Value
+        +trigger: Value.Mapping
+    }
+    class `ReadSave` {
+        +left: List#lt;String#gt;
+        +resolution: Value.Mapping
+        +targeting: Value
+    }
+    class `Readers` {
+        +attack: ActionReader
+        +save: ActionReader
     }
     class `Rel` {
         <<enum>>
@@ -75,8 +164,41 @@ classDiagram
         Lair
         Owner
     }
+    class `Shapes` {
+        +cost: String
+        +shapes: List#lt;Value.Mapping#gt;
+    }
+    class `SkillRow` {
+        <<data>>
+        +id: String
+        +name: String
+        +text: String
+    }
+    class `SpellBook` {
+        +nothingToCast(items: List#lt;String#gt;) Boolean
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;) Value.Mapping?
+    }
+    class `SpellRules` {
+        <<interface>>
+        +doesSomething(resolution: Value.Mapping)* Boolean
+        +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double)* Value.Mapping
+        +spell(name: String)* Value.Mapping?
+    }
+    class `SpellUse` {
+        +cost: List#lt;Value#gt;
+        +perDay: Double?
+        +recharge: Double?
+        +resource: String?
+    }
+    class `StatEntry` {
+        +label: String
+        +text: String
+    }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
+    `ImportSystem` <|.. `DndImportSystem`
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
     `LinkRef` --> `Rel` : rel
+    `Readers` --> `ActionReader` : attack, save
+    `SpellBook` --> `SpellRules` : rules
 ```

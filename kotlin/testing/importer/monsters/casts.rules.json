@@ -1,0 +1,2295 @@
+[
+  {
+    "seam": "spell",
+    "name": "Fire Bolt",
+    "out": {
+      "id": "fixture:spell/fire-bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Bolt.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "attack",
+          "attack": {
+            "type": "spell"
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d10"
+              },
+              "type": "fire"
+            }
+          ],
+          "onHit": [],
+          "onMiss": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "attack",
+      "attack": {
+        "type": "spell"
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d10"
+          },
+          "type": "fire"
+        }
+      ],
+      "onHit": [],
+      "onMiss": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Fireball",
+    "out": {
+      "id": "fixture:spell/fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fireball.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "sphere",
+            "radius": 20
+          },
+          "range": 150,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "8d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "8d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "scaleActivation",
+    "activation": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "area": {
+          "shape": "sphere",
+          "radius": 20
+        },
+        "range": 150,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 0,
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [],
+        "onSuccessDamage": "half",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "step": {
+      "addDice": "1d6"
+    },
+    "times": 1,
+    "out": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "area": {
+          "shape": "sphere",
+          "radius": 20
+        },
+        "range": 150,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "dc": {
+          "base": 0,
+          "add": [
+            {
+              "kind": "spellSaveDc"
+            }
+          ]
+        },
+        "damage": [],
+        "onSuccessDamage": "half",
+        "onFail": [],
+        "onSuccess": []
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Fireball",
+    "out": {
+      "id": "fixture:spell/fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fireball.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "sphere",
+            "radius": 20
+          },
+          "range": 150,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "8d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "8d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Scorching Ray",
+    "out": {
+      "id": "fixture:spell/scorching-ray",
+      "name": "Scorching Ray",
+      "level": 2,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Scorching Ray.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "attack",
+          "attack": {
+            "type": "spell"
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "2d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onHit": [],
+          "onMiss": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d8"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "attack",
+      "attack": {
+        "type": "spell"
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "2d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onHit": [],
+      "onMiss": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Shield",
+    "out": {
+      "id": "fixture:spell/shield",
+      "name": "Shield",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Shield.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "reaction",
+          "slot"
+        ],
+        "trigger": {
+          "hitByAttack": true
+        },
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "modifier",
+              "modifier": {
+                "kind": "bonus",
+                "to": "ac",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              },
+              "duration": {
+                "until": "yourNextTurnStart"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Shield",
+    "out": {
+      "id": "fixture:spell/shield",
+      "name": "Shield",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Shield.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "reaction",
+          "slot"
+        ],
+        "trigger": {
+          "hitByAttack": true
+        },
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "modifier",
+              "modifier": {
+                "kind": "bonus",
+                "to": "ac",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              },
+              "duration": {
+                "until": "yourNextTurnStart"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "bonus",
+            "to": "ac",
+            "amount": {
+              "bonus": {
+                "base": 5,
+                "add": []
+              }
+            }
+          },
+          "duration": {
+            "until": "yourNextTurnStart"
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Create or Destroy Water",
+    "out": {
+      "id": "fixture:spell/create-or-destroy-water",
+      "name": "Create or Destroy Water",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Create or Destroy Water.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": []
+    },
+    "out": false
+  },
+  {
+    "seam": "spell",
+    "name": "Beast Bond",
+    "out": {
+      "id": "fixture:spell/beast-bond",
+      "name": "Beast Bond",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Beast Bond.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 30,
+          "side": "enemy",
+          "creatureTypes": [
+            "beast"
+          ]
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "wis",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "charmed",
+              "duration": {
+                "minutes": 1440
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Beast Bond",
+    "out": {
+      "id": "fixture:spell/beast-bond",
+      "name": "Beast Bond",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Beast Bond.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 30,
+          "side": "enemy",
+          "creatureTypes": [
+            "beast"
+          ]
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "wis",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "charmed",
+              "duration": {
+                "minutes": 1440
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "wis",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "applyCondition",
+          "condition": "charmed",
+          "duration": {
+            "minutes": 1440
+          },
+          "repeatSave": false,
+          "endsOnDamage": false
+        }
+      ],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Darts",
+    "out": {
+      "id": "fixture:spell/fire-darts",
+      "name": "Fire Darts",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Darts.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 3,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d4",
+                "bonus": {
+                  "base": 1,
+                  "add": []
+                }
+              },
+              "type": "fire"
+            }
+          ],
+          "effects": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addTargets": 1
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d4",
+            "bonus": {
+              "base": 1,
+              "add": []
+            }
+          },
+          "type": "fire"
+        }
+      ],
+      "effects": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Ember Ring",
+    "out": {
+      "id": "fixture:spell/ember-ring",
+      "name": "Ember Ring",
+      "level": 2,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Ember Ring.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "emanation",
+            "radius": 10
+          },
+          "range": "self",
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "con",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "2d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addRadius": 5
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "con",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "2d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Mend",
+    "out": {
+      "id": "fixture:spell/mend",
+      "name": "Mend",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Mend.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": "touch",
+          "side": "ally"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": {
+                "dice": "1d8",
+                "bonus": {
+                  "base": 0,
+                  "add": [
+                    {
+                      "kind": "spellMod"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d8"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "heal",
+          "amount": {
+            "dice": "1d8",
+            "bonus": {
+              "base": 0,
+              "add": [
+                {
+                  "kind": "spellMod"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Ward of Ash",
+    "out": {
+      "id": "fixture:spell/ward-of-ash",
+      "name": "Ward of Ash",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Ward of Ash.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "tempHp",
+              "amount": {
+                "bonus": {
+                  "base": 5,
+                  "add": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "slotOnly": true
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "tempHp",
+          "amount": {
+            "bonus": {
+              "base": 5,
+              "add": []
+            }
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "scaleActivation",
+    "activation": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "bonus": {
+                "base": 5,
+                "add": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    "step": {
+      "slotOnly": true
+    },
+    "times": 1,
+    "out": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "bonus": {
+                "base": 5,
+                "add": []
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Cinder Wave",
+    "out": {
+      "id": "fixture:spell/cinder-wave",
+      "name": "Cinder Wave",
+      "level": 5,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Cinder Wave.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "emanation",
+            "radius": 30
+          },
+          "range": "self",
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "con",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "5d6"
+              },
+              "type": "thunder"
+            },
+            {
+              "amount": {
+                "dice": "5d6"
+              },
+              "type": "radiant",
+              "types": [
+                "radiant",
+                "necrotic"
+              ]
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "con",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "5d6"
+          },
+          "type": "thunder"
+        },
+        {
+          "amount": {
+            "dice": "5d6"
+          },
+          "type": "radiant",
+          "types": [
+            "radiant",
+            "necrotic"
+          ]
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Cinder Wave",
+    "out": {
+      "id": "fixture:spell/cinder-wave",
+      "name": "Cinder Wave",
+      "level": 5,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Cinder Wave.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "emanation",
+            "radius": 30
+          },
+          "range": "self",
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "con",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "5d6"
+              },
+              "type": "thunder"
+            },
+            {
+              "amount": {
+                "dice": "5d6"
+              },
+              "type": "radiant",
+              "types": [
+                "radiant",
+                "necrotic"
+              ]
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "con",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "5d6"
+          },
+          "type": "thunder"
+        },
+        {
+          "amount": {
+            "dice": "5d6"
+          },
+          "type": "radiant",
+          "types": [
+            "radiant",
+            "necrotic"
+          ]
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Shape of Ash",
+    "out": {
+      "id": "fixture:spell/shape-of-ash",
+      "name": "Shape of Ash",
+      "level": 9,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Shape of Ash.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "polymorph",
+              "duration": {
+                "concentration": true,
+                "minutes": 60
+              },
+              "tempHp": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "polymorph",
+          "duration": {
+            "concentration": true,
+            "minutes": 60
+          },
+          "tempHp": true
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Bolt",
+    "out": {
+      "id": "fixture:spell/fire-bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Bolt.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "attack",
+          "attack": {
+            "type": "spell"
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d10"
+              },
+              "type": "fire"
+            }
+          ],
+          "onHit": [],
+          "onMiss": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "attack",
+      "attack": {
+        "type": "spell"
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d10"
+          },
+          "type": "fire"
+        }
+      ],
+      "onHit": [],
+      "onMiss": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "No Play",
+    "out": null
+  },
+  {
+    "seam": "spell",
+    "name": "Unknown Bolt",
+    "out": null
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Bolt",
+    "out": {
+      "id": "fixture:spell/fire-bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Bolt.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "attack",
+          "attack": {
+            "type": "spell"
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d10"
+              },
+              "type": "fire"
+            }
+          ],
+          "onHit": [],
+          "onMiss": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "attack",
+      "attack": {
+        "type": "spell"
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d10"
+          },
+          "type": "fire"
+        }
+      ],
+      "onHit": [],
+      "onMiss": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Light",
+    "out": {
+      "id": "fixture:spell/light",
+      "name": "Light",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Light.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "zone",
+              "zone": "light",
+              "radius": 20,
+              "duration": {
+                "minutes": 60
+              },
+              "follows": true,
+              "dim": 20
+            }
+          ]
+        }
+      },
+      "outOfCombat": "utility"
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "zone",
+          "zone": "light",
+          "radius": 20,
+          "duration": {
+            "minutes": 60
+          },
+          "follows": true,
+          "dim": 20
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Fireball",
+    "out": {
+      "id": "fixture:spell/fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fireball.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "sphere",
+            "radius": 20
+          },
+          "range": 150,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "8d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "8d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Mend",
+    "out": {
+      "id": "fixture:spell/mend",
+      "name": "Mend",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Mend.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": "touch",
+          "side": "ally"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": {
+                "dice": "1d8",
+                "bonus": {
+                  "base": 0,
+                  "add": [
+                    {
+                      "kind": "spellMod"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d8"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "heal",
+          "amount": {
+            "dice": "1d8",
+            "bonus": {
+              "base": 0,
+              "add": [
+                {
+                  "kind": "spellMod"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Shield",
+    "out": {
+      "id": "fixture:spell/shield",
+      "name": "Shield",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Shield.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "reaction",
+          "slot"
+        ],
+        "trigger": {
+          "hitByAttack": true
+        },
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "modifier",
+              "modifier": {
+                "kind": "bonus",
+                "to": "ac",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              },
+              "duration": {
+                "until": "yourNextTurnStart"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Darts",
+    "out": {
+      "id": "fixture:spell/fire-darts",
+      "name": "Fire Darts",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Darts.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 3,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d4",
+                "bonus": {
+                  "base": 1,
+                  "add": []
+                }
+              },
+              "type": "fire"
+            }
+          ],
+          "effects": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addTargets": 1
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d4",
+            "bonus": {
+              "base": 1,
+              "add": []
+            }
+          },
+          "type": "fire"
+        }
+      ],
+      "effects": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Darts",
+    "out": {
+      "id": "fixture:spell/fire-darts",
+      "name": "Fire Darts",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Darts.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 3,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d4",
+                "bonus": {
+                  "base": 1,
+                  "add": []
+                }
+              },
+              "type": "fire"
+            }
+          ],
+          "effects": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addTargets": 1
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d4",
+            "bonus": {
+              "base": 1,
+              "add": []
+            }
+          },
+          "type": "fire"
+        }
+      ],
+      "effects": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Mend",
+    "out": {
+      "id": "fixture:spell/mend",
+      "name": "Mend",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Mend.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": "touch",
+          "side": "ally"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": {
+                "dice": "1d8",
+                "bonus": {
+                  "base": 0,
+                  "add": [
+                    {
+                      "kind": "spellMod"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d8"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "heal",
+          "amount": {
+            "dice": "1d8",
+            "bonus": {
+              "base": 0,
+              "add": [
+                {
+                  "kind": "spellMod"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Light",
+    "out": {
+      "id": "fixture:spell/light",
+      "name": "Light",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Light.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "zone",
+              "zone": "light",
+              "radius": 20,
+              "duration": {
+                "minutes": 60
+              },
+              "follows": true,
+              "dim": 20
+            }
+          ]
+        }
+      },
+      "outOfCombat": "utility"
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Light",
+    "out": {
+      "id": "fixture:spell/light",
+      "name": "Light",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Light.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "self": true
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [],
+          "effects": [
+            {
+              "kind": "zone",
+              "zone": "light",
+              "radius": 20,
+              "duration": {
+                "minutes": 60
+              },
+              "follows": true,
+              "dim": 20
+            }
+          ]
+        }
+      },
+      "outOfCombat": "utility"
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Fire Bolt",
+    "out": {
+      "id": "fixture:spell/fire-bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fire Bolt.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 120,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "attack",
+          "attack": {
+            "type": "spell"
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "1d10"
+              },
+              "type": "fire"
+            }
+          ],
+          "onHit": [],
+          "onMiss": []
+        }
+      }
+    }
+  },
+  {
+    "seam": "spell",
+    "name": "Fireball",
+    "out": {
+      "id": "fixture:spell/fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Fireball.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "area": {
+            "shape": "sphere",
+            "radius": 20
+          },
+          "range": 150,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "base": 0,
+            "add": [
+              {
+                "kind": "spellSaveDc"
+              }
+            ]
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "8d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d6"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "save",
+      "ability": "dex",
+      "dc": {
+        "base": 0,
+        "add": [
+          {
+            "kind": "spellSaveDc"
+          }
+        ]
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "8d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "out": true
+  },
+  {
+    "seam": "spell",
+    "name": "Searing Mark",
+    "out": {
+      "id": "fixture:spell/searing-mark",
+      "name": "Searing Mark",
+      "level": 1,
+      "school": "evocation",
+      "classes": [],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "instantaneous",
+      "text": "An invented spell, Searing Mark.",
+      "automation": "full",
+      "activation": {
+        "cost": [
+          "action",
+          "slot"
+        ],
+        "targeting": {
+          "creatures": 1,
+          "range": 60,
+          "side": "enemy"
+        },
+        "resolution": {
+          "kind": "automatic",
+          "damage": [
+            {
+              "amount": {
+                "dice": "2d4"
+              },
+              "type": "fire"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "tempHp",
+              "amount": {
+                "dice": "1d4"
+              }
+            }
+          ]
+        }
+      },
+      "upcast": {
+        "perSlotLevel": {
+          "addDice": "1d4"
+        }
+      }
+    }
+  },
+  {
+    "seam": "doesSomething",
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "2d4"
+          },
+          "type": "fire"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "tempHp",
+          "amount": {
+            "dice": "1d4"
+          }
+        }
+      ]
+    },
+    "out": true
+  },
+  {
+    "seam": "scaleActivation",
+    "activation": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "dice": "1d4"
+            }
+          }
+        ]
+      }
+    },
+    "step": {
+      "addDice": "1d4"
+    },
+    "times": 2,
+    "out": {
+      "cost": [
+        "action",
+        "slot"
+      ],
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "dice": "3d4"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "ember-blot",
+    "notes": [],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-blot",
+      "name": "Ember Blot",
+      "size": "small",
+      "creatureType": "beast",
+      "ac": 12,
+      "hp": 7,
+      "speed": 30,
+      "abilities": {
+        "str": 12,
+        "dex": null,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "proficiency": 2,
+      "saves": [
+        "dex"
+      ],
+      "initiative": null,
+      "multiattack": 1,
+      "actions": [
+        {
+          "name": "Bite",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 4
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d4",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        }
+      ],
+      "text": "Small Beast, Unaligned\nAC 12\nHP 7 (2d6)\nSpeed 30 ft.\nCR 1/8 (XP 25; PB +2)\nActions\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage."
+    }
+  },
+  {
+    "slug": "ember-cub",
+    "notes": [],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-cub",
+      "name": "Ember Cub",
+      "size": "small",
+      "creatureType": "beast",
+      "ac": 12,
+      "hp": 7,
+      "speed": 30,
+      "abilities": {
+        "str": 12,
+        "dex": 14,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "proficiency": 2,
+      "saves": [],
+      "initiative": 2,
+      "multiattack": 1,
+      "actions": [
+        {
+          "name": "Bite",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 4
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d4",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        }
+      ],
+      "text": "Small Beast, Unaligned\nAC 12\nHP 7 (2d6)\nSpeed 30 ft.\nCR 1/8 (XP 25; PB +2)\nActions\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage."
+    }
+  }
+]

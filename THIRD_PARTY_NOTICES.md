@@ -1,6 +1,6 @@
 # Third-party notices
 
-<!-- Written by `npm run notices`; edit app/cli/notices.ts, not this file. -->
+<!-- Written by `./gradlew :reroll-tools:notices:notices`; edit kotlin/reroll-tools/notices, not this file. -->
 
 Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). It includes or depends on the following third-party work.
 

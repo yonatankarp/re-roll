@@ -11,8 +11,9 @@ package com.yonatankarp.reroll.tools.architecture
  * module but the application's ports, the [KERNEL] and third-party code, an edge to the [USE_CASES] or the [SAVE_JSON]
  * from any module but a composition root (a module under `reroll-app/`), and an edge to the [HARNESS] or a test rule
  * system (a module under `reroll-fixtures/`) from what ships, every module but those. A tool (a module under
- * `reroll-tools/`, such as the importer) may depend on the domain, the rule systems, the adapters, third-party code and
- * another tool; no other layer lists the tools, so nothing that ships depends on one.
+ * `reroll-tools/`, such as the importer) may depend on the domain, the rule systems, the adapters, third-party code,
+ * another tool and, of the composition roots, only [INSTALLED], whose check of the plugins it runs; no other layer
+ * lists the tools, so nothing that ships depends on one.
  */
 class ModuleGraph(val edges: Map<String, Set<String>>) {
     /** Each rule the edges break, with the edges that break it; none when they keep every rule. */
@@ -29,6 +30,9 @@ class ModuleGraph(val edges: Map<String, Set<String>>) {
             edges { from, to -> to == USE_CASES && from.layer() != APPS },
         "Only a composition root (a module under reroll-app/) may depend on the JSON save format: " to
             edges { from, to -> to == SAVE_JSON && from.layer() != APPS },
+        "Of the composition roots, a tool may depend only on $INSTALLED: " to edges { from, to ->
+            from.layer() == TOOLS && to.layer() == APPS && to != INSTALLED
+        },
         "Only the harness ($HARNESS) and a test rule system may depend on either: " to edges { from, to ->
             (to == HARNESS || to.layer() == FIXTURES) && from != HARNESS && from.layer() != FIXTURES
         },
@@ -44,6 +48,7 @@ private const val APPS = "reroll-app"
 private const val FIXTURES = "reroll-fixtures"
 private const val THIRD_PARTY = "third-party"
 private const val TOOLS = "reroll-tools"
+private const val INSTALLED = "reroll-app/installed"
 
 /**
  * The layers each layer's main code may depend on, from the domain at the centre outward. A layer not listed, such as
@@ -58,7 +63,7 @@ private val INWARD = mapOf(
     APPS to setOf(
         "reroll-domain", "reroll-application", "reroll-plugins", "reroll-adapters", FIXTURES, APPS, THIRD_PARTY,
     ),
-    TOOLS to setOf("reroll-domain", "reroll-plugins", "reroll-adapters", THIRD_PARTY, TOOLS),
+    TOOLS to setOf("reroll-domain", "reroll-plugins", "reroll-adapters", THIRD_PARTY, TOOLS, APPS),
 )
 
 /** A module's layer: the first folder of its path. */

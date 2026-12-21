@@ -1,4 +1,4 @@
-# Each build is what character creation makes of the same picks, gear included (tests/srd-data.test.ts).
+# Each build is what character creation makes of the same picks, gear included (Kotlin PregensTest).
 - id: "srd52:pregen/fighter"
   name: Human Fighter
   hero: Hollis Brand

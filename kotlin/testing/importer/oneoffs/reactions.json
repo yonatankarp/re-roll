@@ -1,0 +1,6 @@
+{
+  "shape-shift": ["Ember Control", "Trigger: A creature the ember beast can see shape-shifts. Response: The ember beast does a thing."],
+  "spell allergy": ["Ember Allergy (1/Day)", "Trigger: A creature within 30 feet of the ember gremlin casts a spell. Response: The ember gremlin regains 15 Hit Points, then becomes a swarm."],
+  "spell allergy with nothing after": ["Ember Allergy", "Trigger: A creature within 20 feet of the ember gremlin casts a spell. Response: The ember gremlin regains 5 Hit Points"],
+  "unknown": ["Ember Parry", "Trigger: A creature hits the ember knight. Response: The ember knight parries."]
+}

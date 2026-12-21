@@ -17,7 +17,6 @@
     "format:check": "prettier --check .",
     "test": "vitest run --project unit",
     "test:books": "vitest run --project books",
-    "notices": "node app/cli/notices.ts",
     "check-pack": "node app/cli/check-pack.ts",
     "check-pack:fixtures": "node tests/check-fixtures.ts",
     "import": "node app/cli/import.ts",

@@ -167,6 +167,19 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a heading's body is what the book prints under it up to the next heading with no words before the first`() {
+        // Given
+        val markdown = "Before any heading\n# Keep\n\n  The gate stands.\nIts bars are rusted.  \n## *_*\n#\n### Gate\n"
+        val expected = listOf("The gate stands.\nIts bars are rusted.  \n## *_*\n#", "")
+
+        // When
+        val actual = headingsOf("bk", "0003-keep.md", markdown).map { it.body }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heading's emphasis is not part of its words`() {
         // Given
         val expected = listOf("Bold x c")
@@ -179,7 +192,7 @@ class ClassifyTest {
     }
 
     // A heading of the made-up book bk.
-    private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text") = Heading(id, "bk", file, level, text)
+    private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text") = Heading(id, "bk", file, level, text, "")
 
     // What each of [headings] is, as "<text>: <status> <entity or kind>", by the [rules] written.
     private fun classified(

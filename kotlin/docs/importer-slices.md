@@ -190,11 +190,14 @@ the importer or later edits, not from what it writes now; running `library` agai
 Tested with a rule system made up for the tests (`BestiarySystem`), its drafts and summary from the oracle's
 `importParsed` over the same parser and check (`kotlin/testing/importer/drafts/`).
 
+D&D's part is `DndImportSystem` (`reroll-tools/importer-dnd`): an entry is accepted where D&D's own reader reads it
+as an entry of its folder, the entry printed as its file prints it and read back through `content-yaml`'s `readYaml`
+(R9, made public with the owner's approval, 2026-12-20) into `DndFiles.entry`. Its parsers come with their slices.
+Until R1 makes `DndFiles` refuse what an entry of each folder may not hold, it accepts some entries the oracle's
+schemas refused; the parity runs of the parser slices list them.
+
 Not in this slice, each for a reason:
 
-- D&D's `accepts` is to read the printed draft back through `content-yaml`'s reader and `DndFiles.entry`. That needs
-  a public way to read YAML text into `Yaml` (request R9; the reader is internal) and the folder to kind map (R3). It
-  lands when they do; until then D&D has no parser in Kotlin, so nothing calls it.
 - Resume by `sourceHash` and `report.md` belong to `importSource`, the `draft` command, which needs an import kind,
   the run's content (R2) and the model. They move to slice 23, with the first real kind.
 - The `parse` command, with `--requires` and `--library` (which reads a library back through `libraryHtml`), is wired
@@ -257,10 +260,11 @@ folded and literal blocks, flow collections, lists, an anchor), with each rewrit
 A local stress run (not committed) added a name and changed `name` in every one of the 9,420 rules files: 9,068
 changed only those lines, 316 also folded a `name` grown past 80 columns, and 3 were refused, each ending in an alias.
 
-**Deliberate difference: check-pack is the harness's.** The oracle ran check-pack after `approve` and exited 1 on an
-issue. D&D's check is `reroll-app/installed`'s `dndCheck`, which binds each adventure through the installed game, and
-a tool may not depend on `reroll-app/`; whether to allow that one module is with the owner. Until then `approve` ends
-by saying `check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins` and exits 0.
+**Check-pack after approve.** As before, `approve` (but a dry run) ends by checking the plugins: the installed game's
+`dndCheck` (`reroll-app/installed`) over `plugins` and the books folder beside it, each issue it finds broken on the
+error stream, `check-pack: N issues`, and exit 1 where there is any. The owner allowed a tool to depend on
+`reroll-app/installed`, and on no other composition root (2026-12-20); its issues are the ones the harness's
+`checkPack` counts (140 on the books today, the same lines), coverage and manifests staying the harness's.
 
 **The command.** `approve --plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]
 [--requires <id>] [--books <folder>]` prints what the old one printed (`Dry run: nothing written.`, `Approved: n`,
@@ -340,15 +344,219 @@ D&D's readers the world step uses, in `reroll-tools/importer-dnd`, with no reade
 - `srdOriginals(ids, owners)` and `srdOwners(classes, subclasses)`: the 2024 core books' entries an SRD entry copies,
   behind the class and subclass names the core books' ids carry.
 
-Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings. Skills (slice 10's
-last part) wait on R5, the names of D&D's closed sets.
+Tested on an invented book (`AshfallBook.kt`) against the oracle's output for the same headings.
+
+`skillRows(body)` reads a section's table of skills, as the 2024 books list them: each row a skill by its glossary id
+(`animal-handling`), its other cells its text joined by `: `, the header and the rule under it left out; none where a
+row is no skill of the rules' or has nothing to say. The skills are the rules' own `Skill` enum, its names dashed and
+in lower case: `DndWords` (R5) holds six closed sets but not the skills, and the enum's names are the content's skill
+keys, so nothing is redeclared. Locally, over every section of every book's library, the oracle and Kotlin find the same
+six tables of skills.
+
+## Slice 9: the parsers' kit
+
+D&D's parsers read a page through the kit in `reroll-tools/importer-dnd` (`BookKit.kt`), beside `plainText`, `slugOf`
+and `isStatBlockTitle` from `extract`: `headingsIn` (a heading in a table's caption only labels the table, so it is
+none), `headingsUnder`, `bodyOf`, `statBlocksIn` (each marking a book uses but the example stat block, and a plain
+frame only where it holds a stat block's title, each block closed by depth), `dependsOnCaster` (a creature whose
+armour class, hit points or attack are worded after the caster is a companion), `tablesIn`, `captionOf`, `rowsOf`
+(header and data cells alike), `blockText` (one line a block, art and its credits left out), `abilitiesIn` (the
+abilities named, by their content keys, taken from `DndWords.abilities`, R5), `knownId` and `camelCase`.
+
+Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every function's output over it from the oracle
+(`hollow-menagerie.kit.txt`). Locally, the 32 saved pages read alike with the oracle and Kotlin: 18,127 headings,
+1,559 stat blocks with their companion flag, 4,377 tables, and the abilities named.
+
+## Slices 14 to 16: the monster parser (all but its spells' data)
+
+`monsters.ts` imports the shapes, reactions, spellcasting and one-off readers directly, so a monster draft only reaches
+parity once all five are ported (about 6,750 lines); each is ported and tested against the oracle on its own first.
+Spellcasting (`monster-spells.ts`) reads each spell through the run's content with its defaults (R2) and the rules'
+own `doesSomething` and `scaleActivation`, so it waits on R2.
+
+- `Shapes.kt`: a shapechanger's shapes (`shapesIn`), the forms a label is printed for (`formsOnly`) and one
+  Shape-Shift action a shape (`shapeShiftActions`), built as the entry's values. Tested on two invented stat blocks
+  (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
+  has) and two that name no shapes, against the oracle (`kotlin/testing/importer/shapes.json`).
+- `Reactions.kt`: a Reactions entry read into its trigger, targeting and resolution (`reactionOf`), with what it
+  leaves out. Its saving throws are read through an `ActionReader`, the seam `monsters.ts` fills with its own save reader
+  (passed in as the oracle passes it, so the piece is tested and measured before that reader is ported); its result
+  is a `ParsedAction`. `EntryValues.kt` holds the small builders and readers of an entry's values the parsers share.
+  Two parameters the oracle passes and never reads (whether the reaction lands before the hit, and the save reader
+  handed to the older prose forms) are left out. Tested on invented entries
+  (`kotlin/testing/importer/reactions/entries.json`) with a fake save reader answering from `saves.json`, the same
+  fake run in the oracle, every trigger, response clause, save form, split and older form against its `read.json`.
+  Mutation pass: 23 of 24 planted defects killed; the survivor (a save at the very start of the response read as a
+  lead first) is equivalent, since an empty lead reads nothing.
+
+- One-offs, first part: the riders a failed save or a hit brings (`riderEffects`, `eitherEffects`), the traits
+  (`oneOffTrait`, with `NO_COMBAT_ONE_OFF` and `VARIANT`, which `monsters.ts` reads) and the reactions
+  (`oneOffReaction`) only one creature or a few have, with the words they share (`OneOffWords.kt`: a damage type, a
+  condition, a count, an amount, a turn's edge, a mark). A value the oracle builds once and places in several spots
+  (the bearer as its own target, one duration shared by two effects) is built once here too, so a draft refers back
+  to it as the oracle's does. Tested on invented entries (`kotlin/testing/importer/oneoffs/riders.json`,
+  `traits.json`, `reactions.json`) against the oracle's reads beside them. Mutation pass: 22 of 24 killed; of the
+  two left, an empty text read for riders is equivalent (it reads none either way), and a minus sign in an amount is
+  printed only by the actions the second part reads, whose tests hold it.
+- One-offs, second part: the actions and Bonus Actions (`oneOffAction`: moves, a known attack after a Bloodied
+  hit, Temporary Hit Points (`boonOf`), going unseen (`invisibleOf`), killing saves (`slayingSave`), the particular
+  wordings (`particularAction`), uses taken in order, a roll for one of several effects (`rolledOptions`) and a
+  failure of the monster's choice (`chosenOptions`, with `optionsOf`, which `monsters.ts` reads)) and the legendary
+  actions (`oneOffLegendary`) only a few creatures have. They read saves and attacks through `Readers`, the general
+  save and attack readers `monsters.ts` hands them, and `ParsedAction` now keeps
+  all a reader gives (`fields`), since a legendary action's activation carries a reader's thrown ranges and dice with
+  Advantage along with its targeting and resolution, and a wound's ranged copy reads the thrown range. One parameter
+  the oracle passes and never reads (the label, to the roll for one of several effects) is left out. Tested on
+  invented entries (`actions.json`, `legendary.json`) with fake readers answering from `action-saves.json`,
+  `action-attacks.json` and `legendary-saves.json`, the same fakes run in the oracle. Mutation pass: of 36 planted
+  defects 30 killed (the minus sign of the first part's among them), 5 refused by the compiler (each dropped a check a
+  later line needs), and 1 equivalent (numbering a particular reading's later actions: both readings that give
+  several name them).
+
+- The general readers: a saving throw (`parseSave`, newer or older, with `parseSaveFrom`, `newerSave`, the
+  target's gates by condition, size and creature type, the immunity a success leaves, a second failure, either result
+  and a Hit Point maximum drain) and an attack (`parseAttack`, with the save a hit sets off, newer or older), and the
+  readers they share: damage and its limits (`DamageReading.kt`: `damageIn`, `limitOn`, `noteLaterDamage`,
+  `largestIn`, `withoutSizeLimits`, `sentencesOf`) and the effects a failure or a hit leaves
+  (`EffectReading.kt`: `conditionsIn`, `ongoingDamage`, `modifiersIn`, `actionLimitIn`, `nextAttackIn`). They are
+  what `monsters.ts` hands the reactions and one-off readers as `Readers`. A condition that lasts as long as another
+  takes that one's duration as the very same value, so a draft refers back to it as the oracle's does. Tested on
+  invented saves and attacks (`kotlin/testing/importer/readers/`) against the oracle's reads (a scratch copy of the
+  oracle exporting its attack reader, which it keeps private). Mutation pass: all 42 planted defects killed.
+  - **The empty check.** The flavour the parsers are written in refuses a repetition past a part's least count that
+    matches nothing (ECMAScript's RepeatMatcher), and takes another way through the part that matches something, or
+    none of it; Java takes the empty repetition, and sets the captures inside it to the empty text where the flavour
+    leaves them unset. Java's matcher cannot be made to refuse it, so `JsRegex` now refuses the shape outright: a
+    group, a lookaround, a word boundary, an anchor or a back reference that can match nothing, under `?`, `*`, `+` or
+    a count that is not exact (`JsRegexEmptyCheckTest`, written failing first). A pattern of that shape must be written
+    so its repeated part cannot match nothing, as the oracle reads it. The scan: every one of the 848 patterns of the
+    oracle's importer, D&D's import code and `yaml`'s writer (slice 0's inventory, with the ones built at run time)
+    compiled through the new `JsRegex`: one of them is refused for it (the other refused is one of slice 0's own edge
+    cases, `(?=(a))?b`, in no parser), the save's area (`(?:,?[^.]*?)?` before the
+    shape, so "a 15-foot cone of fire or a line" is the line), which the port writes as `(?:,[^.]*?|[^.]+?)?`. Every
+    pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
+    tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
+    with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
+  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, compared
+    30,000 random patterns with the flavour and found 89 accepted ones read apart): a count of two or more over a part
+    that can match nothing (Java does not go back into an earlier empty repetition, so `{0}` and `{1}` alone are
+    kept), a back reference to a repeated group or from inside its own group (the flavour clears a repeated group's
+    capture at each repetition and reverts one it backtracks out of), a capture inside a negative lookaround (one from
+    a failed attempt leaks in Java) or inside any lookbehind (the flavour reads a lookbehind right to left, greedily,
+    where Java tries the shortest first), and a `*`, `+` or `{n,}` inside a lookbehind (Java's lookbehind must have a
+    bound, and reads some without one apart). Each was the review's short case, written failing first
+    (`JsRegexDivergenceTest`). The 848 patterns scanned again: no real one newly refused, only slice 0's own edge cases.
+    The per-piece and stat block parity runs are unchanged.
+
+- The stat block itself, `monsters.ts` but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
+  block's reader (`MonsterBlocks.kt`: the numbers, abilities and saves, the entries by section, the actions an entry's
+  options make with their shared recharge, a swallow, a thrown attack's ranged copy, the shapes a label limits actions
+  to, the second pass for a block whose first found no action), with the parts it reads by (`StatBlockParts.kt`:
+  counts, ability rows, an entry's label and text, options folded under an entry, the played variant, a choice of
+  damage types), the defences and Parry-shaped guards (`Defences.kt`), the traits the game plays (`Traits.kt`) and
+  those that are areas (`AreaTraits.kt`), and the legendary and lair actions with teleports (`LegendaryActions.kt`).
+  A monster's spells read the run's content and the rules through a seam, `SpellRules`, holding only the three
+  things that do: the spell a name names, as the content holds it with its defaults (R2), and the rules' own
+  `doesSomething` and `scaleActivation` (R10). Everything else is ported: `SpellBook` makes a spell an action with the
+  monster's numbers (`spellAction`: the aside read, a spell cast before the fight or counted in the armour class left
+  out, one limited to a kind no creature type names refused, "level N version" cast higher where the spell's data says
+  how (more dice, targets or area, or the rules' scaling), the reaction gate, the DC and attack bonus written in, a
+  shape limited to some forms, a damage type chosen) and tells an entry with nothing to cast (`nothingToCast`); and
+  `Spellcasting.kt` reads the caster's numbers (`casterIn`), the lists and their uses (`spellcastingItems`,
+  `spellcastingActions`) and a spell an entry casts (`castItems`, `castActions`). With no `SpellBook` a block's
+  Spellcasting is not played, as the oracle does with no content loaded. Tested on an invented bestiary
+  (`kotlin/testing/importer/pages/ember-bestiary.html`) and invented casts (`monsters/casts.json`), read from invented
+  spells in the content's own shape (`monsters/spell-content.json`) by the oracle's own spell code, the rules' answers
+  to each question it asked recorded beside them (`ember-bestiary.rules.json`, `casts.rules.json`) and given back by
+  the Kotlin tests' fake rules; each block against the oracle's entry (`monsters/ember-bestiary.json`), each entry's
+  draft text against the oracle's YAML (`ember-bestiary.yaml`, its references back included), each cast against
+  `casts.read.json`; and invented traits (`monsters/traits.json`) read as areas and as passives. The instrumented copy
+  of the oracle that makes these is kept in `kotlin/testing/importer/oracle/` (`instrument.patch` and its scripts),
+  and regenerates every fixture byte for byte. The spell book's mutation pass: 31 of 32 killed (one in a second form
+  after the compiler refused the first), the survivor equivalent (a slot-only or duration step and a flat one both
+  call the rules' scaling with the same arguments). Mutation pass: all 69 planted defects killed, six of them in a second form after the
+  first was refused by the compiler (a dropped check a later line needs, or a value left unread); the first run left 23
+  alive, each a branch the bestiary did not reach, which it now does (an older spellcaster with slots, a spellcaster
+  with nothing to cast, heads counted from a trait, a familiar worded after its caster, a numbered line folded into its
+  entry, among others).
+
+**Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
+into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
+gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
+JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. `riderEffects` 2,990,
+`eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical.
+`oneOffAction` 3,406 (118 read) and `oneOffLegendary` 60 (15 read), each with its recorded calls into the save and
+attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where `monsters.ts`
+calls them: all identical once the save's area was written for the empty check (one save differed before). Every stat block of the 32 pages (1,613 block reads, 1,515 monsters), with
+each call the oracle made into its spells' data recorded and answered at `SpellBook` (3,148 calls, every one used in
+order, each handed the same spell, use (cost, uses per day, resource, recharge) and caster's numbers (DC, attack
+bonus, modifier) as the oracle's, and each check for nothing to cast the same list): all 1,515 entries and their notes
+identical as values, and all 1,515 identical as the YAML their drafts print, anchors included. Run again once the seam
+was narrowed to `SpellRules`, with the spells made actions by the Kotlin spell book itself and only the content's and
+the rules' answers recorded (2,690 spells looked up, 2,180 resolutions judged, 125 activations scaled, each asked with
+the same arguments as the oracle's and every one used): all 1,515 identical again, as values and as YAML. The comparison is of values, not of
+YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
+
+### The review of slices 14 to 16, fixed
+
+Books `audit/importer-review-14-16.md`. Beside the five shapes JsRegex now refuses and the narrowed seam above:
+
+- **Deliberate difference: a block whose ability scores are not all numbers is left out.** The oracle reads a block
+  whose Dexterity is a dash and that prints no Initiative with NaN for both, and the Kotlin port threw writing the
+  fallback initiative, losing the whole page. Neither copies the NaN now: the block is no monster, as one with no armour
+  class is, and the page's other monsters read as ever (`MalformedBlocksTest`, `pages/ember-oddities.html` beside the
+  oracle's reading in `monsters/ember-oddities.json`). No saved page has such a block.
+- The reactions reader reads its numbers as the other readers do (`toDouble`), so a number past 2^31 − 1 reads as the
+  oracle's `Number` does instead of throwing.
+- A target clause replaced in a save's scope expands `$&`, `` $` ``, `$'` and `$$` as the oracle's string replace does
+  (`replacedOnce`, `ReplacedOnceTest`, its cases from Node).
+- `jsNumber` reads `Infinity` with its sign and unsigned `0x`, `0b` and `0o` integers as JavaScript's `Number` does
+  (`JsNumberTest`, its cases from Node).
+- `parse monsters` is refused by name, exit 2, saying it needs the run's spells (`ImportCommandLineTest`); `parse` of
+  any other kind is refused as not ported yet.
+- The test floors count test methods, and most of the parser's tests read many fixture entries in one: a guard
+  (`FixtureCoverageTest`) pins each fixture's count, checks each entry has the oracle's read, and checks each is named
+  by a test that reads it.
+- The instrumented oracle behind the fixtures is committed (`kotlin/testing/importer/oracle/`), so they stay
+  regenerable once the TypeScript is gone; a fresh worktree at `ts-final` with its patch applied regenerates every one
+  of them byte for byte.
+
+## Slice 18: species, backgrounds and feats
+
+`Origins.kt` in `reroll-tools/importer-dnd`: a page's species (`parseSpeciesFromHtml`, each found by its "X Traits"
+heading under a heading that names it, ends with it or holds a heading of its name: its size, a choice of size kept as
+the first with the printed line in its text, its creature type, Speed and traits), their traits as features
+(`parseSpeciesTraits`, a trait whose whole text is a resistance or a Hit Point increase played, any other as text; the
+labels each book prints traits with, bold italic, italic bold, an older book's labelled fields among them, or plain
+bold where a section has none of those), its backgrounds (`parseBackgroundsFromHtml`, by their ability scores' label:
+the abilities, the feat (a known one where the run's content holds it and the book's own feat does not, an option or
+"any Dark Gift" noted), the skills and the tool), its feats (`parseFeatsFromHtml`, by the line under each one's name,
+an older book's chapter of feats with no such line as general and its racial feats as racial, with the abilities a
+feat raises, `abilityIncreaseOf`), and the feature each feat grants (`parseFeatFeatures`). They read the page through
+slice 9's kit. A Hit Point increase's level terms are one value placed once for each point, so the draft refers back to
+it as the oracle's does. A species printing no number for its Speed has NaN, as the oracle's does.
+
+Not wired to `parse` yet: the command loads the `--requires` plugin's ids for a background's known feats, which waits
+on reading a rules plugin with no adventure (R2). Tested on an invented page (`pages/ember-origins.html`, with invented
+known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
+`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. Mutation pass: all 24 planted
+defects killed, four of them once the page reached a branch it missed (a traits heading that only leads into
+another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that carry
+their line).
+
+**Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
+`parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
+259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
 
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
+- Slice 17 (classes, subclasses and features), which reads slice 18's species and feats, then 19 to 21.
+- `parse` for species, backgrounds and feats, with the `--requires` plugin's ids (R2).
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
-  folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
-- Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.
+- `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the
+  rules' `doesSomething` and `scaleActivation` (R10). Wired with none, every spellcaster's draft would lose its spells.
+  The rest of the parse command (reading `--requires`, `--library`) comes with it, then the monsters folder's parity
+  run through the command.

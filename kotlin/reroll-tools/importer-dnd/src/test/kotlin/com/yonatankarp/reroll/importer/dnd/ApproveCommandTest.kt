@@ -14,11 +14,12 @@ class ApproveCommandTest {
     private fun filesOf(folder: File): Map<String, String> =
         folder.walkTopDown().filter { it.isFile }.associate { it.relativeTo(folder).invariantSeparatorsPath to it.readText() }.toSortedMap()
 
-    private fun run(books: File, vararg args: String, out: StringBuilder = StringBuilder()): Int =
-        ImportCommandLine(out, StringBuilder()).run(listOf("approve", "--plugin", "ashfall-bestiary", "--books", books.path) + args)
+    // The plugins' check made up for the tests: [issues] found, whatever the books hold.
+    private fun run(books: File, vararg args: String, out: StringBuilder = StringBuilder(), err: StringBuilder = StringBuilder(), issues: List<String> = emptyList()): Int =
+        ImportCommandLine(out, err, checkPack = { issues }).run(listOf("approve", "--plugin", "ashfall-bestiary", "--books", books.path) + args)
 
     @Test
-    fun `approving tells what was approved kept and in conflict and leaves the check to the harness`() {
+    fun `approving tells what was approved kept and in conflict and that the plugins check clean`() {
         // Given
         val books = booksBefore()
         val out = StringBuilder()
@@ -28,7 +29,7 @@ class ApproveCommandTest {
                 "Kept as they are, with no earlier draft to merge against (pass --base): soot-wraith\n" +
                 "Conflicts, where the hand edit was kept over the draft's change: 1\n" +
                 "  ash-crawler .hp\n" +
-                "check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins\n",
+                "check-pack: 0 issues\n",
             filesOf(approve.resolve("after")),
         )
 
@@ -77,7 +78,7 @@ class ApproveCommandTest {
         val books = booksBefore()
         val out = StringBuilder()
         val expected = Triple(
-            "Approved: 1\ncheck-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins\n",
+            "Approved: 1\ncheck-pack: 0 issues\n",
             approve.resolve("with-base/rules-soot-wraith.yaml").readText(),
             approve.resolve("with-base/approved-soot-wraith.yaml").readText(),
         )
@@ -89,6 +90,23 @@ class ApproveCommandTest {
             books.resolve("rules/ashfall-bestiary/monsters/soot-wraith.yaml").readText(),
             books.resolve("import/ashfall-bestiary/.approved/monsters/soot-wraith.yaml").readText(),
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an issue the plugins' check finds after approving is told and exits 1`() {
+        // Given
+        val books = booksBefore()
+        val out = StringBuilder()
+        val err = StringBuilder()
+        val found = listOf("[ashfall-bestiary] rules/monsters/ash-crawler.yaml: hp: expected a number")
+        val expected = Triple(1, "check-pack: 1 issues\n", "${found.single()}\n")
+
+        // When
+        val code = run(books, "--kind", "monsters", "--all", out = out, err = err, issues = found)
+        val actual = Triple(code, out.lines().last { it.isNotEmpty() } + "\n", err.toString())
 
         // Then
         assertEquals(expected, actual)

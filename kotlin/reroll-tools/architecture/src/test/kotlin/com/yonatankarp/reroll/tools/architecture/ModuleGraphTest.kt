@@ -227,4 +227,23 @@ class ModuleGraphTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The importer's approve runs the installed game's check of the plugins.
+    @Test
+    fun `a tool may depend on the installed game and on no other composition root`() {
+        // Given
+        val edges = mapOf("reroll-tools/importer-dnd" to setOf("reroll-app/installed", "reroll-app/desktop", "reroll-app/headless"))
+        val expected = listOf(
+            "Of the composition roots, a tool may depend only on reroll-app/installed: " +
+                "reroll-tools/importer-dnd -> reroll-app/desktop; reroll-tools/importer-dnd -> reroll-app/headless",
+            "Only the harness (reroll-app/headless) and a test rule system may depend on either: " +
+                "reroll-tools/importer-dnd -> reroll-app/headless",
+        )
+
+        // When
+        val actual = ModuleGraph(edges).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

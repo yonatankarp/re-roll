@@ -5,6 +5,10 @@ plugins {
 dependencies {
     // The importer that names no rule system, which D&D's fills.
     implementation(project(":reroll-tools:importer"))
+    // D&D's own reader of its files, which an entry the importer writes must read.
+    implementation(project(":reroll-adapters:output:dnd-files"))
+    // The installed game's check of the plugins, which approve runs after it writes.
+    implementation(project(":reroll-app:installed"))
 }
 
 // The importer's command line, run from the repository: ./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …".
@@ -22,4 +26,4 @@ dependencies {
 }
 
 // The pages written for the importer's tests, and what reading them gives.
-testsReadRepository("kotlin/testing/importer")
+testsReadRepository("kotlin/testing/importer", "plugins/rules/srd52")

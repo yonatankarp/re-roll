@@ -7344,7 +7344,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 4d8 + 2 while not Bloodied are left out (weaker)
     - name: Swarm of Grasping Hands
       activation:
         cost:
@@ -7365,6 +7364,15 @@
                   base: 2
                   add: []
               type: necrotic
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 4d8
+                  bonus:
+                    base: 2
+                    add: []
+                type: necrotic
           onHit:
             - kind: applyCondition
               condition: prone
@@ -8004,7 +8012,7 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 120
           side: enemy
         resolution:
           kind: attack
@@ -8045,6 +8053,10 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
+    # shortcut: Create Whirlwind's save is made once as it's conjured: the whirlwind doesn't move, creatures that enter
+    # it later aren't caught, a caught target doesn't move with it, and it lasts at most 1 minute rather than for the
+    # whole Concentration (weaker).
     - name: Create Whirlwind
       activation:
         cost:
@@ -8125,6 +8137,8 @@
   initiative: 4
   multiattack: 2
   actions:
+    # shortcut: multiattack-replace: Unsettling Visage, used with the two Slams when available, takes its own action.
+    # Slam's Advantage in each combat's first round is left out (weaker).
     - name: Slam
       activation:
         cost:
@@ -8436,7 +8450,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
             - kind: modifier
@@ -8588,7 +8602,45 @@
               repeatSave: false
               web: true
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: haze
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 60
           onSuccess: []
+        area:
+          terrain: ground
+          when: turnStart
+          enters: true
+          burns:
+            - amount:
+                dice: 2d4
+              type: fire
+          resolution:
+            kind: save
+            ability: dex
+            dc:
+              base: 14
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: applyCondition
+                condition: restrained
+                duration:
+                  concentration: true
+                  minutes: 60
+                repeatSave: false
+                web: true
+                endsOnDamage: false
+                escape:
+                  ability: str
+                  skill: athletics
+            onSuccess: []
     - name: Darkness
       recharge: 5
       activation:
@@ -8720,7 +8772,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: area
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 1
           onSuccess: []
+        area:
+          terrain: ground
     - name: Thunderwave
       perDay: 2
       activation:
@@ -8797,6 +8860,7 @@
               type: radiant
           onSuccessDamage: half
           onFail:
+            - kind: revertShape
             - kind: zone
               zone: dim
               radius: 5
@@ -8817,7 +8881,8 @@
                   dice: 2d10
                 type: radiant
             onSuccessDamage: half
-            onFail: []
+            onFail:
+              - kind: revertShape
             onSuccess: []
           enters: true
           moves: 60
@@ -8855,6 +8920,8 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: multiattack-replace: Charm Monster, cast with the one Vine Lash or Thorn Burst, takes its own action.
+    # Charm Monster ends on any damage, not only the dryad's or its allies' (weaker).
     - name: Vine Lash
       activation:
         cost:
@@ -8933,19 +9000,21 @@
           creatures: 1
           range: 30
           side: enemy
+        oneTarget: true
         resolution:
           kind: save
           ability: wis
           dc:
             base: 14
             add: []
+          advantage: true
           damage: []
           onSuccessDamage: none
           onFail:
             - kind: applyCondition
               condition: charmed
               duration:
-                minutes: 60
+                minutes: 1440
               repeatSave: false
               endsOnDamage: true
           onSuccess: []
@@ -8977,7 +9046,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                skill: athletics
+            - kind: zone
+              zone: area
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 1
           onSuccess: []
+        area:
+          terrain: ground
     - name: Pass without Trace
       perDay: 1
       activation:
@@ -9227,6 +9307,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Wall of Fire
       perDay: 1
       activation:
@@ -9235,7 +9316,7 @@
           - resource: day:wall-of-fire
         targeting:
           area:
-            shape: sphere
+            shape: ring
             radius: 10
           range: 120
           side: enemy
@@ -9272,7 +9353,7 @@
             kind: automatic
             damage:
               - amount:
-                  dice: 5d8
+                  dice: 8d8
                 type: fire
             effects: []
           enters: true
@@ -9359,6 +9440,8 @@
               type: necrotic
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Entangling Rope, used with the three Withering Swords, takes its own action. Its
+    # Restrained lasts at most 1 minute, not until the rope is destroyed or the erinyes lets go (weaker).
     - name: Entangling Rope
       activation:
         cost:
@@ -9367,6 +9450,7 @@
           creatures: 1
           range: 120
           side: enemy
+        oneTarget: true
         resolution:
           kind: save
           ability: str
@@ -9494,6 +9578,9 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: Web Strand's web (AC 10, 5 Hit Points) isn't a target: the Restrained creature, or another creature
+    # within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute (weaker; only an ally's
+    # ranged attack on the web before the target's own turn is lost).
     - name: Web Strand
       recharge: 5
       activation:
@@ -9520,6 +9607,9 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                free: true
           onSuccess: []
     - name: Reel
       activation:
@@ -9639,7 +9729,14 @@
                   base: 5
                   add: []
               type: piercing
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: disadvantage
+                on: attacks
+                once: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
   text: |-
     Large Giant, Chaotic Evil
@@ -9704,6 +9801,8 @@
       condition: restrained
     - kind: conditionImmunity
       condition: unconscious
+    # shortcut: Fire Aura's burning (creatures and flammable objects in the Emanation start burning) is left out
+    # (weaker): no field for burning.
     - kind: aura
       name: Fire Aura
       zone: area
@@ -9745,6 +9844,9 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: Burn's burning on a hit is left out (weaker). Water Susceptibility is left out, no field: no new fight
+    # is underwater and nothing splashes water, but in an older save's underwater fight the elemental takes no Cold
+    # damage for moving (stronger).
     - name: Burn
       activation:
         cost:
@@ -9841,13 +9943,14 @@
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 240
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 11
+            normalRange: 60
           damage:
             - amount:
                 dice: 3d10
@@ -9858,7 +9961,17 @@
             - amount:
                 dice: 1d8
               type: fire
-          onHit: []
+          onHit:
+            - kind: forcedMove
+              feet: 15
+              direction: away
+            - kind: modifier
+              modifier:
+                kind: disadvantage
+                on: attacks
+                once: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
   text: |-
     Huge Giant, Lawful Evil
@@ -10025,13 +10138,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 9
+            normalRange: 150
           damage:
             - amount:
                 dice: 2d10
@@ -10042,7 +10156,18 @@
             - amount:
                 dice: 2d6
               type: cold
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: bonus
+                to: speed
+                amount:
+                  bonus:
+                    base: 10
+                    add: []
+                subtract: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
     - name: War Cry
       recharge: 5
@@ -10305,18 +10430,62 @@
               type: acid
           onHit: []
           onMiss: []
+    # shortcut: Engulf takes one Large or smaller creature within 5 feet, held one at a time (oneTarget), where the book
+    # moves the cube up to its Speed without Opportunity Attacks through each space it enters and holds one Large or
+    # four Medium or Small creatures; the cube doesn't move (weaker). Total Cover inside the cube, suffocation and the
+    # Verbal-component ban aren't played (the accepted engulf exception). The acid lands at the end of the target's
+    # turns rather than the start of the cube's: the same count when the target stays in or gets itself out, but one
+    # more when an ally pulls it out after the target's turn, or the cube dies on or after the target's turn and before
+    # its own (the tick runs before the end check; stronger, engulf exception; no field for the cube's turn start). The hold lasts at most 1 minute and ends once the cube is
+    # Incapacitated or dies (casterIncapacitated; the book frees it only on the cube's death, weaker), checked as a turn
+    # ends. The escape (DC 12 Strength (Athletics), by the target or a creature within 5 feet) is played; the puller's
+    # 3d6 Acid, the success's move out, Ooze Cube's entering creatures and Transparent are left out.
     - name: Engulf
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
-          self: true
+          creatures: 1
+          range: 5
+          side: enemy
+          maxSize: large
         resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: dash
-            - kind: disengage
+          kind: save
+          ability: dex
+          dc:
+            base: 12
+            add: []
+          damage:
+            - amount:
+                dice: 3d6
+              type: acid
+          onSuccessDamage: half
+          onFail:
+            - kind: applyCondition
+              condition: restrained
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              casterIncapacitated: true
+              escape:
+                ability: str
+                skill: athletics
+                dc: 12
+            - kind: modifier
+              modifier:
+                kind: lingeringDamage
+                when: turnEnd
+                damage:
+                  - amount:
+                      dice: 3d6
+                    type: acid
+                once: false
+              duration:
+                minutes: 1
+              casterIncapacitated: true
+          onSuccess: []
   text: |-
     Large Ooze, Unaligned
     AC 6 Initiative -4
@@ -10450,7 +10619,7 @@
               - kind: applyCondition
                 condition: paralyzed
                 duration:
-                  until: yourNextTurnStart
+                  until: itsNextTurnEnd
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
@@ -10619,7 +10788,14 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
-    # shortcut: the immunity a failure gives starts at the failed save, not when the possession ends, so a second use can't renew it (weaker)
+    # shortcut: immune-renewed-on-end: the immunity a failure gives starts at the failed save, not when the possession
+    # ends, so a second use can't renew it (weaker). The possession is the target's Incapacitated for at most 1 minute,
+    # ending once the ghost is Incapacitated or destroyed (casterIncapacitated, checked as a turn ends): the ghost
+    # doesn't vanish into the body, stays targetable and fights as itself, and doesn't take the body's Speed or
+    # physical modifiers (weaker). The end when the body drops to 0 Hit Points isn't played: a target dropped to 0 and
+    # healed stays Incapacitated until the minute or the ghost ends it (stronger edge, no field). Ending it on an
+    # Incapacitated ghost also ends the failure's 24-hour immunity (same source), so a ghost that recovers can possess
+    # that target again (stronger edge). Etherealness is left out (weaker).
     - name: Possession
       recharge: 6
       activation:
@@ -10647,6 +10823,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: areaImmunity
@@ -17505,6 +17682,7 @@
             radius: 5
           range: 60
           side: enemy
+          choice: true
         resolution:
           kind: save
           ability: wis
@@ -17521,7 +17699,20 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: true
+              shake: true
+              secondFailure:
+                condition: unconscious
+                duration:
+                  concentration: true
+                  minutes: 1
+                endsOnDamage: true
           onSuccess: []
+          edges:
+            - creatureTypes:
+                - elf
+                - construct
+                - undead
+              roll: succeed
   text: |-
     Small Elemental, Neutral Evil
     AC 12 Initiative +2
@@ -32066,6 +32257,7 @@
   initiative: -1
   multiattack: 2
   actions:
+    # shortcut: charge: Gore's Prone on a Huge or smaller target after a 20-foot straight move is left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -32146,6 +32338,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 1d6 Bludgeoning and Prone on a Large or smaller target after a 20-foot straight
+    # move are left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -32538,6 +32732,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's extra 2d6 Piercing and Prone on a Large or smaller target after a 20-foot straight move
+    # is left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -35903,7 +36099,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -35921,6 +36116,12 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -35996,7 +36197,6 @@
   initiative: 1
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 + 1 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36017,6 +36217,15 @@
                   base: 1
                   add: []
               type: poison
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                  bonus:
+                    base: 1
+                    add: []
+                type: poison
           onHit: []
           onMiss: []
   text: |-
@@ -36093,7 +36302,6 @@
   initiative: 3
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 + 3 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36114,6 +36322,15 @@
                   base: 3
                   add: []
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                  bonus:
+                    base: 3
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -36191,7 +36408,6 @@
   initiative: 0
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36209,6 +36425,12 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -36284,7 +36506,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 1d6 + 2 while not Bloodied are left out (weaker)
     - name: Beaks
       activation:
         cost:
@@ -36302,6 +36523,15 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 1d6
+                  bonus:
+                    base: 2
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
     - name: Cacophony
@@ -36404,7 +36634,6 @@
   initiative: 4
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 1d8 + 4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36428,6 +36657,15 @@
             - amount:
                 dice: 3d6
               type: poison
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 1d8
+                  bonus:
+                    base: 4
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
   text: |-

@@ -1,0 +1,2010 @@
+[
+  {
+    "slug": "ember-knight",
+    "notes": [
+      "partial: Fire Aura: left out what else it does",
+      "no combat use: Amphibious",
+      "not automated: Ember Mood",
+      "partial: Sun Sickness: left out its death after an hour in sunlight",
+      "partial: Blink: left out what follows it",
+      "not automated: Ponder",
+      "not automated: Fade",
+      "not automated: Sulk",
+      "partial: Step: left out what follows it",
+      "partial: Shift: left out teleporting a willing creature",
+      "not automated: legendary action Brood",
+      "not automated: lair action Gloom"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-knight",
+      "name": "Ember Knight",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "ac": 18,
+      "hp": 90,
+      "speed": 30,
+      "speeds": {
+        "walk": 30,
+        "climb": 20
+      },
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 3,
+      "saves": [
+        "dex"
+      ],
+      "passives": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "resistance",
+            "damage": "bludgeoning",
+            "nonmagical": true
+          }
+        },
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "resistance",
+            "damage": "fire"
+          }
+        },
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "resistance",
+            "damage": "piercing",
+            "nonmagical": true
+          }
+        },
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "immunity",
+            "damage": "poison"
+          }
+        },
+        {
+          "kind": "conditionImmunity",
+          "condition": "poisoned"
+        },
+        {
+          "kind": "noExhaustion"
+        },
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "vulnerability",
+            "damage": "cold"
+          }
+        },
+        {
+          "kind": "magicResistance"
+        },
+        {
+          "kind": "packTactics"
+        },
+        {
+          "kind": "aura",
+          "name": "Fire Aura",
+          "zone": "area",
+          "radius": 5,
+          "area": {
+            "when": "ownerTurnEnd",
+            "resolution": {
+              "kind": "automatic",
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "effects": []
+            },
+            "awake": true
+          }
+        },
+        {
+          "kind": "attackAdvantage",
+          "when": "bloodied"
+        },
+        {
+          "kind": "saveAdvantage",
+          "abilities": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "conditions": [],
+          "bloodied": true
+        },
+        {
+          "kind": "lightSensitive",
+          "light": "sunlight",
+          "disadvantage": [
+            "attacks",
+            "saves",
+            "checks"
+          ],
+          "damage": [
+            {
+              "amount": {
+                "bonus": {
+                  "base": 5,
+                  "add": []
+                }
+              },
+              "type": "radiant"
+            }
+          ]
+        },
+        {
+          "kind": "bonusTactics",
+          "tactics": [
+            "disengage",
+            "hide"
+          ]
+        },
+        {
+          "kind": "bonusTactics",
+          "tactics": [
+            "dash"
+          ],
+          "half": true
+        },
+        {
+          "kind": "extraDamage",
+          "dice": "1d8",
+          "when": "advantage",
+          "oncePerTurn": false
+        }
+      ],
+      "initiative": 5,
+      "multiattack": 2,
+      "actions": [
+        {
+          "name": "Longsword",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 7
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d8",
+                    "bonus": {
+                      "base": 4,
+                      "add": []
+                    }
+                  },
+                  "type": "slashing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Javelin",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 7
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d6",
+                    "bonus": {
+                      "base": 4,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Javelin (ranged)",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 7,
+                "normalRange": 30
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d6",
+                    "bonus": {
+                      "base": 4,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Fire Breath",
+          "recharge": 5,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "recharge:breath-weapons"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "cone",
+                "radius": 15
+              },
+              "range": "self",
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "6d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Cold Breath",
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "recharge:breath-weapons"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "cone",
+                "radius": 15
+              },
+              "range": "self",
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "con",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "4d8"
+                  },
+                  "type": "cold"
+                }
+              ],
+              "onSuccessDamage": "none",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Blink",
+          "perDay": 2,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "day:blink"
+              }
+            ],
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "teleport",
+                  "feet": 30,
+                  "movement": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fire Bolt",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 6
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Light",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "zone",
+                  "zone": "light",
+                  "radius": 20,
+                  "duration": {
+                    "minutes": 60
+                  },
+                  "follows": true,
+                  "dim": 20
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fireball",
+          "perDay": 1,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "day:fireball"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "9d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Fire Bolt",
+          "recharge": 6,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "recharge:hex-volley"
+              }
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 6
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Fireball",
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "recharge:hex-volley"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Glare",
+          "recharge": 5,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "recharge:glare"
+              }
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 30,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "wis",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "frightened",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Parry",
+          "activation": {
+            "cost": [
+              "reaction"
+            ],
+            "trigger": {
+              "hitByAttack": true,
+              "melee": true
+            },
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "acAgainstHit",
+                  "bonus": 3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Shield",
+          "perDay": 1,
+          "activation": {
+            "cost": [
+              "reaction",
+              {
+                "resource": "day:counterflame"
+              }
+            ],
+            "trigger": {
+              "hitByAttack": true
+            },
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "modifier",
+                  "modifier": {
+                    "kind": "bonus",
+                    "to": "ac",
+                    "amount": {
+                      "bonus": {
+                        "base": 5,
+                        "add": []
+                      }
+                    }
+                  },
+                  "duration": {
+                    "until": "yourNextTurnStart"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Flame Ward",
+          "recharge": 5,
+          "activation": {
+            "cost": [
+              "reaction",
+              {
+                "resource": "recharge:flame-ward"
+              }
+            ],
+            "trigger": {
+              "damaged": true,
+              "damagedBy": [
+                "fire"
+              ]
+            },
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "reduceDamage",
+                  "halve": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "legendaryResistance": {
+        "perDay": 3,
+        "inLair": 4
+      },
+      "legendary": {
+        "uses": 3,
+        "usesInLair": 4,
+        "actions": [
+          {
+            "name": "Strike",
+            "cost": 1,
+            "oncePerRound": false,
+            "moves": false,
+            "makes": [
+              "Longsword",
+              "Longsword"
+            ]
+          },
+          {
+            "name": "Step",
+            "cost": 1,
+            "oncePerRound": false,
+            "moves": false,
+            "activation": {
+              "cost": [],
+              "targeting": {
+                "self": true
+              },
+              "resolution": {
+                "kind": "automatic",
+                "damage": [],
+                "effects": [
+                  {
+                    "kind": "teleport",
+                    "feet": 20,
+                    "movement": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Shift",
+            "cost": 1,
+            "oncePerRound": false,
+            "moves": false,
+            "activation": {
+              "cost": [],
+              "targeting": {
+                "self": true
+              },
+              "resolution": {
+                "kind": "automatic",
+                "damage": [],
+                "effects": [
+                  {
+                    "kind": "teleport",
+                    "feet": 60,
+                    "movement": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Mist",
+            "cost": 1,
+            "oncePerRound": false,
+            "moves": false,
+            "activation": {
+              "cost": [],
+              "targeting": {
+                "self": true
+              },
+              "resolution": {
+                "kind": "automatic",
+                "damage": [],
+                "effects": [
+                  {
+                    "kind": "teleport",
+                    "feet": 30,
+                    "movement": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Scorch",
+            "cost": 2,
+            "oncePerRound": false,
+            "moves": false,
+            "activation": {
+              "cost": [],
+              "targeting": {
+                "area": {
+                  "shape": "emanation",
+                  "radius": 10
+                },
+                "range": "self",
+                "side": "enemy"
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dex",
+                "dc": {
+                  "base": 15,
+                  "add": []
+                },
+                "damage": [
+                  {
+                    "amount": {
+                      "dice": "2d6"
+                    },
+                    "type": "fire"
+                  }
+                ],
+                "onSuccessDamage": "none",
+                "onFail": [],
+                "onSuccess": []
+              }
+            }
+          },
+          {
+            "name": "Burn",
+            "cost": 1,
+            "oncePerRound": true,
+            "moves": true,
+            "activation": {
+              "cost": [],
+              "targeting": {
+                "area": {
+                  "shape": "sphere",
+                  "radius": 20
+                },
+                "range": 150,
+                "side": "enemy"
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dex",
+                "dc": {
+                  "base": 14,
+                  "add": []
+                },
+                "damage": [
+                  {
+                    "amount": {
+                      "dice": "8d6"
+                    },
+                    "type": "fire"
+                  }
+                ],
+                "onSuccessDamage": "half",
+                "onFail": [],
+                "onSuccess": []
+              }
+            }
+          }
+        ]
+      },
+      "lairActions": [
+        {
+          "name": "Flare",
+          "activation": {
+            "cost": [],
+            "targeting": {
+              "area": {
+                "shape": "emanation",
+                "radius": 10
+              },
+              "range": "self",
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 13,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d4"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "none",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        }
+      ],
+      "text": "Medium Humanoid, Lawful Neutral\nAC 18 Initiative +5 (15)\nHP 90 (12d8 + 36)\nSpeed 30 ft., Climb 20 ft.\nResistances Fire; Bludgeoning, Piercing from nonmagical attacks; Frightened\nImmunities Poison; Poisoned, Exhaustion\nVulnerabilities Cold\nCR 7 (XP 2,900; PB +3)\nTraits\nLegendary Resistance (3/Day, or 4/Day in Lair). If the ember knight fails a saving throw, it can choose to succeed instead.\nMagic Resistance. The ember knight has Advantage on saving throws against spells.\nPack Tactics. The ember knight has Advantage on an attack roll against a creature if an ally is near.\nSpider Climb. The ember knight can climb walls.\nFire Aura. At the end of each of the ember knight's turns, each creature in a 5-foot Emanation originating from it takes 5 (1d10) Fire damage unless the ember knight has the Incapacitated condition. It glows.\nAmphibious. The ember knight can breathe air and water.\nEmber Mood. The ember knight is cranky.\nBloodied Fury. While Bloodied, the ember knight has Advantage on attack rolls and saving throws.\nSun Sickness. While in sunlight, the ember knight has Disadvantage on D20 Tests. It takes 5 Radiant damage if it starts its turn in sunlight.\nActions\nMultiattack. The ember knight makes two Longsword attacks, or it makes three Javelin attacks.\nLongsword. Melee Attack Roll: +7, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage plus 4 (1d8) Slashing damage if the attack roll had Advantage.\nJavelin. Melee or Ranged Attack Roll: +7, reach 5 ft. or range 30/120 ft. Hit: 7 (1d6 + 4) Piercing damage.\nBreath Weapons (Recharge 5–6). The ember knight uses one of the following breath weapons. Fire Breath. Dexterity Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: 21 (6d6) Fire damage. Success: Half damage. Cold Breath. Constitution Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: 18 (4d8) Cold damage.\nBlink (2/Day). The ember knight teleports up to 30 feet to an unoccupied space it can see. It then shines.\nSpellcasting. The ember knight casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 14, +6 to hit with spell attacks):\nAt Will: Fire Bolt, Light\n1/Day Each: Fireball (level 4 version), Shield\nPonder. The ember knight thinks deeply.\nHex Volley (Recharge 6). The ember knight casts Fire Bolt or Fireball.\nGlare (Recharge 5–6). Wisdom Saving Throw: DC 14, one creature within 30 feet. Failure: The target has the Frightened condition for 1 minute.\nBonus Actions\nNimble. The ember knight takes the Disengage or Hide action.\nRush. The ember knight moves up to half its Speed straight toward an enemy it can see.\nFade. While in Dim Light or Darkness, the ember knight takes the Hide action.\nReactions\nParry. Trigger: The ember knight is hit by a melee attack roll while holding a weapon. Response: The ember knight adds 3 to its AC against that attack, possibly causing it to miss.\nCounterflame (1/Day). The ember knight casts Shield in response to that spell's trigger.\nSulk. The ember knight sulks.\nFlame Ward (Recharge 5–6). Trigger: The ember knight takes Fire damage. Response: The ember knight halves the damage to itself.\nLegendary Actions\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the ember knight can expend a use.\nStrike. The ember knight makes two Longsword attacks.\nStep. The ember knight teleports up to 20 feet to an unoccupied space it can see. It then glows.\nShift. The ember knight teleports itself or a willing creature it can see within 10 feet of itself up to 60 feet to an unoccupied space it can see.\nMist. The ember knight casts Misty Step.\nScorch (Costs 2 Actions). Dexterity Saving Throw: DC 15, each creature in a 10-foot Emanation originating from the ember knight. Failure: 7 (2d6) Fire damage.\nBurn. The ember knight uses Spellcasting to cast Fireball, and it can fly up to half its Fly Speed. It can't take this action again until the start of its next turn.\nBrood. The ember knight broods.\nLair Actions\nFlare. Dexterity Saving Throw: DC 13, each creature within 10 feet. Failure: 5 (2d4) Fire damage.\nGloom. The lair darkens."
+    }
+  },
+  {
+    "slug": "ember-wolf",
+    "notes": [],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-wolf",
+      "name": "Ember Wolf",
+      "size": "medium",
+      "creatureType": "monstrosity",
+      "ac": 13,
+      "hp": 40,
+      "speed": 30,
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 2,
+      "saves": [
+        "dex"
+      ],
+      "initiative": 2,
+      "multiattack": 2,
+      "actions": [
+        {
+          "name": "Bite",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 4
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d4",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          },
+          "shapes": [
+            "wolf"
+          ]
+        },
+        {
+          "name": "Claw",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 4
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d6",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "slashing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Shape-Shift (humanoid)",
+          "activation": {
+            "cost": [
+              "bonusAction"
+            ],
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "shapeShift",
+                  "shape": "humanoid"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Shape-Shift (wolf)",
+          "activation": {
+            "cost": [
+              "bonusAction"
+            ],
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "shapeShift",
+                  "shape": "wolf"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "name": "humanoid",
+          "size": "medium",
+          "speed": 30,
+          "speeds": {
+            "walk": 30
+          },
+          "passives": [],
+          "multiattack": true
+        },
+        {
+          "name": "wolf",
+          "size": "medium",
+          "speed": 40,
+          "speeds": {
+            "walk": 40
+          },
+          "passives": [
+            {
+              "kind": "ward",
+              "suppressed": "attacking"
+            }
+          ],
+          "multiattack": true
+        }
+      ],
+      "text": "Medium Monstrosity, Chaotic Evil\nAC 13\nHP 40 (9d8)\nSpeed 30 ft., 40 ft. (Wolf Form Only)\nCR 2 (XP 450; PB +2)\nTraits\nKeen Ward (Wolf Form Only). Attack rolls against the ember wolf have Disadvantage. If the ember wolf makes an attack roll, this trait is suppressed until the end of its next turn.\nActions\nMultiattack. The ember wolf uses Howl twice.\nBite (Wolf Form Only). Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d4 + 2) Piercing damage.\nClaw. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.\nBonus Actions\nShape-Shift. The ember wolf shape-shifts into a Medium wolf, or it returns to its true humanoid form. Its statistics are the same in each form."
+    }
+  },
+  {
+    "slug": "ember-brute",
+    "notes": [
+      "not automated: Rampage"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-brute",
+      "name": "Ember Brute",
+      "size": "large",
+      "creatureType": "giant",
+      "ac": 15,
+      "hp": 59,
+      "speed": 40,
+      "abilities": {
+        "str": 19,
+        "dex": 9,
+        "con": 16,
+        "int": 5,
+        "wis": 7,
+        "cha": 7
+      },
+      "proficiency": 2,
+      "saves": [
+        "con"
+      ],
+      "passives": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "immunity",
+            "damage": "poison"
+          }
+        },
+        {
+          "kind": "conditionImmunity",
+          "condition": "poisoned"
+        },
+        {
+          "kind": "conditionImmunity",
+          "condition": "charmed"
+        }
+      ],
+      "initiative": -1,
+      "multiattack": 2,
+      "actions": [
+        {
+          "name": "Greatclub",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 10,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 6
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d8",
+                    "bonus": {
+                      "base": 4,
+                      "add": []
+                    }
+                  },
+                  "type": "bludgeoning"
+                }
+              ],
+              "onHit": [],
+              "onMiss": [],
+              "onHitSave": {
+                "ability": "str",
+                "dc": {
+                  "base": 13,
+                  "add": []
+                },
+                "damage": [],
+                "onSuccessDamage": "none",
+                "onFail": [
+                  {
+                    "kind": "applyCondition",
+                    "condition": "prone",
+                    "duration": {
+                      "minutes": 1
+                    },
+                    "repeatSave": false,
+                    "endsOnDamage": false
+                  }
+                ],
+                "onSuccess": []
+              }
+            }
+          }
+        },
+        {
+          "name": "Shove",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "str",
+              "dc": {
+                "base": 14,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "prone",
+                  "maxSize": "medium",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Swallow",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy",
+              "targetConditions": [
+                "grappled"
+              ],
+              "maxSize": "medium"
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "removeCondition",
+                  "condition": "grappled"
+                },
+                {
+                  "kind": "applyCondition",
+                  "condition": "blinded",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                },
+                {
+                  "kind": "applyCondition",
+                  "condition": "restrained",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                },
+                {
+                  "kind": "modifier",
+                  "modifier": {
+                    "kind": "lingeringDamage",
+                    "when": "turnStart",
+                    "damage": [
+                      {
+                        "amount": {
+                          "dice": "2d6"
+                        },
+                        "type": "acid"
+                      }
+                    ],
+                    "once": false
+                  },
+                  "duration": {
+                    "minutes": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Brace",
+          "activation": {
+            "cost": [
+              "reaction"
+            ],
+            "trigger": {
+              "hitByAttack": true,
+              "melee": true
+            },
+            "targeting": {
+              "self": true
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "acAgainstHit",
+                  "bonus": 3
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "text": "Large giant, chaotic evil\nArmor Class 15 (hide armor)\nHit Points 59 (7d10 + 21)\nSpeed 40 ft.\nSaving Throws Con +5\nDamage Immunities poison\nCondition Immunities poisoned, charmed\nChallenge 3 (700 XP)\nRampage. When the ember brute reduces a creature to 0 hit points, it shouts.\nActions\nMultiattack. The ember brute makes two attacks: one with its greatclub and one with its fist.\nGreatclub. Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage, and the target must succeed on a DC 13 Strength saving throw or be knocked prone.\nShove. Strength Saving Throw: DC 14, one creature within 5 feet. Failure: If the target is its size or smaller, it has the Prone condition.\nSwallow. The ember brute swallows a Medium or smaller target it is grappling. While swallowed, the target has the Blinded and Restrained conditions, and it is no longer Grappled. The swallowed target takes 7 (2d6) Acid damage at the start of each of the ember brute's turns.\nReactions\nBrace. The ember brute adds 3 to its AC against one melee attack that would hit it. To do so, the ember brute must see the attacker."
+    }
+  },
+  {
+    "slug": "ember-satyr",
+    "notes": [
+      "no combat use: Lore (Sage Only) (another variant)",
+      "partial: Mark: left out the other variants' effects",
+      "not automated: Snack (Forager Only)"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-satyr",
+      "name": "Ember Satyr",
+      "size": "medium",
+      "creatureType": "fey",
+      "ac": 14,
+      "hp": 31,
+      "speed": 40,
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 2,
+      "saves": [
+        "dex"
+      ],
+      "initiative": 2,
+      "multiattack": 2,
+      "actions": [
+        {
+          "name": "Ram",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 5
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d8",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "bludgeoning"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Song (Charming)",
+          "perDay": 1,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "day:song"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "emanation",
+                "radius": 30
+              },
+              "range": "self",
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "wis",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "charmed",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Song (Frightening)",
+          "perDay": 1,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "day:song"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "emanation",
+                "radius": 30
+              },
+              "range": "self",
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "wis",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "frightened",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Mark",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 30,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "wis",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "frightened",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Curse",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 30,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "wis",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [],
+              "onSuccessDamage": "none",
+              "onFail": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "frightened",
+                  "duration": {
+                    "minutes": 1
+                  },
+                  "repeatSave": false,
+                  "endsOnDamage": false
+                }
+              ],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Eye Rays",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 60,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "automatic",
+              "damage": [],
+              "effects": [
+                {
+                  "kind": "randomAction",
+                  "of": [
+                    "Fire Ray",
+                    "Cold Ray"
+                  ],
+                  "times": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fire Ray",
+          "rolled": true,
+          "activation": {
+            "cost": [],
+            "targeting": {
+              "creatures": 1,
+              "range": 60,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "none",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Cold Ray",
+          "rolled": true,
+          "activation": {
+            "cost": [],
+            "targeting": {
+              "creatures": 1,
+              "range": 60,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "con",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "2d6"
+                  },
+                  "type": "cold"
+                }
+              ],
+              "onSuccessDamage": "none",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        }
+      ],
+      "text": "Medium Fey, Chaotic Neutral\nAC 14\nHP 31 (7d8)\nSpeed 40 ft.\nCR 1/2 (XP 100; PB +2)\nTraits\nLore (Sage Only). The ember satyr knows things.\nActions\nMultiattack. The ember satyr uses Song if available. It also makes two Ram attacks.\nRam. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d8 + 2) Bludgeoning damage.\nSong (1/Day). Wisdom Saving Throw: DC 12, each creature in a 30-foot Emanation originating from the ember satyr. Failure: The target is subjected to the song's effect:\nCharming. The target has the Charmed condition for 1 minute.\nFrightening. The target has the Frightened condition for 1 minute.\nMark. Wisdom Saving Throw: DC 12, one creature within 30 feet. Failure: One of the following effects occurs:\nCaptivated (Forager Only). The target has the Charmed condition for 1 minute.\nFearful (Hunter Only). The target has the Frightened condition for 1 minute.\nCurse. Wisdom Saving Throw: DC 12, one creature within 30 feet. Failure: The target suffers one of the following effects:\n1: The target has the Frightened condition for 1 minute.\nEye Rays. The ember satyr shoots rays at one creature within 60 feet; roll 1d4: • Fire Ray. Dexterity Saving Throw: DC 12. Failure: 7 (2d6) Fire damage. • Cold Ray. Constitution Saving Throw: DC 12. Failure: 7 (2d6) Cold damage.\nBonus Actions\nSnack (Forager Only). The ember satyr eats."
+    }
+  },
+  {
+    "slug": "ember-husk",
+    "notes": [
+      "not automated: Crumble",
+      "partial: Spit: left out a choice of damage type",
+      "not automated: legendary action Rattle"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-husk",
+      "name": "Ember Husk",
+      "size": "small",
+      "creatureType": "construct",
+      "ac": 10,
+      "hp": 5,
+      "speed": 10,
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 2,
+      "saves": [
+        "dex"
+      ],
+      "passives": [
+        {
+          "kind": "moveThrough",
+          "creatures": "any",
+          "walls": false,
+          "costly": false,
+          "squeeze": false,
+          "open": true,
+          "terrain": false
+        },
+        {
+          "kind": "shareSpace",
+          "who": "self",
+          "cover": false
+        }
+      ],
+      "initiative": 2,
+      "multiattack": 1,
+      "actions": [
+        {
+          "name": "Bite",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 2
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d4"
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Spit",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 11,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d4",
+                    "bonus": {
+                      "base": 3,
+                      "add": []
+                    }
+                  },
+                  "type": "acid"
+                }
+              ],
+              "onSuccessDamage": "none",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        }
+      ],
+      "text": "Small Construct, Unaligned\nAC 10\nHP 5 (2d4)\nSpeed 10 ft.\nCR 0 (XP 10; PB +2)\nTraits\nSwarm. The ember husk can occupy another creature’s space and vice versa.\nActions\nBite. Melee Attack Roll: +2, reach 5 ft. Hit: 2 (1d4) Piercing damage.\nCrumble. The ember husk crumbles to (1d4 + 1) Acid or Necrotic damage dust.\nSpit. Dexterity Saving Throw: DC 11, one creature within 5 feet. Failure: 5 (1d4 + 3) Acid or Necrotic damage.\nLegendary Actions\nLegendary Action Uses: 2.\nRattle. The ember husk rattles."
+    }
+  },
+  {
+    "slug": "ember-mote",
+    "notes": [
+      "not automated: Flicker",
+      "no action could be automated"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-mote",
+      "name": "Ember Mote",
+      "size": "tiny",
+      "creatureType": "elemental",
+      "ac": 12,
+      "hp": 3,
+      "speed": 0,
+      "speeds": {
+        "walk": 0,
+        "fly": 30
+      },
+      "abilities": {
+        "str": 1,
+        "dex": 16,
+        "con": 12,
+        "int": 2,
+        "wis": 10,
+        "cha": 3
+      },
+      "proficiency": 2,
+      "saves": [],
+      "initiative": 3,
+      "multiattack": 1,
+      "actions": [],
+      "text": "Tiny Elemental, Unaligned\nAC 12\nHP 3 (1d4 + 1)\nSpeed 0 ft., Fly 30 ft.\nCR 0 (XP 0; PB +2)\nActions\nFlicker. The ember mote flickers."
+    }
+  },
+  {
+    "slug": "ember-adept",
+    "notes": [],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-adept",
+      "name": "Ember Adept",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "ac": 12,
+      "hp": 22,
+      "speed": 30,
+      "abilities": {
+        "str": 9,
+        "dex": 14,
+        "con": 11,
+        "int": 17,
+        "wis": 12,
+        "cha": 11
+      },
+      "proficiency": 2,
+      "saves": [],
+      "initiative": 2,
+      "multiattack": 1,
+      "actions": [
+        {
+          "name": "Fire Bolt",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 120,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "spell",
+                "flatBonus": 5
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        },
+        {
+          "name": "Fireball",
+          "perDay": 4,
+          "activation": {
+            "cost": [
+              "action",
+              {
+                "resource": "day:level-1-slots"
+              }
+            ],
+            "targeting": {
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 13,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        },
+        {
+          "name": "Dagger",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 5,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 4
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d4",
+                    "bonus": {
+                      "base": 2,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        }
+      ],
+      "text": "Medium humanoid, any alignment\nArmor Class 12\nHit Points 22 (5d8)\nSpeed 30 ft.\nChallenge 2 (450 XP)\nSpellcasting. The ember adept is a 5th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It has the following spells prepared:\nCantrips (at will): Fire Bolt\n1st level (4 slots): Fireball, Create or Destroy Water\nActions\nDagger. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage."
+    }
+  },
+  {
+    "slug": "ember-lamp",
+    "notes": [
+      "no combat use: Spellcasting",
+      "no combat use: Glow"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-lamp",
+      "name": "Ember Lamp",
+      "size": "small",
+      "creatureType": "construct",
+      "ac": 13,
+      "hp": 10,
+      "speed": 20,
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 2,
+      "saves": [
+        "dex"
+      ],
+      "initiative": 2,
+      "multiattack": 1,
+      "actions": [
+        {
+          "name": "Fireball",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "area": {
+                "shape": "sphere",
+                "radius": 20
+              },
+              "range": 150,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "save",
+              "ability": "dex",
+              "dc": {
+                "base": 12,
+                "add": []
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "8d6"
+                  },
+                  "type": "fire"
+                }
+              ],
+              "onSuccessDamage": "half",
+              "onFail": [],
+              "onSuccess": []
+            }
+          }
+        }
+      ],
+      "text": "Small Construct, Unaligned\nAC 13\nHP 10 (3d6)\nSpeed 20 ft.\nCR 1 (XP 200; PB +2)\nActions\nSpellcasting. The ember lamp casts one of the following spells, using Charisma as the spellcasting ability:\nAt Will: Comprehend Ash\nFlash. The ember lamp casts Fireball, using the same spellcasting ability as Spellcasting.\nGlow. The ember lamp casts Comprehend Ash."
+    }
+  },
+  {
+    "slug": "ember-hydra",
+    "notes": [
+      "not automated: Many Heads"
+    ],
+    "entry": {
+      "id": "ember-bestiary:monster/ember-hydra",
+      "name": "Ember Hydra",
+      "size": "huge",
+      "creatureType": "monstrosity",
+      "ac": 15,
+      "hp": 100,
+      "speed": 30,
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 16,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "proficiency": 3,
+      "saves": [
+        "dex"
+      ],
+      "initiative": 2,
+      "multiattack": 5,
+      "actions": [
+        {
+          "name": "Bite",
+          "activation": {
+            "cost": [
+              "action"
+            ],
+            "targeting": {
+              "creatures": 1,
+              "range": 10,
+              "side": "enemy"
+            },
+            "resolution": {
+              "kind": "attack",
+              "attack": {
+                "type": "weapon",
+                "flatBonus": 8
+              },
+              "damage": [
+                {
+                  "amount": {
+                    "dice": "1d10",
+                    "bonus": {
+                      "base": 5,
+                      "add": []
+                    }
+                  },
+                  "type": "piercing"
+                }
+              ],
+              "onHit": [],
+              "onMiss": []
+            }
+          }
+        }
+      ],
+      "text": "Huge Monstrosity, Unaligned\nAC 15\nHP 100 (10d12 + 30)\nSpeed 30 ft.\nCR 8 (XP 3,900; PB +3)\nTraits\nMany Heads. The ember hydra has five heads, and it grows more.\nActions\nMultiattack. The ember hydra makes as many Bite attacks as it has heads.\nBite. Melee Attack Roll: +8, reach 10 ft. Hit: 10 (1d10 + 5) Piercing damage."
+    }
+  }
+]

@@ -19,9 +19,9 @@ content folder (see the README).
 ## Third-party notices
 
 `THIRD_PARTY_NOTICES.md` lists the third-party work the game ships beyond its Maven libraries: fonts, art, music and
-sounds, the narration voice, the SRD and Concentus, with their licence texts. `npm run notices` writes it
-(`app/cli/notices.ts`), and CI's check job runs `npm run notices -- --check`, which fails while the checked-in file is
-stale. The Maven libraries are listed in `kotlin/THIRD_PARTY_LIBRARIES.md`, which
+sounds, the narration voice, the SRD and Concentus, with their licence texts. `./gradlew :reroll-tools:notices:notices`
+writes it (`kotlin/reroll-tools/notices`), and its `checkNotices`, part of the Kotlin `check` CI runs, fails while the
+checked-in file is stale. The Maven libraries are listed in `kotlin/THIRD_PARTY_LIBRARIES.md`, which
 `./gradlew :reroll-app:desktop:notices` writes and `checkNotices` keeps current. `BundledNoticesTest` checks the
 installers carry both files as they stand.
 

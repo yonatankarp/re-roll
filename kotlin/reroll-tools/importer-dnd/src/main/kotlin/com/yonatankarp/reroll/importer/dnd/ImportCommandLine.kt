@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
 import com.yonatankarp.reroll.importer.draft.writeWhole
+import com.yonatankarp.reroll.installed.dndCheck
+import com.yonatankarp.reroll.yaml.check.PackFinding
 import com.yonatankarp.reroll.importer.library.LibrarySection
 import com.yonatankarp.reroll.importer.library.buildLibrary
 import com.yonatankarp.reroll.importer.library.libraryHtml
@@ -22,7 +24,12 @@ import java.io.File
  * when no command or one it does not know is named, an option it does not know or one with no value is given, or a
  * command lacks what it needs. Each command is ported apart, and one not ported yet is refused, exit 2.
  */
-class ImportCommandLine(private val out: Appendable, private val err: Appendable, private val codec: PictureCodec = CwebpCodec()) {
+class ImportCommandLine(
+    private val out: Appendable,
+    private val err: Appendable,
+    private val codec: PictureCodec = CwebpCodec(),
+    private val checkPack: (books: File) -> List<String> = ::dndIssues,
+) {
     /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
     fun run(args: List<String>): Int {
         val invocation = invocationOf(args) ?: return usage()
@@ -31,10 +38,18 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
             ImportCommand.Approve -> approve(invocation)
             ImportCommand.Webp -> webp(invocation)
             ImportCommand.Extract -> extract(invocation)
-            ImportCommand.Parse, ImportCommand.Split, ImportCommand.Draft,
-            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
+            ImportCommand.Parse -> parse(invocation)
+            ImportCommand.Split, ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
+    }
+
+    // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
+    // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
+    private fun parse(invocation: Invocation): Int {
+        if (invocation.options["kind"] != "monsters") return notPorted(invocation.command)
+        err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
+        return 2
     }
 
     private fun notPorted(command: ImportCommand): Int {
@@ -114,8 +129,11 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
             out.appendLine("Conflicts, where the hand edit was kept over the draft's change: ${result.conflicts.size}")
             result.conflicts.forEach { out.appendLine("  ${it.slug} ${it.path}") }
         }
-        if (!dryRun) out.appendLine(CHECK_PACK)
-        return 0
+        if (dryRun) return 0
+        val issues = checkPack(invocation.books)
+        issues.forEach { err.appendLine(it) }
+        out.appendLine("check-pack: ${issues.size} issues")
+        return if (issues.isEmpty()) 0 else 1
     }
 
     // A book's spells as the plain text they are split and drafted from.
@@ -179,8 +197,12 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
 
 private const val DND = "dnd5.5e"
 
-// The plugins are checked by the harness, which wires D&D's whole check; the importer does not run it.
-private const val CHECK_PACK = "check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins"
+// What the installed game's check finds broken in the plugins beside the [books] folder and in it, each as a line.
+private fun dndIssues(books: File): List<String> {
+    val folder = books.absoluteFile
+    return dndCheck(folder.parentFile.toPath(), listOf("plugins", folder.name))
+        .findings.filterIsInstance<PackFinding.Broken>().map { "${it.issue}" }
+}
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 
 // The options each command may take, and the defaults of those that have one.

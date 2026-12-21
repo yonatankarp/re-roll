@@ -83,6 +83,7 @@ classDiagram
     }
     class `Heading` {
         <<data>>
+        +body: String
         +book: String
         +file: String
         +id: String

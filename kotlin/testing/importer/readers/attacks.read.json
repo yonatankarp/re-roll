@@ -1,0 +1,1050 @@
+{
+  "a melee hit": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a ranged hit with a long range": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 320,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 4,
+          "normalRange": 80
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a thrown weapon": {
+    "out": {
+      "thrownRange": 60,
+      "thrownNormalRange": 20,
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 4
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a thrown weapon with one range": {
+    "out": {
+      "thrownRange": 30,
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 4
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "an older spell attack": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 120,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "spell",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "3d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a minus bonus": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": -1
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d4",
+              "bonus": {
+                "base": -1,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "damage with no word for it": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a two-handed alternative": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "an aside alternative": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "dice with advantage": {
+    "out": {
+      "advantageDice": [
+        "2d6"
+      ],
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a charge requirement": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a charge requirement"
+    ]
+  },
+  "extra damage in a later sentence": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "extra damage"
+    ]
+  },
+  "a grapple on a hit": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 10,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "maxSize": "large",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "maxSize": "large",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a hit that only grapples": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "bonus": {
+                "base": 0,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "minutes": 1
+            },
+            "repeatSave": false,
+            "endsOnDamage": false
+          }
+        ],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a hit with no effect": {
+    "out": null,
+    "left": []
+  },
+  "no hit": {
+    "out": null,
+    "left": []
+  },
+  "no attack": {
+    "out": null,
+    "left": []
+  },
+  "a nested save every hero meets": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "con",
+          "dc": {
+            "base": 11,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "poisoned",
+              "duration": {
+                "minutes": 1
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    },
+    "left": []
+  },
+  "a nested save for a type": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "wis",
+          "dc": {
+            "base": 12,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "charmed",
+              "duration": {
+                "minutes": 60
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": [],
+          "only": [
+            "humanoid"
+          ]
+        }
+      }
+    },
+    "left": []
+  },
+  "a nested save for the living": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "con",
+          "dc": {
+            "base": 12,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "drainMaxHp"
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    },
+    "left": []
+  },
+  "a nested save not for the undead": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "con",
+          "dc": {
+            "base": 12,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "paralyzed",
+              "duration": {
+                "minutes": 1
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": [],
+          "exempt": [
+            "undead"
+          ]
+        }
+      }
+    },
+    "left": []
+  },
+  "a nested save with an odd gate": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a nested save"
+    ]
+  },
+  "a save on a hit or miss": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 5
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 3,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a nested save"
+    ]
+  },
+  "an older save on a hit": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 4
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "piercing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "con",
+          "dc": {
+            "base": 11,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "poisoned",
+              "duration": {
+                "minutes": 1
+              },
+              "repeatSave": false,
+              "endsOnDamage": false
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    },
+    "left": []
+  },
+  "an older save behind a size gate": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [],
+        "onMiss": [],
+        "onHitSave": {
+          "ability": "str",
+          "dc": {
+            "base": 14,
+            "add": []
+          },
+          "damage": [],
+          "onSuccessDamage": "none",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "minutes": 1
+              },
+              "repeatSave": false,
+              "endsOnDamage": false,
+              "maxSize": "medium"
+            }
+          ],
+          "onSuccess": []
+        }
+      }
+    },
+    "left": []
+  },
+  "an older save behind a charge": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a nested save",
+      "a condition in older wording"
+    ]
+  },
+  "an older save held by a grapple": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a nested save",
+      "a condition in older wording"
+    ]
+  },
+  "an older condition": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a condition in older wording"
+    ]
+  },
+  "a critical hit rider": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "slashing"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "left": [
+      "a Critical Hit rider"
+    ]
+  },
+  "riders on a hit": {
+    "out": {
+      "targeting": {
+        "creatures": 1,
+        "range": 5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "weapon",
+          "flatBonus": 6
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 4,
+                "add": []
+              }
+            },
+            "type": "necrotic"
+          }
+        ],
+        "onHit": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "actionLimit",
+              "noReactions": true
+            },
+            "duration": {
+              "until": "itsNextTurnEnd"
+            }
+          },
+          {
+            "kind": "exhaustion",
+            "levels": 1
+          }
+        ],
+        "onMiss": []
+      }
+    },
+    "left": []
+  },
+  "a condition with damage only sometimes": {
+    "out": null,
+    "left": [
+      "a charge requirement"
+    ]
+  }
+}
