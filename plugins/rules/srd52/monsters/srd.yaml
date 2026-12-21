@@ -15317,8 +15317,6 @@
               duration:
                 text: until it ends
           onMiss: []
-    # shortcut: the Speed 0 while Charmed is left out (weaker): a modifier can't be shaken off as the Charmed and
-    # Incapacitated are, so it would outlast a shake.
     - name: Hypnotic Pattern
       perDay: 1
       activation:
@@ -15357,6 +15355,15 @@
               repeatSave: false
               endsOnDamage: true
               shake: true
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                speed: none
+              immuneWith: charmed
+              duration:
+                concentration: true
+                minutes: 1
+              endsOnDamage: true
           onSuccess: []
     # shortcut: the 4d8 Psychic to a target with more than 20 Hit Points is left out: a save's damage can't depend on
     # the target's Hit Points, and dealing it to every target would hurt the ones the book only puts to sleep (weaker).
