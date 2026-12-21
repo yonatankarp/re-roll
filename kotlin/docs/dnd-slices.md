@@ -8765,6 +8765,60 @@ as the old schema refuses them. No domain, save, view or policy change.
   `MonsterFlawsTest` and `SharedKeysToldTest`; all 30 killed, the control survived. One that would not compile was
   rewritten (`m29b`).
 
+**IR2: a rules plugin read with what it requires, no adventure (2026-12-21).** From the coordinator's `REMAINING.md`
+section 8, item IR2: request R2 of the books session's importer port plan (#282, `audit/importer-port-plan.md`
+sections 5 and 6), the Kotlin stand-in for the importer's `loadRun` over `--requires` and its `knownIds` and
+`contentOf`. No engine change: the kernel's `Selection.of` already chooses a run for a rules plugin (`checkPack` does
+it for every plugin), so `dnd-files` gets a `jvmMain` source set that chooses the plugins and hands them to
+content-yaml's `scanPlugins` and `readContent` with `DndFiles`, as a run of the game does. No behaviour changes:
+saves, parity and `DndBlackBoxPartsTest` are untouched.
+
+The API, in package `com.yonatankarp.reroll.dnd.yaml` (`dnd-files/src/jvmMain/.../RulesRead.kt`):
+
+```kotlin
+sealed interface RulesRead {
+    class Read : RulesRead { val ids: List<ContentId>; fun entry(id: ContentId): DndEntry? }
+    class Unchosen : RulesRead { val findings: List<Selection.Finding> }  // a requirement missing, a cycle, ...
+    class Refused : RulesRead { val issues: List<Issue> }                  // the scan's, then the content's
+    companion object { fun of(storage: Folders, roots: List<String>, plugin: PluginId): RulesRead }
+}
+```
+
+- `ids` are the old `contentIds()`: every entry that plays under its own id, ranked by the rules' precedence of the
+  plugins and then by id; an id another entry replaces is left out, as there. `entry` is the old `contentOf` with the
+  defaults filled as the readers fill them (a spell that writes no `ritual` reads as none), a replaced id giving the
+  entry that replaces it. The importer picks a kind with `as?` (`SpellEntry`, `MonsterEntry`, ...).
+- What the scan found wrong with a chosen plugin's folder refuses the read, before what the content refuses; a plugin
+  not chosen is not told. Every expected value comes from the oracle (`<scratchpad>/ir2-oracle.ts`,
+  `ir2-oracle2.ts`, `loadRun` over `plugins` and over the fixture shelf): srd52's 1250 ids in order, Fireball's and the
+  fixtures' fields, the refusals' plugins and files.
+- Deviation, the refusal of choosing: `Unchosen` carries the kernel's typed `Selection.Finding`s, not the wording the
+  game gives them (`missing plugin "x"`): that wording is content-yaml's internal `Selection.Refused.issues`, and
+  making it public is an engine change. The importer words them itself or asks for that change.
+- Deliberate difference, derived entries: the old `contentOf` makes a version of an item (a +2 Longsword) for any id
+  asked; here `entry` finds one only when some entry read names it, as the game's library holds them. No parser reads a
+  version yet.
+- The books (IR2 fix, after the validator's FIX): `RulesRead` chooses and reads with a copy of D&D's definition that
+  also declares each folder of `UNPLAYED_FOLDERS` as a kind (`UNPLAYED_KINDS`, `tables` holding `table`, the same id
+  kinds the old system declared), so their entries are read by `DndFiles` as kinds not played, kept by id and listed,
+  where a run of the game still refuses the folder. A world plugin a rules plugin requires is left out of the choice,
+  as `checkPack` leaves it, since no rule system reads lore. No engine module changes.
+- Deliberate difference, world lore: the old `knownIds` also lists the entries of the world plugins required; here
+  none is read. Over the books (a clone, removed after; the old side over its own pinned `plugins`, the new over this
+  tree's, srd52's 1250 ids alike on both): phb 2912 ids, all the old list's in its order, but 4 `phb-world` places;
+  dmg 1979, but 205 `dmg-world` entries (places, NPCs, factions, deities and others); monster-manual 2005, but 1
+  `monster-manual-world` event; srd52 1250 of 1250. No id is listed here and not there.
+- Tests: `RulesReadTest` (15: the ids of a plugin and the one it requires ranked by id, a spell of the one required
+  found typed, no `ritual` written read as none, an id of a plugin not read finding nothing, an adventure on the rules
+  not read with them, a missing requirement not chosen, a required plugin's file of a type not allowed refused, one
+  not required not told, the scan's refusal before the content's, a spell with no level refused in its file, a version
+  of an item another entry names found but not listed, every disallowed file told in order, a table's and a rule
+  term's ids listed, a table found as an entry kept whole, a world plugin required read without) over the invented
+  shelf in `RulesShelf.kt`; `ShippedRulesReadTest` (2: every id srd52 writes, by id; Fireball typed).
+- Mutation (`<scratchpad>/mutate.sh`, `mutants.py`, `mutants.log`): 21 and a control in `RulesRead.kt`, counted in
+  `RulesReadTest` and `ShippedRulesReadTest`; all 21 killed, the control survived. The fix (`<scratchpad>/fixmut/`):
+  15 and a control in `RulesRead.kt` and `UnplayedFolders.kt`, all killed in `RulesReadTest`, the control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

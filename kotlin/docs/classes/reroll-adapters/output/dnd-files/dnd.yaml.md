@@ -485,6 +485,20 @@ classDiagram
     class `RoughZone` {
         +radius: Int
     }
+    class `RulesRead` {
+        <<sealed interface>>
+        +of(storage: Folders, roots: List#lt;String#gt;, plugin: PluginId)$ RulesRead
+    }
+    class `RulesRead.Read` {
+        +entry(id: ContentId) DndEntry?
+        +ids: List#lt;ContentId#gt;
+    }
+    class `RulesRead.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `RulesRead.Unchosen` {
+        +findings: List#lt;Selection.Finding#gt;
+    }
     class `Shapes` {
         <<sealed interface>>
         +of(written: Yaml?)$ Shapes
@@ -714,6 +728,9 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `RulesRead` <|.. `RulesRead.Read`
+    `RulesRead` <|.. `RulesRead.Refused`
+    `RulesRead` <|.. `RulesRead.Unchosen`
     `Shapes` <|.. `Shapes.None`
     `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
@@ -745,6 +762,7 @@ classDiagram
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
     `Resolved.Effects` --> `Leaf` : leaves
+    `RulesRead.Read` --> `DndEntry` : library
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
