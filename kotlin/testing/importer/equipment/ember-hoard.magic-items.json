@@ -108,7 +108,7 @@
       "rarity": "varies",
       "attunement": true,
       "attunementBy": "a Spellcaster",
-      "text": "Wand, Uncommon (+1), Rare (+2) (Requires Attunement by a Spellcaster)\nYou gain a bonus to spell attack rolls.",
+      "text": "Wand, Uncommon (+1), Rare(+2) (Requires Attunement by a Spellcaster)\nYou gain a bonus to spell attack rolls.",
       "automation": "partial",
       "variants": [
         {
@@ -179,7 +179,7 @@
       "rarity": "rare",
       "attunement": true,
       "attunementBy": "a Smith",
-      "text": "Wondrous Item, Rare (Requires Attunement by a Smith)\nYou gain a +2 bonus to Armor Class and saving throws while you wear this ward. It is warm! It hums.",
+      "text": "Wondrous Item, Rare (Requires Attunement by a Smith)\nIt is warm when lit! You gain a +2 bonus to Armor Class and saving throws while you wear this ward. It hums.",
       "automation": "partial",
       "bonuses": [
         {
@@ -203,7 +203,7 @@
       "category": "wondrousItem",
       "rarity": "uncommon",
       "attunement": true,
-      "text": "Wondrous Item, Uncommon (requires attunement)\nYou have a +1 bonus to Armor Class while wearing no boots if it snows.",
+      "text": "Wondrous Item, Uncommon (requires attunement)\nIf it snows, you have a +1 bonus to Armor Class while wearing no boots.",
       "automation": "text"
     }
   },
@@ -219,6 +219,30 @@
       "attunement": false,
       "text": "Rod, Rare\nYou have a +3 bonus to attack rolls and damage rolls made with it.\nYou have a +3 bonus to attack rolls and damage rolls made with it.",
       "automation": "text"
+    }
+  },
+  {
+    "slug": "ember-maul",
+    "notes": [],
+    "entry": {
+      "id": "ember-hoard:item/ember-maul",
+      "name": "Ember Maul",
+      "type": "magicItem",
+      "category": "weapon",
+      "rarity": "rare",
+      "attunement": false,
+      "text": "Weapon (Maul), Rare\nYou gain a +2 bonus to attack rolls and damage rolls made with it.",
+      "automation": "partial",
+      "bonuses": [
+        {
+          "to": "attack",
+          "amount": 2
+        },
+        {
+          "to": "damage",
+          "amount": 2
+        }
+      ]
     }
   },
   {
@@ -311,7 +335,7 @@
       "category": "potion",
       "rarity": "varies",
       "attunement": false,
-      "text": "Potion, Rarity Varies\nDrink it.\nPotion | HP Regained | Rarity\nWarm Tonic | 2d4 + 2 | Common\nHot Tonic (big) | 3d6 | very rare\nOdd Tonic | a lot | Rare\nStrange Tonic | 1d4 | Unknown",
+      "text": "Potion, Rarity Varies\nDrink it.\nd4 | Taste\n1 | Smoky\nPotion | HP Regained | Rarity\nWarm Tonic | 2d4 + 2 | Common\nHot Tonic (big) | 3d6 | very rare\nOdd Tonic | a lot | Rare\nStrange Tonic | 1d4 | Unknown",
       "automation": "partial",
       "variants": [
         {

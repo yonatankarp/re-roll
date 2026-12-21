@@ -59,7 +59,6 @@ classDiagram
         +traits: Map#lt;String, String#gt;
     }
     class `DndImportSystem` {
-        <<object>>
         +accepts(folder: String, entry: Value) Boolean
         +id: String
         +parsers: Map#lt;String, HtmlParser#gt;

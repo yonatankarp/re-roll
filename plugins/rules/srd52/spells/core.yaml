@@ -965,6 +965,7 @@
           duration:
             concentration: true
             minutes: 60
+          immuneWith: charmed
 - id: srd52:spell/earthquake
   name: Earthquake
   level: 8
@@ -4540,6 +4541,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
 - id: srd52:spell/eldritch-blast
   name: Eldritch Blast
   level: 0
@@ -5246,6 +5248,8 @@
     Incapacitated condition and a Speed of 0. The spell ends for an affected
     creature if it takes any damage or if someone else uses an action to shake
     the creature out of its stupor.
+  # shortcut: the Speed 0 while Charmed is left out (weaker): a modifier can't be shaken off as the Charmed and
+  # Incapacitated are, so it would outlast a shake.
   automation: full
   activation:
     cost:
@@ -5280,14 +5284,6 @@
             minutes: 1
           endsOnDamage: true
           shake: true
-        - kind: modifier
-          modifier:
-            kind: actionLimit
-            speed: none
-          duration:
-            concentration: true
-            minutes: 1
-          endsOnDamage: true
       onSuccess: []
 - id: srd52:spell/imprisonment
   name: Imprisonment
@@ -10731,13 +10727,15 @@
     damage on a failed save or half as much damage on a successful one. Using a
     Higher-Level Spell Slot. One additional bolt leaps from the first target to
     another target for each spell slot level above 6.
-  automation: full
+  automation: partial
+  # shortcut: targets-near-each-other: the bolt strikes only its first target; the three more, and a higher slot's
+  # extra ones, must be within 30 feet of the first, and no field keeps them there (weaker).
   activation:
     cost:
       - action
       - slot
     targeting:
-      creatures: 4
+      creatures: 1
       range: 150
       side: enemy
     resolution:
@@ -10754,9 +10752,6 @@
       onSuccessDamage: half
       onFail: []
       onSuccess: []
-  upcast:
-    perSlotLevel:
-      addTargets: 1
 - id: srd52:spell/circle-of-death
   name: Circle of Death
   level: 6
@@ -14861,6 +14856,7 @@
           duration:
             concentration: true
             minutes: 1
+          immuneWith: charmed
 - id: srd52:spell/druidcraft
   name: Druidcraft
   level: 0
