@@ -19,3 +19,4 @@ export * from "./schemas/encounters.ts";
 export * from "./schemas/environment.ts";
 export * from "./schemas/tables.ts";
 export * from "./schemas/hazards.ts";
+export * from "./schemas/dm-tools.ts";

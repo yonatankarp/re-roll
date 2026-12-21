@@ -1,0 +1,55 @@
+package com.yonatankarp.reroll.run.turn
+
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.dice.SeededDice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.state.GameState
+import com.yonatankarp.reroll.story.frame.StoryDecision
+import com.yonatankarp.reroll.story.frame.offer
+
+/**
+ * The decision the run at [state] waits on, read off the state alone, so a run brought back to it waits on the same:
+ * the decision of the next piece of [work], or what the scene offers when the scene is asked, none while the run
+ * stands in no scene; none when a frame would run next or the story has ended. A run that has not settled may wait on
+ * none.
+ */
+fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.pending(state: GameState<S, F, R, E>): Pending<F, R>? =
+    when (val work = work(state)) {
+        is Work.Decide -> Pending.OfSystem(work.decision)
+        Work.AskScene -> state.story.scene?.let { offered(state) }
+        is Work.RunSystem, is Work.RunStory, null -> null
+    }
+
+/** What the scene the run at [state] stands in offers, asked with the run as it stands; nothing when it offers none. */
+private fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.offered(state: GameState<S, F, R, E>): Pending<F, R>? {
+    val rules = SystemRules(system, state.system, SeededDice(state.dice))
+    return when (val offered = adventure.offer(state.story, rules)) {
+        is StoryDecision.Asked -> offered.pending
+        StoryDecision.Ending, StoryDecision.DeadEnd -> null
+    }
+}

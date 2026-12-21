@@ -1,0 +1,968 @@
+{
+  "sunlight sensitivity": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "lightSensitive",
+      "light": "sunlight",
+      "disadvantage": [
+        "attacks",
+        "checks"
+      ],
+      "damage": []
+    }
+  },
+  "bright light with a burn": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "lightSensitive",
+      "light": "bright",
+      "disadvantage": [
+        "attacks",
+        "saves",
+        "checks"
+      ],
+      "damage": [
+        {
+          "amount": {
+            "bonus": {
+              "base": 10,
+              "add": []
+            }
+          },
+          "type": "radiant"
+        }
+      ]
+    }
+  },
+  "living shadow": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "resistAll",
+      "while": "shadows",
+      "except": [
+        "force",
+        "psychic",
+        "radiant"
+      ]
+    }
+  },
+  "greater magic resistance": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "magicResistance"
+    }
+  },
+  "flyby": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "noOpportunityAttacks"
+    }
+  },
+  "evasion of any save": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "evasion",
+      "anySave": true
+    }
+  },
+  "evasion of dexterity saves": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "evasion",
+      "anySave": false
+    }
+  },
+  "blood frenzy": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "attackAdvantage",
+      "when": "targetHurt"
+    }
+  },
+  "bloodied fury": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "attackAdvantage",
+      "when": "bloodied"
+    }
+  },
+  "advantage while bloodied": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "attackAdvantage",
+      "when": "bloodied"
+    }
+  },
+  "frightened prey": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "attackAdvantage",
+      "when": "targetFrightened"
+    }
+  },
+  "immutable form": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "immutableForm"
+    }
+  },
+  "absorption": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "absorb",
+      "damage": [
+        "fire"
+      ]
+    }
+  },
+  "ward while not attacking": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "ward",
+      "suppressed": "attacking"
+    }
+  },
+  "ward while not incapacitated": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "ward",
+      "suppressed": "incapacitated"
+    }
+  },
+  "reactive": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "reactive"
+    }
+  },
+  "invisible": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "innateCondition",
+      "condition": "invisible"
+    }
+  },
+  "flinches": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "onDamage",
+      "damage": [
+        "cold"
+      ],
+      "modifiers": [
+        {
+          "kind": "disadvantage",
+          "on": "attacks"
+        },
+        {
+          "kind": "disadvantage",
+          "on": "checks"
+        }
+      ]
+    }
+  },
+  "corrosive": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "modifier",
+      "modifier": {
+        "kind": "retaliate",
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d8"
+            },
+            "type": "acid"
+          }
+        ]
+      }
+    }
+  },
+  "adhesive": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "modifier",
+      "modifier": {
+        "kind": "retaliate",
+        "damage": [],
+        "grapple": true
+      }
+    }
+  },
+  "stone restoration": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "stoneRestoration",
+      "hp": 10
+    }
+  },
+  "fey ancestry": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "saveAdvantage",
+      "abilities": [],
+      "conditions": [
+        "charmed"
+      ]
+    }
+  },
+  "lucky": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "rerollOnes"
+    }
+  },
+  "displacement": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "modifier",
+      "modifier": {
+        "kind": "disadvantage",
+        "on": "attacksAgainst"
+      }
+    }
+  },
+  "web walker": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "webWalker"
+    }
+  },
+  "swarm": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "moveThrough",
+      "creatures": "any",
+      "walls": false,
+      "costly": false,
+      "squeeze": true,
+      "open": true,
+      "terrain": false
+    }
+  },
+  "incorporeal": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "moveThrough",
+      "creatures": "any",
+      "walls": true,
+      "costly": true,
+      "squeeze": false,
+      "open": false,
+      "terrain": false
+    }
+  },
+  "earth glide": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "moveThrough",
+      "walls": true,
+      "costly": false,
+      "squeeze": false,
+      "open": false,
+      "terrain": false
+    }
+  },
+  "tunneler": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "moveThrough",
+      "walls": true,
+      "costly": true,
+      "squeeze": false,
+      "open": false,
+      "terrain": false
+    }
+  },
+  "forest walker": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "moveThrough",
+      "walls": false,
+      "costly": false,
+      "squeeze": false,
+      "open": false,
+      "terrain": true
+    }
+  },
+  "jumper": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "jump",
+      "runUp": 10,
+      "ability": "dex"
+    }
+  },
+  "standing leap": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "jump",
+      "feet": 20,
+      "runUp": 0
+    }
+  },
+  "running leap": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "jump",
+      "feet": 25,
+      "runUp": 10
+    }
+  },
+  "undead fortitude": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "undeadFortitude"
+    }
+  },
+  "regeneration": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "regeneration",
+      "hp": 10,
+      "stoppedBy": [
+        "acid",
+        "fire"
+      ]
+    }
+  },
+  "older regeneration": {
+    "area": null,
+    "left": [],
+    "passive": {
+      "kind": "regeneration",
+      "hp": 5,
+      "stoppedBy": []
+    }
+  },
+  "no regeneration": {
+    "area": null,
+    "left": [],
+    "passive": null
+  },
+  "light": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Glow",
+        "zone": "light",
+        "radius": 10,
+        "area": {}
+      },
+      {
+        "kind": "aura",
+        "name": "Glow",
+        "zone": "dim",
+        "radius": 20,
+        "area": {}
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "no healing": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Bleak Aura",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "noHealing": true
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "inspiring presence": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Inspiring Leader",
+        "zone": "area",
+        "radius": 30,
+        "area": {
+          "side": "ally",
+          "grants": [
+            {
+              "kind": "advantage",
+              "on": "attacks"
+            },
+            {
+              "kind": "advantage",
+              "on": "saves"
+            }
+          ],
+          "awake": true
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "undead presence": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Marshal Undead",
+        "zone": "area",
+        "radius": 60,
+        "area": {
+          "side": "ally",
+          "grants": [
+            {
+              "kind": "advantage",
+              "on": "saves"
+            }
+          ],
+          "creatureTypes": [
+            "undead"
+          ]
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "own presence": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Aura of Authority",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "side": "ally",
+          "grants": [
+            {
+              "kind": "advantage",
+              "on": "attacks"
+            },
+            {
+              "kind": "advantage",
+              "on": "saves"
+            }
+          ],
+          "self": true
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "heat aura": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Heat Aura",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "side": "enemy",
+          "when": "ownerTurnEnd",
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d10"
+                },
+                "type": "fire"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "dread aura": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Aura of Dread",
+        "zone": "area",
+        "radius": 15,
+        "area": {
+          "side": "enemy",
+          "difficult": true
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "difficult ground with damage": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Impossible Ground",
+        "zone": "area",
+        "radius": 20,
+        "area": {
+          "difficult": true,
+          "when": "turnStart",
+          "resolution": {
+            "kind": "automatic",
+            "damage": [
+              {
+                "amount": {
+                  "dice": "1d6"
+                },
+                "type": "psychic"
+              }
+            ],
+            "effects": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "bolster inventions": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Bolster Inventions",
+        "zone": "area",
+        "radius": 30,
+        "area": {
+          "side": "ally",
+          "creatureTypes": [
+            "construct"
+          ],
+          "when": "ownerTurnEnd",
+          "resolution": {
+            "kind": "automatic",
+            "damage": [],
+            "effects": [
+              {
+                "kind": "tempHp",
+                "amount": {
+                  "bonus": {
+                    "base": 5,
+                    "add": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "death burst": {
+    "area": [
+      {
+        "kind": "deathBurst",
+        "name": "Death Burst",
+        "radius": 5,
+        "resolution": {
+          "kind": "save",
+          "ability": "dex",
+          "dc": {
+            "base": 11,
+            "add": []
+          },
+          "damage": [
+            {
+              "amount": {
+                "dice": "2d4"
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccessDamage": "half",
+          "onFail": [],
+          "onSuccess": []
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "death burst with no area": {
+    "area": null,
+    "left": [],
+    "passive": null
+  },
+  "bravery": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Aura of Bravery",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "side": "ally",
+          "self": true,
+          "grants": [
+            {
+              "kind": "conditionImmunity",
+              "condition": "charmed"
+            },
+            {
+              "kind": "conditionImmunity",
+              "condition": "frightened"
+            }
+          ]
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "words of reason": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Words of Reason",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "side": "ally",
+          "grants": [
+            {
+              "kind": "advantage",
+              "on": "saves",
+              "conditions": [
+                "charmed",
+                "frightened"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "haunted zone": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Haunted Zone",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "foilsSpells": {
+            "ability": "wis",
+            "dc": 14
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "explosive core": {
+    "area": [
+      {
+        "kind": "damageBurst",
+        "name": "Explosive Core",
+        "damage": [
+          "lightning"
+        ],
+        "radius": 10,
+        "resolution": {
+          "kind": "automatic",
+          "damage": [
+            {
+              "amount": {
+                "dice": "2d6"
+              },
+              "type": "fire"
+            }
+          ],
+          "effects": []
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "violence": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Aura of Violence",
+        "zone": "area",
+        "radius": 30,
+        "area": {
+          "side": "enemy",
+          "when": "ownerTurnEnd",
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 15,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "forcedAttack",
+                "otherwise": [
+                  {
+                    "amount": {
+                      "dice": "2d6"
+                    },
+                    "type": "psychic"
+                  }
+                ]
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "fog bound": {
+    "area": [
+      {
+        "kind": "fogBound",
+        "inside": [
+          "invisible"
+        ],
+        "outside": [
+          "poisoned"
+        ]
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "stench": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Stench",
+        "zone": "area",
+        "radius": 5,
+        "area": {
+          "when": "turnStart",
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 10,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "poisoned",
+                "duration": {
+                  "until": "itsNextTurnStart"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "areaImmunity"
+                },
+                "duration": {
+                  "minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "terrifying aura on enemies at turn end": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Terrifying Aura",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "side": "enemy",
+          "when": "turnEnd",
+          "resolution": {
+            "kind": "save",
+            "ability": "wis",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "frightened",
+                "duration": {
+                  "until": "itsNextTurnStart"
+                },
+                "repeatSave": false,
+                "endsOnDamage": false
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "culling aura on the bloodied": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Culling Aura",
+        "zone": "area",
+        "radius": 15,
+        "area": {
+          "bloodied": true,
+          "when": "ownerTurnEnd",
+          "resolution": {
+            "kind": "save",
+            "ability": "con",
+            "dc": {
+              "base": 14,
+              "add": []
+            },
+            "damage": [
+              {
+                "amount": {
+                  "dice": "2d6"
+                },
+                "type": "necrotic"
+              }
+            ],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "noHealing"
+                },
+                "duration": {
+                  "until": "yourNextTurnStart"
+                }
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "possessive aura": {
+    "area": [
+      {
+        "kind": "aura",
+        "name": "Possessive Aura",
+        "zone": "area",
+        "radius": 10,
+        "area": {
+          "when": "turnStart",
+          "resolution": {
+            "kind": "save",
+            "ability": "cha",
+            "dc": {
+              "base": 13,
+              "add": []
+            },
+            "damage": [],
+            "onSuccessDamage": "none",
+            "onFail": [
+              {
+                "kind": "applyCondition",
+                "condition": "charmed",
+                "duration": {
+                  "minutes": 1
+                },
+                "repeatSave": true,
+                "endsOnDamage": false
+              },
+              {
+                "kind": "modifier",
+                "modifier": {
+                  "kind": "actionLimit",
+                  "speed": "none"
+                },
+                "duration": {
+                  "minutes": 1
+                },
+                "repeatSave": true
+              }
+            ],
+            "onSuccess": []
+          }
+        }
+      }
+    ],
+    "left": [],
+    "passive": null
+  },
+  "aura that cannot be read": {
+    "area": null,
+    "left": [],
+    "passive": null
+  },
+  "nothing known": {
+    "area": null,
+    "left": [],
+    "passive": null
+  }
+}

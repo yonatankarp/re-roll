@@ -1,0 +1,165 @@
+id: ember-classes:feature/ashwarden-spellcasting
+name: Spellcasting
+text: |-
+  You draw spells from the coals.
+  Preparing Spells
+  Wisdom is your spellcasting ability for your Ashwarden spells.
+automation: text
+---
+id: ember-classes:feature/ashwarden-ember-lore
+name: Ember Lore
+text: You know the names of fires.
+automation: text
+---
+id: ember-classes:feature/ashwarden-weapon-mastery
+name: Weapon Mastery
+text: You can use the mastery properties of Three kinds of weapons.
+automation: text
+---
+id: ember-classes:feature/ashwarden-brutal-flare
+name: Brutal Flare
+text: Your strikes flare.
+automation: text
+---
+id: ember-classes:feature/ashwarden-eldritch-invocations
+name: Eldritch Invocations
+text: You learn invocations from the options below.
+automation: text
+---
+id: ember-classes:feature/ashwarden-ashwarden-subclass
+name: Ashwarden Subclass
+text: You choose a path.
+automation: text
+---
+id: ember-classes:feature/ashwarden-brutal-flare-4
+name: Brutal Flare
+text: Your flare grows.
+automation: text
+---
+id: ember-classes:feature/ashwarden-ember-lore
+name: Ember Lore
+text: You know more names.
+automation: text
+---
+id: ember-classes:feature/ashwarden-ember-sight
+name: Ember Sight
+text: You see in smoke.
+automation: text
+---
+id: ember-classes:feature/ashwarden-cinder-tongue
+name: Cinder Tongue
+text: You speak with flames.
+automation: text
+---
+id: ember-classes:feature/ashwarden--stray
+name: Stray
+text: A feature before any path.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-soot-soot-cloak
+name: Soot Cloak
+text: |-
+  You wrap yourself in soot.
+  Soot Detail
+  The cloak smells of ash.
+  Soot Note
+  A note that stays with the cloak.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-soot-soot-step
+name: Soot Step
+text: You step through smoke.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-soot-soot-step-6
+name: Soot Step
+text: You step farther.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-soot-smoke-lore
+name: Smoke Lore
+text: You read smoke.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-flame-flame-crown
+name: Flame Crown
+text: You wear a crown of fire.
+automation: text
+---
+id: ember-classes:feature/ashwarden-path-of-flame-flame-heart
+name: Flame Heart
+text: Your heart is a coal.
+automation: text
+---
+id: ember-classes:feature/kilnguard-weapon-mastery
+name: Weapon Mastery
+text: You master four kinds of weapons.
+automation: text
+---
+id: ember-classes:feature/hexweaver-pact-magic
+name: Pact Magic
+text: Charisma is the spellcasting ability for your Hexweaver spells.
+automation: text
+---
+id: ember-classes:feature/hexweaver-weapon-mastery
+name: Weapon Mastery
+text: |-
+  You master some weapons.
+  Mastery Note
+  A heading two levels down stays in the text.
+automation: text
+---
+id: ember-classes:feature/hexweaver-hexweaver-subclass
+name: Hexweaver Subclass
+text: You choose a patron.
+automation: text
+---
+id: ember-classes:feature/hexweaver-hollow-patron-hollow-gift
+name: Hollow Gift
+text: |-
+  You hear the hollow.
+  Hollow Notes
+  Notes that stay with the gift.
+automation: text
+---
+id: ember-classes:feature/hexweaver-hollow-patron-hollow-echo
+name: Hollow Echo
+text: Your words echo.
+automation: text
+---
+id: ember-classes:feature/hexweaver-ember-patron-spark
+name: Spark
+text: You throw sparks.
+automation: text
+---
+id: ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight
+name: Cinder Sight
+text: |-
+  You see by cinder light.
+  Cinder Wisp
+  A small wisp that serves the circle.
+  The wisp follows your sight.
+automation: text
+---
+id: ember-classes:feature/ashwarden-circle-of-cinders-cinder-sight-3
+name: Cinder Sight
+text: |-
+  Your sight grows.
+  Cinder Aside
+  An aside that stays with the sight.
+automation: text
+---
+id: ember-classes:feature/ashwarden-circle-of-cinders-ember-step
+name: Ember Step
+text: You step through embers.
+automation: text
+---
+id: ember-classes:feature/paladin-oath-of-embers-ember-oath
+name: Ember Oath
+text: You swear by the coals.
+automation: text
+---
+id: ember-classes:feature/rogue-thief-of-sparks-spark-hands
+name: Spark Hands
+text: You steal sparks.
+automation: text

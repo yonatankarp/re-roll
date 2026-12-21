@@ -1,0 +1,4 @@
+id: ember-guards:feature/flintguard-guard
+name: Guard
+text: You guard with flint.
+automation: text

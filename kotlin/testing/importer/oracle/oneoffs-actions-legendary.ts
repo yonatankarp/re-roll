@@ -1,0 +1,20 @@
+import { oneOffAction, oneOffLegendary } from "./plugins/systems/dnd5.5e/core/import/monster-oneoffs.ts";
+import { readFileSync, writeFileSync } from "node:fs";
+const dir = process.argv[2];
+const read = (name: string) => JSON.parse(readFileSync(`${dir}/${name}`, "utf8"));
+const fake = (answers: { contains: string; left: string[]; result: unknown }[]) => (text: string, left: string[]) => {
+  const found = answers.find((item) => text.includes(item.contains));
+  if (!found) return null;
+  left.push(...found.left);
+  return found.result as never;
+};
+const readers = { parseSave: fake(read("action-saves.json")), parseAttack: fake(read("action-attacks.json")) };
+const actions: Record<string, { label: string; text: string; section: "actions"; known: unknown[]; speed: number; block: string }> = read("actions.json");
+const out: Record<string, unknown> = {};
+for (const [name, e] of Object.entries(actions)) out[name] = oneOffAction(e.label, e.text, e.section, e.known, readers, e.speed, e.block) ?? null;
+writeFileSync(`${dir}/actions.read.json`, JSON.stringify(out, null, 2) + "\n");
+const legendaryReaders = { parseSave: fake(read("legendary-saves.json")), parseAttack: fake([]) };
+const legendary: Record<string, { text: string; actionNames: string[] }> = read("legendary.json");
+const res: Record<string, unknown> = {};
+for (const [name, e] of Object.entries(legendary)) res[name] = oneOffLegendary(e.text, e.actionNames, legendaryReaders) ?? null;
+writeFileSync(`${dir}/legendary.read.json`, JSON.stringify(res, null, 2) + "\n");

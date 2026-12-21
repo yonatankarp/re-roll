@@ -302,9 +302,11 @@ export interface RulingRef {
 }
 
 // For each ruling book, the sections ("<book>/<file>") its rulings rule on, and those rulings.
+// A section linked to a copy of an entity, such as the SRD's, describes the entities `same` gives for it too.
 export function rulingIndex(
   rulings: readonly Pick<Entity, "plugin" | "library" | "about">[],
   verdicts: readonly Verdict[], // every book's
+  same: (id: string) => readonly string[] = () => [],
 ): Map<string, Record<string, RulingRef[]>> {
   const headings = new Map(
     verdicts.map((item) => [item.heading.id, item.heading]),
@@ -316,7 +318,8 @@ export function rulingIndex(
     if (status !== "linked" || entity === undefined || own.has(heading.book))
       continue;
     const key = `${heading.book}/${heading.file}`;
-    sections.set(entity, (sections.get(entity) ?? new Set()).add(key));
+    for (const id of [entity, ...same(entity)])
+      sections.set(id, (sections.get(id) ?? new Set()).add(key));
   }
   // In reading order, so the index reads the same however the rulings were found.
   const order = new Map(verdicts.map((item, at) => [item.heading.id, at]));

@@ -1,0 +1,145 @@
+id: ember-handbook:feature/druid-circle-of-the-kiln-kiln-spells
+name: Kiln Spells
+text: |-
+  You learn kiln spells.
+  Kiln Spells Table
+  Druid Level | Spells
+  3rd | Clay Shape
+automation: text
+---
+id: ember-handbook:feature/druid-circle-of-the-kiln-kiln-heart
+name: Kiln Heart
+text: Starting at 2nd level, your heart is a kiln.
+automation: text
+---
+id: ember-handbook:feature/druid-circle-of-the-kiln-kiln-fire
+name: Kiln Fire
+text: At 6th level, you breathe kiln fire.
+automation: text
+---
+id: ember-handbook:feature/druid-circle-of-the-kiln-kiln-crown
+name: Kiln Crown
+text: At 10th level, a crown of kiln fire rests on you.
+automation: text
+---
+id: ember-handbook:feature/druid-hit-points
+name: Hit Points
+text: "Hit Dice: 1d8 per druid level"
+automation: text
+---
+id: ember-handbook:feature/druid-spellcasting
+name: Spellcasting
+text: |-
+  Starting at 1st level, you cast druid spells.
+  Preparing Spells
+  The rules of casting are no feature.
+automation: text
+---
+id: ember-handbook:feature/druid-wild-ember
+name: Wild Ember
+text: |-
+  Starting at 2nd level, you become a coal.
+  Ember Form
+  A form you can take.
+  Kindle
+  When you reach 4th level, your form kindles.
+  Level | Heat
+  4 | Warm
+  Ember Forms
+  Level | Form
+  2 | Coal
+automation: text
+---
+id: ember-handbook:feature/druid-ember-form
+name: Ember Form
+text: A form you can take.
+automation: text
+---
+id: ember-handbook:feature/druid-kindle
+name: Kindle
+text: |-
+  When you reach 4th level, your form kindles.
+  Level | Heat
+  4 | Warm
+automation: text
+---
+id: ember-handbook:feature/druid-ability-score-improvement
+name: Ability Score Improvement
+text: When you reach 4th level, you improve.
+automation: text
+---
+id: ember-handbook:feature/druid-ability-score-improvement-2
+name: Ability Score Improvement
+text: At 8th level, you improve again.
+automation: text
+---
+id: ember-handbook:feature/druid-rite-of-ash
+name: Rite of Ash
+text: |-
+  You perform a rite of ash.
+  Ash Chant
+  The chant of the rite.
+automation: text
+---
+id: ember-handbook:feature/druid-ash-chant
+name: Ash Chant
+text: The chant of the rite.
+automation: text
+---
+id: ember-handbook:feature/druid-rite-of-coal
+name: Rite of Coal
+text: Starting at 3rd level, you perform a rite of coal.
+automation: text
+---
+id: ember-handbook:feature/warlock-pact-magic
+name: Pact Magic
+text: |-
+  Your patron grants you spells.
+  Spell Slots
+  The rules of slots.
+automation: text
+---
+id: ember-handbook:feature/warlock-font-of-magic
+name: Font of Magic
+text: |-
+  A font of embers.
+  Ember Points
+  The rules of points.
+automation: text
+---
+id: ember-handbook:feature/warlock-eldritch-invocations
+name: Eldritch Invocations
+text: |-
+  At 2nd level, you learn invocations.
+  Invocation List
+  The invocations follow.
+  Ember Sight
+  You see in smoke.
+  Cinder Tongue
+  You speak with flames.
+automation: text
+---
+id: ember-handbook:feature/warlock-invocation-list
+name: Invocation List
+text: |-
+  The invocations follow.
+  Ember Sight
+  You see in smoke.
+  Cinder Tongue
+  You speak with flames.
+automation: text
+---
+id: ember-handbook:feature/hearthkeeper-ember-haven
+name: Ember Haven
+text: Any hearth welcomes you.
+automation: text
+---
+id: ember-handbook:feature/warlock-ember-sight
+name: Ember Sight
+text: You see in smoke.
+automation: text
+---
+id: ember-handbook:feature/warlock-cinder-tongue
+name: Cinder Tongue
+text: You speak with flames.
+automation: text

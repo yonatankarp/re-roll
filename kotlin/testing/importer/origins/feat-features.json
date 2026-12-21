@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "feat-ember-adept",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-ember-adept",
+      "name": "Ember Adept",
+      "text": "Origin Feat\nYou learn a fire trick.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-hearty",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-hearty",
+      "name": "Hearty",
+      "text": "General Feat (Prerequisite: Level 4+)\nAbility Score Increase. Increase your Strength or Constitution score by 1, to a maximum of 20.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-steady",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-steady",
+      "name": "Steady",
+      "text": "General Feat\nAbility Score Increase. Increase one ability score of your choice by 1.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-blade-dance",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-blade-dance",
+      "name": "Blade Dance",
+      "text": "Fighting Style Feat\nYou dance.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-boon-of-ash",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-boon-of-ash",
+      "name": "Boon of Ash",
+      "text": "Epic Boon Feat\nAsh boon.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-shadow-touched",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-shadow-touched",
+      "name": "Shadow Touched",
+      "text": "Dark Gift Feat\nA gift from the dark.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-mark-of-flame",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-mark-of-flame",
+      "name": "Mark of Flame",
+      "text": "Dragonmark Feat\nA mark.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-bold-strike",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-bold-strike",
+      "name": "Bold Strike",
+      "text": "General Feat\nYou strike boldly.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-eager",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-eager",
+      "name": "Eager",
+      "text": "You are eager.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-wary",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-wary",
+      "name": "Wary",
+      "text": "Ability Score Increase. Increase your Wisdom score by 1.",
+      "automation": "text"
+    }
+  },
+  {
+    "slug": "feat-cinder-heart",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:feature/feat-cinder-heart",
+      "name": "Cinder Heart",
+      "text": "Your heart burns.",
+      "automation": "text"
+    }
+  }
+]

@@ -1,5 +1,5 @@
-# Weekly update PRs for npm, the Tauri app's crates and the CI actions. Security updates come as they're published.
-# On each Tauri bump, recheck the vendored glib patch (app/desktop/src-tauri/patches/README.md).
+# Weekly update PRs for npm, the Kotlin game's Gradle build (its version catalog and wrapper) and the CI actions.
+# Security updates come as they're published.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -16,15 +16,15 @@ updates:
       # Must match the copy kokoro-js bundles, or the hub settings we apply never reach the model.
       - dependency-name: "@huggingface/transformers"
         update-types: ["version-update:semver-major"]
-  - package-ecosystem: cargo
-    directory: /app/desktop/src-tauri
+  - package-ecosystem: gradle
+    directory: /kotlin
     schedule:
       interval: weekly
     groups:
-      cargo:
+      gradle:
         patterns: ["*"]
   - package-ecosystem: github-actions
-    directories: ["/", "/.github/actions/*"]
+    directory: /
     schedule:
       interval: weekly
     groups:

@@ -1,0 +1,81 @@
+# `dnd.monster`
+
+The classes of `com.yonatankarp.reroll.dnd.monster`, in `reroll-plugins/dnd`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Monster` {
+        value Id(id: ContentId)
+        +action(place: Int) Monster.Action?
+        +actions: List#lt;Monster.Action#gt;
+        +actionsAt(current: Int) List#lt;KnownAction#gt;
+        +advantageDamage: DiceExpression?
+        +bonusTactics: Set#lt;Tactic#gt;
+        +creatureType: Monster.CreatureType?
+        +damageResponse: DamageResponse
+        +immuneTo(condition: Condition) Boolean
+        +initiative: Int
+        +saveModifier(ability: Ability) Int
+        +senses() Senses
+        +speed: Int
+        +stats() Stats
+    }
+    class `Monster.Action` {
+        +attack: Attack
+        +name: String
+        +unbloodiedDamage: List#lt;Damage#gt;?
+        +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Uses` {
+        <<sealed interface>>
+        +most: Int
+        +pool: Pool
+    }
+    class `Monster.Action.Uses.PerDay` {
+        <<data>>
+        +most: Int
+        +pool: Pool
+    }
+    class `Monster.Action.Uses.Recharge` {
+        <<data>>
+        +least: Int
+        +most: Int
+        +pool: Pool
+    }
+    class `Monster.CreatureType` {
+        <<enum>>
+        Aberration
+        Beast
+        Celestial
+        Construct
+        Dragon
+        Elemental
+        Fey
+        Fiend
+        Giant
+        Humanoid
+        Monstrosity
+        Ooze
+        Plant
+        Undead
+        +studiedWith: Skill
+    }
+    class `Monster.Printed` {
+        <<sealed interface>>
+        +name: String
+    }
+    class `Monster.Told` {
+        +attackWithTheAction: Boolean
+        +name: String
+    }
+    `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
+    `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.CreatureType` : creatureType
+    `Monster` *-- `Monster.Printed` : printed
+```

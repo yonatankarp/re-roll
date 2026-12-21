@@ -1,0 +1,95 @@
+[
+  {
+    "slug": "smith",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:background/smith",
+      "name": "Smith",
+      "abilities": [
+        "str",
+        "con",
+        "wis"
+      ],
+      "feat": "fixture:feat/tough",
+      "skills": [
+        "athletics",
+        "insight"
+      ],
+      "tool": "Smith's Tools"
+    }
+  },
+  {
+    "slug": "tinker",
+    "notes": [
+      "feat option not held: Fire"
+    ],
+    "entry": {
+      "id": "ember-origins:background/tinker",
+      "name": "Tinker",
+      "abilities": [
+        "dex",
+        "int",
+        "cha"
+      ],
+      "feat": "ember-origins:feat/ember-adept",
+      "skills": [
+        "sleightOfHand",
+        "investigation"
+      ],
+      "tool": "Tinker's Tools"
+    }
+  },
+  {
+    "slug": "haunted",
+    "notes": [
+      "feat is a choice of Dark Gift"
+    ],
+    "entry": {
+      "id": "ember-origins:background/haunted",
+      "name": "Haunted",
+      "abilities": [
+        "wis"
+      ],
+      "feat": "ember-origins:feat/shadow-touched",
+      "skills": [
+        "religion"
+      ],
+      "tool": ""
+    }
+  },
+  {
+    "slug": "guard",
+    "notes": [
+      "feat option not held: Hearty"
+    ],
+    "entry": {
+      "id": "ember-origins:background/guard",
+      "name": "Guard",
+      "abilities": [
+        "str",
+        "wis"
+      ],
+      "feat": "fixture:feat/tough",
+      "skills": [
+        "perception"
+      ],
+      "tool": ""
+    }
+  },
+  {
+    "slug": "sage",
+    "notes": [],
+    "entry": {
+      "id": "ember-origins:background/sage",
+      "name": "Sage",
+      "abilities": [
+        "int"
+      ],
+      "feat": "fixture:feat/magic-initiate",
+      "skills": [
+        ""
+      ],
+      "tool": ""
+    }
+  }
+]

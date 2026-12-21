@@ -1,0 +1,72 @@
+id: ember-origins:feature/feat-ember-adept
+name: Ember Adept
+text: |-
+  Origin Feat
+  You learn a fire trick.
+automation: text
+---
+id: ember-origins:feature/feat-hearty
+name: Hearty
+text: >-
+  General Feat (Prerequisite: Level 4+)
+
+  Ability Score Increase. Increase your Strength or Constitution score by 1, to
+  a maximum of 20.
+automation: text
+---
+id: ember-origins:feature/feat-steady
+name: Steady
+text: |-
+  General Feat
+  Ability Score Increase. Increase one ability score of your choice by 1.
+automation: text
+---
+id: ember-origins:feature/feat-blade-dance
+name: Blade Dance
+text: |-
+  Fighting Style Feat
+  You dance.
+automation: text
+---
+id: ember-origins:feature/feat-boon-of-ash
+name: Boon of Ash
+text: |-
+  Epic Boon Feat
+  Ash boon.
+automation: text
+---
+id: ember-origins:feature/feat-shadow-touched
+name: Shadow Touched
+text: |-
+  Dark Gift Feat
+  A gift from the dark.
+automation: text
+---
+id: ember-origins:feature/feat-mark-of-flame
+name: Mark of Flame
+text: |-
+  Dragonmark Feat
+  A mark.
+automation: text
+---
+id: ember-origins:feature/feat-bold-strike
+name: Bold Strike
+text: |-
+  General Feat
+  You strike boldly.
+automation: text
+---
+id: ember-origins:feature/feat-eager
+name: Eager
+text: You are eager.
+automation: text
+---
+id: ember-origins:feature/feat-wary
+name: Wary
+text: Ability Score Increase. Increase your Wisdom score by 1.
+automation: text
+---
+id: ember-origins:feature/feat-cinder-heart
+name: Cinder Heart
+text: Your heart burns.
+automation: text

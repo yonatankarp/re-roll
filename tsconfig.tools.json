@@ -6,10 +6,5 @@
     "engine/platform/node/**/*.ts",
     "app/**/*.ts"
   ],
-  "exclude": ["app/desktop/**"],
-  "files": [
-    "app/desktop/vite.config.ts",
-    "vitest.config.ts",
-    "playwright.config.ts"
-  ]
+  "files": ["vitest.config.ts"]
 }

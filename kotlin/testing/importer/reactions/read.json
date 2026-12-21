@@ -1,0 +1,1334 @@
+{
+  "attacked": {
+    "trigger": {
+      "attacked": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 30,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "self or seen creature hit": {
+    "trigger": {
+      "hitByAttack": true,
+      "allyHit": true,
+      "within": 30
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "acAgainstHit",
+          "bonus": 3
+        }
+      ]
+    },
+    "left": []
+  },
+  "self or ally hit": {
+    "trigger": {
+      "hitByAttack": true,
+      "allyHit": true,
+      "within": 120
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "acAgainstHit",
+          "bonus": 2
+        }
+      ]
+    },
+    "left": []
+  },
+  "wearer hit": {
+    "trigger": {
+      "allyHit": true,
+      "within": 60
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": true
+        }
+      ]
+    },
+    "left": []
+  },
+  "ally hit or failed": {
+    "trigger": {
+      "rolled": {
+        "rolls": [
+          "attack",
+          "save"
+        ],
+        "by": "any",
+        "when": "any"
+      },
+      "within": 30
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "rollBonus",
+          "amount": {
+            "bonus": {
+              "base": 4,
+              "add": []
+            }
+          },
+          "either": false
+        }
+      ]
+    },
+    "left": [
+      "telling the rolls it answers apart"
+    ]
+  },
+  "own save failed": {
+    "trigger": {
+      "ownSave": "failed"
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 20,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "own save or spell missed": {
+    "trigger": {
+      "ownSave": "succeeded",
+      "missed": true,
+      "bySpell": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "advantage",
+            "on": "attacks"
+          },
+          "duration": {
+            "until": "yourNextTurnEnd"
+          }
+        }
+      ]
+    },
+    "left": []
+  },
+  "d20 test": {
+    "trigger": {
+      "rolled": {
+        "rolls": [
+          "attack",
+          "save",
+          "check"
+        ],
+        "by": "selfOrAlly",
+        "when": "any"
+      }
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "replaceRoll"
+        }
+      ]
+    },
+    "left": []
+  },
+  "nearby roll": {
+    "trigger": {
+      "rolled": {
+        "rolls": [
+          "check",
+          "save"
+        ],
+        "by": "any",
+        "when": "any"
+      },
+      "within": 20
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "rollBonus",
+          "amount": {
+            "bonus": {
+              "base": 2,
+              "add": []
+            }
+          },
+          "either": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "melee hit": {
+    "trigger": {
+      "struck": true,
+      "melee": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Longsword",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "ranged hit with damage": {
+    "trigger": {
+      "struck": true,
+      "ranged": true,
+      "damagedBy": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ]
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Longsword",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "seen creature hits": {
+    "trigger": {
+      "hitByAttack": true,
+      "melee": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": true
+        }
+      ]
+    },
+    "left": []
+  },
+  "hit by attack roll": {
+    "trigger": {
+      "struck": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Flame Burst",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": [
+      "where it lands"
+    ]
+  },
+  "melee miss": {
+    "trigger": {
+      "missed": true,
+      "melee": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Longsword",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "bloodied creature damaged": {
+    "trigger": {
+      "otherDamaged": "bloodied",
+      "within": 60
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 60,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Claw",
+          "advantage": true,
+          "approach": true
+        }
+      ]
+    },
+    "left": []
+  },
+  "damaged from nearby": {
+    "trigger": {
+      "damaged": true,
+      "within": 10
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 15,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "nearby creature deals damage": {
+    "trigger": {
+      "damaged": true,
+      "within": 5
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "2d6"
+          },
+          "type": "fire"
+        }
+      ],
+      "effects": []
+    },
+    "left": []
+  },
+  "melee damage": {
+    "trigger": {
+      "damaged": true,
+      "melee": true,
+      "before": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "resistTrigger"
+        },
+        {
+          "kind": "tempHp",
+          "amount": {
+            "bonus": {
+              "base": 5,
+              "add": []
+            }
+          }
+        }
+      ]
+    },
+    "left": []
+  },
+  "typed damage": {
+    "trigger": {
+      "damaged": true,
+      "damagedBy": [
+        "fire",
+        "cold"
+      ]
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "bonus",
+            "to": "ac",
+            "amount": {
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            }
+          },
+          "duration": {
+            "until": "yourNextTurnStart"
+          }
+        }
+      ]
+    },
+    "left": []
+  },
+  "any damage": {
+    "trigger": {
+      "damaged": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 30,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "enemy enters": {
+    "trigger": {
+      "entersReach": true,
+      "within": 15
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 15,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Bite",
+          "advantage": false,
+          "approach": true
+        }
+      ]
+    },
+    "left": []
+  },
+  "ends its move": {
+    "trigger": {
+      "endsMove": true,
+      "within": 10
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 10,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "starts its turn": {
+    "trigger": {
+      "turnStart": true,
+      "within": 30
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "rollBonus",
+          "amount": {
+            "bonus": {
+              "base": 1,
+              "add": []
+            }
+          },
+          "either": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "studies or concentrates": {
+    "trigger": {
+      "concentrationSave": true,
+      "within": 60
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "rollBonus",
+          "amount": {
+            "bonus": {
+              "base": 5,
+              "add": []
+            }
+          },
+          "either": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "unknown trigger": null,
+  "ally swap": {
+    "trigger": {
+      "struck": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "redirect",
+          "charmed": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "charmed swap": {
+    "trigger": {
+      "struck": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "redirect",
+          "charmed": true
+        }
+      ]
+    },
+    "left": []
+  },
+  "disadvantage and advantage": {
+    "trigger": {
+      "rolled": {
+        "rolls": [
+          "attack",
+          "save",
+          "check"
+        ],
+        "by": "selfOrAlly",
+        "when": "any"
+      }
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "modifier",
+          "modifier": {
+            "kind": "advantage",
+            "on": "attacks"
+          },
+          "duration": {
+            "until": "yourNextTurnEnd"
+          }
+        }
+      ]
+    },
+    "left": []
+  },
+  "only disadvantage": null,
+  "other half": {
+    "trigger": {
+      "hitByAttack": true,
+      "allyHit": true,
+      "within": 120
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": true
+        }
+      ]
+    },
+    "left": [
+      "the podling taking the other half"
+    ]
+  },
+  "reduced damage": {
+    "trigger": {
+      "hitByAttack": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": false,
+          "amount": {
+            "dice": "1d10",
+            "bonus": {
+              "base": 2,
+              "add": []
+            }
+          }
+        }
+      ]
+    },
+    "left": []
+  },
+  "reduced damage unread": null,
+  "triggering creature takes an unknown type": null,
+  "triggering creature takes damage after effects": {
+    "trigger": {
+      "damaged": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [
+        {
+          "amount": {
+            "dice": "1d8"
+          },
+          "type": "cold"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "rollBonus",
+          "amount": {
+            "bonus": {
+              "base": 2,
+              "add": []
+            }
+          },
+          "either": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "unread sentence": {
+    "trigger": {
+      "damaged": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": true
+        }
+      ]
+    },
+    "left": [
+      "what follows it"
+    ]
+  },
+  "nothing read": null,
+  "lead before a save": {
+    "trigger": {
+      "hitByAttack": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "reduceDamage",
+          "halve": true
+        }
+      ]
+    },
+    "left": [
+      "the save that follows it"
+    ]
+  },
+  "unread lead before a save": {
+    "trigger": {
+      "struck": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "wis",
+      "dc": {
+        "base": 14,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "applyCondition",
+          "condition": "frightened",
+          "duration": {
+            "until": "yourNextTurnStart"
+          }
+        },
+        {
+          "kind": "forcedMove",
+          "feet": 5,
+          "direction": "away",
+          "maxSize": "huge"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": [
+      "the dread",
+      "the curse",
+      "immunity after a success"
+    ]
+  },
+  "attack misses": {
+    "trigger": {
+      "hitByAttack": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "wis",
+      "dc": {
+        "base": 15,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "negateHit"
+        },
+        {
+          "kind": "applyCondition",
+          "condition": "frightened",
+          "duration": {
+            "minutes": 1
+          }
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "attack misses and nothing more": {
+    "trigger": {
+      "hitByAttack": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "cha",
+      "dc": {
+        "base": 12,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "negateHit"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "attack misses with an unknown ability": null,
+  "stuck weapon": {
+    "trigger": {
+      "struck": true,
+      "melee": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "str",
+      "dc": {
+        "base": 13,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "applyCondition",
+          "condition": "grappled",
+          "duration": {
+            "rounds": 1
+          }
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": [
+      "the stuck weapon",
+      "the grip"
+    ]
+  },
+  "stuck weapon with no failure": {
+    "trigger": {
+      "struck": true,
+      "melee": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "str",
+      "dc": {
+        "base": 13,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "applyCondition",
+          "condition": "grappled",
+          "duration": {
+            "rounds": 1
+          }
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": [
+      "the stuck weapon",
+      "the cut short sentence"
+    ]
+  },
+  "pushed": {
+    "trigger": {
+      "entersReach": true,
+      "within": 10
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 10,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "str",
+      "dc": {
+        "base": 15,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "forcedMove",
+          "feet": 15,
+          "direction": "away",
+          "maxSize": "large"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "pushed with a push read": {
+    "trigger": {
+      "entersReach": true,
+      "within": 10
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 10,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "str",
+      "dc": {
+        "base": 15,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "forcedMove",
+          "feet": 10,
+          "direction": "away",
+          "maxSize": "huge"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "save not read": null,
+  "save read as an attack": null,
+  "save aimed at self": {
+    "trigger": {
+      "damaged": true,
+      "within": 40
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "con",
+      "dc": {
+        "base": 11,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "large split": {
+    "trigger": {
+      "damaged": true,
+      "damagedBy": [
+        "lightning",
+        "slashing"
+      ],
+      "bloodied": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "split",
+          "minHp": 10,
+          "times": 1
+        }
+      ]
+    },
+    "left": [
+      "the smaller size"
+    ]
+  },
+  "large or medium split": {
+    "trigger": {
+      "damaged": true,
+      "damagedBy": [
+        "slashing"
+      ],
+      "bloodied": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "split",
+          "minHp": 10,
+          "times": 2
+        }
+      ]
+    },
+    "left": [
+      "the smaller size"
+    ]
+  },
+  "split that does not split": null,
+  "older split": {
+    "trigger": {
+      "damaged": true,
+      "damagedBy": [
+        "lightning",
+        "slashing"
+      ]
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "split",
+          "minHp": 10,
+          "times": 1
+        }
+      ]
+    },
+    "left": [
+      "the smaller size"
+    ]
+  },
+  "older damage sent back": {
+    "trigger": {
+      "damaged": true,
+      "within": 60
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 60,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "con",
+      "dc": {
+        "base": 15,
+        "add": []
+      },
+      "damage": [
+        {
+          "amount": {
+            "dice": "3d10"
+          },
+          "type": "psychic"
+        }
+      ],
+      "onSuccessDamage": "half",
+      "onFail": [],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "older damage sent back unread": null,
+  "older step away": {
+    "trigger": {
+      "damaged": true
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "teleport",
+          "feet": 30,
+          "movement": 0
+        }
+      ]
+    },
+    "left": []
+  },
+  "older prose unread": null,
+  "kept size limit": {
+    "trigger": {
+      "entersReach": true,
+      "within": 10
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 30,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "wis",
+      "dc": {
+        "base": 14,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "applyCondition",
+          "condition": "frightened",
+          "duration": {
+            "minutes": 1
+          }
+        },
+        {
+          "kind": "forcedMove",
+          "feet": 5,
+          "direction": "away",
+          "maxSize": "huge"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": [
+      "the dread"
+    ]
+  },
+  "ally hit counterattack": {
+    "trigger": {
+      "hitByAttack": true,
+      "allyHit": true,
+      "within": 120
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Longsword",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "touch save from very near": {
+    "trigger": {
+      "damaged": true,
+      "within": 1
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 5,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "str",
+      "dc": {
+        "base": 15,
+        "add": []
+      },
+      "damage": [],
+      "onSuccessDamage": "none",
+      "onFail": [
+        {
+          "kind": "forcedMove",
+          "feet": 10,
+          "direction": "away"
+        }
+      ],
+      "onSuccess": []
+    },
+    "left": []
+  },
+  "hit from a fire creature": {
+    "trigger": {
+      "struck": true,
+      "melee": true
+    },
+    "targeting": {
+      "creatures": 1,
+      "range": 120,
+      "side": "enemy"
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "strike",
+          "action": "Longsword",
+          "advantage": false,
+          "approach": false
+        }
+      ]
+    },
+    "left": []
+  },
+  "older split with a leading space": {
+    "trigger": {
+      "damaged": true,
+      "damagedBy": [
+        "acid"
+      ]
+    },
+    "targeting": {
+      "self": true
+    },
+    "resolution": {
+      "kind": "automatic",
+      "damage": [],
+      "effects": [
+        {
+          "kind": "split",
+          "minHp": 8,
+          "times": 1
+        }
+      ]
+    },
+    "left": [
+      "the smaller size"
+    ]
+  }
+}

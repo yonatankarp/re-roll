@@ -7,12 +7,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": [
-    "engine/shell/**/*.ts",
-    "engine/platform/browser/**/*.ts",
-    "engine/platform/tauri/**/*.ts",
-    "plugins/systems/*/ui/**/*.ts",
-    "app/desktop/*.ts"
-  ],
-  "exclude": ["app/desktop/vite.config.ts"]
+  "include": ["engine/shell/**/*.ts", "engine/platform/tauri/**/*.ts"]
 }

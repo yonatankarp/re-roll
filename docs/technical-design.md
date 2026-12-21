@@ -1,5 +1,7 @@
 # Technical Design: Re-roll
 
+> **History.** This is the design of the TypeScript game, which the Kotlin game in `kotlin/` replaced. Its UI, Tauri app, saves, drivers and game tests are deleted; every path and command below refers to the tag [`ts-final`](https://github.com/yonatankarp/re-roll/tree/ts-final) (cc1526809), the last tree that had them. The plugin and content schemas (sections 4, 7 and 8) still describe the files in `plugins/`, which the Kotlin game reads, and section 11 still describes the importer (`npm run import`). The Kotlin design is in `kotlin/CLAUDE.md` and `kotlin/docs/`.
+
 **Status:** Draft for review. The engine, the D&D 5.5e plugin, the importer and the UI are playable in the browser, the Tauri app and the terminal.
 **Checked:** 5 November 2026. Package versions came from the npm registry that day. Sections 3, 7.1 to 7.4, 8.12 to 8.17 and 9 were brought up to date against the code on 12 November 2026, and section 3's domain model was written against it on 18 November 2026.
 
