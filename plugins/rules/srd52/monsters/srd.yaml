@@ -14731,6 +14731,11 @@
               type: fire
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Infernal Tail can't take the place of one of the three attacks, so it costs the
+    # whole action (weaker).
+    # shortcut: wound: the infernal wound (3d6 at the start of each of the target's turns for 1 minute, closed by a
+    # healing spell or a DC 17 Wisdom (Medicine) check as an action) is left out: no field ends lingering damage on
+    # healing or a check, and without those ends it would be stronger (weaker).
     - name: Infernal Tail
       activation:
         cost:
@@ -15001,6 +15006,7 @@
               type: cold
           onHit: []
           onMiss: []
+    # A dome round the point aimed at, as the srd52 Wall of Ice spell at level 8 (14d6), with its wall and Concentration.
     - name: Wall of Ice
       recharge: 6
       activation:
@@ -15009,7 +15015,7 @@
           - resource: recharge:ice-wall
         targeting:
           area:
-            shape: sphere
+            shape: ring
             radius: 10
           range: 120
           side: enemy
@@ -15024,7 +15030,13 @@
                 dice: 14d6
               type: cold
           onSuccessDamage: half
-          onFail: []
+          onFail:
+            - kind: zone
+              zone: wall
+              radius: 10
+              duration:
+                concentration: true
+                minutes: 10
           onSuccess: []
   text: |-
     Large Fiend (Devil), Lawful Evil
@@ -15110,9 +15122,7 @@
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -15124,6 +15134,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Shape-Shift (true)
       activation:
         cost:
@@ -15310,6 +15321,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: true
+              shake: true
             - kind: applyCondition
               condition: incapacitated
               duration:
@@ -15317,9 +15329,18 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: true
-            - kind: note
-              text: Speed 0; ends on damage or if shaken out of stupor
+              shake: true
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                speed: none
+              duration:
+                concentration: true
+                minutes: 1
+              endsOnDamage: true
           onSuccess: []
+    # shortcut: the 4d8 Psychic to a target with more than 20 Hit Points is left out: a save's damage can't depend on
+    # the target's Hit Points, and dealing it to every target would hurt the ones the book only puts to sleep (weaker).
     - name: Nightmare
       recharge: 6
       activation:
@@ -15336,12 +15357,17 @@
           dc:
             base: 15
             add: []
-          damage:
-            - amount:
-                dice: 4d8
-              type: psychic
+          damage: []
           onSuccessDamage: none
-          onFail: []
+          onFail:
+            - kind: applyCondition
+              condition: unconscious
+              duration:
+                minutes: 60
+              repeatSave: false
+              endsOnDamage: true
+              shake: true
+              hpAtMost: 20
           onSuccess: []
   text: |-
     Medium Fiend, Neutral Evil
@@ -15447,6 +15473,11 @@
               type: force
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Vortex can't take the place of one of the three Wind Swipes, so it costs the whole
+    # action (weaker).
+    # Vortex reaches a creature within 5 feet, as the gelatinous cube's Engulf, rather than one in the stalker's own
+    # space, which Air Form lets it walk into. The Verbal-component ban is left out (weaker), and the thunder lands at
+    # the start of the target's turns rather than the stalker's, ending with the grapple (shared source).
     - name: Vortex
       activation:
         cost:
@@ -15693,13 +15724,14 @@
           - action
         targeting:
           creatures: 1
-          range: 100
+          range: 400
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 2
+            normalRange: 100
           damage:
             - amount:
                 dice: 2d10
@@ -15793,13 +15825,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d4
@@ -15865,10 +15898,15 @@
   initiative: 14
   multiattack: 2
   actions:
+    # shortcut: grapple-count: the kraken holds one creature at a time (oneTarget: a new hold ends the old one), not
+    # one with each of its ten tentacles (weaker).
+    # shortcut: multiattack-replace: the Multiattack makes the two Tentacles alone; the Fling, Lightning Strike or
+    # Swallow beside them is left out (weaker).
     - name: Tentacle
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 30
@@ -15899,15 +15937,20 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: Fling throws the creature a Tentacle holds 30 feet straight away, out of the Tentacle's reach so the
+    # hold ends, rather than to any space within 60 feet, and the creatures in the landing space are left out (weaker).
     - name: Fling
       activation:
         cost:
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 30
           side: enemy
           maxSize: large
+          targetConditions:
+            - grappled
+          afflicted: Tentacle
         resolution:
           kind: save
           ability: dex
@@ -15926,7 +15969,13 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+            - kind: forcedMove
+              feet: 30
+              direction: away
+          onSuccess:
+            - kind: forcedMove
+              feet: 30
+              direction: away
     - name: Lightning Strike
       activation:
         cost:
@@ -15948,16 +15997,23 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: swallow: Total Cover inside the kraken isn't played (the accepted swallow exception). It swallows only
+    # a creature its own Tentacle holds (afflicted), and only one at a time (oneTarget; the book allows four, weaker),
+    # within 5 feet (weaker than the Tentacle's 30). The hold lasts at most 1 minute and ends at once if the kraken is
+    # Incapacitated or dies (casterIncapacitated; the book frees it only on death, weaker).
     - name: Swallow
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Tentacle
+          maxSize: large
         resolution:
           kind: save
           ability: dex
@@ -15982,6 +16038,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -15993,10 +16050,12 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
           onSuccess: []
   legendaryResistance:
     perDay: 4
     inLair: 5
+  # Toxic Ink is left out: it works only while the kraken is underwater, and no fight is (weaker).
   legendary:
     uses: 3
     usesInLair: 4
@@ -16007,40 +16066,6 @@
         moves: false
         makes:
           - Lightning Strike
-      - name: Toxic Ink
-        cost: 1
-        oncePerRound: true
-        moves: false
-        activation:
-          cost: []
-          targeting:
-            area:
-              shape: emanation
-              radius: 15
-            range: self
-            side: enemy
-          resolution:
-            kind: save
-            ability: con
-            dc:
-              base: 23
-              add: []
-            damage: []
-            onSuccessDamage: none
-            onFail:
-              - kind: applyCondition
-                condition: blinded
-                duration:
-                  until: yourNextTurnEnd
-                repeatSave: false
-                endsOnDamage: false
-              - kind: applyCondition
-                condition: poisoned
-                duration:
-                  until: yourNextTurnEnd
-                repeatSave: false
-                endsOnDamage: false
-            onSuccess: []
   text: |-
     Gargantuan Monstrosity (Titan), Chaotic Evil
     AC 18 Initiative +14
@@ -34728,6 +34753,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: advantage-against: the Advantage against a target missing any Hit Points is left out (weaker).
     - name: Bite
       activation:
         cost:
