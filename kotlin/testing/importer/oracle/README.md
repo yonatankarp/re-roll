@@ -1,7 +1,7 @@
 # The oracle behind the parsers' fixtures
 
 The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`, `../origins/`, `../classes/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
+`../monsters/`, `../origins/`, `../classes/`, `../equipment/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
 the oracle keeps private, or answer at the spells' seam, so they run in a copy of the oracle with `instrument.patch`
 applied. The patch changes no output: it exports the attack reader and the area-trait reader, and records each call the
 monster parser makes into its pieces, the general readers and the spells' rules (`REC`, a JSON-lines file), which only
@@ -28,6 +28,7 @@ node monsters.ts $F/pages/ember-oddities.html $F/monsters/spell-content.json $F/
 rm $F/monsters/ember-oddities.yaml $F/monsters/ember-oddities.rules.json
 node origins.ts $F/pages/ember-origins.html $F/origins
 node classes.ts $F/classes $F/pages/ember-classes.html $F/pages/ember-handbook.html $F/pages/ember-options.html $F/pages/ember-guards.html
+node equipment.ts $F/equipment $F/pages/ember-armoury.html:equipment $F/pages/ember-workshop.html:equipment $F/pages/ember-hoard.html:magic-items
 ```
 
 Run over the committed inputs, every output is identical to the committed fixture.
@@ -52,3 +53,6 @@ and writes each page's reads and each entry's YAML, one JSON line a page and par
 
 `record-classes-books.ts <pages folder> <out file>` does the same for the class parsers (classes, subclasses and
 features), with the same ids.
+
+`record-equipment-books.ts <pages folder> <out file>` does the same for the equipment and magic item parsers, which
+read no content ids.

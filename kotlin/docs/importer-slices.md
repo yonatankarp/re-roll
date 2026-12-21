@@ -618,13 +618,49 @@ and spell level, a slot level's whole-number and ninth-level limits and its note
 Gift's category, and a subclass feature's missing level read as another), 14 of 15 killed. The survivor is equivalent:
 a feature of a subclass printed apart always has a level, so the level its missing one would read as is never used.
 
+## Slice 19: equipment and magic items
+
+In `reroll-tools/importer-dnd`, a page's equipment (`parseEquipmentFromHtml`, `Equipment.kt`): the first table captioned
+Weapons that holds a Mastery column (each row's damage, flat or dice, its properties with a bracket's range or die
+noted, its mastery, its category from the group row above it) and the first captioned Armor that holds an Armor Class
+column (a shield's bonus, armour's base, Dexterity cap, Strength and Disadvantage on Stealth, any other stealth
+requirement noted); the tools under a chapter's Tools (each fourth-level heading) or an older book's Tool Descriptions
+(one level down), with their price from the heading and ability and weight from the text; the gear tables by their
+caption (a pack its own category, a focus slugged without its usage note, a row linked under a group heading named
+after it, every other column kept as a fact in its text, an Adventuring Gear chapter's descriptions by heading); the
+gemstone and art object tables priced by their caption; and then the page's magic items (`parseMagicItemsFromHtml`,
+`MagicItems.kt`), each found by the category and rarity line under its heading (a picture before it passed over), its
+attunement, its versions by rarity with the "(+N)" bonus where its text says what it applies to, a potion's healing
+from its table, and a bonus read only where an item of one rarity prints it once, with no condition. It needs no
+run's content: neither parser looks a spell or any other id up.
+
+- **Deliberate difference: a table is gear only when its caption is one of the ten gear tables.** The oracle looks
+  the caption up in a plain object, which also answers for the names every script object inherits (`constructor`,
+  `toString`, `__proto__`, …), so a table captioned so is read as gear of a category that is a function or an object.
+  The port reads no gear from it (`EquipmentPageEdgesTest`). No saved page has such a caption.
+
+Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind (R2), though this kind reads
+nothing of it. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
+weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
+descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
+reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
+guard counting them too (27, 7 and 21 entries).
+
+**Checked over the books.** `oracle/record-equipment-books.ts` read the 32 saved pages, and the Kotlin parsers read the
+same: equipment 1,406 entries over 19 pages (551 weapons, armour, tools, gear and treasure, and the 855 magic items it
+reads with them) and magic items 855 over 18 pages, all 2,261 identical as values and as the YAML their drafts print.
+
+Mutation pass: 71 planted defects (dropped or loosened checks, changed patterns, numbers, defaults and key names over
+both parsers), 70 killed by the tests at once; the survivor (an ability read from anywhere in a tool's text rather than
+its Ability line) is killed since the armoury page's tools name an ability outside that line.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
-- Slices 19 to 21.
-- `parse` for species, backgrounds and feats, and for classes, subclasses and features, with the `--requires`
-  plugin's ids (R2).
+- Slices 20 and 21.
+- `parse` for species, backgrounds and feats, for classes, subclasses and features, with the `--requires`
+  plugin's ids (R2), and for equipment, which reads none of them but waits on the same reading of `--requires`.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the

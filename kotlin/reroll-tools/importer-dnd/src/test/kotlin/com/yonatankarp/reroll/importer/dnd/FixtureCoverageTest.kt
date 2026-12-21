@@ -6,7 +6,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The monster parser's tests read many invented entries in one test, so an entry a fixture loses, or one no test
+// The parsers' tests read many invented entries in one test, so an entry a fixture loses, or one no test
 // names any more, would keep every test passing: each fixture keeps its count, each entry has the oracle's read, and
 // each is named by a test that reads it.
 class FixtureCoverageTest {
@@ -35,6 +35,9 @@ class FixtureCoverageTest {
     // The class parsers' reads of each invented page, and the test that reads each.
     private val CLASSES = ClassesPage.PAGES.flatMap { page -> ClassesPage.PARSERS.map { page to it } }
 
+    // The equipment parsers' reads of each invented page, and the test that reads each.
+    private fun equipmentTest(parser: String) = if (parser == "magic-items") "MagicItemsTest" else "EquipmentTest"
+
     private fun classTest(parser: String) = when {
         parser.startsWith("classes") -> "ClassesTest"
         parser.startsWith("subclasses") -> "SubclassesTest"
@@ -54,12 +57,13 @@ class FixtureCoverageTest {
     fun `each fixture keeps its entries`() {
         // Given
         val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11) +
-            listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1)
+            listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1) + listOf(27, 7, 21)
 
         // When
         val bestiary = (readYamlValue(File(fixtures, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.size
         val actual = all.map { names(it.entries).size } + bestiary + ORIGINS.map { OriginsPage.expectedSlugs(it).size } +
-            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).size }
+            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).size } +
+            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).size }
 
         // Then
         assertEquals(expected, actual)
@@ -81,7 +85,8 @@ class FixtureCoverageTest {
     fun `every entry is named by a test that reads it`() {
         // Given
         val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet()) + ORIGINS.map { OriginsPage.expectedSlugs(it).toSet() } +
-            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).toSet() }
+            CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).toSet() } +
+            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).toSet() }
 
         // When
         val named = { names: Set<String>, sources: List<String> ->
@@ -92,6 +97,9 @@ class FixtureCoverageTest {
             ORIGINS.map { parser -> OriginsPage.expectedSlugs(parser).toSet().intersect(namedByRead("OriginsTest")[parser].orEmpty()) } +
             CLASSES.map { (page, parser) ->
                 ClassesPage.expectedSlugs(page, parser).toSet().intersect(namedByRead(classTest(parser))["$page, $parser"].orEmpty())
+            } +
+            EquipmentPage.READS.map { (page, parser) ->
+                EquipmentPage.expectedSlugs(page, parser).toSet().intersect(namedByRead(equipmentTest(parser))["$page, $parser"].orEmpty())
             }
 
         // Then
