@@ -9075,8 +9075,8 @@ it). Saves untouched (spells are content, not saved; `ActiveEffect` unchanged), 
   counted in this slice's four test classes; 19 killed, the control survived. Survivors: `Afflicts.equals` and
   `hashCode` without `immuneWith` (value equality, which no behaviour reads apart from the reader tests' comparison;
   the reader's own loss of it, read as nothing, a wrong key, an empty map, the pair swapped or the first piece's alone,
-  is killed); and the judge dropping `foe.has` (behaviour from before this slice, which its own worth tests hold, such
-  as `SaveAtMoreFoesWorthTest`'s goblin laughing already).
+  is killed); and the judge dropping `foe.has` (behaviour from before this slice, which its own worth tests hold:
+  `EntangleWorthTest`, `PartyLaughterTest` and `PartySleepTest`).
 - SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged (no shipped content writes `immuneWith` on a condition,
   and no sibling plays).
 - Owed: (1) the tie itself, with the first slice that plays a sibling beside its condition (a monster's `onHitSave`,
