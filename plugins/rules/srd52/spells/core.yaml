@@ -10737,17 +10737,16 @@
     damage on a failed save or half as much damage on a successful one. Using a
     Higher-Level Spell Slot. One additional bolt leaps from the first target to
     another target for each spell slot level above 6.
-  automation: partial
-  # shortcut: targets-near-each-other: the bolt strikes only its first target; the three more, and a higher slot's
-  # extra ones, must be within 30 feet of the first, and no field keeps them there (weaker).
+  automation: full
   activation:
     cost:
       - action
       - slot
     targeting:
-      creatures: 1
+      creatures: 4
       range: 150
       side: enemy
+      within: 30
     resolution:
       kind: save
       ability: dex
@@ -10762,6 +10761,9 @@
       onSuccessDamage: half
       onFail: []
       onSuccess: []
+  upcast:
+    perSlotLevel:
+      addTargets: 1
 - id: srd52:spell/circle-of-death
   name: Circle of Death
   level: 6
@@ -16769,17 +16771,19 @@
     chance the spell fails as a result of the target making the spell’s gestures
     too slowly. An affected target repeats the save at the end of each of its
     turns, ending the spell on itself on a success.
-  automation: partial
-  # shortcut: targets-near-each-other: Slow takes one target; the SRD's up to six must stand in a 40-foot Cube, and no
-  # field keeps six targets within one Cube, so six anywhere within 120 feet would be stronger.
+  automation: full
   activation:
     cost:
       - action
       - slot
     targeting:
-      creatures: 1
+      area:
+        shape: cube
+        radius: 40
       range: 120
       side: enemy
+      choice: true
+      creatures: 6
     resolution:
       kind: save
       ability: wis

@@ -48,7 +48,8 @@ class ImportCommandLine(
             ImportCommand.Webp -> webp(invocation)
             ImportCommand.Extract -> extract(invocation)
             ImportCommand.Parse -> parse(invocation)
-            ImportCommand.Split, ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
+            ImportCommand.Split -> split(invocation)
+            ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
     }
@@ -194,6 +195,27 @@ class ImportCommandLine(
         return 0
     }
 
+    // A book's spell text cut into its spells, telling how many, how many could not be read, how many repeat a slug met
+    // before (left out), and their names.
+    private fun split(invocation: Invocation): Int {
+        val folder = invocation.options["kind"]
+        if (invocation.options["system"] != DND || folder == null) return usage()
+        if (folder != SPELLS) {
+            err.appendLine("System $DND can't import \"$folder\" yet")
+            return 2
+        }
+        val text = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val seen = mutableSetOf<String>()
+        val (sources, duplicates) = splitSpells(text).partition { seen.add(it.slug) }
+        out.appendLine("Found ${sources.size} entries.")
+        out.appendLine("Unreadable: ${sources.count { it.problem != null }}. Duplicates: ${duplicates.size}.")
+        out.appendLine(sources.joinToString(", ") { it.name })
+        return 0
+    }
+
     private sealed interface Input {
         class Read(val html: String) : Input
 
@@ -279,6 +301,9 @@ private fun unchosen(books: File, findings: List<Selection.Finding>): List<Issue
 private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
 
 private const val MONSTERS = "monsters"
+
+// The one content folder whose entries are cut from a book's text rather than read from its page.
+private const val SPELLS = "spells"
 
 // Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them,
 // every spell of their [ids] among them.

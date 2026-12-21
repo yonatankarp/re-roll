@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Ember Veil",
+    "slug": "ember-veil",
+    "text": "Ember Veil\nLevel 2 Illusion (Sorcerer, Wizard)\nCasting Time: Action\nRange: Self\nComponents: V, S\nDuration: Concentration, up to 1 minute\nA curtain of sparks hides you from sight & smoke.\nUsing a Higher-Level Spell Slot. The veil lasts 1 minute longer for each slot level above 2.",
+    "data": {
+      "name": "Ember Veil",
+      "level": 2,
+      "school": "illusion",
+      "classNames": [
+        "Sorcerer",
+        "Wizard"
+      ],
+      "castingTime": "Action",
+      "ritual": false,
+      "range": "Self",
+      "components": "V, S",
+      "duration": {
+        "concentration": true,
+        "minutes": 1
+      },
+      "description": "A curtain of sparks hides you from sight & smoke. Using a Higher-Level Spell Slot. The veil lasts 1 minute longer for each slot level above 2."
+    },
+    "problem": null
+  },
+  {
+    "name": "Summon Soot Servant",
+    "slug": "summon-soot-servant",
+    "text": "Summon Soot Servant\nLevel 3 Conjuration (Wizard)\nCasting Time: Action\nDuration: 1 hour\nYou call a servant of soot. It uses the stat block below.\nArmor Class 12\nThe servant vanishes when the spell ends.",
+    "data": null,
+    "problem": "missing field: Range"
+  },
+  {
+    "name": "Spark",
+    "slug": "spark",
+    "text": "Spark\nEvocation Cantrip (Sorcerer)\nCasting Time: Action\nDuration: Instantaneous\nA spark leaps from your finger — it stings.",
+    "data": null,
+    "problem": "missing field: Range"
+  },
+  {
+    "name": "Cinder Wall",
+    "slug": "cinder-wall",
+    "text": "Cinder Wall\nLevel 4 Evocation (Wizard, Druid)\nCasting Time: 1 action or Ritual\nRange: 60 feet\nA wall of glowing cinders rises.\n2014 rules.",
+    "data": null,
+    "problem": "missing field: Components"
+  },
+  {
+    "name": "Glow",
+    "slug": "glow",
+    "text": "Glow\nEvocation Cantrip (Wizard, Druid, Bard, Sorcerer)\nCasting Time: 1 action\nA faint glow surrounds an object.\n2014 rules.",
+    "data": null,
+    "problem": "missing field: Range"
+  }
+]

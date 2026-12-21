@@ -142,22 +142,11 @@ private fun ClassLevel.value() = mapping(
     "scaling" to Value.Mapping(scaling.toList()),
 )
 
-private val spellHeader = JsRegex("""^(?:Level ([1-9]) ([A-Z][a-z]+)|([A-Z][a-z]+) Cantrip) \((.*)$""")
-private val spellFooter = JsRegex("""^(?:\d+|System Reference Document 5\.2)$""")
-private val lineBreak = JsRegex("""\r?\n""")
-
-// The slugs of the spells a page's spell text holds, each named by the line before its level and school.
-// shortcut: repeats the spell split's header, footer and name-line rules; call the split here once slice 22 ports it.
-private fun ownSpellSlugs(html: String): Set<String> {
-    val lines = lineBreak.split(spellTextFromHtml(html)).map { it.orEmpty().trimmed() }.filter { it.isNotEmpty() && !spellFooter.test(it) }
-    return lines.indices.filter { it > 0 && spellHeader.test(lines[it]) }.map { slugOf(lines[it - 1]) }.toSet()
-}
-
 private class SpellList(val ids: List<String>, val unknown: List<String>)
 
 // A class a later book adds cannot be named by the spells of earlier ones, so it lists them itself.
 private fun spellListOf(chapter: ClassChapter, html: String, pluginId: String, knownIds: List<String>): SpellList {
-    val own = ownSpellSlugs(html)
+    val own = splitSpells(spellTextFromHtml(html)).map { it.slug }.toSet()
     val ids = mutableListOf<String>()
     val unknown = mutableListOf<String>()
     for (table in chapter.spellTables) {
