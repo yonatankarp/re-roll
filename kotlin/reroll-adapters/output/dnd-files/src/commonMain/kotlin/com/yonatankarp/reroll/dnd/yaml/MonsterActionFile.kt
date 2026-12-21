@@ -23,12 +23,14 @@ private const val LOWEST_RECHARGE = 2
  * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
  * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
- * printed bonus to hit and its damage, and nothing on a hit or a miss. One that also spends a use of a pool is of
+ * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
+ * Hit Points Stable, where it prints that (`stabilize` on a hit). One that also spends a use of a pool is of
  * limited use: it recharges on its printed `recharge` number, or else is used its `perDay` times (once where it prints
  * neither); a `recharge` or `perDay` with no pool to count it in is told and the action left out, as is one printing
- * both, whose pool would both recharge and count down. A rider on a hit or a miss, which only adds to what the attack
- * does, is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
- * at a time. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
+ * both, whose pool would both recharge and count down. A rider on a hit or a miss that only adds to what the attack
+ * does is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
+ * at a time; one that may soften it, and does not play, is told by its kind and leaves the action out, which would
+ * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
  * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
@@ -54,12 +56,12 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
         }
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
-    name?.let { plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied) } ?: Monster.Told(name, withTheAction) }
+    name?.let { plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes) } ?: Monster.Told(name, withTheAction) }
 }
 
-// An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, and the
-// damage it deals while its monster is not Bloodied, where it prints more then.
-private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?, val unbloodied: List<Damage>?)
+// An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
+// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
+private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?, val unbloodied: List<Damage>?, val stabilizes: Boolean)
 
 // The name of a printed action or shape, which may be anything but empty.
 internal val PRINTED_NAME: Reads<String> = { value, at, found ->
@@ -97,29 +99,31 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         val ridersLeftOff = attack.ridersLeftOff
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
-            attack.unbloodied,
+            attack.unbloodied, attack.stabilizes,
         )
     } else {
         null
     }
 }
 
-// An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without and
-// the damage it deals while its monster is not Bloodied, where it prints more then.
+// An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
+// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
     val normal: Int?,
     val ridersLeftOff: Int,
     val unbloodied: List<Damage>?,
+    val stabilizes: Boolean,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
 }
 
 // Riders on a hit or a miss that only add to what the attack does, to the one it targets or for the attacker: each is
-// told and left off, and the attack plays without it, weaker than printed and never stronger.
+// told and left off, and the attack plays without it, weaker than printed and never stronger. A hit's own effects
+// (`onHit`) are read apart, as one may play.
 private val RIDERS = arrayOf(
-    "onHit", "onMiss", "onHitSave", "onHitOncePerTurn", "drain", "missDamage", "burst", "natural20",
+    "onMiss", "onHitSave", "onHitOncePerTurn", "drain", "missDamage", "burst", "natural20",
     "breaksConcentration", "vs", "leap",
 )
 
@@ -136,12 +140,60 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             val unbloodied = optional("altDamage", ALT_DAMAGE)?.let { more ->
                 damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
             }
+            val onHit = leaves(written("onHit"))
+            // A hit that only stabilizes plays whole; one with any other effect is a rider, told, beside it.
+            if (onHit.all(::stabilizes)) optional("onHit", Values.list(STABILIZE)) else notPlayed("onHit")
             notPlayed(*RIDERS)
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore, unbloodied) else null
+            val ridersLeftOff = told - toldBefore
+            softening(onHit, "onHit", stabilizing = true)
+            listOf("onMiss", "onHitOncePerTurn").forEach { softening(leaves(written(it)), it, stabilizing = false) }
+            val save = written("onHitSave") as? Yaml.Mapping
+            listOf("onFail", "onSuccess").forEach { softening(leaves(save?.get(it)), "onHitSave.$it", stabilizing = false) }
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes)) else null
         },
     ),
     KnownKinds.resolutions,
 )
+
+// A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
+private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
+
+private fun stabilizes(effect: Yaml): Boolean = effect is Yaml.Mapping && effect.entries.size == 1 && kindOf(effect) == "stabilize"
+
+// Each rider effect written under [key] that may soften what the attack does, told by its kind at its place, which
+// leaves the action out: a hit's stabilizing plays where [stabilizing] says it may, and none other does.
+private fun Keys.softening(effects: List<Yaml>, key: String, stabilizing: Boolean) = effects.forEachIndexed { place, effect ->
+    if (!adds(effect) && !(stabilizing && stabilizes(effect))) tellAt("$key.$place", kindOf(effect) ?: key)
+}
+
+// Whether a rider effect only adds to what the attack does: a condition, a push or pull or an area it leaves, or a
+// modifier that hinders its target, marks it, hurts it later or keeps it from healing. Immunity to an area holds only
+// against the save of the action that gives it, left off with it. Any other may soften the attack, as a stabilizing.
+private fun adds(effect: Yaml): Boolean = when (kindOf(effect)) {
+    "applyCondition", "forcedMove", "zone" -> true
+    "modifier" -> when (val modifier = (effect as? Yaml.Mapping)?.get("modifier")) {
+        is Yaml.Mapping -> when (kindOf(modifier)) {
+            "actionLimit", "lingeringDamage", "mark", "noHealing", "areaImmunity" -> true
+            "advantage" -> modifier["on"].says("attacksAgainst")
+            "disadvantage" -> modifier["on"].says("attacks")
+            "bonus" -> modifier["subtract"] == Yaml.TrueOrFalse(true)
+            else -> false
+        }
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
+    }
+    else -> false
+}
+
+private fun kindOf(written: Yaml): String? = when (written) {
+    is Yaml.Mapping -> (written["kind"] as? Yaml.Text)?.text
+    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+// The items of a list as written, or none where it is no list.
+private fun leaves(written: Yaml?): List<Yaml> = when (written) {
+    is Yaml.Sequence -> written.items
+    null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> emptyList()
+}
 
 // A stat block attack's damage: as [DEALT] reads it, or of whichever of `types` its creature picks on each use, each
 // written once, its `type` among them. A `types` empty, of a type the rules do not know, written twice or leaving out

@@ -8876,6 +8876,62 @@ game's `typeAgainst` on the six defence rows below, and its schema's verdicts on
   attack out by the attack's own `allPlayed`.
 - Owed: `types` on a stat block's save damage, and on a character's or a spell's save damage (R4's owed), still told.
 
+**#317: a monster's hit that leaves its target Stable, and the guard on softening riders (2026-12-21).** From #317
+(queue #238): srd52's phase spider Bite prints `onHit: [kind: stabilize]` (the books session's batch 14, 7a8dc729, not
+on main yet). Before, every rider on a stat block attack was told and the attack played without it, which assumed a
+rider only adds; a rider that softens the attack would have played it stronger than printed.
+- Model: `Monster.Action.stabilizes`. No engine change; `DndEvent.Stabilized` and its save record already exist, so
+  saves are untouched (no new event kind).
+- Rule (`Hit.kt`, `stabilized`): a stat block's hit whose action stabilizes and whose damage drops its target from
+  above 0 to 0 Hit Points, without killing it, adds `Stabilized` after the damage (before any spell rider); the target
+  is Stable, so its turn is passed over and it makes no Death Saving Throws (SRD 5.2: "If this damage reduces the
+  target to 0 Hit Points, the target becomes Stable"; Stable, Death Saving Throws). It draws no dice, so seeded dice
+  keep their order. A target already at 0 takes the hit's failed save and stays dying; one massive damage kills, or
+  that dies by the failures, is not made Stable.
+- Oracle (read at cc1526809, `combat/attack/hit.ts` line 629 and `combat/effects/leaf.ts` line 1288): the old game
+  plays a monster's `onHit: stabilize` through the leaf, but passes it the target as it was before the hit, so it
+  stabilizes only a target that was already at 0 (and failed a save from the hit) and never one the hit drops.
+  Deliberate difference: the rule text decides, the hit that drops the target makes it Stable, and one already at 0
+  is left as the hit left it. Draw order is the same (the leaf draws nothing).
+- Reader (`MonsterActionFile.kt`): a hit's effects (`onHit`) are read apart from the other riders. A hit whose only
+  effects are `{ kind: stabilize }` plays whole and tells nothing; one with any other effect is told as the `onHit`
+  rider, as before, and its stabilizing still plays. The guard: every effect in `onHit`, `onMiss`,
+  `onHitOncePerTurn` and `onHitSave`'s `onFail` and `onSuccess` that is not known to only add, and a stabilizing
+  anywhere but alone on a hit (written with more than its kind, or on a miss, once a turn or after a save, where it
+  cannot play), is told by its kind at its place (`onMiss.0`: `stabilize`), past the riders' count, so the whole action
+  is left out. The known adding effects are a whitelist, so an effect of a kind not met yet leaves its action out
+  rather than playing it stronger.
+- Rider classification, every rider on a stat block attack (counts of effects in shipped srd52 on main; in srd52 at
+  7a8dc729; and, by count only, over a copy of the books, deleted after):
+  - Adding, told and left off as before: `applyCondition` on a hit (srd52 80; books 215), on a failed save (srd52 6;
+    books 15); `forcedMove` on a hit (srd52 2, 4 at 7a8dc729; books 0); `zone` on a hit or a miss (books 1 and 1);
+    `modifier` of the target: `actionLimit` (3), `advantage` on attacks against it (4; books 4), `disadvantage` on its
+    attacks (2; books 1), `bonus` with `subtract` (its speed, 3; books 4), `lingeringDamage` (2 and 1 after a save;
+    books 4 and 1), `mark` (3 and 5 after a save; books 8), `noHealing` (2), `areaImmunity` on a successful save (5:
+    it shields only from that action's own save, left off with it); and the keyed riders `onHitSave` (srd52 11; books
+    13), `missDamage` (2; books 2), `burst` (2), `drain`, `natural20`, `breaksConcentration`, `vs`, `leap` (none in
+    stat blocks), each only more harm or harm to more creatures.
+  - Softening: `stabilize` on a hit (srd52 0 on main, 1 at 7a8dc729, the phase spider's Bite; books 0), which plays.
+    No other softening effect is written in srd52 or the books; the whitelist leaves any future one's action out.
+- Census: shipped srd52 on main prints no stabilizing and no effect outside the whitelist, so `MonstersTest` and every
+  not-played count stay as they were, and `SmartPlayParityTest` gains and loses no seed. With 7a8dc729's data the phase
+  spider stays "all": its Bite plays, stabilizing, and tells nothing. `DndBlackBoxPartsTest`: no pin moved.
+- Tests: `MonsterStabilizeTest` (6: the hit that drops the target leaves it Stable after the damage, one die drawn; its
+  turn is passed over; a hit that leaves it standing adds nothing; a target already at 0 fails a save and stays dying;
+  massive damage kills and adds nothing; the same hit from a stat block printing no stabilizing leaves it dying),
+  `MonsterStabilizeReadTest` (9: alone on a hit, plays and tells nothing; beside a condition, plays and the rider is
+  told; nothing on a hit does not stabilize; on a miss, once a turn and after a successful save, and after a failed
+  save, told by its kind and the action left out; written with more than its kind, left out; effects that may help the
+  target (a speed bonus, advantage on its attacks, disadvantage on attacks against it, resistance, healing, a teleport,
+  a modifier written as no map) left out; each adding effect told with its rider and the attack playing; adding
+  effects on a miss, once a turn and after a save leave it playing). `MonsterActionsTest`'s riders unchanged.
+- Mutation (`<scratchpad>/r317/mut.py`, `mut.out`): a control and 42 mutants, 35 in `MonsterActionFile.kt` and 7 in
+  `Hit.kt`, each alone, kills counted in the two classes above; the control survived and all 42 were killed. One
+  (the stabilizing's kind unchecked, so any effect written as its kind alone would play as one) survived the first
+  pass and was killed by the teleport case added to the effects that may help the target.
+- Owed: the rest of the phase spider's Bite (Poisoned for an hour, Paralyzed while Poisoned) is the data's to print;
+  a spell's or a feature's `stabilize` is outside this slice.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

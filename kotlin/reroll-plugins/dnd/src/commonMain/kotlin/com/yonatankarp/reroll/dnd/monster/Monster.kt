@@ -172,13 +172,15 @@ class Monster(
      * One of its printed actions that plays: what it is called, which its Multiattack sentence names, the attack it makes, how
      * often it can be used where that is limited ([uses]; null for an action it can take every turn), and the damage
      * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
-     * swarm's bites do ([unbloodiedDamage]; null for one that deals the same).
+     * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
+     * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does.
      */
     class Action(
         override val name: String,
         val attack: Attack,
         val uses: Uses? = null,
         unbloodiedDamage: List<Damage>? = null,
+        val stabilizes: Boolean = false,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
