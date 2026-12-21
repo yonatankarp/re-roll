@@ -9145,6 +9145,46 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   stat block's own kept targets wait for them; objects as targets (Chain Lightning); a sphere or other area with a
   count.
 
+**#322: a Multiattack's alternative to one counted attack, and an attack used beside a full count (2026-12-21).** From
+#322 (queue #238, split out of RQ6, #304). `monster/MultiattackRoutines.kt` only; no engine change, saves untouched.
+- Rule (the stat blocks' own Multiattack sentences): an attack named as the alternative to a counted one, in a count
+  over names joined by "or" ("one Bite or Tongue attack", "two Bite, Spear, or Longbow attacks"), is made in place of
+  that one counted attack: the canoloth's "one Bite or Tongue attack and one Claw attack" chosen by Tongue is Tongue,
+  Claw (was Tongue, Tongue); the tlincalli's Spiked Chain is Spiked Chain, Sting (was twice); the drow house captain's
+  "two Scimitar attacks and one Whip or Hand Crossbow attack" chosen by Hand Crossbow is Scimitar, Scimitar, Hand
+  Crossbow (was Hand Crossbow as often as the count). The counted attack is the name the count stands in front of,
+  wherever it is printed. Where the alternative shares the only count ("two Javelin or Morningstar attacks"), the
+  swap gives Morningstar, Morningstar, as before.
+- Rule: of a routine whose counted attacks leave no room, each other attack the sentence names beside them ("two Grave
+  Strike attacks and uses Bite"; "two Bite attacks and two Claw attacks, using Sting too") is made once after the
+  counted ones, whichever attack of the routine is chosen. Before, the counted ones were made alone, and the other
+  attack chosen was made as often as the count. `MultiattackRoutinesTest`'s "with no room left an attack named beside
+  the counted ones is made alone as often" pinned that wrong rule; it is now "with no room left an attack used beside
+  the counted ones is made once after them" (the vampire's shape), and "with more counted than the multiattack makes
+  an attack named beside them is made alone as often" is now "... is made once after them".
+- Deliberate difference: the old engine's routines (D8's port) repeat the alternative and the attack named beside a
+  full count as often as the count. The sentence decides; the old engine is left alone. No oracle value: the expected
+  routines come from the printed sentences, through a port of the reader old and new (`<scratchpad>/s322-impl/port.py`,
+  `cases.py`, `cases.out`).
+- Census, the port over every stat block of shipped srd52 and of the books at origin/main 009f87b7 (947 with a
+  Multiattack sentence and a count; `census.out`): shipped srd52, none changes, so `MonstersTest` and the other census
+  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the canoloth's
+  Tongue, the tlincalli's Spiked Chain and the drow house captain's Hand Crossbow, as above (the captain's count is 1
+  in the data, so its Hand Crossbow went from once to Scimitar, Scimitar, Hand Crossbow), and Krik'thir the
+  Gatewatcher's "makes a Bite attack and two Claw attacks" (count 2; "a" is no count word, so its Bite is named beside
+  a full count): Bite and Claw were Bite, Bite and Claw, Claw; both are now Claw, Claw, Bite, as printed. The vampire's
+  and vampire spawn's Bite is a save, read as told, so it joins no routine and their routines are unchanged.
+- Tests: `MultiattackRoutinesTest` (13 to 18, 5 new: the canoloth's shape; the counted attack found by its count with the
+  alternative printed first; the drow house captain's shape; "two Javelin or Morningstar attacks"; the gnoll's "two
+  Bite, Spear, or Longbow attacks"; and the two rewritten above).
+- Mutation (`<scratchpad>/s322-impl/mut.py`, `mut.out`): a control and 30 mutants in `MultiattackRoutines.kt`, each
+  alone, kills counted in `MultiattackRoutinesTest`; the control survived, 28 were killed (one, the counted attack
+  taken as any name in the run, after the printed-first test was added). Two survive, equivalent on every stat block
+  (`equiv.py`: 0 of 947 differ): the counted attack taken as the last name at the run's start rather than the first
+  (two names start a run together only when one name begins another, which the count reading already misreads), and a
+  name in the run allowed to span a comma (the run's list already admits commas between names, and none is in a name).
+- Owed: none.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
