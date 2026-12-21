@@ -33,7 +33,6 @@ private fun typeGateOf(who: String, lead: String): TypeGate {
     return onlyTypes.find(curlyQuotes.replace(who, "'"))?.groups?.get(1)?.takeIf { it.isNotEmpty() }?.let { TypeGate(only = singularTypes(it)) } ?: TypeGate()
 }
 
-private val NUMBER_WORDS = listOf("one", "two", "three", "four", "five", "six")
 // The words between the size and the shape, where any are taken, are at least one character: "a 15-foot cone of fire
 // or a line" reads as the line.
 private val areaShape = JsRegex("""(\d+)-foot(?:-radius)?(?:,[^.]*?|[^.]+?)?[- ](Cone|Cube|Line|Sphere|Emanation|Cylinder)""", "i")

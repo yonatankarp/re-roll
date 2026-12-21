@@ -24,6 +24,11 @@ classDiagram
         +left: List#lt;String#gt;
         +targeting: Value
     }
+    class `Caster` {
+        +dc: Double?
+        +mod: Double?
+        +toHit: Double?
+    }
     class `DndImportSystem` {
         <<object>>
         +accepts(folder: String, entry: Value) Boolean
@@ -44,6 +49,11 @@ classDiagram
         +id: String
         +levels: List#lt;List#lt;String#gt;#gt;
         +ofClass: String?
+    }
+    class `Guard` {
+        +effect: Value.Mapping
+        +left: String?
+        +melee: Boolean
     }
     class `ImportCommand` {
         <<enum>>
@@ -77,6 +87,10 @@ classDiagram
         +flags: Set#lt;String#gt;
         +options: Map#lt;String, String#gt;
     }
+    class `Legendary` {
+        +fields: List#lt;Pair#lt;String, Value#gt;#gt;
+        +notes: List#lt;String#gt;
+    }
     class `LegendaryAction` {
         +activation: Value.Mapping
         +left: List#lt;String#gt;
@@ -93,6 +107,12 @@ classDiagram
         +named: Function1#lt;String, String?#gt;
         +people: List#lt;Pair#lt;String, String#gt;#gt;
     }
+    class `Move` {
+        +feet: Double
+        +movement: Double
+        +others: Boolean
+        +rest: String
+    }
     class `OneOff` {
         +actions: List#lt;Value#gt;
         +notes: List#lt;String#gt;
@@ -101,6 +121,10 @@ classDiagram
     class `OwnEffect` {
         +effect: Value.Mapping
         +left: List#lt;String#gt;
+    }
+    class `Paragraph` {
+        +attributes: String
+        +inner: String
     }
     class `ParsedAction` {
         +fields: Value.Mapping
@@ -148,6 +172,21 @@ classDiagram
         <<data>>
         +id: String
         +name: String
+        +text: String
+    }
+    class `SpellBook` {
+        <<interface>>
+        +nothingToCast(items: List#lt;String#gt;)* Boolean
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;)* Value.Mapping?
+    }
+    class `SpellUse` {
+        +cost: List#lt;Value#gt;
+        +perDay: Double?
+        +recharge: Double?
+        +resource: String?
+    }
+    class `StatEntry` {
+        +label: String
         +text: String
     }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`

@@ -20,7 +20,7 @@ private val sentenceBreak = JsRegex("""(?<=\.)\s+""")
 internal fun sentencesOf(text: String): List<String> = sentenceBreak.split(text).map { it.orEmpty() }
 
 // Every hero is Small or Medium, so a limit of Medium or smaller, or anything larger, always holds.
-private const val HERO_SIZES = """(?:(?:Medium|Large|Huge|Gargantuan) or smaller|Medium or Small|Small or Medium)\b"""
+internal const val HERO_SIZES = """(?:(?:Medium|Large|Huge|Gargantuan) or smaller|Medium or Small|Small or Medium)\b"""
 private val heroSizeIf = JsRegex("""\bif (?:the )?(?:target|it) is (?:a )?$HERO_SIZES(?!(?: creature)? and\b)(?: creature)?,?""", "gi")
 private val heroSizeIs = JsRegex("""\b(?:the )?(?:target|it) is (?:a )?$HERO_SIZES(?: creature)?""", "gi")
 private val heroSizeOf = JsRegex("""\b$HERO_SIZES (creatures?)\b""", "gi")

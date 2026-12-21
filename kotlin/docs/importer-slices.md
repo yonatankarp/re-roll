@@ -367,7 +367,7 @@ Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every funct
 (`hollow-menagerie.kit.txt`). Locally, the 32 saved pages read alike with the oracle and Kotlin: 18,127 headings,
 1,559 stat blocks with their companion flag, 4,377 tables, and the abilities named.
 
-## Slices 14 to 16: the monster parser (in progress)
+## Slices 14 to 16: the monster parser (all but its spells' data)
 
 `monsters.ts` imports the shapes, reactions, spellcasting and one-off readers directly, so a monster draft only reaches
 parity once all five are ported (about 6,750 lines); each is ported and tested against the oracle on its own first.
@@ -431,6 +431,25 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     cannot match nothing (`(?:,[^.]*?|[^.]+?)?`), which Java then reads as the oracle does. Each parser slice's parity
     run is what finds the rest.
 
+- The stat block itself, `monsters.ts` but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
+  block's reader (`MonsterBlocks.kt`: the numbers, abilities and saves, the entries by section, the actions an entry's
+  options make with their shared recharge, a swallow, a thrown attack's ranged copy, the shapes a label limits actions
+  to, the second pass for a block whose first found no action), with the parts it reads by (`StatBlockParts.kt`:
+  counts, ability rows, an entry's label and text, options folded under an entry, the played variant, a choice of
+  damage types), the defences and Parry-shaped guards (`Defences.kt`), the traits the game plays (`Traits.kt`) and
+  those that are areas (`AreaTraits.kt`), and the legendary and lair actions with teleports (`LegendaryActions.kt`).
+  A monster's spells come through a seam, `SpellBook` (`Spellcasting.kt`): which spell a name is and what it does as
+  an action (`spellAction`) and whether every spell an entry lists is one a fight never needs (`nothingToCast`), the
+  two parts that read the run's spells (R2) and the rules' own `doesSomething` and `scaleActivation` (R10). The rest
+  of spellcasting is here: the caster's numbers (`casterIn`), the lists and their uses (`spellcastingItems`,
+  `spellcastingActions`) and a spell an entry casts (`castItems`, `castActions`). With no `SpellBook` a block's
+  Spellcasting is not played, as the oracle does with no content loaded. Tested on an invented bestiary
+  (`kotlin/testing/importer/pages/ember-bestiary.html`) read with a fake `SpellBook` (`monsters/spells.json`), the
+  same fake run in the oracle, each block against the oracle's entry (`monsters/ember-bestiary.json`) and each entry's
+  draft text against the oracle's YAML (`ember-bestiary.yaml`, its references back included); and invented traits
+  (`monsters/traits.json`) read as areas and as passives. The scratch copy of the oracle exports the area reader,
+  which it keeps private.
+
 **Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
 into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
 gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
@@ -438,7 +457,10 @@ JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical
 `eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical.
 `oneOffAction` 3,406 (118 read) and `oneOffLegendary` 60 (15 read), each with its recorded calls into the save and
 attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where `monsters.ts`
-calls them: all identical once the save's area was written for the empty check (one save differed before). The comparison is of values, not of
+calls them: all identical once the save's area was written for the empty check (one save differed before). Every stat block of the 32 pages (1,613 block reads, 1,515 monsters), with
+each call the oracle made into its spells' data recorded and answered at `SpellBook` (3,148 calls, every one used in
+order): all 1,515 entries and their notes identical as values, and all 1,515 identical as the YAML their drafts print,
+anchors included. The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
 
 ## Next
@@ -447,5 +469,8 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
   world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- `parse` is wired with the first D&D parser (slice 14).
-- The monster parser (slice 14), then its spellcasting and reactions (15) and one-offs (16).
+- `parse monsters` waits on a real `SpellBook`, the spell lookup over the run's content with its defaults (R2) and
+  the rules' `doesSomething` and `scaleActivation` (R10): wired with none, every spellcaster's draft would lose its
+  spells. The rest of the parse command (reading `--requires`, `--library`) comes with it.
+- The monster parser's `SpellBook` over the run's content (R2, R10), then `parse monsters`, the monsters folder's parity
+  run through the command, and its validator.

@@ -1,0 +1,1076 @@
+id: ember-bestiary:monster/ember-knight
+name: Ember Knight
+size: medium
+creatureType: humanoid
+ac: 18
+hp: 90
+speed: 30
+speeds:
+  walk: 30
+  climb: 20
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 3
+saves:
+  - dex
+passives:
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: bludgeoning
+      nonmagical: true
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: fire
+  - kind: modifier
+    modifier:
+      kind: resistance
+      damage: piercing
+      nonmagical: true
+  - kind: modifier
+    modifier:
+      kind: immunity
+      damage: poison
+  - kind: conditionImmunity
+    condition: poisoned
+  - kind: noExhaustion
+  - kind: modifier
+    modifier:
+      kind: vulnerability
+      damage: cold
+  - kind: magicResistance
+  - kind: packTactics
+  - kind: aura
+    name: Fire Aura
+    zone: area
+    radius: 5
+    area:
+      when: ownerTurnEnd
+      resolution:
+        kind: automatic
+        damage:
+          - amount:
+              dice: 1d10
+            type: fire
+        effects: []
+      awake: true
+  - kind: lightSensitive
+    light: sunlight
+    disadvantage:
+      - attacks
+      - saves
+      - checks
+    damage:
+      - amount:
+          bonus:
+            base: 5
+            add: []
+        type: radiant
+  - kind: bonusTactics
+    tactics:
+      - disengage
+      - hide
+  - kind: bonusTactics
+    tactics:
+      - dash
+    half: true
+  - kind: extraDamage
+    dice: 1d8
+    when: advantage
+    oncePerTurn: false
+initiative: 5
+multiattack: 2
+actions:
+  - name: Longsword
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 7
+        damage:
+          - amount:
+              dice: 1d8
+              bonus:
+                base: 4
+                add: []
+            type: slashing
+        onHit: []
+        onMiss: []
+  - name: Javelin
+    activation:
+      cost: &a1
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 7
+        damage: &a2
+          - amount:
+              dice: 1d6
+              bonus:
+                base: 4
+                add: []
+            type: piercing
+        onHit: &a3 []
+        onMiss: &a4 []
+  - name: Javelin (ranged)
+    activation:
+      cost: *a1
+      targeting:
+        creatures: 1
+        range: 120
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 7
+          normalRange: 30
+        damage: *a2
+        onHit: *a3
+        onMiss: *a4
+  - name: Fire Breath
+    recharge: 5
+    activation:
+      cost:
+        - action
+        - resource: recharge:breath-weapons
+      targeting:
+        area:
+          shape: cone
+          radius: 15
+        range: self
+        side: enemy
+      resolution:
+        kind: save
+        ability: dex
+        dc:
+          base: 14
+          add: []
+        damage:
+          - amount:
+              dice: 6d6
+            type: fire
+        onSuccessDamage: half
+        onFail: []
+        onSuccess: []
+  - name: Cold Breath
+    activation:
+      cost:
+        - action
+        - resource: recharge:breath-weapons
+      targeting:
+        area:
+          shape: cone
+          radius: 15
+        range: self
+        side: enemy
+      resolution:
+        kind: save
+        ability: con
+        dc:
+          base: 14
+          add: []
+        damage:
+          - amount:
+              dice: 4d8
+            type: cold
+        onSuccessDamage: none
+        onFail: []
+        onSuccess: []
+  - name: Blink
+    perDay: 2
+    activation:
+      cost:
+        - action
+        - resource: day:blink
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: teleport
+            feet: 30
+            movement: 0
+  - name: Fire Bolt
+    activation:
+      cost:
+        - action
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 14
+        toHit: 6
+        mod: 2
+  - name: Fireball
+    perDay: 1
+    activation:
+      cost:
+        - action
+        - resource: day:fireball
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects: []
+      caster:
+        dc: 14
+        toHit: 6
+        mod: 2
+  - name: Parry
+    activation:
+      cost:
+        - reaction
+      trigger:
+        hitByAttack: true
+        melee: true
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: acAgainstHit
+            bonus: 3
+legendaryResistance:
+  perDay: 3
+  inLair: 4
+legendary:
+  uses: 3
+  usesInLair: 4
+  actions:
+    - name: Strike
+      cost: 1
+      oncePerRound: false
+      moves: false
+      makes:
+        - Longsword
+    - name: Step
+      cost: 1
+      oncePerRound: false
+      moves: false
+      activation:
+        cost: []
+        targeting:
+          self: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: teleport
+              feet: 20
+              movement: 0
+    - name: Scorch
+      cost: 2
+      oncePerRound: false
+      moves: false
+      activation:
+        cost: []
+        targeting:
+          area:
+            shape: emanation
+            radius: 10
+          range: self
+          side: enemy
+        resolution:
+          kind: save
+          ability: dex
+          dc:
+            base: 15
+            add: []
+          damage:
+            - amount:
+                dice: 2d6
+              type: fire
+          onSuccessDamage: none
+          onFail: []
+          onSuccess: []
+    - name: Burn
+      cost: 1
+      oncePerRound: true
+      moves: true
+      activation:
+        cost: []
+        targeting:
+          self: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects: []
+        caster:
+          dc: 14
+          toHit: 6
+          mod: 2
+lairActions:
+  - name: Flare
+    activation:
+      cost: []
+      targeting:
+        area:
+          shape: emanation
+          radius: 10
+        range: self
+        side: enemy
+      resolution:
+        kind: save
+        ability: dex
+        dc:
+          base: 13
+          add: []
+        damage:
+          - amount:
+              dice: 2d4
+            type: fire
+        onSuccessDamage: none
+        onFail: []
+        onSuccess: []
+text: >-
+  Medium Humanoid, Lawful Neutral
+
+  AC 18 Initiative +5 (15)
+
+  HP 90 (12d8 + 36)
+
+  Speed 30 ft., Climb 20 ft.
+
+  Resistances Fire; Bludgeoning, Piercing from nonmagical attacks
+
+  Immunities Poison; Poisoned, Exhaustion
+
+  Vulnerabilities Cold
+
+  CR 7 (XP 2,900; PB +3)
+
+  Traits
+
+  Legendary Resistance (3/Day, or 4/Day in Lair). If the ember knight fails a
+  saving throw, it can choose to succeed instead.
+
+  Magic Resistance. The ember knight has Advantage on saving throws against
+  spells.
+
+  Pack Tactics. The ember knight has Advantage on an attack roll against a
+  creature if an ally is near.
+
+  Spider Climb. The ember knight can climb walls.
+
+  Fire Aura. At the end of each of the ember knight's turns, each creature in a
+  5-foot Emanation originating from it takes 5 (1d10) Fire damage unless the
+  ember knight has the Incapacitated condition. It glows.
+
+  Amphibious. The ember knight can breathe air and water.
+
+  Ember Mood. The ember knight is cranky.
+
+  Sun Sickness. While in sunlight, the ember knight has Disadvantage on D20
+  Tests. It takes 5 Radiant damage if it starts its turn in sunlight.
+
+  Actions
+
+  Multiattack. The ember knight makes two Longsword attacks, or it makes three
+  Javelin attacks.
+
+  Longsword. Melee Attack Roll: +7, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage
+  plus 4 (1d8) Slashing damage if the attack roll had Advantage.
+
+  Javelin. Melee or Ranged Attack Roll: +7, reach 5 ft. or range 30/120 ft. Hit:
+  7 (1d6 + 4) Piercing damage.
+
+  Breath Weapons (Recharge 5–6). The ember knight uses one of the following
+  breath weapons. Fire Breath. Dexterity Saving Throw: DC 14, each creature in a
+  15-foot Cone. Failure: 21 (6d6) Fire damage. Success: Half damage. Cold
+  Breath. Constitution Saving Throw: DC 14, each creature in a 15-foot Cone.
+  Failure: 18 (4d8) Cold damage.
+
+  Blink (2/Day). The ember knight teleports up to 30 feet to an unoccupied space
+  it can see. It then shines.
+
+  Spellcasting. The ember knight casts one of the following spells, using
+  Charisma as the spellcasting ability (spell save DC 14, +6 to hit with spell
+  attacks):
+
+  At Will: Fire Bolt, Light
+
+  1/Day Each: Fireball (level 4 version), Shield
+
+  Ponder. The ember knight thinks deeply.
+
+  Bonus Actions
+
+  Nimble. The ember knight takes the Disengage or Hide action.
+
+  Rush. The ember knight moves up to half its Speed straight toward an enemy it
+  can see.
+
+  Fade. While in Dim Light or Darkness, the ember knight takes the Hide action.
+
+  Reactions
+
+  Parry. Trigger: The ember knight is hit by a melee attack roll while holding a
+  weapon. Response: The ember knight adds 3 to its AC against that attack,
+  possibly causing it to miss.
+
+  Counterflame (1/Day). The ember knight casts Shield in response to that
+  spell's trigger.
+
+  Sulk. The ember knight sulks.
+
+  Legendary Actions
+
+  Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's
+  turn, the ember knight can expend a use.
+
+  Strike. The ember knight makes one Longsword attack.
+
+  Step. The ember knight teleports up to 20 feet to an unoccupied space it can
+  see.
+
+  Scorch (Costs 2 Actions). Dexterity Saving Throw: DC 15, each creature in a
+  10-foot Emanation originating from the ember knight. Failure: 7 (2d6) Fire
+  damage.
+
+  Burn. The ember knight uses Spellcasting to cast Fireball, and it can fly up
+  to half its Fly Speed. It can't take this action again until the start of its
+  next turn.
+
+  Brood. The ember knight broods.
+
+  Lair Actions
+
+  Flare. Dexterity Saving Throw: DC 13, each creature within 10 feet. Failure: 5
+  (2d4) Fire damage.
+
+  Gloom. The lair darkens.
+---
+id: ember-bestiary:monster/ember-wolf
+name: Ember Wolf
+size: medium
+creatureType: monstrosity
+ac: 13
+hp: 40
+speed: 30
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 2
+saves:
+  - dex
+initiative: 2
+multiattack: 1
+actions:
+  - name: Bite
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 4
+        damage:
+          - amount:
+              dice: 2d4
+              bonus:
+                base: 2
+                add: []
+            type: piercing
+        onHit: []
+        onMiss: []
+    shapes:
+      - wolf
+  - name: Claw
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 4
+        damage:
+          - amount:
+              dice: 1d6
+              bonus:
+                base: 2
+                add: []
+            type: slashing
+        onHit: []
+        onMiss: []
+  - name: Shape-Shift (humanoid)
+    activation:
+      cost:
+        - bonusAction
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: shapeShift
+            shape: humanoid
+  - name: Shape-Shift (wolf)
+    activation:
+      cost:
+        - bonusAction
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: shapeShift
+            shape: wolf
+shapes:
+  - name: humanoid
+    size: medium
+    speed: 30
+    speeds:
+      walk: 30
+    passives: []
+    multiattack: true
+  - name: wolf
+    size: medium
+    speed: 40
+    speeds:
+      walk: 40
+    passives:
+      - kind: ward
+        suppressed: attacking
+    multiattack: true
+text: >-
+  Medium Monstrosity, Chaotic Evil
+
+  AC 13
+
+  HP 40 (9d8)
+
+  Speed 30 ft., 40 ft. (Wolf Form Only)
+
+  CR 2 (XP 450; PB +2)
+
+  Traits
+
+  Keen Ward (Wolf Form Only). Attack rolls against the ember wolf have
+  Disadvantage. If the ember wolf makes an attack roll, this trait is suppressed
+  until the end of its next turn.
+
+  Actions
+
+  Bite (Wolf Form Only). Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d4 + 2)
+  Piercing damage.
+
+  Claw. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.
+
+  Bonus Actions
+
+  Shape-Shift. The ember wolf shape-shifts into a Medium wolf, or it returns to
+  its true humanoid form. Its statistics are the same in each form.
+---
+id: ember-bestiary:monster/ember-brute
+name: Ember Brute
+size: large
+creatureType: giant
+ac: 15
+hp: 59
+speed: 40
+abilities:
+  str: 19
+  dex: 9
+  con: 16
+  int: 5
+  wis: 7
+  cha: 7
+proficiency: 2
+saves:
+  - con
+passives:
+  - kind: modifier
+    modifier:
+      kind: immunity
+      damage: poison
+  - kind: conditionImmunity
+    condition: poisoned
+  - kind: conditionImmunity
+    condition: charmed
+initiative: -1
+multiattack: 2
+actions:
+  - name: Greatclub
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 10
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 6
+        damage:
+          - amount:
+              dice: 2d8
+              bonus:
+                base: 4
+                add: []
+            type: bludgeoning
+        onHit: []
+        onMiss: []
+        onHitSave:
+          ability: str
+          dc:
+            base: 13
+            add: []
+          damage: []
+          onSuccessDamage: none
+          onFail:
+            - kind: applyCondition
+              condition: prone
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+          onSuccess: []
+  - name: Swallow
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+        targetConditions:
+          - grappled
+        maxSize: medium
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: removeCondition
+            condition: grappled
+          - kind: applyCondition
+            condition: blinded
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+          - kind: applyCondition
+            condition: restrained
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+          - kind: modifier
+            modifier:
+              kind: lingeringDamage
+              when: turnStart
+              damage:
+                - amount:
+                    dice: 2d6
+                  type: acid
+              once: false
+            duration:
+              minutes: 1
+  - name: Brace
+    activation:
+      cost:
+        - reaction
+      trigger:
+        hitByAttack: true
+        melee: true
+      targeting:
+        self: true
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: acAgainstHit
+            bonus: 3
+text: >-
+  Large giant, chaotic evil
+
+  Armor Class 15 (hide armor)
+
+  Hit Points 59 (7d10 + 21)
+
+  Speed 40 ft.
+
+  Saving Throws Con +5
+
+  Damage Immunities poison
+
+  Condition Immunities poisoned, charmed
+
+  Challenge 3 (700 XP)
+
+  Rampage. When the ember brute reduces a creature to 0 hit points, it shouts.
+
+  Actions
+
+  Multiattack. The ember brute makes two attacks: one with its greatclub and one
+  with its fist.
+
+  Greatclub. Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 13
+  (2d8 + 4) bludgeoning damage, and the target must succeed on a DC 13 Strength
+  saving throw or be knocked prone.
+
+  Swallow. The ember brute swallows a Medium or smaller target it is grappling.
+  While swallowed, the target has the Blinded and Restrained conditions, and it
+  is no longer Grappled. The swallowed target takes 7 (2d6) Acid damage at the
+  start of each of the ember brute's turns.
+
+  Reactions
+
+  Brace. The ember brute adds 3 to its AC against one melee attack that would
+  hit it. To do so, the ember brute must see the attacker.
+---
+id: ember-bestiary:monster/ember-satyr
+name: Ember Satyr
+size: medium
+creatureType: fey
+ac: 14
+hp: 31
+speed: 40
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 2
+saves:
+  - dex
+initiative: 2
+multiattack: 1
+actions:
+  - name: Ram
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: attack
+        attack:
+          type: weapon
+          flatBonus: 5
+        damage:
+          - amount:
+              dice: 1d8
+              bonus:
+                base: 2
+                add: []
+            type: bludgeoning
+        onHit: []
+        onMiss: []
+  - name: Song (Charming)
+    perDay: 1
+    activation:
+      cost: &a1
+        - action
+        - resource: day:song
+      targeting:
+        area:
+          shape: emanation
+          radius: 30
+        range: self
+        side: enemy
+      resolution:
+        kind: save
+        ability: wis
+        dc:
+          base: 12
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: charmed
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
+  - name: Song (Frightening)
+    perDay: 1
+    activation:
+      cost: *a1
+      targeting:
+        area:
+          shape: emanation
+          radius: 30
+        range: self
+        side: enemy
+      resolution:
+        kind: save
+        ability: wis
+        dc:
+          base: 12
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: frightened
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
+  - name: Mark
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 30
+        side: enemy
+      resolution:
+        kind: save
+        ability: wis
+        dc:
+          base: 12
+          add: []
+        damage: []
+        onSuccessDamage: none
+        onFail:
+          - kind: applyCondition
+            condition: frightened
+            duration:
+              minutes: 1
+            repeatSave: false
+            endsOnDamage: false
+        onSuccess: []
+  - name: Eye Rays
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 60
+        side: enemy
+      resolution:
+        kind: automatic
+        damage: []
+        effects:
+          - kind: randomAction
+            of:
+              - Fire Ray
+              - Cold Ray
+            times: 1
+  - name: Fire Ray
+    rolled: true
+    activation:
+      cost: []
+      targeting:
+        creatures: 1
+        range: 60
+        side: enemy
+      resolution:
+        kind: save
+        ability: dex
+        dc:
+          base: 12
+          add: []
+        damage:
+          - amount:
+              dice: 2d6
+            type: fire
+        onSuccessDamage: none
+        onFail: []
+        onSuccess: []
+  - name: Cold Ray
+    rolled: true
+    activation:
+      cost: []
+      targeting:
+        creatures: 1
+        range: 60
+        side: enemy
+      resolution:
+        kind: save
+        ability: con
+        dc:
+          base: 12
+          add: []
+        damage:
+          - amount:
+              dice: 2d6
+            type: cold
+        onSuccessDamage: none
+        onFail: []
+        onSuccess: []
+text: >-
+  Medium Fey, Chaotic Neutral
+
+  AC 14
+
+  HP 31 (7d8)
+
+  Speed 40 ft.
+
+  CR 1/2 (XP 100; PB +2)
+
+  Traits
+
+  Lore (Sage Only). The ember satyr knows things.
+
+  Actions
+
+  Ram. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d8 + 2) Bludgeoning damage.
+
+  Song (1/Day). Wisdom Saving Throw: DC 12, each creature in a 30-foot Emanation
+  originating from the ember satyr. Failure: The target is subjected to the
+  song's effect:
+
+  Charming. The target has the Charmed condition for 1 minute.
+
+  Frightening. The target has the Frightened condition for 1 minute.
+
+  Mark. Wisdom Saving Throw: DC 12, one creature within 30 feet. Failure: One of
+  the following effects occurs:
+
+  Captivated (Forager Only). The target has the Charmed condition for 1 minute.
+
+  Fearful (Hunter Only). The target has the Frightened condition for 1 minute.
+
+  Eye Rays. The ember satyr shoots rays at one creature within 60 feet; roll
+  1d4: • Fire Ray. Dexterity Saving Throw: DC 12. Failure: 7 (2d6) Fire damage.
+  • Cold Ray. Constitution Saving Throw: DC 12. Failure: 7 (2d6) Cold damage.
+
+  Bonus Actions
+
+  Snack (Forager Only). The ember satyr eats.
+---
+id: ember-bestiary:monster/ember-husk
+name: Ember Husk
+size: small
+creatureType: construct
+ac: 10
+hp: 5
+speed: 10
+abilities:
+  str: 18
+  dex: 14
+  con: 16
+  int: 10
+  wis: 12
+  cha: 15
+proficiency: 2
+saves:
+  - dex
+initiative: 2
+multiattack: 1
+actions:
+  - name: Spit
+    activation:
+      cost:
+        - action
+      targeting:
+        creatures: 1
+        range: 5
+        side: enemy
+      resolution:
+        kind: save
+        ability: dex
+        dc:
+          base: 11
+          add: []
+        damage:
+          - amount:
+              dice: 1d4
+              bonus:
+                base: 3
+                add: []
+            type: acid
+        onSuccessDamage: none
+        onFail: []
+        onSuccess: []
+text: >-
+  Small Construct, Unaligned
+
+  AC 10
+
+  HP 5 (2d4)
+
+  Speed 10 ft.
+
+  CR 0 (XP 10; PB +2)
+
+  Actions
+
+  Crumble. The ember husk crumbles to (1d4 + 1) Acid or Necrotic damage dust.
+
+  Spit. Dexterity Saving Throw: DC 11, one creature within 5 feet. Failure: 5
+  (1d4 + 3) Acid or Necrotic damage.
+---
+id: ember-bestiary:monster/ember-mote
+name: Ember Mote
+size: tiny
+creatureType: elemental
+ac: 12
+hp: 3
+speed: 0
+speeds:
+  walk: 0
+  fly: 30
+abilities:
+  str: 1
+  dex: 16
+  con: 12
+  int: 2
+  wis: 10
+  cha: 3
+proficiency: 2
+saves: []
+initiative: 3
+multiattack: 1
+actions: []
+text: |-
+  Tiny Elemental, Unaligned
+  AC 12
+  HP 3 (1d4 + 1)
+  Speed 0 ft., Fly 30 ft.
+  CR 0 (XP 0; PB +2)
+  Actions
+  Flicker. The ember mote flickers.
