@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.kernel.plugin`, in `reroll-domain/kernel`
 
 ```mermaid
 classDiagram
+    class `Distribution` {
+        <<enum>>
+        Shipped
+        Private
+        +word: String
+    }
     class `PluginId` {
         <<value>>
         +of(text: String)$ PluginId
@@ -13,6 +19,7 @@ classDiagram
         +value: String
     }
     class `PluginManifest` {
+        +distribution: Distribution
         +id: PluginId
         +requires: List#lt;PluginManifest.Requirement#gt;
         +sdk: CaretRange
@@ -30,6 +37,7 @@ classDiagram
     }
     `PluginManifest.Requirement` --> `PluginId` : plugin
     `PluginManifest` *-- `PluginManifest.Requirement` : requires
+    `PluginManifest` --> `Distribution` : distribution
     `PluginManifest` --> `PluginId` : id
     `PluginManifest` --> `SystemRequirement` : system
     `SystemRequirement` --> `PluginId` : system

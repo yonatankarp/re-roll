@@ -84,7 +84,7 @@ internal fun gatehouse(): Adventure<GainLuck, HasLuck, D6Check, D6Encounter> = b
             ),
         ),
         listOf(npcAt("crow", 0)),
-        listOf(faction("house", Clock(clockId("dread"), 3, emptyList()))),
+        listOf(faction("house", Clock(clockId("dread"), 3, emptyList(), label = "A count"))),
         emptyList(), emptyList(), emptyList(), emptyList(),
         Party(),
     ),

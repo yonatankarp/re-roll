@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.kernel.selection
 
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.plugin.Distribution
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.kernel.plugin.SystemRequirement
@@ -27,6 +28,7 @@ internal fun plugin(
     range(sdk),
     requireNotNull(SystemRequirement.parse(system)) { "Not a system requirement: $system" },
     requires.map { (plugin, range) -> PluginManifest.Requirement(id(plugin), range(range)) },
+    distribution = Distribution.Shipped,
 )
 
 /** A rule system of which only the id and the version matter here. */

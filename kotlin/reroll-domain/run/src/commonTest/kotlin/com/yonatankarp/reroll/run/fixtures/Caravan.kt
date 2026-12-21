@@ -57,7 +57,7 @@ internal val ANN_ANN_BO_AND_CY =
 private fun onTo(scene: String, label: String) =
     Choice.Direct<Nothing, Nothing>(null, label, null, Effects(listOf(goto(scene))))
 
-private fun npc(id: String, attitude: Int) = Npc(Npc.Id(slug(id)), attitude, emptyList(), null)
+private fun npc(id: String, attitude: Int) = Npc(Npc.Id(slug(id)), attitude, emptyList(), null, name = "Someone", pronouns = "they/them", motive = "To get by.")
 
 // The caravan: it waits at the gate, which is not the first scene it lists, with two water, and sets out for the
 // well, where the road ends, or stops at an inn on the way. Its world differs from run to run by the weather, the

@@ -11,7 +11,7 @@ import kotlin.test.assertSame
 
 private fun threshold(value: Int) = Clock.Threshold(value, effects(goto("hall")))
 
-private fun clock(max: Int, vararg thresholds: Int) = Clock(clockId("dread"), max, thresholds.map(::threshold))
+private fun clock(max: Int, vararg thresholds: Int) = Clock(clockId("dread"), max, thresholds.map(::threshold), label = "A count")
 
 class ClockTest {
     // A clock's max is 1 or more.
@@ -63,7 +63,7 @@ class ClockTest {
         // Given
         val expected = threshold(1)
         val thresholds = mutableListOf(expected)
-        val clock = Clock(clockId("dread"), 3, thresholds)
+        val clock = Clock(clockId("dread"), 3, thresholds, label = "A count")
 
         // When
         thresholds.clear()

@@ -25,7 +25,7 @@ class SecretTest {
 
         // When
         val actual = expected.keys.associateWith { scenes -> refusal { secret("letter", *scenes.toTypedArray()) } }
-        val actualSameClueTwice = refusal { Secret(secretId("letter"), listOf(once, once)) }
+        val actualSameClueTwice = refusal { Secret(secretId("letter"), listOf(once, once), truth = "What is so.") }
 
         // Then
         assertEquals(expected, actual)
@@ -38,7 +38,7 @@ class SecretTest {
         val first = clue("hall", "Ash in the grate")
         val second = clue("attic", "A page under the bed")
         val clues = mutableListOf(first, second)
-        val secret = Secret(secretId("letter"), clues)
+        val secret = Secret(secretId("letter"), clues, truth = "What is so.")
         // A clue is equal only to itself, so these are the very clues given, in the order given.
         val expected = listOf(first, second)
 
