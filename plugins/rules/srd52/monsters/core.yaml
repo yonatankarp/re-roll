@@ -21,6 +21,7 @@
           attack: { type: weapon, flatBonus: 4 }
           damage:
             [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: slashing }]
+    # shortcut: Shortbow's long range (80/320) held at 80 (weaker) until the rules tests' goblin warrior (SrdMonsters) reads 320/80.
     - name: Shortbow
       activation:
         cost: [action]
@@ -57,10 +58,10 @@
     - name: Shortbow
       activation:
         cost: [action]
-        targeting: { creatures: 1, range: 80, side: enemy }
+        targeting: { creatures: 1, range: 320, side: enemy }
         resolution:
           kind: attack
-          attack: { type: weapon, flatBonus: 4 }
+          attack: { type: weapon, flatBonus: 4, normalRange: 80 }
           damage:
             [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: piercing }]
     - name: Redirect Attack

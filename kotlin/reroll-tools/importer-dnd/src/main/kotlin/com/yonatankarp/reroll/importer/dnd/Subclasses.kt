@@ -70,7 +70,7 @@ internal fun bookSubclasses(html: String): List<BookSubclass> {
                 item.id,
                 featureName,
                 blockText(bodyOf(html, headings, item) { next -> next.start in starts || next.tag <= heading.tag }),
-                level?.toInt(),
+                level?.toDouble(),
                 name,
             )
         }
@@ -87,7 +87,7 @@ private fun bookSubclassEntries(html: String, pluginId: String, knownIds: List<S
         // Its features are still imported, so they are ready if that class ever arrives.
         if (classId == null) return@mapNotNull null
         val slug = "$classSlug-${slugOf(subclass.name)}"
-        val byLevel = subclass.features.groupBy { (it.level ?: 0).toDouble() }
+        val byLevel = subclass.features.groupBy { it.level ?: 0.0 }
         val levels = (byLevel.keys + subclass.castingTable.map { it.level }).distinct().sorted()
         ParsedEntry(
             slug,
@@ -124,7 +124,7 @@ fun parseSubclassesFromHtml(html: String, pluginId: String, knownIds: List<Strin
 private fun parseChapterSubclasses(html: String, pluginId: String): List<ParsedEntry> = classChapters(html).flatMap { chapter ->
     chapter.subclassFeatures.groupBy { it.subclass }.map { (name, features) ->
         val slug = "${slugOf(chapter.name)}-${slugOf(name)}"
-        val byLevel = features.filter { it.level != null }.groupBy { it.level ?: 0 }
+        val byLevel = features.mapNotNull { feature -> feature.level?.let { it to feature } }.groupBy({ it.first }, { it.second })
         ParsedEntry(
             slug,
             mapping(
@@ -133,7 +133,7 @@ private fun parseChapterSubclasses(html: String, pluginId: String): List<ParsedE
                 "class" to "$pluginId:class/${slugOf(chapter.name)}".text,
                 "levels" to Value.Sequence(
                     byLevel.map { (level, items) ->
-                        mapping("level" to level.toDouble().number, "grants" to Value.Sequence(items.map { featureId(pluginId, it.slug).text }))
+                        mapping("level" to level.number, "grants" to Value.Sequence(items.map { featureId(pluginId, it.slug).text }))
                     },
                 ),
             ),

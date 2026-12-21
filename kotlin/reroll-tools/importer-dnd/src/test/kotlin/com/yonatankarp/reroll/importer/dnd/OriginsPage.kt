@@ -28,13 +28,13 @@ object OriginsPage {
 
     private fun read(parser: String): List<ParsedEntry> = parsers.getValue(parser)(page, "ember-origins")
 
-    /** The slugs the oracle reads with [parser], in order. */
+    /** The slugs recorded as read with [parser], in order. */
     fun expectedSlugs(parser: String): List<String> = reads(parser).map(::slugOfRead)
 
     /** The slugs [parser] reads from the page, in order. */
     fun slugs(parser: String): List<String> = read(parser).map { it.slug }
 
-    /** What the oracle reads with [parser] for the entries [slugs] names, written as JSON. */
+    /** What is recorded as read with [parser] for the entries [slugs] names, written as JSON. */
     fun expected(parser: String, slugs: List<String>): String = jsonText(Value.Sequence(slugs.map { slug -> reads(parser).first { slugOfRead(it) == slug } }))
 
     /** What [parser] reads from the page for the entries [slugs] names, written as JSON. */
@@ -47,7 +47,7 @@ object OriginsPage {
         ),
     )
 
-    /** Each entry [parser] reads as the oracle prints it into its draft. */
+    /** Each entry recorded as read with [parser], as its draft prints it. */
     fun expectedYaml(parser: String): List<String> = File(folder, "origins/$parser.yaml").readText().split("---\n").filter { it.isNotEmpty() }
 
     /** Each entry [parser] reads from the page, as a draft prints it. */

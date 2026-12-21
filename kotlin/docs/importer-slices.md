@@ -3,7 +3,8 @@
 The importer turns a book the owner bought into rules files: its saved page into a library of sections, the sections
 into drafts, the drafts into approved rules. The TypeScript importer (`npm run import`, `import:world`, `import:eval`,
 `app/cli/webp.ts`) is the oracle and is frozen. The port plan, with the inventory, the slices, the parity method and the
-risks, is `audit/importer-port-plan.md` in the books repository, since it measures the books; this page records what
+risks, was `audit/importer-port-plan.md` in the books repository (in its history before cc217d6f); what is still open of it
+is on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7906550096). This page records what
 each slice built and every deliberate difference, so no Kotlin source has to.
 
 Expected values in tests come from the TypeScript at the tag `ts-final` (cc1526809), which keeps it after the
@@ -68,7 +69,7 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
     pair where JavaScript takes one unit, and under `m` the `^` written as a look-behind can match between the two
     halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
-    `audit/importer-review-0-1.md`). Book pages carry few characters outside the BMP, and the parity run will show
+    `audit/importer-review-0-1.md`, in its history before cc217d6f). Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.
   - Every one of the 723 distinct patterns in the TypeScript importer, D&D's import code and `yaml`'s stringify was
     compiled through it once: all but the five with `u` compile.
@@ -437,7 +438,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
     tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
     with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
-  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, compared
+  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, in its history before cc217d6f, compared
     30,000 random patterns with the flavour and found 89 accepted ones read apart): a count of two or more over a part
     that can match nothing (Java does not go back into an earlier empty repetition, so `{0}` and `{1}` alone are
     kept), a back reference to a repeated group or from inside its own group (the flavour clears a repeated group's
@@ -499,7 +500,7 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
 
 ### The review of slices 14 to 16, fixed
 
-Books `audit/importer-review-14-16.md`. Beside the five shapes JsRegex now refuses and the narrowed seam above:
+Books `audit/importer-review-14-16.md`, in its history before cc217d6f. Beside the five shapes JsRegex now refuses and the narrowed seam above:
 
 - **Deliberate difference: a block whose ability scores are not all numbers is left out.** The oracle reads a block
   whose Dexterity is a dash and that prints no Initiative with NaN for both, and the Kotlin port threw writing the
@@ -539,10 +540,10 @@ it as the oracle's does. A species printing no number for its Speed has NaN, as 
 Not wired to `parse` yet: the command loads the `--requires` plugin's ids for a background's known feats, which waits
 on reading a rules plugin with no adventure (R2). Tested on an invented page (`pages/ember-origins.html`, with invented
 known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
-`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. Mutation pass: all 24 planted
-defects killed, four of them once the page reached a branch it missed (a traits heading that only leads into
-another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that carry
-their line).
+`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. The first mutation pass counted
+all 24 planted defects killed, four of them once the page reached a branch it missed (a traits heading that only leads
+into another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that
+carry their line); the review's own left two more alive, killed since (see the review of slices 17 and 18).
 
 **Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
@@ -568,10 +569,17 @@ back to it as the oracle's does.
 - The spell list reads only the slugs of the page's own spells, the name line before each spell's level and school,
   as the oracle's spell split gives them; the split itself is slice 22's and not ported yet.
 - The oracle keeps a named skill when it is a key of its skills' object, which a script's object also answers for the
-  names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone. No book's line
-  of skills names one.
-- A pact slot level that is not a number makes the oracle throw; the port stores no empty slots below it. No saved
-  page prints one.
+  names every object inherits (`constructor`, `toString`, …); the port keeps the eighteen skills alone
+  (`ClassPageEdgesTest`). No book's line of skills names one.
+- A pact slot level that is not a number, or a fraction such as `2.5`, makes the oracle throw ("Invalid array length"),
+  and so does one past 2^32 − 1, whose empty slots no array holds. The port reads every slot level that is no spell
+  level (not a whole number, or past the ninth) as having no empty slots below the pact's, and notes each such level
+  printed, so it never asks for billions of slots (`ClassPageEdgesTest`). A whole level from 10 up, which the oracle
+  pads with empty slots, is noted the same way. No saved page prints any of them.
+- The oracle builds a regular expression from a class's name to find its spell tables, so a class with a chapter of
+  its own whose name holds `(` or `[` makes it throw. The book wins: the port matches the caption's end
+  ("Level 1 Hexweaver Spells", or the same in brackets) as text, and lists that class's spells (`ClassPageEdgesTest`).
+  No saved page has such a name.
 
 Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind, and classes and subclasses
 read its ids (R2). Tested on four invented pages (`pages/ember-classes.html`, a 2024 book's chapters, one class with
@@ -579,21 +587,80 @@ a chapter of its own, subclasses printed apart; `ember-handbook.html`, the 2014 
 an older book's subclasses and optional features with a species and a feat; `ember-guards.html`, a page with a whole
 class that holds the older shapes, which it must not read), each read with invented known ids
 (`classes/known-ids.json`) and with none, against the oracle's reads and each entry's YAML (`classes/*.json`,
-`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. Mutation pass: of 87 planted defects 86 killed, one of them (the older reader left to run under a 2014
-handbook) once the handbook page held a subclass with features at three levels; the survivor is equivalent (an
-optional options section's name dropped from its features, which only a class chapter's options choice reads).
+`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. The first mutation pass counted
+86 of 87 planted defects killed, but the review's own 19 left 6 alive (below), so that count overstated the tests.
 
 **Checked over the books.** `oracle/record-classes-books.ts` read the 32 saved pages with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: classes 25, subclasses 153 and features 1,899,
 all 2,077 identical as values and as the YAML their drafts print.
 
+### The review of slices 17 and 18, fixed
+
+The review on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7906152631). Beside the two differences recorded above (pact slot levels, a class's name in
+its spell captions):
+
+- A level in a chapter's "Level N: Feature" heading, a subclass's printed apart, and an older book's "Nth level" in a
+  feature's text are read as numbers (`toDouble`), so one past 2^31 − 1 reads as the oracle's `Number` does instead of
+  losing the page's classes, subclasses and features; one too long for a number names a repeated feature `…-Infinity`,
+  as the oracle's does (`ClassPageEdgesTest`).
+- Shapes no invented page held are read over an invented page with one thing changed, as recorded from the oracle over
+  the same edited page (`ClassPageEdgesTest`, `OriginPageEdgesTest`): an older feature's first line giving its level
+  before a level its text names, which 15 of Tasha's subclasses depend on; a feature whose whole text is that line; a
+  skill line with no colon; a page number between a spell's name and its level; a size line naming one size twice; and
+  a species' own heading with another heading of traits after its traits.
+- The fixture guard counts a slug as named only by a test that compares the same page and parser.
+- Feats are read once (`BookFeat`), and the backgrounds and the features feats grant build on that rather than reading
+  back the feats' entries.
+- The page's own spell names still repeat the spell split's rules, marked as a shortcut until slice 22 ports the split.
+
+Mutation pass after the fix: the review's 6 survivors and 9 defects planted in the fixed code (the caption's bracket
+and spell level, a slot level's whole-number and ninth-level limits and its note, the infinite level's name, the Dark
+Gift's category, and a subclass feature's missing level read as another), 14 of 15 killed. The survivor is equivalent:
+a feature of a subclass printed apart always has a level, so the level its missing one would read as is never used.
+
+## Slice 19: equipment and magic items
+
+In `reroll-tools/importer-dnd`, a page's equipment (`parseEquipmentFromHtml`, `Equipment.kt`): the first table captioned
+Weapons that holds a Mastery column (each row's damage, flat or dice, its properties with a bracket's range or die
+noted, its mastery, its category from the group row above it) and the first captioned Armor that holds an Armor Class
+column (a shield's bonus, armour's base, Dexterity cap, Strength and Disadvantage on Stealth, any other stealth
+requirement noted); the tools under a chapter's Tools (each fourth-level heading) or an older book's Tool Descriptions
+(one level down), with their price from the heading and ability and weight from the text; the gear tables by their
+caption (a pack its own category, a focus slugged without its usage note, a row linked under a group heading named
+after it, every other column kept as a fact in its text, an Adventuring Gear chapter's descriptions by heading); the
+gemstone and art object tables priced by their caption; and then the page's magic items (`parseMagicItemsFromHtml`,
+`MagicItems.kt`), each found by the category and rarity line under its heading (a picture before it passed over), its
+attunement, its versions by rarity with the "(+N)" bonus where its text says what it applies to, a potion's healing
+from its table, and a bonus read only where an item of one rarity prints it once, with no condition. It needs no
+run's content: neither parser looks a spell or any other id up.
+
+- **Deliberate difference: a table is gear only when its caption is one of the ten gear tables.** The oracle looks
+  the caption up in a plain object, which also answers for the names every script object inherits (`constructor`,
+  `toString`, `__proto__`, …), so a table captioned so is read as gear of a category that is a function or an object.
+  The port reads no gear from it (`EquipmentPageEdgesTest`). No saved page has such a caption.
+
+Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind (R2), though this kind reads
+nothing of it. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
+weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
+descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
+reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
+guard counting them too (27, 7 and 21 entries).
+
+**Checked over the books.** `oracle/record-equipment-books.ts` read the 32 saved pages, and the Kotlin parsers read the
+same: equipment 1,406 entries over 19 pages (551 weapons, armour, tools, gear and treasure, and the 855 magic items it
+reads with them) and magic items 855 over 18 pages, all 2,261 identical as values and as the YAML their drafts print.
+
+Mutation pass: 71 planted defects (dropped or loosened checks, changed patterns, numbers, defaults and key names over
+both parsers), 70 killed by the tests at once; the survivor (an ability read from anywhere in a tool's text rather than
+its Ability line) is killed since the armoury page's tools name an ability outside that line.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
-- Slices 19 to 21.
-- `parse` for species, backgrounds and feats, and for classes, subclasses and features, with the `--requires`
-  plugin's ids (R2).
+- Slices 20 and 21.
+- `parse` for species, backgrounds and feats, for classes, subclasses and features, with the `--requires`
+  plugin's ids (R2), and for equipment, which reads none of them but waits on the same reading of `--requires`.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the

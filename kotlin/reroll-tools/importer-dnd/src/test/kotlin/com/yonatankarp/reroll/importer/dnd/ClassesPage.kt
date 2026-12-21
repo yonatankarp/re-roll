@@ -11,12 +11,12 @@ import java.io.File
 // of `testing/importer/classes/known-ids.json` and with none, beside what reading them gives.
 object ClassesPage {
     private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
-    private val knownIds = (readYamlValue(File(folder, "classes/known-ids.json").readText()) as Value.Sequence).items.map { (it as Value.Text).text }
+    val knownIds = (readYamlValue(File(folder, "classes/known-ids.json").readText()) as Value.Sequence).items.map { (it as Value.Text).text }
 
     /** The pages the class parsers are tested on. */
     val PAGES = listOf("ember-classes", "ember-handbook", "ember-options", "ember-guards")
 
-    /** The reads of each page, the oracle's file for each. */
+    /** The reads of each page, a recorded file for each. */
     val PARSERS = listOf("classes", "classes-no-ids", "subclasses", "subclasses-no-ids", "features")
 
     private val parsers: Map<String, (String, String) -> List<ParsedEntry>> = mapOf(
@@ -34,13 +34,13 @@ object ClassesPage {
 
     private fun read(page: String, parser: String): List<ParsedEntry> = parsers.getValue(parser)(File(folder, "pages/$page.html").readText(), page)
 
-    /** The slugs the oracle reads from [page] with [parser], in order. */
+    /** The slugs recorded as read from [page] with [parser], in order. */
     fun expectedSlugs(page: String, parser: String): List<String> = reads(page, parser).map(::slugOfRead)
 
     /** The slugs [parser] reads from [page], in order. */
     fun slugs(page: String, parser: String): List<String> = read(page, parser).map { it.slug }
 
-    /** What the oracle reads from [page] with [parser] for every entry [slugs] names, in order, written as JSON. */
+    /** What is recorded as read from [page] with [parser] for every entry [slugs] names, in order, written as JSON. */
     fun expected(page: String, parser: String, slugs: List<String>): String = jsonText(Value.Sequence(reads(page, parser).filter { slugOfRead(it) in slugs }))
 
     /** What [parser] reads from [page] for every entry [slugs] names, in order, written as JSON. */
@@ -52,7 +52,7 @@ object ClassesPage {
         ),
     )
 
-    /** Each entry the oracle reads from [page] with [parser], as it prints it into its draft. */
+    /** Each entry recorded as read from [page] with [parser], as its draft prints it. */
     fun expectedYaml(page: String, parser: String): List<String> = File(folder, "classes/$page.$parser.yaml").readText().split("---\n").filter { it.isNotEmpty() }
 
     /** Each entry [parser] reads from [page], as a draft prints it. */

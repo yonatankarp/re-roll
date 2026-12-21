@@ -1,0 +1,330 @@
+id: ember-hoard:item/ember-blade-1-2-or-3
+name: Ember Blade, +1, +2, or +3
+type: magicItem
+category: weapon
+rarity: varies
+attunement: false
+text: |-
+  Weapon (Any Sword), Uncommon (+1), Rare (+2), or Very Rare (+3)
+  You have a bonus to attack rolls and damage rolls made with this magic weapon.
+automation: partial
+variants:
+  - rarity: uncommon
+    bonuses:
+      - to: attack
+        amount: 1
+      - to: damage
+        amount: 1
+  - rarity: rare
+    bonuses:
+      - to: attack
+        amount: 2
+      - to: damage
+        amount: 2
+  - rarity: veryRare
+    bonuses:
+      - to: attack
+        amount: 3
+      - to: damage
+        amount: 3
+---
+id: ember-hoard:item/soot-mail-1-2-or-3
+name: Soot Mail, +1, +2, or +3
+type: magicItem
+category: armor
+rarity: varies
+attunement: false
+text: >-
+  Armor (Any Medium or Heavy, Except Hide), Rare (+1), Very Rare (+2), or
+  Legendary (+3)
+
+  You have a bonus to your Armor Class while wearing this armor.
+automation: partial
+variants:
+  - rarity: rare
+    bonuses:
+      - to: ac
+        amount: 1
+  - rarity: veryRare
+    bonuses:
+      - to: ac
+        amount: 2
+  - rarity: legendary
+    bonuses:
+      - to: ac
+        amount: 3
+---
+id: ember-hoard:item/kindling-wand
+name: Kindling Wand
+type: magicItem
+category: wand
+rarity: varies
+attunement: true
+attunementBy: a Spellcaster
+text: |-
+  Wand, Uncommon (+1), Rare (+2) (Requires Attunement by a Spellcaster)
+  You gain a bonus to spell attack rolls.
+automation: partial
+variants:
+  - rarity: uncommon
+    bonuses:
+      - to: spellAttack
+        amount: 1
+  - rarity: rare
+    bonuses:
+      - to: spellAttack
+        amount: 2
+---
+id: ember-hoard:item/hearth-ring
+name: Hearth Ring
+type: magicItem
+category: ring
+rarity: varies
+attunement: false
+text: |-
+  Ring, Uncommon (+1) or Rare (+2)
+  It glows warmly.
+automation: text
+variants:
+  - rarity: uncommon
+  - rarity: rare
+---
+id: ember-hoard:item/spark-charm
+name: Spark Charm
+type: magicItem
+category: wondrousItem
+rarity: common
+attunement: false
+text: |-
+  wondrous item, common
+  It sparks.
+automation: text
+---
+id: ember-hoard:item/ward-of-cinders
+name: Ward of Cinders
+type: magicItem
+category: wondrousItem
+rarity: rare
+attunement: true
+attunementBy: a Smith
+text: >-
+  Wondrous Item, Rare (Requires Attunement by a Smith)
+
+  You gain a +2 bonus to Armor Class and saving throws while you wear this ward.
+  It is warm! It hums.
+automation: partial
+bonuses:
+  - to: ac
+    amount: 2
+  - to: savingThrows
+    amount: 2
+---
+id: ember-hoard:item/sooty-cap
+name: Sooty Cap
+type: magicItem
+category: wondrousItem
+rarity: uncommon
+attunement: true
+text: |-
+  Wondrous Item, Uncommon (requires attunement)
+  You have a +1 bonus to Armor Class while wearing no boots if it snows.
+automation: text
+---
+id: ember-hoard:item/poker-of-might
+name: Poker of Might
+type: magicItem
+category: rod
+rarity: rare
+attunement: false
+text: |-
+  Rod, Rare
+  You have a +3 bonus to attack rolls and damage rolls made with it.
+  You have a +3 bonus to attack rolls and damage rolls made with it.
+automation: text
+---
+id: ember-hoard:item/tongs-of-guarding
+name: Tongs of Guarding
+type: magicItem
+category: weapon
+rarity: legendary
+attunement: true
+text: >-
+  Weapon (Glaive, Halberd, or Pike), Legendary (Requires Attunement by )
+
+  You gain a +3 bonus to attack rolls and damage rolls made with this magic
+  weapon. You could lower the bonus by 2 and gain a +2 bonus to Armor Class.
+automation: partial
+bonuses:
+  - to: attack
+    amount: 3
+  - to: damage
+    amount: 3
+---
+id: ember-hoard:item/stoking-rod
+name: Stoking Rod
+type: magicItem
+category: rod
+rarity: rare
+attunement: false
+text: |-
+  Rod, Rare
+  For a minute, you and your allies gain a +1 bonus to Armor Class.
+automation: text
+---
+id: ember-hoard:item/cinder-buckle
+name: Cinder Buckle
+type: magicItem
+category: wondrousItem
+rarity: uncommon
+attunement: false
+text: >-
+  Wondrous Item, Uncommon
+
+  You gain a +1 bonus to Armor Class. You gain a +1 bonus to saving throws. You
+  gain a +2 bonus to spell attack rolls.
+automation: partial
+bonuses:
+  - to: ac
+    amount: 1
+  - to: savingThrows
+    amount: 1
+  - to: spellAttack
+    amount: 2
+---
+id: ember-hoard:item/spark-gloves
+name: Spark Gloves
+type: magicItem
+category: wondrousItem
+rarity: uncommon
+attunement: false
+text: |-
+  Wondrous Item, Uncommon (+1)
+  You have a bonus to attack rolls and damage rolls made with this magic weapon.
+automation: partial
+---
+id: ember-hoard:item/tonics-of-warmth
+name: Tonics of Warmth
+type: magicItem
+category: potion
+rarity: varies
+attunement: false
+text: |-
+  Potion, Rarity Varies
+  Drink it.
+  Potion | HP Regained | Rarity
+  Warm Tonic | 2d4 + 2 | Common
+  Hot Tonic (big) | 3d6 | very rare
+  Odd Tonic | a lot | Rare
+  Strange Tonic | 1d4 | Unknown
+automation: partial
+variants:
+  - name: Warm Tonic
+    rarity: common
+    healing:
+      dice: 2d4
+      bonus:
+        base: 2
+  - name: Hot Tonic (big)
+    rarity: veryRare
+    healing:
+      dice: 3d6
+---
+id: ember-hoard:item/tonic-of-embers
+name: Tonic of Embers
+type: magicItem
+category: potion
+rarity: rare
+attunement: false
+text: |-
+  Potion, Uncommon
+  You gain a +1 bonus to saving throws.
+  Potion | HP Regained | Rarity
+  Ember Tonic | 4d4+4 | Rare
+automation: partial
+bonuses:
+  - to: savingThrows
+    amount: 1
+---
+id: ember-hoard:item/figurines-of-ash
+name: Figurines of Ash
+type: magicItem
+category: wondrousItem
+rarity: varies
+attunement: false
+text: |-
+  Wondrous Item, rarity by figurine
+  Each figurine gives a +1 bonus to Armor Class.
+automation: text
+---
+id: ember-hoard:item/coal-stones
+name: Coal Stones
+type: magicItem
+category: wondrousItem
+rarity: varies
+attunement: true
+text: |-
+  Wondrous Item, varies (Requires Attunement)
+  Each stone gives a +1 bonus to Armor Class.
+automation: text
+---
+id: ember-hoard:item/ash-crown
+name: Ash Crown
+type: magicItem
+category: wondrousItem
+rarity: artifact
+attunement: true
+text: |-
+  Wondrous Item, Artifact (Requires Attunement)
+  It crowns.
+automation: text
+---
+id: ember-hoard:item/smoke-orb
+name: Smoke Orb
+type: magicItem
+category: wondrousItem
+rarity: veryRare
+attunement: false
+text: |-
+  Wondrous Item, Very Rare
+  Parent text.
+  Orb Lore
+  Lore of the orb.
+automation: text
+---
+id: ember-hoard:item/smoke-orb-of-sight
+name: Smoke Orb of Sight
+type: magicItem
+category: wondrousItem
+rarity: legendary
+attunement: false
+text: |-
+  Wondrous Item, Legendary
+  Child text.
+automation: text
+---
+id: ember-hoard:item/ember-staff
+name: Ember Staff
+type: magicItem
+category: staff
+rarity: varies
+attunement: false
+text: |-
+  Staff, Common or Uncommon
+  You gain a +1 bonus to spell attack rolls.
+  Scroll, Rare
+  Not an item
+automation: text
+variants:
+  - rarity: common
+  - rarity: uncommon
+---
+id: ember-hoard:item/mystery-scroll
+name: Mystery Scroll
+type: magicItem
+category: scroll
+rarity: varies
+attunement: false
+text: |-
+  Scroll, rarity varies: uncommon or rare
+  It is blank.
+automation: text

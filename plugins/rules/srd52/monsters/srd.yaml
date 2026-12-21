@@ -1798,6 +1798,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Constrict
           maxSize: large
         resolution:
           kind: save
@@ -10880,6 +10881,9 @@
       radius: 10
       area:
         difficult: true
+    # shortcut: Gibbering's failed save plays its d8 at the start of the target's next turn, not on the turn it fails
+    # (the confused roll comes before the aura's save as a turn starts), so it still plays once after the mouther is
+    # Incapacitated or dies; the 5-6 random walk is spent standing still.
     - kind: aura
       name: Gibbering
       zone: area
@@ -10905,6 +10909,8 @@
   initiative: -1
   multiattack: 1
   actions:
+    # shortcut: dies-at-threshold: Bite's death of a creature it drops to 0 Hit Points, and the body's absorption, are
+    # left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -11019,10 +11025,12 @@
   initiative: 6
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two pincers hold two (weaker)
     - name: Pincer
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -11054,10 +11062,11 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 10
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Pincer
         resolution:
           kind: save
           ability: dex
@@ -11100,6 +11109,45 @@
                   add: []
               hpAtMost: 150
               endsOnDamage: false
+    # shortcut: Fly and Detect Magic are left out (weaker; Detect Magic doesn't act in a fight).
+    - name: Confusion
+      perDay: 1
+      activation:
+        cost:
+          - action
+          - resource: day:confusion
+        targeting:
+          area:
+            shape: sphere
+            radius: 10
+          range: 90
+          side: enemy
+        resolution:
+          kind: save
+          ability: wis
+          dc:
+            base: 16
+            add: []
+          damage: []
+          onSuccessDamage: none
+          onFail:
+            - kind: modifier
+              modifier:
+                kind: confused
+                spell: true
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noReactions: true
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+          onSuccess: []
     - name: Darkness
       activation:
         cost:
@@ -11201,13 +11249,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 20
           damage:
             - amount:
                 dice: 2d6
@@ -11217,6 +11266,7 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Shield Bash takes the whole action, not one of the three Spear attacks (weaker).
     - name: Shield Bash
       activation:
         cost:
@@ -11324,13 +11374,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d10
@@ -11340,32 +11391,9 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Rampage
-      perDay: 1
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:rampage
-        afterAction: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          bloodied: true
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 4
-          damage:
-            - amount:
-                dice: 1d6
-                bonus:
-                  base: 2
-                  add: []
-              type: piercing
-          onHit: []
-          onMiss: []
+    # shortcut: rampage: Rampage (a Rend after damaging an already Bloodied creature and a half-Speed
+    # move) is left out (weaker): no field sets it off by damage, and a Rend at any Bloodied creature after the
+    # action would play when the action missed or only now Bloodied its target (stronger).
   passives: []
   text: |-
     Medium Fiend, Chaotic Evil
@@ -11432,13 +11460,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d4
@@ -12336,6 +12365,7 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's Prone on a Large or smaller target after a 20-foot straight move is left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -12358,6 +12388,7 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: long-interval-save: Petrified lasts 1 minute rather than until cured (weaker).
     - name: Petrifying Breath
       recharge: 5
       activation:
@@ -12486,6 +12517,8 @@
   initiative: -2
   multiattack: 1
   actions:
+    # shortcut: Corrosive Form's ammunition and weapon damage, and Pseudopod's -1 to the target's armor, are left out:
+    # no field marks gear worn down (weaker).
     - name: Pseudopod
       activation:
         cost:
@@ -13191,9 +13224,7 @@
         cost:
           - action
         targeting:
-          creatures: 1
-          range: touch
-          side: ally
+          self: true
         resolution:
           kind: automatic
           damage: []
@@ -13205,6 +13236,7 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+              endsOn: spell
     - name: Ray of Sickness
       activation:
         cost:
@@ -13226,7 +13258,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
@@ -13310,10 +13342,13 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as all four tentacles hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Tentacles
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -13373,10 +13408,13 @@
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as both front claws hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Rend
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -13536,6 +13574,7 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Poisonous Spittle, which may replace any Bite, takes its own action (weaker).
     - name: Poisonous Spittle
       activation:
         cost:
@@ -13606,7 +13645,7 @@
                 dice: 6d6
               type: fire
             - amount:
-                dice: 5d6
+                dice: 6d6
               type: radiant
           onSuccessDamage: half
           onFail: []
@@ -13694,13 +13733,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d6
@@ -13761,6 +13801,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: Javelin's long range (30/120) is held at 30 until the rules tests' SrdMonsters guard captain reads it
+    # (weaker).
     - name: Javelin (ranged)
       activation:
         cost:
@@ -13838,6 +13880,8 @@
   initiative: 5
   multiattack: 2
   actions:
+    # shortcut: Draconic Origin's chosen type is played as Acid throughout (resistance, Claw, Dragon's Breath); a chosen
+    # damage type has no field yet (RQ5).
     - name: Claw
       activation:
         cost:
@@ -13858,6 +13902,9 @@
                   base: 4
                   add: []
               type: slashing
+            - amount:
+                dice: 2d6
+              type: acid
           onHit: []
           onMiss: []
     - name: Leap
@@ -13898,7 +13945,11 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
-  passives: []
+  passives:
+    - kind: modifier
+      modifier:
+        kind: resistance
+        damage: acid
   text: |-
     Medium Dragon, Neutral
     AC 18 Initiative +5
@@ -13959,6 +14010,11 @@
               type: slashing
           onHit: []
           onMiss: []
+    # shortcut: Luring Song's pull (a Charmed target walks toward the harpy on its turn) is left out (weaker); its
+    # save on damage comes from any source, the harpy's own included (weaker); the song has no length but its
+    # Concentration, played as 1 minute (weaker).
+    # Not yet expressible: a target Charmed by one harpy ignores other harpies' songs, but here a second harpy's song
+    # can charm it too, and it must save off both (stronger with several harpies; needs a field, rules coordinator).
     - name: Luring Song
       activation:
         cost:
@@ -13984,9 +14040,19 @@
             - kind: applyCondition
               condition: charmed
               duration:
+                concentration: true
                 minutes: 1
               repeatSave: true
               endsOnDamage: false
+              saveOnDamage: true
+            - kind: applyCondition
+              condition: incapacitated
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+              endsOnDamage: false
+              saveOnDamage: true
           onSuccess:
             - kind: modifier
               modifier:
@@ -14409,13 +14475,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -14505,13 +14572,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -14571,6 +14639,8 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: fail-by-margin: failing the save by 5 or more (Poisoned for 1 minute, and Unconscious while Poisoned
+    # until it takes damage) is left out (weaker); every failure plays as the short Poisoned.
     - name: Bite
       activation:
         cost:
@@ -21392,6 +21462,9 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
+    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
+    # worm dies (the accepted swallow exception).
     - name: Swallow
       activation:
         cost:
@@ -21402,6 +21475,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: large
         resolution:
           kind: save
@@ -22672,6 +22746,9 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: only a creature its own Bite grapples (afflicted). Total Cover and the regurgitation after 30
+    # damage in a turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the
+    # remorhaz dies (the accepted swallow exception).
     - name: Swallow
       activation:
         cost:
@@ -22682,6 +22759,7 @@
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: large
         resolution:
           kind: save
@@ -32938,10 +33016,12 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two claws hold two (weaker)
     - name: Claw
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -33029,7 +33109,16 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+            - kind: applyCondition
+              condition: restrained
+              maxSize: large
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
           onMiss: []
+    # shortcut: Tail may still target the creature the Bite holds (no field bars a target held by the same
+    # creature), stronger: the book forbids it.
     - name: Tail
       activation:
         cost:
@@ -33170,6 +33259,8 @@
   initiative: 6
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 2d4 Bludgeoning and Prone on a Huge or smaller target after a 20-foot straight
+    # move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33330,16 +33421,25 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: Total Cover inside the frog isn't played (the accepted swallow exception). The hold lasts to the
+    # end of the frog's next turn and ends at once if the frog is Incapacitated or dies (casterIncapacitated; the book
+    # frees it only on death, weaker); the 2d4 Acid lands once, at the end of the target's turn rather than the frog's,
+    # the target's turn always falling first: it still lands when the frog dies on or after that turn and before the end
+    # of its own (stronger, swallow exception; no field for the frog's turn end). The disgorge's Prone and the crawl
+    # out of the corpse are left out (weaker). One swallowed at a time (oneTarget). Stronger edge: Bite stays usable
+    # on the frog's next turn while it holds a target (no field bars an action while swallowing).
     - name: Swallow
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: small
         resolution:
           kind: automatic
@@ -33350,15 +33450,29 @@
             - kind: applyCondition
               condition: blinded
               duration:
-                minutes: 1
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
-                minutes: 1
+                until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
+            - kind: modifier
+              modifier:
+                kind: lingeringDamage
+                when: turnEnd
+                damage:
+                  - amount:
+                      dice: 2d4
+                    type: acid
+                once: true
+              duration:
+                until: yourNextTurnEnd
+              casterIncapacitated: true
   text: |-
     Medium Beast, Unaligned
     AC 11 Initiative +1
@@ -33396,6 +33510,8 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's extra 2d4 Bludgeoning and Prone on a Large or smaller target after a 20-foot straight
+    # move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33469,32 +33585,9 @@
               type: piercing
           onHit: []
           onMiss: []
-    - name: Rampage
-      perDay: 1
-      activation:
-        cost:
-          - bonusAction
-          - resource: day:rampage
-        afterAction: true
-        targeting:
-          creatures: 1
-          range: 5
-          side: enemy
-          bloodied: true
-        resolution:
-          kind: attack
-          attack:
-            type: weapon
-            flatBonus: 5
-          damage:
-            - amount:
-                dice: 2d6
-                bonus:
-                  base: 3
-                  add: []
-              type: piercing
-          onHit: []
-          onMiss: []
+    # shortcut: rampage: Rampage (a Bite after damaging an already Bloodied creature and a half-Speed
+    # move) is left out (weaker): no field sets it off by damage, and a Bite at any Bloodied creature after the
+    # action would play when the action missed or only now Bloodied its target (stronger).
   passives: []
   text: |-
     Large Beast, Unaligned
@@ -33587,10 +33680,13 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), as all eight tentacles hold one; a new hold ends the old one
+    # where the book would keep the first and hold no one new.
     - name: Tentacles
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -33615,26 +33711,16 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onMiss: []
-    - name: Ink Cloud
-      perDay: 1
-      activation:
-        cost:
-          - reaction
-          - resource: day:ink-cloud
-        trigger:
-          damaged: true
-        targeting:
-          self: true
-        resolution:
-          kind: automatic
-          damage: []
-          effects:
-            - kind: zone
-              zone: fog
-              radius: 5
+            - kind: applyCondition
+              condition: restrained
+              maxSize: medium
               duration:
                 minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+          onMiss: []
+    # shortcut: Ink Cloud left out (weaker): it works only after damage taken underwater, and no fight plays as
+    # underwater (no encounter sets it, #216), so a fog reaction would fire on land (stronger); no field gates it on water.
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
@@ -33682,6 +33768,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: Spellcasting (Detect Evil and Good, Detect Magic, Clairvoyance) is left out: none of them acts in a fight.
     - name: Talons
       activation:
         cost:
@@ -33795,10 +33882,12 @@
   initiative: 1
   multiattack: 3
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two claws hold two (weaker)
     - name: Claw
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -33880,15 +33969,12 @@
     cha: 5
   proficiency: 2
   saves: []
-  passives:
-    - kind: bonusTactics
-      tactics:
-        - dash
-      half: true
-      safe: true
+  # shortcut: Bubble Dash left out: it works only underwater, and fights are on land; no field gates it on water.
+  passives: []
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's 2d8 + 2 Bludgeoning in place of 2d6 + 2 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
@@ -33947,6 +34033,7 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: advantage-against: Bite's Advantage against a target missing any Hit Points is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -34031,6 +34118,9 @@
               type: poison
           onHit: []
           onMiss: []
+    # shortcut: Web's web (AC 10, 5 Hit Points, Vulnerability to Fire) isn't a target: the Restrained creature, or
+    # another creature within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute
+    # (weaker; only an ally's ranged attack on the web before the target's own turn is lost).
     - name: Web
       recharge: 5
       activation:
@@ -34056,6 +34146,9 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              escape:
+                ability: str
+                free: true
           onSuccess: []
   text: |-
     Large Beast, Unaligned
@@ -34129,16 +34222,25 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: swallow: Total Cover inside the toad isn't played (the accepted swallow exception), and the hold lasts
+    # at most 1 minute. It ends at once if the toad is Incapacitated or dies (casterIncapacitated; the book frees it
+    # only on death, weaker). The acid lands at the end of the target's turns rather than the toad's, never more often
+    # than printed (the book's first lands as the swallowing turn ends, and a tick runs before the end check). The
+    # crawl out of the corpse is left out. One
+    # swallowed at a time (oneTarget). Stronger edge: Bite stays usable while the toad holds a target (no field bars
+    # an action while swallowing).
     - name: Swallow
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Bite
           maxSize: medium
         resolution:
           kind: automatic
@@ -34152,12 +34254,14 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: applyCondition
               condition: restrained
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              casterIncapacitated: true
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -34169,6 +34273,7 @@
                 once: false
               duration:
                 minutes: 1
+              casterIncapacitated: true
   text: |-
     Large Beast, Unaligned
     AC 11 Initiative +1
@@ -34292,7 +34397,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
@@ -34505,6 +34610,7 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's 1d4 Bludgeoning in place of 1 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
