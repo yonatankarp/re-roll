@@ -1,0 +1,75 @@
+package com.yonatankarp.reroll.importer.dnd
+
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readYamlValue
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The monster parser's tests read many invented entries in one test, so an entry a fixture loses, or one no test
+// names any more, would keep every test passing: each fixture keeps its count, each entry has the oracle's read, and
+// each is named by a test that reads it.
+class FixtureCoverageTest {
+    private val repository = File(System.getProperty("reroll.repository"))
+    private val fixtures = File(repository, "kotlin/testing/importer")
+    private val tests = File(repository, "kotlin/reroll-tools/importer-dnd/src/test/kotlin/com/yonatankarp/reroll/importer/dnd")
+
+    // An invented fixture: its entries, the oracle's reads of them, and the tests that read them.
+    private class Fixture(val entries: String, val reads: String, val tests: List<String>)
+
+    private val all = listOf(
+        Fixture("reactions/entries.json", "reactions/read.json", listOf("ReactionTriggersTest", "ReactionResponsesTest", "OlderReactionsTest")),
+        Fixture("oneoffs/riders.json", "oneoffs/riders.read.json", listOf("RiderEffectsTest")),
+        Fixture("oneoffs/traits.json", "oneoffs/traits.read.json", listOf("OneOffTraitsTest")),
+        Fixture("oneoffs/reactions.json", "oneoffs/reactions.read.json", listOf("OneOffReactionsTest")),
+        Fixture("oneoffs/actions.json", "oneoffs/actions.read.json", listOf("OneOffActionsTest")),
+        Fixture("oneoffs/legendary.json", "oneoffs/legendary.read.json", listOf("OneOffLegendaryTest")),
+        Fixture("readers/saves.json", "readers/saves.read.json", listOf("SaveReaderTest")),
+        Fixture("readers/attacks.json", "readers/attacks.read.json", listOf("AttackReaderTest")),
+        Fixture("monsters/traits.json", "monsters/traits.read.json", listOf("TraitsTest")),
+        Fixture("monsters/casts.json", "monsters/casts.read.json", listOf("SpellBookTest")),
+    )
+
+    private fun names(file: String): Set<String> = ((readYamlValue(File(fixtures, file).readText()) as Value.Mapping).entries.map { it.first }).toSet()
+
+    @Test
+    fun `each fixture keeps its entries`() {
+        // Given
+        val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9)
+
+        // When
+        val bestiary = (readYamlValue(File(fixtures, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.size
+        val actual = all.map { names(it.entries).size } + bestiary
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every entry has the oracle's read`() {
+        // Given
+        val expected = all.map { names(it.entries) }
+
+        // When
+        val actual = all.map { names(it.reads) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every entry is named by a test that reads it`() {
+        // Given
+        val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet())
+
+        // When
+        val named = { names: Set<String>, sources: List<String> ->
+            val text = sources.joinToString("\n") { File(tests, "$it.kt").readText() }
+            names.filter { "\"$it\"" in text }.toSet()
+        }
+        val actual = all.map { named(names(it.entries), it.tests) } + listOf(named(Bestiary.expectedSlugs.toSet(), listOf("MonsterBlocksTest")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
