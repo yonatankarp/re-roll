@@ -94,7 +94,9 @@ class SharedKeysToldTest {
 
         // When
         val actual = rows.eachRead { key ->
-            toldOfASpellCast("cost: [action], targeting: { creatures: 1, range: 120, side: enemy, $key: true }, $A_SPELL_ATTACK")
+            // A creature type is checked wherever it is written, so that key names one.
+            val value = if (key == "creatureTypes") "[undead]" else "true"
+            toldOfASpellCast("cost: [action], targeting: { creatures: 1, range: 120, side: enemy, $key: $value }, $A_SPELL_ATTACK")
         }
 
         // Then
