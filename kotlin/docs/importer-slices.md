@@ -629,7 +629,8 @@ requirement noted); the tools under a chapter's Tools (each fourth-level heading
 caption (a pack its own category, a focus slugged without its usage note, a row linked under a group heading named
 after it, every other column kept as a fact in its text, an Adventuring Gear chapter's descriptions by heading); the
 gemstone and art object tables priced by their caption; and then the page's magic items (`parseMagicItemsFromHtml`,
-`MagicItems.kt`), each found by the category and rarity line under its heading (a picture before it passed over), its
+`MagicItems.kt`), each found by the category and rarity line under its heading (pictures before it passed over, one
+at a time rather than by a repeated pattern, which overflowed the stack on about a thousand of them), its
 attunement, its versions by rarity with the "(+N)" bonus where its text says what it applies to, a potion's healing
 from its table, and a bonus read only where an item of one rarity prints it once, with no condition. It needs no
 run's content: neither parser looks a spell or any other id up.
@@ -638,21 +639,67 @@ run's content: neither parser looks a spell or any other id up.
   the caption up in a plain object, which also answers for the names every script object inherits (`constructor`,
   `toString`, `__proto__`, …), so a table captioned so is read as gear of a category that is a function or an object.
   The port reads no gear from it (`EquipmentPageEdgesTest`). No saved page has such a caption.
+- **Deliberate difference: a weight with a fraction or a bracket after it is read.** The oracle reads "3 lb." and
+  "1/2 lb." but not "1½ lb." or "5 lb. (full)", so the 2024 PHB's and basic rules' Bolts, Sling Bullets, Entertainer's
+  Pack and Waterskin lose their weight. The book wins: ¼, ½ and ¾ after the pounds are added to them, and a bracket
+  after "lb." is passed over (`EquipmentReviewEdgesTest`, `EquipmentPageEdgesTest`). Those 8 entries are the only
+  difference over the saved pages.
+- **Deliberate difference: a bonus listed with others in one sentence gives each.** The oracle knows "+N bonus to Armor
+  Class and saving throws" but no longer list, so the DMG's and basic rules' Staff of Power gets only its bonus to
+  Armor Class. The port reads every target listed after "bonus to" (Armor Class, saving throws, spell attack rolls,
+  joined by commas and "and"), each still only where its wording appears once in an unconditional sentence, so the
+  staff also gets its bonuses to saving throws and spell attacks (`EquipmentReviewEdgesTest`). Dragon Scale Mail's
+  sentence, which goes on from its bonus to Armor Class to Advantage on saves against breath, still gives no bonus: the
+  list holds only those three targets, so the saves are never read as a bonus, and the sentence names a condition
+  (`EquipmentPageEdgesTest`). Each target is still counted on its own, so an item printing its bonus to Armor Class
+  in a list and again in another sentence gets none, where the oracle gave it twice. Staff of Power on its 2 pages,
+  read by both parsers, is the only difference over the saved pages.
+- **Deliberate difference: armour printing no number for its Armor Class has no base.** The oracle's
+  `Number(undefined)` writes `base: .nan` into the draft. The port leaves `base` out, so the equipment reader refuses
+  the entry for a missing base rather than a value that is not a number, and a reviewer fills it in
+  (`EquipmentPageEdgesTest`). No saved page has such a row.
 
 Not wired to `parse` yet: the command loads the `--requires` run before it reads any kind (R2), though this kind reads
 nothing of it. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
 weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
 descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
 reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
-guard counting them too (27, 7 and 21 entries).
+guard counting them too (30, 7 and 22 entries).
 
 **Checked over the books.** `oracle/record-equipment-books.ts` read the 32 saved pages, and the Kotlin parsers read the
 same: equipment 1,406 entries over 19 pages (551 weapons, armour, tools, gear and treasure, and the 855 magic items it
-reads with them) and magic items 855 over 18 pages, all 2,261 identical as values and as the YAML their drafts print.
+reads with them) and magic items 855 over 18 pages, all 2,261 identical as values and as the YAML their drafts print (before the review's fixes, which change only the 12 reads the differences above name).
 
-Mutation pass: 71 planted defects (dropped or loosened checks, changed patterns, numbers, defaults and key names over
-both parsers), 70 killed by the tests at once; the survivor (an ability read from anywhere in a tool's text rather than
-its Ability line) is killed since the armoury page's tools name an ability outside that line.
+The first mutation pass counted 70 of 71 planted defects killed, but the review's own 64 left 18 alive, 15 of them not
+equivalent (below), so that count overstated the tests: most died only by the whole-page YAML test.
+
+### The review of slice 19, fixed
+
+The review on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7908557619). Beside the three
+differences recorded above (weights with a fraction or a bracket, a list of bonuses, armour with no number):
+
+- The invented pages now hold the shapes the books depend on, recorded from the oracle over the changed pages: an
+  older book's Tool Descriptions at the third level (`ember-workshop.html`), an armour row whose Stealth is "—" and
+  whose cells name a "+1", Dexterity and Strength only in passing, an empty weapon row, cost and weight columns named
+  with a unit, a group's link in another case, a third-level heading named Adventuring Gear before the chapter, and a
+  third-level heading named after a gear row (`ember-armoury.html`), and an item of one rarity whose bonus is "made with it", a
+  conditional sentence starting "If", a bonus after a sentence ending "!", a "(+N)" with no space before it and a
+  potion with another table before its HP Regained one (`ember-hoard.html`). Each has a test naming it.
+- Pictures before an item's line are passed over one at a time (`typeLineAfter`), so two thousand of them no longer
+  overflow the stack and lose the page (`EquipmentReviewEdgesTest`); 300,000 random runs of pictures, paragraphs and
+  other tags read the same paragraph as the oracle's pattern.
+- `ClassesPage`, `OriginsPage` and `EquipmentPage` share one fixture reader (`RecordedPages`).
+
+Over the 32 saved pages the Kotlin parsers' reads before and after the fix differ only in the two recorded
+differences: the 8 weights, and Staff of Power's bonuses on 2 pages, each read by both parsers.
+
+Mutation pass after the fix: the review's 15 survivors that were not equivalent, and 11 defects planted in the fixed
+code (armour's missing base written as before, ½ read as nothing, the bracket after a weight refused, a list joined by
+commas only, by "and" only or of two at most, and in the pictures' loop: no picture passed, only the first picture's
+end tried, the spaces after the heading or a picture's end not skipped, and a paragraph found later than where it should
+start), each run over all of `importer-dnd`'s tests. The first pass left one alive, the paragraph found later, killed
+since by a heading whose next block is a `<pre>` (`MagicItemsTest`, recorded from the oracle); the second killed all
+26, each by a test that names its behaviour as well as the whole-page YAML test.
 
 ## Next
 

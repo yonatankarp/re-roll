@@ -21,7 +21,7 @@ class MagicItemsTest {
     }
 
     @Test
-    fun `armour and a wand in several rarities give each its bonus to armour class or to spell attacks, and attunement is read`() {
+    fun `armour and a wand in several rarities give each its bonus to armour class or to spell attacks, with or without a space before it, and attunement is read`() {
         // Given
         val slugs = listOf(
             "soot-mail-1-2-or-3",
@@ -68,11 +68,12 @@ class MagicItemsTest {
     }
 
     @Test
-    fun `an unconditional bonus printed once is read for each thing it applies to`() {
+    fun `an unconditional bonus printed once is read for each thing it applies to, a sentence ending at any stop`() {
         // Given
         val slugs = listOf(
             "ward-of-cinders",
             "cinder-buckle",
+            "ember-maul",
         )
         val expected = EquipmentPage.expected("ember-hoard", "magic-items", slugs)
 
@@ -99,7 +100,7 @@ class MagicItemsTest {
     }
 
     @Test
-    fun `a bonus under a condition, printed twice, or given with allies after an action is not read`() {
+    fun `a bonus under a condition in any case, printed twice, or given with allies after an action is not read`() {
         // Given
         val slugs = listOf(
             "sooty-cap",
@@ -131,7 +132,7 @@ class MagicItemsTest {
     }
 
     @Test
-    fun `a potion's healing comes from its table, a row with no dice or no rarity left out`() {
+    fun `a potion's healing comes from its table headed HP Regained, a row with no dice or no rarity left out`() {
         // Given
         val slugs = listOf(
             "tonics-of-warmth",
@@ -202,6 +203,20 @@ class MagicItemsTest {
 
         // When
         val actual = reads.map { (page, parser) -> EquipmentPage.slugs(page, parser) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading whose next block is no paragraph or picture is no item, even with an item line after that block`() {
+        // Given
+        val item = "<h3 id=\"ash-box\">Ash Box</h3>\n<pre>Boxed</pre>\n<p>Wondrous Item, Rare</p>\n"
+        val edited = EquipmentPage.html("ember-hoard").replace("<h3 id=\"plain-ash\">", "$item<h3 id=\"plain-ash\">")
+        val expected = EquipmentPage.expectedSlugs("ember-hoard", "magic-items")
+
+        // When
+        val actual = parseMagicItemsFromHtml(edited, "ember-hoard").map { it.slug }
 
         // Then
         assertEquals(expected, actual)

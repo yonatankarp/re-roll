@@ -38,7 +38,7 @@ class EquipmentTest {
     }
 
     @Test
-    fun `armour reads its base, dexterity cap, strength and stealth from its row, any other stealth requirement noted`() {
+    fun `armour reads its base, dexterity cap, strength and stealth from its row and its weight from a column named for it, any other stealth requirement noted`() {
         // Given
         val slugs = listOf(
             "soot-jerkin",
@@ -55,10 +55,41 @@ class EquipmentTest {
     }
 
     @Test
-    fun `armour printing no number for its armour class has none, and an empty stealth column is noted`() {
+    fun `an armour row that ends before its stealth notes the empty column`() {
         // Given
         val slugs = listOf(
             "ash-cloak",
+        )
+        val expected = EquipmentPage.expected("ember-armoury", "equipment", slugs)
+
+        // When
+        val actual = EquipmentPage.actual("ember-armoury", "equipment", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `armour naming a bonus, Dexterity or Strength in passing reads none of them, and a stealth of a dash notes nothing`() {
+        // Given
+        val slugs = listOf(
+            "cinder-vest",
+        )
+        val expected = EquipmentPage.expected("ember-armoury", "equipment", slugs)
+
+        // When
+        val actual = EquipmentPage.actual("ember-armoury", "equipment", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an empty weapon row is read as an empty weapon and ends no group`() {
+        // Given
+        val slugs = listOf(
+            "",
+            "poker",
         )
         val expected = EquipmentPage.expected("ember-armoury", "equipment", slugs)
 
@@ -102,7 +133,7 @@ class EquipmentTest {
     }
 
     @Test
-    fun `an older book's tools are read one heading under their descriptions`() {
+    fun `an older book's tools are read one heading under their descriptions, at whatever level those are`() {
         // Given
         val slugs = listOf(
             "glassblower-s-tools",
@@ -136,7 +167,23 @@ class EquipmentTest {
     }
 
     @Test
-    fun `a row linked under a group's heading takes the group's name and one that is not keeps its own`() {
+    fun `gear takes its description from a fourth-level heading under the second-level Adventuring Gear chapter alone`() {
+        // Given
+        val slugs = listOf(
+            "coal-sack",
+            "bellows",
+        )
+        val expected = EquipmentPage.expected("ember-armoury", "equipment", slugs)
+
+        // When
+        val actual = EquipmentPage.actual("ember-armoury", "equipment", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row linked under a group's heading, in any case, takes the group's name and one that is not keeps its own`() {
         // Given
         val slugs = listOf(
             "saddle-pack",

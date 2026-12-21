@@ -59,7 +59,8 @@ private fun parseArmor(cells: List<String>, armorType: String, columns: List<Str
         common.with(
             "type" to "armor".text,
             "armorType" to armorType.text,
-            "base" to (baseClass.find(ac)?.value?.let(::jsNumber) ?: Double.NaN).number,
+            // Armour printing no number, such as "Special", has no base, for a reviewer to fill in.
+            baseClass.find(ac)?.let { "base" to jsNumber(it.value).number },
             "addDex" to ("Dex modifier" in ac).flag,
             maxDex?.let { "maxDex" to jsNumber(it).number },
             minStrength?.let { "strength" to jsNumber(it).number },
@@ -89,7 +90,8 @@ private fun groupedRows(table: String?, read: (cells: List<String>, group: Strin
 
 private val copperPerCoin = mapOf("CP" to 1, "SP" to 10, "EP" to 50, "GP" to 100, "PP" to 1000)
 private val price = JsRegex("""^([\d,]+) (CP|SP|EP|GP|PP)$""")
-private val weight = JsRegex("""^([\d,]+)(?:\/(\d+))? lb\.$""")
+private val weight = JsRegex("""^([\d,]+)([¼½¾])?(?:\/(\d+))? lb\.(?: \([^)]*\))?$""")
+private val fractions = mapOf("¼" to 0.25, "½" to 0.5, "¾" to 0.75)
 
 // None for "Varies" and "—", which name no single price.
 private fun priced(cost: String): Pair<String, Value>? {
@@ -97,10 +99,11 @@ private fun priced(cost: String): Pair<String, Value>? {
     return "costCp" to (jsNumber(match.groupValues[1].replace(",", "")) * copperPerCoin.getValue(match.groupValues[2])).number
 }
 
-// Pounds, as "3 lb." or "1/2 lb."; none for "—".
+// Pounds, as "3 lb.", "1/2 lb.", "1½ lb." or "5 lb. (full)"; none for "—".
 private fun weighed(printed: String): Pair<String, Value>? {
     val match = weight.find(printed) ?: return null
-    return "weightLb" to (jsNumber(match.groupValues[1].replace(",", "")) / (match.groups[2]?.let(::jsNumber) ?: 1.0)).number
+    val pounds = jsNumber(match.groupValues[1].replace(",", "")) + (match.groups[2]?.let(fractions::getValue) ?: 0.0)
+    return "weightLb" to (pounds / (match.groups[3]?.let(::jsNumber) ?: 1.0)).number
 }
 
 // The Cost and Weight columns, found by name since the tables order them differently.
@@ -109,7 +112,7 @@ private fun costAndWeight(cells: List<String>, columns: List<String>): Array<Pai
     return arrayOf(priced(at("Cost")), weighed(at("Weight")))
 }
 
-private val GEAR_TABLES = mapOf(
+private val gearTables = mapOf(
     "Adventuring Gear" to "adventuring",
     "Ammunition" to "ammunition",
     "Arcane Focuses" to "focus",
@@ -237,7 +240,7 @@ fun parseEquipmentFromHtml(html: String, pluginId: String): List<ParsedEntry> {
         parseTools(html, headings, pluginId) +
         tables.flatMap { table ->
             val caption = captionOf(table)
-            val category = GEAR_TABLES[caption]
+            val category = gearTables[caption]
             if (category != null) return@flatMap parseGearTable(table, category, descriptions, pluginId)
             val value = treasureCaption.find(caption)?.groupValues?.get(1)
             if (value != null) parseTreasureTable(table, value, pluginId) else emptyList()

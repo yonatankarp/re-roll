@@ -17,22 +17,45 @@ private val typeLine = JsRegex(
 private const val RARITY_WORDS = "(Very Rare|Uncommon|Common|Rare|Legendary|Artifact)"
 private val rarityWord = JsRegex(RARITY_WORDS, "i")
 
-// An older book can put the item's picture between its heading and its type line.
-private val firstParagraph = JsRegex("""^\s*(?:<figure\b[\s\S]*?<\/figure>\s*)*<p\b[^>]*>([\s\S]*?)<\/p>""")
+private val leadingSpaces = JsRegex("""\s*""")
+private val figureStart = JsRegex("""<figure\b""")
+private val figureEnd = JsRegex("""<\/figure>\s*""")
+private val paragraph = JsRegex("""<p\b[^>]*>([\s\S]*?)<\/p>""")
+
+// The match of [pattern] that starts at [at], which starts with [prefix], so no search runs on past [at] for nothing.
+private fun matchAt(pattern: JsRegex, html: String, at: Int, prefix: String): JsMatch? =
+    if (html.startsWith(prefix, at)) pattern.find(html, at)?.takeIf { it.range.first == at } else null
+
+// The first paragraph after a heading. An older book can put the item's pictures before it, so after a picture it is
+// the first paragraph that starts where any picture's end does. Read one end at a time, as a repeated pattern would
+// recurse once per picture and overflow the stack on a long run of them.
+private fun firstParagraph(html: String, end: Int): JsMatch? {
+    val start = end + leadingSpaces.find(html, end)?.value.orEmpty().length
+    if (matchAt(figureStart, html, start, "<figure") == null) return matchAt(paragraph, html, start, "<p")
+    var at = start
+    while (true) {
+        val closed = figureEnd.find(html, at) ?: return null
+        at = closed.range.last + 1
+        matchAt(paragraph, html, at, "<p")?.let { return it }
+    }
+}
 
 private fun typeLineAfter(html: String, end: Int): JsMatch? =
-    firstParagraph.find(html.substring(end))?.let { typeLine.find(plainText(it.groupValues[1])) }
+    firstParagraph(html, end)?.let { typeLine.find(plainText(it.groupValues[1])) }
 
 // A bonus an item gives: what it adds to and by how much.
 private fun bonus(to: String, amount: Double): Value = mapping("to" to to.text, "amount" to amount.number)
 
+// A bonus to [target], alone or anywhere in a list of them, as "+2 bonus to Armor Class, saving throws, and spell attack rolls".
+private fun bonusTo(target: String) =
+    JsRegex("""\+(\d) bonus to (?:(?:Armor Class|saving throws|spell attack rolls)(?:,? and|,) )*$target\b""")
+
 // Numbers are read only from these unconditional wordings, and only if the wording appears once.
-private val FIXED_BONUSES = listOf(
+private val fixedBonusWordings = listOf(
     JsRegex("""\+(\d) bonus to attack rolls and damage rolls made with (?:this (?:magic )?weapon|it)\b""") to listOf("attack", "damage"),
-    JsRegex("""\+(\d) bonus to Armor Class and saving throws\b""") to listOf("ac", "savingThrows"),
-    JsRegex("""\+(\d) bonus to Armor Class\b(?! and saving throws)""") to listOf("ac"),
-    JsRegex("""\+(\d) bonus to saving throws\b""") to listOf("savingThrows"),
-    JsRegex("""\+(\d) bonus to spell attack rolls\b""") to listOf("spellAttack"),
+    bonusTo("Armor Class") to listOf("ac"),
+    bonusTo("saving throws") to listOf("savingThrows"),
+    bonusTo("spell attack rolls") to listOf("spellAttack"),
 )
 
 // "and gain" marks a worked example of moving a bonus, and "allies" an effect that needs an action first.
@@ -41,7 +64,7 @@ private val sentenceEnd = JsRegex("""(?<=[.!?])\s+""")
 
 private fun fixedBonuses(text: String): List<Value> {
     val sentences = sentenceEnd.split(text).map { it.orEmpty() }
-    return FIXED_BONUSES.flatMap { (pattern, targets) ->
+    return fixedBonusWordings.flatMap { (pattern, targets) ->
         val hits = sentences.filter { pattern.test(it) }
         val hit = hits.singleOrNull()
         if (hit == null || conditional.test(hit)) return@flatMap emptyList()

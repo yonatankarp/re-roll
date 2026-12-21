@@ -24,6 +24,24 @@
     }
   },
   {
+    "slug": "",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/",
+      "name": "",
+      "type": "weapon",
+      "category": "simple",
+      "damage": {
+        "dice": "",
+        "type": ""
+      },
+      "properties": [
+        ""
+      ],
+      "mastery": ""
+    }
+  },
+  {
     "slug": "poker",
     "notes": [],
     "entry": {
@@ -115,6 +133,20 @@
     }
   },
   {
+    "slug": "cinder-vest",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/cinder-vest",
+      "name": "Cinder Vest",
+      "costCp": 2000,
+      "weightLb": 10,
+      "type": "armor",
+      "armorType": "medium",
+      "base": 12,
+      "addDex": false
+    }
+  },
+  {
     "slug": "kiln-mail",
     "notes": [
       "not held: Loud when wet"
@@ -141,8 +173,8 @@
       "name": "Ash Cloak",
       "type": "armor",
       "armorType": "heavy",
-      "base": null,
-      "addDex": false
+      "base": 10,
+      "addDex": true
     }
   },
   {
@@ -235,6 +267,19 @@
       "type": "gear",
       "category": "adventuring",
       "costCp": 100
+    }
+  },
+  {
+    "slug": "bellows",
+    "notes": [],
+    "entry": {
+      "id": "ember-armoury:item/bellows",
+      "name": "Bellows",
+      "type": "gear",
+      "category": "adventuring",
+      "costCp": 100,
+      "weightLb": 2,
+      "text": "Weight: 2 lb."
     }
   },
   {
