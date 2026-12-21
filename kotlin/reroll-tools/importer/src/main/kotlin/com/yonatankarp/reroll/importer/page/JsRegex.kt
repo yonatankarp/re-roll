@@ -196,7 +196,13 @@ private class Translation(
 
     // Each group open, by depth: whether a back reference names it, closed with its marker, whether it captures, and
     // whether a group inside it does.
-    private class Open(val referenced: Boolean, val capturing: Boolean, var holdsCapture: Boolean = false)
+    private class Open(val referenced: Boolean, val capturing: Boolean, val number: Int?, var holdsCapture: Boolean = false) {
+        val captures = mutableListOf<Int>()
+    }
+
+    // The groups a quantifier repeats, and the groups back references name, checked once the whole pattern is read.
+    private val repeated = mutableSetOf<Int>()
+    private val referencedNumbers = mutableListOf<Int>()
 
     private val opened = ArrayDeque<Open>()
     private var written = 0
@@ -204,7 +210,7 @@ private class Translation(
     // Whether what is read so far can match nothing: by depth, the alternative being read and whether an earlier
     // alternative can; the atom read last, until a count or the next atom settles it; and whether a count was the last
     // thing read, so that a "?" after it makes it lazy rather than counting again.
-    private class Level(val lookaround: Boolean) {
+    private class Level(val lookaround: Boolean, val negative: Boolean = false, val behind: Boolean = false) {
         var alternative = true
         var earlierAlternative = false
     }
@@ -229,16 +235,21 @@ private class Translation(
     private fun counting(least: Int, most: Int?) {
         val atom = pending
         if (atom != null) {
-            require(!atom || most == least) { "A repeated part can match nothing, which the flavour refuses to repeat: $source" }
+            require(!atom || (most == least && least <= 1)) { "A repeated part can match nothing, which the flavour refuses to repeat: $source" }
             pending = atom || least == 0
         }
         counted = true
+        // The flavour matches a lookbehind of any length; Java's must have a bound, and reads some without one apart.
+        require(most != null || levels.none { it.behind }) { "A lookbehind of no bound: $source" }
     }
 
     val pattern: String
 
     init {
         while (index < source.length) step()
+        // The flavour clears a repeated group's capture at each repetition and reverts one it backtracks out of, where
+        // Java keeps it, so a back reference to a repeated group reads apart.
+        require(referencedNumbers.none { it in repeated }) { "A back reference to a repeated group: $source" }
         pattern = out.toString()
     }
 
@@ -252,8 +263,20 @@ private class Translation(
         require(!(group.holdsCapture && repeatsMoreThanOnce())) {
             "A group that may repeat holds a capture, cleared at each repetition only in the flavour: $source"
         }
-        opened.lastOrNull()?.let { it.holdsCapture = it.holdsCapture || group.capturing || group.holdsCapture }
+        val inside = group.captures + listOfNotNull(group.number)
+        if (isCounted()) repeated += inside
+        opened.lastOrNull()?.let {
+            it.holdsCapture = it.holdsCapture || group.capturing || group.holdsCapture
+            it.captures += inside
+        }
         if (level != null) pending = level.lookaround || level.alternative || level.earlierAlternative
+    }
+
+    // Whether a quantifier other than an exact count of one follows at the cursor.
+    private fun isCounted(): Boolean = when (source.getOrNull(index)) {
+        '*', '+', '?' -> true
+        '{' -> Regex("""\{(\d+)(,\d*)?}""").matchAt(source, index)?.let { it.value != "{1}" } == true
+        else -> false
     }
 
     // Whether the quantifier at the cursor lets the atom before it match more than once.
@@ -274,6 +297,8 @@ private class Translation(
     // the marker after it.
     private fun backReference(number: Int) {
         require(!ignoreCase) { "A back reference under the i flag: $source" }
+        require(opened.none { it.number == number }) { "A back reference from inside its own group: $source" }
+        referencedNumbers += number
         val java = groups.java[number - 1]
         val marker = checkNotNull(groups.marker[number - 1]) { "A back reference with no marker: $source" }
         out.append("(?:\\").append(java).append("|(?!\\").append(marker).append("))")
@@ -426,9 +451,12 @@ private class Translation(
         val capturing = source.getOrNull(index) != '?' || (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!'))
         val referenced = capturing && groups.marker[written] != null
         if (capturing) written += 1
-        opened.addLast(Open(referenced, capturing))
+        // A capture from a failed attempt leaks out of a negative lookaround in Java, and the flavour reads a
+        // lookbehind right to left, greedily, where Java tries the shortest first.
+        require(!capturing || levels.none { it.negative || it.behind }) { "A capture inside a negative lookaround or a lookbehind: $source" }
+        opened.addLast(Open(referenced, capturing, if (capturing) written else null))
         val lookaround = listOf("?=", "?!", "?<=", "?<!").firstOrNull { source.startsWith(it, index) }
-        levels.addLast(Level(lookaround != null))
+        levels.addLast(Level(lookaround != null, lookaround == "?!" || lookaround == "?<!", lookaround?.startsWith("?<") == true))
         if (referenced) out.append("(?:")
         if (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!')) {
             val close = source.indexOf('>', index)

@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 // The flavour refuses to repeat a group past its least count where the repetition matches nothing (ECMAScript's
 // empty check): it then takes another way through the group that matches something, or none of it. Java takes the
 // empty repetition, so the two read such a pattern apart; a repeated atom that can match nothing is refused, and one
-// that must match something, or a count that is exact, reads alike in both.
+// that must match something, or one counted exactly once or not at all, reads alike in both.
 class JsRegexEmptyCheckTest {
     private fun refused(patterns: List<String>) = patterns.map { pattern -> runCatching { JsRegex(pattern) }.isFailure }
 
@@ -37,10 +37,10 @@ class JsRegexEmptyCheckTest {
     }
 
     @Test
-    fun `a repeated group that must match something or an exact count is not refused`() {
+    fun `a repeated group that must match something or a count of none or one is not refused`() {
         // Given
         val patterns = listOf(
-            "(?:ab)?", "(?:a?b)*", "(?:a|b)+", "(?:a?){2}", "a?", "[^.]*", "(?:x[^.]*?)?", "(?:,[^.]*?|[^.]+?)?", "(?:a+)?",
+            "(?:ab)?", "(?:a?b)*", "(?:a|b)+", "(?:a?){1}", "a?", "[^.]*", "(?:x[^.]*?)?", "(?:,[^.]*?|[^.]+?)?", "(?:a+)?",
             "(?:(?:ab)?c)?", "(?<=a)b", "(?:\\d+)?", "(?<name>a)?", "a{0,2}", "(?:a?b|c)+", "\\{?", "x{,2}?",
         )
         val expected = patterns.map { false }
