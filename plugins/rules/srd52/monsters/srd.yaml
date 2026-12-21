@@ -10881,6 +10881,9 @@
       radius: 10
       area:
         difficult: true
+    # shortcut: Gibbering's failed save plays its d8 at the start of the target's next turn, not on the turn it fails
+    # (the confused roll comes before the aura's save as a turn starts), so it still plays once after the mouther is
+    # Incapacitated or dies; the 5-6 random walk is spent standing still.
     - kind: aura
       name: Gibbering
       zone: area
@@ -10906,6 +10909,8 @@
   initiative: -1
   multiattack: 1
   actions:
+    # shortcut: dies-at-threshold: Bite's death of a creature it drops to 0 Hit Points, and the body's absorption, are
+    # left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -11020,10 +11025,12 @@
   initiative: 6
   multiattack: 2
   actions:
+    # shortcut: grapple-count: one creature held at a time (oneTarget), where the book's two pincers hold two (weaker)
     - name: Pincer
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -11055,10 +11062,11 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 10
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Pincer
         resolution:
           kind: save
           ability: dex
@@ -11101,6 +11109,45 @@
                   add: []
               hpAtMost: 150
               endsOnDamage: false
+    # shortcut: Fly and Detect Magic are left out (weaker; Detect Magic doesn't act in a fight).
+    - name: Confusion
+      perDay: 1
+      activation:
+        cost:
+          - action
+          - resource: day:confusion
+        targeting:
+          area:
+            shape: sphere
+            radius: 10
+          range: 90
+          side: enemy
+        resolution:
+          kind: save
+          ability: wis
+          dc:
+            base: 16
+            add: []
+          damage: []
+          onSuccessDamage: none
+          onFail:
+            - kind: modifier
+              modifier:
+                kind: confused
+                spell: true
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noReactions: true
+              duration:
+                concentration: true
+                minutes: 1
+              repeatSave: true
+          onSuccess: []
     - name: Darkness
       activation:
         cost:
@@ -11202,13 +11249,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 20
           damage:
             - amount:
                 dice: 2d6
@@ -11218,6 +11266,7 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: multiattack-replace: Shield Bash takes the whole action, not one of the three Spear attacks (weaker).
     - name: Shield Bash
       activation:
         cost:
@@ -11325,13 +11374,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d10
@@ -11341,6 +11391,10 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: rampage: Rampage is a Rend at a Bloodied creature after the action, where the book sets it off by
+    # damaging an already Bloodied creature and lets the Rend go anywhere after a half-Speed move. Stronger when the
+    # action dealt that creature no damage or only now Bloodied it; weaker in the target and the lost move. As the
+    # giant hyena's.
     - name: Rampage
       perDay: 1
       activation:
@@ -11433,13 +11487,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 20
           damage:
             - amount:
                 dice: 1d4
@@ -12337,6 +12392,7 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Gore's Prone on a Large or smaller target after a 20-foot straight move is left out (weaker).
     - name: Gore
       activation:
         cost:
@@ -12359,6 +12415,7 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: long-interval-save: Petrified lasts 1 minute rather than until cured (weaker).
     - name: Petrifying Breath
       recharge: 5
       activation:
@@ -12487,6 +12544,8 @@
   initiative: -2
   multiattack: 1
   actions:
+    # shortcut: Corrosive Form's ammunition and weapon damage, and Pseudopod's -1 to the target's armor, are left out:
+    # no field marks gear worn down (weaker).
     - name: Pseudopod
       activation:
         cost:
@@ -34564,6 +34623,7 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: charge: Ram's 1d4 Bludgeoning in place of 1 after a 20-foot straight move is left out (weaker).
     - name: Ram
       activation:
         cost:
