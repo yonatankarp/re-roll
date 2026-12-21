@@ -25,6 +25,7 @@ class DndImportSystem(knownIds: List<String>) : ImportSystem {
         "backgrounds" to HtmlParser { html, plugin -> parseBackgroundsFromHtml(html, plugin, knownIds) },
         "feats" to HtmlParser(::parseFeatsFromHtml),
         "equipment" to HtmlParser(::parseEquipmentFromHtml),
+        "companions" to HtmlParser(::parseCompanionsFromHtml),
     )
 
     override fun accepts(folder: String, entry: Value): Boolean {

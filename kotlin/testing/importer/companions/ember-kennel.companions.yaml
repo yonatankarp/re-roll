@@ -1,0 +1,141 @@
+id: ember-kennel:companion/cinder-hound
+name: Cinder Hound
+size: small
+ac: 12 plus your Wisdom modifier
+hp: 5 plus five times your Keeper level
+speed: 40 ft.
+abilities:
+  str: 14
+  dex: 12
+  con: 10
+  int: 8
+  wis: 10
+  cha: 6
+text: >-
+  Cinder Hound
+
+  Small Beast, Unaligned
+
+  AC 12 plus your Wisdom modifier
+
+  HP 5 plus five times your Keeper level
+
+  Speed 40 ft.
+
+  STR | 14 | +2 | +2
+
+  DEX | 12 | +1 | +1
+
+  CON | 10 | +0 | +0
+
+  INT | 8 | −1 | −1
+
+  WIS | 10 | +0 | +0
+
+  CHA | 6 | −2 | −2
+
+  Actions
+
+  Bite. Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft.
+  Hit: 1d6 plus your Wisdom modifier Fire damage.
+
+  Speed Burst. The hound dashes.
+---
+id: ember-kennel:companion/soot-doll
+name: Soot Doll
+size: tiny
+ac: "14"
+hp: 9 (2d4 + 4)
+speed: ""
+abilities:
+  str: 5
+  dex: 16
+text: >-
+  Soot Doll
+
+  Tiny Construct, Neutral
+
+  AC 14
+
+  HP 9 (2d4 + 4)
+
+  Str | 4 | −3 | −3
+
+  Speed | 20
+
+  Dex | — | +0
+
+  Dex | 16 | +3 | +3
+
+  str | 5 | −3 | −3
+
+  Con
+
+  Constitution | 11
+
+  Wis | 12 (+1)
+
+  Actions
+
+  Slam. Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft.
+  Hit: Force damage equal to the spell's level.
+---
+id: ember-kennel:companion/ember-wisp
+name: Ember Wisp
+size: medium
+ac: "11"
+hp: 20 + 10 for each spell level above 2nd
+speed: 0 ft., Fly 30 ft. (hover)
+abilities: {}
+text: |-
+  Ember Wisp
+  Medium or Small Elemental
+  Armor Class 11
+  Hit Points 20 + 10 for each spell level above 2nd
+  Speed 0 ft., Fly 30 ft. (hover)
+---
+id: ember-kennel:companion/flicker-moth
+name: Flicker Moth
+ac: 12 + your level
+hp: "4"
+speed: 10 ft., Fly 40 ft.
+abilities:
+  cha: 7
+text: |-
+  Flicker Moth
+  Tinyish Beast (Small or Tiny)
+  AC 12 + your level
+  HP 4
+  Speed 10 ft., Fly 40 ft.
+  Cha | 7
+---
+id: ember-kennel:companion/hearth-spirit
+name: Hearth Spirit
+size: huge
+ac: 11 + the level of the spell
+hp: 40 + 10 for each spell level above 4th
+speed: 30 ft.
+abilities:
+  str: 19
+  dex: 11
+text: |-
+  Hearth Spirit
+  Huge elemental
+  Armor Class 11 + the level of the spell
+  Hit Points 40 + 10 for each spell level above 4th
+  Speed 30 ft.
+  WIS | 9
+---
+id: ember-kennel:companion/grate-imp
+name: Grate Imp
+size: gargantuan
+ac: "13"
+hp: 15 + your spellcasting ability modifier
+speed: 20 ft.
+abilities: {}
+text: |-
+  Grate Imp
+  Gargantuan fiend
+  Armor Class 13
+  Hit Points 15 + your spellcasting ability modifier
+  Speed 20 ft.

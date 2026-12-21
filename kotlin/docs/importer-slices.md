@@ -707,14 +707,40 @@ start), each run over all of `importer-dnd`'s tests. The first pass left one ali
 since by a heading whose next block is a `<pre>` (`MagicItemsTest`, recorded from the oracle); the second killed all
 26, each by a test that names its behaviour as well as the whole-page YAML test.
 
-## The parse command: classes, origins and equipment
+## Slice 21: companions
+
+In `reroll-tools/importer-dnd`, a page's companions (`parseCompanionsFromHtml`, `Companions.kt`): each stat block the
+kit finds (`statBlocksIn`) whose numbers come from whoever brings the creature (`dependsOnCaster`), such as a summoned
+spirit or a ranger's beast, and that prints hit points. Its name is its first heading, or in an older block the
+paragraph styled as its title, which is then left out of its lines; a block with an empty heading or no name is none.
+Each `<p>` after that is a line: the size is the first word of the first line where it is one of the six sizes, in lower
+case, and left out otherwise; armour class, hit points and speed are what follows their label ("AC" or "Armor Class",
+"HP" or "Hit Points", "Speed" and a space) on the first line holding it, kept as the words printed, "" where there is
+none. The abilities are an older block's score divs where it has any (the heading trimmed and in lower case, its score),
+else every table row whose first cell is an ability's three letters in any case and whose second is only digits, a
+name given twice keeping its first place and its later score. The text is the whole block's (`blockText`). No notes;
+the id is `<plugin>:companion/<slug>`. It needs no run's content.
+
+D&D's reader reads the `companions` folder as a kind the rules do not play (`readUnplayed` in `dnd-files`): any entry
+with an id is accepted and told whole as not played yet when the game reads it, so every draft is written. The reader
+checks nothing else of it, the old schema's types among them; IR1 (#301) is where a companion reader would come.
+
+Wired to `parse`. Tested on one invented page (`pages/ember-kennel.html`: a 2024 book's hounds and spirits, one whose
+attack alone is its caster's, one with printed numbers, one with no hit points, one with no name and one with an empty
+heading over a title paragraph, a label run into its number, a type line with no size first, rows a companion's table
+must pass over, older background and plain frames with score divs and a table, a sidebar and the example block), against
+the oracle's reads and each entry's YAML (`companions/ember-kennel.companions.json` and `.yaml`, made by
+`oracle/companions.ts`), the fixture guard counting its 6 companions (`CompanionsTest`, `FixtureCoverageTest`,
+`ParseCommandTest`).
+
+## The parse command: classes, origins, equipment and companions
 
 `parse --plugin <id> --kind <folder> (--input <page> | --library <book>) [--requires <id>] [--books <folder>]` writes
 the drafts D&D's parser for the folder reads from a book's page (`importParsed`) and prints what the old command
 printed: `Written: n`, `Invalid: <slugs>` (or `none`), `Duplicates: n` and `Abilities not automated: n`. The folders
-it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats` and
+it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats`,
 `equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
-apart; nor has D&D's reader, which reads them as equipment). `DndImportSystem` is now made with the ids the book can
+apart; nor has D&D's reader, which reads them as equipment), and `companions`. `DndImportSystem` is now made with the ids the book can
 name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
 `plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`). Those two roots are always under
 the `--books` folder's parent; `RE_ROLL_ROOTS`, which the game reads, is not read, as `approve`'s check does not read it
@@ -723,7 +749,7 @@ either. Each id is written as its file writes it (`srd52:spell/fireball`), and t
 Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
 that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; `monsters`
 keeps its refusal (it waits on the spell book over the run's content and R10's `doesSomething` and
-`scaleActivation`), exit 2; any other folder with no parser (`tables`, `companions`, …) prints `System dnd5.5e can't
+`scaleActivation`), exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
 refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
 the game tells it (`Finding.issues(catalog)`, `ChoiceIssues.kt`): a required plugin that is not installed as `[id]
@@ -732,7 +758,7 @@ issues), and one installed twice by the scan's finding on its copies. A page tha
 <file>`, and a library that cannot be read `Can't read the library <folder>`, exit 1.
 
 Deliberate differences. Only the equipment parser's, recorded under slice 19 (the thrown weapons' range above all),
-change a draft; none of the command's own does:
+change a draft; none of the command's own does, and the companion parser has none:
 
 - The old command threw where the rules could not be loaded and where the folder had no parser (exit 1, with a stack
   trace); the port tells each reason on a line and exits 1 for the rules, and refuses a folder with no parser with
@@ -741,15 +767,15 @@ change a draft; none of the command's own does:
 - A `--requires` that is no plugin id prints the usage and exits 2, as the other wrong arguments do; the old command
   exited 1.
 - A library that cannot be read is told on a line, exit 1, where the old command threw.
-- The old command's folders the port has no parser for yet (`companions`, `tables`, `lookups`, `bastions`, `traps`,
-  `hazards`, `poisons`, `budgets`) are refused as above until their slices (20 and 21) port them.
+- The old command's folders the port has no parser for yet (`tables`, `lookups`, `bastions`, `traps`, `hazards`,
+  `poisons`, `budgets`) are refused as above until slice 20 ports them.
 - Which drafts are written still follows `DndImportSystem.accepts`, D&D's reader, not the old schemas (slice 4).
 
 Tests (`ParseCommandTest`): each wired folder through the command over the invented pages, beside a rules plugin made
 for the test that holds the classes, spells and feats `classes/known-ids.json` and `origins/known-ids.json` name: the
 drafts written are the oracle's recorded entries that D&D's reader takes, each printed as recorded, and the summary
 counts them; classes (`ember-classes`), subclasses (`ember-options`), features (`ember-handbook`), species, backgrounds
-and feats (`ember-origins`), equipment (`ember-armoury`) and magic items read with equipment (`ember-hoard`). Beside
+and feats (`ember-origins`), equipment (`ember-armoury`), magic items read with equipment (`ember-hoard`) and companions (`ember-kennel`). Beside
 them: a thrown weapon drafted with its range, rules read from a plugin in the books folder, a feat the book and the SRD
 both hold named as the book's when the book's id sorts after `srd52` (so the rank, not the id, decides), and a library
 parsed into drafts that match the page's. The refusals: rules not installed, a required plugin whose manifest cannot
@@ -761,7 +787,7 @@ id, the usage cases, a page and a library that cannot be read; monsters and a fo
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
-- Slices 20 and 21.
+- Slice 20.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the

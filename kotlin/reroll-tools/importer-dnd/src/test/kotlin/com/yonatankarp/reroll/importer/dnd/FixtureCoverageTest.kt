@@ -57,13 +57,14 @@ class FixtureCoverageTest {
     fun `each fixture keeps its entries`() {
         // Given
         val expected = listOf(61, 14, 45, 4, 72, 13, 51, 31, 60, 22, 9, 6, 10, 5, 11, 11) +
-            listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1) + listOf(30, 7, 22)
+            listOf(3, 3, 7, 8, 29, 0, 0, 1, 1, 21, 0, 0, 2, 2, 18, 1, 1, 0, 0, 1) + listOf(30, 7, 22) + 6
 
         // When
         val bestiary = (readYamlValue(File(fixtures, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.size
         val actual = all.map { names(it.entries).size } + bestiary + ORIGINS.map { OriginsPage.expectedSlugs(it).size } +
             CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).size } +
-            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).size }
+            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).size } +
+            CompanionsPage.expectedSlugs("ember-kennel", "companions").size
 
         // Then
         assertEquals(expected, actual)
@@ -86,7 +87,8 @@ class FixtureCoverageTest {
         // Given
         val expected = all.map { names(it.entries) } + listOf(Bestiary.expectedSlugs.toSet()) + ORIGINS.map { OriginsPage.expectedSlugs(it).toSet() } +
             CLASSES.map { (page, parser) -> ClassesPage.expectedSlugs(page, parser).toSet() } +
-            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).toSet() }
+            EquipmentPage.READS.map { (page, parser) -> EquipmentPage.expectedSlugs(page, parser).toSet() } +
+            listOf(CompanionsPage.expectedSlugs("ember-kennel", "companions").toSet())
 
         // When
         val named = { names: Set<String>, sources: List<String> ->
@@ -100,7 +102,8 @@ class FixtureCoverageTest {
             } +
             EquipmentPage.READS.map { (page, parser) ->
                 EquipmentPage.expectedSlugs(page, parser).toSet().intersect(namedByRead(equipmentTest(parser))["$page, $parser"].orEmpty())
-            }
+            } +
+            listOf(CompanionsPage.expectedSlugs("ember-kennel", "companions").toSet().intersect(namedByRead("CompanionsTest")["ember-kennel, companions"].orEmpty()))
 
         // Then
         assertEquals(expected, actual)

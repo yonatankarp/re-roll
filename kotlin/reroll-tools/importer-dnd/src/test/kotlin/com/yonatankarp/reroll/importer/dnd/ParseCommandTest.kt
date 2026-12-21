@@ -133,6 +133,18 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a book's companions are drafted`() {
+        // Given
+        val expected = drafted("companions", CompanionsPage.expectedSlugs("ember-kennel", "companions"), CompanionsPage.expectedYaml("ember-kennel", "companions"), CompanionsPage.expectedNotes("ember-kennel", "companions"))
+
+        // When
+        val actual = parsePage("ember-kennel", "companions").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
     @Test
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
