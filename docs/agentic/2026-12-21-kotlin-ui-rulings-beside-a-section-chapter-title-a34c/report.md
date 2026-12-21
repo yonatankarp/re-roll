@@ -1,13 +1,13 @@
 # Report: Kotlin UI: rulings beside a section, chapter title pages, shortcuts named beside controls
 
-As of 2026-12-21 16:07:39 UTC
+As of 2026-12-21 17:33:00 UTC
 
 ## Time in each status
 
 | Status | Time | Entries |
 |---|---|---|
-| Queued | 3s | 12 |
-| Running | 1h 35m | 25 |
+| Queued | 3s | 13 |
+| Running | 1h 35m | 26 |
 | Answer needed | 13m | 16 |
 | Approve spec | 38s | 1 |
 | Checking the plan | 37s | 1 |
@@ -15,7 +15,7 @@ As of 2026-12-21 16:07:39 UTC
 | Running checks | 1h 16m | 10 |
 | Checks failed | 3h 29m | 6 |
 | Reviewing | 2m | 2 |
-| Failed | not counted (finished) | 2 |
+| Failed | not counted (finished) | 3 |
 
 ## Where the time went
 
@@ -55,7 +55,7 @@ Needed you 89 times: 81 tool asks, 8 gates.
 | spec | 1 | 0 | strong (high), opus | $0.46 |
 | plan | 1 | 0 | strong (high), opus | $0.81 |
 | plancheck | 1 | 0 | strong (high), opus | $0.22 |
-| build | 7 | 2 | balanced (medium), sonnet | $4.50 |
+| build | 8 | 3 | balanced (medium), sonnet | $5.56 |
 | review | 2 | 0 | strong (high), opus | $1.83 |
 
-Total: 12 runs, $7.81
+Total: 13 runs, $8.88
