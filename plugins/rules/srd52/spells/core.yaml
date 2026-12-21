@@ -5281,6 +5281,7 @@
           shake: true
         - kind: applyCondition
           condition: incapacitated
+          immuneWith: charmed
           duration:
             concentration: true
             minutes: 1
@@ -16050,6 +16051,7 @@
           endsOnSpell: true
         - kind: applyCondition
           condition: incapacitated
+          immuneWith: charmed
           duration:
             concentration: true
             minutes: 1
