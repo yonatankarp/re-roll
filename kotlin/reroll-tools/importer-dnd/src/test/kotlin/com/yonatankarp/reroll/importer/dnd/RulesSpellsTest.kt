@@ -174,6 +174,77 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // The printing of [id] with each key of [changed] written in its place, or added after the others.
+    private fun printingWith(id: String, vararg changed: Pair<String, Value>): Value.Mapping {
+        val printing = content.first { it["id"] == Value.Text(id) }
+        val kept = printing.entries.map { (key, value) -> key to (changed.firstOrNull { it.first == key }?.second ?: value) }
+        return Value.Mapping(kept + changed.filter { (key) -> printing[key] == null })
+    }
+
+    // A lookup over the one [printing], as the rules list its id.
+    private fun lookupOf(printing: Value.Mapping): RulesSpells =
+        RulesSpells(listOf(checkNotNull(ContentId.parse((printing["id"] as Value.Text).text)))) { yamlOf(printing) }
+
+    @Test
+    fun `a printing that writes its activation as null has none, and a later printing with one is the spell`() {
+        // Given
+        val nulled = printingWith("a-book:spell/ash-lance", "activation" to Value.Null)
+        val lookup = RulesSpells(ids) { id -> (if ("$id" == "a-book:spell/ash-lance") nulled else content.firstOrNull { it["id"] == Value.Text("$id") })?.let(::yamlOf) }
+        val expected = jsonText(looked["Ash Lance"] ?: Value.Null)
+
+        // When
+        val actual = jsonText(lookup.spell("Ash Lance") ?: Value.Null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // An optional key the schema reads is left out when missing, never when written as null, which it refuses.
+    @Test
+    fun `a printing that writes an optional key as null is refused and kept as its file writes it`() {
+        // Given
+        val printing = printingWith("b-book:spell/ash-lance", "reprint" to Value.Null)
+        val expected = jsonText(printing)
+
+        // When
+        val actual = jsonText(lookupOf(printing).spell("Ash Lance") ?: Value.Null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a printing that writes a list as one word is refused and kept as its file writes it`() {
+        // Given
+        val printing = printingWith("b-book:spell/ash-lance", "classes" to Value.Text("a-book:class/ember-adept"))
+        val expected = jsonText(printing)
+
+        // When
+        val actual = jsonText(lookupOf(printing).spell("Ash Lance") ?: Value.Null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A value the schema takes as anything is kept as written, and the rest of the printing read with its defaults.
+    @Test
+    fun `a value the schema takes as anything is kept within a printing it reads`() {
+        // Given
+        val stress = readYamlValue("[{ strain: 1 }]")
+        val effect = Value.Mapping(listOf("kind" to Value.Text("copySpell"), "maxLevel" to Value.Number(3.0), "stress" to stress))
+        val activation = content.first { it["id"] == Value.Text("b-book:spell/ash-lance") }["activation"] as Value.Mapping
+        val printing = printingWith("b-book:spell/ash-lance", "activation" to Value.Mapping(activation.entries + ("selfEffects" to Value.Sequence(listOf(effect)))))
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(false), stress)))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val selfEffect = ((read?.get("activation") as? Value.Mapping)?.get("selfEffects") as? Value.Sequence)?.items?.firstOrNull() as? Value.Mapping
+        val actual = jsonText(Value.Sequence(listOf(read?.get("ritual") ?: Value.Null, selfEffect?.get("stress") ?: Value.Null)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `whether a resolution does something is the rules' answer`() {
         // Given

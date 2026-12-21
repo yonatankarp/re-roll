@@ -42,6 +42,7 @@ classDiagram
     }
     class `Caster` {
         +dc: Double?
+        +level: Double?
         +mod: Double?
         +toHit: Double?
     }
@@ -217,7 +218,7 @@ classDiagram
     }
     class `SpellBook` {
         +nothingToCast(items: List#lt;String#gt;) Boolean
-        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;) Value.Mapping?
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;, dropped: List#lt;String#gt;) Value.Mapping?
     }
     class `SpellRules` {
         <<interface>>
@@ -235,10 +236,21 @@ classDiagram
         +label: String
         +text: String
     }
+    class `Written` {
+        <<sealed interface>>
+    }
+    class `Written.Read` {
+        +entries: Map#lt;ContentId, Yaml.Mapping#gt;
+    }
+    class `Written.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportSystem` <|.. `DndImportSystem`
     `SpellRules` <|.. `RulesSpells`
+    `Written` <|.. `Written.Read`
+    `Written` <|.. `Written.Refused`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures

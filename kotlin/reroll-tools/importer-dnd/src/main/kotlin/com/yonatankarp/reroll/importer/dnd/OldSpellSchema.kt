@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -82,10 +83,20 @@ internal object OldSpellSchema {
             "gt" -> number == null || if (inclusive) number >= limit else number > limit
             "lt" -> number == null || if (inclusive) number <= limit else number < limit
             "int" -> number == null || (number == floor(number) && abs(number) <= MAX_SAFE_INTEGER)
-            "regex" -> input !is Yaml.Text || Regex(check.textAt("source").orEmpty()).containsMatchIn(input.text)
+            "regex" -> input !is Yaml.Text || patternOf(check).test(input.text)
             else -> error("A check the reader does not know: ${check.textAt("c")}")
         }
     }
+
+    // A pattern read as the schema library reads it, in JavaScript's flavour: `$` is the end of the text only. Each
+    // pattern of the schema has no flags; one with flags would need them read too.
+    private fun patternOf(check: Value.Mapping): JsRegex {
+        val flags = check.textAt("flags").orEmpty()
+        if (flags.isNotEmpty()) error("A pattern with flags the reader does not read: $flags")
+        return check.textAt("source").orEmpty().let { source -> patterns.getOrPut(source) { JsRegex(source) } }
+    }
+
+    private val patterns = mutableMapOf<String, JsRegex>()
 
     private fun Value.place(): Int = (this as? Value.Number)?.number?.toInt() ?: error("No node's place: $this")
 

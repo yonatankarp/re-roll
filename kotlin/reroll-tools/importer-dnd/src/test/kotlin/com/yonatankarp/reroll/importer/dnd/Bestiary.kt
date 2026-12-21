@@ -13,7 +13,18 @@ object Bestiary {
     private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
     private val page = File(folder, "pages/ember-bestiary.html").readText()
     private val rules = (readYamlValue(File(folder, "monsters/ember-bestiary.rules.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
+    // A deliberate difference: a listed spell the rules hold and left out, where the list casts others, is told among
+    // the monster's notes.
+    private val toldSpells = mapOf("ember-adept" to listOf("not automated: Create or Destroy Water"))
+
     private val reads = (readYamlValue(File(folder, "monsters/ember-bestiary.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
+        .map(::withToldSpells)
+
+    private fun withToldSpells(read: Value.Mapping): Value.Mapping {
+        val told = toldSpells[(read["slug"] as Value.Text).text] ?: return read
+        val notes = (read["notes"] as Value.Sequence).items + told.map(Value::Text)
+        return Value.Mapping(read.entries.map { (key, value) -> key to if (key == "notes") Value.Sequence(notes) else value })
+    }
 
     /** The spell book the bestiary's spellcasters cast from. */
     val book = SpellBook(FakeSpellRules(rules))

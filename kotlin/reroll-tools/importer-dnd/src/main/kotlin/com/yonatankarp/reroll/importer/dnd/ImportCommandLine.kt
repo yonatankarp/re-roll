@@ -74,7 +74,14 @@ class ImportCommandLine(
             is Input.Read -> input.html
             is Input.Refused -> return input.code
         }
-        val spells = if (folder == MONSTERS) writtenEntries(invocation.books, requires) else emptyMap()
+        val spells = if (folder != MONSTERS) {
+            emptyMap()
+        } else {
+            when (val written = writtenEntries(invocation.books, requires, ids)) {
+                is Written.Read -> written.entries
+                is Written.Refused -> return refused(written.issues)
+            }
+        }
         val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, spells::get))
         val summary = importParsed(invocation.books, system, plugin, folder, html)
         out.appendLine("Written: ${summary.written}")
@@ -273,9 +280,10 @@ private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
 
 private const val MONSTERS = "monsters"
 
-// Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them.
-private fun writtenEntries(books: File, plugin: PluginId) =
-    books.absoluteFile.let { folder -> writtenEntries(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin) }
+// Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them,
+// every spell of their [ids] among them.
+private fun writtenEntries(books: File, plugin: PluginId, ids: List<ContentId>) =
+    books.absoluteFile.let { folder -> writtenEntries(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin, ids) }
 
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 

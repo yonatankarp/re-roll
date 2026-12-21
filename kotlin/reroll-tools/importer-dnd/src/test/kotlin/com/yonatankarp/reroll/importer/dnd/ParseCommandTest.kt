@@ -180,6 +180,34 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The SRD ranks below every other book, so a spell both print is cast as the book's rules print it.
+    @Test
+    fun `a book's monsters cast a spell the rules and the srd they require both print as the rules print it`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf(
+                "spells/core.yaml" to Bestiary.spellsFile,
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n",
+            ),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/spells/core.yaml" to "- { id: srd52:spell/fire-bolt, name: Fire Bolt, level: 0, school: evocation, classes: [], " +
+                    "castingTime: Action, range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, " +
+                    "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                    "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d4 }, type: cold }] } } }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
     @Test
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {

@@ -19,7 +19,16 @@ internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId
         val spells = printings[slugOf(name)].orEmpty().mapNotNull { id ->
             written(id)?.let { file -> OldSpellSchema.read(file) ?: valueOf(file) }
         }
-        return spells.firstOrNull { it["activation"] != null } ?: spells.firstOrNull()
+        return spells.firstOrNull { truthy(it["activation"]) } ?: spells.firstOrNull()
+    }
+
+    // Whether the oracle's script took [value] as true: anything but nothing, null, false, zero and empty text.
+    private fun truthy(value: Value?): Boolean = when (value) {
+        null, Value.Null -> false
+        is Value.Flag -> value.flag
+        is Value.Number -> value.number != 0.0 && !value.number.isNaN()
+        is Value.Text -> value.text.isNotEmpty()
+        else -> true
     }
 
     override fun doesSomething(resolution: Value.Mapping): Boolean = doesSomething(yamlOf(resolution))

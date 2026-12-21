@@ -826,7 +826,8 @@ the `--requires` rules.
 - **The lookup** (`RulesSpells.spell`), the oracle's `spellLookup`: the ids `RulesRead` lists (ranked as D&D ranks its
   plugins, then by id, an id another entry replaces left out), those of kind `spell` whose name is the slug of the name
   asked (`slugOf`), in that order; each printing as its file writes it, read through the spell schema (below); of
-  those, the first with an `activation`, else the first; none, null. An entry of another kind by the name is no spell.
+  those, the first with an `activation` as the oracle's truthiness reads it (an `activation: null` written is none),
+  else the first; none, null. An entry of another kind by the name is no spell.
 - **The defaults** (`OldSpellSchema`): the oracle read each printing through `SpellSchema.safeParse`, so a spell's
   activation came to the monster with every default its file leaves out (`onHit: []`, `damage: []`, a DC's `base: 0`,
   `repeatSave: false`, …) and each map's keys in the schema's order. `kotlin/testing/importer/oracle/spell-schema.ts`
@@ -835,14 +836,21 @@ the `--requires` rules.
   number, boolean, unknown, and the checks min and max length, greater and less than, inclusive or not, a safe integer
   and a pattern); `OldSpellSchema` reads a printing through it as the schema library does: a default filled where the
   key is missing, a key the object does not name refused, an optional key missing left out, a discriminated union
-  reading only the option its key names, any other the first option that reads, a number refused unless finite. The
-  two refinements written as code (creature types) are not data and not checked; the rules' reader has already read
-  the spell.
+  reading only the option its key names, any other the first option that reads, a number refused unless finite, and a
+  pattern read in JavaScript's flavour (`JsRegex`), so `$` is the end of the text, never before a last line break (a
+  class id with a line break after it is refused); a pattern with flags fails the read loudly, since none of the
+  schema's has any. The two refinements written as code (one on creature types, one the exhaustion check that a
+  change gives either levels or a clear) are not data and not checked; the rules' reader has already read the spell.
 - **The spell's file as written** (`writtenEntries`): `RulesRead` keeps no entry as its file writes it, and `SpellEntry`
   holds the played `Spell`, not the activation the spell book works on, so the plugins are read a second time with D&D's
   own reader wrapped to keep each item it reads, by id (a twin filled from the entry it plays as, as the reader is
   handed it), chosen as `RulesRead` chooses them (a world plugin required left out). Only `parse --kind monsters` reads
-  it. A `shortcut:` until `RulesRead` hands an entry as written (requested of the rules session).
+  it. A `shortcut:` until `RulesRead` hands an entry as written (requested of the rules session). It refuses loudly
+  (`parse` exits 1, each issue on the error stream): rules it cannot choose, content it cannot read, and any spell of
+  `RulesRead`'s ids with no entry as written, so a spellcaster never loses its spells unseen. It reads with
+  `DndSystem.DEFINITION`, not `RulesRead`'s own definition, which also declares the folders of kinds not played and is
+  private to `dnd-files`; so the one refusal it passes over is the content reader's "unknown content folder" for a
+  folder of `UNPLAYED_FOLDERS`, whose entries no spell needs.
 - **The rules' answers**: `doesSomething` and `scaleActivation` are IR10's, in `dnd-files`, over the value turned into
   the content's YAML value and back (`YamlValues.kt`).
 
@@ -853,6 +861,50 @@ Deliberate difference:
   reads today's content, which D&D's reader takes and the schema frozen at `ts-final` may not (a key or a value added
   since): dropping it would lose a spell the game plays. Its own defaults then come from D&D's
   reader when the draft is read. No srd52 spell is refused by the old schema today.
+
+Deliberate differences of the monster parser (slices 14 to 16), found by the review of `parse --kind monsters`: where
+the book and the oracle disagree, the book wins (`SpellListFidelityTest`, on invented stat blocks over invented spells
+read through `RulesSpells` with the rules' own answers):
+
+- **(a) A spell list's lines printed after the paragraph's closing tag are read.** A page can close the Spellcasting
+  list's paragraph after its first line and print "2/Day Each: …" and "1/Day Each: …" loose before the next heading.
+  The oracle read paragraphs only and lost those tiers. A loose run starting with a `<strong>` label right after a
+  `</p>`, up to the next block tag, is read as a paragraph of its own (`looseLinesWrapped`).
+- **(b) A listed spell left out is told.** A spell the rules hold but play none of (no activation), or whose
+  resolution does nothing in a fight, vanished with no note. It is now told among the notes, so the "Abilities not
+  automated" count holds it: "no combat use: X" when the rules mark the spell `outOfCombat`, else "not automated: X".
+  It is told only where the entry casts some other spell; an entry that casts none is already told whole by its
+  reader ("no combat use: Spellcasting", or the option's name), so nothing is counted twice. A name the rules hold no
+  spell for, a reaction spell listed where an action casts it, and a spell cast before the fight stay unnoted, as
+  before (a name read from prose can be no spell at all).
+- **(c) A cantrip grows with the caster level a stat block prints.** "A 9th-level spellcaster" casts Ray of Frost at
+  2d8, not 1d8: where the block prints the caster's level, a cantrip with a `cantrip.perTier` step is grown by the
+  rules' `scaleActivation` once for each tier the rules' `CantripTier` gives that level (5, 11, 17). A block that
+  prints no level casts the cantrip as written, as before.
+
+Tests of the fixes: `RulesSpellsTest` 17 (a null activation passed over for a later printing; an optional key written
+null, a list written as one word, each refused and kept as written; a value the schema takes as anything kept within a
+printing it reads; a class id with a line break after it refused), `WrittenEntriesTest` 5 (a twin kept filled from the
+spell it plays as, a folder of a kind not played passed over, rules that cannot be chosen, a spell file the reader
+refuses, a spell id with no entry as written), `SpellListFidelityTest` 3, and `ParseCommandTest`'s bestiary over rules
+and an srd that both print Fire Bolt, cast as the rules print it. The bestiary's expected notes carry (b)'s one note
+(the ember adept's Create or Destroy Water). importer-dnd: 320 tests.
+
+Mutation pass (`<scratchpad>/fixpm/mut/run.py`): 23 defects, 22 killed: the review's survivors W2 (twins not kept), C2
+(ids ranked backwards), O14, O15, O17, Y2 and Y5, and each new piece (the null activation, Java's `$`, each of the
+guard's three refusals, the loose lines, the notes never told, always told, or always told from a cast, each word of the
+notes, the cantrip not grown, the level not read, one tier only). One left alive: a pattern's flags ignored, since no
+pattern of the schema has any and the tests cannot change the schema's data. The review's other survivors (O4, O16,
+C3) were not part of this fix.
+
+**Books check after the fixes** (`<scratchpad>/fixpm/`, today's srd52 in a real folder, against the review's drafts
+over the same srd52 spells): 1,240 of the 1,514 drafts identical; 274 differ, on 15 pages, every one by (a), (b) or
+(c). 269 differ only by (b)'s notes (529 in all, 458 "no combat use" and 71 "not automated": Mage Hand, Prestidigitation,
+Plane Shift, Thaumaturgy, Teleport, Alter Self, Animate Dead, …). The baelnorn differs by (a): Dimension Door, Scrying
+and Clone cast from its 2/Day and 1/Day tiers, its text holding those lines, and (b)'s notes for the rest. Four Curse
+of Strahd casters differ by (c), only in the dice, beside (b)'s notes: Strahd's Ray of Frost 2d8 at 9th level,
+Ezmerelda's Fire Bolt 2d10 at 7th, and Baba Lysaga's Acid Splash 3d6 and Fire Bolt 3d10 and Madam Eva's Sacred Flame
+3d8 at 16th. Every other summary line is identical on every page.
 
 Tests: `RulesSpellsTest` (12) over invented printings (`monsters/printings.content.json`, beside the oracle's lookups
 in `printings.json`, made by `oracle/printings.ts`): the printing with an activation read with its defaults in the
@@ -914,7 +966,8 @@ refused by the oracle's loader):
 
 Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not automated`) identical on every page.
 
-Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 9, Chain Lightning 5, Dominate Beast 2), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
+Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
+may cast more than one of them), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
 
 ## Next
 
