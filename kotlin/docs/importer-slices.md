@@ -437,6 +437,16 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     pattern of the Kotlin importer compiles when its file loads, and the importer's, D&D's importer's and the fidelity
     tools' tests pass with it, as do the per-piece and stat block parity runs above, unchanged. A parser ported later
     with such a pattern is refused when its file loads, not read another way. Mutation pass: 14 of 14 killed.
+  - **Five more shapes refused** (the review of slices 14 to 16, books `audit/importer-review-14-16.md`, compared
+    30,000 random patterns with the flavour and found 89 accepted ones read apart): a count of two or more over a part
+    that can match nothing (Java does not go back into an earlier empty repetition, so `{0}` and `{1}` alone are
+    kept), a back reference to a repeated group or from inside its own group (the flavour clears a repeated group's
+    capture at each repetition and reverts one it backtracks out of), a capture inside a negative lookaround (one from
+    a failed attempt leaks in Java) or inside any lookbehind (the flavour reads a lookbehind right to left, greedily,
+    where Java tries the shortest first), and a `*`, `+` or `{n,}` inside a lookbehind (Java's lookbehind must have a
+    bound, and reads some without one apart). Each was the review's short case, written failing first
+    (`JsRegexDivergenceTest`). The 848 patterns scanned again: no real one newly refused, only slice 0's own edge cases.
+    The per-piece and stat block parity runs are unchanged.
 
 - The stat block itself, `monsters.ts` but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
   block's reader (`MonsterBlocks.kt`: the numbers, abilities and saves, the entries by section, the actions an entry's
@@ -445,17 +455,26 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   counts, ability rows, an entry's label and text, options folded under an entry, the played variant, a choice of
   damage types), the defences and Parry-shaped guards (`Defences.kt`), the traits the game plays (`Traits.kt`) and
   those that are areas (`AreaTraits.kt`), and the legendary and lair actions with teleports (`LegendaryActions.kt`).
-  A monster's spells come through a seam, `SpellBook` (`Spellcasting.kt`): which spell a name is and what it does as
-  an action (`spellAction`) and whether every spell an entry lists is one a fight never needs (`nothingToCast`), the
-  two parts that read the run's spells (R2) and the rules' own `doesSomething` and `scaleActivation` (R10). The rest
-  of spellcasting is here: the caster's numbers (`casterIn`), the lists and their uses (`spellcastingItems`,
+  A monster's spells read the run's content and the rules through a seam, `SpellRules`, holding only the three
+  things that do: the spell a name names, as the content holds it with its defaults (R2), and the rules' own
+  `doesSomething` and `scaleActivation` (R10). Everything else is ported: `SpellBook` makes a spell an action with the
+  monster's numbers (`spellAction`: the aside read, a spell cast before the fight or counted in the armour class left
+  out, one limited to a kind no creature type names refused, "level N version" cast higher where the spell's data says
+  how (more dice, targets or area, or the rules' scaling), the reaction gate, the DC and attack bonus written in, a
+  shape limited to some forms, a damage type chosen) and tells an entry with nothing to cast (`nothingToCast`); and
+  `Spellcasting.kt` reads the caster's numbers (`casterIn`), the lists and their uses (`spellcastingItems`,
   `spellcastingActions`) and a spell an entry casts (`castItems`, `castActions`). With no `SpellBook` a block's
   Spellcasting is not played, as the oracle does with no content loaded. Tested on an invented bestiary
-  (`kotlin/testing/importer/pages/ember-bestiary.html`) read with a fake `SpellBook` (`monsters/spells.json`), the
-  same fake run in the oracle, each block against the oracle's entry (`monsters/ember-bestiary.json`) and each entry's
-  draft text against the oracle's YAML (`ember-bestiary.yaml`, its references back included); and invented traits
-  (`monsters/traits.json`) read as areas and as passives. The scratch copy of the oracle exports the area reader,
-  which it keeps private. Mutation pass: all 69 planted defects killed, six of them in a second form after the
+  (`kotlin/testing/importer/pages/ember-bestiary.html`) and invented casts (`monsters/casts.json`), read from invented
+  spells in the content's own shape (`monsters/spell-content.json`) by the oracle's own spell code, the rules' answers
+  to each question it asked recorded beside them (`ember-bestiary.rules.json`, `casts.rules.json`) and given back by
+  the Kotlin tests' fake rules; each block against the oracle's entry (`monsters/ember-bestiary.json`), each entry's
+  draft text against the oracle's YAML (`ember-bestiary.yaml`, its references back included), each cast against
+  `casts.read.json`; and invented traits (`monsters/traits.json`) read as areas and as passives. The instrumented copy
+  of the oracle that makes these is kept in `kotlin/testing/importer/oracle/` (`instrument.patch` and its scripts),
+  and regenerates every fixture byte for byte. The spell book's mutation pass: 31 of 32 killed (one in a second form
+  after the compiler refused the first), the survivor equivalent (a slot-only or duration step and a flat one both
+  call the rules' scaling with the same arguments). Mutation pass: all 69 planted defects killed, six of them in a second form after the
   first was refused by the compiler (a dropped check a later line needs, or a value left unread); the first run left 23
   alive, each a branch the bestiary did not reach, which it now does (an older spellcaster with slots, a spellcaster
   with nothing to cast, heads counted from a trait, a familiar worded after its caster, a numbered line folded into its
@@ -472,8 +491,35 @@ calls them: all identical once the save's area was written for the empty check (
 each call the oracle made into its spells' data recorded and answered at `SpellBook` (3,148 calls, every one used in
 order, each handed the same spell, use (cost, uses per day, resource, recharge) and caster's numbers (DC, attack
 bonus, modifier) as the oracle's, and each check for nothing to cast the same list): all 1,515 entries and their notes
-identical as values, and all 1,515 identical as the YAML their drafts print, anchors included. The comparison is of values, not of
+identical as values, and all 1,515 identical as the YAML their drafts print, anchors included. Run again once the seam
+was narrowed to `SpellRules`, with the spells made actions by the Kotlin spell book itself and only the content's and
+the rules' answers recorded (2,690 spells looked up, 2,180 resolutions judged, 125 activations scaled, each asked with
+the same arguments as the oracle's and every one used): all 1,515 identical again, as values and as YAML. The comparison is of values, not of
 YAML bytes: a value an entry places twice (an anchor in the draft) is checked when the monsters folder's drafts are.
+
+### The review of slices 14 to 16, fixed
+
+Books `audit/importer-review-14-16.md`. Beside the five shapes JsRegex now refuses and the narrowed seam above:
+
+- **Deliberate difference: a block whose ability scores are not all numbers is left out.** The oracle reads a block
+  whose Dexterity is a dash and that prints no Initiative with NaN for both, and the Kotlin port threw writing the
+  fallback initiative, losing the whole page. Neither copies the NaN now: the block is no monster, as one with no armour
+  class is, and the page's other monsters read as ever (`MalformedBlocksTest`, `pages/ember-oddities.html` beside the
+  oracle's reading in `monsters/ember-oddities.json`). No saved page has such a block.
+- The reactions reader reads its numbers as the other readers do (`toDouble`), so a number past 2^31 − 1 reads as the
+  oracle's `Number` does instead of throwing.
+- A target clause replaced in a save's scope expands `$&`, `` $` ``, `$'` and `$$` as the oracle's string replace does
+  (`replacedOnce`, `ReplacedOnceTest`, its cases from Node).
+- `jsNumber` reads `Infinity` with its sign and unsigned `0x`, `0b` and `0o` integers as JavaScript's `Number` does
+  (`JsNumberTest`, its cases from Node).
+- `parse monsters` is refused by name, exit 2, saying it needs the run's spells (`ImportCommandLineTest`); `parse` of
+  any other kind is refused as not ported yet.
+- The test floors count test methods, and most of the parser's tests read many fixture entries in one: a guard
+  (`FixtureCoverageTest`) pins each fixture's count, checks each entry has the oracle's read, and checks each is named
+  by a test that reads it.
+- The instrumented oracle behind the fixtures is committed (`kotlin/testing/importer/oracle/`), so they stay
+  regenerable once the TypeScript is gone; a fresh worktree at `ts-final` with its patch applied regenerates every one
+  of them byte for byte.
 
 ## Next
 
@@ -481,8 +527,7 @@ YAML bytes: a value an entry places twice (an anchor in the draft) is checked wh
   world step (11) on R9's library members and R2.
 - Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
   the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
-- `parse monsters` waits on a real `SpellBook`, the spell lookup over the run's content with its defaults (R2) and
-  the rules' `doesSomething` and `scaleActivation` (R10): wired with none, every spellcaster's draft would lose its
-  spells. The rest of the parse command (reading `--requires`, `--library`) comes with it.
-- The monster parser's `SpellBook` over the run's content (R2, R10), then `parse monsters`, the monsters folder's parity
-  run through the command, and its validator.
+- `parse monsters` waits on real `SpellRules`: the spell lookup over the run's content with its defaults (R2) and the
+  rules' `doesSomething` and `scaleActivation` (R10). Wired with none, every spellcaster's draft would lose its spells.
+  The rest of the parse command (reading `--requires`, `--library`) comes with it, then the monsters folder's parity
+  run through the command.

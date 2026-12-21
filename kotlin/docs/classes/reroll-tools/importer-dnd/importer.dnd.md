@@ -175,9 +175,14 @@ classDiagram
         +text: String
     }
     class `SpellBook` {
+        +nothingToCast(items: List#lt;String#gt;) Boolean
+        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;) Value.Mapping?
+    }
+    class `SpellRules` {
         <<interface>>
-        +nothingToCast(items: List#lt;String#gt;)* Boolean
-        +spellAction(item: String, use: SpellUse, caster: Caster, notes: List#lt;String#gt;)* Value.Mapping?
+        +doesSomething(resolution: Value.Mapping)* Boolean
+        +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double)* Value.Mapping
+        +spell(name: String)* Value.Mapping?
     }
     class `SpellUse` {
         +cost: List#lt;Value#gt;
@@ -195,4 +200,5 @@ classDiagram
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
     `LinkRef` --> `Rel` : rel
     `Readers` --> `ActionReader` : attack, save
+    `SpellBook` --> `SpellRules` : rules
 ```
