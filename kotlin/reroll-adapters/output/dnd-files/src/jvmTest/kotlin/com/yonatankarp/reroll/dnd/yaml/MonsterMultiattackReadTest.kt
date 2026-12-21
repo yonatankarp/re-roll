@@ -19,6 +19,14 @@ private const val A_ROLLED_RAKE = "{ name: Rake, recharge: 5, rolled: true, acti
 private const val A_FIRE_BOLT = "{ name: Fire Bolt, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, " +
     "resolution: { kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }"
 
+// A Ray Volley, which costs the action and shoots three rays, each picked by a roll among the stat block's rays.
+private const val RAY_VOLLEY = "{ name: Ray Volley, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, " +
+    "resolution: { kind: automatic, damage: [], effects: [{ kind: randomAction, of: [Dread Ray], times: 3 }] } } }"
+
+// A Dread Ray, a save rolled only when the Ray Volley picks it.
+private const val A_RAY = "{ name: Dread Ray, rolled: true, activation: { cost: [], targeting: { creatures: 1, range: 120, side: enemy }, " +
+    "resolution: { kind: save, ability: wis, dc: { base: 16 }, onFail: [{ kind: applyCondition, condition: frightened, duration: { minutes: 1 } }] } } }"
+
 private fun routinesOf(multiattack: Int, sentence: String, vararg actions: String) =
     aMonsterWith("multiattack: $multiattack, actions: [${actions.joinToString()}], text: 'Actions Multiattack. The x makes $sentence Claw. x'")
         .monster.stats().routines
@@ -55,6 +63,23 @@ class MonsterMultiattackReadTest {
 
         // When
         val actual = routinesOf(2, "one Claw attack and one Rake attack.", A_CLAW, A_ROLLED_RAKE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ray volley used three times joins no routine that would make nine rays`() {
+        // Given: the count of uses of an action that makes three rays itself; until that action plays and a routine
+        // counts it once, it joins no routine, and the Bite is made once
+        val eye = aMonsterWith(
+            "multiattack: 1, actions: [$A_BITE, $RAY_VOLLEY, $A_RAY], text: 'Actions Multiattack. The eye uses Ray Volley three times. Bite. x'",
+        )
+        val bite: KnownAction.Id = KnownAction.Id.Printed(0)
+        val expected = mapOf(bite to listOf(bite))
+
+        // When
+        val actual = eye.monster.stats().routines
 
         // Then
         assertEquals(expected, actual)

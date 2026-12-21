@@ -23,10 +23,10 @@ class MatcherTest {
     @Test
     fun `a wrapper label and a plural give looser keys`() {
         // Given
-        val expected = listOf(listOf("aasimar-trait", "aasimar"), listOf("high-elf"), listOf("pixy"))
+        val expected = listOf(listOf("goliath-trait", "goliath"), listOf("high-elf"), listOf("glimmerfly"))
 
         // When
-        val actual = listOf("Aasimar Traits", "High Elves", "Pixies").map { Variants.of(it).loose }
+        val actual = listOf("Goliath Traits", "High Elves", "Glimmerflies").map { Variants.of(it).loose }
 
         // Then
         assertEquals(expected, actual)
@@ -35,10 +35,10 @@ class MatcherTest {
     @Test
     fun `a heading as printed matches the entity of that whole name before a shorter one`() {
         // Given
-        val expected = "mm:monster/yuan-ti-malison-type-1"
+        val expected = "mm:monster/ash-kin-stalker-type-1"
 
         // When
-        val actual = index.match("Yuan-ti Malison (Type 1)", aScope("mm"))?.id
+        val actual = index.match("Ash-kin Stalker (Type 1)", aScope("mm"))?.id
 
         // Then
         assertEquals(expected, actual)
@@ -48,10 +48,10 @@ class MatcherTest {
     fun `wrapper labels prices and level labels are stripped and a plural matches its singular`() {
         // Given
         val headings = listOf(
-            "Aasimar Traits" to null, "Bard Spell List" to null, "Barbarian Class Features" to null,
+            "Goliath Traits" to null, "Bard Spell List" to null, "Barbarian Class Features" to null,
             "Level 3: Rage" to null, "Acid (25 GP)" to null, "High Elves" to listOf("species"),
         )
-        val expected = listOf("hb:species/aasimar", "hb:class/bard", null, "hb:feature/barbarian-rage", "hb:item/acid", "hb:species/elf-high-elf-lineage")
+        val expected = listOf("hb:species/goliath", "hb:class/bard", null, "hb:feature/barbarian-rage", "hb:item/acid", "hb:species/elf-high-elf-lineage")
 
         // When
         val actual = headings.map { (heading, kinds) -> index.match(heading, aScope("hb", kinds))?.id }
