@@ -7344,7 +7344,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 4d8 + 2 while not Bloodied are left out (weaker)
     - name: Swarm of Grasping Hands
       activation:
         cost:
@@ -7365,6 +7364,15 @@
                   base: 2
                   add: []
               type: necrotic
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 4d8
+                  bonus:
+                    base: 2
+                    add: []
+                type: necrotic
           onHit:
             - kind: applyCondition
               condition: prone
@@ -36091,7 +36099,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36109,6 +36116,12 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -36184,7 +36197,6 @@
   initiative: 1
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 + 1 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36205,6 +36217,15 @@
                   base: 1
                   add: []
               type: poison
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                  bonus:
+                    base: 1
+                    add: []
+                type: poison
           onHit: []
           onMiss: []
   text: |-
@@ -36281,7 +36302,6 @@
   initiative: 3
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 + 3 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36302,6 +36322,15 @@
                   base: 3
                   add: []
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                  bonus:
+                    base: 3
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -36379,7 +36408,6 @@
   initiative: 0
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36397,6 +36425,12 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 2d4
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
@@ -36472,7 +36506,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 1d6 + 2 while not Bloodied are left out (weaker)
     - name: Beaks
       activation:
         cost:
@@ -36490,6 +36523,15 @@
             - amount:
                 dice: 1d4
               type: piercing
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 1d6
+                  bonus:
+                    base: 2
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
     - name: Cacophony
@@ -36592,7 +36634,6 @@
   initiative: 4
   multiattack: 1
   actions:
-    # shortcut: alt-damage: full dice 1d8 + 4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36616,6 +36657,15 @@
             - amount:
                 dice: 3d6
               type: poison
+          altDamage:
+            when: notBloodied
+            damage:
+              - amount:
+                  dice: 1d8
+                  bonus:
+                    base: 4
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
   text: |-
