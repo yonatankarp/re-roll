@@ -62,9 +62,9 @@ class SubclassesTest {
     }
 
     @Test
-    fun `an older editions subclass one only some species take and spellcasting of its own are not played yet`() {
+    fun `one only some species take and spellcasting of its own are not played yet and its edition is not told`() {
         // Given
-        val expected = listOf("edition", "requires", "spellcasting").map { NotPlayedYet(it, it) }
+        val expected = listOf("requires", "spellcasting").map { NotPlayedYet(it, it) }
 
         // When
         val actual = readOf<SubclassEntry>(

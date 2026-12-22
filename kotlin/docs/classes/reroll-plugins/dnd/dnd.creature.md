@@ -16,6 +16,15 @@ classDiagram
         +seesInvisibleAt(feet: Int) Boolean
         +truesight: Int
     }
+    class `Size` {
+        <<enum>>
+        Tiny
+        Small
+        Medium
+        Large
+        Huge
+        Gargantuan
+    }
     class `Stats` {
         +abilities: AbilityScores
         +actions: List#lt;KnownAction#gt;

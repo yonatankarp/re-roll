@@ -14,8 +14,9 @@ private val CATEGORIES = mapOf(
 
 /**
  * A feat read from its file: its name, its category, the features it grants and what it asks as it is taken; a choice
- * of spells marks it as one that teaches spells, picked between scenes, and is itself not played here. A category of
- * another setting's feats, its Ability Score Increase and its prerequisites are not played yet.
+ * of spells marks it as one that teaches spells, picked between scenes, and is itself not played here. Its Ability Score
+ * Increase and what it requires are kept to be read, and play nothing yet. A category of another setting's feats and
+ * the rest of its prerequisites are not played yet.
  */
 internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -26,9 +27,15 @@ internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
     val teachesSpells = asksSpells(written("choices"))
     val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
     val ownRules = asks(written("choices")) || has("abilityIncrease")
-    notPlayed("abilityIncrease", "requires", "prerequisite", "spellAbility")
+    // shortcut: a feat's Ability Score Increase and what it requires are kept but not played; upgrade with #238 D44.
+    val abilityIncrease = optional("abilityIncrease", Values.list(Values.oneOf(Words.abilities), atLeastOne = true)).orEmpty()
+    val requires = optional("requires", Values.list(Values.contentId, atLeastOne = true)).orEmpty()
+    notPlayed("prerequisite", "spellAbility")
     if (id != null && name != null && text != null) {
-        FeatEntry(id, replaces, name, category, grants, questions, teachesSpells, text, ownRules)
+        FeatEntry(
+            id, replaces, name, category, grants, questions, teachesSpells, text, ownRules,
+            abilityIncrease.toSet(), requires,
+        )
     } else {
         null
     }
