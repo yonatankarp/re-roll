@@ -81,4 +81,16 @@ class ContagionReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a contagion's save written wrong is told at its place`() {
+        // Given
+        val expected = listOf("dnd5.5e:contagion.save.ability: must be one of \"str\", \"dex\", \"con\", \"int\", \"wis\", \"cha\"")
+
+        // When
+        val actual = exposingTo("{ disease: 'a:disease/grime-rot', save: { ability: luck, dc: 10 } }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

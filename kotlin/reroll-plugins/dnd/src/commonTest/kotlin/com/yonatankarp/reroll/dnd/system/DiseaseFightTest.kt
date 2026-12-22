@@ -308,4 +308,17 @@ class HamperedRestTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a success with no Exhaustion left takes none away, and cures one that ends at none`() {
+        // Given
+        val sick = aSickFighter(0, infected(FILTH_FEVER))
+        val expected = listOf(conSave(9, 13, 11), cured(FILTH_FEVER))
+
+        // When
+        val actual = sick.fought(9).first
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
