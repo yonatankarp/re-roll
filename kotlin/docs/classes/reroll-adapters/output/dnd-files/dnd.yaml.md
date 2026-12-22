@@ -676,6 +676,7 @@ classDiagram
         +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
         +spellSchools: List#lt;String#gt;
+        +unplayedSizes: Set#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
