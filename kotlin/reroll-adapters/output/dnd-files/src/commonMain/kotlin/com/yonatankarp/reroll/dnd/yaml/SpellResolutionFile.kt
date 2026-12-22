@@ -39,8 +39,9 @@ private val HALF = mapOf("half" to true)
 /**
  * A spell's resolution, by its `kind`: a spell attack, a save against the spell save DC, or effects landing without a
  * roll. What a hit or a failed save leaves besides beyond what the rules play of it ([ON_HIT], [SAVE_RIDER]), what a
- * successful save leaves, a miss's effects, and the creatures that save otherwise are told and left off, and the spell
- * plays without them; any other piece is told, and it does not play.
+ * successful save leaves, and a miss's effects are told and left off, and the spell plays without them; so are the
+ * creatures that save otherwise to their cost ([EDGE]), while those spared an affliction's save succeed without a roll;
+ * any other piece is told, and it does not play.
  */
 internal val SPELL_RESOLUTION: Reads<SpellResolved> = kinded(
     mapOf(
@@ -100,10 +101,7 @@ private fun Keys.save(): SpellResolved? {
     val dc = required("dc", Values.checked(FORMULA))
     val damage = if (has("damage")) required("damage", every(DICE_DAMAGE)) else emptyList()
     val halved = optional("onSuccessDamage", Values.oneOf(mapOf("none" to false, "half" to true), setOf("full")))
-    // shortcut: creatures that save otherwise (Sleep's elves, constructs and undead) are told and the spell plays as
-    // if they saved as any other; Sleep is the wizard pregen's, so keeping the spell from playing would refuse the
-    // pregen and every adventure offering it. Played properly with saves' edges.
-    notPlayed("edges")
+    val edges = optional("edges", Values.list(EDGE)).orEmpty()
     val other = tells {
         // What a success does besides, when it does anything.
         notPlayed("onSuccess")
@@ -126,12 +124,16 @@ private fun Keys.save(): SpellResolved? {
     val afflicted = failures?.filterIsInstance<Afflicted>()
     // Ground roughened with no condition given is no affliction.
     if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty()) tellAt("onFail", "onFail")
-    val afflicts = afflicted?.let { afflictionOf(it) }
+    val spared = edges.mapNotNull { it.spares }
+    // Creatures spared a save are played only where the failure afflicts; elsewhere they would take what it does.
+    if (spared.isNotEmpty() && afflicted == null) tellAt("edges", "edges")
+    val afflicts = afflicted?.let { afflictionOf(it, spared) }
+    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || afflicted != null)
     val zones = failures.orEmpty().filterIsInstance<RoughZone>()
     if (zones.size > 1) tellAt("onFail", "onFail")
     val readOnSuccess = halved != null || !has("onSuccessDamage")
     return when {
-        ability == null || dc == null || damage == null || !readOnSuccess || other -> null
+        ability == null || dc == null || damage == null || !readOnSuccess || other || !fair -> null
         damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
         damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
             ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }
@@ -157,4 +159,28 @@ private fun Keys.automatic(): SpellResolved? {
         else -> tellAt("damage", "damage")
     }
     return gift?.let(SpellResolved::Automatic)
+}
+
+/**
+ * How the save goes otherwise for creatures of some types or peoples, as `creatureTypes` names them: those it [spares]
+ * succeed without a roll. Any other edge is told, and it [favoursTheTarget] where leaving it off would play the spell
+ * stronger than printed (a success, Advantage, or no save at all), which keeps the spell from playing; one that only
+ * hampers the target (a failure, Disadvantage) is left off, and the spell plays weaker.
+ */
+private class Edge(val spares: Spared?, val favoursTheTarget: Boolean)
+
+private val TOWARD_THE_TARGET = setOf("succeed", "advantage", "immune")
+
+private val EDGE: Reads<Edge> = Keys.map {
+    val words = optional("creatureTypes", Values.list(Values.words, atLeastOne = true))
+    val succeeds = required("roll", Values.oneOf(mapOf("succeed" to Unit), setOf("fail", "advantage", "disadvantage", "immune")))
+    val other = tells {
+        notPlayed("minSize", "maxScore", "immuneTo")
+        notPlayedWhenTrue("charmedByCaster")
+    }
+    val spares = words?.takeIf { succeeds != null && !other }?.let { written ->
+        Spared(written.mapNotNull(Words.creatureTypes::get).toSet(), written.filterNot(Words.creatureTypes::containsKey).toSet())
+    }
+    if (succeeds != null && spares == null && !other) tellWhole("edges")
+    Edge(spares, spares == null && writtenText("roll") in TOWARD_THE_TARGET)
 }

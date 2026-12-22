@@ -45,7 +45,7 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private fun speciesOf(entry: SpeciesEntry): Species? {
         val traits = entry.traits.map { shelf.feature(it, entry.id) ?: return null }
         val choices = originChoices(entry.questions, shelf, feats, entry.id) ?: return null
-        return Species(entry.id, entry.speed, traits, choices)
+        return Species(entry.id, entry.speed, traits, choices, entry.creatureType)
     }
 
     private fun backgroundOf(entry: BackgroundEntry): Background? {

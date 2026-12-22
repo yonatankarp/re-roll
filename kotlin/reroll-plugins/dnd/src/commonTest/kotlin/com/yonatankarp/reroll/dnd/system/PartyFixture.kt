@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.damage.damageResponse
@@ -127,10 +128,14 @@ val GHOST = testMonster("ghost")
 /** A goblin warrior with Resistance to Radiant damage, under `test:monster/bright`. */
 val BRIGHT = testMonster("bright")
 
-/** A goblin warrior made up with [actions] and [defences]. */
+/** A goblin warrior with Undead for its creature type, under `test:monster/undead-swordsman`. */
+val UNDEAD_SWORDSMAN = testMonster("undead-swordsman")
+
+/** A goblin warrior made up with [actions], [defences] and its [creatureType]. */
 private fun aGoblinWarriorWith(
     actions: List<Monster.Action>,
     defences: DamageResponse = DamageResponse.None,
+    creatureType: CreatureType = CreatureType.Fey,
 ) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, actions, null,
     initiative = 2,
@@ -138,7 +143,7 @@ private fun aGoblinWarriorWith(
     damageResponse = defences,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = creatureType,
 )
 
 private val A_SCIMITAR = action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))
@@ -148,6 +153,7 @@ private val A_SHORTBOW = action("Shortbow", 4, 80, printed("1d6", 2, DamageType.
 /** The goblins made up for the party's fights. */
 private val PARTY_GOBLINS = mapOf(
     SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR)),
+    UNDEAD_SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR), creatureType = CreatureType.Undead),
     HARMLESS to aGoblinWarriorWith(emptyList()),
     BRIGHT to aGoblinWarriorWith(listOf(A_SCIMITAR, A_SHORTBOW), damageResponse(resistances = setOf(DamageType.Radiant))),
     GHOST to aGoblinWarriorWith(

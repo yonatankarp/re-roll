@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -313,7 +314,8 @@ class Spell(
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
                  * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
-                 * that one either.
+                 * that one either. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
+                 * (its species, by the name of its id), succeeds on the save without a roll.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -323,10 +325,16 @@ class Spell(
                     val savesOnDamage: Boolean = false,
                     val breaksFree: Skill? = null,
                     immuneWith: Map<Condition, Condition> = emptyMap(),
+                    sparedTypes: Set<CreatureType> = emptySet(),
+                    sparedPeoples: Set<String> = emptySet(),
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
                     val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
+
+                    val sparedTypes: Set<CreatureType> = sparedTypes.toSet()
+
+                    val sparedPeoples: Set<String> = sparedPeoples.toSet()
 
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
@@ -339,10 +347,11 @@ class Spell(
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
-                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith
+                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
+                        other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith).hashCode()
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */

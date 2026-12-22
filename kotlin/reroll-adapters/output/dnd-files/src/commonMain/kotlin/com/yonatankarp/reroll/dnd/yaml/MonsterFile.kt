@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -88,7 +89,7 @@ private val SPEEDS: Reads<Unit> = Keys.map {
 }
 
 // A creature type, written in any case.
-private val CREATURE_TYPE: Reads<Monster.CreatureType> = { value, at, found ->
+internal val CREATURE_TYPE: Reads<CreatureType> = { value, at, found ->
     Values.text(value, at, found)?.let { written ->
         Words.creatureTypes[written.lowercase()]
             ?: null.also { found.flaws += Flaw(at, Problem.NotOneOf(Words.creatureTypes.keys.toList())) }

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -41,7 +42,7 @@ private val SLOWPOKE = Monster(
     15, 4, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, emptyList(), null, initiative = -1, speed = 30,
     damageResponse = DamageResponse.None, advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 private val SLOWPOKE_ID = requireNotNull(ContentId.parse("test:monster/slowpoke"))
 

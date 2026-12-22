@@ -2,13 +2,13 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
-import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -129,27 +129,6 @@ class Monster(
         val content: ContentId get() = id
 
         override fun toString(): String = id.toString()
-    }
-
-    /**
-     * The kind of creature a stat block is, with the skill a Study of it checks: Arcana for the magical and the
-     * unnatural, Nature for beasts, oozes and plants, Religion for the divine and the dead, and History for the rest.
-     */
-    enum class CreatureType(val studiedWith: Skill) {
-        Aberration(Skill.Arcana),
-        Beast(Skill.Nature),
-        Celestial(Skill.Religion),
-        Construct(Skill.Arcana),
-        Dragon(Skill.Arcana),
-        Elemental(Skill.Arcana),
-        Fey(Skill.Arcana),
-        Fiend(Skill.Religion),
-        Giant(Skill.History),
-        Humanoid(Skill.History),
-        Monstrosity(Skill.Arcana),
-        Ooze(Skill.Nature),
-        Plant(Skill.Nature),
-        Undead(Skill.Religion),
     }
 
     /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */

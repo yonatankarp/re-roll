@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -80,7 +81,7 @@ val IRONCLAD = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 /**
@@ -92,7 +93,7 @@ private fun aGoblinWarriorWith(
     response: DamageResponse = DamageResponse.None,
     hp: Int = 10,
     damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
-    creatureType: Monster.CreatureType? = Monster.CreatureType.Fey,
+    creatureType: CreatureType? = CreatureType.Fey,
     saves: Set<Ability> = emptySet(),
     stabilizes: Boolean = false,
 ) = Monster(
@@ -136,6 +137,7 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
+    "undead" to aGoblinWarriorWith(creatureType = CreatureType.Undead),
     "radiant-or-slashing" to aGoblinWarriorWith(
         damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
     ),

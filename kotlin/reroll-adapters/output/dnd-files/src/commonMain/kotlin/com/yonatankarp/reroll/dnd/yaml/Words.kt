@@ -4,10 +4,10 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.monster.Monster
 
 /** The words the content writes for the rules' closed sets, each set in the order the content lists it. */
 internal object Words {
@@ -33,7 +33,7 @@ internal object Words {
     /** The sizes of a creature, smallest first. */
     val sizes: List<String> = listOf("tiny", "small", "medium", "large", "huge", "gargantuan")
 
-    val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
+    val creatureTypes: Map<String, CreatureType> = CreatureType.entries.associateBy { it.name.lowercase() }
 
     val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
 
