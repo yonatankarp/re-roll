@@ -277,15 +277,6 @@ classDiagram
         +label: String
         +text: String
     }
-    class `Written` {
-        <<sealed interface>>
-    }
-    class `Written.Read` {
-        +entries: Map#lt;ContentId, Yaml.Mapping#gt;
-    }
-    class `Written.Refused` {
-        +issues: List#lt;Issue#gt;
-    }
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Read`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Refused`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
@@ -294,8 +285,6 @@ classDiagram
     `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
     `SpellRules` <|.. `RulesSpells`
-    `Written` <|.. `Written.Read`
-    `Written` <|.. `Written.Refused`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures

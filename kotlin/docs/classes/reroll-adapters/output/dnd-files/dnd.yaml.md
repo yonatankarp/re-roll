@@ -264,6 +264,13 @@ classDiagram
     class `Given.Roll` {
         +bonus: RollBonus
     }
+    class `GlossaryTerm` {
+        <<data>>
+        +books: List#lt;String#gt;?
+        +entity: String
+        +id: String
+        +words: List#lt;String#gt;
+    }
     class `Gold` {
         <<object>>
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;

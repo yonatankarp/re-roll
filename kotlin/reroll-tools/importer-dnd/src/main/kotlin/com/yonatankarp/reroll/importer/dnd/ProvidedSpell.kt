@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.importer.dnd
 
-import com.yonatankarp.reroll.dnd.yaml.DndWords
 import com.yonatankarp.reroll.importer.draft.Checked
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
@@ -55,7 +54,7 @@ internal fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Ch
         return Checked.Rejected(listOfNotNull(inner, Checked.Problem("An encoding needs its targeting and resolution."), outer))
     }
     val probe = probeOf(slug, facts, encoding)
-    val unread = creatureTypeProblems(encoding, "encoding") + toldInFormat(refusalsOf(SPELLS, probe), probe, baseRules(facts.description))
+    val unread = toldInFormat(refusalsOf(SPELLS, probe), probe, baseRules(facts.description))
     if (unread.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + unread.map(Checked::Problem))
     val shaped = shapedEncoding(probe, encoding)
     val problems = listOfNotNull(inner, outer) +
@@ -93,20 +92,6 @@ private fun toldInFormat(refusals: List<String>, probe: Value.Mapping, descripti
         steps.first() in ENCODED -> "encoding.$refusal"
         else -> refusal
     }
-}
-
-// Each creature type under [value] that is not one of the rules' own, at its [path], as the format's schema refused it.
-private fun creatureTypeProblems(value: Value?, path: String): List<String> = when (value) {
-    is Value.Sequence -> value.items.flatMapIndexed { index, item -> creatureTypeProblems(item, "$path.$index") }
-    is Value.Mapping -> value.entries.flatMap { (key, child) ->
-        if (key == "creatureTypes" && child is Value.Sequence) {
-            child.items.withIndex().filter { (_, type) -> type is Value.Text && type.text !in DndWords.creatureTypes }
-                .map { (index) -> "$path.$key.$index: must be a lowercase creature type" }
-        } else {
-            creatureTypeProblems(child, "$path.$key")
-        }
-    }
-    else -> emptyList()
 }
 
 // The encoding as the format's first drafts were written: every default its schema fills and each map's keys in the

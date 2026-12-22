@@ -9164,8 +9164,10 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
 #322 (queue #238, split out of RQ6, #304). `monster/MultiattackRoutines.kt` only; no engine change, saves untouched.
 - Rule (the stat blocks' own Multiattack sentences): an attack named as the alternative to a counted one, in a count
   over names joined by "or" ("one Claw or Sting attack", "two Claw, Spear, or Longbow attacks"), is made in place of
-  that one counted attack: the canoloth's routine (one attack of a two-name alternative, then one Claw) chosen by Tongue is Tongue,
-  Claw (was Tongue, Tongue); the tlincalli's Spiked Chain is Spiked Chain, Sting (was twice); the drow house captain's
+  that one counted attack: `monsters-of-the-multiverse:monster/canoloth`'s routine (one attack of a two-name alternative, then one Claw) chosen
+  by the alternative's second attack is that attack, then Claw (was that attack twice);
+  `monsters-of-the-multiverse:monster/tlincalli`'s, chosen by its alternative's second attack, is that attack, then
+  Sting (was that attack twice); `monsters-of-the-multiverse:monster/drow-house-captain`'s
   routine (two Scimitar attacks, then one attack of a two-name alternative) chosen by Hand Crossbow is Scimitar, Scimitar, Hand
   Crossbow (was Hand Crossbow as often as the count). The counted attack is the name the count stands in front of,
   wherever it is printed. Where the alternative shares the only count ("two A or B attacks"), the
@@ -9183,10 +9185,10 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   `cases.py`, `cases.out`).
 - Census, the port over every stat block of shipped srd52 and of the books at origin/main 009f87b7 (947 with a
   Multiattack sentence and a count; `census.out`): shipped srd52, none changes, so `MonstersTest` and the other census
-  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the canoloth's
-  Tongue, the tlincalli's Spiked Chain and the drow house captain's Hand Crossbow, as above (the captain's count is 1
-  in the data, so its Hand Crossbow went from once to Scimitar, Scimitar, Hand Crossbow), and Krik'thir the
-  Gatewatcher's routine, a Bite named with "a" before two Claws (count 2; "a" is no count word, so its Bite is named beside
+  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the three above,
+  `monsters-of-the-multiverse:monster/canoloth`, `monsters-of-the-multiverse:monster/tlincalli` and
+  `monsters-of-the-multiverse:monster/drow-house-captain` (the last's count is 1 in the data, so its Hand Crossbow went
+  from once to Scimitar, Scimitar, Hand Crossbow), and `world-of-warcraft:monster/krik-thir-the-gatewatcher`'s routine, a Bite named with "a" before two Claws (count 2; "a" is no count word, so its Bite is named beside
   a full count): Bite and Claw were Bite, Bite and Claw, Claw; both are now Claw, Claw, Bite, as printed. The vampire's
   and vampire spawn's Bite is a save, read as told, so it joins no routine and their routines are unchanged.
 - Tests: `MultiattackRoutinesTest` (13 to 18, 5 new: an alternative to the first counted attack; the counted attack
@@ -9423,6 +9425,28 @@ engine, kernel or content-yaml change, saves untouched.
   `vs` guard).
 - Owed: the type-or-people lists above, checked against the creature types and the run's species once a reader reads
   them. Once this is on main the importer's interim creature-type check in importer-dnd can go (books session).
+
+**IR4: the rules glossary's terms, books and folders, public and typed (2026-12-22).** From #301 (queue #238), for the
+books session's importer slice 7 `glossary` command. `dnd-files` only (`Glossary.kt`, `UnplayedFolders.kt`); no
+engine, kernel, content-yaml, importer or data change, saves untouched.
+- Where: `dnd-files` (`com.yonatankarp.reroll.dnd.yaml`), not the plugin. The folders are file layout, which is the
+  reader's; a term's words are the English the game writes, and the rules are name-free; and a term ties those words to
+  a book's glossary entity, which is what the importer and the reader of a book's files need. The importer already
+  depends on `dnd-files`.
+- `GlossaryTerm(id, entity, words, books)`: 115 terms in `GLOSSARY_TERMS`, each with its entity without the book
+  (`condition/prone`), the words the game's text uses for it, and its own books or none (only the fourteen creature
+  types have any, the Monster Manual). The table is the old game's term for term, emitted by a scratch script from its
+  data and pinned whole by a digest of every id, entity, book and word in order, plus counts per family (14
+  conditions, 13 damage types, 12 actions, 7 masteries, 6 properties, 31 rules terms, 14 creature types, 18 skills)
+  and ten exact entries. A doubled word (`Temp HP` in temporary hit points) is kept as it was.
+- `GLOSSARY_BOOKS`: phb, dmg, basic-rules, srd52, best first. `GLOSSARY_KINDS`: the ten glossary folders with their
+  kinds, one source; `UNPLAYED_KINDS` takes nine of them from it, all but `conditions`, which the rules read.
+- No Kotlin copy existed to fold in, and the view has no tooltip words yet: when it explains terms it can read
+  `GLOSSARY_TERMS`' words and entities rather than keep its own.
+- Tests: `GlossaryTest` (9). Mutation (`<scratchpad>/s301-impl/mutants.py`, `mutants.log`): a control and 28 mutants
+  (25 in `Glossary.kt`, 3 in `UnplayedFolders.kt`), each alone, kills counted in `GlossaryTest`; the control survived
+  and all 28 were killed.
+- Owed: none in this slice; the importer's `glossary` command (books session) reads these.
 
 **#331: an attack whose target dropped goes only to a foe it reaches, or is lost (2026-12-22).** From #331 (queue
 #238), found by #306 part 1's validator. `system/AttackRoll.kt` only; no engine, kernel, content-yaml, view or save
