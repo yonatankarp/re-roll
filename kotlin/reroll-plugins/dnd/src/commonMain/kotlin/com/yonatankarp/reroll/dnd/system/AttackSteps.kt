@@ -119,7 +119,7 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     }
     // Keeping Concentration through the hit comes before the hit's mastery.
     val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
-    // The orb leaps on of the type it dealt here.
+    // The orb leaps on with the type it dealt here.
     val type = frame.type ?: state.actors.getValue(frame.attacker).typeAgainst(frame.action, state.actors.getValue(frame.target), rulebook)
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt, type))) else emptyList()
     return SystemResult(events = dealt, next = kept + mastery + leap + Next.Run(DndFrame.CheckCombatEnd))
