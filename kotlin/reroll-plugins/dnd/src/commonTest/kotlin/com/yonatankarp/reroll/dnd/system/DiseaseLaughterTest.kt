@@ -5,9 +5,11 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +117,26 @@ class DiseaseLaughterTest {
         val dice = ScriptedDice(listOf(3, 5, 10))
         val player = sick.after(RULES_WITH_DISEASES.applyEffect(trap, sick, dice).events).actors.getValue(PLAYER)
         val actual = Triple(player.hp, player.effects, dice.left)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one hit sets off one fit of laughter, its mark's damage dealt with it`() {
+        // Given
+        val mark = ActiveEffect(
+            ActiveEffect.Source.of("test:mark"), ROADSIDE_GOBLIN_1,
+            ActiveEffect.What.Changes(Modifier.Marked(DiceExpression.of("1d6"), DamageType.Force)), ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = aLaughingFighter().withPlayer { it.copy(effects = it.effects + mark) }
+        val expected = 1 to emptyList<Int>()
+
+        // When
+        val dice = ScriptedDice(listOf(1, 3, 5, 7))
+        val events = fight.hit(ROADSIDE_GOBLIN_1, SCIMITAR, PLAYER, false, Edge.None, false, null, null, RULEBOOK_WITH_DISEASES, dice).events
+        val laughing = fight.after(events).actors.getValue(PLAYER).effects.count { it.source == ActiveEffect.Source.ofDisease(HOWLS.id) }
+        val actual = laughing to dice.left
 
         // Then
         assertEquals(expected, actual)

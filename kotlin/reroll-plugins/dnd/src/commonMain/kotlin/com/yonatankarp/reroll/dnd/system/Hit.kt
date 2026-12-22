@@ -73,7 +73,15 @@ internal fun DndState.hit(
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
-    val dealt = (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) }
+    val parts = listOf(byType) + favors + marks
+    val struck = parts.fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false) }
+    // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
+    val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
+        afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
+    } else {
+        emptyList()
+    }
+    val dealt = struck + laughed
     return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + rider, faces.distinct().size < faces.size)
 }
 

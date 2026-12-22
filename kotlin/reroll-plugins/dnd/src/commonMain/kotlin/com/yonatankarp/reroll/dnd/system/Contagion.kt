@@ -152,8 +152,6 @@ internal fun Actor.laughters(types: Set<DamageType>, rulebook: Rulebook): List<P
         }
     }
 
-// shortcut: an attack's extra damage (a favor, a mark) dealt apart from its own sets laughter off again; upgrade when
-// an attack's damage is dealt as one.
 /**
  * [target]'s fits of laughter as damage of [types] hurts it in a fight, one after another: each its save, and on a
  * failure the laughter's damage, which sets off no laughter, and Incapacitated, saved against at the end of each of its

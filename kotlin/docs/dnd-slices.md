@@ -8768,8 +8768,8 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
 - Deviations and shortcuts:
   - The days a disease takes pass as Long Rests (`shortcut:` in `Contagion.kt`): onset is a count of Long Rests and the
     dawn save is made after each Long Rest.
-  - An attack's extra damage (a favor, a mark), dealt apart from its own, sets laughter off again (`shortcut:` in
-    `Contagion.kt`), harsher than print by a save.
+  - ~~An attack's extra damage (a favor, a mark), dealt apart from its own, sets laughter off again~~: fixed in
+    validation, one hit (`struck` in `Hit.kt`) sets off one fit of laughter at most, after all its parts are dealt.
   - A disease does not spread from one member to another (the SRD's "Spreading the Contagion"), and Cackle Fever's
     year of immunity is not kept: weaker than printed.
   - The oracle halves only the player's Hit Dice; Kotlin halves the companions' too, as Sewer Plague prints.
