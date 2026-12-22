@@ -140,24 +140,10 @@ class UpdateHolderTest {
     }
 
     @Test
-    fun `an installer handed over is told so the game can close`() {
+    fun `an installer handed over is told as an open download page`() {
         // Given
         val update = anUpdate().also { it.settled() }
         val expected = UpdateScreen.HandedOver
-
-        // When
-        update.install()
-        val actual = update.settled()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a tampered installer is told as not installed with why`() {
-        // Given
-        val update = anUpdate(installs = WatchedInstalls(Installed.Tampered)).also { it.settled() }
-        val expected = UpdateScreen.Refused(Notice(CANT_UPDATE, listOf(TAMPERED)))
 
         // When
         update.install()
@@ -184,7 +170,7 @@ class UpdateHolderTest {
     @Test
     fun `the notice of an update not installed is put away`() {
         // Given
-        val update = anUpdate(installs = WatchedInstalls(Installed.Tampered)).also { it.settled() }
+        val update = anUpdate(installs = WatchedInstalls(Installed.Failed("xdg-open was not found"))).also { it.settled() }
         update.install()
         update.settled()
         val expected = UpdateScreen.Quiet

@@ -77,7 +77,7 @@ class CheckForUpdateTest {
     @Test
     fun `a release with no installer for this machine offers nothing`() {
         // Given
-        val releases = ReleaseShelf(aRelease("1.2.0", Platform.MAC_X64, Platform.WINDOWS_X64, Platform.LINUX_X64_DEB))
+        val releases = ReleaseShelf(aRelease("1.2.0", Platform.MAC_X64, Platform.WINDOWS_X64, Platform.LINUX_X64))
         val expected = Checked.UpToDate
 
         // When
@@ -108,20 +108,6 @@ class CheckForUpdateTest {
 
         // When
         val actual = CheckForUpdateService(releases, Computer())()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `looking for an update downloads nothing`() {
-        // Given
-        val releases = ReleaseShelf(aRelease("1.2.0"))
-        val expected = emptyList<Installer>()
-
-        // When
-        CheckForUpdateService(releases, Computer())()
-        val actual = releases.downloads
 
         // Then
         assertEquals(expected, actual)

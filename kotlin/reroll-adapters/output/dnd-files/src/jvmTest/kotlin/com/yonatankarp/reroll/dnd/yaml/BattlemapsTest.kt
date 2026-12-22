@@ -18,7 +18,7 @@ private fun aMap(vararg keys: Pair<String, String>): String = (
     linkedMapOf(
         "image" to "assets/m.webp", "imageWidth" to "800", "imageHeight" to "600",
         "crop" to "{ x: 200, y: 100, width: 400, height: 300 }", "columns" to "4", "rows" to "3",
-        "walls" to "['#.~h', 't.dx', 'w...']", "party" to "[[1, 0]]", "monsters" to "[[3, 2]]",
+        "walls" to "['#.~h', 't.dx', '....']", "party" to "[[1, 0]]", "monsters" to "[[3, 2]]",
     ) + keys
     ).entries.joinToString(", ", "{ ", " }") { (key, value) -> "$key: $value" }
 
@@ -136,7 +136,7 @@ class BattlemapsTest {
         val expected = listOf("0.battlemap: not written in any way allowed here")
 
         // When
-        val actual = onTheMap(aMap("walls" to "['#.~h#', 't.dx', 'w...']")).told()
+        val actual = onTheMap(aMap("walls" to "['#.~h#', 't.dx', '....']")).told()
 
         // Then
         assertEquals(expected, actual)

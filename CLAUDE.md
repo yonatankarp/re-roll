@@ -14,6 +14,7 @@ The TypeScript game it replaced (its UI, Tauri app, saves, bot and game tests) i
   - Then run CI on the branch with `gh workflow run ci.yml --ref <branch>`. A branch push alone doesn't start CI.
   - Merge into `main` only when that run passes. Watch it with `gh run list --branch <branch>`.
 - The pre-commit hook runs `npm run typecheck` (four tsc projects) and `npm run lint`.
+- A change that touches only `kotlin/` is checked with `cd kotlin && ./gradlew --no-daemon --offline check`, not the TypeScript typecheck, lint or tests. Agents may run `./gradlew --offline …` in `kotlin/` without asking.
 - Book-gated tests (none remain since the game tests and `tests/srd-twins.test.ts` went) skip without `books/`, so public CI never runs them. `npm run test:books` runs the unit suite with `books/` loaded and fails if it's missing. The private books repo's `Book tests` workflow runs it nightly on golem, the owner's self-hosted runner, with Kotlin's `checkPack` (results in that run's summary). Golem's runners are for private repositories only, so never point this public repository's workflows at them. The nightly checks `main` after the fact, so a session that changes engine, plugin or test code still runs it locally before merging and records the counts in its merge commit, for example `test:books: 176 passed, 0 failed`. That line is the last visible result.
 - CI's Kotlin `checkPack` reads only the shipped plugins, so the books need it run locally: `./gradlew :reroll-app:headless:checkPack` in `kotlin/`, which reads the plugins and `books/` beside them. Before starting anything long, check that total CPU is under 700% (`ps -A -o %cpu | awk '{s+=$1} END {print s}'`).
 - `npm run narrate -- <adventure> [--voice=…]` reads a book or shipped adventure's scenes aloud once with Kokoro-82M (needs `ffmpeg`), into its `narration/` folder. For a book adventure, run it from the main checkout, since a worktree's `books/` is only a copy.
@@ -53,3 +54,15 @@ The game must not depend on any one OS. Don't use macOS-only (or Windows-only) f
 
 - The game should feel like playing D&D, not a rules tool. Show only what the moment needs, put the rest in drawers or tabs, use transitions, and let the player act on the map by click or drag. The option list stays for keyboard players.
 - The look is a Player's Handbook page: parchment, Solbera CC BY-SA fonts in `kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/`, and a leather top bar. Keep it.
+
+## Kotlin test fixtures
+
+- A test `plugin.yaml` that goes through the Store install check (packing, installing) must declare `sdk` and `system` like a shipped plugin, or the check refuses it. Copy those values from a shipped `plugin.yaml` of the same kind.
+
+## Kotlin worktrees
+
+- Until Kotlin reaches `main`, a worktree based on `main` has no `kotlin/` and `./gradlew` fails with "does not contain a Gradle build". Before any Kotlin edit or check, confirm `kotlin/settings.gradle.kts` exists; if not, rebase onto `origin/claude/kotlin-rewrite` first.
+
+## Keyboard shortcut names in the UI
+
+- Name a shortcut beside its control only through `KeyNames`/`LocalKeyNames` (`KeyHint`, `FrameShortcut`). Never hardcode key text such as "Esc" or "⌘S" in a composable: phones and tablets (null `LocalKeyNames`) must name no key. Test that nothing is named when `LocalKeyNames` is null.
