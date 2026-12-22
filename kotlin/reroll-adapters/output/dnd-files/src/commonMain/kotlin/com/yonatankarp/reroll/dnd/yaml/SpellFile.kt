@@ -19,7 +19,8 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
  * Its school, casting time and range are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read where
- * it says it moves what the spell left. Its components, casting it as a ritual and every other thing a spell may do (any
+ * it says it moves what the spell left.
+ * Its components, casting it as a ritual and every other thing a spell may do (any
  * other action while it lasts, its use between fights, a companion it gives, and more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {

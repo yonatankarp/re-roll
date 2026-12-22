@@ -25,7 +25,7 @@ private const val CHROMATIC_ORB_KEY = "spell:srd52:spell/chromatic-orb"
 private val CONSUMED = Spell.Material(Coins.of(30_000), Coins.of(30_000))
 private val KEPT = Spell.Material(Coins.of(5_000))
 
-private fun Spell.withMaterial(material: Spell.Material) = Spell(id, level, range, resolves, castingTime, concentration, material = material)
+private fun Spell.withMaterial(material: Spell.Material) = Spell(id, level, range, resolves, castingTime, concentration, seen, material)
 
 private val CURING_DIAMOND = CURE_WOUNDS.withMaterial(CONSUMED)
 private val CURING_KEPT = CURE_WOUNDS.withMaterial(KEPT)

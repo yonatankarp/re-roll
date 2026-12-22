@@ -15,7 +15,8 @@ import kotlin.jvm.JvmInline
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]), and the costly [material] components its
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), whether it strikes only creatures its
+ * caster can see ([seen]), as one aimed at "a creature you can see" does, and the costly [material] components its
  * caster must have, if any.
  */
 class Spell(
@@ -25,6 +26,7 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    val seen: Boolean = false,
     val material: Material? = null,
 ) : ListedSpell {
     init {

@@ -6,9 +6,9 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 /**
  * What a spell does, as far as a caster can tell: its level, its range, the part of the turn it takes, its
- * Concentration, whether a higher slot adds to it, and how it resolves, its damage seen at every cantrip tier and every
- * slot from its own level up, as doubled averages for ACreature, so a spell read from a file is compared with one the
- * rules are tested with.
+ * Concentration, whether a higher slot adds to it, whether it strikes only creatures its caster sees, and how it
+ * resolves, its damage seen at every cantrip tier and every slot from its own level up, as doubled averages for
+ * ACreature, so a spell read from a file is compared with one the rules are tested with.
  */
 data class SpellSeen(
     val level: Int,
@@ -16,12 +16,13 @@ data class SpellSeen(
     val castingTime: Spell.CastingTime,
     val concentration: Int?,
     val upcasts: Boolean,
+    val seen: Boolean,
     val resolves: List<Any?>,
 )
 
 /** What [spell] does, as [SpellSeen] sees it. */
 fun seen(spell: Spell): SpellSeen =
-    SpellSeen(spell.level.value, spell.range, spell.castingTime, spell.concentration, spell.upcasts, resolves(spell))
+    SpellSeen(spell.level.value, spell.range, spell.castingTime, spell.concentration, spell.upcasts, spell.seen, resolves(spell))
 
 /** What the spell [entry] reads to does, as [SpellSeen] sees it, or null when it reads to none. */
 fun seen(entry: SpellEntry): SpellSeen? = entry.spell?.let(::seen)

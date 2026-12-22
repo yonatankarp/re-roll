@@ -56,7 +56,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
- * Its costly [material] components go with it.
+ * Creatures it aims at are ones its caster must see where its targeting says so (`seen`). Its costly [material]
+ * components go with it.
  */
 internal fun Keys.spellOf(
     id: Spell.Id,
@@ -86,9 +87,14 @@ internal fun Keys.spellOf(
         is Aim.CubeAt -> aim.feet
         is Aim.ChosenInCube -> aim.feet
     }
+    val seen = when (val aim = cast.aim) {
+        is Aim.Creatures -> aim.seen
+        is Aim.Area -> aim.seen
+        Aim.Itself, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
+    }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
-    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, material = material) else null
+    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, seen, material) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
