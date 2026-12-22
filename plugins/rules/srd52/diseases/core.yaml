@@ -1,0 +1,69 @@
+# The example contagions of the SRD 5.2.1 Gameplay Toolbox, as printed, with what the rules play of each: the
+# creatures that catch it, its save to catch it, the Long Rests before its symptoms, its symptoms and the save that
+# fights it off. The days before the symptoms are played as the next Long Rest.
+- id: srd52:disease/cackle-fever
+  name: Cackle Fever
+  source: System Reference Document 5.2
+  automation: partial
+  creatureTypes: [humanoid]
+  immuneSpecies: [gnome]
+  catch: { ability: con, dc: 10 }
+  onsetRests: 1
+  symptoms:
+    exhaustion: 1
+    holdsExhaustion: true
+    laughter: { dc: 13, damage: [{ amount: { dice: 1d10 }, type: psychic }] }
+  fight: { ability: con, dc: 13, cureAt: 3 }
+  text: |-
+    Cheaply made potions and elixirs are sometimes tainted by Cackle Fever, which affects Humanoids only (gnomes are strangely immune). A creature suffers the following effects 1d4 days after infection:
+
+    ***Fever.*** The creature gains 1 Exhaustion level, which lasts until the contagion ends on the creature.
+
+    ***Uncontrollable Laughter.*** While the creature has the Exhaustion condition, the creature makes a DC 13 Constitution saving throw each time it takes damage other than Psychic damage. On a failed save, the creature takes 5 (1d10) Psychic damage and has the Incapacitated condition as it laughs uncontrollably. At the end of each of its turns, the creature repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically.
+
+    ***Fighting the Contagion.*** At the end of each Long Rest, an infected creature makes a DC 13 Constitution saving throw. After the creature succeeds on three of these saves, the contagion ends on it, and the creature is immune to Cackle Fever for 1 year.
+
+    ***Spreading the Contagion.*** Any Humanoid (other than a gnome) that starts its turn within a 10-foot Emanation originating from a creature infected with Cackle Fever must succeed on a DC 10 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can’t catch the contagion from that particular infected creature for the next 24 hours.
+- id: srd52:disease/sewer-plague
+  name: Sewer Plague
+  source: System Reference Document 5.2
+  automation: partial
+  creatureTypes: [humanoid]
+  catch: { ability: con, dc: 11 }
+  onsetRests: 1
+  symptoms:
+    exhaustion: 1
+    halfHitDice: true
+    noRestHealing: true
+    keepExhaustion: true
+  fight:
+    ability: con
+    dc: 11
+    failExhaustion: true
+    successLessens: true
+    cureAtZero: true
+  text: |-
+    Fouled potions and alchemical waste can give rise to Sewer Plague, which incubates in sewers and refuse heaps and is sometimes transmitted by creatures that dwell in such areas, including otyughs and rats. Any Humanoid that is wounded by a creature that carries the contagion or that comes into contact with contaminated filth or offal must succeed on a DC 11 Constitution saving throw or become infected with Sewer Plague. A creature suffers the following effects 1d4 days after infection:
+
+    ***Fatigue.*** The creature gains 1 Exhaustion level.
+
+    ***Weakness.*** While the creature has any Exhaustion levels, it regains only half the normal number of Hit Points from spending Hit Point Dice.
+
+    ***Restlessness.*** While the creature has any Exhaustion levels, finishing a Long Rest neither restores lost Hit Points nor reduces the creature’s Exhaustion level.
+
+    ***Fighting the Contagion.*** Daily at dawn, an infected creature makes a DC 11 Constitution saving throw. On a failed save, the creature gains 1 Exhaustion level as its fatigue worsens. On a successful save, the creature’s Exhaustion level decreases by 1. If the creature’s Exhaustion level is reduced to 0, the contagion ends on the creature.
+- id: srd52:disease/sight-rot
+  name: Sight Rot
+  source: System Reference Document 5.2
+  automation: partial
+  creatureTypes: [beast, humanoid]
+  catch: { ability: con, dc: 15 }
+  onsetRests: 0
+  symptoms: { blinded: true }
+  cureSpells: true
+  text: |-
+    Any Beast or Humanoid that drinks water tainted by Sight Rot must succeed on a DC 15 Constitution saving throw or have the Blinded condition until the contagion ends.
+
+    ***Fighting the Contagion.*** Magic such as a Heal or Lesser Restoration spell ends the contagion immediately. A character who is proficient with an Herbalism Kit can use it to create one dose of nonmagical ointment, which takes 1 hour. When applied to the eyes of a creature suffering from Sight Rot, the ointment suppresses the contagion on that creature for 24 hours. If the contagion is suppressed in this way for a total of 72 hours (requiring three doses and applications of the ointment), the contagion ends on the creature.
+
+    ***Spreading the Contagion.*** Any Humanoid that makes skin contact with a creature infected with Sight Rot must succeed on a DC 15 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can’t catch the contagion from that particular infected creature for the next 24 hours.

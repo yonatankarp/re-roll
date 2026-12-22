@@ -1,0 +1,79 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private fun con(dc: Int) = Disease.Save(Ability.Constitution, Dc.of(dc))
+
+private fun srd(name: String) = requireNotNull(ContentId.parse("srd52:disease/$name"))
+
+private val HUMANOIDS = setOf(Monster.CreatureType.Humanoid)
+
+// The SRD 5.2.1's example contagions as srd52 ships them, each as printed, its 1d4 days played as the next Long Rest.
+class SrdDiseasesTest {
+    @Test
+    fun `Cackle Fever spares gnomes, is caught on a DC 10 Constitution save, tires, and ends after three DC 13 successes`() {
+        // Given
+        val expected = Disease(
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 1, Disease.Symptoms(exhaustion = 1), Disease.Fight(con(13), cureAt = 3),
+        )
+
+        // When
+        val actual = shipped<DiseaseEntry>("srd52:disease/cackle-fever").disease
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `Sewer Plague is caught on a DC 11 save, tires and halves Hit Dice, and each DC 11 save tires or rests until no Exhaustion is left`() {
+        // Given
+        val expected = Disease(
+            srd("sewer-plague"), HUMANOIDS, emptySet(), con(11), 1, Disease.Symptoms(exhaustion = 1, halfHitDice = true),
+            Disease.Fight(con(11), failExhaustion = true, successLessens = true, cureAtZero = true),
+        )
+
+        // When
+        val actual = shipped<DiseaseEntry>("srd52:disease/sewer-plague").disease
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `Sight Rot is a Beast's or Humanoid's, caught on a DC 15 save, and blinds at once until magic ends it`() {
+        // Given
+        val expected = Disease(
+            srd("sight-rot"), setOf(Monster.CreatureType.Beast, Monster.CreatureType.Humanoid), emptySet(), con(15), 0,
+            Disease.Symptoms(blinded = true), null,
+        )
+
+        // When
+        val actual = shipped<DiseaseEntry>("srd52:disease/sight-rot").disease
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what the rules do not play of each is told`() {
+        // Given
+        val expected = listOf(
+            listOf(NotPlayedYet("symptoms.holdsExhaustion", "holdsExhaustion"), NotPlayedYet("symptoms.laughter", "laughter")),
+            listOf(NotPlayedYet("symptoms.noRestHealing", "noRestHealing"), NotPlayedYet("symptoms.keepExhaustion", "keepExhaustion")),
+            listOf(NotPlayedYet("cureSpells", "cureSpells")),
+        )
+
+        // When
+        val actual = listOf("cackle-fever", "sewer-plague", "sight-rot").map { shipped<DiseaseEntry>("srd52:disease/$it").notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
