@@ -45,7 +45,7 @@ fun checkEncodings(book: String, encodings: Value.Mapping, text: String, rules: 
         }
         val check = SpellImportKind.validateProvided(value, source)
         if (check is Checked.Rejected) {
-            lines += "REJECTED $book ${source.slug}: ${check.problems.joinToString(" ")}"
+            lines += "REJECTED $book ${source.slug}: ${check.problems.joinToString(" ") { it.message }}"
             problems += 1
             continue
         }

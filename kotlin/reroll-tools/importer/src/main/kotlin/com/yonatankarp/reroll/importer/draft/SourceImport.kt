@@ -102,7 +102,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
         }
         val status = statusOf(built.entry)
         val failed = (asked as? JobResult.Failed)?.let { "mechanics rejected after $MAX_ATTEMPTS attempts: ${it.problems.joinToString(" ")}" }
-        val rejected = (check as? Checked.Rejected)?.let { "mechanics rejected: ${it.problems.joinToString(" ")}" }
+        val rejected = (check as? Checked.Rejected)?.let { "mechanics rejected: ${it.problems.joinToString(" ") { problem -> problem.message }}" }
         val notes = built.notes + listOfNotNull(failed, rejected)
         writeWhole(file, DraftFile(sourceHash, status, notes, built.entry).text())
         written += 1

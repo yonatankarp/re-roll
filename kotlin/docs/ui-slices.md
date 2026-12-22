@@ -4225,7 +4225,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `27-menu-with-saves`: Continue, Load a game | `Shelf`, `ShelfHolder` | U3 | `shelf-saves` | at parity |
 | The menu that could not be opened (code only) | `ShelfScreen`, `NoticeLine` with Try again | R3b | `shelf-failed` | at parity |
 | `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
-| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (Encumbrance, Skills with Different Abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
+| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (basic-rules-2014:variant-rule/encumbrance, basic-rules-2014:variant-rule/skills-with-different-abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
 | Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
 | The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
 | The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |

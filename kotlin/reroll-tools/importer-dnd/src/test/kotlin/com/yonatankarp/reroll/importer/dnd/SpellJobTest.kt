@@ -43,7 +43,7 @@ class SpellJobTest {
         val expected = dice.map { listOf("The dice $it don't appear in the spell's text.") }
 
         // When
-        val actual = answers.map { (SpellImportKind.job(glowBolt).validate(checkNotNull(it)) as? Checked.Rejected)?.problems }
+        val actual = answers.map { (SpellImportKind.job(glowBolt).validate(checkNotNull(it)) as? Checked.Rejected)?.problems?.map { it.message } }
 
         // Then
         assertEquals(expected, actual)

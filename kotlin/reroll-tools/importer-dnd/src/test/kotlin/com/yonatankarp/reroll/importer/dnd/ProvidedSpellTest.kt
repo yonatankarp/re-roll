@@ -22,7 +22,7 @@ class ProvidedSpellTest {
     // What the check gave: the encoding it took, as its file would print it, or the problems it found.
     private fun checked(yaml: String): Pair<String?, List<String>> = when (val check = SpellImportKind.validateProvided(encoding(yaml), chainSpark)) {
         is Checked.Passed -> yamlText(check.encoding) to emptyList()
-        is Checked.Rejected -> null to check.problems
+        is Checked.Rejected -> null to check.problems.map { it.message }
     }
 
     @Test
@@ -104,6 +104,21 @@ class ProvidedSpellTest {
     }
 
     @Test
+    fun `a key the format does not have is told at the encoding it is in and one beside the encoding at the whole`() {
+        // Given
+        val written = "encoding:\n  targeting: { creatures: 2, range: 60, side: enemy }\n" +
+            "  resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: lightning }] }\n" +
+            "  sparks: 3\nspare: 1\n"
+        val expected = listOf(Checked.Problem("Unrecognized key: \"sparks\"", "encoding"), Checked.Problem("Unrecognized key: \"spare\""))
+
+        // When
+        val actual = (SpellImportKind.validateProvided(encoding(written), chainSpark) as? Checked.Rejected)?.problems
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `unknown keys inside and outside mechanics the reader refuses are told inner first then the reader's flaws`() {
         // Given
         val written = "mechanics: { automation: partial, bogus: 1, activation: { cost: [nap], targeting: { self: true }, " +
@@ -140,7 +155,7 @@ class ProvidedSpellTest {
 
         // When
         val check = SpellImportKind.validateProvided(encoding(written), dullEdge)
-        val actual = (check as? Checked.Passed)?.encoding?.let(::jsonText) ?: (check as? Checked.Rejected)?.problems.toString()
+        val actual = (check as? Checked.Passed)?.encoding?.let(::jsonText) ?: (check as? Checked.Rejected)?.problems?.map { it.message }.toString()
 
         // Then
         assertEquals(expected, actual)
