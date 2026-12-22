@@ -52,17 +52,41 @@ class TacticSmallPrintTest {
     }
 
     @Test
-    fun `stabilizing an ally is told as every help is`() {
+    fun `stabilizing an ally is a dc 10 medicine check`() {
         // Given
         val choice = TurnChoice.Stabilise(ActorId("ally"))
-        val expected = "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, " +
-            "their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        val expected = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
 
         // When
         val actual = smallPrintOf(choice)
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `helping against a foe gives an ally's next attack at it advantage`() {
+        // Given
+        val choice = TurnChoice.HelpAttack(ROADSIDE_GOBLIN_1)
+        val expected = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."
+
+        // When
+        val actual = smallPrintOf(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `helping with a check says nothing until it names a skill`() {
+        // Given
+        val choice = TurnChoice.HelpCheck(ActorId("ally"))
+
+        // When
+        val actual = smallPrintOf(choice)
+
+        // Then
+        assertNull(actual)
     }
 
     @Test

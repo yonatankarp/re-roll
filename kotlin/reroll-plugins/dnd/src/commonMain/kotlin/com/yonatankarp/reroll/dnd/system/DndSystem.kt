@@ -62,7 +62,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * A check of a scene is made by the player's character, which must have been chosen; one against a dungeon feature
-     * is the check the feature asks.
+     * is the check the feature asks. A check made with a tool the character does not carry fails outright, with no roll
+     * and nothing for the story to make of the failure, since it could not even be tried: it only says the tool is missing.
      */
     override fun decideCheck(
         asked: DndCheck,
@@ -71,7 +72,11 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice)
+        val tool = rulebook.toolFor(asked)
+        if (tool != null && player.inventory.items.none { rulebook.sameTool(it, tool) }) {
+            return CheckResult(FAILURE, listOf(Occurrence.Own(DndEvent.ToolMissing(player.id, tool))))
+        }
+        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice, tool = tool)
         if (rolled.report.success) return CheckResult(SUCCESS, rolled.events)
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
