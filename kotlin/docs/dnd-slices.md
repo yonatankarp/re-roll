@@ -9714,6 +9714,63 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#347: a Reaction that strikes back on being damaged or hit plays for no target at all yet (2026-12-22).** From #347
+(queue #238), found by the book reviews. `dnd-files` test `StrikingBackToldTest` only; no engine, kernel, content-yaml,
+view, save, data or importer change.
+- Finding: no such Reaction plays in Kotlin, so none can strike any enemy. A spell's Reaction trigger plays only when
+  it is being hit by an attack roll (`CastFile.kt` `HIT_BY_AN_ATTACK`), and the only Reaction spell cast is the AC
+  ward (`Wards.kt`); `damaged`, `struck`, `attacked` and the rest are told and the spell left out (srd52
+  `spell/hellish-rebuke`). A feature's activation costs the action or the Bonus Action, and every trigger but
+  Initiative's is told (`ActivationFile.kt`; srd52 `feature/retaliation`, `feature/goliath-storm-giant-ancestry`). A
+  stat block's action plays only as an attack costing the action, its `trigger` told (`MonsterActionFile.kt`; srd52
+  `monster/pirate-captain`'s Riposte). Items and supernatural gifts read activations the same way.
+- `StrikingBackToldTest` pins it: Hellish Rebuke does not play and is told at `activation.trigger.damaged`; Retaliation
+  and Storm's Thunder play no activation. Whoever makes a damaged or hit trigger play meets these and #347.
+- The design for that day (nothing written now; the frozen TypeScript schema's targeting is strict, so a new key in
+  srd52 or books needs the owner first): the trigger carries its source, the creature whose attack or damage set it
+  off (none for a trap, the scene or ongoing damage with no creature behind it; then the Reaction does not fire,
+  weaker). A Reaction triggered by its bearer being damaged, hit or struck that targets creatures strikes only that
+  source by default, so data that says nothing plays weaker, never stronger; the few that may pick another creature
+  opt out with a Kotlin-only targeting key. If the Reaction is asked of the player across a stop, the source must be
+  saved on the frame (a `FrameRecords` change, owner's approval); resolved in the step that dealt the damage, it needs
+  no saved state.
+- Census (srd52 and books `origin/main` 45ab5594, ids only; `<scratchpad>/s347-impl/census.rb`, `census.tsv`): every
+  activation whose trigger is `damaged`, `hitByAttack`, `struck`, `attacked` or `damagedBy` and that targets someone
+  other than its bearer.
+  - The source, as the default gives (srd52 needs no data change): srd52 `spell/hellish-rebuke`,
+    `feature/retaliation`, `feature/goliath-storm-giant-ancestry`, `monster/pirate-captain`, `multiattack-defense`
+    (Defensive Tactics); books `adventures-in-faerun:monster/cultist-of-bane`, `arcana-unleashed:feature/wizard-enchanter-instinctive-charm`,
+    `dmg:item/sword-of-answering`, `eberron-forge-of-the-artificer:item/dazzling-weapon`, `item/repulsion-shield`,
+    `monster/daask-bruiser`, `monster/daask-raider`, `heroes-of-faerun:feature/feat-zhentarim-tactics`,
+    `feature/paladin-oath-of-the-noble-genies-elemental-rebuke`, `feature/ranger-winter-walker-chilling-retribution`,
+    `spell/backlash`, `monster-manual:monster/azer-pyromancer`, `cockatrice-regent`, `cyclops-sentry`, `fiend-cultist`,
+    `goblin-hexer`, `performer-legend`, `pirate-captain`, `warrior-commander`, `phb:feature/barbarian-path-of-the-berserker-retaliation`,
+    `feature/goliath-storm-giant-ancestry`, `feature/warlock-archfey-patron-beguiling-defenses`, `spell/fount-of-moonlight`,
+    `ravenloft-horrors-within:feature/ranger-hollow-warden-wrath-of-the-wild`, `supernatural-gift/mark-of-obsession`
+    (cut, `trigger-source`: can come back with the source), `spelljammer-creatures:monster/fractine` (its creature
+    reaction), `sword-coast-guide:feature/monk-way-of-the-sun-soul-sun-shield`, `feature/sorcerer-storm-sorcery-storm-s-fury`
+    (and the `xanathars-guide` reprints of both), `xanathars-guide:feature/barbarian-path-of-the-storm-herald-raging-storm` (`desert`), `world-of-warcraft:monster/murloc-oracle`.
+  - May target another creature, so the books session would add the opt-out key: `phb:feature/feat-boon-of-energy-resistance-*`
+    (all nine types), `xanathars-guide:feature/feat-orcish-fury`, `ravenloft-horrors-within:monster/shoggoth`.
+  - Not about the source: the emanations (`adventures-in-faerun:monster/rusted-behemoth`, `monster-manual:monster/sahuagin-baron`,
+    `netherils-fall:monster/eldritch-eddy`, `world-of-warcraft:monster/moonkin`) target an area; the wards of another
+    creature (srd52 `feature/cutting-words`, `phb:feature/bard-college-of-lore-cutting-words`,
+    `feature/wizard-abjurer-projected-ward`, `sword-coast-guide:feature/paladin-oath-of-the-crown-divine-allegiance`,
+    `xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-spirit-shield`, `feature/paladin-oath-of-redemption-aura-of-the-guardian`)
+    trigger on another's damage; `xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-vengeful-ancestors`
+    strikes the attacker of the creature it shielded, a source of the ally's trigger.
+- Mutation (`<scratchpad>/s347-impl/mutants.py`, `mutants.log`): 6 planted, each run alone, kills counted in
+  `StrikingBackToldTest`, `FeatureActivationsTest` and `ShippedSpellsTest`, the control passing: in `CastFile.kt` a
+  `damaged` trigger read as a hit and no longer told, `damaged` no longer told, any trigger playing a Reaction cast
+  (each killed by `StrikingBackToldTest`); in `ActivationFile.kt` a reaction cost read as the Bonus Action, alone and
+  with the trigger no longer told (killed by `FeatureActivationsTest`; Retaliation and Storm's Thunder still play
+  nothing, as their `strike` and damage effects are not played either). 5 killed; `damaged` read as a hit while still
+  told survives, equivalent: the told key alone keeps the spell out.
+- Parity: no rule changed, so no seed moves; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on main 3657955e with this change: 11378 tests, 4 skipped, 0
+  failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
+- Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
