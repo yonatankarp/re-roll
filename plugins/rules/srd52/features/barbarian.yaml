@@ -183,7 +183,8 @@
     If you use Reckless Attack, you can forgo any Advantage on one Strength-based attack roll of your choice on your turn. The chosen attack roll mustn’t have Disadvantage. If the chosen attack roll hits, the target takes an extra 1d10 damage of the same type dealt by the weapon or Unarmed Strike, and you can cause one Brutal Strike effect of your choice. You have the following effect options. Forceful Blow. The target is pushed 15 feet straight away from you. You can then move up to half your Speed straight toward the target without provoking Opportunity Attacks.
 
     Hamstring Blow. The target’s Speed is reduced by 15 feet until the start of your next turn. A target can be affected by only one Hamstring Blow at a time— the most recent one.
-  automation: full
+  automation: partial
+  # shortcut: straight-toward-move: Forceful Blow's free half-Speed move is left out, since no field keeps it straight toward the target (weaker).
   hitType: true
   classTiers:
     class: srd52:class/barbarian
@@ -214,10 +215,6 @@
           - amount:
               dice: 1d10
             type: bludgeoning
-      selfEffects:
-        - kind: dash
-          half: true
-          safe: true
     - label: Hamstring Blow
       cost: []
       oncePerTurn: brutal-strike
@@ -277,7 +274,9 @@
 - id: srd52:feature/improved-brutal-strike
   name: Improved Brutal Strike
   text: You have honed new ways to attack furiously. The following effects are now among your Brutal Strike options. Staggering Blow. The target has Disadvantage on the next saving throw it makes, and it can’t make Opportunity Attacks until the start of your next turn. Sundering Blow. Before the start of your next turn, the next attack roll made by another creature against the target gains a +5 bonus to the roll. An attack roll can gain only one Sundering Blow bonus.
-  automation: full
+  automation: partial
+  # shortcut: next-save-disadvantage: Staggering Blow's Disadvantage on the next save ends at the start of the barbarian's next turn rather than lasting until used (weaker).
+  # shortcut: sundering-other-attacker: Sundering Blow's +5 is left out, since no field keeps it from the barbarian's own attacks (weaker).
   hitType: true
   classTiers:
     class: srd52:class/barbarian
@@ -332,17 +331,7 @@
         side: enemy
       resolution:
         kind: automatic
-        effects:
-          - kind: modifier
-            modifier:
-              kind: bonus
-              to: attacksAgainst
-              amount:
-                bonus:
-                  base: 5
-              once: true
-            duration:
-              until: yourNextTurnStart
+        effects: []
         damage:
           - amount:
               dice: 1d10

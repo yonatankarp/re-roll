@@ -125,10 +125,8 @@
 - id: srd52:feature/wild-companion
   name: Wild Companion
   text: You can summon a nature spirit that assumes an animal form to aid you. As a Magic action, you can expend a spell slot or a use of Wild Shape to cast the Find Familiar spell without Material components. When you cast the spell in this way, the familiar is Fey and disappears when you finish a Long Rest.
-  automation: full
-  spells:
-    "1":
-      - srd52:spell/find-familiar
+  automation: partial
+  # shortcut: familiar-by-pool: the familiar is left out, since no field casts Find Familiar by spending a slot or a Wild Shape use (weaker).
 - id: srd52:feature/druid-subclass
   name: Druid Subclass
   text: You gain a Druid subclass of your choice. The Circle of the Land subclass is detailed after this class’s description. A subclass is a specialization that grants you features at certain Druid levels. For the rest of your career, you gain each of your subclass’s features that are of your Druid level or lower.
@@ -213,9 +211,8 @@
 - id: srd52:feature/beast-spells
   name: Beast Spells
   text: While using Wild Shape, you can cast spells in Beast form, except for any spell that has a Material component with a cost specified or that consumes its Material component.
-  automation: full
-  passives:
-    - kind: formSpells
+  automation: partial
+  # shortcut: costly-components: casting in Beast form is left out, since no field holds back spells with a costly or consumed Material component (weaker).
 - id: srd52:feature/archdruid
   name: Archdruid
   text: The vitality of nature constantly blooms within you, granting you the following benefits. Evergreen Wild Shape. Whenever you roll Initiative and have no uses of Wild Shape left, you regain one expended use of it. Nature Magician. You can convert uses of Wild Shape into a spell slot (no action required). Choose a number of your unexpended uses of Wild Shape and convert them into a single spell slot, with each use contributing 2 spell levels. For example, if you convert two uses of Wild Shape, you produce a level 4 spell slot. Once you use this benefit, you can’t do so again until you finish a Long Rest. Longevity. The primal magic that you wield causes you to age more slowly. For every ten years that pass, your body ages only one year.
@@ -423,7 +420,7 @@
   name: Nature’s Ward
   text: You are immune to the Poisoned condition, and you have Resistance to a damage type associated with your current land choice in the Circle Spells feature, as shown in the Nature’s Ward table.
   automation: full
-  variantSwap: shortRest
+  variantSwap: longRest
   passives:
     - kind: modifier
       modifier:
