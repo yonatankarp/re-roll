@@ -10100,7 +10100,7 @@ view, save, data or importer change.
 
 **#308: three cases stronger than printed, fixed weaker or as printed (2026-12-22).** From #308's design (§0.1 to
 §0.3, slices R9c and R6h). D&D plugin only (`system/Helping.kt`, `EdgeRule.kt`, `AttackRoll.kt`, `AttackSteps.kt`,
-`ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's `SmallPrint.HELP` (A1's words, approved);
+`ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's Help small print (A1's words, approved);
 no engine, kernel, content-yaml, save, data, importer or TypeScript change.
 - Help on an attack (SRD 5.2.1 Help: Advantage to the next attack roll by one of your allies against the foe): the
   helper's own attack at the foe it helped against now neither gets the Advantage nor spends the help
@@ -10120,14 +10120,15 @@ no engine, kernel, content-yaml, save, data, importer or TypeScript change.
   the save DC now does too (`Character.spellSaveDcFor`, read by `Actor.spellSaveDc` through `ownSpellSaveDc`). The
   chosen ability was already in the build (`Answer.SpellAbility`), so no save change. Settles D26a2's owed "a
   lineage's spells with the chosen one". Spell healing still adds the class's modifier; no lineage spell heals.
-- `SmallPrint.HELP` now reads: "On a foe beside you, the next attack an ally makes against it before your next turn has
-  Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable." A1's attack and dying-ally
-  sentences; its check sentence waits for R9c (`shortcut:` there). Screenshots, desktop and phone:
-  `coord/shots/308/help-small-print-*.png`.
+- Help's small print, A1's approved words split by option (main gave Help on an attack, Help on a check and Stabilize
+  one shared `SmallPrint.HELP` of all three sentences): `HELP_ATTACK` reads "On a foe beside you, the next attack an ally
+  makes against it before your next turn has Advantage."; `STABILISE` reads "On a dying ally beside you, a DC 10 Wisdom
+  (Medicine) check makes them Stable."; Help on a check, no longer offered, has none until R9c gives it A1's check
+  sentence (`shortcut:` there). Screenshots, desktop and phone: `coord/shots/308/help-small-print-*.png`.
 - Tests: `HelpedAttackTest` (the helper's own attack has no Advantage and keeps the help; a kept miss keeps it; an ally
   helped by itself and the fighter spends only the fighter's, by caster, and folded the ally's own Help stays on the
   goblin; a Guiding Bolt opening the attacker cast still counts); `NextAttackTest`, `HiddenTest` and
-  `MarksAmongOtherEffectsTest` expect the opening's caster; `TacticSmallPrintTest` the new words;
+  `MarksAmongOtherEffectsTest` expect the opening's caster; `TacticSmallPrintTest` each option's own sentence, and none for Help on a check;
   `HelpChoiceTest`, `HelpAmongAlliesTest`, `AttackTargetsTest` and `fog/KnownFoesTest` (no Help on a check offered),
   `InfernalLegacyTest` (a tiefling wizard's legacy spell DC 11 of Charisma against its own spell's 13), and
   `LegacySpellAbilityTest` (through the actor: DC 10 of the chosen Charisma; the cleric's Guiding Bolt keeps 13).
@@ -10147,7 +10148,7 @@ no engine, kernel, content-yaml, save, data, importer or TypeScript change.
   `DndBlackBoxPartsTest` (5) pass unchanged: no seed moves after the FIX either.
 - Owed: R9c as designed (A1 and D12, owner approval): `HelpCheck(ally, skill)` for the helper's proficient skills, a
   saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
-  A1's check sentence in `SmallPrint.HELP`.
+  A1's check sentence as Help on a check's small print.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
