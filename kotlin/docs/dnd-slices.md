@@ -9752,12 +9752,14 @@ save, book data or importer change.
   creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
   target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
   print "a creature it can see" are Owed below.
-- Tests: `SeenTargetsTest` (11): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+- Tests: `SeenTargetsTest` (15): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
   Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
   a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
   offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
   Word, the cleric itself still is; a sphere of the foes its caster sees (a made-up seen Sleep) catches no goblin that
-  hid, and the rules aiming it weigh none, while Sleep still catches it. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
+  hid, and the rules aiming it weigh none, while Sleep still catches it; Magic Missile's darts sent at the weakest
+  (`nextTarget`), cast or read from a Spell Scroll (`scrollPicksOf`), skip the weakest goblin once it hid but not before,
+  and a Blinded wizard's choose no one. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
   false and unwritten, on creatures and on a sphere. `SpellSeen` compares `seen`; `SpellsTest`, `ShippedSpellsTest` and
   `MarkReadTest` check it for each shipped spell the rules are tested with, and the test fixtures of the ten seen spells
   among them say so.
@@ -9794,6 +9796,11 @@ save, book data or importer change.
   told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
   and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
   of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
+- Integration (after the re-validation): its surviving mutant, the darts' `nextTarget` asking `inReach` in place of
+  `inReachOf`, is killed by the three dart tests above (the control, the darts at a goblin that has not hidden, passes
+  under it). Merged with main 4b51e805 (#337, #342 in): `:reroll-tools:architecture:generate` moved no doc;
+  full check (`check --rerun-tasks --continue`, fresh result files only): 1612 files, 11379 tests, 4 skipped, 0 failed
+  (`:reroll-plugins:dnd` 5074, dnd-files 1099, dnd-view 310, architecture 140). dnd-files' floor 1097 to 1099.
 - Owed:
   - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
     creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
