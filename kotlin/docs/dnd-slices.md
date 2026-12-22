@@ -9714,6 +9714,30 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#342, the Wizard half: a wizard's spellbook stays inside its learned spells, a guard for D43 (2026-12-22).** From
+#342's scope. Tests and this doc only; no production, engine, kernel, content-yaml, view, save or data change.
+- Rule (SRD 5.2.1 Wizard, "Spellbook"): the book starts with six level 1 spells and gains two of a level the wizard
+  has slots for at each Wizard level after. As built, the book is the wizard's prepared picks, fixed forever: level 1
+  asks 4 (`preparedSpells`), each later level asks the table's gain (0 to 2), offered from the Wizard list up to the
+  highest slot and never one already learned (`ClassChoices.kt` `choicesOf`, `LevelChoices.kt` `offered`). That fits
+  inside a legal book, and with no re-preparing it plays weaker than printed. `swaps` stays not played
+  (`ClassFile.kt`), and Spell Mastery's and Signature Spells' stated `spells` choices are not read, so they ask nothing.
+- Constraint on D43 (#312): a wizard prepares only from its learned spells. Reading the wizard's
+  `swaps.spells: prepare` as the cleric's is read would make the whole Wizard list its book; that is refused here.
+- Tests: `WizardSpellbookGuardTest` (2, dnd-files, shipped srd52): the wizard pregen taken from level 1 to 20 through
+  the real path (`DndEffect.LevelUp`, `AdvanceParty`, `BuildStep`, each pick by the rules' policy) holds at most 6
+  levelled spells at level 1, at most 2 more each level after, loses none, holds none twice and none above its
+  highest slot; and, the seam D43 touches, no wizard level asks more spells than 6 at level 1 or 2 after, and a Long
+  Rest offers no spell and changes no learned spell.
+- Mutation (`<scratchpad>/s342g-impl/mutants.py`, `mutants.log`): 4 planted, each run alone, kills counted in
+  `WizardSpellbookGuardTest`, control passing before and after. 3 picks a level after level 1, and the full prepared
+  count every level (a cleric-style re-prepare): both tests fail. No slot cap on the spells offered, and spells
+  already learned offered again: the level-up test fails. A Long Rest that offers spells has no small mutant (no rest
+  path asks a pick today); that check pins only what D43 would add.
+- Parity: no seed moves (tests only).
+- Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
+  and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -9732,7 +9756,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
 | D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |
 | D42 | Environment, disease, hazards, scene damage, tool and feature checks | `environment.ts`, `scene.ts` `sceneDamage`, `explore.ts` rest, `tools.ts` | L (3) | D21, D23 |
-| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
+| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`). Constraint (#342): a wizard prepares only from its learned spells; reading its `swaps.spells: prepare` as the cleric's must not open the whole Wizard list (`WizardSpellbookGuardTest`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
 | D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
 | D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
 | D46 | Lint and coverage as a tools module; a pregen's `hitPointGain` that differs from the rule's Hit Points (from D29b2a) | `lint.ts` | S | after everything |
