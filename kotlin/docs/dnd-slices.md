@@ -9738,9 +9738,16 @@ the save, view or kernel changes.
   `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
   rolls no dice, so no seed's dice move).
 - Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
-  stat block's does (the census below has one, a 2014 species with no 2024 version).
+  stat block's does (the census below has one, a 2014 species with no 2024 version). It also never hampered
+  Initiative in harmful light; here a creature rolls Initiative with Disadvantage in the light that harms it, where its
+  sensitivity hampers checks (`FightStart.kt` `rolledInitiative`), since Initiative is a Dexterity check (SRD 5.2).
 - Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
-  Radiant), at `passives.N.damage`, with the rest of the trait playing. `shortcut:` in `LightSensitiveFile.kt`.
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. Left out, the burn would make such a creature
+  play stronger than printed in sunlight, so it is guarded: the reader marks the sensitivity as burning
+  (`LightSensitivity.burns`), and a sunlit fight does not field that stat block's line (`startFight`), which plays
+  weaker. `shortcut:` in `LightSensitiveFile.kt` and `FightStart.kt`. No sunlit encounter fields one today (srd52
+  vampire and vampire-spawn, and some book vampires, burn). The reader cannot tell the encounter itself, as no reader
+  sees both an encounter and the stat blocks it fields; the burn is told on the stat block.
   Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
 - Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
   shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
@@ -9750,7 +9757,7 @@ the save, view or kernel changes.
   fielding these need the key, and may now restore the darkenbeast's Multiattack.
 - Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
   day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
-  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (11: Perception
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (13: a goblin sunlight burns left out of a sunlit fight and fielded under no sky, Perception
   in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
   with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
   sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
