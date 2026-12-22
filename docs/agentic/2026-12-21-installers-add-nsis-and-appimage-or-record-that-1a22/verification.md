@@ -18,6 +18,8 @@
 | 14 | 2026-12-21 18:55:05 UTC | full check | build | passed | 0 | 68.9s |
 | 15 | 2026-12-21 22:51:48 UTC | full check | build | passed | 0 | 97.8s |
 | 16 | 2026-12-21 22:58:28 UTC | full check | build | passed | 0 | 94.2s |
+| 17 | 2026-12-22 08:03:13 UTC | full check | build | passed | 0 | 529.6s |
+| 18 | 2026-12-22 08:07:32 UTC | full check | build | passed | 0 | 81.0s |
 
 ## Run 1
 
@@ -3107,6 +3109,494 @@ The distribution is written to /Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-
 
 BUILD SUCCESSFUL in 36s
 100 actionable tasks: 28 executed, 15 from cache, 57 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+```
+
+## Run 17
+
+Command: `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run typecheck && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run lint && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run format:check && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run check-pack:fixtures && cd kotlin && ./gradlew :reroll-app:desktop:checkNotices :reroll-application:usecase:jvmTest :reroll-adapters:output:github-releases:jvmTest :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-adapters:input:ui-compose:jvmTest :reroll-app:desktop:jvmTest :reroll-app:desktop:createDistributable`
+
+End of the output:
+
+```
+
+> Task :reroll-adapters:output:content-yaml:jvmProcessResources NO-SOURCE
+> Task :reroll-application:port:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:story:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:run:jvmProcessResources NO-SOURCE
+> Task :reroll-application:usecase:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:system-d6:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:save-json:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:processJvmMainResources SKIPPED
+> Task :reroll-domain:run:processJvmMainResources SKIPPED
+> Task :reroll-application:port:processJvmMainResources SKIPPED
+> Task :reroll-domain:story:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:test-kit:processJvmMainResources SKIPPED
+> Task :reroll-application:usecase:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:github-releases:jvmTestProcessResources NO-SOURCE
+> Task :reroll-plugins:dnd:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-plugins:dnd:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:save-json:jvmTestProcessResources NO-SOURCE
+> Task :reroll-app:installed:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:content-yaml:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:github-releases:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:dnd-files:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:content-yaml:processJvmTestResources SKIPPED
+> Task :reroll-app:installed:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:dnd-files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:processJvmTestResources SKIPPED
+> Task :reroll-plugins:dnd:jvmProcessResources NO-SOURCE
+> Task :reroll-app:installed:jvmProcessResources NO-SOURCE
+> Task :reroll-plugins:dnd:processJvmMainResources SKIPPED
+> Task :reroll-app:installed:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-files:processJvmMainResources SKIPPED
+> Task :third-party:concentus:compileJava UP-TO-DATE
+> Task :third-party:concentus:processResources NO-SOURCE
+> Task :third-party:concentus:classes UP-TO-DATE
+> Task :third-party:concentus:jar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmMainComposeLibrariesCompatibility
+> Task :reroll-adapters:input:ui-compose:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:input:ui-compose:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateComposeResClass UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmMainResources SKIPPED
+> Task :reroll-adapters:input:ui-compose:assembleJvmTestResources
+> Task :reroll-adapters:input:ui-compose:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmTestResources SKIPPED
+> Task :reroll-domain:kernel:compileKotlinJvm FROM-CACHE
+> Task :reroll-domain:kernel:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:kernel:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:kernel:processJvmMainResources SKIPPED
+> Task :reroll-domain:kernel:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:kernel:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:checkNotices
+> Task :reroll-app:desktop:checkJvmMainComposeLibrariesCompatibility
+> Task :reroll-app:desktop:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-app:desktop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForCommonMain SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForJvmMain SKIPPED
+> Task :reroll-app:desktop:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :reroll-app:desktop:generateComposeResClass SKIPPED
+> Task :reroll-app:desktop:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :reroll-app:desktop:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-app:desktop:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForCommonTest SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForJvmTest SKIPPED
+> Task :reroll-app:desktop:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmMainResources SKIPPED
+> Task :reroll-app:desktop:assembleJvmTestResources
+> Task :reroll-app:desktop:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmTestResources SKIPPED
+> Task :reroll-fixtures:system-d6:compileKotlinJvm FROM-CACHE
+> Task :reroll-fixtures:system-d6:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:system-d6:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6:jvmJar UP-TO-DATE
+> Task :reroll-domain:story:compileKotlinJvm FROM-CACHE
+> Task :reroll-domain:story:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:story:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:story:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:packs
+> Task :reroll-domain:run:compileKotlinJvm FROM-CACHE
+> Task :reroll-domain:run:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:run:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:run:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:checkRuntime
+> Task :reroll-app:desktop:createRuntimeImage
+> Task :reroll-app:desktop:prepareAppResources
+> Task :reroll-app:desktop:unpackDefaultComposeDesktopJvmApplicationResources
+> Task :reroll-application:port:compileKotlinJvm
+> Task :reroll-application:port:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:port:jvmMainClasses
+> Task :reroll-application:port:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileKotlinJvm
+> Task :reroll-fixtures:test-kit:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmMainClasses
+> Task :reroll-fixtures:test-kit:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileKotlinJvm
+> Task :reroll-adapters:output:github-releases:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmMainClasses
+> Task :reroll-adapters:output:github-releases:jvmJar UP-TO-DATE
+> Task :reroll-application:usecase:compileKotlinJvm
+> Task :reroll-application:usecase:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:jvmMainClasses
+> Task :reroll-application:usecase:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save:compileKotlinJvm
+> Task :reroll-adapters:output:save:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmMainClasses
+> Task :reroll-adapters:output:save:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileTestKotlinJvm
+> Task :reroll-adapters:output:github-releases:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestClasses
+> Task :reroll-adapters:output:save-json:compileKotlinJvm
+> Task :reroll-adapters:output:save-json:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmMainClasses
+> Task :reroll-adapters:output:save-json:jvmJar UP-TO-DATE
+
+> Task :reroll-adapters:output:github-releases:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-adapters:output:save-json:compileTestKotlinJvm
+> Task :reroll-adapters:output:save-json:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmTestClasses
+> Task :reroll-application:usecase:compileTestKotlinJvm
+> Task :reroll-application:usecase:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:usecase:jvmTestClasses
+
+> Task :reroll-adapters:output:save-json:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-adapters:output:content-yaml:compileKotlinJvm
+> Task :reroll-adapters:output:content-yaml:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmMainClasses
+> Task :reroll-adapters:output:content-yaml:jvmJar UP-TO-DATE
+
+> Task :reroll-application:usecase:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-plugins:dnd:compileKotlinJvm
+> Task :reroll-plugins:dnd:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmMainClasses
+> Task :reroll-plugins:dnd:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileTestKotlinJvm
+> Task :reroll-adapters:output:content-yaml:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestClasses
+> Task :reroll-adapters:output:dnd-view:compileKotlinJvm
+> Task :reroll-adapters:output:dnd-view:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmMainClasses
+> Task :reroll-adapters:output:dnd-view:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileKotlinJvm
+> Task :reroll-adapters:input:ui-compose:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmMainClasses
+> Task :reroll-adapters:input:ui-compose:jvmJar UP-TO-DATE
+
+> Task :reroll-adapters:output:content-yaml:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-adapters:output:dnd-files:compileKotlinJvm
+> Task :reroll-adapters:output:dnd-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmMainClasses
+> Task :reroll-adapters:output:dnd-files:jvmJar UP-TO-DATE
+> Task :reroll-app:installed:compileKotlinJvm
+> Task :reroll-app:installed:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:installed:jvmMainClasses
+> Task :reroll-app:installed:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:compileKotlinJvm
+> Task :reroll-app:desktop:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:desktop:jvmMainClasses
+> Task :reroll-app:desktop:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:compileTestKotlinJvm
+> Task :reroll-adapters:input:ui-compose:compileTestKotlinJvm
+> Task :reroll-adapters:input:ui-compose:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmTestClasses
+
+> Task :reroll-app:desktop:createDistributableImpl
+The distribution is written to /Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxx2q4vn-1a22/kotlin/reroll-app/desktop/build/compose/binaries/main/app
+
+> Task :reroll-app:desktop:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:jvmTestClasses
+
+> Task :reroll-adapters:input:ui-compose:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-app:desktop:jvmTest
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home -Djava.io.tmpdir=/Users/yonatankarp-rudin/.sdlcopilot/check-home/tmp -Djava.awt.headless=true
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+
+> Task :reroll-app:desktop:createDistributable
+> Task :reroll-adapters:input:ui-compose:finalizeTestRoborazziJvm SKIPPED
+
+BUILD SUCCESSFUL in 7m 52s
+100 actionable tasks: 56 executed, 4 from cache, 40 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+```
+
+## Run 18
+
+Command: `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run typecheck && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run lint && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run format:check && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run check-pack:fixtures && cd kotlin && ./gradlew :reroll-app:desktop:checkNotices :reroll-application:usecase:jvmTest :reroll-adapters:output:github-releases:jvmTest :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-adapters:input:ui-compose:jvmTest :reroll-app:desktop:jvmTest :reroll-app:desktop:createDistributable`
+
+End of the output:
+
+```
+heckKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-domain:kernel:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:save-json:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:run:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:story:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:save-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-fixtures:system-d6:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:content-yaml:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-fixtures:system-d6:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:content-yaml:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:story:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:github-releases:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-fixtures:test-kit:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:save:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-domain:kernel:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-fixtures:test-kit:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-domain:run:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:save:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:github-releases:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:content-yaml:jvmProcessResources NO-SOURCE
+> Task :reroll-application:usecase:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:processJvmMainResources SKIPPED
+> Task :reroll-domain:run:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmProcessResources NO-SOURCE
+> Task :reroll-fixtures:test-kit:processJvmMainResources SKIPPED
+> Task :reroll-application:usecase:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:save:jvmProcessResources NO-SOURCE
+> Task :reroll-application:port:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:processJvmMainResources SKIPPED
+> Task :reroll-domain:story:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:run:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:system-d6:jvmProcessResources NO-SOURCE
+> Task :reroll-application:port:processJvmMainResources SKIPPED
+> Task :reroll-application:usecase:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:github-releases:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:save:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:jvmTestProcessResources NO-SOURCE
+> Task :reroll-app:installed:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-fixtures:system-d6:processJvmMainResources SKIPPED
+> Task :reroll-domain:story:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:content-yaml:processJvmTestResources SKIPPED
+> Task :reroll-app:installed:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-plugins:dnd:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:dnd-files:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-plugins:dnd:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-application:usecase:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:output:dnd-view:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:save-json:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:output:github-releases:jvmTestProcessResources NO-SOURCE
+> Task :reroll-adapters:output:save-json:processJvmTestResources SKIPPED
+> Task :reroll-adapters:output:github-releases:processJvmTestResources SKIPPED
+> Task :reroll-app:installed:jvmProcessResources NO-SOURCE
+> Task :reroll-plugins:dnd:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmProcessResources NO-SOURCE
+> Task :reroll-app:installed:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:jvmProcessResources NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:processJvmMainResources SKIPPED
+> Task :reroll-plugins:dnd:processJvmMainResources SKIPPED
+> Task :reroll-adapters:output:dnd-view:processJvmMainResources SKIPPED
+> Task :third-party:concentus:compileJava UP-TO-DATE
+> Task :third-party:concentus:processResources NO-SOURCE
+> Task :third-party:concentus:classes UP-TO-DATE
+> Task :third-party:concentus:jar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmMainComposeLibrariesCompatibility
+> Task :reroll-adapters:input:ui-compose:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-adapters:input:ui-compose:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-domain:kernel:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:kernel:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:kernel:jvmProcessResources NO-SOURCE
+> Task :reroll-domain:kernel:processJvmMainResources SKIPPED
+> Task :reroll-domain:kernel:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :reroll-domain:kernel:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateComposeResClass UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :reroll-fixtures:system-d6:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:system-d6:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmMainResources SKIPPED
+> Task :reroll-domain:story:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-domain:story:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:story:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmTestResources SKIPPED
+> Task :reroll-domain:story:jvmJar UP-TO-DATE
+> Task :reroll-plugins:dnd:compileKotlinJvm UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmMainClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmJar UP-TO-DATE
+> Task :reroll-domain:run:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:run:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:run:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:checkNotices
+> Task :reroll-app:desktop:checkJvmMainComposeLibrariesCompatibility
+> Task :reroll-app:desktop:kmpPartiallyResolvedDependenciesChecker
+> Task :reroll-app:desktop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForCommonMain SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForJvmMain SKIPPED
+> Task :reroll-app:desktop:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :reroll-app:desktop:generateComposeResClass SKIPPED
+> Task :reroll-app:desktop:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :reroll-app:desktop:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-app:desktop:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForCommonTest SKIPPED
+> Task :reroll-app:desktop:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-app:desktop:generateResourceAccessorsForJvmTest SKIPPED
+> Task :reroll-app:desktop:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmMainResources SKIPPED
+> Task :reroll-app:desktop:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-application:port:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-application:port:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:port:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:desktop:processJvmTestResources SKIPPED
+> Task :reroll-application:port:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:packs UP-TO-DATE
+> Task :reroll-application:usecase:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:usecase:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:checkRuntime UP-TO-DATE
+> Task :reroll-application:usecase:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:usecase:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:desktop:createRuntimeImage UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:desktop:prepareAppResources UP-TO-DATE
+> Task :reroll-app:desktop:unpackDefaultComposeDesktopJvmApplicationResources UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmJar UP-TO-DATE
+> Task :reroll-application:usecase:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmTest UP-TO-DATE
+> Task :reroll-app:installed:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:installed:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:installed:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:desktop:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:desktop:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:desktop:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:finalizeTestRoborazziJvm SKIPPED
+> Task :reroll-app:desktop:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:createDistributableImpl UP-TO-DATE
+> Task :reroll-app:desktop:createDistributable UP-TO-DATE
+
+BUILD SUCCESSFUL in 16s
+100 actionable tasks: 23 executed, 77 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
 

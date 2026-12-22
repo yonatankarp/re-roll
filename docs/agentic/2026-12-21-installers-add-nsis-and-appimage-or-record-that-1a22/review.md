@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q4vn-1a22` |
-| Rounds | 9 |
+| Rounds | 11 |
 
 ## Round 1: 2 blocking, sent back to the build
 
@@ -408,3 +408,101 @@ The change does what the spec and plan ask. Every installer format is replaced b
 - **Section 50 still describes the removed download and installer hand-over** (`kotlin/docs/engine-slices.md`): Lines 11387-11425 still show `Platform { …, LINUX_X64_DEB, LINUX_X64_RPM }`, `ReleaseSource.download(installer): Downloaded`, `ThisMachine.handOver(update, bytes)`, `Installed.Tampered`, and a use case that downloads and hands over the installer. The rewritten ui-slices.md "U6 in detail" sends readers there ("engine-slices.md section 50 has the ports and use cases"). The plan's grep for `DMG|MSI` doesn't catch this section, and a slice record may stay as history. Still, a short note that #294 replaced these ports with `showRelease` and a single `LINUX_X64`, or updated signatures, would stop the cross-reference pointing at ports that no longer exist.
 - **releasePageOf does not check that the page is HTTPS on github.com** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): The old download path only fetched from trusted hosts (onGitHub). The new code passes the url from latest.json to `open`/`explorer`/`xdg-open` after checking only that it contains `/releases/download/`. latest.json is signature-checked, so the risk is low. As defence in depth, require `https://github.com/` (or reuse onGitHub's host set) before handing the address to the system opener, especially for `explorer`, which also opens local paths.
 - **Leftover MSI installer fixture** (`kotlin/reroll-adapters/output/github-releases/src/jvmTest/kotlin/com/yonatankarp/reroll/github/release/GitHubReleasesTest.kt`): The test still sets up `MSI`, an `.msi` download url and its installer bytes. No test reads them now that `download` is gone. They could be dropped, or renamed to the .zip form, so the fixture doesn't suggest installers are still downloaded.
+
+## Round 1: 3 blocking, sent back to the build
+
+2026-12-22 08:05:30 UTC · strong (high), opus
+
+Most of the change matches the spec and plan. Each of the four platforms is built with createDistributable, zipped or tarred, checked and smoke-tested before preview or publish. The update offer now opens the release page, and #294 is closed with the decision and a link to #321. One bug blocks it: the smoke step looks for the notices under `resources/common/`, but Compose copies the contents of `common/` straight into `resources/`. So `test -f` fails on every OS, the job fails, and no release can finish.
+
+### Acceptance criteria
+
+- ≠ **AC1**: kotlin-release.yml has four matrix entries (darwin-aarch64, darwin-x86_64, windows-x86_64, linux-x86_64), each running createDistributable. The Archive step writes one .zip or .tar.gz and fails on anything else, and no targetFormats is set. But the smoke step's notices check looks under resources/common, which doesn't exist, so every job fails before the upload and no run can finish with archives (see the blocking finding).
+- ✓ **AC2**: Smoke step, Windows: Expand-Archive, JAVA_HOME unset, Java removed from PATH, then `timeout 120 Re-roll/Re-roll.exe` with -Dreroll.smoke=true. Main.kt's `smoke` LaunchedEffect calls exitApplication after 5s. The launch logic is right, but the run never gets to it until the resources/common path is fixed.
+- ✓ **AC3**: Both macOS runners: ditto -x -k, then Re-roll.app/Contents/MacOS/Re-roll under perl's alarm 120. The app is unsigned like today's DMG, and the release notes keep the Open Anyway step. The launch is never reached until the notices path is fixed.
+- ✓ **AC4**: ubuntu-22.04: tar -xzf, then `timeout 120 xvfb-run -a Re-roll/bin/Re-roll`. Nothing depends on DEB or RPM, and the notes say any distribution. The launch is never reached until the notices path is fixed.
+- ✓ **AC5**: savesFolder(), PreferencesFile and playersFolder in Main.kt are unchanged and live in the system's app-data folders, not the unpacked app. The archive carries only the packs resources.
+- ✓ **AC6**: The Archive and smoke steps are part of the `installers` matrix job, and `preview` and `publish` still have `needs: [version, installers]`.
+- ≠ **AC7**: The packs Sync is unchanged, so the archives bundle the same content as the installers did. But the smoke step's check of THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md looks under `resources/common`, while the built app keeps them directly in `resources/` (as the local build output shows). The check fails on every archive instead of confirming the notices.
+- ✓ **AC8**: GitHub #294 is closed (completed). The comment of 2026-12-21T09:53:39Z records that NSIS and AppImage are dropped in favour of per-OS archives with a bundled runtime, and links #321 for the licence-field and narration-notice items.
+- ✓ **AC9**: The diff touches .github/scripts/latest-json.sh, .github/workflows/kotlin-release.yml, README.md and files under kotlin/. release.yml (not present on the Kotlin branch), app/, engine/ and the TypeScript are not touched.
+
+### Planned tests
+
+- ✓ **InstallUpdateTest: the release page of the update chosen is shown**: InstallUpdateTest.kt: asserts computer.shown == listOf(update).
+- ✓ **InstallUpdateTest: a release page shown is told as handed over**: InstallUpdateTest.kt asserts Installed.HandedOver.
+- ✓ **InstallUpdateTest: a page the system cannot open is told with what it said**: Computer(opened = Result.failure(IllegalStateException("xdg-open was not found"))) gives Installed.Failed("xdg-open was not found").
+- ✓ **InstallUpdateTest: choosing an update downloads nothing (or dropped if download removed)**: ReleaseSource.download, Downloaded and the adapter's download are gone (a grep finds none), so the plan allows dropping this test. The tampered and download-failure tests are deleted.
+- ✓ **CheckForUpdateTest: LINUX_X64 in 'a release with no installer for this machine offers nothing'**: CheckForUpdateTest.kt line 80 uses Platform.LINUX_X64.
+- ✓ **ThisComputerTest: each system is told its platform**: Covers Mac aarch64/x86_64, Windows amd64, Linux amd64 -> LINUX_X64 and Linux aarch64 -> null, plus Windows aarch64 and FreeBSD.
+- ✓ **ThisComputerTest: the release page is opened with the system's opener**: Expects [open|explorer|xdg-open, https://github.com/o/r/releases/tag/kotlin-v1.2.0].
+- ✓ **ThisComputerTest: an opener that answers non-zero fails with what it answered**: A Linux opener answering 3 fails with 'xdg-open answered 3'. A separate test covers Windows explorer answering 1, a deliberate exception.
+- ✓ **ThisComputerTest: an opener that cannot start fails with its message**: An IOException("xdg-open was not found") comes back as the failure's message.
+- ✓ **ThisComputerTest: releasePageOf rejects a url that is not a release download**: assertFailsWith<IllegalArgumentException> on https://github.com/o/r/archive/main.zip, with the message checked.
+- ✓ **github-releases tests and JSON fixtures updated to linux-x86_64**: LatestJsonTest uses the linux-x86_64 key mapped to LINUX_X64, with .zip/.tar.gz urls. LatestJson.kt maps Platform.LINUX_X64 to "linux-x86_64".
+- ✓ **ui-compose fixtures/Updates.kt urls to .zip/.tar.gz**: RE_ROLL_1_2 points at Re-roll-1.2.0-darwin-aarch64.zip.
+- ✓ **Update offer view tests and recorded fixtures updated to the new text**: UpdateOfferTest, UpdateHolderTest, R2ReadAloudTest and UpdatePicturesTest use DOWNLOAD, PAGE_OPENED, 'Opening the page of Re-roll 1.2.0…' and the new CANT_UPDATE text. The update-*.png pictures are updated in the diff, which the decision lets CI record.
+
+### Blocking
+
+- **Smoke test checks the notices under resources/common, a folder the built app doesn't have** (`.github/workflows/kotlin-release.yml`): The smoke step sets resources to `…/Re-roll.app/Contents/app/resources/common`, `…/Re-roll/lib/app/resources/common` and `…/Re-roll/app/resources/common`, then runs `test -f` on THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md there. Compose's appResourcesRootDir copies the *contents* of `common/` (and of the OS folder) straight into the app's `resources/` folder; no `common` folder is kept. Main.kt shows this: it reads `compose.application.resources.dir` and resolves `plugins/…` directly under it. The local build output shows it too: `kotlin/reroll-app/desktop/build/compose/binaries/main/app/Re-roll.app/Contents/app/resources/` holds THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/… with no `common/`. Under `set -e` the first `test -f` fails on every runner, before the game is launched and before the upload step. Every release run therefore fails and publishes nothing (AC1, AC7). Fix: drop `/common` from the three paths (`Contents/app/resources`, `lib/app/resources`, `app/resources`). Also check that one adventure manifest is there (e.g. `plugins/adventures/goblin-ambush/adventure.yaml`), so the AC7 check covers the bundled content too. Then dispatch kotlin-release.yml on the branch and see all four jobs pass.
+- **AC1 is changed**: kotlin-release.yml has four matrix entries (darwin-aarch64, darwin-x86_64, windows-x86_64, linux-x86_64), each running createDistributable. The Archive step writes one .zip or .tar.gz and fails on anything else, and no targetFormats is set. But the smoke step's notices check looks under resources/common, which doesn't exist, so every job fails before the upload and no run can finish with archives (see the blocking finding).
+- **AC7 is changed**: The packs Sync is unchanged, so the archives bundle the same content as the installers did. But the smoke step's check of THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md looks under `resources/common`, while the built app keeps them directly in `resources/` (as the local build output shows). The check fails on every archive instead of confirming the notices.
+
+### Suggestions
+
+- **docs/release.md still describes DMG, MSI, DEB and RPM and packageDmg/packageMsi/packageDeb/packageRpm** (`docs/release.md`): The README this change rewrote sends readers to docs/release.md for 'what a build holds and how a release is made'. That page still says Compose builds a DMG for each Mac, an MSI, a DEB and an RPM, and tells readers to run packageDmg and the other package tasks locally. It also still says latest.json lists 'each installer'. Rewrite it for createDistributable and the per-OS zip/tar.gz archives.
+- **Section 50 still shows the removed ports (download, handOver, Tampered, LINUX_X64_DEB/RPM)** (`kotlin/docs/engine-slices.md`): Lines ~11396-11418 still list `Installed.Tampered`, `Platform { …, LINUX_X64_DEB, LINUX_X64_RPM }`, `ReleaseSource.download(installer): Downloaded` and `ThisMachine.handOver(update, bytes)`. The rewritten U6 text in ui-slices.md points readers to this section for the ports. A one-line note there that #294 replaced them with `showRelease` and `LINUX_X64` would keep the cross-reference accurate.
+- **releasePageOf hands a url to the system opener after checking only for '/releases/download/'** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): Before this change, an installer url was only fetched through `onGitHub` (HTTPS on GitHub's hosts). Now the url from latest.json goes to `open`, `explorer` or `xdg-open` after checking only that it contains `/releases/download/`. latest.json is signature-checked, so this isn't exploitable as it stands. As defence in depth, require `https://github.com/` before opening the page, especially for `explorer`, which also opens local paths and programs.
+- **Leftover KDoc attached to nothing** (`kotlin/reroll-application/usecase/src/commonTest/kotlin/com/yonatankarp/reroll/application/fixtures/Releases.kt`): The file ends with '/** The bytes of an installer that downloaded and matched what its release lists. */' and no declaration after it, because the constant it described was removed. Delete it.
+
+## Round 2: passed
+
+2026-12-22 08:08:22 UTC · strong (high), opus
+
+The blocking smoke-test path bug is fixed. The step now checks THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml directly under each app's resources/ folder, which is where Compose's appResourcesRootDir puts the contents of common/. With that fixed, the change does what the spec and plan ask: one archive per OS and architecture, each smoke-tested on its own OS; the update offer now opens the release page; and #294 has the decision comment, links #321 and is closed. Four earlier suggestions are still open: docs/release.md, the section-50 ports in engine-slices.md, the url check before the opener, and a stray KDoc in a test fixture. None of them blocks.
+
+### Acceptance criteria
+
+- ✓ **AC1**: kotlin-release.yml: four matrix entries (darwin-aarch64, darwin-x86_64, windows-x86_64, linux-x86_64) run createDistributable. The Archive step writes one .zip or .tar.gz and fails on anything else. build.gradle.kts sets no targetFormats, so no installer format is built. latest-json.sh reads only *.zip and *.tar.gz. The smoke step's resources paths are now correct, so a run can reach the upload.
+- ✓ **AC2**: Windows: the smoke step unpacks with Expand-Archive, unsets JAVA_HOME, drops java/jdk folders from PATH and runs Re-roll/Re-roll.exe under timeout 120. Main.kt's reroll.smoke makes the game quit with code 0 once its window is up.
+- ✓ **AC3**: Both macOS runners unpack with ditto -x -k and run Re-roll.app/Contents/MacOS/Re-roll under perl's alarm. The app is unsigned like today's DMG, and the release notes keep the same Open Anyway steps, so Gatekeeper shows nothing new.
+- ✓ **AC4**: ubuntu-22.04: tar -xzf, then xvfb-run -a Re-roll/bin/Re-roll under timeout 120. The tarball needs no DEB or RPM tooling, and the release notes say it runs on any distribution.
+- ✓ **AC5**: Saves and preferences stay in savesFolder and the player's folders, which don't depend on the install path; Main.kt doesn't change that. The archive carries only the packs' common resources. ui-slices.md says the game keeps nothing in its folder.
+- ✓ **AC6**: The Archive and smoke steps run under bash with errexit, and the smoke step has timeout-minutes: 5. publish and preview still need the installers job, so one failed archive publishes nothing.
+- ✓ **AC7**: The packs Sync is unchanged: plugins/adventures (narration included), plugins/rules/srd52 and both notices files. The smoke step now runs test -f on THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml directly under resources/ on each OS (Contents/app/resources, lib/app/resources, app/resources), and that file exists in the repository.
+- ✓ **AC8**: GitHub #294 has the owner-account comment recording that NSIS and AppImage are dropped and that per-OS archives with a bundled runtime replace DMG/MSI/DEB/RPM. It links #321 for the licence-field and narration-notice items, and the issue is closed (completed).
+- ✓ **AC9**: The diff touches no release.yml, app/, engine/ or other TypeScript/Tauri files. Only kotlin-release.yml, latest-json.sh, the README and the Kotlin files changed.
+
+### Planned tests
+
+- ✓ **InstallUpdateTest: the release page of the update chosen is shown**: InstallUpdateTest.kt line 18: asserts computer.shown == listOf(update).
+- ✓ **InstallUpdateTest: a release page shown is told as handed over**: InstallUpdateTest.kt line 32 asserts Installed.HandedOver.
+- ✓ **InstallUpdateTest: a page the system cannot open is told with what it said**: InstallUpdateTest.kt line 44: Result.failure(IllegalStateException("xdg-open was not found")) gives Installed.Failed("xdg-open was not found").
+- ✓ **InstallUpdateTest: choosing an update downloads nothing (or dropped if download removed)**: ReleaseSource.download, Downloaded and the adapter's download are removed, so the plan allows dropping this test. The tampered and download-failure tests are deleted.
+- ✓ **CheckForUpdateTest: LINUX_X64 in 'a release with no installer for this machine offers nothing'**: CheckForUpdateTest uses Platform.LINUX_X64.
+- ✓ **ThisComputerTest: each system is told its platform**: ThisComputerTest.kt line 21 covers Mac aarch64/x86_64, Windows amd64, Linux amd64 -> LINUX_X64 and Linux aarch64 -> null.
+- ✓ **ThisComputerTest: the release page is opened with the system's opener**: ThisComputerTest.kt line 41: the command is [opener, https://github.com/o/r/releases/tag/kotlin-v1.2.0].
+- ✓ **ThisComputerTest: an opener that answers non-zero fails with what it answered**: ThisComputerTest.kt line 61. A separate test at line 74 covers Windows' explorer answering 1, which is ignored on purpose.
+- ✓ **ThisComputerTest: an opener that cannot start fails with its message**: ThisComputerTest.kt line 87.
+- ✓ **ThisComputerTest: releasePageOf rejects a url that is not a release download**: ThisComputerTest.kt line 100: assertFailsWith<IllegalArgumentException>.
+- ✓ **github-releases tests and JSON fixtures updated to linux-x86_64**: LatestJsonTest uses the linux-x86_64 key mapped to LINUX_X64, with .zip/.tar.gz urls. LatestJson.kt maps LINUX_X64 to "linux-x86_64".
+- ✓ **ui-compose fixtures/Updates.kt urls to .zip/.tar.gz**: RE_ROLL_1_2 points at Re-roll-1.2.0-darwin-aarch64.zip.
+- ✓ **Update offer view tests and recorded fixtures updated to the new text**: UpdateOfferTest, UpdateHolderTest, R2ReadAloudTest and UpdatePicturesTest use DOWNLOAD, PAGE_OPENED, 'Opening the page of Re-roll 1.2.0…' and the new CANT_UPDATE text. The update-*.png pictures are updated, which the decision leaves to CI.
+
+### Previous round
+
+- ✓ fixed: **Smoke test checks the notices under resources/common, a folder the built app doesn't have**: The smoke step now sets resources to Re-roll.app/Contents/app/resources, Re-roll/lib/app/resources and Re-roll/app/resources, with no /common. It also checks plugins/adventures/goblin-ambush/adventure.yaml, which exists in the repository.
+- ● still open (suggestion): **docs/release.md still describes DMG, MSI, DEB and RPM and packageDmg/packageMsi/packageDeb/packageRpm**: docs/release.md lines 3-46 still describe installers: a DMG per Mac, an MSI, and the packageDmg/packageMsi/packageDeb/packageRpm tasks. The README still links there.
+- ● still open (suggestion): **Section 50 still shows the removed ports (download, handOver, Tampered, LINUX_X64_DEB/RPM)**: engine-slices.md lines 11396-11418 still show Tampered, LINUX_X64_DEB/RPM and ThisMachine.handOver, with no note that #294 replaced them.
+- ● still open (suggestion): **releasePageOf hands a url to the system opener after checking only for '/releases/download/'**: releasePageOf still requires only that the url contains /releases/download/, not that it starts with https://github.com/. latest.json is signature-checked, so this stays defence in depth.
+- ● still open (suggestion): **Leftover KDoc attached to nothing**: Line 19 still ends the file with the KDoc about downloaded installer bytes, followed by no declaration.
+- ✓ fixed: **AC1 is changed**: With the resources paths fixed, the smoke step no longer fails on every runner, so a run can upload one archive per platform.
+- ✓ fixed: **AC7 is changed**: The notices check now looks directly under resources/, where Compose puts them, and also checks a bundled adventure manifest.
+
+### Suggestions
+
+- **docs/release.md still describes DMG, MSI, DEB and RPM and packageDmg/packageMsi/packageDeb/packageRpm** (`docs/release.md`): The README this change rewrote sends readers to docs/release.md for 'what a build holds and how a release is made'. That page still says Compose builds a DMG for each Mac, an MSI, a DEB and an RPM, and tells readers to run packageDmg and the other package tasks locally. It also still says latest.json lists 'each installer'. Rewrite it for createDistributable and the per-OS zip/tar.gz archives.
+- **Section 50 still shows the removed ports (download, handOver, Tampered, LINUX_X64_DEB/RPM)** (`kotlin/docs/engine-slices.md`): Lines ~11396-11418 still list `Installed.Tampered`, `Platform { …, LINUX_X64_DEB, LINUX_X64_RPM }`, `ReleaseSource.download(installer): Downloaded` and `ThisMachine.handOver(update, bytes)`. The rewritten U6 text in ui-slices.md points readers to this section for the ports. A one-line note there that #294 replaced them with `showRelease` and `LINUX_X64` would keep the cross-reference accurate.
+- **releasePageOf hands a url to the system opener after checking only for '/releases/download/'** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): Before this change, an installer url was only fetched through `onGitHub` (HTTPS on GitHub's hosts). Now the url from latest.json goes to `open`, `explorer` or `xdg-open` after checking only that it contains `/releases/download/`. latest.json is signature-checked, so this isn't exploitable as it stands. As defence in depth, require `https://github.com/` before opening the page, especially for `explorer`, which also opens local paths and programs.
+- **Leftover KDoc attached to nothing** (`kotlin/reroll-application/usecase/src/commonTest/kotlin/com/yonatankarp/reroll/application/fixtures/Releases.kt`): The file ends with '/** The bytes of an installer that downloaded and matched what its release lists. */' and no declaration after it, because the constant it described was removed. Delete it.
