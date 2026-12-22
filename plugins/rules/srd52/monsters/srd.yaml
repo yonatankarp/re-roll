@@ -27737,8 +27737,48 @@
               amount:
                 bonus:
                   base: 10
-    # shortcut: not-self: Unicorn's Blessing (Cure Wounds or Lesser Restoration) is left out (weaker): it touches
-    # another creature, and side: ally includes the unicorn, so it could heal itself (stronger).
+    - name: Cure Wounds
+      perDay: 3
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:unicorn-s-blessing
+        targeting:
+          creatures: 1
+          range: touch
+          side: ally
+          notSelf: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: heal
+              amount:
+                dice: 2d8
+                bonus:
+                  base: 3
+                  add: []
+    - name: Lesser Restoration
+      perDay: 3
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:unicorn-s-blessing
+        targeting:
+          creatures: 1
+          range: touch
+          side: ally
+          notSelf: true
+        resolution:
+          kind: automatic
+          damage: []
+          effects:
+            - kind: cure
+              conditions:
+                - blinded
+                - deafened
+                - paralyzed
+                - poisoned
     # shortcut: Calm Emotions is left out (weaker): its Indifferent would end only on the target's own damage, not when
     # it sees an ally take damage, so it would keep a creature out of the fight longer than the spell does (stronger).
     # Dispel Evil and Good plays its Disadvantage only; the spell's Break Enchantment and Dismissal are left out
@@ -28777,10 +28817,52 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: in-own-space: Whelm is left out (weaker): it reaches only creatures in the elemental's own space, and no
-    # targeting field limits it to them, so it would take a creature beside the elemental (stronger). Its grapple of one
-    # Large or two smaller creatures, the Restrained, suffocation and 2d8 at the start of the elemental's turns, and
-    # another creature's DC 14 Strength (Athletics) check to pull a target out go with it.
+    # shortcut: Whelm takes one creature in the elemental's space, not each (weaker). Its grapple of one Large or two
+    # smaller creatures, suffocation, the 2d8 at the start of the elemental's turns and another creature's DC 14
+    # Strength (Athletics) check to pull a target out are left out (weaker), and its escape DC 14 isn't written: no
+    # fields hold them.
+    - name: Whelm
+      recharge: 4
+      activation:
+        cost:
+          - action
+          - resource: recharge:whelm
+        targeting:
+          creatures: 1
+          range: 5
+          side: enemy
+          inOwnSpace: true
+        resolution:
+          kind: save
+          ability: str
+          dc:
+            base: 15
+            add: []
+          damage:
+            - amount:
+                dice: 4d8
+                bonus:
+                  base: 4
+                  add: []
+              type: bludgeoning
+          onSuccessDamage: half
+          onFail:
+            - kind: applyCondition
+              condition: grappled
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              maxSize: large
+            - kind: applyCondition
+              condition: restrained
+              immuneWith: grappled
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              maxSize: large
+          onSuccess: []
   text: |-
     Large Elemental, Neutral
     AC 14 Initiative +2
@@ -33201,7 +33283,7 @@
   proficiency: 3
   saves: []
   initiative: -1
-  multiattack: 1
+  multiattack: 2
   actions:
     - name: Bite
       activation:
@@ -33240,8 +33322,36 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: Tail is left out (weaker): no field keeps it off the creature the Bite holds, which the book forbids,
-    # so it makes the Bite alone (multiattack 1).
+    - name: Tail
+      activation:
+        cost:
+          - action
+        targeting:
+          creatures: 1
+          range: 10
+          side: enemy
+          notGrappledByUser: true
+        resolution:
+          kind: attack
+          attack:
+            type: weapon
+            flatBonus: 8
+          damage:
+            - amount:
+                dice: 3d8
+                bonus:
+                  base: 5
+                  add: []
+              type: bludgeoning
+          onHit:
+            - kind: applyCondition
+              condition: prone
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              maxSize: large
+          onMiss: []
   text: |-
     Huge Beast, Unaligned
     AC 14 Initiative -1
@@ -36647,8 +36757,33 @@
                 type: piercing
           onHit: []
           onMiss: []
-    # shortcut: in-own-space: Cacophony is left out (weaker): it takes only a creature in the swarm's space, and no
-    # targeting field says that, so a reach of 5 feet would let it Deafen an adjacent creature outside it (stronger).
+    - name: Cacophony
+      recharge: 6
+      activation:
+        cost:
+          - action
+          - resource: recharge:cacophony
+        targeting:
+          creatures: 1
+          range: 5
+          side: enemy
+          inOwnSpace: true
+        resolution:
+          kind: save
+          ability: wis
+          dc:
+            base: 10
+            add: []
+          damage: []
+          onSuccessDamage: none
+          onFail:
+            - kind: applyCondition
+              condition: deafened
+              duration:
+                until: yourNextTurnStart
+              repeatSave: false
+              endsOnDamage: false
+          onSuccess: []
   text: |-
     Medium Swarm of Tiny Beasts, Unaligned
     AC 12 Initiative +2
@@ -36907,7 +37042,7 @@
     - str
     - wis
   initiative: 3
-  multiattack: 1
+  multiattack: 2
   actions:
     - name: Bite
       activation:
@@ -36946,8 +37081,36 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
-    # shortcut: Tail is left out (weaker): no field keeps it off the creature the Bite holds, which the book forbids,
-    # so it makes the Bite alone (multiattack 1), as the giant crocodile.
+    - name: Tail
+      activation:
+        cost:
+          - action
+        targeting:
+          creatures: 1
+          range: 15
+          side: enemy
+          notGrappledByUser: true
+        resolution:
+          kind: attack
+          attack:
+            type: weapon
+            flatBonus: 10
+          damage:
+            - amount:
+                dice: 4d8
+                bonus:
+                  base: 7
+                  add: []
+              type: bludgeoning
+          onHit:
+            - kind: applyCondition
+              condition: prone
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              maxSize: huge
+          onMiss: []
   text: |-
     Huge Beast (Dinosaur), Unaligned
     AC 13 Initiative +3
