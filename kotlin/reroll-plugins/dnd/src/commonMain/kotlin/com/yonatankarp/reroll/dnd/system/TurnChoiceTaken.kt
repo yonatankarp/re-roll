@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -133,23 +135,30 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         }
     }
     is TurnChoice.Use -> {
+        val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
-        val slot = attacker.slotFor(frame.choice.action, frame.choice.slot)
-        val routine = attacker.routineOf(frame.choice.action, rulebook, slot)
-        val paid = (slot?.let { attacker.slotSpent(it, state) }.orEmpty() + attacker.useSpentOn(frame.choice.action, rulebook))
-            .map { Occurrence.Own(it) }
-        val rolls = routine.map {
-            Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target, slot = slot))
-        }
-        // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
-        val throws = routine.mapNotNull { it.thrownWeapon }
-            .map { Next.Run(DndFrame.ThrowWeapon(frame.actor, it, frame.choice.target)) }
-        val marked = attacker.lightAttackMarks(frame.choice.action, rulebook).map { Occurrence.Own(it) }
-        SystemResult(
-            events = paid + marked,
-            next = rolls + throws + doneActing(frame.actor),
-        )
+        val attacks = attacker.routineOf(action, rulebook, attacker.slotFor(action, frame.choice.slot)).size
+        state.attacked(frame.actor, action, frame.choice.slot, List(attacks) { target }, rulebook)
     }
+}
+
+/**
+ * [actor]'s attacks with [action] as one choice makes them ([routineOf]), with the [chosen] slot or else the lowest that
+ * will do, each at its own one of [targets], in order: the slot and a use of limited use spent first, then each attack
+ * roll, then each thrown weapon landing.
+ */
+internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: Spell.Level?, targets: List<ActorId>, rulebook: Rulebook): Stepped {
+    val attacker = actors.getValue(actor)
+    val slot = attacker.slotFor(action, chosen)
+    val routine = attacker.routineOf(action, rulebook, slot)
+    check(routine.size == targets.size) { "${actor.value}'s ${action.key} makes ${routine.size} attacks, not ${targets.size}" }
+    val paid = (slot?.let { attacker.slotSpent(it, this) }.orEmpty() + attacker.useSpentOn(action, rulebook))
+        .map { Occurrence.Own(it) }
+    val rolls = routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
+    // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
+    val throws = routine.zip(targets).mapNotNull { (step, target) -> step.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(actor, it, target)) } }
+    val marked = attacker.lightAttackMarks(action, rulebook).map { Occurrence.Own(it) }
+    return SystemResult(events = paid + marked, next = rolls + throws + doneActing(actor))
 }
 
 /** The Reaction a foe spends on its Opportunity [attack]. */
