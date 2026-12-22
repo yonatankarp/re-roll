@@ -26,7 +26,7 @@ private const val LOWEST_RECHARGE = 2
  * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
  * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
- * where its line of the stat block's [text] prints the grapple's escape DC, holding one creature at a time where it is
+ * at the escape DC written beside it (`escapeDc` on the hit's `applyCondition: grappled`), holding one creature at a time where it is
  * written to keep its effects on one (`oneTarget`); one printed not to target a creature its monster
  * grapples (`notGrappledByUser` on its targeting) spares that one. One that also spends a use of a pool is of
  * limited use: it recharges on its printed `recharge` number, or else is used its `perDay` times (once where it prints
@@ -38,16 +38,15 @@ private const val LOWEST_RECHARGE = 2
  * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes, text: String?): Reads<Monster.Printed> = Keys.map {
+internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
-    val escape = name?.let { escapeDcPrinted(text, it) }
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
     notPlayed("rolled")
-    val attack = required("activation", attackActivation(escape))
+    val attack = required("activation", ATTACK_ACTIVATION)
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = when {
         !spendsAUse(written("activation")) -> {
@@ -79,25 +78,16 @@ private class ReadAttack(
     val grapple: Monster.Action.Grapple?,
 )
 
-// The escape DC printed on the line of [text] for the action called [name], as "(escape DC 14)"; null where none is.
-private fun escapeDcPrinted(text: String?, name: String): Dc? = text.orEmpty().lines()
-    .firstOrNull { it.startsWith("$name.") || it.startsWith("$name (") }
-    ?.let { ESCAPE_DC.find(it)?.groupValues?.get(1)?.toInt() }
-    ?.let(Dc::of)
-
-private val ESCAPE_DC = Regex("""\bescape DC (\d+)""", RegexOption.IGNORE_CASE)
-
 // The name of a printed action or shape, which may be anything but empty.
 internal val PRINTED_NAME: Reads<String> = { value, at, found ->
     Values.text(value, at, found)?.let { if (it.isEmpty()) null.also { found.flaws += Flaw(at, Problem.TooShort(1)) } else it }
 }
 
-// An attack's activation, whose hit grapples where it prints only that and its stat block prints the [escape] DC.
-private fun attackActivation(escape: Dc?): Reads<ReadAttack> = Keys.map {
+private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
     val targeting = required("targeting", ATTACK_REACH)
     val reach = targeting?.reach
-    val attack = required("resolution", attack(escape))
+    val attack = required("resolution", ATTACK)
     // Keeping its effects on one creature at a time only bears on its riders: a grapple that plays keeps it, and
     // otherwise it is left off with them.
     val toldBefore = told
@@ -157,8 +147,7 @@ private val RIDERS = arrayOf(
     "breaksConcentration", "vs", "leap",
 )
 
-// A hit that only grapples plays where the stat block prints its [escape] DC; with none printed it is a rider, told.
-private fun attack(escape: Dc?): Reads<UnrangedAttack> = kinded(
+private val ATTACK: Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
@@ -172,12 +161,12 @@ private fun attack(escape: Dc?): Reads<UnrangedAttack> = kinded(
                 damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
             }
             val onHit = leaves(written("onHit"))
-            val grapple = escape?.takeIf { onHit.singleOrNull()?.let(::grapplesAlone) == true }
-            // A hit that only stabilizes, or only grapples, plays whole; one with any other effect is a rider, told, beside it.
-            when {
-                onHit.all(::stabilizes) -> optional("onHit", Values.list(STABILIZE))
-                grapple != null -> optional("onHit", Values.list(GRAPPLED))
-                else -> notPlayed("onHit")
+            // A hit that only stabilizes, or only grapples at the escape DC written beside it, plays whole; one with any
+            // other effect is a rider, told, beside it.
+            val grapple = when {
+                onHit.all(::stabilizes) -> null.also { optional("onHit", Values.list(STABILIZE)) }
+                onHit.singleOrNull()?.let(::grapplesAlone) == true -> optional("onHit", Values.list(GRAPPLED))?.singleOrNull()
+                else -> null.also { notPlayed("onHit") }
             }
             notPlayed(*RIDERS)
             val ridersLeftOff = told - toldBefore
@@ -201,15 +190,17 @@ private fun attack(escape: Dc?): Reads<UnrangedAttack> = kinded(
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
 
-// A hit's effect that grapples its target, written as [grapplesAlone] says, each piece checked there.
-private val GRAPPLED: Reads<Unit> = Keys.map {
+// A hit's effect that grapples its target, written as [grapplesAlone] says, each other piece checked there: its escape DC.
+private val GRAPPLED: Reads<Dc> = Keys.map {
     required("kind", Values.oneOf(mapOf("applyCondition" to Unit)))
     required("condition", Values.oneOf(mapOf("grappled" to Unit)))
+    val escape = required("escapeDc", Values.whole(least = 1))
     leaveTheRest()
+    escape?.let(Dc::of)
 }
 
 // Whether a hit's effect only grapples its target, until it escapes or the grapple ends: the Grappled condition with
-// no other piece but a size limit of Medium or larger, a time written in minutes, no repeated save, not ended by damage,
+// its escape DC (`escapeDc`, a number; without it the grapple is a rider, told) and no other piece but a size limit of Medium or larger, a time written in minutes, no repeated save, not ended by damage,
 // and ended when its grappler is Incapacitated, which every grapple is. A grapple ends when it is escaped, so a time
 // written beside it is not kept.
 // shortcut: a size limit is not checked, as the party is Small or Medium; one below Medium is told, until sizes play.
@@ -217,14 +208,14 @@ private fun grapplesAlone(effect: Yaml): Boolean {
     if (effect !is Yaml.Mapping || kindOf(effect) != "applyCondition" || !effect["condition"].says("grappled")) return false
     val maxSize = effect["maxSize"]
     val duration = effect["duration"]
-    return effect.entries.all { (key, _) -> key in GRAPPLE_PIECES } &&
+    return effect["escapeDc"] is Yaml.Number && effect.entries.all { (key, _) -> key in GRAPPLE_PIECES } &&
         (maxSize == null || BIG_ENOUGH.any { maxSize.says(it) }) &&
         (duration == null || duration is Yaml.Mapping && duration.entries.map { it.first } == listOf("minutes")) &&
         effect["repeatSave"].let { it == null || it == Yaml.TrueOrFalse(false) } &&
         effect["endsOnDamage"].let { it == null || it == Yaml.TrueOrFalse(false) }
 }
 
-private val GRAPPLE_PIECES = setOf("kind", "condition", "maxSize", "duration", "repeatSave", "endsOnDamage", "casterIncapacitated")
+private val GRAPPLE_PIECES = setOf("kind", "condition", "escapeDc", "maxSize", "duration", "repeatSave", "endsOnDamage", "casterIncapacitated")
 
 private val BIG_ENOUGH = listOf("medium", "large", "huge", "gargantuan")
 

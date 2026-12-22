@@ -9714,26 +9714,36 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
-**#305 (RQ7): a stat block's grapple on a hit plays, at the escape DC it prints (2026-12-22).** From #305 (queue #238).
+**#305 (RQ7): a stat block's grapple on a hit plays, at the escape DC written beside it (2026-12-22).** From #305 (queue #238).
 `monster/Monster.kt` (`Monster.Action.grapple`, `Monster.Action.Grapple`), `state/ActiveEffect.kt`
 (`Source.ofPrintedGrapple`, `printedPlace`), `system/Grappling.kt`, `Hit.kt`, `TurnSteps.kt`; dnd-files
-`MonsterActionFile.kt`, `MonsterFile.kt`. No engine, kernel, content-yaml, view, save-record, data or importer change.
+`MonsterActionFile.kt`, `AfflictionFile.kt`, `OnHitFile.kt`; srd52 `monsters/srd.yaml` (`escapeDc` on its 37 grapples).
+No engine, kernel, content-yaml, view, save-record or importer change.
 - Rule (SRD 5.2.1 Grappled condition, Unarmed Strike's Grapple, and the stat blocks' "has the Grappled condition (escape
   DC N)"): a stat block attack whose hit leaves the target Grappled now grapples it, Grappled by the monster until it
   escapes (its action: Athletics or Acrobatics, as the Grapple tactic's escape) or the grapple ends. The escape DC is the
-  one the stat block prints on that action's own line of its text (`(escape DC N)`, any case, on the line starting
-  `Name.` or `Name (`), never 8 + Strength + proficiency, which stays the DC of a grapple no printed action made (the
-  player's Unarmed Strike). With no DC printed there, the grapple is a rider, told and left off as before.
+  one written beside the condition, `escapeDc: N` (a whole number, at least 1) on the hit's `applyCondition: grappled`
+  (`actions.<n>.activation.resolution.onHit.0.escapeDc`), copied from the stat block's print. The stat block's text is
+  never read, and no DC is ever worked out for a printed grapple: 8 + Strength + proficiency stays the DC of a grapple
+  no printed action made (the player's Unarmed Strike). Without `escapeDc`, the grapple is a rider, told at
+  `actions.<n>.activation.resolution.onHit` (checkPack reports it), and the attack plays without it.
+- A grapple on a failed save takes the same key (`actions.<n>.activation.resolution.onFail.<i>.escapeDc`): read as a
+  known key so data can carry it now, and told with the save's grapple, which stays unplayed (a monster's save action
+  is told whole; a spell's tells `escapeDc` at its place). srd52 writes it on all 37 of its grapples (27 on a hit, 10
+  on a save), each the printed DC; books write it in their own session.
 - Every grapple ends when its grappler is gone, down or Incapacitated (one rule, whatever the data writes:
   `casterIncapacitated` is accepted and changes nothing), or when it is farther from the held creature than the
   grapple holds: the reach of the printed action that made it (at least 5 feet; 5 for the Grapple tactic).
-- What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with no piece but `maxSize` (Medium or
-  larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and `casterIncapacitated`. The written
-  minute is not kept: a grapple lasts until escaped or released. `oneTarget` on such an action plays: grappling another
-  creature lets go of the one that action held (the printed "one of two claws" plays as one at a time, weaker). A
-  grapple with any other hit rider beside it (a Restrained "until the grapple ends", Blinded), a save action's
-  grapple, a time not in minutes, or a size limit below Medium stays told, and the attack plays without it.
-  `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or Medium; checked when sizes play.
+- What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with its `escapeDc` and no piece but
+  `maxSize` (Medium or larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and
+  `casterIncapacitated`. The written minute is not kept: a grapple lasts until escaped or released. `oneTarget` on such
+  an action plays: grappling another creature lets go of the one that action held (the printed "one of two claws"
+  plays as one at a time, weaker). A grapple with any other hit rider beside it (a Restrained "until the grapple
+  ends", Blinded), a save action's grapple, a time not in minutes, or a size limit below Medium stays told, and the
+  attack plays without it. `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or
+  Medium, and one below Medium is told, since creature sizes do not play (#351); checked when sizes play.
+- An attack with no damage whose hit only grapples does not play: an `Attack` deals at least one damage (a plugin
+  invariant other rules lean on), so its `damage: []` stays a flaw as before.
 - Not grappled: a target the hit killed, one immune to Grappled, one the same action already holds. A second grappling
   action of the same monster holds on its own (its own source, `tactic:grapple@N`, named "Grapple" in the view).
 - Census (`<scratchpad>/s305-impl/book_census.py`, `grapple-census.tsv`: id, action, source, computed DC, printed DC,

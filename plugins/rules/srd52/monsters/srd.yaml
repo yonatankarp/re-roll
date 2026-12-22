@@ -70,6 +70,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -537,6 +538,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -625,6 +627,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -1411,6 +1414,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -1753,6 +1757,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 16
               duration:
                 minutes: 1
               repeatSave: false
@@ -5060,6 +5065,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -5125,6 +5131,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -5482,6 +5489,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -5768,6 +5776,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -7145,6 +7154,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -11072,6 +11082,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 15
               maxSize: medium
               duration:
                 minutes: 1
@@ -13391,6 +13402,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -13457,6 +13469,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: medium
               duration:
                 minutes: 1
@@ -15530,6 +15543,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -15941,6 +15955,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 20
               duration:
                 minutes: 1
               repeatSave: false
@@ -17460,6 +17475,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -18495,6 +18511,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -20160,6 +20177,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -21554,6 +21572,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 19
               maxSize: large
               duration:
                 minutes: 1
@@ -22877,6 +22896,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 17
               maxSize: large
               duration:
                 minutes: 1
@@ -23038,6 +23058,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 19
               maxSize: huge
               duration:
                 minutes: 1
@@ -23392,6 +23413,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -23889,6 +23911,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               casterIncapacitated: true
@@ -26958,6 +26981,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 20
               duration:
                 minutes: 1
               repeatSave: false
@@ -28013,6 +28037,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -28142,6 +28167,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -28848,6 +28874,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -32157,6 +32184,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               duration:
                 minutes: 1
               repeatSave: false
@@ -32274,6 +32302,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -33180,6 +33209,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -33244,6 +33274,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 11
               maxSize: medium
               duration:
                 minutes: 1
@@ -33307,6 +33338,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 15
               maxSize: large
               duration:
                 minutes: 1
@@ -33618,6 +33650,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 11
               maxSize: medium
               duration:
                 minutes: 1
@@ -33859,6 +33892,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -34061,6 +34095,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -34379,6 +34414,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -37066,6 +37102,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 17
               maxSize: large
               duration:
                 minutes: 1

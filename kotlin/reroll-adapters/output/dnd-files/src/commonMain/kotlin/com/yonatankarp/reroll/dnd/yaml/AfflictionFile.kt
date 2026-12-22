@@ -43,7 +43,7 @@ internal fun Keys.afflicted(): Afflicted? {
     val other = tells {
         notPlayed(
             "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",
-            "maxSize", "endsOnSpell", "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish",
+            "maxSize", "endsOnSpell", "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish", "escapeDc",
         )
     }
     if (held == null) tellAt("duration", "duration")

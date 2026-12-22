@@ -94,7 +94,7 @@ class MonstersTest {
     }
 
     @Test
-    fun `each action the srd ships whose hit only grapples plays with the escape DC its stat block prints`() {
+    fun `each action the srd ships whose hit only grapples plays at the escape DC written beside it, the one printed`() {
         // Given: the actions with a rider besides the grapple (a restrained one, or a blinding one) play without it; those
         // written to keep it on one creature at a time hold one
         val expected = mapOf(
