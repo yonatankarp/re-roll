@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.importer.json.jsonText
 import com.yonatankarp.reroll.importer.model.LlamaClient
 import com.yonatankarp.reroll.importer.model.ModelClient
 import com.yonatankarp.reroll.importer.model.ModelFailure
-import com.yonatankarp.reroll.importer.model.ModelRequest
 import com.yonatankarp.reroll.importer.value.Value
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -41,18 +40,6 @@ class ModelDraftCommandTest {
 
     private fun filesIn(folder: File): Map<String, String> = folder.listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readText() }
 
-    // A request as the fixtures record it, its schema named by its first property.
-    private fun told(request: ModelRequest) = Value.Mapping(
-        listOf(
-            "system" to Value.Text(request.system),
-            "prompt" to Value.Text(request.prompt),
-            "schema" to Value.Text(((request.schema as? Value.Mapping)?.get("properties") as? Value.Mapping)?.entries?.first()?.first.orEmpty()),
-            "maxTokens" to Value.Number(request.maxTokens.toDouble()),
-            "temperature" to Value.Number(request.temperature),
-            "seed" to Value.Number(request.seed.toDouble()),
-        ),
-    )
-
     @Test
     fun `each spell is drafted from the model's first answer that passes its checks and review`() {
         // Given
@@ -77,7 +64,7 @@ class ModelDraftCommandTest {
 
         // When
         draft(aShelf(), { _, _ -> model })
-        val actual = jsonText(Value.Sequence(model.requests.map(::told))) + "\n"
+        val actual = jsonText(Value.Sequence(model.requests.map(::recorded))) + "\n"
 
         // Then
         assertEquals(expected, actual)

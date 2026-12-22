@@ -8,9 +8,11 @@ The classes of `com.yonatankarp.reroll.dnd.feature`, in `reroll-plugins/dnd`. Ge
 classDiagram
     class `Feat` {
         value Id(id: ContentId)
+        +abilityIncrease: Set#lt;Ability#gt;
         +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
+        +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
     }
     class `Feature` {
@@ -95,11 +97,13 @@ classDiagram
     class `Feature.Activation.Reach.Ally` {
         <<data>>
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
         +count: Int
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>

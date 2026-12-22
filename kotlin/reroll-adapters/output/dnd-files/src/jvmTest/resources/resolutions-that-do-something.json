@@ -114,5 +114,18 @@
    ]
   },
   "out": false
+ },
+ "an automatic only slowing a fall": {
+  "resolution": {
+   "kind": "automatic",
+   "damage": [],
+   "effects": [
+    {
+     "kind": "slowFall",
+     "creatures": 5
+    }
+   ]
+  },
+  "out": true
  }
 }

@@ -11,8 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Who a Cleric's Divine Spark is offered at: from level 2, with a use of Channel Divinity and its action left, each
-// creature of its side within 30 feet in the Initiative order, itself and the dying included but not the dead, none
-// behind Total Cover. The cleric pregen on 5,5 (17 Hit Points at level 2), an ally on the square the test names and a
+// creature of its side but itself ("another creature", notSelf) within 30 feet in the Initiative order, the dying
+// included but not the dead, none behind Total Cover. The cleric pregen on 5,5 (17 Hit Points at level 2), an ally on the square the test names and a
 // goblin on 5,3; only the sparks that heal are looked at (the sparks at foes have their own tests).
 
 private val PLAYER = ActorId.PLAYER
@@ -26,10 +26,10 @@ private fun sparksOffered(fight: DndState) = requireNotNull(ARENA_RULES.nextDeci
 
 class ChannelDivinityOfferTest {
     @Test
-    fun `a level 2 cleric may spark itself or its hurt ally beside it, in the initiative order`() {
+    fun `a level 2 cleric may spark its hurt ally beside it but not itself`() {
         // Given
         val fight = theClericWith(anAlly(hp = 3) to Square(6, 5))
-        val expected = listOf(divineSparkOption(PLAYER, 17), divineSparkOption(ALLY, 3))
+        val expected = listOf(divineSparkOption(ALLY, 3))
 
         // When
         val actual = sparksOffered(fight)
@@ -42,7 +42,7 @@ class ChannelDivinityOfferTest {
     fun `an ally 30 feet off is in reach`() {
         // Given
         val fight = theClericWith(anAlly(hp = 3) to Square(11, 5))
-        val expected = listOf(divineSparkOption(PLAYER, 17), divineSparkOption(ALLY, 3))
+        val expected = listOf(divineSparkOption(ALLY, 3))
 
         // When
         val actual = sparksOffered(fight)
@@ -55,7 +55,7 @@ class ChannelDivinityOfferTest {
     fun `an ally 35 feet off is out of reach`() {
         // Given
         val fight = theClericWith(anAlly(hp = 3) to Square(12, 5))
-        val expected = listOf(divineSparkOption(PLAYER, 17))
+        val expected = emptyList<Option>()
 
         // When
         val actual = sparksOffered(fight)
@@ -68,7 +68,7 @@ class ChannelDivinityOfferTest {
     fun `a dying ally may be sparked`() {
         // Given
         val fight = theClericWith(anAlly(hp = 0) to Square(6, 5))
-        val expected = listOf(divineSparkOption(PLAYER, 17), divineSparkOption(ALLY, 0))
+        val expected = listOf(divineSparkOption(ALLY, 0))
 
         // When
         val actual = sparksOffered(fight)
@@ -81,7 +81,7 @@ class ChannelDivinityOfferTest {
     fun `a dead ally may not`() {
         // Given
         val fight = theClericWith(anAlly(hp = 0, failures = 3) to Square(6, 5))
-        val expected = listOf(divineSparkOption(PLAYER, 17))
+        val expected = emptyList<Option>()
 
         // When
         val actual = sparksOffered(fight)
@@ -95,7 +95,7 @@ class ChannelDivinityOfferTest {
         // Given
         val wall = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(6, 4), Square(6, 5), Square(6, 6)))
         val fight = anArena(theClericAt(2) to Square(5, 5), anAlly(hp = 3) to Square(7, 5), aGoblin() to Square(5, 1), terrain = wall)
-        val expected = listOf(divineSparkOption(PLAYER, 17))
+        val expected = emptyList<Option>()
 
         // When
         val actual = sparksOffered(fight)
@@ -109,7 +109,7 @@ class ChannelDivinityOfferTest {
         // Given
         val cleric = theClericAt(2, spent = usesSpent("cleric-channel-divinity" to 1))
         val fight = theClericWith(anAlly(hp = 3) to Square(6, 5), cleric)
-        val expected = listOf(divineSparkOption(PLAYER, 17), divineSparkOption(ALLY, 3))
+        val expected = listOf(divineSparkOption(ALLY, 3))
 
         // When
         val actual = sparksOffered(fight)
@@ -151,7 +151,7 @@ class ChannelDivinityOfferTest {
         // Given
         val cleric = theClericAt(2).copy(usedThisTurn = listOf(Actor.TurnMark.of("slotSpent")))
         val fight = theClericWith(anAlly(hp = 3) to Square(6, 5), cleric)
-        val expected = listOf(divineSparkOption(PLAYER, 17), divineSparkOption(ALLY, 3))
+        val expected = listOf(divineSparkOption(ALLY, 3))
 
         // When
         val actual = sparksOffered(fight)
