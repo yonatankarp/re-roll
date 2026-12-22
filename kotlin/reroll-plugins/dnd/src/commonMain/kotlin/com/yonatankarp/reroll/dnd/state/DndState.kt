@@ -71,10 +71,11 @@ class DndState(
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
-        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by.
+        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by; what lingers runs down
+        // by the rest's hours.
         is DndEvent.RestFinished -> when (event.rest) {
-            Rest.Long -> copy(sinceLongRest = event.hours)
-            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
+            Rest.Long -> copy(sinceLongRest = event.hours, actors = lingeredLess(event.hours))
+            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours), actors = lingeredLess(event.hours))
         }
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
@@ -228,13 +229,13 @@ class DndState(
     }
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
-    // nothing lasts past it, Concentration included.
+    // nothing lasts past it, Concentration included, but what lingers.
     private fun ended(): DndState = copy(
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
-                effects = emptyList(),
+                effects = it.effects.filter { effect -> outlasts(effect, it) },
                 concentratingOn = null,
                 budget = Actor.Budget.Whole,
                 usedThisTurn = emptyList(),
@@ -242,6 +243,26 @@ class DndState(
         },
         combat = null,
     )
+
+    // An effect that lingers for hours outlasts the fight when a creature of the other side left it.
+    private fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
+        null -> false
+        is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
+    }
+
+    // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
+    private fun lingeredLess(hours: Int): List<Actor> = actors.values.map { actor ->
+        if (actor.effects.none { it.lingers is ActiveEffect.Lingers.Hours }) return@map actor
+        actor.copy(
+            effects = actor.effects.mapNotNull { effect ->
+                when (val lingers = effect.lingers) {
+                    null -> effect
+                    is ActiveEffect.Lingers.Hours ->
+                        if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
+                }
+            },
+        )
+    }
 
     // Each weapon lying where it landed goes back to whoever threw it, while it is still in the run.
     private fun gatheredUp(): List<Actor> = actors.values.map { actor ->

@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.save.record.Stored
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
 // from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
-// that breaks free of it only where there is one.
+// that breaks free of it only where there is one, and how long it outlasts its fight only where it does.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -35,6 +35,7 @@ internal val ActiveEffect.stored: Stored.Record
         "extendable" to extendable.takeIf { it }?.stored,
         "savesOnDamage" to savesOnDamage.takeIf { it }?.stored,
         "escape" to escape?.let { fieldsOf("skill" to it.skill.name.stored, "dc" to it.dc.value.stored) },
+        "lingers" to lingers?.stored,
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -53,6 +54,16 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     truthOrNull("extendable") ?: false,
     truthOrNull("savesOnDamage") ?: false,
     recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },
+    recordOrNull("lingers") { it.oneOf(LINGERS) },
+)
+
+private val ActiveEffect.Lingers.stored: Stored.Record
+    get() = when (this) {
+        is ActiveEffect.Lingers.Hours -> tagged("hours", "hours" to hours.stored)
+    }
+
+private val LINGERS: Map<String, (Fields) -> ActiveEffect.Lingers> = mapOf(
+    "hours" to { fields -> ActiveEffect.Lingers.Hours(fields.whole("hours")) },
 )
 
 private val ActiveEffect.What.stored: Stored.Record

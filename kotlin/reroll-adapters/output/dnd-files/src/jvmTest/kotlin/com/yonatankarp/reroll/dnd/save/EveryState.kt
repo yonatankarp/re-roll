@@ -105,7 +105,8 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
  * Sorcery's, then Hideous Laughter's Prone, saved against again with no worse condition and on damage, then a mark held
  * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
- * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere.
+ * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
+ * Blinded lingering three hours past its fight.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -153,6 +154,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/entangle"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.RoughGround(Square(3, 4), 15)),
     ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 12),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/blindness-deafness"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Blinded),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Hours(3),
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
