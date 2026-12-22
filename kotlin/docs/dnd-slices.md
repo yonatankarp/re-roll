@@ -9389,6 +9389,67 @@ engine, kernel or content-yaml change, saves untouched.
 - Owed: the type-or-people lists above, checked against the creature types and the run's species once a reader reads
   them. Once this is on main the importer's interim creature-type check in importer-dnd can go (books session).
 
+**#331: an attack whose target dropped goes only to a foe it reaches, or is lost (2026-12-22).** From #331 (queue
+#238), found by #306 part 1's validator. `system/AttackRoll.kt` only; no engine, kernel, content-yaml, view or save
+change.
+- Rule (SRD 5.2.1: Multiattack, Extra Attack and a spell's several attacks are each made at a target in the attack's
+  reach or range; "Opportunity Attacks": the attack is made against the provoking creature; "Cover": a target behind
+  Total Cover can't be targeted directly): an attack roll whose target is already down when it comes is made, on the
+  attacker's own turn, at the first foe in the Initiative order its action reaches (`foesInReach`: one its side knows of,
+  not its charmer, within the action's reach or long range, not behind Total Cover, not one it spares, such as the
+  creature a Tail's monster grapples). With none, the attack is lost. Off the attacker's turn (an Opportunity Attack,
+  on a move, a flight or a forced flight) it is lost too, since it goes only to the creature that provoked it. The bot and
+  monsters keep the first in the order, now among those the attack reaches.
+- Before: the retarget went to the first foe in the order (`foesOf`), wherever it stood and behind any cover, and an
+  Opportunity Attack whose mover an earlier one dropped went to it as well (stronger than printed). The old rules did
+  the same, so this is a deliberate difference.
+- Paths it covers, all through `attackRoll`: a stat block's Multiattack routine and a weapon's Extra Attack
+  (`TurnChoice.Use`'s rolls at one target), a spell's several attack rolls (#306 part 1's spreads roll each ray through
+  `attackRoll` too, so they inherit this once they land), a thrown weapon's routine, the Opportunity Attacks of a move,
+  a flight and a forced flight. Cleave, a leaping attack, the Heroic Inspiration reroll and the off-hand attack pick a
+  standing target as they are made, so they never retarget.
+- A lost attack is silent, as the attack not made at a creature its action spares (#324) and the one with no foe left
+  already were: nothing is rolled or spent at it. Ammunition: the SRD spends a piece "each time you attack with the
+  weapon"; a lost attack is not made, so it would spend none, and the rules don't count ammunition yet anyway.
+- Tests: `AttackRetargetTest` (13): to a foe within the Scimitar's reach; one out of reach passed over for one in reach
+  later in the order; none in reach, lost; the Shortbow's retarget at 100 feet (long range) the Scimitar doesn't reach;
+  beyond its long range (325 feet), lost; Total Cover passed over for the open, and every foe behind it, lost; in fog,
+  a goblin the party doesn't see passed over; off the attacker's turn, lost; a Tail at a downed ally passing over the
+  creature its crocodile grapples; and the crocodile's routine end to end: its Bite drops the player, the Tail goes to
+  the ally 10 feet off, and is lost with the ally 15 feet off. `AttackRollTargetTest`'s retarget cases now stand the
+  allies beside the goblin (Armor Class 11 with no cover, in place of 13 behind the downed player 20 squares away, which
+  the Scimitar no longer reaches), one table row and `ShieldReactionTest`'s retarget case set on the goblin's turn
+  (`onTurnOf`, AttackFixture), since their first creature was the defender.
+- Mutation (`<scratchpad>/s331-impl/run.py`, `mutants.py`, `mutants.round1.log`, `mutants.log`): 26 planted in
+  `AttackRoll.kt` (the turn gate, `foesInReach` in place of `foesOf`, the first in the order, the action reached with,
+  when it retargets, the spares check, a lost attack made at the downed target, a downed attacker), `Attacking.kt`
+  (`foesInReach`'s range, long range, distance, Total Cover and spares) and `Foes.kt` (charm, known, standing, side),
+  each run alone, kills counted in `AttackRetargetTest`, `AttackRollTargetTest`, `TailSparesTheGrappledTest` and
+  `ShieldReactionTest`; a control passed in each of the three rounds. 26 killed, two after the first round (the
+  retarget measured to the normal range, and the party's knowing dropped) by the long-range and fog tests added for
+  them. A 27th, the out-of-fight check removed, does not compile (`combat` is read past it) and is not counted.
+- Parity: `SmartPlayParityTest` gains and loses no seed, before and after merging main at b8fd73de (srd52's Tails back
+  with `notGrappledByUser` and `multiattack: 2`); `DndBlackBoxPartsTest` and the censuses pass unchanged. No shipped
+  fight in the pinned seeds retargets out of reach.
+- Full check (`check --rerun-tasks --continue`) on main at b8fd73de with this change: 11267 tests, 4 skipped, 0 failed (fresh result files only).
+- Owed:
+  - the player choosing the new target (weaker than printed: the first in the order is taken). It needs a question in
+    the middle of a routine: a new resume in `system/` (as `MissedAttack`) holding the attacker, action, slot,
+    `withoutModifier`, `leapt` and the foes in reach as options; its save record in dnd-files `ResumeRecords.kt` (with an
+    `EveryResume` sample, an addition); its words and choice in dnd-view (`AskedWords.kt`, `Choices.kt`, `Cards.kt`).
+  - telling a lost attack in the log needs a new `DndEvent` with its save record in dnd-files and a line in dnd-view;
+    left silent as above.
+  - a thrown weapon's landing follows the target the use was chosen at (`DndFrame.ThrowWeapon` is made before the
+    rolls), so a retargeted throw lands by the creature that dropped, and a lost one is still thrown. Following the roll
+    needs the throw to come from the roll's step or the frame to carry the roll's target (a `FrameRecords` change).
+  - an Opportunity Attack lost because an earlier one dropped the mover still spends its Reaction (spent as the attacks
+    are queued); the foe would not take it then.
+  - Magic Missile's darts (`dartStruck`) retarget a dart whose creature dropped to the first foe in the order with no
+    range or Total Cover check, the same flaw outside `attackRoll` (the SRD's darts strike together, so none would
+    retarget at all). Not an attack roll, so outside this slice.
+  - a target pushed out of reach between a routine's attacks (Push mastery) is still attacked; a target still standing
+    is not retargeted.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -17,9 +17,11 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * [attacker]'s attack roll with its [action] at [target], reported with what came of it, or null when none is made. Nothing happens outside a
- * fight, nor when the attacker is down or dead. A target already down is passed over for the first foe in the
- * Initiative order the attacker may attack ([foesOf]), and with none the attack is not made; nor is it at one the action
- * [spares], as a Tail is not made at the creature its monster's Bite holds.
+ * fight, nor when the attacker is down or dead. A target already down is passed over, on the attacker's own turn, for the
+ * first foe in the Initiative order the action reaches ([foesInReach]: within its reach or range, not behind Total Cover,
+ * not spared); with none, or off its turn (an Opportunity Attack is made only at the creature that provoked it), the
+ * attack is lost and not made. Nor is it made at one the action [spares], as a Tail is not made at the creature its
+ * monster's Bite holds.
  *
  * The d20 has Advantage and Disadvantage from each [EdgeRule] that holds for the roll as it is made. The total is the
  * d20, the attack's bonus, what effects on the attacker add to its attack rolls (rolled after the d20), and 2 less for
@@ -37,13 +39,13 @@ internal fun DndState.attackRoll(
     if (combat == null) return null
     val attacking = actors.getValue(attacker)
     if (attacking.isDead || attacking.isDown) return null
-    val aimed = actors.getValue(target).takeUnless { it.isDown }
-        ?: foesOf(attacking, rulebook).firstOrNull()
-        ?: return null
-    if (attacking.spares(action, aimed, rulebook)) return null
     val known = checkNotNull(attacking.knownActions(rulebook).find { it.id == action }) {
         "${attacker.value} has no action $action"
     }
+    val aimed = actors.getValue(target).takeUnless { it.isDown }
+        ?: attacking.takeIf { combat.current == attacker }?.foesInReach(known, this, rulebook)?.firstOrNull()
+        ?: return null
+    if (attacking.spares(action, aimed, rulebook)) return null
     val attack = known.attack
     val roll = EdgeRule.Roll(this, attacking, aimed, known, rulebook)
     val edge = EdgeRule.exact(roll)
