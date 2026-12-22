@@ -9795,6 +9795,7 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
     reachable from it. dnd-view's `Names.of` numbers a monster by its place among those of its stat block in the run,
     so once one leaves the fight, the names the log gives the rest shift ("Goblin 3" is then told
     as "Goblin 2"); a creature's number should stay as it was first told.
+  - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
