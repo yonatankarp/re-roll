@@ -1585,7 +1585,7 @@ dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure, kernel.content
 dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, dnd.spellcasting,
                kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor

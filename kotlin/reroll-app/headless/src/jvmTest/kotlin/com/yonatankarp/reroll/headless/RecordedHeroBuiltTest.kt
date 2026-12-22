@@ -188,9 +188,19 @@ class RecordedHeroBuiltTest {
         }
     }
 
-    /** The recorded [creation] as the rules here would show it: the review's skills without the spell ability it counted as one. */
-    private fun corrected(creation: Any?): Any? = relabelled(creation, "review") { row ->
-        if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
+    /**
+     * The recorded [creation] as the rules here would show it: the review's skills without the spell ability it counted as
+     * one, and the dwarf's traits partly in play, as srd52 leaves Stonecunning out (#36).
+     */
+    private fun corrected(creation: Any?): Any? {
+        val review = relabelled(creation, "review") { row ->
+            if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
+        }
+        return relabelled(review, "groups") { group ->
+            relabelled(group, "choices") { choice ->
+                relabelled(choice, "detail") { it?.text()?.replace(DWARF_TRAITS_IN_PLAY, DWARF_TRAITS_PARTLY) }
+            }
+        }
     }
 
     /** The recorded [creation] with each origin pick answering under the slot it is keyed by here. */
@@ -238,6 +248,8 @@ class RecordedHeroBuiltTest {
         const val SKILLS = "Skills"
         const val TOOL = "Tool: "
         const val SPELL_ABILITY = ", Wis"
+        const val DWARF_TRAITS_IN_PLAY = "Dwarf Traits (in play)."
+        const val DWARF_TRAITS_PARTLY = "Dwarf Traits (partly in play)."
         const val STORY_GROUP = "More, for the story only"
         const val STORY_ONLY = " (story only)"
 

@@ -43,6 +43,7 @@ classDiagram
         +types: Set#lt;Armor.Type#gt;
     }
     class `Item` {
+        +attunedBy: Item.AttunedBy?
         +attunement: Boolean
         +bonusTo(to: Item.Bonus.To) Int
         +bonuses: List#lt;Item.Bonus#gt;
@@ -54,6 +55,13 @@ classDiagram
         +rarity: Item.Rarity?
         +resale: Coins?
         +spell: Spell?
+    }
+    class `Item.AttunedBy` {
+        <<data>>
+        +NoOne: Item.AttunedBy$
+        +attunedTo: Set#lt;ContentId#gt;
+        +classes: Set#lt;String#gt;
+        +species: Set#lt;String#gt;
     }
     class `Item.Bonus` {
         <<data>>
@@ -177,6 +185,7 @@ classDiagram
     `Armor` *-- `Armor.Dexterity` : dexterity
     `Armor` *-- `Armor.Type` : type
     `Item.Bonus` *-- `Item.Bonus.To` : to
+    `Item` *-- `Item.AttunedBy` : attunedBy
     `Item` *-- `Item.Bonus` : bonuses
     `Item` *-- `Item.Category` : category
     `Item` *-- `Item.Rarity` : rarity

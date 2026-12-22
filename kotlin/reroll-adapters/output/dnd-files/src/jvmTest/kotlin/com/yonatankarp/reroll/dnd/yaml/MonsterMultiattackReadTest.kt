@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A Multiattack sentence is read against every attack a stat block prints with the action alone, played or left out,
-// and a step it names that is left out is the chosen attack again; an action left out that is no such attack is not
+// and a step it names that is left out is skipped; an action left out that is no such attack is not
 // named. Each stat block prints a Claw first (+4, 5 feet), which plays.
 
 private val CLAW: KnownAction.Id = KnownAction.Id.Printed(0)
@@ -33,9 +33,9 @@ private fun routinesOf(multiattack: Int, sentence: String, vararg actions: Strin
 
 class MonsterMultiattackReadTest {
     @Test
-    fun `a multiattack naming a spell attack left out makes the claw in its place`() {
+    fun `a multiattack naming a spell attack left out skips it and makes the claw once`() {
         // Given
-        val expected = mapOf(CLAW to listOf(CLAW, CLAW))
+        val expected = mapOf(CLAW to listOf(CLAW))
 
         // When
         val actual = routinesOf(2, "one Claw attack and one Fire Bolt attack.", A_CLAW, A_FIRE_BOLT)
