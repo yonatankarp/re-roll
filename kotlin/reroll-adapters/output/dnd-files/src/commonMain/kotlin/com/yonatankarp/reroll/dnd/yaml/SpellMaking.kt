@@ -55,8 +55,17 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
+ * Creatures it aims at are ones its caster must see where its text says so ([seen]).
  */
-internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps, moved: Cast? = null): Spell? {
+internal fun Keys.spellOf(
+    id: Spell.Id,
+    level: Spell.Level,
+    lasts: Lasts,
+    cast: Cast,
+    steps: Steps,
+    moved: Cast?,
+    seen: Boolean,
+): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
     val resolves = resolutionOf(cast, level, steps)?.let { movedBy(id, it, cast, moved) }
@@ -76,7 +85,9 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         is Aim.CubeAt -> aim.feet
         is Aim.ChosenInCube -> aim.feet
     }
-    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
+    // Seeing binds the creatures chosen; an area's point and the creatures inside it need not be seen.
+    val chosenSeen = seen && cast.aim is Aim.Creatures
+    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, chosenSeen) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {

@@ -26,6 +26,7 @@ class ShippedSpellsTest {
                         Spell.Resolution.Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("1d4")),
                     ),
                     Spell.CastingTime.BonusAction,
+                    seen = true,
                 ),
             ))),
             "hideous laughter leaves a foe failing its wisdom save prone and incapacitated while held, saving again on damage" to ("srd52:spell/hideous-laughter" to (seen(
@@ -37,6 +38,7 @@ class ShippedSpellsTest {
                         moreTargets = 1,
                     ),
                     concentration = 1,
+                    seen = true,
                 ),
             ))),
             "chill touch is a cantrip's melee spell attack of a d10 of necrotic that holds the target from healing" to ("srd52:spell/chill-touch" to (seen(
@@ -116,6 +118,7 @@ class ShippedSpellsTest {
                             DiceExpression.of("1d6"), halved = true,
                         ),
                     ),
+                    seen = true,
                 ),
             ))),
             "inflict wounds is a constitution save at a touch against 2d10 necrotic, halved on a success, a d10 more a slot" to ("srd52:spell/inflict-wounds" to (seen(
@@ -139,6 +142,7 @@ class ShippedSpellsTest {
                             Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
                         ),
                     ),
+                    seen = true,
                 ),
             ))),
         )
@@ -164,6 +168,7 @@ class ShippedSpellsTest {
                     ),
                     moreTargets = 1,
                 ),
+                seen = true,
             ),
         )
 

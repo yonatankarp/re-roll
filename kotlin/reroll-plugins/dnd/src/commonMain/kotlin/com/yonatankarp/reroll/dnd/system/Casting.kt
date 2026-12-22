@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.seesCreature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -121,9 +122,12 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
     is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
 }
 
-/** The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]). */
+/**
+ * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]), and for a spell that strikes only
+ * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
+ */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook)
+    inReach(caster, spell.range, side, rulebook).filter { !spell.seen || seesCreature(caster, it, rulebook) }
 
 /**
  * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes

@@ -1,0 +1,148 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A spell aimed at "a creature you can see", as Sacred Flame and Healing Word are, is offered only at creatures its
+// caster sees itself: not one Invisible to it (as one that hid is), not one in Darkness its own senses don't reach
+// (whatever an ally's Darkvision sees), and none while it is Blinded. A spell that asks for no sight, and a spell attack,
+// which rolls at an unseen target with Disadvantage, keep their targets. The cleric (no Darkvision) on 5,5.
+
+private val PLAYER = ActorId.PLAYER
+
+/** The cleric, with [conditions] on it, on 5,5 before the creatures [others], its turn. */
+private fun theClericBefore(vararg others: Pair<Actor, Square>, conditions: List<Condition> = emptyList()): DndState =
+    anArena(aCleric(1).copy(effects = conditions.map { given(it, by = GOBLIN) }) to Square(5, 5), *others)
+
+/** Whom the cleric is offered [spell] at on its turn under [rulebook], cast without an attack roll at one creature. */
+private fun DndState.castAt(spell: Spell, rulebook: Rulebook = ARENA_RULEBOOK): List<ActorId> =
+    actors.getValue(PLAYER).turnChoices(this, checkNotNull(combat), rulebook).filterIsInstance<TurnChoice.Cast>()
+        .filter { it.spell == spell.id && it.slot == null }.mapNotNull { (it.aim as? TurnChoice.Cast.Aim.At)?.target }
+
+/** Whom the cleric is offered [spell], a spell attack, at on its turn. */
+private fun DndState.spellAttacksAt(spell: Spell): List<ActorId> =
+    actors.getValue(PLAYER).turnChoices(this, checkNotNull(combat), ARENA_RULEBOOK).filterIsInstance<TurnChoice.Use>()
+        .filter { it.action == KnownAction.Id.Cast(spell.id) && it.slot == null }.map { it.target }
+
+class SeenTargetsTest {
+    @Test
+    fun `a goblin that hid is not offered to sacred flame in a fight with no fog`() {
+        // Given
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1))
+        val expected = listOf(GOBLIN_2)
+
+        // When
+        val actual = fight.castAt(SACRED_FLAME)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin that hid is still offered to a spell attack`() {
+        // Given
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1))
+        val expected = listOf(GOBLIN, GOBLIN_2)
+
+        // When
+        val actual = fight.spellAttacksAt(GUIDING_BOLT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in fog a goblin in darkness that only an ally's darkvision sees is not offered to the cleric`() {
+        // Given: the dragonborn on 1,4 in the light sees the goblin in the darkness on 1,5; another goblin on 4,1 in the light
+        val fight = aFoggedFight(
+            aCleric(1) to Square(2, 4), aCompanion(build = theDragonbornFighter().build) to Square(1, 4),
+            aGoblin() to Square(1, 5), aGoblin(GOBLIN_2) to Square(4, 1), rows = THE_DARK_ROOM,
+        )
+        val expected = listOf(GOBLIN_2)
+
+        // When
+        val actual = fight.castAt(SACRED_FLAME)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in darkness is not offered to the cleric, whatever the goblin's own darkvision sees`() {
+        // Given: the cleric in the light on 5,13, a goblin with Darkvision in the darkness on 5,16, another in the light on 9,13
+        val fight = aDarkenedArena(
+            aCleric(1) to Square(5, 13), aDarkvisionGoblin() to Square(5, 16), aDarkvisionGoblin(GOBLIN_2) to Square(9, 13),
+        )
+        val expected = listOf(GOBLIN_2)
+
+        // When
+        val actual = fight.castAt(SACRED_FLAME, SIGHT_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blinded cleric is offered sacred flame at no one`() {
+        // Given
+        val fight = theClericBefore(aGoblin() to Square(5, 4), conditions = listOf(Condition.Blinded))
+        val expected = emptyList<ActorId>()
+
+        // When
+        val actual = fight.castAt(SACRED_FLAME)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blinded cleric is offered healing word at no one, itself and its ally included`() {
+        // Given
+        val fight = theClericBefore(anAlly() to Square(5, 6), aGoblin() to Square(5, 1), conditions = listOf(Condition.Blinded))
+        val expected = emptyList<ActorId>()
+
+        // When
+        val actual = fight.castAt(HEALING_WORD)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an invisible ally is not offered to healing word, the cleric itself still is`() {
+        // Given
+        val invisible = anAlly().copy(effects = listOf(given(Condition.Invisible, by = ALLY)))
+        val fight = theClericBefore(invisible to Square(5, 6), aGoblin() to Square(5, 1))
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.castAt(HEALING_WORD)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blinded cleric may still bless, which asks for no sight`() {
+        // Given
+        val fight = theClericBefore(anAlly() to Square(5, 6), aGoblin() to Square(5, 1), conditions = listOf(Condition.Blinded))
+        val expected = listOf(blessOffer())
+
+        // When
+        val actual = fight.castingOffered(BLESS_KEY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

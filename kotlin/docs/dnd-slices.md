@@ -9603,6 +9603,70 @@ change.
   - of #331's Owed items, the darts' is done here, and the pushed target's for a creature's own attacks; for
     Opportunity Attacks it stays Owed above. #331's player choice of a new target and lost-attack log line still apply.
 
+**#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
+(queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
+`system/Casting.kt` (`inReachOf`), and the dnd-files reader (`SpellFile.kt`, `SpellMaking.kt`); no engine, kernel,
+content-yaml, view, save, data or importer change.
+- Rule (SRD 5.2.1, the spells' own targeting wording; "Invisible": "Concealed. You aren't affected by any effect that
+  requires its target to be seen unless the effect's creator can somehow see you"; "Blinded": "Can't See";
+  "Blindsight"): a spell whose text aims it at creatures "you can see" is offered, picked for and judged (`inReachOf`,
+  the one door every spell's targets go through: the turn's offers, the player's picks, the rules' picks, kept-together
+  firsts, a mark's move, a Spell Scroll read, the bot's worth) only at creatures its caster sees itself: not Blinded to
+  them (unless its Blindsight reaches), not kept from them by Invisible (a creature that hid is Invisible; Blindsight or
+  Truesight reaching sees it), and on a square it sees by the light with its own senses (Darkness only by its own
+  Darkvision, Blindsight or Truesight). Range and Total Cover are asked as before. Before: only the side's knowledge was
+  asked (`foeOf`), which is every foe with no fog and the whole party's sight in fog, so a hidden monster, a foe only an
+  ally's Darkvision saw, or anyone at all for a Blinded caster could be chosen (stronger than printed). Allies too: an
+  Invisible ally is no longer offered Healing Word; the caster itself is, while it can see.
+- Spells without that wording keep their targets: a spell attack (Guiding Bolt) still goes at a hidden foe, with
+  Disadvantage for an unseen target as every attack roll has (`EdgeRule.TargetInvisible`, `TargetInTheDark`,
+  `AttackerBlinded`); Bless, Cure Wounds, Inflict Wounds and the like are offered as before, Blinded or not.
+- Where "see" is read: no new content field. The reader sets `Spell.seen` when the spell is aimed at chosen creatures
+  (`targeting.creatures`) and its rules text has a sentence naming the creatures, targets, a Humanoid or Beast, "your
+  choice" or an object as ones "you can see" (`SEEN`). An area's point seen (Mass Cure Wounds' "a point you can see"),
+  an area spell's riders ("a creature you can see enters"), a spell attack's later moves (Arcane Sword) and "a creature
+  that can see" are not. Of the shipped srd52 spells aimed at creatures, 53 have that wording (among them Magic Missile,
+  Sacred Flame, Vicious Mockery, Healing Word, Mass Healing Word, Hex, Hunter's Mark, Command, Dissonant Whispers,
+  Hideous Laughter, Hold Person, Hold Monster, Blindness/Deafness, Bane), and each of them that plays reads as seen; no
+  spell attack has it (Arcane Hand's, Arcane Sword's and Conjure Fey's "you can see" is a spot or a move, not the
+  target). Book spells read the same way from their own text. A YAML key (`targeting.seen`) would be exact rather than
+  read from the wording, but the frozen TypeScript schema would refuse it: the owner's call if the wording ever
+  misleads.
+- Monsters: their spellcasting plays as stat-block actions, not `Spell`s, so it has no `seen` and is unchanged; a
+  creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
+  target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
+  print "a creature it can see" are Owed below.
+- Tests: `SeenTargetsTest` (8): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+  Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
+  a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
+  offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
+  Word, the cleric itself still is. `SeenTargetsReadTest` (2, 9 rows): what the text says. `SpellSeen` compares `seen`;
+  `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest` check it for each shipped spell the rules are tested with, and
+  the test fixtures of the eleven seen spells among them say so.
+- Mutation (`<scratchpad>/s335-impl/run.py`, `mutants.py`, `mutants.log`): a control and 26 mutants, each run alone,
+  kills counted in `SeenTargetsTest`, `SeenTargetsReadTest`, `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest`; the
+  control passed first, last and in round 2. In `Casting.kt` (the sight filter dropped, asked of every spell, its flag
+  inverted, asked of the target in place of the caster, kept to the unseen), `Sight.kt` (each of `seesCreature`'s three
+  terms dropped, Invisible and Blinded asked the wrong way round, the light read at the viewer's square or by the
+  target's senses, the terms joined by or), the reader (never, always or inverted seen; area spells seen too; only
+  areas; the flag dropped in making; the pattern crossing sentences, losing objects, losing targets, case sensitive, any
+  "can see", any "you can see") and `Spell` (seen by default). Round 1 killed 23; its three survivors (the target's
+  senses: the arena's goblins have no Darkvision; losing targets: that row also said "your choice"; any "can see": the
+  mutant did not apply) got a darkness test with Darkvision goblins, a row of their own and a fixed mutant, and round 2
+  killed them: 26 of 26.
+- Parity: no seed moved. `SmartPlayParityTest` (story and normal play) and `DndBlackBoxPartsTest` pass unchanged with
+  the shipped data read as seen.
+- Full check (`check --rerun-tasks --continue`) on main f71c4835 with this change: 11371 tests,
+  4 skipped, 0 failed (fresh result files only).
+- Owed:
+  - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
+    creature it can't see; it needs the action to say so, from its text as spells do.
+  - Magic Missile's "lowest HP first" darts (`Aimed.LowestHitPoints`, `dartStruck`) find their creature among the foes
+    the side knows of, unseen ones included; #333 replaces that aim with a spread chosen at the cast, through
+    `inReachOf`, which then asks sight.
+  - foes kept together after the first (`Together.NearTheFirst`, `InACube`) are not asked for sight, as the srd52 spells
+    that keep them don't ask it of the others.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
