@@ -50,6 +50,7 @@ internal class Classes(private val shelf: Shelf, private val feats: Feats) {
                     Subclass.Id(subclass.id),
                     subclass.name,
                     subclass.grants.mapValues { (_, features) -> features.map { shelf.feature(it, subclass.id) ?: return null } },
+                    subclass.edition2014,
                 )
             },
             shelf.spells.values.filter { entry.id in it.classes }.mapNotNull { listed -> shelf.listedSpell(listed.id) },

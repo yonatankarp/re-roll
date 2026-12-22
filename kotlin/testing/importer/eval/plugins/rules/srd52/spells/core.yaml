@@ -1,0 +1,146 @@
+- id: srd52:spell/bless
+  name: Bless
+  level: 1
+  school: enchantment
+  classes: [srd52:class/cleric]
+  castingTime: Action
+  range: 30 feet
+  components: V, S
+  duration: instantaneous
+  text: Up to three creatures you choose regain 1d4 Hit Points.
+  automation: full
+  activation:
+    cost: [action, slot]
+    targeting: { creatures: 3, range: 30, side: ally }
+    resolution:
+      kind: automatic
+      effects:
+        - { kind: heal, amount: { dice: 1d4 } }
+- id: srd52:spell/cure-wounds
+  name: Cure Wounds
+  level: 1
+  school: abjuration
+  classes: [srd52:class/cleric]
+  castingTime: Action
+  range: Touch
+  components: V, S
+  duration: instantaneous
+  text: A creature you touch regains 2d8 Hit Points plus your spellcasting ability modifier.
+  automation: full
+  activation:
+    cost: [action, slot]
+    targeting: { creatures: 1, range: touch, side: ally }
+    resolution:
+      kind: automatic
+      effects:
+        - { kind: heal, amount: { dice: 2d8, bonus: { add: [{ kind: spellMod }] } } }
+- id: srd52:spell/fire-bolt
+  name: Fire Bolt
+  level: 0
+  school: evocation
+  classes: [srd52:class/wizard]
+  castingTime: Action
+  range: 120 feet
+  components: V, S
+  duration: instantaneous
+  text: Make a ranged spell attack against a creature. On a hit, it takes 1d10 Fire damage.
+  automation: full
+  activation:
+    cost: [action]
+    targeting: { creatures: 1, range: 120, side: enemy }
+    resolution:
+      kind: attack
+      attack: { type: weapon }
+      damage: [{ amount: { dice: 1d10 }, type: fire }]
+- id: srd52:spell/fireball
+  name: Fireball
+  level: 3
+  school: evocation
+  classes: [srd52:class/wizard]
+  castingTime: Action
+  range: 150 feet
+  components: V, S, M (a bead)
+  duration: instantaneous
+  text: Each creature in a 20-foot-radius Sphere makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much on a success.
+  automation: full
+  activation:
+    cost: [action, slot]
+    targeting: { area: { shape: sphere, radius: 20 }, range: 150, side: enemy }
+    resolution:
+      kind: save
+      ability: dex
+      dc: { add: [{ kind: spellSaveDc }] }
+      damage: [{ amount: { dice: 8d6 }, type: fire }]
+      onSuccessDamage: half
+- id: srd52:spell/healing-word
+  name: Healing Word
+  level: 1
+  school: abjuration
+  classes: [srd52:class/cleric]
+  castingTime: Bonus Action
+  range: 60 feet
+  components: V
+  duration: instantaneous
+  text: A creature you can see regains 2d4 Hit Points.
+  automation: full
+  activation:
+    cost: [bonusAction, slot]
+    targeting: { creatures: 1, range: 60, side: ally }
+    resolution:
+      kind: automatic
+      effects:
+        - { kind: heal, amount: { dice: 2d4 } }
+- id: srd52:spell/magic-missile
+  name: Magic Missile
+  level: 1
+  school: evocation
+  classes: [srd52:class/wizard]
+  castingTime: Action
+  range: 120 feet
+  components: V, S
+  duration: instantaneous
+  text: A dart strikes a creature, dealing Force damage equal to your spellcasting ability modifier.
+  automation: full
+  activation:
+    cost: [action, slot]
+    targeting: { creatures: 1, range: 120, side: enemy }
+    resolution:
+      kind: automatic
+      damage: [{ amount: { bonus: { add: [{ kind: spellMod }] } }, type: force }]
+- id: srd52:spell/sacred-flame
+  name: Sacred Flame
+  level: 0
+  school: evocation
+  classes: [srd52:class/cleric]
+  castingTime: Action
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking 1d8 Radiant damage on a failed save.
+  automation: full
+  activation:
+    cost: [action]
+    targeting: { creatures: 1, range: 60, side: enemy }
+    resolution:
+      kind: save
+      ability: dex
+      dc: { add: [{ kind: spellSaveDc }] }
+      damage: [{ amount: { dice: 1d8 }, type: radiant }]
+- id: srd52:spell/shield
+  name: Shield
+  level: 1
+  school: abjuration
+  classes: [srd52:class/wizard]
+  castingTime: Action
+  range: Self
+  components: V, S
+  duration: instantaneous
+  text: You gain 1d6 Temporary Hit Points.
+  automation: full
+  activation:
+    cost: [action, slot]
+    targeting: { self: true }
+    resolution:
+      kind: automatic
+      effects:
+        - { kind: tempHp, amount: { dice: 1d6 } }

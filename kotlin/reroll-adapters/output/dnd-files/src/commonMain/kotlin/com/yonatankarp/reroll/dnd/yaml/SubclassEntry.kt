@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * A subclass as its file holds it: its [name], the class it belongs to, and the features it grants at levels of that
- * class, by id, in the order written.
+ * class, by id, in the order written, and whether it is printed for the 2014 rules ([edition2014]).
  */
 class SubclassEntry(
     override val id: ContentId,
@@ -13,6 +13,7 @@ class SubclassEntry(
     val name: String,
     val characterClass: ContentId,
     grants: Map<Level, List<ContentId>>,
+    val edition2014: Boolean = false,
 ) : DndEntry {
     val grants: Map<Level, List<ContentId>> = grants.mapValues { (_, features) -> features.toList() }
 

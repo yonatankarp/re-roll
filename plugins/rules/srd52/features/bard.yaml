@@ -22,6 +22,7 @@
         creatures: 1
         range: 60
         side: ally
+        notSelf: true
       resolution:
         kind: automatic
         effects:
