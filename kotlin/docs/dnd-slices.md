@@ -10265,6 +10265,32 @@ view, save, data or importer change.
   failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
 - Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
 
+**#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
+(owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
+importer, data or TypeScript change.
+- Rule (SRD 5.2.1 Feather Fall, `sources/srd52/text/07-spells.txt` 3337-3351): a Reaction taken when a creature falls;
+  up to five falling creatures descend slowly and take no damage from the fall. Its only effect is `slowFall`.
+- As built: `slowFall` is in `ACTING`, so the public `doesSomething` counts it. Deliberate difference from ts-final,
+  which did not. The importer, which reads `doesSomething`, keeps the printed Feather Fall reactions instead of
+  dropping them for doing nothing.
+- A spell entry's `acts` leaves `slowFall` out (`TOLD_TRIGGERS`, marked `shortcut:`; it acts once falling plays, D40).
+  The activation's `falls` trigger is told (`CastFile.kt` `HIT_BY_AN_ATTACK`), so Feather Fall is a `StorySpell` that
+  doesn't act: learned and offered for the story only, never cast, so never stronger than printed. Spell offers
+  (`LevelChoices.kt` `actingFirst`), the recommended pick (`Recommendation.kt`) and the companions' and policy's spell
+  draws (`LevelPicks.kt` `policyPick`) read `acts`, so none of them moves.
+- Tests: `DoesSomethingTest` (the shipped list's `feather-fall: true`, and a `slowFall`-only automatic resolution does
+  something), `ShippedSpellListsTest` (Feather Fall on the wizard's list is a `StorySpell` that doesn't act).
+- Parity: no pool or order moves, so no seed or pin moves. `SmartPlayParityTest`, `DndBlackBoxPartsTest`,
+  `ShippedCompanionsTest`, `RecordedHeroBuiltTest` and the recorded views `level-up-spell.json` and
+  `creation-skills.json` are as on 63065f2b. (A first cut counted `slowFall` in `acts` too; it moved those pins
+  through the spell draws and was dropped on validation.)
+- Mutation: `slowFall` out of `ACTING` is killed by `DoesSomethingTest`; `TOLD_TRIGGERS` emptied (Feather Fall acting)
+  is killed by `ShippedSpellListsTest`, and moves the parity pins above.
+- When on main: tell the coordinator, so the books session drafts the printed Feather Fall reactions the importer now keeps.
+- Owed: the `falls` trigger and falling (D40), and Reactions asked of the player (#310). Owner-level question, noted
+  only: a companion's or the policy's spell draw takes story spells that act yet are never cast (Grease, Jump), so a
+  companion may learn spells it can't use; whether the draws should skip uncastable story spells is the owner's call.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
