@@ -211,6 +211,7 @@ classDiagram
         ~pickedUp(place: Int) Combat
         +picture: Picture?
         +placement: Placement
+        +plan: FightPlan
         +round: Int
         ~sharing(share: PartyShare?) Combat
         ~swapped(one: ActorId, other: ActorId) Combat
@@ -261,6 +262,7 @@ classDiagram
         +partyShare: PartyShare?
         +picture: Picture?
         +placement: Placement
+        +plan: FightPlan
         +terrain: Terrain
     }
     class `DndEvent.ConcentrationEnded` {
@@ -542,12 +544,36 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
+        +plansOnlyItsMonsters: Boolean
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
         +surprise: Actor.Side?
         ~unweighed() DndState
         +xp: Xp
+    }
+    class `FightPlan` {
+        +NONE: FightPlan$
+        +arrivals: List#lt;FightPlan.Arrival#gt;
+        +breaks: Map#lt;ActorId, FightPlan.Breaks#gt;
+        +endings: List#lt;FightPlan.Ending#gt;
+        +isEmpty: Boolean
+    }
+    class `FightPlan.Arrival` {
+        <<data>>
+        +actor: ActorId
+        +at: Square?
+        +monster: Monster.Id
+        +round: Int
+    }
+    class `FightPlan.Breaks` {
+        <<data>>
+        +flees: Break?
+        +surrenders: Break?
+    }
+    class `FightPlan.Ending` {
+        +actors: List#lt;ActorId#gt;
+        +falls: Int
     }
     class `Modifier` {
         <<sealed interface>>
@@ -799,8 +825,10 @@ classDiagram
     `Actor` --> `ActiveEffect` : effects
     `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
+    `Combat` --> `FightPlan` : plan
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
+    `DndEvent.CombatStarted` --> `FightPlan` : plan
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
@@ -820,6 +848,9 @@ classDiagram
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
+    `FightPlan` *-- `FightPlan.Arrival` : arrivals
+    `FightPlan` *-- `FightPlan.Breaks` : breaks
+    `FightPlan` *-- `FightPlan.Ending` : endings
     `Modifier.Adds` --> `ModifierSummary` : summary
     `Modifier.AdvantageOnChecksWith` --> `ModifierSummary` : summary
     `Modifier.AdvantageOnChecks` --> `ModifierSummary` : summary

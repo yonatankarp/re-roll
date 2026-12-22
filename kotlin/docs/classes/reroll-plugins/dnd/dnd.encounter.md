@@ -6,6 +6,25 @@ The classes of `com.yonatankarp.reroll.dnd.encounter`, in `reroll-plugins/dnd`. 
 
 ```mermaid
 classDiagram
+    class `Break` {
+        <<sealed interface>>
+        +group: Boolean
+    }
+    class `Break.AtHp` {
+        <<data>>
+        +group: Boolean
+        +hp: Int
+    }
+    class `Break.Bloodied` {
+        <<data>>
+        +group: Boolean
+    }
+    class `Break.Falls` {
+        <<data>>
+        +count: Int
+        +group: Boolean
+        +monster: ContentId
+    }
     class `DndEncounter` {
         +battlemap: Battlemap?
         +fielded: List#lt;DndEncounter.Fielded#gt;
@@ -16,11 +35,19 @@ classDiagram
     }
     class `DndEncounter.Fielded` {
         <<data>>
+        +arrives: Int?
         +count: Int
+        +endsFight: Int?
+        +flees: Break?
         +monster: ContentId
+        +surrenders: Break?
     }
     class `DndEncounter.Finding` {
         <<sealed interface>>
+    }
+    class `DndEncounter.Finding.FallsBeyondFielded` {
+        <<data>>
+        +monster: ContentId
     }
     class `DndEncounter.Finding.NameFieldedTwice` {
         <<data>>
@@ -47,12 +74,17 @@ classDiagram
     class `DndEncounter.Result.Refused` {
         +findings: List#lt;DndEncounter.Finding#gt;
     }
+    `Break` <|.. `Break.AtHp`
+    `Break` <|.. `Break.Bloodied`
+    `Break` <|.. `Break.Falls`
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.FallsBeyondFielded`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.TooFewStarts`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Built`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Refused`
     `Encounter` <|.. `DndEncounter`
+    `DndEncounter.Fielded` --> `Break` : flees, surrenders
     `DndEncounter.Result.Built` --> `DndEncounter` : encounter
     `DndEncounter.Result.Refused` --> `DndEncounter.Finding` : findings
     `DndEncounter` *-- `DndEncounter.Fielded` : fielded

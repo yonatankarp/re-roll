@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.save`, in `reroll-adapters/output/dnd
 classDiagram
     class `ActorRecords` {
         +item(text: String) ContentId?
+        +monster(text: String) Monster.Id?
         +name(text: String) String?
         +pregen(text: String) Pregen.Id?
         +read(fields: Fields) Actor

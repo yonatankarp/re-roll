@@ -9714,6 +9714,35 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#348: morale and reinforcements (2026-12-22).** From #348 (queue #238); the owner approved the design (the issue's
+comment): `Combat.plan: FightPlan` on `Combat` and `DndEvent.CombatStarted`, saved as an optional `plan` record left out
+when empty, `MonstersArrived` and `LeftFight` with their event records, and three log lines. Built in four commits.
+- (a) What an encounter says of how its fight goes on, read and kept, played by (b) to (d). `encounter/Break.kt`,
+  `DndEncounter.Fielded` (`arrives`, `flees`, `surrenders`, `endsFight`, defaulted), `state/FightPlan.kt`, `Combat`,
+  `CombatStarted`, `DndState` (`plansOnlyItsMonsters`, refused otherwise), `system/FightStart.kt`; dnd-files
+  `yaml/EncounterFile.kt` and `save/FightRecords.kt`, `StateRecords.kt`, `EventRecords.kt`, `ActorRecords.monster`.
+  - The keys, on a `monsters` line, every one optional: `arrives: { round: N }` (N 2 or later); `flees:` and
+    `surrenders:` each `bloodied`, `{ bloodied: true }`, `{ hp: N }` (at N Hit Points or fewer, N 1 or more) or
+    `{ falls: <monster id>, count: N }` (once N, 1 unless written, of that monster in the fight are down; only down
+    counts: fleeing is not falling), each map with `group: true` when any of the line meeting it gives up the whole
+    line; `endsFight: { falls: N }` (1 to the line's count: the fight is won once N of the line are down or gone).
+    `arrives: later` and `flees: unnumbered` (print gives no round or point) are told and the line is not fielded,
+    since fielded it would play stronger than printed; an encounter left with no line is refused (no monsters). A
+    `falls` naming more of a monster than the encounter fields is refused at `monsters`.
+  - Fight start: a line that arrives rolls no Initiative and stands nowhere, but is set out with the rest (map starts
+    in fielded order, or the rows) so its square is kept in the plan; each creature of a line keeps the line's breaks;
+    each `endsFight` line is an ending over its creatures. A creature's line is its stat block (one line per monster,
+    `NameFieldedTwice`).
+  - Until each piece plays its key, the reader tells it as not played yet where it is written (`NOT_PLAYED_YET`, a
+    `shortcut:`); a line that arrives is held out of the fight meanwhile (weaker), and breaks and endings do nothing
+    (stronger, told).
+  - Save: the first golden and every-kind golden unchanged (an empty plan writes nothing). `FightPlanSavedTest` reads
+    back a fight and a fight's start under a plan of every kind, and refuses a plan with a monster arriving that is
+    already there, a party member giving up, or someone not in the fight giving up.
+  - Tests: `EncounterPlansTest` (15), `FightPlannedTest` (6), `FightPlanSavedTest` (5). Expected values from the rule as
+    written (new behaviour; no oracle), and fight-start rolls and squares from `FightStartTest`'s pinned roadside start.
+  - Full check (`check --rerun-tasks --continue`): 11401 tests, 4 skipped, 0 failed (fresh result files only).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

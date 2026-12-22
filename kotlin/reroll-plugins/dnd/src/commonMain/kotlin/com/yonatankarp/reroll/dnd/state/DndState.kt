@@ -60,6 +60,17 @@ class DndState(
                 actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
         } ?: true
 
+    /**
+     * Whether a fight's plan names only its own monsters: none still to arrive is there yet, and each that may give up
+     * is a monster in the fight or one still to arrive; true out of a fight.
+     */
+    val plansOnlyItsMonsters: Boolean
+        get() = combat?.plan?.let { plan ->
+            val arriving = plan.arrivals.map { it.actor }.toSet()
+            arriving.none(actors::containsKey) &&
+                plan.breaks.keys.all { it in arriving || actors[it]?.side == Actor.Side.Enemy }
+        } ?: true
+
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
@@ -106,12 +117,14 @@ class DndState(
                     partyShare = event.partyShare,
                     dropped = emptyList(),
                     picture = event.picture,
+                    plan = event.plan,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
                 if (!it.fightsOnlyCharactersAndMonsters) {
                     throw Refusal("A fight holds someone the rules have no numbers for")
                 }
+                if (!it.plansOnlyItsMonsters) throw Refusal("A fight's plan names someone not among its monsters")
             }
         }
         is DndEvent.SquaresSeen ->

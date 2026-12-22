@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.system.Kinded
@@ -107,6 +108,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "loot" to event.loot?.stored,
                 "partyShare" to event.partyShare?.stored,
                 "picture" to event.picture?.stored,
+                "plan" to event.plan.stored,
             ).fields,
         )
         is DndEvent.SquaresSeen ->
@@ -247,6 +249,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.recordOrNull("loot") { it.loot(actors::item) },
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
+                fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
             )
         },
         "squaresSeen" to { fields -> DndEvent.SquaresSeen(fields.value("picture", ::pictureId), fields.squares("cells").toSet()) },
