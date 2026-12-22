@@ -136,14 +136,9 @@
 - id: srd52:feature/wild-resurgence
   name: Wild Resurgence
   text: Once on each of your turns, if you have no uses of Wild Shape left, you can give yourself one use by expending a spell slot (no action required). In addition, you can expend one use of Wild Shape (no action required) to give yourself a level 1 spell slot, but you can’t do so again until you finish a Long Rest.
-  automation: full
+  automation: partial
+  # shortcut: none-left-gate: buying back a Wild Shape use with a slot is left out, since no field holds it to having no uses left (weaker).
   resources:
-    - id: wild-resurgence-turn
-      max:
-        base: 1
-      recharge:
-        - on: turnStart
-          amount: all
     - id: wild-resurgence
       max:
         base: 1
@@ -151,16 +146,6 @@
         - on: longRest
           amount: all
   activations:
-    - cost:
-        - slot
-        - resource: wild-resurgence-turn
-      targeting:
-        self: true
-      resolution:
-        kind: automatic
-        effects:
-          - kind: regain
-            resource: wild-shape
     - cost:
         - resource: wild-shape
         - resource: wild-resurgence
