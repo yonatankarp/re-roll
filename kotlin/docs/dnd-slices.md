@@ -9714,6 +9714,49 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
+P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
+`Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
+properties); no engine, kernel, content-yaml, view or save change, nothing plays the new values.
+- Kept, each no longer told: an item's `weightLb` (`Item.weight`, any number from 0; words, infinity or below 0 are
+  refused at their place), a magic item's `attunementBy` words (`Item.attunementBy`; the structured `attuneBy` stays
+  told, #346's), a tool's `artisan` (`Item.artisan`), a weapon's Heavy property (`Weapon.heavy`, kept out of
+  `Weapon.Property` so nothing that reads the played properties changes); a stat block's fly, swim, climb and burrow
+  speeds (`Monster.speeds`, a map by `Monster.Movement`) and its size, all six (`Monster.size`, the new
+  `creature.Size`); a feat's `abilityIncrease` and `requires` (`FeatEntry`, `Feat`; `requires` is not among the
+  entries it names, so a missing id is not a flaw); a species' `creatureType`, Humanoid where none is written, and its
+  size (`Species.size`, `Species.creatureType`); a subclass's `edition: '2014'` (`Subclass.edition2014`). Item
+  category and rarity were already kept (owner ruling 2026-12-19).
+- Left told: a feat's `prerequisite` (#344, lane13, owns it), `spellAbility`, another setting's feat categories, a
+  subclass's `requires`. Spells' `components`, school, `ritual` and `castingTime` wait for #335 (SpellFile.kt).
+- Never stronger than printed: play is unchanged, but the tells were the record of three gaps that play stronger
+  than printed, so each is marked `shortcut:` in the reader and Owed here: every size plays as Medium (a Huge or
+  Gargantuan creature is pushed, shoved and dragged as a Medium one, D40); a Heavy weapon has no Disadvantage below
+  13 (owed with the weapon rules); a feat's increase and `requires` are not applied or checked (D44). Other speeds
+  only make a creature weaker (it walks).
+- Probe (`:reroll-app:headless:checkPack` with books at 7f1283c8 copied in; `<scratchpad>/s295-impl/count.sh`):
+  pieces told 22719 before, 20595 after (main also moved srd52 between the two runs). The #295 keys went to 0:
+  weightLb 322, attunementBy 111, artisan 34, heavy 18; fly 408, swim 207, climb 203, burrow 82; monster sizes huge
+  137, tiny 98, gargantuan 58; abilityIncrease 153, requires 40; species creatureType 77, size medium 69 and small 12;
+  subclass edition 72. Still told: feat prerequisite 66 (#344) and the spell keys (#335).
+- Tests: `ItemKeptReadTest` (11), `MonsterSpeedsAndSizeReadTest` (8), `OriginsKeptReadTest` (11),
+  `rulebook/KeptOnTheModelTest` (4); the tells they replace in `EquipmentNotPlayedTest`, `MonsterNotPlayedTest`,
+  `SpeciesTest`, `FeatsTest`, `SubclassesTest`, `DndWordsTest` (a stat block's bad size now names the six sizes,
+  smallest first), `DerivedItemsTest` and `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan stat blocks keep their
+  size) moved with them.
+- Mutation (`<scratchpad>/s295-impl/mutants.py`, `mutants.log`): a control and 41 mutants across the five readers,
+  `Words`, the three rulebook builders and `Item.holding`, each alone, kills counted in the 15 classes above plus
+  `ItemDescriptionReadTest`, `ClassesNotPlayedTest` and `CreatureTypesTest`; the control passed in both rounds. Round 1
+  left three survivors and one timeout: a weight of infinity let through, `Item.holding` dropping the weight and a
+  Heavy that could be told, killed by the infinite-weight and scroll tests added and by dropping an equivalent `-
+  "heavy"`; the timed-out bad-speed mutant was killed on rerun. 41 of 41 killed.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, run in eight module batches to fit the 30-minute cap) on main 0ef974e9
+  with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
+  1125, dnd-view 310).
+- Owed: sizes, Heavy, and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
+  spell metadata after #335.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

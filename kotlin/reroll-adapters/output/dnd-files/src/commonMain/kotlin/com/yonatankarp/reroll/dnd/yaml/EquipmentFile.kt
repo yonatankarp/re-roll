@@ -8,7 +8,9 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -28,17 +30,16 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
- * item is kept to be read. Its weight is kept to be read, and so are gear's sort and a magic item's sort and rarity,
- * which change nothing in play. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort, rarity and who
+ * may attune to it, a tool's being one of the Artisan's Tools and a weapon's being Heavy, which change nothing in play
+ * yet. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
  * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val cost = optional("costCp", Values.whole(least = 0))?.let(Coins::of)
-    // Its weight is told as not played, and kept as written to be read.
-    val weight = writtenNumber("weightLb")
-    notPlayed("weightLb")
+    val weight = optional("weightLb", POUNDS)
     val type = required("type", Values.oneOf(TYPES))
     val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
     val (gear, described) = when (type) {
@@ -52,9 +53,14 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     }
     val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
     val spell = if (type == Type.MagicItem) scrollSpell() else null
+    val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
+    val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        val item = Item(name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity)
+        val item = Item(
+            name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
+            weight = weight, attunementBy = attunementBy, artisan = artisan,
+        )
         EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
         null
@@ -93,8 +99,9 @@ private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lo
 private fun Keys.weapon(): Weapon? {
     val category = required("category", Values.oneOf(Words.weaponCategories))
     val damage = required("damage", DAMAGE)
-    val properties = optional("properties", Values.list(Values.oneOf(Words.weaponProperties, Words.unplayedWeaponProperties)))
-        .orEmpty().toSet()
+    val written = optional("properties", Values.list(Values.oneOf(WEAPON_PROPERTIES, Words.unplayedWeaponProperties)))
+        .orEmpty()
+    val properties = written.mapNotNull { it.played }.toSet()
     val mastery = required("mastery", Values.oneOf(Words.masteries))
     val range = optional("range", RANGE)
     notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
@@ -104,11 +111,21 @@ private fun Keys.weapon(): Weapon? {
     if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
     val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
     return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
-        Weapon(category, damage, properties, reach, mastery)
+        Weapon(category, damage, properties, reach, mastery, heavy = WrittenProperty.HEAVY in written)
     } else {
         null
     }
 }
+
+// A weapon's property as written: one the rules play, or Heavy, which is kept apart ([played] null) to be read.
+private class WrittenProperty(val played: Weapon.Property?) {
+    companion object {
+        val HEAVY = WrittenProperty(null)
+    }
+}
+
+private val WEAPON_PROPERTIES: Map<String, WrittenProperty> =
+    Words.weaponProperties.mapValues { (_, property) -> WrittenProperty(property) } + ("heavy" to WrittenProperty.HEAVY)
 
 // A weapon that fires ammunition and prints no range fires out to 80 feet, with no long range beyond it. A thrown one
 // that prints none is refused, as it would be thrown as far.
@@ -172,7 +189,7 @@ private fun Keys.gear(): Described {
 
 private fun Keys.tool(): String? {
     val text = required("text", Values.words)
-    notPlayed("ability", "handles", "artisan")
+    notPlayed("ability", "handles")
     return text
 }
 
@@ -182,7 +199,7 @@ private fun Keys.magicItem(): Described {
     val category = required("category", Values.oneOf(MAGIC_CATEGORIES))
     val rarity = required("rarity", Values.oneOf(RARITIES))
     notPlayed(
-        "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
+        "attuneBy", "table", "properties", "curse", "attuneSave",
         "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
         "untilLongRest", "unknownSpell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
@@ -202,6 +219,15 @@ private fun Keys.scrollSpell(): ContentId? {
         return null
     }
     return optional("spell", Values.contentId)?.also { tellAt("spell", "spell") }
+}
+
+// An item's weight in pounds, any number from 0.
+private val POUNDS: Reads<Double> = { value, at, found ->
+    when {
+        value !is Yaml.Number || value.shape != Shape.Number -> null.also { found.flaws += Flaw(at, Problem.WrongShape(Shape.Number, value?.shape ?: Shape.Absent)) }
+        value.value < 0 -> null.also { found.flaws += Flaw(at, Problem.TooSmall(0)) }
+        else -> value.value
+    }
 }
 
 /** An item's +N, as a shield's +2 to Armor Class or a magic item's +1: a whole number, at least 1. */

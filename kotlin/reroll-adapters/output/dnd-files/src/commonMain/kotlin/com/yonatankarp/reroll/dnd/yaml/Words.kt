@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
@@ -32,6 +33,9 @@ internal object Words {
 
     /** The sizes of a creature, smallest first. */
     val sizes: List<String> = listOf("tiny", "small", "medium", "large", "huge", "gargantuan")
+
+    /** Each size by the word written for it. */
+    val sizeOf: Map<String, Size> = sizes.zip(Size.entries).toMap()
 
     val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
 

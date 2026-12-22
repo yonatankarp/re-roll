@@ -10,12 +10,12 @@ class EquipmentNotPlayedTest {
     private val file = "equipment/e.yaml"
 
     @Test
-    fun `a weapons heavy property and its weight are not played yet`() {
+    fun `a weapons loading property is not played yet`() {
         // Given
-        val expected = listOf(NotPlayedYet("weightLb", "weightLb"), NotPlayedYet("properties.1", "heavy"))
+        val expected = listOf(NotPlayedYet("properties.1", "loading"))
 
         // When
-        val actual = shipped<EquipmentEntry>("srd52:item/longbow").notPlayed
+        val actual = shipped<EquipmentEntry>("srd52:item/light-crossbow").notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -96,7 +96,7 @@ class EquipmentNotPlayedTest {
     @Test
     fun `the pieces a gear item does not play are told in the order read whatever order they are written in`() {
         // Given
-        val expected = listOf("weightLb", "activation", "uses").map { NotPlayedYet(it, it) }
+        val expected = listOf("activation", "uses").map { NotPlayedYet(it, it) }
 
         // When
         val actual = readOf<EquipmentEntry>(

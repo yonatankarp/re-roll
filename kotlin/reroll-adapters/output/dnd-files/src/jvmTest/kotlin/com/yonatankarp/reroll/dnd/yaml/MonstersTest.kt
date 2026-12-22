@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -79,13 +80,13 @@ class MonstersTest {
     }
 
     @Test
-    fun `each tiny huge and gargantuan stat block the srd ships is told by its size`() {
+    fun `each tiny huge and gargantuan stat block the srd ships keeps its size`() {
         // Given
-        val expected = mapOf("tiny" to 25, "huge" to 34, "gargantuan" to 15)
+        val expected = mapOf(Size.Tiny to 25, Size.Huge to 34, Size.Gargantuan to 15)
 
         // When
-        val told = shippedIds("monsters").flatMap { shipped<MonsterEntry>(it.toString()).notPlayed }.filter { it.at == "size" }
-        val actual = told.groupingBy { it.piece }.eachCount()
+        val sizes = shippedIds("monsters").mapNotNull { shipped<MonsterEntry>(it.toString()).monster.size }
+        val actual = sizes.filter { it in expected }.groupingBy { it }.eachCount()
 
         // Then
         assertEquals(expected, actual)

@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,12 +77,13 @@ class SpeciesTest {
     }
 
     @Test
-    fun `a species' creature type and size are told`() {
+    fun `a species' creature type and size are kept and not told`() {
         // Given
-        val expected = listOf(NotPlayedYet("creatureType", "creatureType"), NotPlayedYet("size", "small"))
+        val expected = Triple("small", Monster.CreatureType.Humanoid, emptyList<NotPlayedYet>())
 
         // When
-        val actual = shipped<SpeciesEntry>("srd52:species/gnome").notPlayed
+        val read = shipped<SpeciesEntry>("srd52:species/gnome")
+        val actual = Triple(read.size, read.creatureType, read.notPlayed)
 
         // Then
         assertEquals(expected, actual)

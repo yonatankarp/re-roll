@@ -11,7 +11,8 @@ import com.yonatankarp.reroll.dnd.formula.Formula
 
 /**
  * A weapon as the rules describe it: whether it is simple or martial, its damage, its properties, its range, and the
- * [mastery] property a character who has mastered it can use (null for one these rules do not play yet).
+ * [mastery] property a character who has mastered it can use (null for one these rules do not play yet). Whether it is
+ * [heavy] is kept to be read, and plays nothing yet.
  */
 class Weapon(
     val category: Category,
@@ -19,6 +20,7 @@ class Weapon(
     properties: Set<Property>,
     private val range: Range?,
     val mastery: Mastery?,
+    val heavy: Boolean = false,
 ) {
     val properties: Set<Property> = properties.toSet()
 
