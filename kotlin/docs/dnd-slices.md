@@ -9729,9 +9729,16 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
   `shortcut: summoned-count:` comment. Deliberate difference: once a turn whatever the summoner's bonus, weaker from
   Proficiency Bonus 3 on, since no field counts attacks by the summoner's bonus. `SrdMonsters.avatarOfDeath` makes 1;
   `ThreatDamageTest`'s avatar threat halves (23.94 to 11.97).
+- `srd52:monster/avatar-of-death`'s HP (the card: half the HP maximum of its summoner): `hp: 1` in place of 50, with a
+  `shortcut: summoned-stats:` comment. Deliberate difference: the HP of the weakest summoner, a level 1 Sorcerer or
+  Wizard (6 + Constitution modifier) with Constitution 3, which Random Generation allows: 6 - 4 = 2, halved. Weaker
+  than printed for every other summoner, since no field scales HP by the summoner. The Reaping Scythe does not scale
+  (printed as an automatic hit for 1d8 + 3 Slashing plus 1d8 Necrotic), so its `flatBonus: 30` and damage stay.
+  `SrdMonsters.avatarOfDeath` has 1 HP.
 - Map code `w`: refused as `UnknownCode` (`CODES` is `#.~htdx`). It played as open ground, where water was meant; no code
   marks water, which the rules do not play. No shipped map uses it (2 `walls:` lists), nor any book map (149 at books
-  7f1283c8). `MapRowsTest` gains the refusal; `BattlemapsTest`'s 4 by 3 map writes `....` in place of `w...`.
+  7f1283c8). `MapRowsTest` gains the refusal; `BattlemapsTest`'s 4 by 3 map writes `....` in place of `w...`;
+  the test fixture `MapFixture` stops passing `w` through and `BattlemapTerrainTest`'s every-code maps draw `.` there.
 - Census: every monster's routines dumped from the reader (a temporary print in `MonsterFile.kt`, not committed) over
   checkPack's whole read of the shipped plugins and books 7f1283c8, with the refill and with the skip: 1507 stat
   blocks (332 srd52), 0 change, so no book or shipped monster's routine moves (the books had already cut the cases
@@ -9743,8 +9750,8 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - checkPack over the books (7f1283c8, a fresh copy beside the plugins): 0 issues, 22949 not played yet.
 - Full check (`check --rerun-tasks --continue`) on main f71c4835 with this change: 11362 tests, 4 skipped, 0 failed
   (fresh result files only).
-- Owed: the avatar's attack count by the summoner's Proficiency Bonus, when a field counts attacks by a summoner's
-  numbers; water squares, when the rules play swimming.
+- Owed: the avatar's attack count by the summoner's Proficiency Bonus and its HP by the summoner's HP maximum,
+  when a field scales a creature by its summoner's numbers; water squares, when the rules play swimming.
 
 **#342, the Wizard half: a wizard's spellbook stays inside its learned spells, a guard for D43 (2026-12-22).** From
 #342's scope. Tests and this doc only; no production, engine, kernel, content-yaml, view, save or data change.
