@@ -107,10 +107,10 @@ class ClassesNotPlayedTest {
     @Test
     fun `a limit on martial weapons by properties none of which is played limits nothing`() {
         // Given
-        val expected = true to listOf(NotPlayedYet("martialWeaponProperties.0", "heavy"))
+        val expected = true to listOf(NotPlayedYet("martialWeaponProperties.0", "loading"))
 
         // When
-        val read = readOf<ClassEntry>(file, "a:class/c", aClass("martialWeaponProperties: [heavy], levels: [{ level: 1 }]"))
+        val read = readOf<ClassEntry>(file, "a:class/c", aClass("martialWeaponProperties: [loading], levels: [{ level: 1 }]"))
         val actual = read.weaponTraining.covers(SrdEquipment.longsword) to read.notPlayed
 
         // Then

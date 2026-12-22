@@ -74,20 +74,21 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     }
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
+    val notSelf = optional("notSelf", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
     notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
-    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied) else null
+    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     return reach?.takeIf { allPlayed }
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
 
-private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean): Feature.Activation.Reach? = when {
-    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count).takeIf { side == Side.Ally }
+private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean): Feature.Activation.Reach? = when {
+    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf).takeIf { side == Side.Ally }
     count != 1 -> null
     else -> when (side) {
-        Side.Ally -> Feature.Activation.Reach.Ally(feet)
+        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf)
         Side.Foe -> Feature.Activation.Reach.Foe(feet)
     }
 }

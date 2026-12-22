@@ -5595,7 +5595,7 @@ Deviations:
   whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
   sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
   left out there ("S10 in D&D").
-- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+- A weapon's summary leaves out the property not played (Loading; Heavy is shown since #340); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
   "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
@@ -9325,8 +9325,8 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
     and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
     stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
     needs a rider condition rather than this key.
-  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
-    don't play; no spell or feature written for allies needs it yet.
+  - `notSelf`: now plays (#345, below). The unicorn's Blessing and the pirate admiral's Rally are still a stat block's
+    healing and Advantage, which don't play.
 
 **RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
 (queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
@@ -9756,7 +9756,7 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
   otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
   provoked from 3,6, one with no square); `every-dnd-kind.json` gains their two `framePushed` entries after the leaping
-  frames, nothing else; the first golden (`every-dnd-kind-as-first-saved.json`) is byte-identical.
+  frames (after #306 part 2's typed frames once merged with it), nothing else; the first golden (`every-dnd-kind-as-first-saved.json`) is byte-identical.
 - Tests: `OpportunityAttackPushTest` (12): its nine cases kept (the two mark cases now check the push alone), plus the
   walk west to 0,4 that enters the ally's reach from outside, attacked by both though the warhammer pushed the goblin
   15 feet from the ally (lost under the mark); a second walk the same turn, from 5,3 to 0,3 through the ally's reach,
@@ -9797,7 +9797,7 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   - Save changes (additions only, like the frame's): `FrameRecords` writes the two fields on `reroll` and
     `ResumeRecords` on `missedAttack` only when set, read as absent otherwise. `EveryFrame` gains a marked `Reroll`,
     `EveryResume` a marked `MissedAttack`; `every-dnd-kind.json` gains their two entries (the frame after the
-    Opportunity Attacks, the question as `asked-44` after the last), nothing else; the first golden is byte-identical.
+    Opportunity Attacks, the question as `asked-47` after the last, after #306 part 2's three), nothing else; the first golden is byte-identical.
   - Tests: `OpportunityAttackPushTest` (14): the walk west to 0,4 entering the ally's reach from outside now loses the
     ally's attack once pushed out of it (made before); the same with the ally on 3,3, its provoked-from square one square
     beyond the ally's reach; and that walk with the warhammer missing, both made. `AttackReachTest` (15): on the
@@ -9850,6 +9850,390 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
+(queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
+`system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
+(`AimFile.kt`, `SpellMaking.kt`), and the key `targeting.seen` on srd52 spells; no engine, kernel, content-yaml, view,
+save, book data or importer change.
+- Rule (SRD 5.2.1, the spells' own targeting wording; "Invisible": "Concealed. You aren't affected by any effect that
+  requires its target to be seen unless the effect's creator can somehow see you"; "Blinded": "Can't See";
+  "Blindsight"): a spell whose text aims it at creatures "you can see" is offered, picked for and judged (`inReachOf`,
+  the one door every spell's targets go through: the turn's offers, the player's picks, the rules' picks, kept-together
+  firsts, a mark's move, a Spell Scroll read, the bot's worth) only at creatures its caster sees itself: not Blinded to
+  them (unless its Blindsight reaches), not kept from them by Invisible (a creature that hid is Invisible; Blindsight or
+  Truesight reaching sees it), and on a square it sees by the light with its own senses (Darkness only by its own
+  Darkvision, Blindsight or Truesight). Range and Total Cover are asked as before. Before: only the side's knowledge was
+  asked (`foeOf`), which is every foe with no fog and the whole party's sight in fog, so a hidden monster, a foe only an
+  ally's Darkvision saw, or anyone at all for a Blinded caster could be chosen (stronger than printed). Allies too: an
+  Invisible ally is no longer offered Healing Word; the caster itself is, while it can see.
+- Spells without that wording keep their targets: a spell attack (Guiding Bolt) still goes at a hidden foe, with
+  Disadvantage for an unseen target as every attack roll has (`EdgeRule.TargetInvisible`, `TargetInTheDark`,
+  `AttackerBlinded`); Bless, Cure Wounds, Inflict Wounds and the like are offered as before, Blinded or not.
+- Where "see" is read: a data field, the targeting's `seen: true` (false when unwritten), read with the chosen creatures
+  (`Aim.Creatures`) and with a sphere of foes of the caster's choice (`Aim.Area`) and carried to `Spell.seen`; any other
+  area ignores it. It is a Kotlin-only key, as #324's `notSelf` and `inOwnSpace` are (the TypeScript check-pack reports
+  it as unrecognised; no gate runs that on srd52). The coordinator ruled it a data field over reading the spell's prose
+  at load, which the first commit did. srd52 writes it on 52 spells, from the validator's hand census against the SRD:
+  animal-friendship, animal-shapes, bane, banishment, befuddlement, blight, blindness-deafness, chain-lightning,
+  charm-monster, charm-person, command, disintegrate, dissonant-whispers, dominate-beast, dominate-monster,
+  dominate-person, enlarge-reduce, eyebite, finger-of-death, flesh-to-stone, harm, haste, heal, healing-word,
+  heat-metal, hex, hideous-laughter, hold-monster, hold-person, hunter-s-mark, imprisonment, irresistible-dance,
+  levitate, magic-jar, magic-missile, mass-heal, mass-healing-word, mass-suggestion, maze, mind-spike, modify-memory,
+  phantasmal-force, phantasmal-killer, polymorph, power-word-heal, power-word-kill, power-word-stun, sacred-flame,
+  seeming, suggestion, telekinesis, true-polymorph (on the activation's targeting; Hex's and Hunter's Mark's moves too,
+  which must aim as the cast does). Vicious Mockery is not among them: its target is one that "can see or hear you".
+  Book spells stay unflagged until the books session writes the key, so they play as before #335 (not stronger than main
+  today).
+- Monsters: their spellcasting plays as stat-block actions, not `Spell`s, so it has no `seen` and is unchanged; a
+  creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
+  target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
+  print "a creature it can see" are Owed below.
+- Tests: `SeenTargetsTest` (15): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+  Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
+  a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
+  offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
+  Word, the cleric itself still is; a sphere of the foes its caster sees (a made-up seen Sleep) catches no goblin that
+  hid, and the rules aiming it weigh none, while Sleep still catches it; Magic Missile's darts sent at the weakest
+  (`nextTarget`), cast or read from a Spell Scroll (`scrollPicksOf`), skip the weakest goblin once it hid but not before,
+  and a Blinded wizard's choose no one. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
+  false and unwritten, on creatures and on a sphere. `SpellSeen` compares `seen`; `SpellsTest`, `ShippedSpellsTest` and
+  `MarkReadTest` check it for each shipped spell the rules are tested with, and the test fixtures of the ten seen spells
+  among them say so.
+- Mutation (`<scratchpad>/s335-impl/run.py`, `mutants.py`, `mutants.log`): a control and 26 mutants, each run alone,
+  kills counted in `SeenTargetsTest`, `SeenTargetsReadTest`, `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest`; the
+  control passed first, last and in round 2. In `Casting.kt` (the sight filter dropped, asked of every spell, its flag
+  inverted, asked of the target in place of the caster, kept to the unseen), `Sight.kt` (each of `seesCreature`'s three
+  terms dropped, Invisible and Blinded asked the wrong way round, the light read at the viewer's square or by the
+  target's senses, the terms joined by or), the reader (never, always or inverted seen; area spells seen too; only
+  areas; the flag dropped in making; the pattern crossing sentences, losing objects, losing targets, case sensitive, any
+  "can see", any "you can see") and `Spell` (seen by default). Round 1 killed 23; its three survivors (the target's
+  senses: the arena's goblins have no Darkvision; losing targets: that row also said "your choice"; any "can see": the
+  mutant did not apply) got a darkness test with Darkvision goblins, a row of their own and a fixed mutant, and round 2
+  killed them: 26 of 26.
+- Round 3, after the validator's FIX (the key in place of the prose, the spheres; the pattern mutants above went with
+  the pattern): a control and 8 mutants, kills counted in the same classes and `HexAndFavorReadTest`, the control
+  passing first and last: `seen` not passed on from the creatures' or the sphere's targeting, dropped in making for
+  either, read for the cubes too; the sphere's catch and the rules' sphere aims not asking sight, the catch kept to the
+  unseen. 8 of 8 killed. (A first try ran two runners over each other and is void in the log.)
+- Parity: no seed moved, with the prose and again with the key. `SmartPlayParityTest` (story, normal and hard play) and
+  `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 11371 tests, 4 skipped, 0 failed with the
+  first commit on main f71c4835; with the FIX merged with main 3657955e (#333, #334 in), 1610 files, 11387 tests, 4
+  skipped, 0 failed (`:reroll-plugins:dnd` 5070, dnd-files 1095, architecture 140);
+  `:reroll-tools:architecture:generate` moved no doc after the merge.
+- Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
+  key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
+- Extension (from the books data): `seen` is also read on an area from the caster (`cubeFromItself`: an emanation or a
+  cone), so the key is no unknown-key flaw there. It does nothing yet, as no emanation or cone from the caster plays
+  (its shape is told); a `shortcut:` comment says to honour it as a sphere's when one does. srd52 writes it on three
+  more, each against the SRD's "you can see": compulsion (`activation.targeting`, a self emanation of chosen foes, not
+  played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
+  the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
+  told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
+  and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
+  of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
+- Integration (after the re-validation): its surviving mutant, the darts' `nextTarget` asking `inReach` in place of
+  `inReachOf`, is killed by the three dart tests above (the control, the darts at a goblin that has not hidden, passes
+  under it). Merged with main 4b51e805 (#337, #342 in): `:reroll-tools:architecture:generate` moved no doc;
+  full check (`check --rerun-tasks --continue`, fresh result files only): 1612 files, 11379 tests, 4 skipped, 0 failed
+  (`:reroll-plugins:dnd` 5074, dnd-files 1099, dnd-view 310, architecture 140). dnd-files' floor 1097 to 1099.
+- Owed:
+  - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
+    creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
+  - foes kept together after the first (`Together.NearTheFirst`, `InACube`) are not asked for sight, as the srd52 spells
+    that keep them don't ask it of the others.
+  - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
+    `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
+  - `phb:spell/fount-of-moonlight`: its reaction at a creature within 60 feet that damages the
+    caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
+  - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
+    (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
+    area, read as a sphere's is.
+  - `phb:spell/conjure-volley` (no srd52 version): plays as a sphere of foes of the caster's choice; the
+    seen rule for such a sphere is built here, so it needs only `seen: true` on its targeting (books session). Until
+    then it catches unseen foes too, as before #335.
+  - `phb:spell/steel-wind-strike` and `xanathars-guide:spell/steel-wind-strike`: a spell attack at
+    creatures you can see; it does not play (`teleportAfter` is told). When it plays, `seen` on a spell attack must
+    refuse unseen targets, not roll at them with Disadvantage (`foesInReach`).
+  - book spells with the wording carry no `seen` until the books session writes it; they play as before #335.
+
+**#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
+the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
+plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the
+rule text (SRD 5.2.1 Chromatic Orb); the old game never asked, so no oracle script is behind the new questions.
+- Rule: "Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged
+  spell attack"; "the target takes 3d8 damage of the chosen type"; on two or more d8s alike "the orb leaps to a different
+  target of your choice within 30 feet of the target". The orb keeps its type when it leaps.
+- The player casting the orb (`TurnChoice.Use`, through `attacked`) is asked its type as it is cast, after the action and slot are spent and before the attack roll (`ChooseOrbType`, the types in the order
+  the spell writes them). The answer is the attack roll, carrying the `type` (`DndFrame.AttackRoll`, `ApplyHit`, `Leap`,
+  `Reroll`, `ApplyMiss` and `MissedAttack` gain `type: DamageType?`); a hit deals that type, and so does a leap, a
+  reroll with Heroic Inspiration and a miss that halves (`typedAgainst(picked)`). `shortcut:` a spell of several typed
+  beams would keep the automatic pick per beam (none is written); ask once per cast when one is.
+- A leap with two or more creatures to go to asks the player (`ChooseLeap`): the foes still standing within the leap's
+  feet of the creature hit, none it struck, offered in the order the leap took them by itself (nearest, then fewest Hit
+  Points, then the Initiative order); with one it goes there unasked. No answer turns the leap down, as the spell gives
+  none. The candidates are the foes the caster may target (`foesOf`, as R4), measured from the creature leapt from
+  (#332's leapt-from handling); #335's sight rules (`inReachOf` with `targeting.seen`) are not on main yet, so a leap
+  joins them when #335 lands (Owed).
+- Companions and monsters are never asked: their orb deals the type its first target takes the most from, and now keeps
+  it when it leaps. Before, a leap picked its type afresh for the creature it went to (R4, as the old game did), which is
+  stronger than printed; `ChromaticOrbTypeTest`'s afresh case is now the kept type (a goblin immune to Acid takes
+  nothing).
+- Bot policy (`decidePolicy`, both tactical): the type its target takes the most from (`orbTypePolicy`, the same pick
+  as before) and the first creature offered for a leap (the same pick as before), so a bot playing the player plays as
+  it did, but for the kept type.
+- Saves: new resume kinds `chooseOrbType` (attacker, action, target, slot, types) and `chooseLeap` (attacker, action,
+  slot, leapt, type, candidates); `type` on `attackRoll`, `applyHit`, `leap`, `reroll`, `applyMiss` and `missedAttack`,
+  written only where a type was picked, so earlier saves read as they did. Every-kind samples added (183 lines, additions
+  only); the first golden is unchanged.
+- Words the player sees: the prompt "Which type of orb?" over "Acid", "Cold", "Fire", "Lightning", "Poison", "Thunder";
+  then "Where does the orb leap?" over "Leap to Goblin Warrior 2 (7 HP)", one per creature. Both are plain option lists
+  in the existing choice list; no new screen or component.
+- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (8), `OrbChoicesTest` (2, view), the
+  every-kind samples; `ChromaticOrbTypeTest`'s leap case changed (above); the other orb tests answer through the policy
+  (`BY_POLICY`), unchanged otherwise.
+- Mutation (`<scratchpad>/s306b-impl/mutate.py`, `mutants.log`): a control and 36 mutants, each alone, kills counted in
+  the orb test classes, `DndSavedAsJsonTest`, `EveryKindSavedTest` and `OrbChoicesTest`: the question asked of others or
+  never, the answer's type, slot or refusal dropped, the picked type ignored or ranked last, the type dropped on each
+  frame and resume it rides, the leap's type picked afresh, the leap asked with one creature, of companions or never,
+  to the last offered, forgetting whom it struck, its slot or answer dropped, its order and 30 feet, both policies, the
+  records' new fields, and both view words. The control survived; 34 were killed in round 1, and the two survivors
+  (a companion asked where it leaps, a companion leaping to the last offered) by the companion leap test added for them
+  in round 2.
+- Parity: `SmartPlayParityTest` gains and loses no seed (no census orb leaps to a creature that takes another type the
+  most, and the policy's picks are the automatic ones); `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this branch merged with main at 3657955e: 11396 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5078, dnd-files 1094, dnd-view 312).
+- Owed: the leap's sight once #335 lands; a typed spell of several beams asking once per cast.
+
+**#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
+session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
+(with the `SrdMonsters.avatarOfDeath` fixture); no engine, kernel, content-yaml, view, save, importer or TypeScript change.
+- Multiattack (SRD 5.2.1: a Multiattack makes the attacks its stat block names): a routine's step naming an attack the
+  rules leave out (an attack told for its kind, or one of another shape, M4 and M4b) is now skipped. Before, it was the
+  chosen attack again, so a monster could make an attack more often than printed. The chosen attack is always in its
+  own routine, so no routine is left empty. This supersedes M4b's "a Multiattack step naming it is the chosen attack
+  again" above. Tests: `MonsterMultiattackReadTest` (the Claw with a Fire Bolt left out is made once),
+  `MonsterShapesReadTest` (a Bite of another shape is skipped), `MonsterPrintedPlacesTest` (two Claws with a Bite left
+  out, not three; the Sting once, not twice).
+- `srd52:monster/avatar-of-death` (SRD 5.2.1, the Mysterious Deck's Skull card's Avatar of Death: Reaping Scythe
+  attacks equal to half the summoner's Proficiency Bonus, rounded up): `multiattack: 1` in place of 2, with a
+  `shortcut: summoned-count:` comment. Deliberate difference: once a turn whatever the summoner's bonus, weaker from
+  Proficiency Bonus 3 on, since no field counts attacks by the summoner's bonus. `SrdMonsters.avatarOfDeath` makes 1;
+  `ThreatDamageTest`'s avatar threat halves (23.94 to 11.97).
+- `srd52:monster/avatar-of-death`'s HP (the card: half the HP maximum of its summoner): `hp: 1` in place of 50, with a
+  `shortcut: summoned-stats:` comment. Deliberate difference: the HP of the weakest summoner, a level 1 Sorcerer or
+  Wizard (6 + Constitution modifier) with Constitution 3, which Random Generation allows: 6 - 4 = 2, halved. Weaker
+  than printed for every other summoner, since no field scales HP by the summoner. The Reaping Scythe does not scale
+  (printed as an automatic hit for 1d8 + 3 Slashing plus 1d8 Necrotic), so its `flatBonus: 30` and damage stay.
+  `SrdMonsters.avatarOfDeath` has 1 HP.
+- Map code `w`: refused as `UnknownCode` (`CODES` is `#.~htdx`). It played as open ground, where water was meant; no code
+  marks water, which the rules do not play. No shipped map uses it (2 `walls:` lists), nor any book map (149 at books
+  7f1283c8). `MapRowsTest` gains the refusal; `BattlemapsTest`'s 4 by 3 map writes `....` in place of `w...`;
+  the test fixture `MapFixture` stops passing `w` through and `BattlemapTerrainTest`'s every-code maps draw `.` there.
+- Census: every monster's routines dumped from the reader (a temporary print in `MonsterFile.kt`, not committed) over
+  checkPack's whole read of the shipped plugins and books 7f1283c8, with the refill and with the skip: 1507 stat
+  blocks (332 srd52), 0 change, so no book or shipped monster's routine moves (the books had already cut the cases
+  this would reach). SmartPlayParityTest and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- Mutation (`<scratchpad>/s337-impl/mutate.py`, `mut.log`): 10 planted, each run alone, kills counted by the slice's
+  test classes in dnd-files and reroll-plugins:dnd, with a control passing: the refill restored, left-out steps kept,
+  only left-out steps kept, routines of left-out attacks kept, steps made distinct, only the first step kept; `w` known
+  again, `x` dropped, a space known; the avatar back at 2. 10 killed.
+- checkPack over the books (7f1283c8, a fresh copy beside the plugins): 0 issues, 22949 not played yet.
+- Full check (`check --rerun-tasks --continue`) on main f71c4835 with this change: 11362 tests, 4 skipped, 0 failed
+  (fresh result files only).
+- Owed: the avatar's attack count by the summoner's Proficiency Bonus and its HP by the summoner's HP maximum,
+  when a field scales a creature by its summoner's numbers; water squares, when the rules play swimming.
+
+**#342, the Wizard half: a wizard's spellbook stays inside its learned spells, a guard for D43 (2026-12-22).** From
+#342's scope. Tests and this doc only; no production, engine, kernel, content-yaml, view, save or data change.
+- Rule (SRD 5.2.1 Wizard, "Spellbook"): the book starts with six level 1 spells and gains two of a level the wizard
+  has slots for at each Wizard level after. As built, the book is the wizard's prepared picks, fixed forever: level 1
+  asks 4 (`preparedSpells`), each later level asks the table's gain (0 to 2), offered from the Wizard list up to the
+  highest slot and never one already learned (`ClassChoices.kt` `choicesOf`, `LevelChoices.kt` `offered`). That fits
+  inside a legal book, and with no re-preparing it plays weaker than printed. `swaps` stays not played
+  (`ClassFile.kt`), and Spell Mastery's and Signature Spells' stated `spells` choices are not read, so they ask nothing.
+- Constraint on D43 (#312): a wizard prepares only from its learned spells. Reading the wizard's
+  `swaps.spells: prepare` as the cleric's is read would make the whole Wizard list its book; that is refused here.
+- Tests: `WizardSpellbookGuardTest` (2, dnd-files, shipped srd52): the wizard pregen taken from level 1 to 20 through
+  the real path (`DndEffect.LevelUp`, `AdvanceParty`, `BuildStep`, each pick by the rules' policy) holds at most 6
+  levelled spells at level 1, at most 2 more each level after, loses none, holds none twice and none above its
+  highest slot; and, the seam D43 touches, no wizard level asks more spells than 6 at level 1 or 2 after, and a Long
+  Rest offers no spell and changes no learned spell.
+- Mutation (`<scratchpad>/s342g-impl/mutants.py`, `mutants.log`): 4 planted, each run alone, kills counted in
+  `WizardSpellbookGuardTest`, control passing before and after. 3 picks a level after level 1, and the full prepared
+  count every level (a cleric-style re-prepare): both tests fail. No slot cap on the spells offered, and spells
+  already learned offered again: the level-up test fails. A Long Rest that offers spells has no small mutant (no rest
+  path asks a pick today); that check pins only what D43 would add.
+- Parity: no seed moves (tests only).
+- Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
+  and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
+**#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
+#238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
+kernel, content-yaml, view code, save or data change.
+- Rule (SRD 5.2.1 "Heavy": Disadvantage on attack rolls with a Heavy weapon if it's a Melee weapon and the Strength
+  score isn't at least 13, or a Ranged weapon and the Dexterity score isn't at least 13). 5.2.1 has no Small-creature
+  clause, so size plays no part. `Weapon.Property.Heavy` is read (`heavy` is no longer told as not played), and
+  `Weapon.tooHeavyFor(abilities)` asks the score its kind needs: Dexterity for a weapon that fires ammunition (the
+  ranged weapons the rules model; the Dart, ranged without ammunition, is not Heavy), Strength for any other, thrown
+  or not. `EdgeRule.TooHeavy` gives the roll Disadvantage when a character's wielded or thrown weapon is too heavy for
+  its build's scores; a judge of the fight weighs it the same (`estimate` is `exact`). A stat block's attack is a
+  printed attack with no weapon behind it, so monsters keep their printed bonus and are never hampered. Before: no
+  Disadvantage (stronger than printed).
+- Loading (SRD 5.2.1: one piece of ammunition from a Loading weapon per action, Bonus Action or Reaction used to fire
+  it, whatever the number of attacks) is not built, and `loading` stays told as not played: no path fires a Loading
+  weapon twice in one action today. A character makes one attack with the Attack action (Extra Attack, and Fighter's
+  Two and Three Extra Attacks, are not played, D25's Owed); the off-hand attack is with a different Light melee
+  weapon, so never a crossbow; Cleave is melee only; an Opportunity Attack is one attack of a Reaction. Monster stat
+  blocks' crossbow attacks are printed attacks with no item, and their Multiattack prints its count, so they stay as
+  printed. No srd52 feat sets Loading aside. So the issue's first part plays as printed
+  now; the cap is owed with Extra Attack.
+- Tests: `HeavyTest` (8), over a rulebook of its own: a greatsword at Strength 12 has Disadvantage, at Strength 13
+  with Dexterity 8 neither edge; a warhammer (not Heavy) at Strength 8 neither; a heavy crossbow at Dexterity 12 has
+  Disadvantage, at Dexterity 13 with Strength 8 neither; a made-up Heavy thrown weapon (no SRD weapon is both) thrown
+  at Strength 12 has Disadvantage; a goblin's printed Scimitar has neither; a judge weighs the Strength-12 greatsword
+  at Disadvantage. dnd-files: the heavy crossbow tells `loading` and its weight and keeps Ammunition, Heavy and
+  Two-Handed (`EquipmentNotPlayedTest`), the refused property's message lists `heavy` among the played
+  (`EquipmentFlawsTest`), a class limited to `loading` martial weapons is told and limits nothing
+  (`ClassesNotPlayedTest`, was `heavy`). The test fixture's nine Heavy SRD weapons carry the property
+  (`SrdEquipment`, checked against the shipped YAML by `EquipmentReadTest`).
+- Mutation (`<scratchpad>/s340-impl/mutants.py`, `mutants.round1.log`, `mutants.round2.log`, `mutants.log`): 26
+  planted in `Weapon.kt` (the bound 13 moved to 12 or 14, `<` to `<=`, `>`, `>=`, the modifier read for the score, the
+  abilities swapped, always Strength, always Dexterity, the ranged test by Thrown or Two-Handed, Constitution read, the
+  Heavy check dropped or or-ed, always and never), `EdgeRule.kt` (Advantage given, never, the wielded or the thrown
+  weapon dropped, a creature with no build hampered, the result inverted, the target's scores read, the judge leaving
+  it out) and `Words.kt` (`heavy` not read, `loading` read as played), each run alone, kills counted in `HeavyTest`,
+  `LikelyEdgeTest`, `EquipmentNotPlayedTest`, `EquipmentReadTest` and `EquipmentFlawsTest`; the control passed in
+  every round. All 26 killed. The first pass left two: the thrown weapon dropped and a creature with no build hampered,
+  killed by the made-up thrown weapon and the goblin's Scimitar tests added for them (a timed-out run in the first
+  log, `needs-14`, was rerun).
+- Parity: `SmartPlayParityTest` loses seeds and gains none: story 23, 55, 60, 130 (132 to 128), normal 55, 60, 130
+  (131 to 128), hard 130 (129 to 128). Traced with a temporary probe on `TooHeavy`: in each a companion (or, on 55, the
+  ready Paladin the player draws) starts with the heavy crossbow (`startingGear` takes the hardest-hitting ranged
+  weapon it is proficient with, whatever its Dexterity) at Dexterity under 13, and its shots now roll two d20s, so the
+  dice after them differ. Seed 173 meets the rule too and stays alike (its digest is unchanged: no roll's edge moved,
+  the rule only weighed); seeds 67, 100, 153, 159, 163, 176, 180, 181 and 199 meet it but were not pinned.
+- `DndBlackBoxPartsTest` and the censuses pass unchanged. Full check (`check --rerun-tasks --continue`) on the merge
+  of origin/main a6c64e67 with this change: 11386 tests, 4 skipped, 0 failed (fresh result files only;
+  reroll-plugins:dnd 5067, dnd-files 1097, dnd-view 310).
+- Owed: the Loading cap (one shot per action, Bonus Action or Reaction) with Extra Attack; `startingGear` choosing a
+  ranged weapon its new owner can fire without Disadvantage is a balance question, left (balance last).
+
+**#341: Rage ends in Heavy armor; a rage's `untilIncapacitated` is read; Monk's armour gate checked (2026-12-22).** From
+#341 (queue #238), found by the books reviews. `system/Extending.kt`, `FeatureUse.kt`, `TurnSteps.kt` (and a KDoc in
+`state/ActiveEffect.kt`); dnd-files `yaml/EffectFile.kt`, `ActivationFile.kt`. No engine, kernel, content-yaml, view,
+save, data or importer change.
+- Rule (SRD 5.2.1 Barbarian, Rage: it can be entered as a Bonus Action if the barbarian isn't wearing Heavy armor; it
+  lasts until the end of the barbarian's next turn, extended as before, up to 10 minutes, and ends early if the
+  barbarian dons Heavy armor or has the Incapacitated condition).
+  - Entering: a Rage (an activation whose lasting changes are extended turn by turn, which the reader gives only to what
+    spends a rage) is offered only to a creature wearing no Heavy armour (`Actor.wearsHeavyArmour`: Heavy armour at
+    hand; stowed armour doesn't count). Before: offered in any armour (stronger than printed). Other lasting
+    changes, as Innate Sorcery's, are offered in any armour.
+  - Ending: `droppedWhenIncapacitated` is now `droppedUnkept(rulebook)`: as the fight is looked at, a kept-up effect
+    ends when its caster is down, Incapacitated (as before, since the Rage slice) or wearing Heavy armour. Gear can't
+    change during a fight today (`sceneGearActions` offers nothing in a fight, finds and rests come outside one, and a
+    fight's end clears every effect), so donning Heavy armour mid-Rage can't happen yet; the check sits where it would
+    catch it once gear changes in a fight.
+- Reader: `untilIncapacitated` on a `modifier` effect was told as not played, which dropped the whole activation, so
+  data writing it on a Rage lost the Rage. It is now read: on a change that lasts minutes in an activation that spends a
+  rage it plays (Kotlin already ends a Rage when its barbarian is Incapacitated); anywhere else it is still told at the
+  same path (`...effects.N.untilIncapacitated`), at the activation for a change that lasts minutes, since a non-Rage
+  lasting effect has nothing that ends it on incapacitation (`ActiveEffect` would need a save-record field), and at the
+  effect for any other modifier. The shipped srd52 Rage doesn't need the field, so its data is unchanged. No shipped or
+  book entry's told set moves: srd52 Draconic Flight and the book cases below are already told by their modifier kind.
+- Monk (SRD 5.2.1 Martial Arts: its benefits hold only while the monk wears no armor and wields no Shield; Unarmored
+  Defense and Unarmored Movement share that gate): Kotlin plays none of Martial Arts yet (its two activations are
+  `attack` resolutions, told; its `weaponRider` passive is told) and none of Unarmored Movement (its passive `armor` key
+  and scaling amount are told), so neither plays stronger than printed; a monk's Unarmed Strike is the one every creature
+  has. Unarmored Defense already holds only with no armour and, for the monk, no Shield
+  (`Character.armorClass`, `UnarmoredDefenseReadTest`). The gate is Owed when either is played.
+- Books (ids only, for the books session): `phb:feature/barbarian-rage` may now write `untilIncapacitated: true` on its
+  modifiers (it plays); its `shortcut:` comment is stale for Kotlin, which extends the Rage turn by turn and ends it when
+  Incapacitated, down or in Heavy armour. Still told, unchanged:
+  `phb:feature/barbarian-path-of-the-zealot-rage-of-the-gods` (spends its own pool; flight told),
+  `ravenloft-horrors-within:feature/ranger-hollow-warden-wrath-of-the-wild` (AC bonus told),
+  `phb:feature/monk-warrior-of-shadow-cloak-of-shadows`, `phb:feature/dragonborn-draconic-flight`.
+- Tests: `RageHeavyArmorTest` (6): no Rage offered in chain mail, offered in scale mail and with chain mail stowed,
+  Innate Sorcery still offered to a sorcerer in chain mail, a raging barbarian in chain mail loses its Rage and one in
+  scale mail keeps it. `UntilIncapacitatedReadTest` (4): a rage's change with the field plays extended and tells
+  nothing; another pool's is told at the field and left out; a turn-end advantage with it is told even in a rage; the
+  shipped Martial Arts and Unarmored Movement play no passive and no activation.
+- Mutation (`<scratchpad>/s341-impl/run.py`, `mutants.py`, `mutants.log`): 27 planted, each run alone, kills
+  counted from fresh result files, a control passing for each module: 13 in `Extending.kt` (the armour check dropped
+  or and-ed with Incapacitated, Medium for Heavy, not Heavy, not Light, `any` as `all`, stowed armour counted),
+  `FeatureUse.kt` (the gate always true, on every lasting change, inverted either way, and-ed) and `TurnSteps.kt` (no
+  dropping), kills in `RageHeavyArmorTest`, `RageIncapacitatedTest`, `RageOfferedTest`, `RagePolicyTest`; 14 in
+  `EffectFile.kt` (the field read inverted, not carried to the leaf, the turn-end tell dropped, narrowed, or-ed, renamed,
+  the key told again) and `ActivationFile.kt` (the activation tell inverted, dropped, on every lasting change, on Rage
+  too, at the wrong index, renamed), kills in `UntilIncapacitatedReadTest`, `SharedKeysToldTest`, `FeatureActivationsTest`,
+  `EffectDurationsTest`. 27 killed, none survived; one first timed out waiting for a build slot and was rerun.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (no pregen barbarian wears
+  Heavy armour, and gear offers a barbarian no armour it isn't trained in).
+- Full check (`check --rerun-tasks --continue`) on main 3657955e with this change: 11385 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5065, dnd-files 1098, dnd-view 310).
+- Owed: the armour gate on Martial Arts (bonus Unarmed Strike, die, Dexterity) and Unarmored Movement when they are
+  played; ending a non-Rage lasting change on incapacitation (needs `ActiveEffect` and its save record); Rage ending on
+  donning Heavy armour becomes reachable only once gear changes in a fight.
+
+**#347: a Reaction that strikes back on being damaged or hit plays for no target at all yet (2026-12-22).** From #347
+(queue #238), found by the book reviews. `dnd-files` test `StrikingBackToldTest` only; no engine, kernel, content-yaml,
+view, save, data or importer change.
+- Finding: no such Reaction plays in Kotlin, so none can strike any enemy. A spell's Reaction trigger plays only when
+  it is being hit by an attack roll (`CastFile.kt` `HIT_BY_AN_ATTACK`), and the only Reaction spell cast is the AC
+  ward (`Wards.kt`); `damaged`, `struck`, `attacked` and the rest are told and the spell left out (srd52
+  `spell/hellish-rebuke`). A feature's activation costs the action or the Bonus Action, and every trigger but
+  Initiative's is told (`ActivationFile.kt`; srd52 `feature/retaliation`, `feature/goliath-storm-giant-ancestry`). A
+  stat block's action plays only as an attack costing the action, its `trigger` told (`MonsterActionFile.kt`; srd52
+  `monster/pirate-captain`'s Riposte). Items and supernatural gifts read activations the same way.
+- `StrikingBackToldTest` pins it: Hellish Rebuke does not play and is told at `activation.trigger.damaged`; Retaliation
+  and Storm's Thunder play no activation. Whoever makes a damaged or hit trigger play meets these and #347.
+- The design for that day (nothing written now; the frozen TypeScript schema's targeting is strict, so a new key in
+  srd52 or books needs the owner first): the trigger carries its source, the creature whose attack or damage set it
+  off (none for a trap, the scene or ongoing damage with no creature behind it; then the Reaction does not fire,
+  weaker). A Reaction triggered by its bearer being damaged, hit or struck that targets creatures strikes only that
+  source by default, so data that says nothing plays weaker, never stronger; the few that may pick another creature
+  opt out with a Kotlin-only targeting key. If the Reaction is asked of the player across a stop, the source must be
+  saved on the frame (a `FrameRecords` change, owner's approval); resolved in the step that dealt the damage, it needs
+  no saved state.
+- Census (srd52 and books `origin/main` 45ab5594, ids only; `<scratchpad>/s347-impl/census.rb`, `census.tsv`): every
+  activation whose trigger is `damaged`, `hitByAttack`, `struck`, `attacked` or `damagedBy` and that targets someone
+  other than its bearer.
+  - The source, as the default gives (srd52 needs no data change): srd52 `spell/hellish-rebuke`,
+    `feature/retaliation`, `feature/goliath-storm-giant-ancestry`, `monster/pirate-captain`, `multiattack-defense`
+    (Defensive Tactics); books `adventures-in-faerun:monster/cultist-of-bane`, `arcana-unleashed:feature/wizard-enchanter-instinctive-charm`,
+    `dmg:item/sword-of-answering`, `eberron-forge-of-the-artificer:item/dazzling-weapon`, `item/repulsion-shield`,
+    `monster/daask-bruiser`, `monster/daask-raider`, `heroes-of-faerun:feature/feat-zhentarim-tactics`,
+    `feature/paladin-oath-of-the-noble-genies-elemental-rebuke`, `feature/ranger-winter-walker-chilling-retribution`,
+    `spell/backlash`, `monster-manual:monster/azer-pyromancer`, `cockatrice-regent`, `cyclops-sentry`, `fiend-cultist`,
+    `goblin-hexer`, `performer-legend`, `pirate-captain`, `warrior-commander`, `phb:feature/barbarian-path-of-the-berserker-retaliation`,
+    `feature/goliath-storm-giant-ancestry`, `feature/warlock-archfey-patron-beguiling-defenses`, `spell/fount-of-moonlight`,
+    `ravenloft-horrors-within:feature/ranger-hollow-warden-wrath-of-the-wild`, `supernatural-gift/mark-of-obsession`
+    (cut, `trigger-source`: can come back with the source), `spelljammer-creatures:monster/fractine` (its creature
+    reaction), `sword-coast-guide:feature/monk-way-of-the-sun-soul-sun-shield`, `feature/sorcerer-storm-sorcery-storm-s-fury`
+    (and the `xanathars-guide` reprints of both), `xanathars-guide:feature/barbarian-path-of-the-storm-herald-raging-storm` (`desert`), `world-of-warcraft:monster/murloc-oracle`.
+  - May target another creature, so the books session would add the opt-out key: `phb:feature/feat-boon-of-energy-resistance-*`
+    (all nine types), `xanathars-guide:feature/feat-orcish-fury`, `ravenloft-horrors-within:monster/shoggoth`.
+  - Not about the source: the emanations (`adventures-in-faerun:monster/rusted-behemoth`, `monster-manual:monster/sahuagin-baron`,
+    `netherils-fall:monster/eldritch-eddy`, `world-of-warcraft:monster/moonkin`) target an area; the wards of another
+    creature (srd52 `feature/cutting-words`, `phb:feature/bard-college-of-lore-cutting-words`,
+    `feature/wizard-abjurer-projected-ward`, `sword-coast-guide:feature/paladin-oath-of-the-crown-divine-allegiance`,
+    `xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-spirit-shield`, `feature/paladin-oath-of-redemption-aura-of-the-guardian`)
+    trigger on another's damage; `xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-vengeful-ancestors`
+    strikes the attacker of the creature it shielded, a source of the ally's trigger.
+- Mutation (`<scratchpad>/s347-impl/mutants.py`, `mutants.log`): 6 planted, each run alone, kills counted in
+  `StrikingBackToldTest`, `FeatureActivationsTest` and `ShippedSpellsTest`, the control passing: in `CastFile.kt` a
+  `damaged` trigger read as a hit and no longer told, `damaged` no longer told, any trigger playing a Reaction cast
+  (each killed by `StrikingBackToldTest`); in `ActivationFile.kt` a reaction cost read as the Bonus Action, alone and
+  with the trigger no longer told (killed by `FeatureActivationsTest`; Retaliation and Storm's Thunder still play
+  nothing, as their `strike` and damage effects are not played either). 5 killed; `damaged` read as a hit while still
+  told survives, equivalent: the told key alone keeps the spell out.
+- Parity: no rule changed, so no seed moves; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on main 3657955e with this change: 11378 tests, 4 skipped, 0
+  failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
+- Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -9868,7 +10252,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
 | D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |
 | D42 | Environment, disease, hazards, scene damage, tool and feature checks | `environment.ts`, `scene.ts` `sceneDamage`, `explore.ts` rest, `tools.ts` | L (3) | D21, D23 |
-| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
+| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`). Constraint (#342): a wizard prepares only from its learned spells; reading its `swaps.spells: prepare` as the cleric's must not open the whole Wizard list (`WizardSpellbookGuardTest`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
 | D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
 | D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
 | D46 | Lint and coverage as a tools module; a pregen's `hitPointGain` that differs from the rule's Hit Points (from D29b2a) | `lint.ts` | S | after everything |
@@ -10364,6 +10748,28 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## #345 notSelf plays
+
+`notSelf: true` on a targeting of creatures means the user is never a target: "another creature" as printed.
+
+- **Rule.** `Feature.Activation.Reach.Ally` and `BloodiedAllies` carry `notSelf` (default false). `alliesReached`
+  leaves the user out with it, so the offer, the pick (`FeaturePicking`) and the bot (`FeatureWorth`) never see the
+  user; with no one else in reach no choice is offered. Spells: `Spell.Side.OtherAllies` (the caster's side without the
+  caster) in `onSide`, which `AimFile` reads for `side: ally` with `notSelf: true`. With several targets only the user
+  is excluded.
+- **Readers.** `ReachFile` and `AimFile` read `notSelf` as true or false (anything else is refused, naming the key);
+  `notSelf` left `KnownKeys.creaturesWhenTrue`, so it is no longer told. Stat-block actions read it too, though a
+  stat block's healing (unicorn's Blessing, pirate admiral's Rally) still doesn't play.
+- **srd52 audited.** `notSelf: true` on Bardic Inspiration, Divine Spark's heal (Channel Divinity), Step of the Wind's
+  carrying activation (Heightened Focus) and Warding Bond. Lay on Hands, Restoring Touch, Preserve Life and Healing
+  Touch (companion) stay without it, their wording allowing the user.
+- **Tests.** `NotSelfReachTest`, `NotSelfReadTest`, `ShippedNotSelfTest`; `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` no longer offer or pick a cleric's spark on itself.
+- **Owed (books session):** private entries whose ally targeting is printed as "another creature" and need
+  `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
+  `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
+  `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
 ## Tools
 

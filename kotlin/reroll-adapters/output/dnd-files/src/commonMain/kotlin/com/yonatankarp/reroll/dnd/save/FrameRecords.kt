@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -42,16 +43,18 @@ internal class FrameRecords(
         is DndFrame.AttackRoll -> kinded(
             "attackRoll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
         is DndFrame.ApplyHit -> kinded(
             "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "critical" to frame.critical.stored, "edge" to frame.edge.name.stored,
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "type" to frame.type?.name?.stored,
         )
         is DndFrame.Leap -> kinded(
             "leap", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "from" to frame.from.stored,
-            "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt), "type" to frame.type?.name?.stored,
         )
         is DndFrame.ThrowWeapon -> kinded(
             "throwWeapon", "thrower" to frame.thrower.stored, "weapon" to frame.weapon.toString().stored,
@@ -60,12 +63,13 @@ internal class FrameRecords(
         is DndFrame.Reroll -> kinded(
             "reroll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
         is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
         is DndFrame.ApplyMiss -> kinded(
             "applyMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
-            "slot" to frame.slot?.stored,
+            "slot" to frame.slot?.stored, "type" to frame.type?.name?.stored,
         )
         is DndFrame.MasteryMiss -> kinded(
             "masteryMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
@@ -159,21 +163,21 @@ internal class FrameRecords(
         "attackRoll" to { fields ->
             DndFrame.AttackRoll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.truthOrNull("opportunity") ?: false,
-                fields.recordOrNull("provokedFrom") { it.square() },
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
+                fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "applyHit" to { fields ->
             DndFrame.ApplyHit(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("critical"), fields.value("edge") { named(Edge.entries, it) }, fields.truth("withoutModifier"),
-                fields.slot(), fields.leapt(),
+                fields.slot(), fields.leapt(), fields.damageType(),
             )
         },
         "leap" to { fields ->
             DndFrame.Leap(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("from"), fields.slot(),
-                fields.leapt(),
+                fields.leapt(), fields.damageType(),
             )
         },
         "throwWeapon" to { fields ->
@@ -182,14 +186,15 @@ internal class FrameRecords(
         "reroll" to { fields ->
             DndFrame.Reroll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.truthOrNull("opportunity") ?: false,
-                fields.recordOrNull("provokedFrom") { it.square() },
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
+                fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
         "applyMiss" to { fields ->
             DndFrame.ApplyMiss(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"), fields.slot(),
+                fields.damageType(),
             )
         },
         "masteryMiss" to { fields ->
@@ -328,6 +333,9 @@ internal fun leapt(struck: List<ActorId>): Stored? = struck.takeIf { it.isNotEmp
 internal fun Fields.leapt(): List<ActorId> = listOrNull("leapt", Item.value(::storedActorId)).orEmpty()
 
 internal val Spell.Level.stored get() = value.stored
+
+/** The damage type a spell attack's caster picked under "type", none where none was picked. */
+internal fun Fields.damageType(): DamageType? = valueOrNull("type") { named(DamageType.entries, it) }
 
 /** The spell slot's level under "slot", or none. */
 internal fun Fields.slot(): Spell.Level? = wholeOrNull("slot")?.let(Spell.Level::of)

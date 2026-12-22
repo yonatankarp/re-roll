@@ -22,6 +22,7 @@ classDiagram
     class `Aim.Area` {
         +feet: Int
         +radius: Int
+        +seen: Boolean
     }
     class `Aim.ChosenInCube` {
         <<data>>
@@ -34,6 +35,7 @@ classDiagram
         +count: Int
         +feet: Int
         +kept: Spell.Resolution.Save.Together?
+        +seen: Boolean
         +side: Spell.Side
     }
     class `Aim.Cube` {
@@ -342,6 +344,7 @@ classDiagram
     class `Leaf.Lasting` {
         +change: Feature.Activation.Effect.Lasting.Change
         +minutes: Int
+        +untilIncapacitated: Boolean
     }
     class `Leaf.NextAttackAdvantage` {
         <<data object>>

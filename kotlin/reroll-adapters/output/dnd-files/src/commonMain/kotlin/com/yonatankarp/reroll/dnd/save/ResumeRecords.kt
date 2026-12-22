@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -8,6 +9,8 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -131,8 +134,26 @@ internal class ResumeRecords(
             "withoutModifier" to resume.withoutModifier.stored,
             "slot" to resume.slot?.stored,
             "leapt" to leapt(resume.leapt),
+            "type" to resume.type?.name?.stored,
             "opportunity" to resume.opportunity.takeIf { it }?.stored,
             "provokedFrom" to resume.provokedFrom?.stored,
+        )
+        is ChooseOrbType -> kinded(
+            "chooseOrbType",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "target" to resume.target.stored,
+            "slot" to resume.slot?.stored,
+            "types" to texts(resume.types.map { it.name }),
+        )
+        is ChooseLeap -> kinded(
+            "chooseLeap",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "leapt" to texts(resume.leapt.map(ActorId::value)),
+            "type" to resume.type?.name?.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
@@ -229,8 +250,28 @@ internal class ResumeRecords(
                 fields.truth("withoutModifier"),
                 fields.slot(),
                 fields.leapt(),
+                fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false,
                 fields.recordOrNull("provokedFrom") { it.square() },
+            )
+        },
+        "chooseOrbType" to { fields ->
+            ChooseOrbType(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.actor("target"),
+                fields.slot(),
+                fields.list("types", Item.value { named(DamageType.entries, it) }),
+            )
+        },
+        "chooseLeap" to { fields ->
+            ChooseLeap(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.list("leapt", Item.value(::storedActorId)),
+                fields.damageType(),
+                fields.list("candidates", Item.value(::storedActorId)),
             )
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },

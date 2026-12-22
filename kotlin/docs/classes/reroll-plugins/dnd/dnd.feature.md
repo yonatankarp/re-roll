@@ -95,11 +95,13 @@ classDiagram
     class `Feature.Activation.Reach.Ally` {
         <<data>>
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
         +count: Int
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>

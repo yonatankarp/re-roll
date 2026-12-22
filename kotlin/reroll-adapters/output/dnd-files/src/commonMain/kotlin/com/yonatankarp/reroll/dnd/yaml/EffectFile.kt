@@ -21,7 +21,12 @@ internal sealed interface Leaf {
 
     data object SwapInitiative : Leaf
 
-    class Lasting(val change: Feature.Activation.Effect.Lasting.Change, val minutes: Int) : Leaf
+    /** A change for [minutes], that ends early when the user is Incapacitated when it lasts [untilIncapacitated]. */
+    class Lasting(
+        val change: Feature.Activation.Effect.Lasting.Change,
+        val minutes: Int,
+        val untilIncapacitated: Boolean = false,
+    ) : Leaf
 
     data object EndConcentration : Leaf
 }
@@ -55,26 +60,30 @@ private fun Keys.heal(): Leaf? {
 
 private val UNTIL_TURN_ENDS = Lasts.Until("turnEnd")
 
-// A modifier for whole minutes of a fight, or until this turn ends, its duration read as every duration is (LASTS). Any
-// other duration is told at it, and a modifier with none told whole.
+// A modifier for whole minutes of a fight, ended early by the user's being Incapacitated when written so, or until this
+// turn ends, its duration read as every duration is (LASTS). Any other duration is told at it, and a modifier with none
+// told whole.
 private fun Keys.modifier(): Leaf? {
     val lasts = optional("duration", LASTS)
+    val untilIncapacitated = optional("untilIncapacitated", Values.trueOrFalse) == true
     val leaf = when (lasts) {
-        is Lasts.Minutes, is Lasts.Concentration -> lasting(lasts)
+        is Lasts.Minutes, is Lasts.Concentration -> lasting(lasts, untilIncapacitated)
         Lasts.Instant, is Lasts.Until, Lasts.Described, null -> untilTurnEnds(lasts)
     }
-    notPlayed(*KnownKeys.modifierEffect)
+    // Only a change that lasts minutes ends early this way; the activation tells it where nothing ends it so.
+    if (untilIncapacitated && leaf !is Leaf.Lasting) tellAt("untilIncapacitated", "untilIncapacitated")
+    notPlayed(*KnownKeys.modifierEffect.without("untilIncapacitated"))
     return leaf?.takeIf { allPlayed }
 }
 
 // A change for whole minutes of a fight; one held with Concentration, or for part of a minute, is told.
-private fun Keys.lasting(lasts: Lasts): Leaf? {
+private fun Keys.lasting(lasts: Lasts, untilIncapacitated: Boolean): Leaf? {
     val minutes = when (lasts) {
         is Lasts.Minutes -> wholeMinutes(lasts.minutes) ?: tellDuration(lasts)
         Lasts.Instant, is Lasts.Concentration, is Lasts.Until, Lasts.Described -> tellDuration(lasts)
     }
     val change = required("modifier", LASTING_CHANGE)
-    return if (minutes != null && change != null) Leaf.Lasting(change, minutes) else null
+    return if (minutes != null && change != null) Leaf.Lasting(change, minutes, untilIncapacitated) else null
 }
 
 // A modifier until this turn ends: Advantage on the next attack, or no moving. An instant or a longer one is told, and
