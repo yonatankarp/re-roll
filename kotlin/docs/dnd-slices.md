@@ -9795,7 +9795,7 @@ kernel, content-yaml, view code, save or data change.
   Two and Three Extra Attacks, are not played, D25's Owed); the off-hand attack is with a different Light melee
   weapon, so never a crossbow; Cleave is melee only; an Opportunity Attack is one attack of a Reaction. Monster stat
   blocks' crossbow attacks are printed attacks with no item, and their Multiattack prints its count, so they stay as
-  printed. srd52 has no feat that sets Loading aside (no Crossbow Expert). So the issue's first part plays as printed
+  printed. No srd52 feat sets Loading aside. So the issue's first part plays as printed
   now; the cap is owed with Extra Attack.
 - Tests: `HeavyTest` (8), over a rulebook of its own: a greatsword at Strength 12 has Disadvantage, at Strength 13
   with Dexterity 8 neither edge; a warhammer (not Heavy) at Strength 8 neither; a heavy crossbow at Dexterity 12 has
