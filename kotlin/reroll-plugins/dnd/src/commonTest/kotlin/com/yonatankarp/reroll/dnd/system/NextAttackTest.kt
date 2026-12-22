@@ -18,8 +18,8 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-private fun ended(on: ActorId, source: String) =
-    Occurrence.Own(DndEvent.EffectEnded(on, ActiveEffect.Source.of(source), null))
+private fun ended(on: ActorId, source: String, by: ActorId? = null) =
+    Occurrence.Own(DndEvent.EffectEnded(on, ActiveEffect.Source.of(source), by))
 
 private fun theFighter(vararg effects: ActiveEffect, heroicInspiration: Boolean = false) =
     thePlayer(SRD_FIGHTER, effects = effects.toList()).copy(heroicInspiration = heroicInspiration)
@@ -144,7 +144,7 @@ class NextAttackTest {
     fun `a vexing fighter at a helped goblin spends its vex before the goblin's opening`() {
         // Given
         val expected = Attacked(
-            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(PLAYER, "mastery:vex"), ended(GOBLIN, "tactic:help")),
+            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(PLAYER, "mastery:vex"), ended(GOBLIN, "tactic:help", ALLY)),
             listOf(3, 15),
         )
 
@@ -170,7 +170,7 @@ class NextAttackTest {
     @Test
     fun `keeping a miss spends the goblin's opening`() {
         // Given
-        val expected = listOf(ended(GOBLIN, "tactic:help"))
+        val expected = listOf(ended(GOBLIN, "tactic:help", ALLY))
 
         // When
         val actual = keeping(theFighter(), aGoblin(effects = listOf(openedBy(ALLY))))

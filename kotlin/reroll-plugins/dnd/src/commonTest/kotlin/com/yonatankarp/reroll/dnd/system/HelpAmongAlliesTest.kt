@@ -22,17 +22,16 @@ private fun theFighterBeside(vararg allies: Actor) = anArena(
     allies[2] to Square(6, 6), aGoblin() to Square(15, 15),
 )
 
-/** The tactics offered when the dying ally is [dying] and the others, standing, are [standing]. */
-private fun stabilisingThenHelping(dying: Option, vararg standing: Option) =
-    listOf(SHOOTING_THE_FAR_GOBLIN, SECOND_WIND_OPTION, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION, studyOption(GOBLIN)) +
-        standing + PASS
+/** The tactics offered when the dying ally is [dying]: none to help the others standing, with no foe beside. */
+private fun stabilisingThenHelping(dying: Option) =
+    listOf(SHOOTING_THE_FAR_GOBLIN, SECOND_WIND_OPTION, MOVE, dashOption(), DODGE_OPTION, dying, DISENGAGE_OPTION, studyOption(GOBLIN), PASS)
 
 class HelpAmongAlliesTest {
     @Test
     fun `the dying ally first of three is the one offered to stabilise`() {
         // Given
         val fight = theFighterBeside(anAlly(hp = 0), anAlly(ALLY_2), anAlly(ALLY_3))
-        val expected = stabilisingThenHelping(stabiliseOption(ALLY), helpCheckOption(ALLY_2), helpCheckOption(ALLY_3))
+        val expected = stabilisingThenHelping(stabiliseOption(ALLY))
 
         // When
         val actual = fight.offeredTurn()
@@ -45,7 +44,7 @@ class HelpAmongAlliesTest {
     fun `the dying ally second of three is the one offered to stabilise`() {
         // Given
         val fight = theFighterBeside(anAlly(), anAlly(ALLY_2, hp = 0), anAlly(ALLY_3))
-        val expected = stabilisingThenHelping(stabiliseOption(ALLY_2), helpCheckOption(ALLY), helpCheckOption(ALLY_3))
+        val expected = stabilisingThenHelping(stabiliseOption(ALLY_2))
 
         // When
         val actual = fight.offeredTurn()
@@ -58,7 +57,7 @@ class HelpAmongAlliesTest {
     fun `the dying ally third of three is the one offered to stabilise`() {
         // Given
         val fight = theFighterBeside(anAlly(), anAlly(ALLY_2), anAlly(ALLY_3, hp = 0))
-        val expected = stabilisingThenHelping(stabiliseOption(ALLY_3), helpCheckOption(ALLY), helpCheckOption(ALLY_2))
+        val expected = stabilisingThenHelping(stabiliseOption(ALLY_3))
 
         // When
         val actual = fight.offeredTurn()

@@ -114,7 +114,7 @@ class KnownFoesTest {
             thePlayer(SRD_FIGHTER) to Square(1, 4), anAlly() to Square(2, 4), aGoblin() to Square(1, 5),
             rows = THE_DARK_ROOM,
         )
-        val expected = listOf("tactic:help|ally") to listOf("tactic:help|goblin", "tactic:help|ally")
+        val expected = emptyList<String>() to listOf("tactic:help|goblin")
 
         // When
         val actual = helpOffered(fight) to helpOffered(fight.unfogged())

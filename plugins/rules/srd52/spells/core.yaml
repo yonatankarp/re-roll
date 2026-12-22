@@ -4941,7 +4941,9 @@
     escape from nonmagical restraints, such as manacles or a creature imposing
     the Grappled condition on it. Using a Higher-Level Spell Slot. You can
     target one additional creature for each spell slot level above 4.
-  automation: full
+  automation: partial
+  # shortcut: magic-only-wards: the ward against Speed reduction and the Paralyzed and Restrained conditions is left out,
+  # as no field limits it to spells and magical effects, nor plays the 5-foot escape from nonmagical restraints (weaker).
   activation:
     cost: [action, slot]
     targeting: { creatures: 1, range: touch, side: ally }
@@ -4955,22 +4957,7 @@
           }
         - {
             kind: modifier,
-            modifier: { kind: steadySpeed },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
             modifier: { kind: movementMode, mode: swim },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
-            modifier: { kind: conditionImmunity, condition: paralyzed },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
-            modifier: { kind: conditionImmunity, condition: restrained },
             duration: { minutes: 60 },
           }
   upcast:
@@ -5403,21 +5390,8 @@
     it is cast with a level 9 spell slot, targeting either the prison or the
     component used to create it."
   automation: partial
-  # shortcut: whatever its form, the prisoner is sent away for good.
-  activation:
-    cost: [action, slot]
-    targeting: { creatures: 1, range: 30, side: enemy, seen: true }
-    resolution:
-      kind: save
-      ability: wis
-      dc: { base: 0, add: [{ kind: spellSaveDc }] }
-      onFail:
-        - { kind: sendAway }
-      # shortcut: the 24-hour immunity is to this caster's Imprisonment only; another caster's can still be tried (stronger)
-      onSuccess:
-        - kind: modifier
-          modifier: { kind: areaImmunity }
-          duration: { minutes: 1440 }
+  # shortcut: imprisonment-left-out: nothing plays (weaker): the 24-hour immunity on a success could only bar
+  # this caster's Imprisonment, letting another caster try again, which would play stronger than print.
   outOfCombat: castingTime
 - id: srd52:spell/irresistible-dance
   name: Irresistible Dance
@@ -7057,8 +7031,9 @@
     decreases by 2 days. Finally, there is a 33 percent chance that you are
     unable to cast Wish ever again if you suffer this stress."
   automation: full
-  # Its copy and Instant Health play. shortcut: Resistance, Spell Immunity, Roll Redo, Object Creation, Sudden
-  # Learning and Reshape Reality aren't offered; the stress lasts until a Long Rest, and Wish is never lost to it.
+  # Its copy plays, which brings no stress. shortcut: wish-options: Instant Health, Resistance, Spell Immunity, Roll
+  # Redo, Object Creation, Sudden Learning and Reshape Reality aren't offered (weaker): their stress can't take Wish
+  # away for good, so they would play stronger than print.
   activation:
     cost:
       - action
@@ -7070,24 +7045,6 @@
       effects:
         - kind: copySpell
           maxLevel: 8
-          extras:
-            - name: Instant Health
-              allies: true
-              effects:
-                - { kind: heal, amount: { bonus: { base: 0 } }, full: true }
-                - { kind: cure, conditions: [charmed, petrified] }
-          stress:
-            - {
-                kind: modifier,
-                modifier: { kind: castRecoil, dice: 1d10 },
-                duration: { until: longRest },
-              }
-            - {
-                kind: modifier,
-                modifier:
-                  { kind: setScore, ability: str, score: 3, exact: true },
-                duration: { until: longRest },
-              }
 - id: srd52:spell/aid
   name: Aid
   level: 2
