@@ -18,6 +18,13 @@ classDiagram
         <<enum>>
         Coin
     }
+    class `ChapterOpening` {
+        <<data>>
+        +adventureTitle: String
+        +chapter: String
+        +picture: PicturePath
+        +sceneTitle: String
+    }
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;

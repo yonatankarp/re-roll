@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,11 @@ fun Keycap(glyph: Glyph? = null, name: String? = null, modifier: Modifier = Modi
  */
 @Composable
 fun KeyHint(moving: List<Glyph>, returning: String, said: String, modifier: Modifier = Modifier) {
+    // Phones and tablets name no key. The room the hint would take stays, so what stands beside it does not move.
+    if (LocalKeyNames.current == null) {
+        Spacer(modifier)
+        return
+    }
     Row(
         modifier.clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(Sizes.near),

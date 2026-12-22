@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.ui.frame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -16,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.ui.look.FrameShortcut
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -38,37 +44,43 @@ internal fun Vitals(player: Sheet, game: GameBar) {
     val focused by presses.collectIsFocusedAsState()
     val scheme = Palette
     val read = (listOf(player.title) + player.summary.map { "${it.label} ${it.value}" }).joinToString(", ")
+    val key = LocalKeyNames.current?.takeIf { game.party }?.command(FrameShortcut.Party.letter)
+    val hovered by presses.collectIsHoveredAsState()
     val open = { if (game.party) game.intents.toggleParty() }
-    Layout(
-        content = {
-            Medallion(player.title, Sizes.smallMedallion)
-            Text(player.title, color = scheme.leatherInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            Text(player.summary.joinToString("  ") { it.value }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-        },
-        modifier = Modifier.focusRing(focused, CircleShape, scheme.focusDark)
-            .heightIn(min = Sizes.fingertip)
-            .background(scheme.leatherDeep, CircleShape)
-            .border(Sizes.line, if (focused) scheme.gold else scheme.leatherRing, CircleShape)
-            .clickable(presses, indication = null, onClick = open)
-            .clearAndSetSemantics {
-                contentDescription = read
-                role = Role.Button
-                onClick { open(); true }
+    Box(propagateMinConstraints = true) {
+        key?.let { KeyTip("Party ($it)", hovered || focused) }
+        Layout(
+            content = {
+                Medallion(player.title, Sizes.smallMedallion)
+                Text(player.title, color = scheme.leatherInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(player.summary.joinToString("  ") { it.value }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            },
+            modifier = Modifier.focusRing(focused, CircleShape, scheme.focusDark)
+                .heightIn(min = Sizes.fingertip)
+                .background(scheme.leatherDeep, CircleShape)
+                .border(Sizes.line, if (focused) scheme.gold else scheme.leatherRing, CircleShape)
+                .hoverable(presses)
+                .clickable(presses, indication = null, onClick = open)
+                .clearAndSetSemantics {
+                    this[SemanticsProperties.ContentDescription] = listOfNotNull(read, key)
+                    role = Role.Button
+                    onClick { open(); true }
+                }
+                .padding(start = Sizes.near / 2, end = Sizes.margin),
+        ) { measurables, constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val gap = Sizes.apart.roundToPx()
+            val medallion = measurables[0].measure(loose)
+            val name = measurables[1].measure(loose.copy(maxWidth = (constraints.maxWidth - medallion.width - gap).coerceAtLeast(0)))
+            val room = constraints.maxWidth - medallion.width - name.width - gap * 2
+            val figures = measurables[2].takeIf { player.summary.isNotEmpty() && it.maxIntrinsicWidth(constraints.maxHeight) <= room }?.measure(loose)
+            val height = maxOf(medallion.height, name.height, figures?.height ?: 0, constraints.minHeight)
+            val width = medallion.width + gap + name.width + (figures?.let { it.width + gap } ?: 0)
+            layout(width, height) {
+                medallion.placeRelative(0, (height - medallion.height) / 2)
+                name.placeRelative(medallion.width + gap, (height - name.height) / 2)
+                figures?.placeRelative(medallion.width + gap + name.width + gap, (height - figures.height) / 2)
             }
-            .padding(start = Sizes.near / 2, end = Sizes.margin),
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val gap = Sizes.apart.roundToPx()
-        val medallion = measurables[0].measure(loose)
-        val name = measurables[1].measure(loose.copy(maxWidth = (constraints.maxWidth - medallion.width - gap).coerceAtLeast(0)))
-        val room = constraints.maxWidth - medallion.width - name.width - gap * 2
-        val figures = measurables[2].takeIf { player.summary.isNotEmpty() && it.maxIntrinsicWidth(constraints.maxHeight) <= room }?.measure(loose)
-        val height = maxOf(medallion.height, name.height, figures?.height ?: 0, constraints.minHeight)
-        val width = medallion.width + gap + name.width + (figures?.let { it.width + gap } ?: 0)
-        layout(width, height) {
-            medallion.placeRelative(0, (height - medallion.height) / 2)
-            name.placeRelative(medallion.width + gap, (height - name.height) / 2)
-            figures?.placeRelative(medallion.width + gap + name.width + gap, (height - figures.height) / 2)
         }
     }
 }

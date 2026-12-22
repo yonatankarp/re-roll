@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.ChapterOpening
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -63,6 +64,7 @@ data class PlayScreen(
     val held: Combat? = null,
     val playing: Int? = null,
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
+    val chapter: ChapterOpening? = null,
     val mapped: Boolean = false,
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */

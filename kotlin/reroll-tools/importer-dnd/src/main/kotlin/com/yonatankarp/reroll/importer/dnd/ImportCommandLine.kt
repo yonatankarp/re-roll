@@ -2,6 +2,11 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_BOOKS
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_KINDS
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_TERMS
+import com.yonatankarp.reroll.importer.glossary.GlossaryTerm
+import com.yonatankarp.reroll.importer.glossary.writeGlossary
 import com.yonatankarp.reroll.dnd.yaml.RulesRead
 import com.yonatankarp.reroll.importer.draft.SourceRequest
 import com.yonatankarp.reroll.importer.draft.importParsed
@@ -55,8 +60,8 @@ class ImportCommandLine(
             ImportCommand.Parse -> parse(invocation)
             ImportCommand.Split -> split(invocation)
             ImportCommand.Draft -> draft(invocation)
-            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
-            -> notPorted(invocation.command)
+            ImportCommand.Glossary -> glossary(invocation)
+            ImportCommand.World, ImportCommand.Eval -> notPorted(invocation.command)
         }
     }
 
@@ -342,6 +347,13 @@ class ImportCommandLine(
     }
 
     // The books' pictures as WebP, battle maps cropped to the part their fights use.
+    // Which book's entity explains each of D&D's rules terms, from the books' glossary entities.
+    private fun glossary(invocation: Invocation): Int {
+        val terms = GLOSSARY_TERMS.map { GlossaryTerm(it.id, it.entity, it.books) }
+        out.appendLine(writeGlossary(invocation.books, DND, terms, GLOSSARY_BOOKS, GLOSSARY_KINDS.keys))
+        return 0
+    }
+
     private fun webp(invocation: Invocation): Int {
         val report = convertBooks(invocation.books, codec) { out.appendLine(it) }
         out.appendLine()

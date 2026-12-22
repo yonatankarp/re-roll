@@ -50,6 +50,7 @@ data class Page(
     val camp: Map<Option.Id, Rest> = emptyMap(),
     val prompt: String? = null,
     val credits: List<String> = emptyList(),
+    val unforgiving: Boolean = false,
 ) {
     /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
     val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
@@ -105,6 +106,7 @@ data class Page(
                 session.camp,
                 session.pending?.prompt?.takeIf { it != session.scene && session.card == null && session.shop == null },
                 session.credits,
+                unforgiving = session.unforgiving,
             )
         }
 

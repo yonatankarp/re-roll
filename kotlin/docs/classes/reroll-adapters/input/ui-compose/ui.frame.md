@@ -37,6 +37,7 @@ classDiagram
         +shown: Boolean
         +steps: List#lt;Creation.Step#gt;
         +underWay: Boolean
+        +undoForbidden: Boolean
         +undoable: Boolean
     }
     class `GameBar.Opened` {

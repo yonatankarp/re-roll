@@ -7397,7 +7397,8 @@
     the target takes damage or witnesses its allies taking damage. When the
     spell ends, the creature’s attitude returns to normal."
   # shortcut: the calm gives Immunity to new Charmed and Frightened conditions but doesn't suppress those already
-  # there.
+  # there. The Indifferent option is left out (weaker): no field ends it when the target sees its allies take damage,
+  # and ending it only on the target's own damage would hold it longer than printed (stronger).
   automation: partial
   activation:
     cost:
@@ -7420,20 +7421,11 @@
       onFail:
         - kind: modifier
           modifier:
-            kind: pacified
-          duration:
-            concentration: true
-            minutes: 1
-          endsOnDamage: true
-          option: Indifferent
-        - kind: modifier
-          modifier:
             kind: conditionImmunity
             condition: charmed
           duration:
             concentration: true
             minutes: 1
-          option: Calm
         - kind: modifier
           modifier:
             kind: conditionImmunity
@@ -7441,7 +7433,6 @@
           duration:
             concentration: true
             minutes: 1
-          option: Calm
 - id: srd52:spell/chromatic-orb
   name: Chromatic Orb
   level: 1
@@ -15409,7 +15400,10 @@
     curse, including the target’s Attunement to a cursed magic item • Any
     reduction to one of the target’s ability scores • Any reduction to the
     target’s Hit Point maximum"
-  automation: full
+  # shortcut: it ends one effect, the first the target has of a Charmed or Petrified condition, a curse, a Hit Point
+  # maximum reduction and 1 Exhaustion level, not one the caster picks (weaker). It doesn't end Befuddlement (weaker): a
+  # cure ends Befuddlement on top of the effect it ends, which would end two (stronger).
+  automation: partial
   activation:
     cost:
       - action
@@ -15429,7 +15423,6 @@
           curse: true
           maxHp: true
           exhaustion: true
-          befuddled: true
 
 - id: srd52:spell/gust-of-wind
   name: Gust of Wind
@@ -15529,11 +15522,6 @@
           condition: deafened
         - kind: removeCondition
           condition: poisoned
-        - kind: cure
-          conditions:
-            - blinded
-          befuddled: true
-          disease: true
 - id: srd52:spell/heroism
   name: Heroism
   level: 1
