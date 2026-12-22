@@ -148,6 +148,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.EffectNarrowed(PLAYER, RAGING),
     DndEvent.EnvironmentEntered(listOf(EXTREME_COLD, THIN_ICE)),
     DndEvent.OptionGranted(PLAYER, A_GIFT),
+    DndEvent.ToolMissing(PLAYER, srdItem("thieves-tools")),
 )
 
 
