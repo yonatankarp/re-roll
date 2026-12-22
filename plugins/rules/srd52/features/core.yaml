@@ -548,6 +548,7 @@
             duration:
               minutes: 1
             endsOnDamage: true
+            casterIncapacitated: true
             flee:
               casterDown: true
           - kind: applyCondition
@@ -555,6 +556,7 @@
             duration:
               minutes: 1
             endsOnDamage: true
+            casterIncapacitated: true
         onSuccess: []
 
 - id: "srd52:feature/cleric-subclass"
