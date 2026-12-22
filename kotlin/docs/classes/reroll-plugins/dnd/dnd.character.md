@@ -40,6 +40,7 @@ classDiagram
         +spellAttackBonus: Int
         +spellModifier: Int
         +spellSaveDc: Int
+        +spellSaveDcFor(spell: Spell.Id) Int
         +spells: List#lt;Spell#gt;
         +untrainedArmor: Boolean
     }
