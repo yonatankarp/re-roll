@@ -9748,14 +9748,18 @@ save, data or importer change.
 - Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
   Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
   targeting.
-- Tests: `SleepSparedTest` (4), `SparedWorthTest` (2), `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (3, one a
-  table of 7), `CreatureTypeTargetingReadTest` (4), `SpeciesTest` (the type read, Humanoid by default),
+- Tests: `SleepSparedTest` (4), `SparedWorthTest` (3), `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (4, one a
+  table of 9), `MonsterConditionImmunityTest` (`noExhaustion`), `SpeciesCreatureTypeTest`, `PlayedKindsTest` (19 of 262), `CreatureTypeTargetingReadTest` (4), `SpeciesTest` (the type read, Humanoid by default),
   `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
   `SpellCensusTest`; `CreatureTypeTest` moved with the type.
-- Mutation: 29 defects and a control (control passed); 28 killed in the first pass, the 29th (Origins dropping the
+- Mutation: 29 defects and a control (control passed), then 5 more for the Exhaustion edge (all killed:
+  `SparedWorthTest`, `SaveEdgesReadTest` 3, `MonsterConditionImmunityTest`); 28 killed in the first pass, the 29th (Origins dropping the
   species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. Killing classes per mutant in the lane report.
-- Parity seeds: not yet run on the final tree (full check owed).
-- Full check: not yet run on the final tree (owed before merge).
+- Parity seeds: none moved (`SmartPlayParityTest` 3, `DndBlackBoxPartsTest` 5, all passing on the final tree): no
+  recorded seed casts Sleep at a creature it now spares, nor Hold Person.
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 1614 files, 11395 tests, 4 skipped, 1 failed:
+  `PlayedKindsTest`, the passives played going 18 to 19 of 262 with `noExhaustion`, as expected; its count was raised
+  and it passes on rerun.
 - Owed, needing the owner's approval (STOPPED, not built):
   - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
     subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
@@ -9766,10 +9770,13 @@ save, data or importer change.
   - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
     a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
     `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
-  - Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1); srd52 writes no `immuneTo: exhaustion` edge for it,
-    so a Sleep target immune to Exhaustion that is not a construct, an undead or an elf still rolls (stronger than
-    printed): a data request for the books session (an edge `{ immuneTo: exhaustion, roll: succeed }`, whose reader
-    side is the `immuneTo` edge, now told).
+  - Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1). The reader plays the edge
+    `{ immuneTo: exhaustion, roll: succeed }` (`OnFail.Afflicts.sparesExhaustionImmune`; a stat block's `noExhaustion`
+    passive is read as `Monster.immuneToExhaustion`; nothing gives a monster Exhaustion, so it changes nothing else),
+    but srd52 Sleep does not write it yet: the frozen TypeScript schema's `ConditionSchema` has no `exhaustion`, and
+    the TypeScript tests read srd52. Until the owner allows the data, a Sleep target immune to Exhaustion that is not a
+    construct, an undead or an elf still rolls (stronger than printed). An edge naming creatures and an immunity both,
+    or an immunity to a condition, is told and keeps the spell from playing.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
