@@ -41,8 +41,6 @@ private fun Played.struck(): List<Pair<ActorId, Int>> = events.filterIsInstance<
 
 private fun dart(at: ActorId) = DndFrame.Dart(PLAYER, MAGIC_MISSILE_ID, DndFrame.Dart.Aimed.At(at))
 
-private val DART_AT_THE_WEAKEST = DndFrame.Dart(PLAYER, MAGIC_MISSILE_ID, DndFrame.Dart.Aimed.LowestHitPoints)
-
 class MagicMissileCastTest {
     @Test
     fun `casting it at a goblin spends the action, then a level 1 slot, and sends three darts there`() {
@@ -304,13 +302,13 @@ class MagicMissileCastTest {
     }
 
     @Test
-    fun `a dart sent at the weakest with no goblin standing rolls nothing`() {
+    fun `a dart at a goblin already down rolls nothing`() {
         // Given
         val fight = theWizardFacingTwoGoblins(goblin = 0, hurtGoblin = 0)
         val expected = Played(emptyList(), fight)
 
         // When
-        val actual = fight.played(DART_AT_THE_WEAKEST)
+        val actual = fight.played(dart(GOBLIN_2))
 
         // Then
         assertEquals(expected, actual)

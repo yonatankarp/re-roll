@@ -254,13 +254,6 @@ sealed interface DndFrame : SystemFrame {
         sealed interface Aimed {
             /** At [target]; once an earlier dart dropped it, its damage is lost on it. */
             data class At(val target: ActorId) : Aimed
-
-            /**
-             * At the foe the caster may harm with the fewest Hit Points as the dart strikes, the first in the Initiative
-             * order of equals, not behind Total Cover from the caster. Only a save made before the darts were spread at the
-             * cast holds one; no cast aims a dart so now.
-             */
-            data object LowestHitPoints : Aimed
         }
     }
 

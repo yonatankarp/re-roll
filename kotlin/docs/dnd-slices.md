@@ -9598,9 +9598,14 @@ change.
 - The bot never takes this aim over choosing where its darts go (the two are worth the same and choosing is listed
   first), so no bot play moves. The player still gets the spread without a prompt: it is the shortcut they choose; the
   "choose where 3 go" option stays for picking each dart.
-- `DndFrame.Dart.Aimed.LowestHitPoints` is no longer made by any cast. It is kept, as is its branch in `dartStruck`,
-  because `FrameRecords` reads and writes it: a save made before this change that holds such a dart still plays it as
-  before. Removing it is a save change (owner approval).
+- `DndFrame.Dart.Aimed.LowestHitPoints` is gone (second commit), with its `lowestHitPoints` tag in `FrameRecords` and
+  its branches in `dartStruck` and `cast`: no cast made one any more, and under the owner's pre-release save waiver
+  (2026-12-08, 2026-12-12) no old Kotlin save needs loading. A save holding such a dart no longer reads. The turn
+  choice's `lowestHitPoints` aim (`TurnChoiceRecords`) stays. Save tests moved:
+  - `EveryFrame.kt`: its sample dart aimed at the weakest removed, as the kind no longer exists.
+  - `every-dnd-kind.json` (the golden save) and `every-dnd-kind-as-first-saved.json` (the first golden): that dart's
+    one `framePushed` entry removed, nothing else, so they still read and still match what is written.
+  - `MagicMissileCastTest`'s "no goblin standing" case now sends a dart at a goblin already down (still nothing rolled).
 - Tests: `MagicMissileCastTest` (20): the three darts at the weakest are aimed at the cast with no die rolled (4, 4, 10);
   at goblins on 10 and 7 the third goes to the one on 10, as two average darts leave the other exactly 0;
   the second dart at the hurt goblin the first dropped is lost, not sent on (rolls 3, 4, 1: 4 then 5 to the other); four
