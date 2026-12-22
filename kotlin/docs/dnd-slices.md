@@ -9424,6 +9424,28 @@ engine, kernel or content-yaml change, saves untouched.
 - Owed: the type-or-people lists above, checked against the creature types and the run's species once a reader reads
   them. Once this is on main the importer's interim creature-type check in importer-dnd can go (books session).
 
+**IR4: the rules glossary's terms, books and folders, public and typed (2026-12-22).** From #301 (queue #238), for the
+books session's importer slice 7 `glossary` command. `dnd-files` only (`Glossary.kt`, `UnplayedFolders.kt`); no
+engine, kernel, content-yaml, importer or data change, saves untouched.
+- Where: `dnd-files` (`com.yonatankarp.reroll.dnd.yaml`), not the plugin. The folders are file layout, which is the
+  reader's; a term's words are the English the game writes, and the rules are name-free; and a term ties those words to
+  a book's glossary entity, which is what the importer and the reader of a book's files need. The importer already
+  depends on `dnd-files`.
+- `GlossaryTerm(id, entity, words, books)`: 115 terms in `GLOSSARY_TERMS`, each with its entity without the book
+  (`condition/prone`), the words the game's text uses for it, and its own books or none (only the fourteen creature
+  types have any, the Monster Manual). The table is the old game's term for term, emitted by a scratch script from its
+  data and pinned whole by a digest of every id, entity, book and word in order, plus counts per family (14
+  conditions, 13 damage types, 12 actions, 7 masteries, 6 properties, 31 rules terms, 14 creature types, 18 skills)
+  and ten exact entries. A doubled word (`Temp HP` in temporary hit points) is kept as it was.
+- `GLOSSARY_BOOKS`: phb, dmg, basic-rules, srd52, best first. `GLOSSARY_KINDS`: the ten glossary folders with their
+  kinds, one source; `UNPLAYED_KINDS` takes nine of them from it, all but `conditions`, which the rules read.
+- No Kotlin copy existed to fold in, and the view has no tooltip words yet: when it explains terms it can read
+  `GLOSSARY_TERMS`' words and entities rather than keep its own.
+- Tests: `GlossaryTest` (9). Mutation (`<scratchpad>/s301-impl/mutants.py`, `mutants.log`): a control and 28 mutants
+  (25 in `Glossary.kt`, 3 in `UnplayedFolders.kt`), each alone, kills counted in `GlossaryTest`; the control survived
+  and all 28 were killed.
+- Owed: none in this slice; the importer's `glossary` command (books session) reads these.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
