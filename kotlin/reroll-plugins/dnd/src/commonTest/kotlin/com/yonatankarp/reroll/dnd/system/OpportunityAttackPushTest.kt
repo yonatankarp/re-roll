@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregenMastering
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -255,6 +257,23 @@ class OpportunityAttackPushTest {
 
         // When
         val actual = theGoblinWalkingEast(anAllyMastering("warhammer"), 18, 1, 1, 15).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a walk that leaves a reach, comes back into it and leaves again is attacked from that reach at its first leaving`() {
+        // Given: a wall on 4,5 and rough ground on 3,4 send the goblin on 4,6 to 4,3 by 3,5 and 4,4: out of the reach of
+        // the ally on 5,5 on its first step, out of that of the fighter on 2,5, earlier in the Initiative order, on its
+        // second, and back into the ally's reach to leave it again on its third; the ally's 2 misses, the fighter's 2 misses
+        val map = List(30) { ".".repeat(30) }.marked('#', Square(4, 5)).marked('~', Square(3, 4))
+        val fight = anArena(theFighterMastering("club") to Square(2, 5), anAlly() to Square(5, 5), aGoblin() to Square(4, 6), terrain = terrainOf(map))
+            .onTurnOf(GOBLIN)
+        val expected = listOf(ALLY, PLAYER)
+
+        // When
+        val actual = fight.played(DndFrame.Move(GOBLIN, Square(4, 3)), 2, 2, rules = MASTERY_RULES).attackers
 
         // Then
         assertEquals(expected, actual)

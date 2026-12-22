@@ -22,10 +22,11 @@ internal fun DndState.rollOf(attack: OpportunityAttack, mover: ActorId): DndFram
 )
 
 // shortcut: Opportunity Attacks whose reaches the walk leaves on the same step come in the Initiative order, where in print
-// (Simultaneous Effects) the creature whose turn it is chooses their order; upgrade by asking that creature (#332).
+// (Simultaneous Effects) the creature whose turn it is chooses their order: weaker than printed for the player (the
+// mover's choice not offered); for a monster mover, one order the DM could pick. Upgrade by asking that creature (#332).
 /**
  * The Opportunity Attacks [mover] provokes taking [walk] from where it stands: from each foe whose reach some step of
- * the walk leaves, in the order the walk leaves them (the Initiative order for reaches it leaves on the same step), but
+ * the walk leaves, in the order the walk first leaves them (the Initiative order for reaches it leaves on the same step), but
  * not from one it drags along, which never leaves its reach.
  */
 internal fun DndState.provokedByWalking(mover: Actor, walk: Walk, rulebook: Rulebook): List<OpportunityAttack> {

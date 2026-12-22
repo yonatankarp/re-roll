@@ -9840,6 +9840,13 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
     `:reroll-tools:architecture:generate` changes no doc.
   - Full check (`check --rerun-tasks --continue`) at 5dedfc4a: 11389 tests, 4 skipped, 0 failed (fresh result files
     only; reroll-plugins:dnd 5073, dnd-files 1094, dnd-view 310).
+- Integrator's change (the validator's one test gap): taking the walk's last leaving of a reach in place of its
+  first survived every test. `OpportunityAttackPushTest` (17) adds a walk that leaves a reach, comes back into it and
+  leaves again: a wall on 4,5 and rough ground on 3,4 send the goblin on 4,6 to 4,3 by 3,5 and 4,4, out of the reach of
+  the ally on 5,5 first, of the fighter on 2,5 (earlier in the Initiative order) second, and out of the ally's again
+  third; the ally attacks first. With the last leaving the fighter attacks first: that mutant is now killed by this
+  test alone. The same-step tie's `shortcut:` now says how it compares with print: weaker than printed for the player
+  (the mover's choice not offered); for a monster mover, one order the DM could pick.
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
