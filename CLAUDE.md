@@ -53,3 +53,11 @@ The game must not depend on any one OS. Don't use macOS-only (or Windows-only) f
 
 - The game should feel like playing D&D, not a rules tool. Show only what the moment needs, put the rest in drawers or tabs, use transitions, and let the player act on the map by click or drag. The option list stays for keyboard players.
 - The look is a Player's Handbook page: parchment, Solbera CC BY-SA fonts in `kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/`, and a leather top bar. Keep it.
+
+## Kotlin worktrees
+
+- Until Kotlin reaches `main`, a worktree based on `main` has no `kotlin/` and `./gradlew` fails with "does not contain a Gradle build". Before any Kotlin edit or check, confirm `kotlin/settings.gradle.kts` exists; if not, rebase onto `origin/claude/kotlin-rewrite` first.
+
+## Keyboard shortcut names in the UI
+
+- Name a shortcut beside its control only through `KeyNames`/`LocalKeyNames` (`KeyHint`, `FrameShortcut`). Never hardcode key text such as "Esc" or "⌘S" in a composable: phones and tablets (null `LocalKeyNames`) must name no key. Test that nothing is named when `LocalKeyNames` is null.
