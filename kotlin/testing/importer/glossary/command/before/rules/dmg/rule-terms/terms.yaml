@@ -1,0 +1,4 @@
+- id: dmg:rule-term/advantage
+  library: [dmg/0201-made-up-terms#advantage]
+- id: dmg:rule-term/disadvantage
+  library: [no-section]
