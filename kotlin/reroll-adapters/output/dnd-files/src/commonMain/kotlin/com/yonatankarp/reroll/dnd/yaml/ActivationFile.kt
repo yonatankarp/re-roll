@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
  * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
  * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
- * turn, as a Rage is.
+ * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val atInitiative = written("trigger").isAtInitiative()
@@ -31,6 +31,12 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val pools = cost.orEmpty().mapNotNull { it.pool }
     if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
     val effect = resolved?.let { effectOf(it, unmoved, pools.singleOrNull()) }
+    // A change that ends early when its user is Incapacitated plays only as a Rage, which such a user cannot keep up.
+    if (effect is Feature.Activation.Effect.Lasting && !effect.extended && resolved is Resolved.Effects) {
+        resolved.leaves.forEachIndexed { index, leaf ->
+            if (leaf is Leaf.Lasting && leaf.untilIncapacitated) tellAt("resolution.effects.$index.untilIncapacitated", "untilIncapacitated")
+        }
+    }
     if (resolved != null && effect == null) notPlayed("resolution")
     if (turn != null && reaches != null && effect != null && allPlayed) {
         UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches))
