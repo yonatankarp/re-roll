@@ -13,7 +13,6 @@
       "srd52:spell/disguise-self",
       "srd52:spell/expeditious-retreat",
       "srd52:spell/false-life",
-      "srd52:spell/feather-fall",
       "srd52:spell/floating-disk",
       "srd52:spell/fog-cloud",
       "srd52:spell/grease",
@@ -28,6 +27,7 @@
       "srd52:spell/thunderwave",
       "srd52:spell/unseen-servant",
       "srd52:spell/alarm",
+      "srd52:spell/feather-fall",
       "srd52:spell/find-familiar",
       "srd52:spell/illusory-script"
     ],
@@ -107,14 +107,6 @@
         "label": "False Life",
         "summary": "Level 1 necromancy · Action · Self",
         "detail": "You gain 2d4 + 4 Temporary Hit Points. Using a Higher-Level Spell Slot. You gain 5 additional Temporary Hit Points for each spell slot level above 1.",
-        "selected": false,
-        "recommended": false
-      },
-      {
-        "option": "srd52:spell/feather-fall",
-        "label": "Feather Fall (story only)",
-        "summary": "Level 1 transmutation · Reaction · 60 feet",
-        "detail": "Choose up to five falling creatures within range. A falling creature’s rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.",
         "selected": false,
         "recommended": false
       },
@@ -227,6 +219,14 @@
         "label": "Alarm (story only)",
         "summary": "Level 1 abjuration · 1 minute or Ritual · 30 feet",
         "detail": "You set an alarm against intrusion. Choose a door, a window, or an area within range that is no larger than a 20-foot Cube. Until the spell ends, an alarm alerts you whenever a creature touches or enters the warded area. When you cast the spell, you can designate creatures that won’t set off the alarm. You also choose whether the alarm is audible or mental: Audible Alarm. The alarm produces the sound of a handbell for 10 seconds within 60 feet of the warded area. Mental Alarm. You are alerted by a mental ping if you are within 1 mile of the warded area. This ping awakens you if you’re asleep.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/feather-fall",
+        "label": "Feather Fall (story only)",
+        "summary": "Level 1 transmutation · Reaction · 60 feet",
+        "detail": "Choose up to five falling creatures within range. A falling creature’s rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.",
         "selected": false,
         "recommended": false
       },

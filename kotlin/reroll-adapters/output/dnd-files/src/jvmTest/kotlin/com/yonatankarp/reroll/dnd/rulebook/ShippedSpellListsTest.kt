@@ -62,9 +62,9 @@ class ShippedSpellListsTest {
     }
 
     @Test
-    fun `Feather Fall slows a fall, so it acts, yet with its falling trigger unread it is never cast`() {
+    fun `Feather Fall slows a fall, yet with its falling trigger told it is never cast, so its spell entry doesn't act`() {
         // Given
-        val expected = story("srd52:spell/feather-fall", 1, acts = true)
+        val expected = story("srd52:spell/feather-fall", 1, acts = false)
         val wizard = requireNotNull(goblinAmbushRulebook.characterClass(WIZARD.id))
 
         // When
