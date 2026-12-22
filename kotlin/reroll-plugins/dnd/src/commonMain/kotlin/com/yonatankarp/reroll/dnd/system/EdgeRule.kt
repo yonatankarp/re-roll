@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * otherwise.
  */
 internal enum class EdgeRule(val gives: Edge) {
-    /** Help opened the target to the next attack. */
+    /** Help, given by another than the attacker, or a spell opened the target to the next attack. */
     Opened(Edge.Advantage) {
-        override fun exact(roll: Roll): Boolean = roll.target.nextAttackHas(Modifier.OpenToTheNextAttack)
+        override fun exact(roll: Roll): Boolean = roll.target.openingsFor(roll.attacker.id).isNotEmpty()
     },
 
     /** An effect gives the attacker's next attack Advantage, as Vex does. */
