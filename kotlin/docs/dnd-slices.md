@@ -9771,12 +9771,21 @@ D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `Spe
   itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
   the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
   `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
-- Mutation: MUTATION_LINE
-- Parity: PARITY_LINE
-- Full check: CHECK_LINE
+- Mutation (`<scratchpad>/s345-impl/m3/`, `mutants3.py`, `run3.py`, `run3.out`), rerun on the rebuilt slice: 22 planted
+  plus a control, each run alone, kills counted in the slice's classes; the control passed. The Magic bar dropped, put
+  on every action feature, always on, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action
+  Surge twice a turn; the bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts,
+  and put on Bonus Action spells; `magic` never set, set only when every part is, the token not marked, `action`
+  marked; srd52 Divine Spark's and Preserve Life's `magic` put back to `action`; Innate Sorcery's class spells made
+  every spell, or the class's plus the species'. 21 killed. One is equivalent today: Fiendish Vigor's `magic` put back
+  to `action`, as its activation is told whole (a shipped-entry test read no activation), like Land's Aid's and Abjure
+  Foes'.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged; no seed moves.
+- Full check (`check --rerun-tasks --continue`) on the rebuilt slice with origin/main at 5a107418 merged: 11471 tests,
+  4 skipped, 0 failed (1631 fresh result files only; reroll-plugins:dnd 5128, dnd-files 1116, dnd-view 312).
 - Owed:
-  - two `magic` marks have no test yet: Land's Aid and Abjure Foes. Their activations don't play yet; a test comes with
-    the slice that plays them.
+  - three `magic` marks have no test yet: Land's Aid, Abjure Foes and Fiendish Vigor. Their activations don't play yet;
+    a test comes with the slice that plays them.
   - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
     srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
 
