@@ -64,13 +64,29 @@ class MapRowsTest {
     }
 
     @Test
-    fun `a map may use the codes x and w`() {
+    fun `a map may use the code x`() {
         // Given
         val written = listOf(
-            "xw.",
+            "x..",
             "...",
         )
         val expected = emptyList<Finding>()
+
+        // When
+        val actual = MapRows.of(written, columns = 3, rows = 2).findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `w is no code as the rules play no water`() {
+        // Given
+        val written = listOf(
+            ".w.",
+            "...",
+        )
+        val expected = listOf<Finding>(UnknownCode(row = 0))
 
         // When
         val actual = MapRows.of(written, columns = 3, rows = 2).findings

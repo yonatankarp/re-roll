@@ -79,7 +79,7 @@ class Monster(
             }
         }
         // A Multiattack routine is read against every attack printed with the action alone, played or not, the attacks
-        // of limited use left out; a step that names one left out is the chosen attack again.
+        // of limited use left out; a step that names one left out is skipped, never refilled.
         val routineAttacks = printed.mapIndexedNotNull { place, action ->
             val routine = when (action) {
                 is Action -> action.uses == null
@@ -90,7 +90,7 @@ class Monster(
         val played = known.map { it.id }.toSet()
         val routines = multiattackRoutines(text, multiattack, routineAttacks)
             ?.filterKeys { it in played }
-            ?.mapValues { (chosen, steps) -> steps.map { if (it in played) it else chosen } }
+            ?.mapValues { (_, steps) -> steps.filter { it in played } }
         return Stats(
             abilities = abilities,
             proficiency = proficiency,

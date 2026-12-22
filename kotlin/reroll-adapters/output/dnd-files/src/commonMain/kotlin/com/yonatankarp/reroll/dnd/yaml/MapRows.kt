@@ -5,14 +5,14 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 
 /**
  * A map's ground as its file writes it, one string a row and one code a square: # a wall, ~ difficult terrain, h half
- * cover, t three-quarters cover, d Dim Light, x Darkness, and . w ground that is open as far as walking and cover go (d
- * and x too). Gives the squares each code [marks], and everything wrong with how the rows are written, in the order it
- * is checked.
+ * cover, t three-quarters cover, d Dim Light, x Darkness, and . open ground (d and x are open as far as walking and cover
+ * go too). No code marks water, which the rules do not play, so w is unknown. Gives the squares each code [marks], and
+ * everything wrong with how the rows are written, in the order it is checked.
  */
 internal class MapRows private constructor(val marks: Battlemap.Marks, val findings: List<Finding>) {
     /** Something wrong with how a map's rows are written. */
     sealed interface Finding {
-        /** The row at [row], counted from 0, uses a code that is none of # . ~ h t d x w. */
+        /** The row at [row], counted from 0, uses a code that is none of # . ~ h t d x. */
         data class UnknownCode(val row: Int) : Finding
 
         data class WrongRowCount(val written: Int, val rows: Int) : Finding
@@ -39,4 +39,4 @@ internal class MapRows private constructor(val marks: Battlemap.Marks, val findi
     }
 }
 
-private const val CODES = "#.~htdxw"
+private const val CODES = "#.~htdx"
