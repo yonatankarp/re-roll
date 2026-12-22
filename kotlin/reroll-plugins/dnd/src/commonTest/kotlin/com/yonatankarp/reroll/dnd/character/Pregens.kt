@@ -195,6 +195,15 @@ fun clericPregen(
     ),
 )
 
+/**
+ * The cleric pregen's first two levels, then two Fighter levels, defending and mastering the mace, the shortbow and the
+ * dagger: Channel Divinity's Divine Spark and the cleric's spells beside Action Surge.
+ */
+fun clericThenFighter() = buildOf(
+    abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
+    clericPregen(2).built().levels + level(FIGHTER, feats(DEFENSE), weaponMastery("mace", "shortbow", "dagger")) + level(FIGHTER),
+)
+
 val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
 val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
 /** The levelled spells the wizard pregen knows at level 1, in the order it answers them. */

@@ -38,7 +38,7 @@
   activations:
     - label: Divine Intervention
       cost:
-        - action
+        - magic
         - resource: divine-intervention
       targeting:
         self: true

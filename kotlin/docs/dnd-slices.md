@@ -9714,6 +9714,83 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#345: a feature for another creature, and Action Surge's action not the Magic action (2026-12-22).** From #345 (queue #238), found by the PHB class review. dnd-files `ReachFile.kt`,
+`ActivationFile.kt`; the D&D plugin's `Feature.kt` (`Reach.Ally.notSelf`, `Activation.magic`, both defaulted),
+`FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`, `Reading.kt`; srd52
+`features/bard.yaml`, `core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`, `ranger.yaml`. No engine, kernel,
+content-yaml, view, save or importer change.
+- Another creature (SRD 5.2.1 Bardic Inspiration "another creature within 60 feet", Divine Spark "another creature you
+  can see"): `notSelf: true` on a feature's targeting of one creature of the user's side now plays (`Reach.Ally(feet,
+  notSelf)`): the user is not offered. Before, `notSelf` was only read and told (#324), and Divine Spark's heal and
+  Bardic Inspiration were offered on the user (stronger than printed). The key absent keeps the user among those
+  reached, as the SRD's "a creature" includes it (spells: "Targeting Yourself"). `notSelf` on any other feature reach
+  (Bloodied allies, a foe) is told; on a stat block's attack it stays told (#324), and on a spell it stays told (see
+  Owed). srd52 data: `notSelf: true` written on Bardic Inspiration and Divine Spark's heal, the two srd52 feature
+  activations whose SRD text says "another creature". Compared and left as they are ("a creature", the user included):
+  Cutting Words (a reaction, told), Lay On Hands and Restoring Touch ("which could be yourself"), Heightened Focus's Step
+  of the Wind carry ("a willing creature", told by `maxSize`), Investment of the Chain Master's Resistance (the familiar,
+  told), Otherworldly Steed's Healing Touch ("one creature within 5 feet of the steed"), Preserve Life ("which can
+  include you").
+- Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
+  before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
+  Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
+  and only with the action spent), no spell with a casting time of an action is cast (`canCastNow`, the spell attacks'
+  `canAfford`, free casts, Spell Scrolls read), and no feature activation marked as the Magic action is used. Bonus
+  Action spells and every other action (Attack, Dash and the rest) stay. Once a turn was already played (`SURGED`,
+  `FeatureUseOfferedTest`'s "a fighter that surged this turn is not offered action surge again", with a use left), so
+  the level 17 half of the issue needed no change.
+- The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
+  the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
+  Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
+  Points, Land's Aid, Nature's Sanctuary (its four variants) and Abjure Foes. `shortcut:` a book feature that is a Magic
+  action but costs `action` stays usable with Action Surge's action (stronger than printed) until the books session
+  writes `magic` on it; magic items used with the Magic action have no action of their own yet.
+- Tests: dnd-files `FeatureAnotherAndMagicTest` (4): `notSelf` read on one ally, absent or false keeps the user, told
+  on Bloodied allies and a foe, `magic` read as the action marked. `FeatureActivationsTest`'s seen activations carry
+  `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine Spark as the Magic action and its heal `notSelf`,
+  Preserve Life the Magic action. Plugin: `AllyReachNotSelfTest` (4, a made-up class): a heal of the user's side offered
+  at the user and the ally, one with `notSelf` at the ally alone; with Action Surge's action a heal that isn't the Magic
+  action is offered and one that is isn't. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or
+  strike with its own action, may surge with it spent, and surged may strike or cast Healing Word but neither cast an
+  action spell nor spark; a wizard 1 / fighter 2 reads a Spell Scroll with its own action, not with Action Surge's.
+  `FreeCastSurgedTest` (2, a made-up class): Magic Missile cast without a slot with the user's own action, not with
+  Action Surge's.
+  Moved:
+  `ChannelDivinityOfferTest`, `SparkOfferTest` (no spark on the cleric itself), `DivineSparkTest` (the full-health case
+  on an ally), `DiscipleOfLifeTest` (Divine Spark on the hurt ally), `PartyChannelDivinityTest` ("hurt itself at 4"
+  now sparks the goblin, as it can't spark itself).
+- Mutation (`<scratchpad>/s345-impl/mutants.py`, `run.py`, `mutants.log`): 29 planted (two more with Innate Sorcery), each run alone, kills counted in
+  the slice's classes (`AllyReachNotSelfTest`, `ActionSurgeNoMagicTest`, `FreeCastSurgedTest`, `ChannelDivinityOfferTest`,
+  `SparkOfferTest`, `PartyChannelDivinityTest`, `FeatureUseOfferedTest`, `FeatureAnotherAndMagicTest`, `FeaturesTest`,
+  `FeatureActivationsTest` and the rest named in `run.py`), a control passing in each
+  round: the `notSelf` filter dropped, inverted, always or only for the user; the Magic bar dropped, on every action
+  feature, always, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action Surge twice a turn; the
+  bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts, and put on Bonus Action
+  spells; the reader's `notSelf` never read, dropped from the ally, never or always told elsewhere; `magic` never set,
+  set only when every part is, the token not marked, `action` marked; srd52 Divine Spark's `notSelf` dropped, Divine
+  Spark's and Preserve Life's `magic` put back to `action`; Bardic Inspiration's `notSelf` dropped.
+  28 killed. Round 1 left the user always left out, the bar on every action feature and the free-cast bar: the
+  made-up heals of `AllyReachNotSelfTest` and `FreeCastSurgedTest` were added for them and kill them. One is
+  equivalent today: Bardic Inspiration's `notSelf` dropped, as its effect (`inspired`) is not played, so its activation
+  is told whole; the key is written for when it plays.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (the bot's self-spark at 4
+  Hit Points is a unit case, not in a pinned seed; no pinned party has a fighter caster).
+- Full check: FULLCHECK
+- Owed:
+  - spells: `notSelf` on a spell's targeting is still told. srd52 Warding Bond ("You touch another creature") plays
+    and may be cast on the caster (stronger than printed); writing `notSelf` on it would leave it unplayed, so it waits
+    for `notSelf` on the spell path (`Casting.kt` `inReachOf`, after #335).
+  - books (ids for the books session, by text heuristic, to check): `notSelf` candidates phb:feature/bard-bardic-
+    inspiration, phb:feature/cleric-channel-divinity (Divine Spark's heal), phb:companion/celestial-spirit,
+    phb:feature/feat-interception, phb:feature/feat-protection, phb:feature/fighter-psi-warrior-psionic-power,
+    phb:feature/paladin-oath-of-glory-glorious-defense, phb:feature/sorcerer-clockwork-sorcery-bastion-of-law,
+    phb:feature/fighter-battle-master-maneuver-rally ("an ally"),
+    xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-spirit-shield,
+    eberron-forge-of-the-artificer:feature/artificer-alchemist-experimental-elixir; spells (wait for the spell path)
+    phb:spell/warding-bond, xanathars-guide:spell/life-transference, arcana-unleashed:spell/catnap. And `magic` on
+    every book feature activation that is a Magic action (the phb Channel Divinity and the others the srd52 list above
+    mirrors).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -13,9 +13,10 @@ private val SIDES = mapOf("ally" to Side.Ally, "enemy" to Side.Foe)
 private enum class Side { Ally, Foe }
 
 /**
- * Whom an activation reaches, as the rules play it: the one using it, one creature of its side or one foe within a
- * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet. An area, a range of 0 feet
- * or of a word, and every other way of picking creatures, is told as not played.
+ * Whom an activation reaches, as the rules play it: the one using it, one creature of its side (another than the user
+ * with `notSelf`) or one foe within a number of feet, or Bloodied creatures of its side, up to a count, within a number
+ * of feet. An area, a range of 0 feet or of a word, `notSelf` on any other reach, and every other way of picking
+ * creatures, is told as not played.
  */
 internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
     val form = when (value) {
@@ -56,15 +57,18 @@ private val AREA: Reads<Feature.Activation.Reach> = Keys.map {
     tellWhole("area")
 }
 
-private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map { creatures() }
+private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
+    val notSelf = optional("notSelf", Values.trueOrFalse) == true
+    creatures("notSelf", notSelf = notSelf)
+}
 
 private val SPARING: Reads<AttackReach> = Keys.map {
     val spares = optional("notGrappledByUser", Values.trueOrFalse) == true
     creatures("notGrappledByUser")?.let { AttackReach(it, spares) }
 }
 
-// Creatures of a side within a range, each option in [read] read already.
-private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
+// Creatures of a side within a range, each option in [read] read already; another than the user with [notSelf].
+private fun Keys.creatures(vararg read: String, notSelf: Boolean = false): Feature.Activation.Reach? {
     val count = required("creatures", Values.whole(least = 1))
     val feet = when (val range = written("range")) {
         is Yaml.Text -> null.also { notPlayed("range") }
@@ -76,18 +80,20 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
     notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
-    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied) else null
+    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
+    // Only one creature of the user's side is kept from being the user.
+    if (notSelf && reach != null && reach !is Feature.Activation.Reach.Ally) tellAt("notSelf", "notSelf")
     return reach?.takeIf { allPlayed }
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
 
-private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean): Feature.Activation.Reach? = when {
+private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean): Feature.Activation.Reach? = when {
     bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count).takeIf { side == Side.Ally }
     count != 1 -> null
     else -> when (side) {
-        Side.Ally -> Feature.Activation.Reach.Ally(feet)
+        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf)
         Side.Foe -> Feature.Activation.Reach.Foe(feet)
     }
 }

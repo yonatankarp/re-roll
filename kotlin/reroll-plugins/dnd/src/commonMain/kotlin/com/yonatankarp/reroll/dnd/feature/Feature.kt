@@ -72,9 +72,17 @@ class Feature(
     /**
      * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] one of, if any (Second
      * Wind's own), what it does, the [label] it is known by among the feature's ways of being used, if any (Channel
-     * Divinity's Divine Spark), and whom it [reaches].
+     * Divinity's Divine Spark), whom it [reaches], and whether its action is the Magic action ([magic]), as Divine
+     * Spark's, which the action Action Surge gives can't be.
      */
-    class Activation(val cost: Cost, val spends: Pool?, val effect: Effect, val label: String?, val reaches: Reach) {
+    class Activation(
+        val cost: Cost,
+        val spends: Pool?,
+        val effect: Effect,
+        val label: String?,
+        val reaches: Reach,
+        val magic: Boolean = false,
+    ) {
         /**
          * The part of the turn using it takes: the action, as Divine Spark's, the Bonus Action, as Second Wind's, or
          * none, as Action Surge's.
@@ -82,14 +90,15 @@ class Feature(
         enum class Cost { Action, BonusAction, Free }
 
         /**
-         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, one foe
+         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included unless it
+         * must be another creature ([Ally.notSelf]), as Bardic Inspiration's, one foe
          * within [Foe.feet], or up to [BloodiedAllies.count] creatures of its side within [BloodiedAllies.feet] that
          * are Bloodied, itself included, chosen one by one.
          */
         sealed interface Reach {
             data object Itself : Reach
 
-            data class Ally(val feet: Int) : Reach {
+            data class Ally(val feet: Int, val notSelf: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }

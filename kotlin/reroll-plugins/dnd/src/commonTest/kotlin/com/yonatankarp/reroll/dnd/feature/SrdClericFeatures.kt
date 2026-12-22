@@ -44,9 +44,12 @@ private val DIVINE_SPARK = Amount(
     Formula(0, listOf(Formula.Term.AbilityMod(Ability.Wisdom)), null),
 )
 
-/** One of Divine Spark's ways, as an action spending a use of Channel Divinity: [effect], known by [label], on whom [reaches]. */
+/**
+ * One of Divine Spark's ways, as the Magic action spending a use of Channel Divinity: [effect], known by [label], on whom
+ * [reaches].
+ */
 private fun divineSpark(effect: Feature.Activation.Effect, label: String, reaches: Feature.Activation.Reach) =
-    Feature.Activation(Feature.Activation.Cost.Action, CHANNEL_DIVINITY_USES, effect, label, reaches)
+    Feature.Activation(Feature.Activation.Cost.Action, CHANNEL_DIVINITY_USES, effect, label, reaches, magic = true)
 
 /** A spark at a foe within 30 feet: a Constitution save against the cleric's spell save DC, for half on a success. */
 private fun sparkAtAFoe(type: DamageType, label: String) = divineSpark(
@@ -57,7 +60,7 @@ private fun sparkAtAFoe(type: DamageType, label: String) = divineSpark(
 
 /**
  * Channel Divinity: as many uses as the channelDivinity scaling number, one back on a Short Rest and all on a Long Rest.
- * Its Divine Spark, as an action, heals a creature of the cleric's side within 30 feet by 1d8 for each of the
+ * Its Divine Spark, as the Magic action, heals another creature of the cleric's side within 30 feet by 1d8 for each of the
  * divineSpark scaling number plus the Wisdom modifier, or deals that much Radiant or Necrotic damage to a foe within 30
  * feet, halved on a successful Constitution save. Turn Undead plays nothing yet.
  */
@@ -71,7 +74,7 @@ val CHANNEL_DIVINITY = Feature(
         mapOf(Rest.Short to Feature.Uses.Recharge.One, Rest.Long to Feature.Uses.Recharge.All),
     ),
     listOf(
-        divineSpark(Feature.Activation.Effect.Heal(DIVINE_SPARK), "Divine Spark", Feature.Activation.Reach.Ally(30)),
+        divineSpark(Feature.Activation.Effect.Heal(DIVINE_SPARK), "Divine Spark", Feature.Activation.Reach.Ally(30, notSelf = true)),
         sparkAtAFoe(DamageType.Radiant, "Divine Spark, Radiant"),
         sparkAtAFoe(DamageType.Necrotic, "Divine Spark, Necrotic"),
     ),
@@ -91,7 +94,7 @@ val LIFE_DOMAIN_SPELLS = Feature(
 )
 
 /**
- * Preserve Life: as an action spending a use of Channel Divinity, five times the Cleric level shared out among up to 20
+ * Preserve Life: as the Magic action spending a use of Channel Divinity, five times the Cleric level shared out among up to 20
  * Bloodied creatures of the cleric's side within 30 feet, each healed up to half its Hit Point maximum.
  */
 val PRESERVE_LIFE = Feature(
@@ -106,6 +109,7 @@ val PRESERVE_LIFE = Feature(
             Feature.Activation.Effect.SharedHeal(SrdFormulas.preserveLife),
             null,
             Feature.Activation.Reach.BloodiedAllies(30, 20),
+            magic = true,
         ),
     ),
 )

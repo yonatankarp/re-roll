@@ -46,7 +46,7 @@ internal fun Actor.reads(state: DndState, rulebook: Rulebook): List<TurnChoice.R
     }
 
 private fun Actor.canReadNow(spell: Spell): Boolean = when (spell.castingTime) {
-    Spell.CastingTime.Action -> budget.action
+    Spell.CastingTime.Action -> budget.action && !onSurgedAction
     Spell.CastingTime.BonusAction -> budget.bonusAction
     Spell.CastingTime.Reaction -> false
 } && effects.none { it.modifier == Modifier.NoSpells }

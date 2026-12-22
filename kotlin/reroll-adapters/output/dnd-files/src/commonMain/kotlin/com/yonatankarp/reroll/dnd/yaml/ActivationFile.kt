@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A way of using a feature, as the rules play it: on a turn, with what it costs (the action, the Bonus Action or
- * neither, and a use of a pool), its label, whom it reaches and what it does; or, right after Initiative is rolled at
+ * neither, and a use of a pool; `magic` for an action that is the Magic action), its label, whom it reaches and what it does; or, right after Initiative is rolled at
  * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
  * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
@@ -33,7 +33,7 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val effect = resolved?.let { effectOf(it, unmoved, pools.singleOrNull()) }
     if (resolved != null && effect == null) notPlayed("resolution")
     if (turn != null && reaches != null && effect != null && allPlayed) {
-        UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches))
+        UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches, cost.any { it.magic }))
     } else {
         null
     }
@@ -63,11 +63,12 @@ private fun Yaml?.isAtInitiative(): Boolean = when (this) {
 // Any value at all, read as written.
 private val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
 
-// One part of what an activation costs: a part of the turn, or a use of a pool.
-internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?)
+// One part of what an activation costs: a part of the turn, the Magic action among actions, or a use of a pool.
+internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?, val magic: Boolean = false)
 
 private val TURN_PARTS = mapOf(
     "action" to CostPart(Feature.Activation.Cost.Action, null),
+    "magic" to CostPart(Feature.Activation.Cost.Action, null, magic = true),
     "bonusAction" to CostPart(Feature.Activation.Cost.BonusAction, null),
 )
 

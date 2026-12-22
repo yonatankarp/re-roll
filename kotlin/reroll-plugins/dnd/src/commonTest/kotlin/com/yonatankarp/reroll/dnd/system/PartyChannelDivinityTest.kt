@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 
 private val SPARKING_THE_PLAYER = Option.Id("feature:srd52:feature/channel-divinity:0|player")
-private val SPARKING_ITSELF = Option.Id("feature:srd52:feature/channel-divinity:0|ally")
 private val SACRED_FLAME_AT_THE_GOBLIN = Option.Id("spell:srd52:spell/sacred-flame|goblin")
 private val A_RADIANT_SPARK_AT_THE_GOBLIN = Option.Id("feature:srd52:feature/channel-divinity:1|goblin")
 private val HEALING_WORD_ON_THE_PLAYER = Option.Id("spell:srd52:spell/healing-word|player")
@@ -121,10 +120,10 @@ class PartyChannelDivinityTest {
     }
 
     @Test
-    fun `hurt itself at 4 it sparks itself`() {
+    fun `hurt itself at 4 it can't spark itself and sparks the goblin`() {
         // Given
         val fight = theFight(aLevelTwoCleric(hp = 4, spent = slotsAndSparks()))
-        val expected = SPARKING_ITSELF
+        val expected = A_RADIANT_SPARK_AT_THE_GOBLIN
 
         // When
         val actual = fight.partyAnswer()

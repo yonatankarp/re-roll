@@ -160,7 +160,7 @@
   automation: full
   activations:
     - cost:
-        - action
+        - magic
         - resource: paladin-channel-divinity
       targeting:
         creatures: 1

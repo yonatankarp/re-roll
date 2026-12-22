@@ -452,13 +452,14 @@
       recharge: [{ on: shortRest, amount: 1 }, { on: longRest, amount: all }]
   activations:
     - cost:
-        - action
+        - magic
         - resource: cleric-channel-divinity
       label: Divine Spark
       targeting:
         creatures: 1
         range: 30
         side: ally
+        notSelf: true
       resolution:
         kind: automatic
         effects:
@@ -471,7 +472,7 @@
                   - kind: abilityMod
                     ability: wis
     - cost:
-        - action
+        - magic
         - resource: cleric-channel-divinity
       label: Divine Spark, Radiant
       targeting:
@@ -496,7 +497,7 @@
             type: radiant
         onSuccessDamage: half
     - cost:
-        - action
+        - magic
         - resource: cleric-channel-divinity
       label: Divine Spark, Necrotic
       targeting:
@@ -521,7 +522,7 @@
             type: necrotic
         onSuccessDamage: half
     - cost:
-        - action
+        - magic
         - resource: cleric-channel-divinity
       label: Turn Undead
       targeting:
@@ -590,7 +591,7 @@
   text: "As a Magic action, use Channel Divinity to divide healing among Bloodied creatures near you."
   automation: full
   activations:
-    - cost: [action, { resource: cleric-channel-divinity }]
+    - cost: [magic, { resource: cleric-channel-divinity }]
       targeting: { creatures: 20, range: 30, side: ally, bloodied: true }
       resolution:
         kind: automatic
