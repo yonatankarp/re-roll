@@ -60,6 +60,8 @@
     - int
     - wis
     - cha
+  prerequisite:
+    level: 19
 - id: srd52:feat/boon-of-dimensional-travel
   name: Boon of Dimensional Travel
   category: epicBoon
@@ -73,6 +75,8 @@
     - int
     - wis
     - cha
+  prerequisite:
+    level: 19
 - id: srd52:feat/boon-of-fate
   name: Boon of Fate
   category: epicBoon
@@ -86,6 +90,8 @@
     - int
     - wis
     - cha
+  prerequisite:
+    level: 19
 - id: srd52:feat/boon-of-irresistible-offense
   name: Boon of Irresistible Offense
   category: epicBoon
@@ -95,6 +101,8 @@
   abilityIncrease:
     - str
     - dex
+  prerequisite:
+    level: 19
 - id: srd52:feat/boon-of-spell-recall
   name: Boon of Spell Recall
   category: epicBoon
@@ -106,6 +114,7 @@
     - wis
     - cha
   prerequisite:
+    level: 19
     spellcasting: true
 - id: srd52:feat/boon-of-the-night-spirit
   name: Boon of the Night Spirit
@@ -120,6 +129,8 @@
     - int
     - wis
     - cha
+  prerequisite:
+    level: 19
 - id: srd52:feat/boon-of-truesight
   name: Boon of Truesight
   category: epicBoon
@@ -133,3 +144,5 @@
     - int
     - wis
     - cha
+  prerequisite:
+    level: 19

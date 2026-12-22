@@ -5,20 +5,17 @@ import com.yonatankarp.reroll.application.port.input.update.Update
 import com.yonatankarp.reroll.application.port.output.ThisMachine
 import com.yonatankarp.reroll.kernel.version.Version
 
-/**
- * A computer with [installed] of the game on [platform], whose installer starts as [started] says; each update
- * handed over is kept with its installer's bytes.
- */
+/** A computer with [installed] of the game on [platform], which opens a release page as [shown] says; each update shown is kept. */
 internal class Computer(
     installed: String = "1.1.0",
     override val platform: Platform? = Platform.MAC_ARM64,
-    private val started: Result<Unit> = Result.success(Unit),
+    private val opened: Result<Unit> = Result.success(Unit),
 ) : ThisMachine {
     override val version: Version = Version.of(installed)
-    val handedOver = mutableListOf<Pair<Update, String>>()
+    val shown = mutableListOf<Update>()
 
-    override fun handOver(update: Update, bytes: ByteArray): Result<Unit> {
-        handedOver += update to bytes.decodeToString()
-        return started
+    override fun showRelease(update: Update): Result<Unit> {
+        shown += update
+        return opened
     }
 }
