@@ -29,6 +29,7 @@ private val HOLD_MONSTER = Spell(
     spellId("hold-monster"), Spell.Level.of(5), 90,
     Spell.Resolution.Save(Ability.Wisdom, Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Paralyzed)), moreTargets = 1),
     concentration = 1,
+    seen = true,
 )
 
 // Each shipped spell the rules are tested with is read to the spell they test, compared through what it does.
