@@ -73,6 +73,36 @@ class DiseaseLaughterTest {
     }
 
     @Test
+    fun `before the symptoms set in, damage sets off no laughter`() {
+        // Given
+        val fight = aSickFighter(1, infected(HOWLS, onset = 1)).fighting(ROADSIDE_FIGHT, "start-0", RULES_WITH_DISEASES)
+        val expected = Triple(10, emptyList<ActiveEffect>(), listOf(5))
+
+        // When
+        val actual = fight.hurtBy(DamageType.Slashing, 3, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `outside a fight a save that meets the DC keeps the laughter's damage off`() {
+        // Given
+        val trap = DndEffect.SceneDamage(
+            DiceExpression.of("1d4"), 0, DndEffect.SceneDamage.Hits.Fixed(1), DamageType.Slashing, DndEffect.SceneDamage.Whom.Player, null,
+        )
+        val sick = aSickFighter(1, infected(HOWLS))
+        val expected = 9 to emptyList<Int>()
+
+        // When
+        val dice = ScriptedDice(listOf(3, 11))
+        val actual = sick.after(RULES_WITH_DISEASES.applyEffect(trap, sick, dice).events).actors.getValue(PLAYER).hp to dice.left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `outside a fight a trap's damage sets off the laughter, its Psychic damage kept to leave 1 Hit Point, and no Incapacitated`() {
         // Given
         val trap = DndEffect.SceneDamage(

@@ -255,6 +255,20 @@ class HamperedRestTest {
     }
 
     @Test
+    fun `a Short Rest keeps nothing for a disease`() {
+        // Given
+        val sick = aSickFighter(1, infected(SLUM_PLAGUE), hp = 3)
+        val expected = listOf(false to false)
+
+        // When
+        val actual = restFinished(Rest.Short, sick, RULEBOOK_WITH_DISEASES)
+            .mapNotNull { (it as Occurrence.Own).event as? DndEvent.Rested }.map { it.keepHp to it.keepExhaustion }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `without Exhaustion, or before the symptoms set in, the Long Rest is whole`() {
         // Given
         val rested = aSickFighter(0, infected(SLUM_PLAGUE), hp = 3)

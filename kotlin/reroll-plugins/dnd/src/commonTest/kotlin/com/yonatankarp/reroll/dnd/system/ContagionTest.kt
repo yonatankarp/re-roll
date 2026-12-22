@@ -138,6 +138,19 @@ class ContagionTest {
     }
 
     @Test
+    fun `a source's save stands in for the disease's own`() {
+        // Given
+        val exposure = DndEffect.Contagion(FILTH_FEVER.id, DndEffect.Contagion.Who.Player, Disease.Save(Ability.Constitution, Dc.of(15)))
+        val expected = listOf(conSave(PLAYER, 8, 12, 15), caught(PLAYER, FILTH_FEVER, 1))
+
+        // When
+        val actual = RULES_WITH_DISEASES.applyEffect(exposure, aSickFighter(), ScriptedDice(listOf(8))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `one with no save is caught outright, its Exhaustion at once`() {
         // Given
         val fighter = aSickFighter()

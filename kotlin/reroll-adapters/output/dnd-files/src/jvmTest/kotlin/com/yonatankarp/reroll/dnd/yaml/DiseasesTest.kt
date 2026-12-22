@@ -60,6 +60,18 @@ class DiseasesTest {
     }
 
     @Test
+    fun `a Long Rest that heals nothing and one that keeps the Exhaustion are read apart`() {
+        // Given
+        val expected = listOf(Disease.Symptoms(noRestHealing = true), Disease.Symptoms(keepExhaustion = true))
+
+        // When
+        val actual = listOf("noRestHealing", "keepExhaustion").map { diseaseOf("symptoms: { $it: true }").disease.symptoms }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a disease's fits of laughter read their save and their damage`() {
         // Given
         val expected = Disease.Symptoms(laughter = Disease.Laughter(con(13), DiceExpression.of("1d10"), DamageType.Psychic))
