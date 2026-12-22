@@ -1,0 +1,27 @@
+{
+  "system": "ember-rules",
+  "books": ["ember", "cinder", "ash"],
+  "folders": ["rule-terms", "conditions", "actions"],
+  "terms": [
+    { "id": "rule:first", "entity": "rule-term/first" },
+    { "id": "rule:second", "entity": "rule-term/second" },
+    { "id": "rule:emptylib", "entity": "rule-term/emptylib" },
+    { "id": "rule:noslash", "entity": "rule-term/noslash" },
+    { "id": "condition:blank", "entity": "condition/blank" },
+    { "id": "condition:mixed", "entity": "condition/mixed" },
+    { "id": "condition:notlist", "entity": "condition/notlist" },
+    { "id": "condition:dupe", "entity": "condition/dupe" },
+    { "id": "condition:nolibrary", "entity": "condition/nolibrary" },
+    { "id": "action:override", "entity": "action/override", "books": ["slate", "ember"] },
+    { "id": "action:override-missing", "entity": "rule-term/first", "books": ["ash"] },
+    { "id": "action:deep", "entity": "action/deep" },
+    { "id": "action:nohash", "entity": "action/nohash" },
+    { "id": "action:emptysection", "entity": "action/emptysection" },
+    { "id": "action:noslash-book", "entity": "action/noslash-book" },
+    { "id": "sense:hidden", "entity": "sense/hidden" },
+    { "id": "rule:nowhere", "entity": "rule-term/nowhere" },
+    { "id": "rule:twice", "entity": "rule-term/first" },
+    { "id": "rule:twice", "entity": "rule-term/nowhere" },
+    { "id": "7", "entity": "rule-term/second" }
+  ]
+}

@@ -1,0 +1,13 @@
+# A list of entries, with a null item and a plain text among them.
+- id: ember:rule-term/first
+  name: First
+  library: [ember/0001-first#first, ember/0009-later#later]
+- id: ember:rule-term/emptylib
+  name: Empty Library
+  library: []
+- ~
+- just a line of text
+- id: ember:rule-term/noslash
+  library: ["loose#x"]
+- id: 7
+  library: [ember/0010-numbered#n]
