@@ -85,30 +85,8 @@
 - id: srd52:feature/greater-divine-intervention
   name: Greater Divine Intervention
   text: You can call on even more powerful divine intervention. When you use your Divine Intervention feature, you can choose Wish when you select a spell. If you do so, you can’t use Divine Intervention again until you finish 2d4 Long Rests.
-  automation: full
-  resources:
-    - id: greater-divine-intervention
-      max:
-        base: 1
-      recharge:
-        - on: longRest
-          amount: all
-          everyDie: 8
-  activations:
-    - label: Divine Intervention (Wish)
-      cost:
-        - action
-        - resource: divine-intervention
-        - resource: greater-divine-intervention
-      targeting:
-        self: true
-      resolution:
-        kind: automatic
-        effects:
-          - kind: copySpell
-            maxLevel: 9
-            spells:
-              - srd52:spell/wish
+  automation: text
+  # shortcut: divine-intervention-lockout: Wish through Divine Intervention is left out, since no field locks Divine Intervention for 2d4 Long Rests (weaker).
 - id: srd52:feature/life-domain-spells
   name: Life Domain Spells
   text: |-
