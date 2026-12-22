@@ -9742,6 +9742,12 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
   - Tests: `EncounterPlansTest` (15), `FightPlannedTest` (6), `FightPlanSavedTest` (5). Expected values from the rule as
     written (new behaviour; no oracle), and fight-start rolls and squares from `FightStartTest`'s pinned roadside start.
   - Full check (`check --rerun-tasks --continue`): 11401 tests, 4 skipped, 0 failed (fresh result files only).
+- (b) `endsFight` played. `system/FightEnd.kt` (`wonEarly`): a fight with a foe standing is won, loot and all, once
+  some ending has as many of its creatures down or gone from the fight as it asks; one still to arrive has not fallen.
+  A party all down still loses first. `endsFight` is no longer told.
+  - Tests: `FightWonEarlyTest` (5): the boss falling wins with goblins standing, one of two falling does not, one gone
+    counts with one down, one still to arrive does not, and the party down loses though the boss fell.
+  - Full check: FULL_CHECK_B.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

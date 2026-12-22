@@ -48,7 +48,7 @@ private class Written(
 
 // shortcut: these keys are read and kept but the fight does not play them yet, so each is told where it is written;
 // each piece of #348 that plays one takes it off.
-private val NOT_PLAYED_YET = listOf("arrives", "flees", "surrenders", "endsFight")
+private val NOT_PLAYED_YET = listOf("arrives", "flees", "surrenders")
 
 /**
  * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later,

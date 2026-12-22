@@ -123,7 +123,6 @@ class EncounterPlansTest {
             "encounters.yaml 0.monsters.0.arrives: arrives",
             "encounters.yaml 0.monsters.0.flees: flees",
             "encounters.yaml 0.monsters.0.surrenders: surrenders",
-            "encounters.yaml 0.monsters.0.endsFight: endsFight",
         )
 
         // When

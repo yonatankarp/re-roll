@@ -127,7 +127,7 @@ val A_FIGHT = Encounter.Id("test")
 
 /**
  * A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round], [calmRounds]
- * since anyone was hurt, with no way out and no loot unless the test says otherwise.
+ * since anyone was hurt, with no way out, no loot and nothing planned by its encounter unless the test says otherwise.
  */
 fun aFight(
     vararg actors: Actor,
@@ -136,12 +136,13 @@ fun aFight(
     options: Encounter.Options = NO_WAY_OUT,
     loot: DndEncounter.Loot? = null,
     calmRounds: Int = 0,
+    plan: FightPlan = FightPlan.NONE,
 ) = DndState(
     actors.toList(),
     combat = Combat(
         A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), openGround(10, 10), options, loot, calmRounds,
         emptyMap(), null,
-        emptyList(),
+        emptyList(), plan = plan,
     ),
 )
 
