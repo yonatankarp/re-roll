@@ -58,9 +58,6 @@ fun studyOption(foe: ActorId, skill: String = "Arcana") = Option(Option.Id("tact
 /** Distract [foe] for the next attack against it. */
 fun helpAttackOption(foe: ActorId) = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")
 
-/** Help [ally] with its next check. */
-fun helpCheckOption(ally: ActorId) = Option(Option.Id("tactic:help|${ally.value}"), "Help ${ally.value} with a check")
-
 /** Make the dying [ally] Stable. */
 fun stabiliseOption(ally: ActorId) =
     Option(Option.Id("tactic:help|${ally.value}"), "Stabilize ${ally.value} (Medicine, DC 10)")

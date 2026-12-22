@@ -87,7 +87,6 @@ goodberry: true
 heat-metal: true
 hideous-laughter: true
 hypnotic-pattern: true
-imprisonment: true
 irresistible-dance: true
 lesser-restoration: true
 locate-creature: true
