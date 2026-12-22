@@ -96,6 +96,7 @@ private fun aGoblinWarriorWith(
     creatureType: CreatureType? = CreatureType.Fey,
     saves: Set<Ability> = emptySet(),
     stabilizes: Boolean = false,
+    immuneToExhaustion: Boolean = false,
 ) = Monster(
     15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)), stabilizes = stabilizes)),
@@ -107,13 +108,14 @@ private fun aGoblinWarriorWith(
     bonusTactics = emptySet(),
     creatureType = creatureType,
     saves = saves,
+    immuneToExhaustion = immuneToExhaustion,
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
 
 private val SLASHING = setOf(DamageType.Slashing)
 
-/** Goblin warriors made up with defences, other damage or no creature type, under their test ids. */
+/** Goblin warriors made up with defences, other damage, no creature type or immunity to Exhaustion, under their test ids. */
 val MADE_UP_GOBLINS = mapOf(
     "two-part" to aGoblinWarriorWith(
         damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Poison)),
@@ -138,6 +140,7 @@ val MADE_UP_GOBLINS = mapOf(
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
     "undead" to aGoblinWarriorWith(creatureType = CreatureType.Undead),
+    "tireless" to aGoblinWarriorWith(immuneToExhaustion = true),
     "radiant-or-slashing" to aGoblinWarriorWith(
         damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
     ),

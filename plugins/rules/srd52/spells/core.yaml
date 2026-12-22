@@ -9846,8 +9846,6 @@
       edges:
         - creatureTypes:
             - elf
-            - construct
-            - undead
           roll: succeed
         - immuneTo: exhaustion
           roll: succeed

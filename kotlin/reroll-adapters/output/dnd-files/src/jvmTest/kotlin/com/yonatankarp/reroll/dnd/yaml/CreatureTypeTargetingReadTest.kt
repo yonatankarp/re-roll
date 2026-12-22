@@ -6,7 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A spell that strikes only creatures of some types (`creatureTypes`), as Hold Person's Humanoid, plays where it picks
-// creatures of a side: it strikes those types alone. In an area the types are still told.
+// creatures of a side: it strikes those types alone. In an area the types are still told; a type the rules don't know,
+// or none, refuses the content.
 
 /** A level 1 spell held for a minute whose Wisdom save's failure paralyzes, aimed by [targeting]. */
 private fun aHoldAimedBy(targeting: String): SpellEntry = aSpellWith(
@@ -62,5 +63,26 @@ class CreatureTypeTargetingReadTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell at creatures of a type the rules do not know or of no type is refused`() {
+        // Given
+        val rows = mapOf(
+            "an unknown type" to "[dragonkin]",
+            "no type" to "[]",
+        )
+        val expected = rows.mapValues { true }
+
+        // When
+        val actual = rows.eachRead { types ->
+            toldOfASpellWith(
+                "level: 1, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: enemy, creatureTypes: $types }, " +
+                    "resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: paralyzed }] } }",
+            ).any { "creatureTypes" in it }
+        }
+
+        // Then
+        assertRows(expected, actual)
     }
 }

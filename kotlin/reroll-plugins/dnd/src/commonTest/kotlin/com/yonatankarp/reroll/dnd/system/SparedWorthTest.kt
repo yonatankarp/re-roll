@@ -13,9 +13,9 @@ import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The party's judge counts nothing for an affliction its target is spared: Sleep at a lone undead goblin, and a made-up
-// hold that spares the undead at one, are worth nothing, as is a hold sparing those immune to Exhaustion at one that is.
-// The wizard companion on 5,5, the goblin 20 feet north on 5,1, the fighter player far off on 20,20.
+// The party's judge counts nothing for an affliction its target is spared: Sleep at a lone goblin immune to Exhaustion,
+// and a made-up hold that spares the undead at one, are worth nothing, as is a hold sparing those immune to Exhaustion
+// at one that is. The wizard companion on 5,5, the goblin 20 feet north on 5,1, the fighter player far off on 20,20.
 
 private val G1 = goblinNumbered(1)
 
@@ -43,10 +43,10 @@ private fun anUndeadGoblin() = aGoblin(G1, statBlock = UNDEAD_SWORDSMAN) to Squa
 
 class SparedWorthTest {
     @Test
-    fun `sleep at a lone undead goblin is worth nothing`() {
+    fun `sleep at a lone goblin immune to exhaustion is worth nothing`() {
         // Given
         val wizard = aCompanion(pregen = SRD_WIZARD, build = wizardPregen(1).built())
-        val fight = theCompanionAmong(wizard, anUndeadGoblin())
+        val fight = theCompanionAmong(wizard, aGoblin(G1, statBlock = TIRELESS_SWORDSMAN) to Square(5, 1))
         val expected = 0.0
 
         // When

@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -261,7 +260,8 @@ val ENTANGLE = Spell(
 
 /**
  * Level 1, 60 feet: every foe in a sphere of 5 feet makes a Wisdom save or is Incapacitated, then Unconscious on a
- * second failure, while its caster concentrates, a minute at most; constructs, undead and elves succeed without a roll.
+ * second failure, while its caster concentrates, a minute at most; elves and those immune to Exhaustion succeed without
+ * a roll.
  */
 val SLEEP = Spell(
     spellId("sleep"), Spell.Level.of(1), 60,
@@ -269,7 +269,7 @@ val SLEEP = Spell(
         Ability.Wisdom,
         Spell.Resolution.Save.OnFail.Afflicts(
             listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
-            sparedTypes = setOf(CreatureType.Construct, CreatureType.Undead), sparedPeoples = setOf("elf"), sparesExhaustionImmune = true,
+            sparedPeoples = setOf("elf"), sparesExhaustionImmune = true,
         ),
         Spell.Resolution.Save.Sphere(5),
     ),

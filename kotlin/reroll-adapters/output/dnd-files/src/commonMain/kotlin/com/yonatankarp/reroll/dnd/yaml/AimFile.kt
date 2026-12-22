@@ -83,7 +83,7 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val near = optional("within", Values.whole(least = TOUCH))
     val eachOther = optional("withinEachOther", Values.whole(least = TOUCH))
     val kept = near?.let(Spell.Resolution.Save.Together::NearTheFirst) ?: eachOther?.let(Spell.Resolution.Save.Together::WithinEachOther)
-    // Only creatures of these types, as Hold Person's Humanoid.
+    // Only creatures of these types, as Hold Person's Humanoid; a type the rules don't know refuses the content.
     val types = optional("creatureTypes", Values.list(Values.oneOf(Words.creatureTypes), atLeastOne = true))
     // One way of keeping them together, for foes alone.
     val apart = tells {
@@ -94,8 +94,7 @@ private val CREATURES: Reads<Aim> = Keys.map {
         notPlayed(*KnownKeys.creatures.without("within", "withinEachOther", "creatureTypes"))
         notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
     }
-    val typed = types != null || !has("creatureTypes")
-    if (count != null && feet != null && side != null && !other && !apart && typed) {
+    if (count != null && feet != null && side != null && !other && !apart) {
         Aim.Creatures(count, side, feet, kept, types.orEmpty().toSet())
     } else {
         null
