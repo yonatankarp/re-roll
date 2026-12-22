@@ -16,8 +16,13 @@ classDiagram
     class `Checked.Passed` {
         +encoding: Value
     }
+    class `Checked.Problem` {
+        <<data>>
+        +message: String
+        +path: String
+    }
     class `Checked.Rejected` {
-        +problems: List#lt;String#gt;
+        +problems: List#lt;Checked.Problem#gt;
     }
     class `DraftFile` {
         +entry: Value
@@ -144,6 +149,7 @@ classDiagram
     `Verdict` <|.. `Verdict.Passed`
     `Verdict` <|.. `Verdict.Problem`
     `Verdict` <|.. `Verdict.Unreadable`
+    `Checked.Rejected` --> `Checked.Problem` : problems
     `DraftFile` --> `DraftStatus` : status
     `ImportSystem` --> `HtmlParser` : parsers
     `ImportSystem` --> `ImportKind` : importKinds

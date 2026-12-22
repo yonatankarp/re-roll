@@ -43,7 +43,7 @@ private object ScrollKind : ImportKind<ScrollSource> {
         if ((encoding as? Value.Mapping)?.get("power") is Value.Number) {
             Checked.Passed(encoding)
         } else {
-            Checked.Rejected(listOf("A power must be a number.", "A scroll needs its power."))
+            Checked.Rejected(listOf("A power must be a number.", "A scroll needs its power.").map(Checked::Problem))
         }
 
     // A model is asked a scroll's power; a power of more than nothing is reviewed, a verdict of `{ok: true}` passing it

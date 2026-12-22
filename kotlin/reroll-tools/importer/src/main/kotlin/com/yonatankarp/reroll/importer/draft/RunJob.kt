@@ -25,7 +25,7 @@ fun runJob(job: ModelJob, client: ModelClient, seed: Int, temperature: Double): 
             when (val checked = jsonValue(response.text)?.let(job.validate)) {
                 null -> found += "The answer was not valid JSON."
                 // A check's problem is told after where in the answer it is, which a check against the text leaves empty.
-                is Checked.Rejected -> found += checked.problems.map { ": $it" }
+                is Checked.Rejected -> found += checked.problems.map { "${it.path}: ${it.message}" }
                 is Checked.Passed -> passed = checked.encoding
             }
         }

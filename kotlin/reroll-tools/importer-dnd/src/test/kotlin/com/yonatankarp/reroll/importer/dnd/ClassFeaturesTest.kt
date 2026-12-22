@@ -180,6 +180,9 @@ class ClassFeaturesTest {
             "druid-circle-of-soot-soot-sight",
             "druid-circle-of-soot-soot-step",
             "druid-circle-of-soot-soot-storm",
+            "monk-way-of-cinders-cinder-step",
+            "monk-way-of-cinders-cinder-fist",
+            "monk-way-of-cinders-cinder-calm",
         )
         val expected = ClassesPage.expected("ember-options", "features", slugs)
 

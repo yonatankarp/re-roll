@@ -142,6 +142,7 @@ class SubclassesTest {
         val slugs = listOf(
             "druid-circle-of-smolder",
             "druid-circle-of-soot",
+            "monk-way-of-cinders",
         )
         val expected = ClassesPage.expected("ember-options", "subclasses-no-ids", slugs)
 

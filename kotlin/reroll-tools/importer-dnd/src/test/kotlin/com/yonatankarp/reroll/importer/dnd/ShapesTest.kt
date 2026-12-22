@@ -11,7 +11,7 @@ class ShapesTest {
     private val ashwolf = listOf(
         "Ashwolf", "Speed 30 ft., 40 ft. (Wolf Form Only), Climb 20 ft. (Hybrid Form Only)", "Traits",
         "Shape-Shift. The ashwolf shape-shifts into a Large wolf-humanoid hybrid or a Medium wolf, or it returns to its true humanoid form. Apart from its size and Speed, its statistics stay the same in every form.",
-        "Actions", "Multiattack (Humanoid or Hybrid Form Only). The ashwolf makes two attacks.", "Bite (Wolf or Hybrid Form Only). Melee Attack Roll: +4.",
+        "Actions", "Multiattack (Humanoid or Hybrid Form Only). The ashwolf makes two attacks.", "Bite (Wolf or Hybrid Form Only). Melee Attack Roll: +7.",
     )
     private val witch = listOf(
         "Cinder Witch", "Speed 30 ft., Fly 60 ft.", "Bonus Actions",

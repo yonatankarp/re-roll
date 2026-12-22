@@ -28,7 +28,7 @@ Duplicate names skipped: Ember-Dart
 - **Keen Checks:** unknown class dropped: Bard; mechanics rejected: A bonus to ability checks can't be encoded yet.
 - **Short Boon:** unknown class dropped: Bard; mechanics rejected: A bonus must last as long as the spell.
 - **Null Mist:** unknown class dropped: Druid
-- **Extra Key:** mechanics rejected: Unrecognized key: "note"
+- **Extra Key:** mechanics rejected: Unrecognized key: "spare" Unrecognized key: "note"
 - **Hand Fire:** mechanics written by hand
 - **Hand Text:** mechanics rejected: Mechanics written by hand must play, so automation can't be text. Mechanics need an activation, or why the spell needs none.
 - **Hand Dice:** mechanics rejected: The dice 4d6 don't appear in the spell's text.

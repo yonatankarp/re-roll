@@ -593,6 +593,7 @@
   },
   "extra-key": {
     "encoding": {
+      "spare": 1,
       "targeting": {
         "creatures": 1,
         "range": 60,

@@ -296,11 +296,15 @@
     "finishReason": "stop"
   },
   {
-    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
     "finishReason": "stop"
   },
   {
-    "text": "{\"differences\":[]}",
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
     "finishReason": "stop"
   },
   {

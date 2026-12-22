@@ -1,7 +1,7 @@
 sourceHash: 11fa28f20d6035a2248f39a98542d8e5
 status: textOnly
 notes:
-  - 'mechanics rejected: Unrecognized key: "note"'
+  - 'mechanics rejected: Unrecognized key: "spare" Unrecognized key: "note"'
 entry:
   id: ember-spells:spell/extra-key
   name: Extra Key

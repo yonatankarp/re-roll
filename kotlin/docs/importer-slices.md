@@ -553,7 +553,11 @@ Deliberate differences:
 
 - **A rejected answer's problems carry no path, only its colon.** The oracle told each schema issue after its path (`encoding: …`) and
   each check against the text after an empty one (`: The dice …`). The port tells every problem after `: `, so the
-  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes;
+  checks against the text, the ones met in practice, read as the oracle's in the retry's prompt and the draft's notes,
+  except a key the format does not have inside the encoding, told after its path as the oracle told it (`encoding:
+  Unrecognized key: "spare"`; a problem carries the path of the part it is about, `Checked.Problem`, which
+  `draft --encodings` and `draft --check` leave out, as the oracle's import and the books skill's check told only the
+  message);
   where the reader refuses an answer its words differ from the schema library's, as in slice 23, though each is told at
   its place in the model's format (`: encoding.…: …`, where the oracle's had no colon before the path). Dice the
   reader refuses (`1d7`, `99d99`, which the oracle's schema took) are told as dice the text does not write, as the
@@ -1307,8 +1311,12 @@ The fixtures that had to repeat those sentences (`oneoffs/`, `reactions/entries.
 read the same, and a few book names in them (a feat, two spells, three monster traits) are made-up ones. Every Kotlin
 read is unchanged but the renamed names and the rewritten text echoed in `monsters/ember-bestiary.*` and `shapes.json`.
 Where an expected read came from the oracle, the frozen TypeScript, still keyed on the book's words, may read the new
-wording otherwise; the expected value stays the Kotlin read. The oracle scripts under `oracle/` are not edited, so
-`printings.ts` and `shapes.ts` still name the old inputs.
+wording otherwise; the expected value stays the Kotlin read. The oracle scripts under `oracle/` (written for the
+port, not the frozen TypeScript) name the same made-up inputs: `printings.ts` the made-up spell, and `shapes.ts` the
+fixture's form labels, the ashwolf's rewritten sentence and an attack bonus that no book prints with that label. Run
+again, both print the committed reads byte for byte (`shapes.json`, `monsters/printings.json`). An 8-word shingle scan
+of the 27 scripts' strings and comments against the books' `sources/` and `library/` (the SRD left out, the PDFs and
+pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose shingles the SRD 5.2.1 also prints.
 
 ## Next
 
