@@ -9325,8 +9325,8 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
     and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
     stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
     needs a rider condition rather than this key.
-  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
-    don't play; no spell or feature written for allies needs it yet.
+  - `notSelf`: now plays (#345, below). The unicorn's Blessing and the pirate admiral's Rally are still a stat block's
+    healing and Advantage, which don't play.
 
 **RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
 (queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
@@ -10612,6 +10612,28 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## #345 notSelf plays
+
+`notSelf: true` on a targeting of creatures means the user is never a target: "another creature" as printed.
+
+- **Rule.** `Feature.Activation.Reach.Ally` and `BloodiedAllies` carry `notSelf` (default false). `alliesReached`
+  leaves the user out with it, so the offer, the pick (`FeaturePicking`) and the bot (`FeatureWorth`) never see the
+  user; with no one else in reach no choice is offered. Spells: `Spell.Side.OtherAllies` (the caster's side without the
+  caster) in `onSide`, which `AimFile` reads for `side: ally` with `notSelf: true`. With several targets only the user
+  is excluded.
+- **Readers.** `ReachFile` and `AimFile` read `notSelf` as true or false (anything else is refused, naming the key);
+  `notSelf` left `KnownKeys.creaturesWhenTrue`, so it is no longer told. Stat-block actions read it too, though a
+  stat block's healing (unicorn's Blessing, pirate admiral's Rally) still doesn't play.
+- **srd52 audited.** `notSelf: true` on Bardic Inspiration, Divine Spark's heal (Channel Divinity), Step of the Wind's
+  carrying activation (Heightened Focus) and Warding Bond. Lay on Hands, Restoring Touch, Preserve Life and Healing
+  Touch (companion) stay without it, their wording allowing the user.
+- **Tests.** `NotSelfReachTest`, `NotSelfReadTest`, `ShippedNotSelfTest`; `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` no longer offer or pick a cleric's spark on itself.
+- **Owed (books session):** private entries whose ally targeting is printed as "another creature" and need
+  `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
+  `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
+  `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
 ## Tools
 
