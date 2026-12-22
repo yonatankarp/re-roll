@@ -8770,13 +8770,15 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
     dawn save is made after each Long Rest.
   - ~~An attack's extra damage (a favor, a mark), dealt apart from its own, sets laughter off again~~: fixed in
     validation, one hit (`struck` in `Hit.kt`) sets off one fit of laughter at most, after all its parts are dealt.
-- Validation (round 2): 56 planted bugs and a control over the slice and the owner's decisions; 51 killed, the control
+- Validation (round 2): 55 planted bugs and a control over the slice and the owner's decisions; 51 killed, the control
   surviving. Four left are equivalent in play: a laughter's own Psychic damage set to laugh (it never laughs at its own
   type), the hit's guard on no damage and the rest's party-side guard (only party characters catch a disease, and a
   character always takes at least 1 of a hit's damage), and the contagion's malformed save accepted (it is told at its
   place, which refuses the content anyway). Tests added: one hit with a mark laughs once (`DiseaseLaughterTest`), a
   success with no Exhaustion takes none away (`DiseaseFightTest`), a contagion's save written wrong is told
   (`ContagionReadTest`).
+  Full check at the validation's head: exit 0, 11581 tests from fresh result files, 4 skipped, 0 failed (dnd 5180,
+  dnd-files 1170, dnd-view 316).
   - A disease does not spread from one member to another (the SRD's "Spreading the Contagion"), and Cackle Fever's
     year of immunity is not kept: weaker than printed.
   - The oracle halves only the player's Hit Dice; Kotlin halves the companions' too, as Sewer Plague prints.
