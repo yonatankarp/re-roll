@@ -2,14 +2,16 @@ package com.yonatankarp.reroll.dnd.disease
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * A disease as the rules play it: the kinds of creature that catch it ([catchers], any when null) but those of the
  * [immuneSpecies], the save that keeps a creature exposed to it from catching it ([caught], none when it is caught
- * outright), the Long Rests its symptoms take to set in ([onsetRests]), its [symptoms], and the save that fights it off
- * after each Long Rest once they have ([fight]), none when nothing but magic ends it.
+ * outright), the Long Rests its symptoms take to set in ([onsetRests]), or the dice rolled for them as it is caught
+ * ([onsetDice]), its [symptoms], and the save that fights it off after each Long Rest once they have ([fight]), none when
+ * nothing but magic ends it.
  */
 data class Disease(
     val id: ContentId,
@@ -19,6 +21,7 @@ data class Disease(
     val onsetRests: Int,
     val symptoms: Symptoms,
     val fight: Fight?,
+    val onsetDice: DiceExpression? = null,
 ) {
     init {
         require(onsetRests >= 0) { "Symptoms set in after 0 Long Rests or more, not $onsetRests" }

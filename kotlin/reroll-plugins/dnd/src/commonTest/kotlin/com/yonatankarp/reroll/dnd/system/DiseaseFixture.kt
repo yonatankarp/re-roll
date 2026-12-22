@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -49,11 +50,14 @@ val BONE_ACHE = Disease(aDisease("bone-ache"), setOf(Monster.CreatureType.Beast)
 /** Anyone's, caught outright with two levels of Exhaustion at once. */
 val SURE_THING = Disease(aDisease("sure-thing"), null, emptySet(), null, 0, Disease.Symptoms(exhaustion = 2), null)
 
+/** As [FILTH_FEVER], but its symptoms 1d4 Long Rests away, rolled as it is caught. */
+val SLOW_FEVER = FILTH_FEVER.copy(id = aDisease("slow-fever"), onsetDice = DiceExpression.of("1d4"))
+
 val RULEBOOK_WITH_DISEASES: Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
         SrdItems.catalogue,
-        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING).associateBy { it.id },
+        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING, SLOW_FEVER).associateBy { it.id },
     )
 ) {
     is Rulebook.Result.Built -> result.rulebook

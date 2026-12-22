@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -52,6 +53,18 @@ class DiseasesTest {
                 "symptoms: { exhaustion: 1, blinded: true, halfHitDice: true }, " +
                 "fight: { ability: con, dc: 13, failExhaustion: true, successLessens: true, cureAt: 3, streak: true, cureAtZero: true }",
         ).disease
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a disease's onset may be dice, rolled as it is caught`() {
+        // Given
+        val expected = Disease(AN_ID, null, emptySet(), null, 0, Disease.Symptoms(), null, DiceExpression.of("1d4"))
+
+        // When
+        val actual = diseaseOf("onsetDice: 1d4").disease
 
         // Then
         assertEquals(expected, actual)

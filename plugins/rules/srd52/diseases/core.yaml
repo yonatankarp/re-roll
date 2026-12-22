@@ -1,6 +1,6 @@
 # The example contagions of the SRD 5.2.1 Gameplay Toolbox, as printed, with what the rules play of each: the
 # creatures that catch it, its save to catch it, the Long Rests before its symptoms, its symptoms and the save that
-# fights it off. The days before the symptoms are played as the next Long Rest.
+# fights it off. The days before the symptoms are played as as many Long Rests, rolled as it is caught.
 - id: srd52:disease/cackle-fever
   name: Cackle Fever
   source: System Reference Document 5.2
@@ -8,7 +8,7 @@
   creatureTypes: [humanoid]
   immuneSpecies: [gnome]
   catch: { ability: con, dc: 10 }
-  onsetRests: 1
+  onsetDice: 1d4
   symptoms:
     exhaustion: 1
     holdsExhaustion: true
@@ -30,7 +30,7 @@
   automation: partial
   creatureTypes: [humanoid]
   catch: { ability: con, dc: 11 }
-  onsetRests: 1
+  onsetDice: 1d4
   symptoms:
     exhaustion: 1
     halfHitDice: true

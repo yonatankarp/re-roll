@@ -15,13 +15,13 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Diseases: caught on exposure, their symptoms setting in after as many Long Rests as they take, then fought off with a
 // save after each Long Rest.
-// shortcut: the days a disease takes pass as Long Rests, so its 1d4 days are its Long Rests to onset and its dawn saves
+// shortcut: the days a disease takes pass as Long Rests, so its 1d4 days are 1d4 Long Rests to onset and its dawn saves
 // come after each Long Rest; it does not spread from one member of the party to another. Upgrade with a clock of days.
 
 /**
  * The party's living characters, or the player's alone, exposed to [contagion]'s disease, in the order they joined: each
- * that can catch it makes its save, if it has one, and on a failure catches it, its symptoms setting in at once when it
- * takes no Long Rest to.
+ * that can catch it makes its save, if it has one, and on a failure catches it, the Long Rests to its symptoms rolled
+ * where the disease rolls them, its symptoms setting in at once when it takes no Long Rest to.
  */
 internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val disease = rulebook.diseaseNamed(contagion.disease)
@@ -33,7 +33,7 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
             val save = disease.caught?.let { member.rollSave(it.ability, it.dc, rulebook, dice) }
             val rolled = listOfNotNull(save?.rolled).map { Occurrence.Own(it) }
             if (save?.saved == true) return@flatMap rolled
-            val infection = Actor.Infection(disease.id, disease.onsetRests)
+            val infection = Actor.Infection(disease.id, disease.onsetDice?.roll(dice, 1) ?: disease.onsetRests)
             val symptoms = if (infection.onset == 0) member.symptomsOf(disease) else emptyList()
             rolled + Occurrence.Own(DndEvent.DiseaseCaught(member.id, infection)) + symptoms
         }

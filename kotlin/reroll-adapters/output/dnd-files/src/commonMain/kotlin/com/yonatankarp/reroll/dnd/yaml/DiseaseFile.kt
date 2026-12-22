@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A disease read from its file: the kinds of creature that catch it and the species immune to it, the save that keeps
- * one from catching it, the Long Rests its symptoms take, its symptoms and the save that fights it off. Its name,
+ * one from catching it, the Long Rests its symptoms take or the dice rolled for them, its symptoms and the save that fights it off. Its name,
  * source, page, rules text and how much of it the rules play are checked and not kept. The magic that cures it is told:
  * the rules do not play a spell ending a disease yet. An older edition's disease that reprints another is reference
  * text: told whole, by its reprint, and not played, since the game plays the edition it reprints in.
@@ -33,16 +33,17 @@ internal fun readDisease(item: Yaml): Decoded<DndEntry> = Keys.entry(item) {
     val catchers = optional("creatureTypes", Values.list(Values.oneOf(Words.creatureTypes)))
     val immune = optional("immuneSpecies", Values.list(Values.words)) ?: emptyList<String>().takeUnless { has("immuneSpecies") }
     val caught = optional("catch", SAVE)
+    val onsetDice = optional("onsetDice", DICE)
     val onset = optional("onsetRests", Values.whole(least = 0)) ?: 0.takeUnless { has("onsetRests") }
     val symptoms = optional("symptoms", SYMPTOMS) ?: Disease.Symptoms().takeUnless { has("symptoms") }
     val fight = optional("fight", FIGHT)
     notPlayedWhenTrue("cureSpells")
     val wellWritten = (catchers != null || !has("creatureTypes")) && (caught != null || !has("catch")) &&
-        (fight != null || !has("fight"))
+        (fight != null || !has("fight")) && (onsetDice != null || !has("onsetDice"))
     if (id != null && name != null && source != null && text != null && immune != null && onset != null &&
         symptoms != null && wellWritten
     ) {
-        DiseaseEntry(id, replaces, name, Disease(id, catchers?.toSet(), immune.toSet(), caught, onset, symptoms, fight))
+        DiseaseEntry(id, replaces, name, Disease(id, catchers?.toSet(), immune.toSet(), caught, onset, symptoms, fight, onsetDice))
     } else {
         null
     }

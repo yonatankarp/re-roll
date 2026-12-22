@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -15,13 +16,16 @@ private fun srd(name: String) = requireNotNull(ContentId.parse("srd52:disease/$n
 
 private val HUMANOIDS = setOf(Monster.CreatureType.Humanoid)
 
-// The SRD 5.2.1's example contagions as srd52 ships them, each as printed, its 1d4 days played as the next Long Rest.
+// The SRD 5.2.1's example contagions as srd52 ships them, each as printed, its 1d4 days played as 1d4 Long Rests.
+
+private val D4 = DiceExpression.of("1d4")
 class SrdDiseasesTest {
     @Test
     fun `Cackle Fever spares gnomes, is caught on a DC 10 Constitution save, tires, and ends after three DC 13 successes`() {
         // Given
         val expected = Disease(
-            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 1, Disease.Symptoms(exhaustion = 1), Disease.Fight(con(13), cureAt = 3),
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 0, Disease.Symptoms(exhaustion = 1), Disease.Fight(con(13), cureAt = 3),
+            onsetDice = D4,
         )
 
         // When
@@ -35,8 +39,8 @@ class SrdDiseasesTest {
     fun `Sewer Plague is caught on a DC 11 save, tires and halves Hit Dice, and each DC 11 save tires or rests until no Exhaustion is left`() {
         // Given
         val expected = Disease(
-            srd("sewer-plague"), HUMANOIDS, emptySet(), con(11), 1, Disease.Symptoms(exhaustion = 1, halfHitDice = true),
-            Disease.Fight(con(11), failExhaustion = true, successLessens = true, cureAtZero = true),
+            srd("sewer-plague"), HUMANOIDS, emptySet(), con(11), 0, Disease.Symptoms(exhaustion = 1, halfHitDice = true),
+            Disease.Fight(con(11), failExhaustion = true, successLessens = true, cureAtZero = true), onsetDice = D4,
         )
 
         // When

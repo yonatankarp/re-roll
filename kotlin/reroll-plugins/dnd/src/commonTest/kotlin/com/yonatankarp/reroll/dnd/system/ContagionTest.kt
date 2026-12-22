@@ -53,6 +53,19 @@ class ContagionTest {
     }
 
     @Test
+    fun `a disease that rolls its onset rolls the Long Rests to its symptoms after the failed save, none for one that saves`() {
+        // Given
+        val party = theParty()
+        val expected = listOf(conSave(PLAYER, 5, 9, 11), caught(PLAYER, SLOW_FEVER, 3), conSave(ALLY, 12, 14, 11)) to emptyList<Int>()
+
+        // When
+        val actual = party.exposed(SLOW_FEVER, 5, 3, 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `one exposing the player alone spares the rogue, and a disease that sets in at once blinds until cured`() {
         // Given
         val party = theParty()
