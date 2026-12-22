@@ -14,7 +14,8 @@ import kotlin.jvm.JvmInline
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]).
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), and whether it strikes only creatures its
+ * caster can see ([seen]), as one aimed at "a creature you can see" does.
  */
 class Spell(
     override val id: Id,
@@ -23,6 +24,7 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    val seen: Boolean = false,
 ) : ListedSpell {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
@@ -109,8 +111,11 @@ class Spell(
      */
     enum class CastingTime { Action, BonusAction, Reaction }
 
-    /** Which side of the caster a spell strikes, or the caster alone. */
-    enum class Side { Foes, Allies, Itself }
+    /**
+     * Which side of the caster a spell strikes, or the caster alone. [OtherAllies] is the caster's own side without
+     * the caster, as "another creature" is printed.
+     */
+    enum class Side { Foes, Allies, OtherAllies, Itself }
 
     /** What a spell strikes. */
     sealed interface Targets {

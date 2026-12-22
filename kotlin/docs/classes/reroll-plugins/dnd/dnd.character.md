@@ -370,12 +370,15 @@ classDiagram
     }
     class `Species` {
         +choices: List#lt;OriginChoice#gt;
+        +creatureType: Monster.CreatureType?
         +id: ContentId
+        +size: Size?
         +speed: Int
         +traits: List#lt;Feature#gt;
     }
     class `Subclass` {
         value Id(id: ContentId)
+        +edition2014: Boolean
         +featuresTo(level: Level) List#lt;Feature#gt;
         +id: Subclass.Id
         +name: String

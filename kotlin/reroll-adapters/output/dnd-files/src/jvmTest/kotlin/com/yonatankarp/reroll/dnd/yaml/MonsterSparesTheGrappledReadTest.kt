@@ -6,8 +6,8 @@ import kotlin.test.assertEquals
 
 // A stat block's attack printed not to target the creature its monster grapples (`notGrappledByUser` on its
 // targeting), as a giant crocodile's Tail spares the one its Bite holds: it plays, sparing that one. Reaching only
-// creatures in the monster's own space (`inOwnSpace`), as a swarm's, and not the monster itself (`notSelf`), as a
-// unicorn's Blessing, are read and told, and the action left out.
+// creatures in the monster's own space (`inOwnSpace`), as a swarm's, is read and told, and the action left out. Not
+// the monster itself (`notSelf`) plays (#345), though a unicorn's Blessing is still left out for its healing.
 
 /** What is told of a claw whose targeting also writes [keys], and whether each action that plays spares the grappled. */
 private fun aClawTargeting(keys: String): Pair<List<NotPlayedYet>, List<Boolean>> =
@@ -66,9 +66,9 @@ class MonsterSparesTheGrappledReadTest {
     }
 
     @Test
-    fun `a healing of a creature other than its monster is told by its key and its kind`() {
+    fun `a healing of a creature other than its monster is told by its kind and its targeting`() {
         // Given
-        val expected = listOf("activation.targeting.notSelf", "activation.resolution")
+        val expected = listOf("activation.resolution", "activation.targeting")
 
         // When
         val actual = aMonsterWith(

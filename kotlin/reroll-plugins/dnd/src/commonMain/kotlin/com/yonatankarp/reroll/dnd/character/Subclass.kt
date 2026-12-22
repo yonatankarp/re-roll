@@ -7,9 +7,10 @@ import kotlin.jvm.JvmInline
 
 /**
  * A class's subclass, as far as the rules read it: its [name] and the features it grants at levels of its class, in
- * the order listed. Its [id] names it: two with the same id are the same subclass.
+ * the order listed. Its [id] names it: two with the same id are the same subclass. Whether it is printed for the 2014
+ * rules ([edition2014]) is kept to be read, and plays nothing yet.
  */
-class Subclass(val id: Id, val name: String, grants: Map<Level, List<Feature>>) {
+class Subclass(val id: Id, val name: String, grants: Map<Level, List<Feature>>, val edition2014: Boolean = false) {
     private val grants: Map<Level, List<Feature>> = grants.mapValues { (_, features) -> features.toList() }
 
     /** The features granted at [level] of the class and below, in the order the subclass lists them. */

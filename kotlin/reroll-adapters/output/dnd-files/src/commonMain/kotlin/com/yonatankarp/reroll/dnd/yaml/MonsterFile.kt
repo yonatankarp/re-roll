@@ -14,10 +14,9 @@ import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
-// The sizes the rules play as they play a Medium creature among Medium ones, and those they do not play yet: a Tiny,
-// Huge or Gargantuan creature is moved through, shoved and dragged otherwise.
-private val PLAYED_SIZES = Words.sizes.slice(Words.sizes.indexOf("small")..Words.sizes.indexOf("large")).associateWith { }
-private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
+// A stat block's size is kept to be read, and a Tiny, Huge or Gargantuan one told as well: every size plays as Medium
+// among Medium ones, so such a creature is moved through, shoved and dragged as one (#238 D40).
+private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
 
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
@@ -25,7 +24,7 @@ private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
  * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, Multiattack, actions, the
  * Rampage it prints ([rampageOf]) and printed text. A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
- * Its other speeds, a size the rules do not play, its features, shapes, legendary and lair actions, and every passive
+ * Its other speeds and its size are kept to be read, and play nothing yet, a size the rules do not play told as well. Its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
@@ -37,8 +36,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val armorClass = required("ac", Values.whole())
     val hp = required("hp", Values.whole(least = 1))
     val speed = required("speed", Values.whole())
-    optional("speeds", SPEEDS)
-    optional("size", Values.oneOf(PLAYED_SIZES, UNPLAYED_SIZES))
+    val speeds = optional("speeds", SPEEDS).orEmpty()
+    val size = optional("size", SIZE)
     val abilities = required("abilities", ABILITY_SCORES)
     val proficiency = required("proficiency", Values.whole())
     val saves = optional("saves", Values.list(Values.oneOf(Words.abilities))).orEmpty()
@@ -71,6 +70,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
             rampage = rampage,
+            speeds = speeds,
+            size = size,
         )
         MonsterEntry(id, replaces, name, monster)
     } else {
@@ -85,14 +86,17 @@ private val SHAPE: Reads<Unit> = Keys.map {
     leaveTheRest()
 }
 
-// A walking speed is the stat block's own; its other speeds are not played yet.
-private val SPEEDS: Reads<Unit> = Keys.map {
+// A walking speed is the stat block's own; its other speeds are kept to be read. shortcut: a creature moves only by
+// walking, so a flier, swimmer, climber or burrower moves as a walker; upgrade with #238 D40.
+private val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
     required("walk", Values.whole())
-    notPlayed("fly", "swim", "climb", "burrow")
+    Monster.Movement.entries.mapNotNull { movement ->
+        optional(movement.name.lowercase(), Values.whole())?.let { movement to it }
+    }.toMap()
 }
 
 // A creature type, written in any case.
-private val CREATURE_TYPE: Reads<Monster.CreatureType> = { value, at, found ->
+internal val CREATURE_TYPE: Reads<Monster.CreatureType> = { value, at, found ->
     Values.text(value, at, found)?.let { written ->
         Words.creatureTypes[written.lowercase()]
             ?: null.also { found.flaws += Flaw(at, Problem.NotOneOf(Words.creatureTypes.keys.toList())) }

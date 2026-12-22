@@ -9325,8 +9325,8 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
     and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
     stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
     needs a rider condition rather than this key.
-  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
-    don't play; no spell or feature written for allies needs it yet.
+  - `notSelf`: now plays (#345, below). The unicorn's Blessing and the pirate admiral's Rally are still a stat block's
+    healing and Advantage, which don't play.
 
 **RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
 (queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
@@ -9801,6 +9801,113 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   `MonsterNoCriticalReadTest` (4: the key read and told nothing, kept with the damage it deals while not Bloodied, its
   absence, the srd52 avatar).
 
+**#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
+(queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
+`system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
+(`AimFile.kt`, `SpellMaking.kt`), and the key `targeting.seen` on srd52 spells; no engine, kernel, content-yaml, view,
+save, book data or importer change.
+- Rule (SRD 5.2.1, the spells' own targeting wording; "Invisible": "Concealed. You aren't affected by any effect that
+  requires its target to be seen unless the effect's creator can somehow see you"; "Blinded": "Can't See";
+  "Blindsight"): a spell whose text aims it at creatures "you can see" is offered, picked for and judged (`inReachOf`,
+  the one door every spell's targets go through: the turn's offers, the player's picks, the rules' picks, kept-together
+  firsts, a mark's move, a Spell Scroll read, the bot's worth) only at creatures its caster sees itself: not Blinded to
+  them (unless its Blindsight reaches), not kept from them by Invisible (a creature that hid is Invisible; Blindsight or
+  Truesight reaching sees it), and on a square it sees by the light with its own senses (Darkness only by its own
+  Darkvision, Blindsight or Truesight). Range and Total Cover are asked as before. Before: only the side's knowledge was
+  asked (`foeOf`), which is every foe with no fog and the whole party's sight in fog, so a hidden monster, a foe only an
+  ally's Darkvision saw, or anyone at all for a Blinded caster could be chosen (stronger than printed). Allies too: an
+  Invisible ally is no longer offered Healing Word; the caster itself is, while it can see.
+- Spells without that wording keep their targets: a spell attack (Guiding Bolt) still goes at a hidden foe, with
+  Disadvantage for an unseen target as every attack roll has (`EdgeRule.TargetInvisible`, `TargetInTheDark`,
+  `AttackerBlinded`); Bless, Cure Wounds, Inflict Wounds and the like are offered as before, Blinded or not.
+- Where "see" is read: a data field, the targeting's `seen: true` (false when unwritten), read with the chosen creatures
+  (`Aim.Creatures`) and with a sphere of foes of the caster's choice (`Aim.Area`) and carried to `Spell.seen`; any other
+  area ignores it. It is a Kotlin-only key, as #324's `notSelf` and `inOwnSpace` are (the TypeScript check-pack reports
+  it as unrecognised; no gate runs that on srd52). The coordinator ruled it a data field over reading the spell's prose
+  at load, which the first commit did. srd52 writes it on 52 spells, from the validator's hand census against the SRD:
+  animal-friendship, animal-shapes, bane, banishment, befuddlement, blight, blindness-deafness, chain-lightning,
+  charm-monster, charm-person, command, disintegrate, dissonant-whispers, dominate-beast, dominate-monster,
+  dominate-person, enlarge-reduce, eyebite, finger-of-death, flesh-to-stone, harm, haste, heal, healing-word,
+  heat-metal, hex, hideous-laughter, hold-monster, hold-person, hunter-s-mark, imprisonment, irresistible-dance,
+  levitate, magic-jar, magic-missile, mass-heal, mass-healing-word, mass-suggestion, maze, mind-spike, modify-memory,
+  phantasmal-force, phantasmal-killer, polymorph, power-word-heal, power-word-kill, power-word-stun, sacred-flame,
+  seeming, suggestion, telekinesis, true-polymorph (on the activation's targeting; Hex's and Hunter's Mark's moves too,
+  which must aim as the cast does). Vicious Mockery is not among them: its target is one that "can see or hear you".
+  Book spells stay unflagged until the books session writes the key, so they play as before #335 (not stronger than main
+  today).
+- Monsters: their spellcasting plays as stat-block actions, not `Spell`s, so it has no `seen` and is unchanged; a
+  creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
+  target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
+  print "a creature it can see" are Owed below.
+- Tests: `SeenTargetsTest` (15): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+  Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
+  a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
+  offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
+  Word, the cleric itself still is; a sphere of the foes its caster sees (a made-up seen Sleep) catches no goblin that
+  hid, and the rules aiming it weigh none, while Sleep still catches it; Magic Missile's darts sent at the weakest
+  (`nextTarget`), cast or read from a Spell Scroll (`scrollPicksOf`), skip the weakest goblin once it hid but not before,
+  and a Blinded wizard's choose no one. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
+  false and unwritten, on creatures and on a sphere. `SpellSeen` compares `seen`; `SpellsTest`, `ShippedSpellsTest` and
+  `MarkReadTest` check it for each shipped spell the rules are tested with, and the test fixtures of the ten seen spells
+  among them say so.
+- Mutation (`<scratchpad>/s335-impl/run.py`, `mutants.py`, `mutants.log`): a control and 26 mutants, each run alone,
+  kills counted in `SeenTargetsTest`, `SeenTargetsReadTest`, `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest`; the
+  control passed first, last and in round 2. In `Casting.kt` (the sight filter dropped, asked of every spell, its flag
+  inverted, asked of the target in place of the caster, kept to the unseen), `Sight.kt` (each of `seesCreature`'s three
+  terms dropped, Invisible and Blinded asked the wrong way round, the light read at the viewer's square or by the
+  target's senses, the terms joined by or), the reader (never, always or inverted seen; area spells seen too; only
+  areas; the flag dropped in making; the pattern crossing sentences, losing objects, losing targets, case sensitive, any
+  "can see", any "you can see") and `Spell` (seen by default). Round 1 killed 23; its three survivors (the target's
+  senses: the arena's goblins have no Darkvision; losing targets: that row also said "your choice"; any "can see": the
+  mutant did not apply) got a darkness test with Darkvision goblins, a row of their own and a fixed mutant, and round 2
+  killed them: 26 of 26.
+- Round 3, after the validator's FIX (the key in place of the prose, the spheres; the pattern mutants above went with
+  the pattern): a control and 8 mutants, kills counted in the same classes and `HexAndFavorReadTest`, the control
+  passing first and last: `seen` not passed on from the creatures' or the sphere's targeting, dropped in making for
+  either, read for the cubes too; the sphere's catch and the rules' sphere aims not asking sight, the catch kept to the
+  unseen. 8 of 8 killed. (A first try ran two runners over each other and is void in the log.)
+- Parity: no seed moved, with the prose and again with the key. `SmartPlayParityTest` (story, normal and hard play) and
+  `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 11371 tests, 4 skipped, 0 failed with the
+  first commit on main f71c4835; with the FIX merged with main 3657955e (#333, #334 in), 1610 files, 11387 tests, 4
+  skipped, 0 failed (`:reroll-plugins:dnd` 5070, dnd-files 1095, architecture 140);
+  `:reroll-tools:architecture:generate` moved no doc after the merge.
+- Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
+  key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
+- Extension (from the books data): `seen` is also read on an area from the caster (`cubeFromItself`: an emanation or a
+  cone), so the key is no unknown-key flaw there. It does nothing yet, as no emanation or cone from the caster plays
+  (its shape is told); a `shortcut:` comment says to honour it as a sphere's when one does. srd52 writes it on three
+  more, each against the SRD's "you can see": compulsion (`activation.targeting`, a self emanation of chosen foes, not
+  played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
+  the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
+  told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
+  and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
+  of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
+- Integration (after the re-validation): its surviving mutant, the darts' `nextTarget` asking `inReach` in place of
+  `inReachOf`, is killed by the three dart tests above (the control, the darts at a goblin that has not hidden, passes
+  under it). Merged with main 4b51e805 (#337, #342 in): `:reroll-tools:architecture:generate` moved no doc;
+  full check (`check --rerun-tasks --continue`, fresh result files only): 1612 files, 11379 tests, 4 skipped, 0 failed
+  (`:reroll-plugins:dnd` 5074, dnd-files 1099, dnd-view 310, architecture 140). dnd-files' floor 1097 to 1099.
+- Owed:
+  - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
+    creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
+  - foes kept together after the first (`Together.NearTheFirst`, `InACube`) are not asked for sight, as the srd52 spells
+    that keep them don't ask it of the others.
+  - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
+    `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
+  - `phb:spell/fount-of-moonlight`: its reaction at a creature within 60 feet that damages the
+    caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
+  - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
+    (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
+    area, read as a sphere's is.
+  - `phb:spell/conjure-volley` (no srd52 version): plays as a sphere of foes of the caster's choice; the
+    seen rule for such a sphere is built here, so it needs only `seen: true` on its targeting (books session). Until
+    then it catches unseen foes too, as before #335.
+  - `phb:spell/steel-wind-strike` and `xanathars-guide:spell/steel-wind-strike`: a spell attack at
+    creatures you can see; it does not play (`teleportAfter` is told). When it plays, `seen` on a spell attack must
+    refuse unseen targets, not roll at them with Disadvantage (`foesInReach`).
+  - book spells with the wording carry no `seen` until the books session writes it; they play as before #335.
+
 **#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
 the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
 plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the
@@ -9912,6 +10019,53 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Parity: no seed moves (tests only).
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
+**#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
+P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
+`Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
+properties); no engine, kernel, content-yaml, view or save change, nothing plays the new values.
+- Kept, each no longer told: an item's `weightLb` (`Item.weight`, any number from 0; words, infinity or below 0 are
+  refused at their place), a magic item's `attunementBy` words (`Item.attunementBy`; the structured `attuneBy` stays
+  told, #346's), a tool's `artisan` (`Item.artisan`); a stat block's fly, swim, climb and burrow
+  speeds (`Monster.speeds`, a map by `Monster.Movement`) and its size, all six (`Monster.size`, the new
+  `creature.Size`); a feat's `abilityIncrease` and `requires` (`FeatEntry`, `Feat`; `requires` is not among the
+  entries it names, so a missing id is not a flaw); a species' `creatureType`, Humanoid where none is written, and its
+  size (`Species.size`, `Species.creatureType`); a subclass's `edition: '2014'` (`Subclass.edition2014`). Item
+  category and rarity were already kept (owner ruling 2026-12-19).
+- Left told: a feat's `prerequisite` (#344, lane13, owns it), `spellAbility`, another setting's feat categories, a
+  subclass's `requires`. Spells' `components`, school, `ritual` and `castingTime` wait for #335 (SpellFile.kt).
+- Never stronger than printed: play is unchanged, but the tells were the record of three gaps that play stronger
+  than printed, so each is marked `shortcut:` in the reader and Owed here: every size plays as Medium (a Huge or
+  Gargantuan creature is pushed, shoved and dragged as a Medium one, D40); a Heavy weapon had no Disadvantage below
+  13 (#340 plays it); a feat's increase and `requires` are not applied or checked (D44). Other speeds
+  only make a creature weaker (it walks).
+- Probe (`:reroll-app:headless:checkPack` with books at 7f1283c8 copied in; `<scratchpad>/s295-impl/count.sh`):
+  pieces told 22719 before, 20595 after (main also moved srd52 between the two runs). The #295 keys went to 0:
+  weightLb 322, attunementBy 111, artisan 34, heavy 18; fly 408, swim 207, climb 203, burrow 82; monster sizes huge
+  137, tiny 98, gargantuan 58; abilityIncrease 153, requires 40; species creatureType 77, size medium 69 and small 12;
+  subclass edition 72. Still told: feat prerequisite 66 (#344) and the spell keys (#335).
+- Tests: `ItemKeptReadTest` (11), `MonsterSpeedsAndSizeReadTest` (8), `OriginsKeptReadTest` (11),
+  `rulebook/KeptOnTheModelTest` (4); the tells they replace in `EquipmentNotPlayedTest`, `MonsterNotPlayedTest`,
+  `SpeciesTest`, `FeatsTest`, `SubclassesTest`, `DndWordsTest` (a stat block's bad size now names the six sizes,
+  smallest first), `DerivedItemsTest` and `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan stat blocks keep their
+  size) moved with them.
+- Mutation (`<scratchpad>/s295-impl/mutants.py`, `mutants.log`): a control and 41 mutants across the five readers,
+  `Words`, the three rulebook builders and `Item.holding`, each alone, kills counted in the 15 classes above plus
+  `ItemDescriptionReadTest`, `ClassesNotPlayedTest` and `CreatureTypesTest`; the control passed in both rounds. Round 1
+  left three survivors and one timeout: a weight of infinity let through, `Item.holding` dropping the weight and a
+  Heavy that could be told, killed by the infinite-weight and scroll tests added and by dropping an equivalent `-
+  "heavy"`; the timed-out bad-speed mutant was killed on rerun. 41 of 41 killed.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, run in eight module batches to fit the 30-minute cap) on main 0ef974e9
+  with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
+  1125, dnd-view 310).
+- Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
+  spell metadata after #335.
+- Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
+  stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
+  use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
+  tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
+  `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
@@ -10592,6 +10746,28 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## #345 notSelf plays
+
+`notSelf: true` on a targeting of creatures means the user is never a target: "another creature" as printed.
+
+- **Rule.** `Feature.Activation.Reach.Ally` and `BloodiedAllies` carry `notSelf` (default false). `alliesReached`
+  leaves the user out with it, so the offer, the pick (`FeaturePicking`) and the bot (`FeatureWorth`) never see the
+  user; with no one else in reach no choice is offered. Spells: `Spell.Side.OtherAllies` (the caster's side without the
+  caster) in `onSide`, which `AimFile` reads for `side: ally` with `notSelf: true`. With several targets only the user
+  is excluded.
+- **Readers.** `ReachFile` and `AimFile` read `notSelf` as true or false (anything else is refused, naming the key);
+  `notSelf` left `KnownKeys.creaturesWhenTrue`, so it is no longer told. Stat-block actions read it too, though a
+  stat block's healing (unicorn's Blessing, pirate admiral's Rally) still doesn't play.
+- **srd52 audited.** `notSelf: true` on Bardic Inspiration, Divine Spark's heal (Channel Divinity), Step of the Wind's
+  carrying activation (Heightened Focus) and Warding Bond. Lay on Hands, Restoring Touch, Preserve Life and Healing
+  Touch (companion) stay without it, their wording allowing the user.
+- **Tests.** `NotSelfReachTest`, `NotSelfReadTest`, `ShippedNotSelfTest`; `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` no longer offer or pick a cleric's spark on itself.
+- **Owed (books session):** private entries whose ally targeting is printed as "another creature" and need
+  `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
+  `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
+  `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
 ## Tools
 

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
@@ -26,7 +27,8 @@ import kotlin.jvm.JvmInline
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
  * it is immune to ([conditionImmunities]), and the [rampage] its Bonus Action makes after it damages a creature already
- * Bloodied, where it prints one. Each printed action keeps its place, one the rules leave out ([Told]) as
+ * Bloodied, where it prints one. Its other [speeds], in feet, and its [size], null where it prints none, are
+ * kept to be read, and play nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -46,7 +48,11 @@ class Monster(
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
     val rampage: Rampage? = null,
+    speeds: Map<Movement, Int> = emptyMap(),
+    val size: Size? = null,
 ) {
+    val speeds: Map<Movement, Int> = speeds.toMap()
+
     private val printed: List<Printed> = printed.toList()
 
     /** The printed actions it plays, in the order printed. */
@@ -135,6 +141,9 @@ class Monster(
 
         override fun toString(): String = id.toString()
     }
+
+    /** A way a stat block moves besides walking, at a speed of its own. */
+    enum class Movement { Fly, Swim, Climb, Burrow }
 
     /**
      * The kind of creature a stat block is, with the skill a Study of it checks: Arcana for the magical and the
