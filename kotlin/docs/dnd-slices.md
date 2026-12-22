@@ -9714,6 +9714,45 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
+the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
+plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the
+rule text (SRD 5.2.1 Chromatic Orb); the old game never asked, so no oracle script is behind the new questions.
+- Rule: "Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged
+  spell attack"; "the target takes 3d8 damage of the chosen type"; on two or more d8s alike "the orb leaps to a different
+  target of your choice within 30 feet of the target". The orb keeps its type when it leaps.
+- The player casting the orb (`TurnChoice.Use`, through `attacked`) is asked its type as it is cast, after the action and slot are spent and before the attack roll (`ChooseOrbType`, the types in the order
+  the spell writes them). The answer is the attack roll, carrying the `type` (`DndFrame.AttackRoll`, `ApplyHit`, `Leap`,
+  `Reroll`, `ApplyMiss` and `MissedAttack` gain `type: DamageType?`); a hit deals that type, and so does a leap, a
+  reroll with Heroic Inspiration and a miss that halves (`typedAgainst(picked)`). `shortcut:` a spell of several typed
+  beams would keep the automatic pick per beam (none is written); ask once per cast when one is.
+- A leap with two or more creatures to go to asks the player (`ChooseLeap`): the foes still standing within the leap's
+  feet of the creature hit, none it struck, offered in the order the leap took them by itself (nearest, then fewest Hit
+  Points, then the Initiative order); with one it goes there unasked. No answer turns the leap down, as the spell gives
+  none. The candidates are the foes the caster may target (`foesOf`, as R4), measured from the creature leapt from
+  (#332's leapt-from handling); #335's sight rules (`inReachOf` with `targeting.seen`) are not on main yet, so a leap
+  joins them when #335 lands (Owed).
+- Companions and monsters are never asked: their orb deals the type its first target takes the most from, and now keeps
+  it when it leaps. Before, a leap picked its type afresh for the creature it went to (R4, as the old game did), which is
+  stronger than printed; `ChromaticOrbTypeTest`'s afresh case is now the kept type (a goblin immune to Acid takes
+  nothing).
+- Bot policy (`decidePolicy`, both tactical): the type its target takes the most from (`orbTypePolicy`, the same pick
+  as before) and the first creature offered for a leap (the same pick as before), so a bot playing the player plays as
+  it did, but for the kept type.
+- Saves: new resume kinds `chooseOrbType` (attacker, action, target, slot, types) and `chooseLeap` (attacker, action,
+  slot, leapt, type, candidates); `type` on `attackRoll`, `applyHit`, `leap`, `reroll`, `applyMiss` and `missedAttack`,
+  written only where a type was picked, so earlier saves read as they did. Every-kind samples added (183 lines, additions
+  only); the first golden is unchanged.
+- Words the player sees: the prompt "Which type of orb?" over "Acid", "Cold", "Fire", "Lightning", "Poison", "Thunder";
+  then "Where does the orb leap?" over "Leap to Goblin Warrior 2 (7 HP)", one per creature. Both are plain option lists
+  in the existing choice list; no new screen or component.
+- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (7), `OrbChoicesTest` (2, view), the
+  every-kind samples; `ChromaticOrbTypeTest`'s leap case changed (above); the other orb tests answer through the policy
+  (`BY_POLICY`), unchanged otherwise.
+MUTATION_PLACEHOLDER
+PARITY_PLACEHOLDER
+- Owed: the leap's sight once #335 lands; a typed spell of several beams asking once per cast.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

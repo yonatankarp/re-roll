@@ -38,13 +38,14 @@ private fun Actor.isPotent(spell: Spell): Boolean = spell.isCantrip && build?.pa
 
 /**
  * [attacker]'s miss with its [action] at [target], dealt: each damage rolled as a hit's would be, at the cantrip's tier
- * or the [slot] a levelled spell was cast with, halved and rounded down, then dealt as [dealt] does.
+ * or the [slot] a levelled spell was cast with, of the [type] picked for it, halved and rounded down, then dealt as [dealt] does.
  */
 internal fun DndState.missDealt(
     attacker: ActorId,
     action: KnownAction.Id,
     target: ActorId,
     slot: Spell.Level?,
+    type: DamageType?,
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
@@ -54,6 +55,7 @@ internal fun DndState.missDealt(
         action, actors.getValue(target),
         slot?.let { listOf(missing.spellAttackDamage(action, it)) } ?: missing.knownActions(rulebook).single { it.id == action }.attack.damage,
         rulebook,
+        type,
     )
     val byType = linkedMapOf<DamageType, Int>()
     damages.forEach { damage ->
