@@ -9792,7 +9792,8 @@ save, book data or importer change.
   played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
   the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
   told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
-  and play as without the key.
+  and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
+  of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
 - Owed:
   - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
     creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
