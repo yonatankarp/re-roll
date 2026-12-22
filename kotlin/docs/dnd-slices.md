@@ -9810,31 +9810,36 @@ No engine, kernel, content-yaml, view, save-record or importer change.
 - Not grappled: a target the hit killed, one immune to Grappled, one the same action already holds. A second grappling
   action of the same monster holds on its own (its own source, `tactic:grapple@N`, named "Grapple" in the view).
 - Census (`<scratchpad>/s305-impl/book_census.py`, `grapple-census.tsv`: id, action, source, computed DC, printed DC,
-  outcome; srd52 and every book's `rules/*/monsters` and `adventures/*/monsters` at books origin/main, read only): 127
-  grappling actions, 37 srd52 and 90 in books. 64 play (16 srd52, 48 books), all at the printed DC; 63 stay unplayed
-  (32 save actions, 30 with other hit riders, 1 written to last "until it escapes"). 8 + Str + PB would have played
-  higher than printed on 67 (20 srd52) and lower on 3; neither can happen now, as only a printed DC plays. Every
-  grappling action prints its DC on its own line, so no book data change is needed.
+  written `escapeDc`, outcome; srd52 and every book's `rules/*/monsters` and `adventures/*/monsters` at books
+  origin/main, read only): 127 grappling actions, 37 srd52 and 90 in books. 16 play, all srd52, each at its written
+  `escapeDc`, which matches the printed DC on all 37 srd52 grapples (0 mismatches); the 90 book grapples stay told until
+  the books session writes the key (50 have only the key missing). 8 + Str + PB would have played higher than printed
+  on 66 and lower on 3; neither can happen, as no printed grapple's DC is worked out.
+- Not played: an attack with no damage whose hit only grapples. `Attack` deals at least one damage (a plugin invariant
+  other rules lean on, such as a weapon's damage type), so `damage: []` on an attack stays a flaw (too few), as before.
 - Tests: `MonsterGrappleTest` (20: the hit grapples, a miss or another action doesn't, immune, already held, killed,
-  dropped still grappled, one at a time lets go and keeps another action's hold and another grappler's, any-number keeps; escapes offered at
-  15 and 13 printed, 16 for a tactic grapple, the check against 15; holds at 10 feet for a 10-foot action, ends at 15
-  and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the Grapple tactic),
-  `MonsterGrappleReadTest` (6) and a `MonstersTest` census of srd52's 16 playing grapples with their DCs; `MonstersTest`'s
-  all/some/none counts are unchanged. Fixture: `CrocodileFixture.kt`'s made-up grappler.
-- Mutation (`<scratchpad>/s305-impl/mutate.py`, `mutants.round1.log` to `mutants.round3.log`): 39 planted, each run
-  alone, kills counted in `MonsterGrappleTest`, `EscapeTest`, `GrappleReleaseTest` (plugin) and `MonsterGrappleReadTest`,
-  `MonstersTest`, `MonsterActionsTest` (reader); the control (Shove's 5 feet made 10) passed in every round. 39 killed.
-  Round 1 left three: always one at a time and any source let go (killed once the tests read ended holds too) and the
-  target's own hold let go, equivalent (an already held target is never grappled again), so that check was removed and
-  the mutant replaced by "any caster let go", killed by the second grappler test. Three mutants first failed to apply
-  or compile and were rewritten.
+  dropped still grappled, one at a time lets go and keeps another action's hold and another grappler's, any-number
+  keeps; escapes offered at 15 and 13 written, 16 for a tactic grapple, the check against 15; holds at 10 feet for a
+  10-foot action, ends at 15 and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the
+  Grapple tactic), `MonsterGrappleReadTest` (11: the key read; no key told whatever the text prints; the key wins over
+  the text; kind, condition and key alone; `oneTarget`; anything else told; a DC below 1 refused; another kind never
+  grapples; a monster's save grapple with the key told as a save; a spell save's key told at its place),
+  `HitConditionReadTest` (a spell hit's key told at its place) and a `MonstersTest` census of srd52's 16 playing grapples
+  with their DCs; `MonstersTest`'s all/some/none counts are unchanged. Fixture: `CrocodileFixture.kt`'s made-up grappler.
+- Mutation, for 9456a5ce (`<scratchpad>/s305-impl/mutate.py`, `mutants.round1.log` to `mutants.round3.log`): 39
+  planted, all killed, control passing (Shove's 5 feet made 10). For the key (`mutate2.py`, `mutants2*.log`): 25 planted
+  on the reader and the plugin's DC (key not required, any shape, value ignored, 0 allowed, not a piece, told/among
+  riders, any piece, size, condition, kind, duration, repeated save, end on damage, Small plays, Medium told, stabilize
+  first, no onHit, action drops the grapple, `oneTarget` dropped or told, key unknown on a spell's save or hit, the
+  plugin working out the DC, a grapple with no data), all killed; the control (two advantage damages told only past two)
+  passed. Three first survived (0 allowed, key on a spell's hit, another kind) and are killed by the tests added for them.
 - Parity: no shipped adventure fields a grappling stat block; `SmartPlayParityTest`, `DndBlackBoxPartsTest` and the
   censuses pass unchanged.
-- Full check (`check --rerun-tasks --continue`, merged with origin/main): 11402 tests, 4 skipped, 1 failed, the generated
-  docs (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1101, dnd-view 310); after
-  `:reroll-tools:architecture:generate`, `:reroll-tools:architecture:test` passes (140).
+- Full check (`check --rerun-tasks --continue`, merged with origin/main 90681ab8): 11393 tests, 4
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310); `:reroll-tools:architecture:generate` changes nothing.
 - Owed: grapples on a save action and those with riders "until the grapple ends" (Restrained, Blinded) play with M7 or
-  the rider slice; sizes; a monster grappling up to two creatures ("one of two claws") as printed.
+  the rider slice; sizes (#351); a monster grappling up to two creatures ("one of two claws") as printed; an attack
+  with no damage whose hit only grapples; `escapeDc` on the books' grapples (books session, from the census).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
