@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
@@ -36,7 +37,10 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
         is DndEffect.Contagion -> Kinded(
             "contagion",
-            fieldsOf("disease" to effect.disease.toString().stored, "who" to effect.who.name.stored).fields,
+            fieldsOf(
+                "disease" to effect.disease.toString().stored, "who" to effect.who.name.stored,
+                "save" to effect.save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored) },
+            ).fields,
         )
         is DndEffect.Environment -> Kinded(
             "environment",
@@ -63,7 +67,10 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "sceneDamage" to { fields -> fields.sceneDamage() },
         "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
         "contagion" to { fields ->
-            DndEffect.Contagion(fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) })
+            DndEffect.Contagion(
+                fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },
+                fields.recordOrNull("save") { Disease.Save(it.value("ability", ::ability), it.dc("dc")) },
+            )
         },
         "environment" to { fields ->
             DndEffect.Environment(fields.list("effects", Item.value(ContentId::parse)), fields.whole("hours"), fields.whole("minutes"))

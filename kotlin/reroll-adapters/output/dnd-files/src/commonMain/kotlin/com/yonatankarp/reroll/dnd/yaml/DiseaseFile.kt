@@ -32,7 +32,7 @@ internal fun readDisease(item: Yaml): Decoded<DndEntry> = Keys.entry(item) {
     optional("automation", Values.oneOf(GLOSSARY_AUTOMATION))
     val catchers = optional("creatureTypes", Values.list(Values.oneOf(Words.creatureTypes)))
     val immune = optional("immuneSpecies", Values.list(Values.words)) ?: emptyList<String>().takeUnless { has("immuneSpecies") }
-    val caught = optional("catch", SAVE)
+    val caught = optional("catch", DISEASE_SAVE)
     val onsetDice = optional("onsetDice", DICE)
     val onset = optional("onsetRests", Values.whole(least = 0)) ?: 0.takeUnless { has("onsetRests") }
     val symptoms = optional("symptoms", SYMPTOMS) ?: Disease.Symptoms().takeUnless { has("symptoms") }
@@ -49,8 +49,8 @@ internal fun readDisease(item: Yaml): Decoded<DndEntry> = Keys.entry(item) {
     }
 }
 
-/** A saving throw: its ability and DC. */
-private val SAVE: Reads<Disease.Save> = Keys.map {
+/** A saving throw against a disease: its ability and DC. */
+internal val DISEASE_SAVE: Reads<Disease.Save> = Keys.map {
     val ability = required("ability", Values.oneOf(Words.abilities))
     val dc = required("dc", difficulty)
     if (ability != null && dc != null) Disease.Save(ability, dc) else null

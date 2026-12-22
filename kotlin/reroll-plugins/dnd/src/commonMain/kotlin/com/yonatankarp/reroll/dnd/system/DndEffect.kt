@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.shop.Shop
@@ -154,8 +155,11 @@ sealed interface DndEffect : SystemEffect {
         override fun toString(): String = "Environment(effects=$effects, hours=$hours, minutes=$minutes)"
     }
 
-    /** The party's living characters, or the player's alone ([who]), are exposed to [disease]. */
-    data class Contagion(val disease: ContentId, val who: Who) : DndEffect {
+    /**
+     * The party's living characters, or the player's alone ([who]), are exposed to [disease], with the [save] the source
+     * gives, or the disease's own when it gives none.
+     */
+    data class Contagion(val disease: ContentId, val who: Who, val save: Disease.Save? = null) : DndEffect {
         override val references: List<ContentId> get() = listOf(disease)
 
         /** Whom an exposure reaches. */

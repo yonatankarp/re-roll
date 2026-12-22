@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -282,6 +283,7 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.Environment(listOf(EXTREME_COLD, THIN_ICE), hours = 2, minutes = 30),
     DndEffect.GrantOption(A_GIFT),
     DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Player),
+    DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Constitution, Dc.of(10))),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

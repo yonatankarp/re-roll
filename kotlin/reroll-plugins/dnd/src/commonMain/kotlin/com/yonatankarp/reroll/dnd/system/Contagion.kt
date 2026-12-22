@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * The party's living characters, or the player's alone, exposed to [contagion]'s disease, in the order they joined: each
- * that can catch it makes its save, if it has one, and on a failure catches it, the Long Rests to its symptoms rolled
+ * that can catch it makes the save the source gives, or the disease's own, if there is one, and on a failure catches it, the Long Rests to its symptoms rolled
  * where the disease rolls them, its symptoms setting in at once when it takes no Long Rest to.
  */
 internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
@@ -30,7 +30,7 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
         .filter { contagion.who == DndEffect.Contagion.Who.Party || it.id == ActorId.PLAYER }
         .filter { it.canCatch(disease) }
         .flatMap { member ->
-            val save = disease.caught?.let { member.rollSave(it.ability, it.dc, rulebook, dice) }
+            val save = (contagion.save ?: disease.caught)?.let { member.rollSave(it.ability, it.dc, rulebook, dice) }
             val rolled = listOfNotNull(save?.rolled).map { Occurrence.Own(it) }
             if (save?.saved == true) return@flatMap rolled
             val infection = Actor.Infection(disease.id, disease.onsetDice?.roll(dice, 1) ?: disease.onsetRests)

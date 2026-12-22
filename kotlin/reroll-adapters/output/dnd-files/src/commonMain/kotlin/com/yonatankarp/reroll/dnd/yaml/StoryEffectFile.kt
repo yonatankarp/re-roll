@@ -34,11 +34,13 @@ private val grant: Reads<DndEffect.GrantOption> = Keys.map {
 
 private val WHO = mapOf("party" to DndEffect.Contagion.Who.Party, "player" to DndEffect.Contagion.Who.Player)
 
-// The disease the party is exposed to, reaching its living characters, or the player's alone, the party unless written.
+// The disease the party is exposed to, reaching its living characters, or the player's alone, the party unless written,
+// with the save its source gives, or the disease's own unless written.
 private val contagion: Reads<DndEffect.Contagion> = Keys.map {
     val disease = required("disease", Values.contentId)
     val who = optional("who", Values.oneOf(WHO)) ?: DndEffect.Contagion.Who.Party.takeUnless { has("who") }
-    if (disease != null && who != null) DndEffect.Contagion(disease, who) else null
+    val save = optional("save", DISEASE_SAVE)
+    if (disease != null && who != null && (save != null || !has("save"))) DndEffect.Contagion(disease, who, save) else null
 }
 
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)

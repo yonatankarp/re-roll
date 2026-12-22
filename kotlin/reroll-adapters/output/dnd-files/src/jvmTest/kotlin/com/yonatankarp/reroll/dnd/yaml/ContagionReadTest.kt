@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
@@ -33,6 +36,20 @@ class ContagionReadTest {
             exposingTo("{ disease: 'a:disease/grime-rot' }").parts().effects,
             exposingTo("{ disease: 'a:disease/grime-rot', who: player }").parts().effects,
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a contagion may give the save its source gives`() {
+        // Given
+        val expected = listOf<DndEffect>(
+            DndEffect.Contagion(GRIME_ROT, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Constitution, Dc.of(10))),
+        )
+
+        // When
+        val actual = exposingTo("{ disease: 'a:disease/grime-rot', save: { ability: con, dc: 10 } }").parts().effects
 
         // Then
         assertEquals(expected, actual)

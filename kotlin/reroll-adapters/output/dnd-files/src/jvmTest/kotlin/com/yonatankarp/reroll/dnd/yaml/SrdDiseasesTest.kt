@@ -21,10 +21,10 @@ private val HUMANOIDS = setOf(Monster.CreatureType.Humanoid)
 private val D4 = DiceExpression.of("1d4")
 class SrdDiseasesTest {
     @Test
-    fun `Cackle Fever spares gnomes, is caught on a DC 10 Constitution save, tires, and ends after three DC 13 successes`() {
+    fun `Cackle Fever spares gnomes, is caught outright from a tainted potion, holds its Exhaustion, and ends after three DC 13 successes`() {
         // Given
         val expected = Disease(
-            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 0, Disease.Symptoms(exhaustion = 1, holdsExhaustion = true),
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), null, 0, Disease.Symptoms(exhaustion = 1, holdsExhaustion = true),
             Disease.Fight(con(13), cureAt = 3),
             onsetDice = D4,
         )

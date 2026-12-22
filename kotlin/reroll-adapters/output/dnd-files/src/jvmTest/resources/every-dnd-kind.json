@@ -6724,6 +6724,23 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:contagion",
+                                "disease": "test:disease/eye-rot",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Constitution",
+                                    "dc": 10
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
