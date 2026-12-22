@@ -9785,7 +9785,8 @@ content-yaml, view, save or importer change.
   is told whole; the key is written for when it plays.
 - Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (the bot's self-spark at 4
   Hit Points is a unit case, not in a pinned seed; no pinned party has a fighter caster).
-- Full check: FULLCHECK
+- Full check (`check --rerun-tasks --continue`) on f4671862 (both commits with origin/main merged): 11394 tests, 4
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5074, dnd-files 1098, dnd-view 310).
 - Owed:
   - spells: `notSelf` on a spell's targeting is still told. srd52 Warding Bond ("You touch another creature") plays
     and may be cast on the caster (stronger than printed); writing `notSelf` on it would leave it unplayed, so it waits

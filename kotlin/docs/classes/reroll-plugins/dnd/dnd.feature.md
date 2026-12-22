@@ -27,6 +27,7 @@ classDiagram
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
         +label: String?
+        +magic: Boolean
         +reaches: Feature.Activation.Reach
         +spends: Pool?
     }
@@ -95,6 +96,7 @@ classDiagram
     class `Feature.Activation.Reach.Ally` {
         <<data>>
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
