@@ -105,10 +105,12 @@ classDiagram
         +books: File
         +client: ModelClient
         +contentOf: Function1#lt;String, Value?#gt;
+        +drafts: File
         +encodings: Map#lt;String, Value#gt;?
         +folder: String
         +knownIds: List#lt;String#gt;
         +onProgress: Function2#lt;Int, Int, Unit#gt;
+        +only: Function1#lt;ImportSource, Boolean#gt;
         +plugin: String
         +system: ImportSystem
         +text: String
@@ -156,5 +158,6 @@ classDiagram
     `JobReview` --> `Verdict` : judge
     `ModelJob` --> `Checked` : validate
     `ModelJob` --> `JobReview` : review
+    `SourceRequest` --> `ImportSource` : only
     `SourceRequest` --> `ImportSystem` : system
 ```
