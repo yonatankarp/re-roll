@@ -23,7 +23,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
- * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says. A spell
+ * and deals them after it, in that order. A stat block action printed to grapple then grapples the target, as
+ * [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
  * attack whose caster picks its type, and a stat block's damage printed with `types`, deal the one the target takes the
  * most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
@@ -73,7 +74,8 @@ internal fun DndState.hit(
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     val dealt = (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) }
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + rider, faces.distinct().size < faces.size)
+    val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + rider, faces.distinct().size < faces.size)
 }
 
 /**

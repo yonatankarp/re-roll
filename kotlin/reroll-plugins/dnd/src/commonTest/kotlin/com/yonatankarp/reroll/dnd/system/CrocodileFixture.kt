@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -10,12 +11,18 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A giant crocodile as the SRD prints it, without its riders: Armor Class 14, 85 Hit Points, a Bite +8 at 5 feet for
 // 3d10 + 5 Piercing, and a Tail +8 at 10 feet for 3d8 + 5 Bludgeoning that may not target the creature it grapples; its
-// Multiattack makes one of each. Nothing here reads the other fixture files.
+// Multiattack makes one of each. A grappler made up beside it, Strength 21 and proficiency 3, whose Bite (+8, 5 feet, 1d4
+// Piercing) grapples with escape DC 15, its Tentacle (+8, 10 feet, 1d4 Bludgeoning) one creature at a time with escape
+// DC 13, and whose Claw
+// (+8, 5 feet, 1d4 Slashing) grapples nothing. Nothing here reads the other fixture files.
 
 /** The id of the giant crocodile made up for its Tail. */
 val A_CROCODILE: ContentId = requireNotNull(ContentId.parse("test:monster/giant-crocodile"))
 
-/** The giant crocodile, by its id. */
+/** The id of the grappler made up for its printed grapples. */
+val A_GRAPPLER: ContentId = requireNotNull(ContentId.parse("test:monster/grappler"))
+
+/** The giant crocodile and the grappler, by their ids. */
 val CROCODILES: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_CROCODILE) to Monster(
         14, 85, abilityScores(21, 9, 17, 2, 10, 7), 3, 2,
@@ -31,4 +38,23 @@ val CROCODILES: Map<Monster.Id, Monster> = mapOf(
         bonusTactics = emptySet(),
         creatureType = Monster.CreatureType.Beast,
     ),
+    Monster.Id(A_GRAPPLER) to Monster(
+        14, 85, abilityScores(21, 9, 17, 2, 10, 7), 3, 1,
+        listOf(
+            action("Bite", 8, 5, printed("1d4", null, DamageType.Piercing)).grappling(15),
+            action("Tentacle", 8, 10, printed("1d4", null, DamageType.Bludgeoning)).grappling(13, oneAtATime = true),
+            action("Claw", 8, 5, printed("1d4", null, DamageType.Slashing)),
+        ),
+        null,
+        initiative = -1,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Beast,
+    ),
 )
+
+/** The same action, its hit grappling with escape DC [escape]. */
+private fun Monster.Action.grappling(escape: Int, oneAtATime: Boolean = false) =
+    Monster.Action(name, attack, grapple = Monster.Action.Grapple(Dc.of(escape), oneAtATime))

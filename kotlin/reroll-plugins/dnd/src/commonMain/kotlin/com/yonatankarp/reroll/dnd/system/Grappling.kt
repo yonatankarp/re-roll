@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -40,12 +41,41 @@ internal fun Actor.spares(action: KnownAction.Id, target: Actor, rulebook: Ruleb
 }
 
 /**
- * The DC to escape [grapple] in [state]: 8, the grappler's Strength modifier and its proficiency bonus, or 10 when the
- * grappler is gone.
+ * The DC to escape [grapple] in [state]: the one its grappler's stat block prints for the action that grappled, or else
+ * 8, the grappler's Strength modifier and its proficiency bonus, as an Unarmed Strike's; 10 when the grappler is gone.
  */
 internal fun DndState.escapeDc(grapple: ActiveEffect, rulebook: Rulebook): Dc {
     val grappler = actors[grapple.caster] ?: return Dc.of(GRAPPLER_GONE)
-    return grappler.unarmedDc(rulebook)
+    return grappler.printedGrapple(grapple, rulebook)?.grapple?.escape ?: grappler.unarmedDc(rulebook)
+}
+
+/** The stat block action of [this] grappler whose hit left [grapple]; null for a grapple no printed action made. */
+private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Monster.Action? =
+    grapple.source.printedPlace?.let { place -> monster?.let { rulebook.monster(it) }?.action(place) }
+
+/**
+ * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
+ * by it until it escapes or the grapple ends, unless the hit killed it, it is immune to being Grappled, or the action
+ * holds it already. An action that holds one creature at a time lets go of any other it holds first.
+ */
+internal fun DndState.grappledOnAHit(
+    hitting: Actor,
+    action: KnownAction.Id,
+    target: ActorId,
+    dealt: List<Occurrence<DndEvent>>,
+    rulebook: Rulebook,
+): List<Occurrence<DndEvent>> {
+    val place = (action as? KnownAction.Id.Printed)?.index ?: return emptyList()
+    val grapple = hitting.monster?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
+    val source = ActiveEffect.Source.ofPrintedGrapple(place)
+    val held = afterOwn(dealt).actors.getValue(target)
+    val holds = !held.isDead && !held.immuneTo(Condition.Grappled, rulebook) &&
+        held.grapples().none { it.caster == hitting.id && it.source == source }
+    if (!holds) return emptyList()
+    val effect = ActiveEffect(source, hitting.id, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
+    val others = actors.values.filter { other -> other.grapples().any { it.caster == hitting.id && it.source == source } }
+    val letGo = if (grapple.oneAtATime) others.map { DndEvent.EffectEnded(it.id, source, hitting.id) } else emptyList()
+    return (letGo + DndEvent.EffectAdded(target, effect)).map { Occurrence.Own(it) }
 }
 
 /** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
@@ -155,13 +185,14 @@ internal fun DndState.escaped(
 
 /**
  * The grapples that end as the fight is looked at: each holding a creature in the order whose grappler is gone, down or
- * Incapacitated, or farther than 5 feet from it.
+ * Incapacitated, or farther from it than the grapple holds: as far as the printed action that grappled reaches, and 5
+ * feet for any other.
  */
-internal fun DndState.releasedGrapples(): List<DndEvent> = combat?.order.orEmpty().mapNotNull(actors::get).flatMap { held ->
+internal fun DndState.releasedGrapples(rulebook: Rulebook): List<DndEvent> = combat?.order.orEmpty().mapNotNull(actors::get).flatMap { held ->
     held.grapples().mapNotNull { grapple ->
         val grappler = actors[grapple.caster]
         val holds = grappler != null && !grappler.isDown && !grappler.isIncapacitated &&
-            feetBetween(grappler, held) <= BESIDE
+            feetBetween(grappler, held) <= maxOf(BESIDE, grappler.printedGrapple(grapple, rulebook)?.attack?.range?.feet ?: 0)
         if (holds) null else DndEvent.EffectEnded(held.id, grapple.source, grapple.caster)
     }
 }

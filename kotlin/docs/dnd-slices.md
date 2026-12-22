@@ -9714,6 +9714,55 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#305 (RQ7): a stat block's grapple on a hit plays, at the escape DC it prints (2026-12-22).** From #305 (queue #238).
+`monster/Monster.kt` (`Monster.Action.grapple`, `Monster.Action.Grapple`), `state/ActiveEffect.kt`
+(`Source.ofPrintedGrapple`, `printedPlace`), `system/Grappling.kt`, `Hit.kt`, `TurnSteps.kt`; dnd-files
+`MonsterActionFile.kt`, `MonsterFile.kt`. No engine, kernel, content-yaml, view, save-record, data or importer change.
+- Rule (SRD 5.2.1 Grappled condition, Unarmed Strike's Grapple, and the stat blocks' "has the Grappled condition (escape
+  DC N)"): a stat block attack whose hit leaves the target Grappled now grapples it, Grappled by the monster until it
+  escapes (its action: Athletics or Acrobatics, as the Grapple tactic's escape) or the grapple ends. The escape DC is the
+  one the stat block prints on that action's own line of its text (`(escape DC N)`, any case, on the line starting
+  `Name.` or `Name (`), never 8 + Strength + proficiency, which stays the DC of a grapple no printed action made (the
+  player's Unarmed Strike). With no DC printed there, the grapple is a rider, told and left off as before.
+- Every grapple ends when its grappler is gone, down or Incapacitated (one rule, whatever the data writes:
+  `casterIncapacitated` is accepted and changes nothing), or when it is farther from the held creature than the
+  grapple holds: the reach of the printed action that made it (at least 5 feet; 5 for the Grapple tactic).
+- What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with no piece but `maxSize` (Medium or
+  larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and `casterIncapacitated`. The written
+  minute is not kept: a grapple lasts until escaped or released. `oneTarget` on such an action plays: grappling another
+  creature lets go of the one that action held (the printed "one of two claws" plays as one at a time, weaker). A
+  grapple with any other hit rider beside it (a Restrained "until the grapple ends", Blinded), a save action's
+  grapple, a time not in minutes, or a size limit below Medium stays told, and the attack plays without it.
+  `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or Medium; checked when sizes play.
+- Not grappled: a target the hit killed, one immune to Grappled, one the same action already holds. A second grappling
+  action of the same monster holds on its own (its own source, `tactic:grapple@N`, named "Grapple" in the view).
+- Census (`<scratchpad>/s305-impl/book_census.py`, `grapple-census.tsv`: id, action, source, computed DC, printed DC,
+  outcome; srd52 and every book's `rules/*/monsters` and `adventures/*/monsters` at books origin/main, read only): 127
+  grappling actions, 37 srd52 and 90 in books. 64 play (16 srd52, 48 books), all at the printed DC; 63 stay unplayed
+  (32 save actions, 30 with other hit riders, 1 written to last "until it escapes"). 8 + Str + PB would have played
+  higher than printed on 67 (20 srd52) and lower on 3; neither can happen now, as only a printed DC plays. Every
+  grappling action prints its DC on its own line, so no book data change is needed.
+- Tests: `MonsterGrappleTest` (20: the hit grapples, a miss or another action doesn't, immune, already held, killed,
+  dropped still grappled, one at a time lets go and keeps another action's hold and another grappler's, any-number keeps; escapes offered at
+  15 and 13 printed, 16 for a tactic grapple, the check against 15; holds at 10 feet for a 10-foot action, ends at 15
+  and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the Grapple tactic),
+  `MonsterGrappleReadTest` (6) and a `MonstersTest` census of srd52's 16 playing grapples with their DCs; `MonstersTest`'s
+  all/some/none counts are unchanged. Fixture: `CrocodileFixture.kt`'s made-up grappler.
+- Mutation (`<scratchpad>/s305-impl/mutate.py`, `mutants.round1.log` to `mutants.round3.log`): 39 planted, each run
+  alone, kills counted in `MonsterGrappleTest`, `EscapeTest`, `GrappleReleaseTest` (plugin) and `MonsterGrappleReadTest`,
+  `MonstersTest`, `MonsterActionsTest` (reader); the control (Shove's 5 feet made 10) passed in every round. 39 killed.
+  Round 1 left three: always one at a time and any source let go (killed once the tests read ended holds too) and the
+  target's own hold let go, equivalent (an already held target is never grappled again), so that check was removed and
+  the mutant replaced by "any caster let go", killed by the second grappler test. Three mutants first failed to apply
+  or compile and were rewritten.
+- Parity: no shipped adventure fields a grappling stat block; `SmartPlayParityTest`, `DndBlackBoxPartsTest` and the
+  censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, merged with origin/main): 11402 tests, 4 skipped, 1 failed, the generated
+  docs (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1101, dnd-view 310); after
+  `:reroll-tools:architecture:generate`, `:reroll-tools:architecture:test` passes (140).
+- Owed: grapples on a save action and those with riders "until the grapple ends" (Restrained, Blinded) play with M7 or
+  the rider slice; sizes; a monster grappling up to two creatures ("one of two claws") as printed.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

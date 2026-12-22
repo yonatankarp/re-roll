@@ -46,7 +46,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val actions = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val actions = optional("actions", Values.list(printedAction(Shapes.of(written("shapes")), writtenText("text")))).orEmpty()
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
     notPlayed("legendary", "legendaryResistance", "lairActions")
     val text = optional("text", Values.text)

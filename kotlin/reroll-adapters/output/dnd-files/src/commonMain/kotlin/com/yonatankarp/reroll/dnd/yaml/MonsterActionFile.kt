@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -24,7 +25,9 @@ private const val LOWEST_RECHARGE = 2
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
  * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
- * Hit Points Stable, where it prints that (`stabilize` on a hit); one printed not to target a creature its monster
+ * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
+ * where its line of the stat block's [text] prints the grapple's escape DC, holding one creature at a time where it is
+ * written to keep its effects on one (`oneTarget`); one printed not to target a creature its monster
  * grapples (`notGrappledByUser` on its targeting) spares that one. One that also spends a use of a pool is of
  * limited use: it recharges on its printed `recharge` number, or else is used its `perDay` times (once where it prints
  * neither); a `recharge` or `perDay` with no pool to count it in is told and the action left out, as is one printing
@@ -35,15 +38,16 @@ private const val LOWEST_RECHARGE = 2
  * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
+internal fun printedAction(shapes: Shapes, text: String?): Reads<Monster.Printed> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
+    val escape = name?.let { escapeDcPrinted(text, it) }
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
     notPlayed("rolled")
-    val attack = required("activation", ATTACK_ACTIVATION)
+    val attack = required("activation", attackActivation(escape))
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = when {
         !spendsAUse(written("activation")) -> {
@@ -58,13 +62,13 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
-        plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction)
+        plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple) } ?: Monster.Told(name, withTheAction)
     }
 }
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
-// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
-// it spares a creature its monster grapples.
+// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
+// it spares a creature its monster grapples, and the grapple its hit leaves, if it grapples.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -72,21 +76,32 @@ private class ReadAttack(
     val unbloodied: List<Damage>?,
     val stabilizes: Boolean,
     val sparesItsGrappled: Boolean,
+    val grapple: Monster.Action.Grapple?,
 )
+
+// The escape DC printed on the line of [text] for the action called [name], as "(escape DC 14)"; null where none is.
+private fun escapeDcPrinted(text: String?, name: String): Dc? = text.orEmpty().lines()
+    .firstOrNull { it.startsWith("$name.") || it.startsWith("$name (") }
+    ?.let { ESCAPE_DC.find(it)?.groupValues?.get(1)?.toInt() }
+    ?.let(Dc::of)
+
+private val ESCAPE_DC = Regex("""\bescape DC (\d+)""", RegexOption.IGNORE_CASE)
 
 // The name of a printed action or shape, which may be anything but empty.
 internal val PRINTED_NAME: Reads<String> = { value, at, found ->
     Values.text(value, at, found)?.let { if (it.isEmpty()) null.also { found.flaws += Flaw(at, Problem.TooShort(1)) } else it }
 }
 
-private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
+// An attack's activation, whose hit grapples where it prints only that and its stat block prints the [escape] DC.
+private fun attackActivation(escape: Dc?): Reads<ReadAttack> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
     val targeting = required("targeting", ATTACK_REACH)
     val reach = targeting?.reach
-    val attack = required("resolution", ATTACK)
-    // Keeping its effects on one creature at a time only bears on its riders, so it is left off with them.
+    val attack = required("resolution", attack(escape))
+    // Keeping its effects on one creature at a time only bears on its riders: a grapple that plays keeps it, and
+    // otherwise it is left off with them.
     val toldBefore = told
-    notPlayed("oneTarget")
+    val holdsOne = if (attack?.grapple != null) optional("oneTarget", Values.trueOrFalse) == true else false.also { notPlayed("oneTarget") }
     val oneTarget = told - toldBefore
     notPlayed(*KnownKeys.activation.without("oneTarget"))
     // Every attack a stat block prints that the rules play costs the action, and a use of one pool besides where it is
@@ -112,6 +127,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
+            attack.grapple?.let { Monster.Action.Grapple(it, holdsOne) },
         )
     } else {
         null
@@ -119,7 +135,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 }
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
-// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
+// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and the
+// escape DC of the grapple its hit leaves, if it grapples.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -127,6 +144,7 @@ private class UnrangedAttack(
     val ridersLeftOff: Int,
     val unbloodied: List<Damage>?,
     val stabilizes: Boolean,
+    val grapple: Dc?,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
 }
@@ -139,7 +157,8 @@ private val RIDERS = arrayOf(
     "breaksConcentration", "vs", "leap",
 )
 
-private val ATTACK: Reads<UnrangedAttack> = kinded(
+// A hit that only grapples plays where the stat block prints its [escape] DC; with none printed it is a rider, told.
+private fun attack(escape: Dc?): Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
@@ -153,8 +172,13 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
                 damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
             }
             val onHit = leaves(written("onHit"))
-            // A hit that only stabilizes plays whole; one with any other effect is a rider, told, beside it.
-            if (onHit.all(::stabilizes)) optional("onHit", Values.list(STABILIZE)) else notPlayed("onHit")
+            val grapple = escape?.takeIf { onHit.singleOrNull()?.let(::grapplesAlone) == true }
+            // A hit that only stabilizes, or only grapples, plays whole; one with any other effect is a rider, told, beside it.
+            when {
+                onHit.all(::stabilizes) -> optional("onHit", Values.list(STABILIZE))
+                grapple != null -> optional("onHit", Values.list(GRAPPLED))
+                else -> notPlayed("onHit")
+            }
             notPlayed(*RIDERS)
             val ridersLeftOff = told - toldBefore
             softening(onHit, "onHit", stabilizing = true)
@@ -168,7 +192,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onFail", "onSuccess").forEach {
                 softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
             }
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes)) else null
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), grapple) else null
         },
     ),
     KnownKinds.resolutions,
@@ -176,6 +200,33 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
 
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
+
+// A hit's effect that grapples its target, written as [grapplesAlone] says, each piece checked there.
+private val GRAPPLED: Reads<Unit> = Keys.map {
+    required("kind", Values.oneOf(mapOf("applyCondition" to Unit)))
+    required("condition", Values.oneOf(mapOf("grappled" to Unit)))
+    leaveTheRest()
+}
+
+// Whether a hit's effect only grapples its target, until it escapes or the grapple ends: the Grappled condition with
+// no other piece but a size limit of Medium or larger, a time written in minutes, no repeated save, not ended by damage,
+// and ended when its grappler is Incapacitated, which every grapple is. A grapple ends when it is escaped, so a time
+// written beside it is not kept.
+// shortcut: a size limit is not checked, as the party is Small or Medium; one below Medium is told, until sizes play.
+private fun grapplesAlone(effect: Yaml): Boolean {
+    if (effect !is Yaml.Mapping || kindOf(effect) != "applyCondition" || !effect["condition"].says("grappled")) return false
+    val maxSize = effect["maxSize"]
+    val duration = effect["duration"]
+    return effect.entries.all { (key, _) -> key in GRAPPLE_PIECES } &&
+        (maxSize == null || BIG_ENOUGH.any { maxSize.says(it) }) &&
+        (duration == null || duration is Yaml.Mapping && duration.entries.map { it.first } == listOf("minutes")) &&
+        effect["repeatSave"].let { it == null || it == Yaml.TrueOrFalse(false) } &&
+        effect["endsOnDamage"].let { it == null || it == Yaml.TrueOrFalse(false) }
+}
+
+private val GRAPPLE_PIECES = setOf("kind", "condition", "maxSize", "duration", "repeatSave", "endsOnDamage", "casterIncapacitated")
+
+private val BIG_ENOUGH = listOf("medium", "large", "huge", "gargantuan")
 
 private fun stabilizes(effect: Yaml): Boolean = effect is Yaml.Mapping && effect.entries.size == 1 && kindOf(effect) == "stabilize"
 

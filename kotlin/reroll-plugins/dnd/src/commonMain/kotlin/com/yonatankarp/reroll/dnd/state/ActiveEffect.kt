@@ -81,11 +81,14 @@ data class ActiveEffect(
          */
         val origin: Origin
             get() {
-                wordAfter(TACTIC)?.let { return Origin.Tactic(it) }
+                wordAfter(TACTIC)?.let { return Origin.Tactic(it.substringBefore(PLACE)) }
                 wordAfter(MASTERY)?.let { return Origin.Mastery(it) }
                 val entry = name.replace(KIND, "").replace(USE, "")
                 return ContentId.parse(entry)?.let(Origin::Entry) ?: Origin.Unnamed
             }
+
+        /** The place of the stat block action whose hit left it, for a grapple a printed action made; null otherwise. */
+        val printedPlace: Int? get() = name.substringAfter(PLACE, "").toIntOrNull()
 
         /** What its name holds after [kind], when it starts with it and holds more. */
         private fun wordAfter(kind: String): String? = name.removePrefix(kind).takeIf { name.startsWith(kind) && it.isNotEmpty() }
@@ -119,6 +122,9 @@ data class ActiveEffect(
             /** What taking the tactic [word] names leaves, as "help" or "bonus-dash". */
             fun ofTactic(word: String): Source = of("$TACTIC$word")
 
+            /** What a hit of the stat block action printed at [place] leaves when it grapples, read as the Grapple tactic. */
+            fun ofPrintedGrapple(place: Int): Source = of("${TACTIC}grapple$PLACE$place")
+
             /** What a hit with a weapon's [mastery] leaves. */
             fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
 
@@ -127,6 +133,7 @@ data class ActiveEffect(
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
+            private const val PLACE = "@"
             private val KIND = Regex("^($SPELL|$FEATURE)")
             private val USE = Regex("(?::\\d+|$FREE)+$")
         }

@@ -52,7 +52,7 @@ internal fun afterAction(frame: DndFrame.AfterAction, state: DndState, rulebook:
  */
 internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
     val over = fightOver(state, rulebook)
-    val ended = state.releasedGrapples() + state.droppedWhenIncapacitated()
+    val ended = state.releasedGrapples(rulebook) + state.droppedWhenIncapacitated()
     return SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
 }
 

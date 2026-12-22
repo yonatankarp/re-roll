@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
@@ -174,7 +175,8 @@ class Monster(
      * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
      * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
-     * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds.
+     * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
+     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing).
      */
     class Action(
         override val name: String,
@@ -183,6 +185,7 @@ class Monster(
         unbloodiedDamage: List<Damage>? = null,
         val stabilizes: Boolean = false,
         val sparesItsGrappled: Boolean = false,
+        val grapple: Grapple? = null,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -192,6 +195,12 @@ class Monster(
                 "An attack deals at least one kind of damage while its monster is not Bloodied"
             }
         }
+
+        /**
+         * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
+         * prints; one that holds a creature at a time ([oneAtATime]) lets go of the one before as it grapples another.
+         */
+        data class Grapple(val escape: Dc, val oneAtATime: Boolean = false)
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {
