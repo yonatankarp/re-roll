@@ -115,4 +115,21 @@ class FightWonEarlyTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the boss falling finds the fight's loot with goblins still standing`() {
+        // Given
+        val fight = aFight(
+            fighter(PLAYER), goblin(THE_BOSS, hp = 0), goblin(FIRST_GOBLIN),
+            loot = REARGUARD_LOOT, plan = endingWhen(FightPlan.Ending(listOf(THE_BOSS), 1)),
+        )
+        val expected = listOf(REARGUARD_LOOT.gold to REARGUARD_LOOT.items)
+
+        // When
+        val actual = checked(fight).mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.TreasureFound }
+            .map { it.gold to it.items }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

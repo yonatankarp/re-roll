@@ -132,4 +132,26 @@ class ArrivalTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a fight calm for many rounds with every foe down goes on until a goblin kept for round 12 arrives`() {
+        // Given
+        var fight = theGoblinsTurn(keptFor(12), goblin = aGoblin(FIRST, hp = 0))
+        val expected = 12
+
+        // When
+        var arrivedIn: Int? = null
+        repeat(MAX_TURNS) {
+            if (arrivedIn != null || fight.combat == null) return@repeat
+            val (events, after) = ran(fight, DndFrame.EndTurn)
+            if (events.any { it is DndEvent.MonstersArrived }) arrivedIn = after.combat?.round
+            fight = after
+        }
+        val actual = arrivedIn
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+
+private const val MAX_TURNS = 40

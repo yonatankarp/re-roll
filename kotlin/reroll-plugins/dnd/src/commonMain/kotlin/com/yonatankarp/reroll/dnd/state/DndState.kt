@@ -62,13 +62,14 @@ class DndState(
 
     /**
      * Whether a fight's plan names only its own monsters: none still to arrive is there yet, and each that may give up
-     * is a monster in the fight or one still to arrive; true out of a fight.
+     * or whose fall ends the fight is a monster in the fight or one still to arrive; true out of a fight.
      */
     val plansOnlyItsMonsters: Boolean
         get() = combat?.plan?.let { plan ->
             val arriving = plan.arrivals.map { it.actor }.toSet()
-            arriving.none(actors::containsKey) &&
-                plan.breaks.keys.all { it in arriving || actors[it]?.side == Actor.Side.Enemy }
+            val itsOwn = { actor: ActorId -> actor in arriving || actors[actor]?.side == Actor.Side.Enemy }
+            arriving.none(actors::containsKey) && plan.breaks.keys.all(itsOwn) &&
+                plan.endings.all { it.actors.all(itsOwn) }
         } ?: true
 
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one

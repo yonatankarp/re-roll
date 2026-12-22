@@ -79,7 +79,8 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
  * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it, then
  * the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn passed
  * over ends, and last, as the next creature's turn starts, the recharges of its actions ([recharged]); a fight with
- * nothing done for long enough ends in a stand-off instead, which ends everything and starts no turn.
+ * nothing done for long enough, and no monster still to arrive, ends in a stand-off instead, which ends everything and
+ * starts no turn.
  */
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
@@ -89,7 +90,9 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     val turned = before.apply(passed.event)
-    if ((turned.combat?.calmRounds ?: 0) >= STAND_OFF_ROUNDS) {
+    // A fight with monsters still to arrive goes on, however calm, until they do.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && it.plan.arrivals.isEmpty() } ?: false
+    if (calm) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }
     val arrived = turned.arrivingAsTheRoundBegins(combat.round, rulebook).map { Occurrence.Own(it) }

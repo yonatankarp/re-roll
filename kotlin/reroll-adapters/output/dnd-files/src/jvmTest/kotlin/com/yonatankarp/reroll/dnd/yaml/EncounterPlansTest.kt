@@ -259,4 +259,37 @@ class EncounterPlansTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a line breaking on the fall of a monster left out is told and left out, keeping the rest of the encounter`() {
+        // Given
+        val expected = listOf(
+            "encounters.yaml 0.monsters.0.arrives: arrives later",
+            "encounters.yaml 0.monsters.1: a break on a monster left out",
+            "encounters.yaml 0.monsters.2: a break on a monster left out",
+        ) to listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 1))
+
+        // When
+        val read = fighting(
+            "{ id: e, monsters: [{ $BOSS, arrives: later }, { $WARRIORS, flees: { falls: 'srd52:monster/goblin-boss' } }, " +
+                "{ monster: 'srd52:monster/bugbear-warrior', surrenders: { falls: 'srd52:monster/goblin-warrior', count: 2 } }, " +
+                "{ monster: 'srd52:monster/goblin-warrior' }] }",
+        )
+        val actual = read.toldNotPlayed() to read.parts().encounters.map { it.seen().fielded }.single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a break written with none of bloodied, hit points or a monster falling is refused`() {
+        // Given
+        val expected = listOf("0.monsters.0.flees: not written in any way allowed here")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [{ $WARRIORS, flees: { group: true } }] }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

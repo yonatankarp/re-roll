@@ -29,7 +29,8 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
     val read = Keys.map {
         val id = required("id", Values.words)?.let(Encounter::Id)
         val map = optional("battlemap", battlemap)
-        val monsters = required("monsters", Values.list(fielded, atLeastOne = true))
+        val lines = required("monsters", Values.list(line, atLeastOne = true))
+        val monsters = lines?.let { fieldedOf(it, found) }
         val spoils = optional("loot", loot)
         notPlayedWhenTrue("lair")
         optional("sunlight", sunlight)
@@ -51,7 +52,7 @@ private class Written(
  * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later,
  * and with what makes it flee or surrender and how many of it falling wins the fight, 1 to all of them. One that
  * arrives `later`, in no round written, or flees `unnumbered`, at no point written, is told and left out of the fight,
- * as it would play stronger fielded.
+ * as it would play stronger fielded, and so is one whose break waits on its fall ([fieldedOf]).
  */
 private val fielded: Reads<DndEncounter.Fielded> = Keys.map {
     val monster = required("monster", Values.contentId)
@@ -69,6 +70,42 @@ private val fielded: Reads<DndEncounter.Fielded> = Keys.map {
         DndEncounter.Fielded(monster, count, arrives, flees, surrenders, endsFight)
     } else {
         null
+    }
+}
+
+// A line as read: fielded, or left out of the fight with its monster named.
+private sealed interface Line {
+    class Fielded(val at: String, val fielded: DndEncounter.Fielded) : Line
+
+    class LeftOut(val monster: ContentId) : Line
+}
+
+// A line read well is fielded or, read as nothing without a flaw, left out; one with a flaw is nothing.
+private val line: Reads<Line> = { value, at, found ->
+    val before = found.flaws.size
+    fielded(value, at, found)?.let { Line.Fielded(at, it) }
+        ?: (value as? Yaml.Mapping)?.get("monster")?.let { Values.contentId(it, "$at.monster", Found()) }
+            ?.takeIf { found.flaws.size == before }?.let(Line::LeftOut)
+}
+
+/**
+ * The lines fielded, once each whose break waits on more of a monster falling than is fielded, as some of it is on a
+ * line left out, is itself told and left out, so it never fights on past the point it would give up.
+ */
+private fun fieldedOf(lines: List<Line>, found: Found): List<DndEncounter.Fielded> {
+    var left = lines.filterIsInstance<Line.LeftOut>().map { it.monster }.toSet()
+    var kept = lines.filterIsInstance<Line.Fielded>()
+    while (true) {
+        val counts = kept.groupBy { it.fielded.monster }.mapValues { (_, each) -> each.sumOf { it.fielded.count } }
+        val waiting = kept.filter { each ->
+            listOfNotNull(each.fielded.flees, each.fielded.surrenders).filterIsInstance<Break.Falls>().any { falls ->
+                falls.monsters.any { it in left && falls.count > (counts[it] ?: 0) }
+            }
+        }
+        if (waiting.isEmpty()) return kept.map { it.fielded }
+        waiting.forEach { found.notPlayed += NotPlayedYet(it.at, "a break on a monster left out") }
+        left = left + waiting.map { it.fielded.monster }
+        kept = kept - waiting.toSet()
     }
 }
 

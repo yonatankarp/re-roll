@@ -123,4 +123,17 @@ class FightPlanSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a plan whose fight is won once a member of the party or someone not in the fight falls is malformed at the state`() {
+        // Given
+        val plans = listOf(THE_ROGUE, THE_CHIEF).map { FightPlan(emptyList(), emptyMap(), listOf(FightPlan.Ending(listOf(it), 1))) }
+        val expected = List(2) { SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE)) }
+
+        // When
+        val actual = plans.map { dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = theFightUnder(it)))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

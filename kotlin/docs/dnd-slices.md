@@ -9782,6 +9782,19 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
   - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
   - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
   - Full check: 11437 tests, 4 skipped, 0 failed (fresh result files only).
+- Review fixes. A line whose break waits on more of a monster falling than is fielded, as some of it is on a line left
+  out (`arrives: later`, `flees: unnumbered`), is itself told ("a break on a monster left out") and left out, and so
+  on until none is (weaker; the rest of the encounter plays); a `falls` naming a monster written nowhere is still
+  refused. A break map with none of `bloodied`, `hp` or `falls` (`{ group: true }`) is refused, tested. A saved plan
+  whose ending names a party member or someone not in the fight is refused, as breaks are. No stand-off while a
+  monster is still to arrive: the fight goes on, however calm, until it comes. Tests added: `EncounterPlansTest` (2),
+  `FightPlanSavedTest` (1), `ArrivalTest` (1, every foe down and a goblin kept for round 12), `FightWonEarlyTest` (1,
+  loot found on an early win), `MoraleTest` (1, Concentration ending as a monster leaves).
+  - Owed: `Grid.nearestOpen`, which places an arrival whose square is taken, ignores walls (it was there before
+    #348), so an arrival can be put beyond a wall from its kept square; it should look for the nearest open square
+    reachable from it. dnd-view's `Names.of` numbers a monster by its place among those of its stat block in the run,
+    so once one leaves the fight, the names the log gives the rest shift ("Goblin 3" is then told
+    as "Goblin 2"); a creature's number should stay as it was first told.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

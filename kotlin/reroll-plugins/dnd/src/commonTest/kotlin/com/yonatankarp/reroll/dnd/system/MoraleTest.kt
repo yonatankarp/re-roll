@@ -291,6 +291,22 @@ class MoraleTest {
     }
 
     @Test
+    fun `a goblin leaving stops concentrating on its spell`() {
+        // Given
+        val fight = aFightWith(
+            aGoblin(FIRST, hp = 3).copy(concentratingOn = BLESSING), aGoblin(SECOND),
+            breaks = mapOf(FIRST to surrendersAt(Break.AtHp(3))),
+        )
+        val expected = listOf(DndEvent.ConcentrationEnded(FIRST), DndEvent.LeftFight(FIRST, Way.Surrendered))
+
+        // When
+        val actual = ran(fight, DndFrame.EndTurn).first.takeWhile { it !is DndEvent.TurnAdvanced }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin fleeing from beside the player is given an opportunity attack it gets away from`() {
         // Given
         val fight = anArena(
