@@ -628,13 +628,12 @@ books folder. The design doc's section 11 (`docs/technical-design.md`), the READ
 No code changed, and no TypeScript: the TypeScript importer stays as it is until stage 8 of #240 deletes it.
 
 What still runs in the TypeScript, until its slice: `parse` of tables, lookups, bastions, traps, hazards, poisons and
-budgets (slice 20; the port's `parse` refuses those folders, exit 2), `glossary` (slice 7), `import:world` (slice 11)
-and `import:eval` (slice 13, since ported); the port refuses each of those commands, exit 2.
+budgets (slice 20; the port's `parse` refuses those folders, exit 2) and `import:world` (slice 11), which the port
+refuses, exit 2. `glossary` (slice 7) and `import:eval` (slice 13) are ported since.
 
-The books skill (`books/.claude/skills/save-book`) is not switched yet: the books repository's guard hook refuses a
-script or Markdown written under `books/`, so its `SKILL.md` (step 3 and the description), the thin alias that
-replaces `fidelity-tools/validate-encodings.ts` (`draft --encodings <file> --check`, `SHOW=1` as `--show`) and the two
-`monster-merge` scripts wait for the owner.
+The books skill (`books/.claude/skills/save-book`) is switched, in the books repository at 78c63783: its `SKILL.md`
+runs this importer, `fidelity-tools/validate-encodings.sh` (`draft --encodings <file> --check`, `SHOW=1` as `--show`)
+replaces `validate-encodings.ts`, and the two `monster-merge` scripts call the Gradle command.
 
 **Checked over two books** (World of Warcraft and Heroes of Faerûn), the skill's import flow run on two copies of a
 shelf (`ts-final`'s `plugins`, the two books' saved pages, encodings and spell texts, and their rules with the Player's
@@ -1506,6 +1505,4 @@ pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose sh
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's
   library members and R2.
 - Slice 20.
-- Slice 13 (eval): it runs `importSource` through the model over the SRD's spells; slices 22 to 24 are in, so it waits
-  only on the run's content (R2). It will want each answer's tokens and time, which `ModelResponse` leaves out.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).
