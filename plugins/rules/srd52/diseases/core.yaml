@@ -13,7 +13,10 @@
   symptoms:
     exhaustion: 1
     holdsExhaustion: true
-    laughter: { dc: 13, damage: [{ amount: { dice: 1d10 }, type: psychic }] }
+    laughter:
+      ability: con
+      dc: 13
+      damage: { amount: { dice: 1d10 }, type: psychic }
   fight: { ability: con, dc: 13, cureAt: 3 }
   text: |-
     Cheaply made potions and elixirs are sometimes tainted by Cackle Fever, which affects Humanoids only (gnomes are strangely immune). A creature suffers the following effects 1d4 days after infection:

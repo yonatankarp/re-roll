@@ -58,8 +58,8 @@ internal val DISEASE_SAVE: Reads<Disease.Save> = Keys.map {
 
 /**
  * What sets in: the levels of Exhaustion, none unless written, and whether it holds them until cured, Blindness, halved
- * Hit Point Dice, a Long Rest that heals nothing and one that takes no Exhaustion away. A growing penalty to sight and
- * fits of laughter are told.
+ * Hit Point Dice, a Long Rest that heals nothing and one that takes no Exhaustion away, and fits of laughter. A growing
+ * penalty to sight is told.
  */
 private val SYMPTOMS: Reads<Disease.Symptoms> = Keys.map {
     val exhaustion = optional("exhaustion", Values.whole(least = 0)) ?: 0.takeUnless { has("exhaustion") }
@@ -68,12 +68,23 @@ private val SYMPTOMS: Reads<Disease.Symptoms> = Keys.map {
     val holds = flag("holdsExhaustion")
     val noRestHealing = flag("noRestHealing")
     val keepExhaustion = flag("keepExhaustion")
-    notPlayed("sightPenalty", "laughter")
-    if (exhaustion != null && blinded != null && halfHitDice != null && holds != null && noRestHealing != null && keepExhaustion != null) {
-        Disease.Symptoms(exhaustion, blinded, halfHitDice, holds, noRestHealing, keepExhaustion)
+    val laughter = optional("laughter", LAUGHTER)
+    notPlayed("sightPenalty")
+    if (exhaustion != null && blinded != null && halfHitDice != null && holds != null && noRestHealing != null &&
+        keepExhaustion != null && (laughter != null || !has("laughter"))
+    ) {
+        Disease.Symptoms(exhaustion, blinded, halfHitDice, holds, noRestHealing, keepExhaustion, laughter)
     } else {
         null
     }
+}
+
+/** A fit of laughter: its save's ability and DC, and the damage it deals, dice of a type. */
+private val LAUGHTER: Reads<Disease.Laughter> = Keys.map {
+    val ability = required("ability", Values.oneOf(Words.abilities))
+    val dc = required("dc", difficulty)
+    val damage = required("damage", DICE_DAMAGE)
+    if (ability != null && dc != null && damage != null) Disease.Laughter(Disease.Save(ability, dc), damage.dice, damage.type) else null
 }
 
 /**

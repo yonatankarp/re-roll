@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -61,11 +62,17 @@ val SLUM_PLAGUE = FILTH_FEVER.copy(
 /** As [GIGGLES], but its level of Exhaustion held until it is cured. */
 val CHUCKLES = GIGGLES.copy(id = aDisease("chuckles"), symptoms = GIGGLES.symptoms.copy(holdsExhaustion = true))
 
+/** As [GIGGLES], but while Exhausted damage of a type but Psychic sets off a DC 13 fit of laughter, 1d10 Psychic. */
+val HOWLS = GIGGLES.copy(
+    id = aDisease("howls"),
+    symptoms = GIGGLES.symptoms.copy(laughter = Disease.Laughter(con(13), DiceExpression.of("1d10"), DamageType.Psychic)),
+)
+
 val RULEBOOK_WITH_DISEASES: Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
         SrdItems.catalogue,
-        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING, SLOW_FEVER, SLUM_PLAGUE, CHUCKLES).associateBy { it.id },
+        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING, SLOW_FEVER, SLUM_PLAGUE, CHUCKLES, HOWLS).associateBy { it.id },
     )
 ) {
     is Rulebook.Result.Built -> result.rulebook

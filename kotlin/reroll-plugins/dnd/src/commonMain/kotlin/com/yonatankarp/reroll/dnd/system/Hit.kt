@@ -107,7 +107,8 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
  * defences make of each, a party member's share of what hurts it, and what that does; then, once they hurt it, the
- * saves damage gives it again ([savedOnDamage]).
+ * saves damage gives it again ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off
+ * ([laughed]).
  */
 internal fun DndState.dealt(
     target: ActorId,
@@ -115,6 +116,7 @@ internal fun DndState.dealt(
     critical: Boolean,
     rulebook: Rulebook,
     dice: Dice,
+    laughs: Boolean = true,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val events = mutableListOf<Occurrence<DndEvent>>()
@@ -128,7 +130,8 @@ internal fun DndState.dealt(
         state = state.afterOwn(dealt)
     }
     if (events.damageTo(target) <= 0) return events
-    return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
 }
 
 /** Damage absorbed heals instead, up to the maximum, and not at all while the creature can't heal. */

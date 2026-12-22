@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.disease
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -34,7 +35,7 @@ data class Disease(
      * What sets in with it: [exhaustion] levels, kept until it is cured when it [holdsExhaustion], Blinded until it is
      * cured when [blinded], and, while the creature is Exhausted, half the Hit Points from each Hit Point Die spent when
      * [halfHitDice], no Hit Points back from a Long Rest when it gives [noRestHealing], and no level of Exhaustion off
-     * from one when it says to [keepExhaustion].
+     * from one when it says to [keepExhaustion], and fits of [laughter] at damage.
      */
     data class Symptoms(
         val exhaustion: Int = 0,
@@ -43,11 +44,19 @@ data class Disease(
         val holdsExhaustion: Boolean = false,
         val noRestHealing: Boolean = false,
         val keepExhaustion: Boolean = false,
+        val laughter: Laughter? = null,
     ) {
         init {
             require(exhaustion >= 0) { "A disease gives 0 levels of Exhaustion or more, not $exhaustion" }
         }
     }
+
+    /**
+     * A fit of laughter: while the creature is Exhausted, damage of any type but [type] gives it [save]; on a failure
+     * it takes [damage] of [type] and is Incapacitated, saving again at the end of each of its turns, for a minute at
+     * most.
+     */
+    data class Laughter(val save: Save, val damage: DiceExpression, val type: DamageType)
 
     /**
      * The saving throw of [save]'s ability against its DC after each Long Rest: a failure gives a level of Exhaustion when

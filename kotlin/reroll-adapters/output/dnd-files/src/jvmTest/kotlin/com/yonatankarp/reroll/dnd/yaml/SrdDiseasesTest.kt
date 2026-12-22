@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -21,10 +22,12 @@ private val HUMANOIDS = setOf(Monster.CreatureType.Humanoid)
 private val D4 = DiceExpression.of("1d4")
 class SrdDiseasesTest {
     @Test
-    fun `Cackle Fever spares gnomes, is caught outright from a tainted potion, holds its Exhaustion, and ends after three DC 13 successes`() {
+    fun `Cackle Fever spares gnomes, is caught outright from a tainted potion, holds its Exhaustion, laughs at damage, and ends after three DC 13 successes`() {
         // Given
         val expected = Disease(
-            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), null, 0, Disease.Symptoms(exhaustion = 1, holdsExhaustion = true),
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), null, 0, Disease.Symptoms(
+                exhaustion = 1, holdsExhaustion = true, laughter = Disease.Laughter(con(13), DiceExpression.of("1d10"), DamageType.Psychic),
+            ),
             Disease.Fight(con(13), cureAt = 3),
             onsetDice = D4,
         )
@@ -70,7 +73,7 @@ class SrdDiseasesTest {
     fun `what the rules do not play of each is told`() {
         // Given
         val expected = listOf(
-            listOf(NotPlayedYet("symptoms.laughter", "laughter")),
+            emptyList(),
             emptyList(),
             listOf(NotPlayedYet("cureSpells", "cureSpells")),
         )

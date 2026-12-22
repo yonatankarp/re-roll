@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -59,6 +60,18 @@ class DiseasesTest {
     }
 
     @Test
+    fun `a disease's fits of laughter read their save and their damage`() {
+        // Given
+        val expected = Disease.Symptoms(laughter = Disease.Laughter(con(13), DiceExpression.of("1d10"), DamageType.Psychic))
+
+        // When
+        val actual = diseaseOf("symptoms: { laughter: { ability: con, dc: 13, damage: { amount: { dice: 1d10 }, type: psychic } } }").disease.symptoms
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a disease's onset may be dice, rolled as it is caught`() {
         // Given
         val expected = Disease(AN_ID, null, emptySet(), null, 0, Disease.Symptoms(), null, DiceExpression.of("1d4"))
@@ -71,15 +84,12 @@ class DiseasesTest {
     }
 
     @Test
-    fun `the laughter, the sight penalty, the falling DC and the curing spells are told`() {
+    fun `the sight penalty, the falling DC and the curing spells are told`() {
         // Given
-        val expected = listOf("symptoms.sightPenalty", "symptoms.laughter", "fight.dcDrop", "cureSpells")
-            .map { NotPlayedYet(it, it.substringAfter('.')) }
+        val expected = listOf("symptoms.sightPenalty", "fight.dcDrop", "cureSpells").map { NotPlayedYet(it, it.substringAfter('.')) }
 
         // When
-        val actual = diseaseOf(
-            "symptoms: { sightPenalty: 1, laughter: { dc: 13 } }, fight: { ability: con, dc: 13, dcDrop: 1 }, cureSpells: true",
-        ).notPlayed
+        val actual = diseaseOf("symptoms: { sightPenalty: 1 }, fight: { ability: con, dc: 13, dcDrop: 1 }, cureSpells: true").notPlayed
 
         // Then
         assertEquals(expected, actual)

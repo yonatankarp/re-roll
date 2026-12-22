@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -136,3 +137,45 @@ private fun Actor.symptomsOf(disease: Disease): List<Occurrence<DndEvent>> {
 /** The disease [id] names: the content holds every disease a story exposes the party to, and every one caught. */
 private fun Rulebook.diseaseNamed(id: ContentId): Disease =
     checkNotNull(disease(id)) { "No disease $id in the content" }
+
+/**
+ * The fits of laughter damage of [types] sets off on this creature while it is Exhausted: one for each disease whose
+ * symptoms have set in with laughter, where the damage is of a type but the laughter's own.
+ */
+internal fun Actor.laughters(types: Set<DamageType>, rulebook: Rulebook): List<Pair<ContentId, Disease.Laughter>> =
+    if (isDead || exhaustion.levels <= 0) {
+        emptyList()
+    } else {
+        diseases.filter { it.onset == 0 }.mapNotNull { infection ->
+            val laughter = rulebook.diseaseNamed(infection.disease).symptoms.laughter
+            laughter?.takeIf { types.any { it != laughter.type } }?.let { infection.disease to it }
+        }
+    }
+
+// shortcut: an attack's extra damage (a favor, a mark) dealt apart from its own sets laughter off again; upgrade when
+// an attack's damage is dealt as one.
+/**
+ * [target]'s fits of laughter as damage of [types] hurts it in a fight, one after another: each its save, and on a
+ * failure the laughter's damage, which sets off no laughter, and Incapacitated, saved against at the end of each of its
+ * turns, until a minute has passed (outside a fight that minute passes at once).
+ */
+internal fun DndState.laughed(target: ActorId, types: Set<DamageType>, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    actors.getValue(target).laughters(types, rulebook).forEach { (disease, laughter) ->
+        val now = afterOwn(events)
+        val laughing = now.actors.getValue(target).takeUnless { it.isDead } ?: return events
+        val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, rulebook, dice)
+        events += listOfNotNull(save.rolled).map { Occurrence.Own(it) }
+        if (save.saved) return@forEach
+        val hurt = now.dealt(target, mapOf(laughter.type to laughter.damage.roll(dice, 1)), critical = false, rulebook, dice, laughs = false)
+        val incapacitated = combat?.let { fight ->
+            ActiveEffect(
+                ActiveEffect.Source.ofDisease(disease), target, ActiveEffect.What.Has(Condition.Incapacitated), ActiveEffect.Lasts.UntilEnded,
+                runsOut = ActiveEffect.RunsOut(target, fight.round + ROUNDS_A_MINUTE),
+                repeats = ActiveEffect.RepeatedSave(laughter.save.ability, laughter.save.dc),
+            )
+        }
+        events += hurt + listOfNotNull(incapacitated?.let { Occurrence.Own(DndEvent.EffectAdded(target, it)) })
+    }
+    return events
+}
