@@ -1,0 +1,71 @@
+{
+  "system": "ember-rules",
+  "terms": {
+    "7": {
+      "book": "cinder",
+      "file": "0101-second.md",
+      "entity": "rule-terms/terms.yaml"
+    },
+    "rule:first": {
+      "book": "ember",
+      "file": "0001-first.md",
+      "entity": "rule-terms/core.yaml"
+    },
+    "rule:second": {
+      "book": "cinder",
+      "file": "0101-second.md",
+      "entity": "rule-terms/terms.yaml"
+    },
+    "rule:emptylib": {
+      "book": "cinder",
+      "file": "0102-emptylib.md",
+      "entity": "rule-terms/terms.yaml"
+    },
+    "condition:mixed": {
+      "book": "ember",
+      "file": "0003-mixed.md",
+      "entity": "conditions/a.yaml"
+    },
+    "condition:notlist": {
+      "book": "ash",
+      "file": "0201-notlist.md",
+      "entity": "conditions/notlist.yaml"
+    },
+    "condition:dupe": {
+      "book": "ember",
+      "file": "0013-dupe-late.md",
+      "entity": "actions/z.yaml"
+    },
+    "action:override": {
+      "book": "slate",
+      "file": "0301-override.md",
+      "entity": "actions/override.yaml"
+    },
+    "action:deep": {
+      "book": "ember",
+      "file": "part/0005-deep.md",
+      "entity": "actions/z.yaml"
+    },
+    "action:nohash": {
+      "book": "ember",
+      "file": "0006-nohash.md",
+      "entity": "actions/z.yaml"
+    },
+    "rule:twice": {
+      "book": "ember",
+      "file": "0001-first.md",
+      "entity": "rule-terms/core.yaml"
+    }
+  },
+  "missing": [
+    "rule:noslash",
+    "condition:blank",
+    "condition:nolibrary",
+    "action:override-missing",
+    "action:emptysection",
+    "action:noslash-book",
+    "sense:hidden",
+    "rule:nowhere",
+    "rule:twice"
+  ]
+}

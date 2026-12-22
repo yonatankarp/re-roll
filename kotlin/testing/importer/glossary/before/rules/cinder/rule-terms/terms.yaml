@@ -1,0 +1,6 @@
+- id: cinder:rule-term/second
+  library: [cinder/0101-second#second]
+- id: cinder:rule-term/emptylib
+  library: [cinder/0102-emptylib#emptylib]
+- id: cinder:rule-term/noslash
+  library: [cinder/0103-noslash#noslash]

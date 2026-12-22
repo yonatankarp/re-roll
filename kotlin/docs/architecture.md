@@ -789,6 +789,7 @@ flowchart BT
         subgraph module_reroll_tools_importer["The importer, naming no rule system: its pattern flavour and its writers — reroll-tools/importer"]
             package_importer_approve["approve"]
             package_importer_draft["draft"]
+            package_importer_glossary["glossary"]
             package_importer_json["json"]
             package_importer_library["library"]
             package_importer_model["model"]
@@ -805,6 +806,10 @@ flowchart BT
             package_importer_draft --> package_importer_page
             package_importer_draft --> package_importer_value
             package_importer_draft --> package_importer_yaml
+            package_importer_glossary --> package_importer_json
+            package_importer_glossary --> package_importer_page
+            package_importer_glossary --> package_importer_value
+            package_importer_glossary --> package_importer_yaml
             package_importer_json --> package_importer_page
             package_importer_json --> package_importer_value
             package_importer_library --> package_importer_json
@@ -1656,6 +1661,7 @@ importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.
                 importer.yaml, installed, kernel.content, kernel.plugin, kernel.selection, yaml.check, yaml.content,
                 yaml.library, yaml.plugin, yaml.run
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
+importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
 importer.library -> importer.json, importer.page, importer.value
 importer.model -> importer.json, importer.value
@@ -1969,7 +1975,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-plugins/dnd` | [`dnd.ability`](classes/reroll-plugins/dnd/dnd.ability.md), [`dnd.action`](classes/reroll-plugins/dnd/dnd.action.md), [`dnd.character`](classes/reroll-plugins/dnd/dnd.character.md), [`dnd.check`](classes/reroll-plugins/dnd/dnd.check.md), [`dnd.condition`](classes/reroll-plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/reroll-plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/reroll-plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/reroll-plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/reroll-plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/reroll-plugins/dnd/dnd.encounter.md), [`dnd.environment`](classes/reroll-plugins/dnd/dnd.environment.md), [`dnd.equipment`](classes/reroll-plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/reroll-plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/reroll-plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/reroll-plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/reroll-plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/reroll-plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/reroll-plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/reroll-plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/reroll-plugins/dnd/dnd.health.md), [`dnd.monster`](classes/reroll-plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/reroll-plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/reroll-plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/reroll-plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/reroll-plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/reroll-plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/reroll-plugins/dnd/dnd.state.md), [`dnd.system`](classes/reroll-plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/reroll-plugins/dnd/dnd.treasure.md) |
 | `reroll-tools/cli` | [`tools`](classes/reroll-tools/cli/tools.md), [`tools.narration`](classes/reroll-tools/cli/tools.narration.md), [`tools.store`](classes/reroll-tools/cli/tools.store.md) |
 | `reroll-tools/fidelity` | [`fidelity`](classes/reroll-tools/fidelity/fidelity.md), [`fidelity.readaloud`](classes/reroll-tools/fidelity/fidelity.readaloud.md) |
-| `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.model`](classes/reroll-tools/importer/importer.model.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
+| `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.glossary`](classes/reroll-tools/importer/importer.glossary.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.model`](classes/reroll-tools/importer/importer.model.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
 | `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md) |
 | `reroll-tools/notices` | [`notices`](classes/reroll-tools/notices/notices.md) |
 | `third-party/concentus` |  |
