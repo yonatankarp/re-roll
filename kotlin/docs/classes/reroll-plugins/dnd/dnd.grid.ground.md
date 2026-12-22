@@ -22,6 +22,7 @@ classDiagram
     }
     class `LightSensitivity` {
         <<data>>
+        +burns: Boolean
         +hampers(roll: LightSensitivity.Roll, light: Light, sunlit: Boolean) Boolean
         +light: LightSensitivity.Harmful
         +rolls: Set#lt;LightSensitivity.Roll#gt;
