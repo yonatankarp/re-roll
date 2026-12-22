@@ -9216,6 +9216,41 @@ up to its Speed (or Burrow Speed) or half of it.
 - Owed: the Charge itself, when a bonus move straight toward a sensed or seen enemy plays (a movement key, or
   #320-style targeting); then both stat blocks write it again.
 
+**#306, part 1: a spell attack's beams spread one at a time (2026-12-22).** From #306 (queue #238). D&D plugin only;
+no engine, view or save change (the choice, its picking and its cast are the existing `TurnChoice.Cast` with
+`Aim.Choose`, `DndFrame.ChooseTargets`, `PickTargets` with darts and `DndFrame.CastAt`, which saves already hold).
+- Rule (SRD 5.2.1 Scorching Ray: the rays go at one target within range or at several, a ray more for each slot level
+  above 2; Eldritch Blast's beams likewise): beside every offer of a spell attack of two or more beams at each foe, the
+  turn offers spreading them, once for each slot it is offered with, where they reach two foes or more. The player
+  then picks each beam's foe one by one, any foe again, from the foes the attack reaches (`foesInReach`, as its offers
+  at each foe), as many as the slot gives; it is cast once every beam is aimed, and nothing is spent until then. Cast,
+  it spends the action and the slot, then rolls each beam at its own foe in the order picked (`attacked`, the routine
+  an attack at one foe already made, now with a target for each attack).
+- Words the player sees: on the turn, "Scorching Ray: choose where 3 go" and, from a higher slot, "Scorching Ray:
+  choose where 4 go (level 3 slot)"; then, as Magic Missile's darts, "One at Goblin (40 HP)", "Take one back from
+  Goblin", "Cast Scorching Ray (3 of 3)" and "Choose something else".
+- The bot is unchanged: the party's judge weighs spreading as nothing (`castWorth` null), so it keeps choosing every
+  beam at one foe, and asked where a beam goes it turns back (`nextPick` null). Companions and monsters never spread.
+  This pays part of D30k part 2's deliberate difference ("choose where they go"); "lowest HP first" stays unoffered.
+- Tests: `ScorchingRaySpreadTest` (17: offered at each slot, after the offers at each foe, not with one foe, not for a
+  spell attack of one beam, no foe beyond the range or behind Total Cover to aim at, two rays at one foe kept, the
+  first ray asked and nothing spent, four rays from a level 3 slot, a goblin aimed at again, no cast until all are
+  aimed, the ally refused, each ray at its own goblin in order, the action and slot spent, a level 3 slot spent, the
+  judge's null, the policy turning back);
+  `ScorchingRayUpcastTest`'s offer test now leaves the spread offers out.
+- Mutation (`<scratchpad>/s306-impl/mutate.py`, `mut-{a,b,c}.out`): a control and 25 mutants, each alone, kills counted in
+  `ScorchingRaySpreadTest`, `ScorchingRayUpcastTest`, `PickTargetsTest`, `ThrowTest`, `PartyCastTest`,
+  `PolicyAnswersTest` and `AidTest`; the control survived, 24 were killed (two after new tests: a one-beam spell
+  attack offered spread, a hurl's higher slot dropped). One survives, equivalent: a thrown weapon landing at the last
+  target rather than its own, since only an attack at one foe throws a weapon.
+  The validator's three survivors (the candidates as every foe, the picks made distinct, the spread offers first) are
+  each killed by its new test (`mut-e.out`).
+- SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged.
+- Owed (part 2, needs approval: a view and save change): Chromatic Orb's damage type chosen by the player before the
+  attack roll, kept by its leaps, and its leap's target chosen by the player among the creatures within 30 feet of the
+  one it hit that it hasn't struck. Both are new questions mid-attack (two resume kinds, a `type` on the attack's
+  frames), so `dnd-view`'s words and `dnd-files`' records change; reported to the coordinator, not built.
+
 **#324: targets kept within reach of each other, and stat-block targeting that spares the grappled, the user and those outside its space (2026-12-21).** From #324, #320's second part (queue #238), widened by the books session (re-roll-books#33).
 Four Kotlin-only targeting keys, the books session to write the data. Rules text: Xanathar's Cause Fear and Elemental
 Bane (books' printed `text`, "within 30 feet of each other"), the giant crocodile's and tyrannosaurus rex's Tail (MM and

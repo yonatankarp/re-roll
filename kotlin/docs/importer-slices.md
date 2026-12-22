@@ -1293,6 +1293,54 @@ Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not aut
 Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
 may cast more than one of them), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
 
+## Slice 7, first part: the glossary
+
+`importer.glossary` in `reroll-tools/importer` builds the glossary index, which book's entity explains each of a rule
+system's terms and the library section it describes, as `engine/tools/glossary.ts` and the old command's scan of the
+books did. It names no rule system: the system's id, its terms, its books (best first) and its glossary folders are
+arguments.
+
+- `glossaryEntities(rules, books, folders)` reads each book's rules plugin under `rules`, each folder named, each
+  `.yaml` file in it (an entry or a list of them): an entry whose `id` is text, its file as `<folder>/<name>`, its
+  library headings the texts its `library` lists (anything else there left out, a `library` that is no list read as
+  none). Files are read by `readYamlValue`, the TypeScript's `parse` (slice 6).
+- `buildGlossary(system, terms, books, entities)` takes each term from the first of its own books, or else of the
+  books given, whose `<book>:<entity>` has a library heading; that heading's section (`<book>/<section>#…`) is the
+  term's file, `<section>.md`, and a first heading that names none leaves the term missing, the later books not tried.
+  Of two entities with one id the later read is kept; a term id given twice keeps its first place and its last
+  value, as a JavaScript object does, and the terms are listed in such an object's order (ids that are array indexes
+  first).
+- `writeGlossary(books, system, terms, books, folders)` reads the given books and those a term names for itself,
+  writes `library/glossary.json` (`glossaryJson`, `JSON.stringify` with two spaces and a line break after) and gives
+  the old summary line (`glossarySummary`: `glossary: N terms from <books>; none for <ids or ->`).
+
+**Deliberate difference: a folder's files in name order.** The old scan read a folder in the order the file system
+lists it, so which of two files giving one id won could differ by machine. The Kotlin reads them in name order. No book
+gives an id twice within a folder, so the books' glossary is the same (below).
+
+**Not ported yet: the `glossary` command.** It stays refused as not ported, exit 2. It needs D&D's terms (their ids,
+entities, the books each may name for itself), the books searched (`phb`, `dmg`, `basic-rules`, `srd52`) and the ten
+glossary folders, which have no typed home on the rules side yet: request R4 (IR4 in #301). Once it lands, the command
+is `writeGlossary(books, "dnd5.5e", <terms>, <books>, <folders>)` printed on the output, exit 0.
+
+Fixture: `kotlin/testing/importer/glossary` (`before/rules`, a made-up shelf of five books; `terms.json`, invented
+terms covering each branch: a term's own books, an empty, unlisted or mixed library, a heading with no section, no
+book or no slash, a section in a subfolder, a heading with no anchor, two entities with one id, a folder and a book
+left out, `.yml` and `.md` files and empty or comment-only files skipped, a null and a text item in a list, an id that
+is no text, an index-like term id, a term id given twice), with the file and the summary line the oracle's scan wrote
+(`oracle/glossary.ts`, the old command's scan with the fixture's books, folders and terms).
+
+**Checked over the books.** On copies of the shelf: the old `glossary` command, D&D's 115 terms, against
+`writeGlossary` with those terms dumped from the TypeScript, wrote the same file byte for byte (115 terms, none
+missing) and the same summary. A wider run read the glossary folders of every book that has any (7 books, 473 files)
+with D&D's 115 terms, a term for each of the 220 entity ids found there and one with its own books, the shelf reversed:
+the same file byte for byte (336 terms, none missing) and the same summary.
+
+Mutation pass: all 22 planted defects killed (the library check, a term's own books, which of two ids is kept, the
+section pattern's two counts, the object order, a library that is no list, `.yml` files, the term books' scan, the
+summary's books and its `-`, a lone entry, the books' order, the entity's file, the missing list, the folders read,
+the name order, `.md`, the first heading, the file's key order and its last line break).
+
 ## Book wording out of the parsers' patterns
 
 A deliberate difference from `ts-final`, with no change to what any book reads as. Some of the monster parsers'
@@ -1320,7 +1368,7 @@ pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose sh
 
 ## Next
 
-- Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary (7) on R4; the rulings index (8) and the
+- Skills (slice 10) and the parser kit (slice 9) wait on R5; the glossary command (slice 7's second part) on R4; the rulings index (8) and the
   world step (11) on R9's library members and R2.
 - Slice 20.
 - Slice 13 (eval): it runs `importSource` through the model over the SRD's spells; slices 22 to 24 are in, so it waits

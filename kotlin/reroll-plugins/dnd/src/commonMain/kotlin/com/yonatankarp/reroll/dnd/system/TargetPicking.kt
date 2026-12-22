@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * Whom [caster] adds next to those its [spell] strikes, cast with the [chosen] slot or else the lowest that will do,
- * having [picked] those so far, as [nextTarget] picks.
+ * having [picked] those so far, as [nextTarget] picks; no one for a spell attack, whose beams it spreads to no one.
  */
 internal fun DndState.nextPick(
     caster: Actor,
@@ -21,6 +21,8 @@ internal fun DndState.nextPick(
     picked: List<ActorId>,
     rulebook: Rulebook,
 ): ActorId? {
+    // A spell attack's beams go all at one foe through the turn's choice; spread one by one they are the player's.
+    if (caster.spellAttackOf(KnownAction.Id.Cast(spell)) != null) return null
     val known = caster.picked(spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(spell), chosen)
     return nextTarget(caster, known, known.targetsAbove(slot?.let(known::levelsAbove) ?: 0), picked, rulebook)

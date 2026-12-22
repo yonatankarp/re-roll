@@ -1,0 +1,10 @@
+- id: ember:condition/dupe
+  library: [ember/0013-dupe-late#dupe]
+- id: ember:action/deep
+  library: [ember/part/0005-deep#deep]
+- id: ember:action/nohash
+  library: [ember/0006-nohash]
+- id: ember:action/emptysection
+  library: ["ember/#x"]
+- id: ember:action/noslash-book
+  library: ["/0014-nobook#x"]
