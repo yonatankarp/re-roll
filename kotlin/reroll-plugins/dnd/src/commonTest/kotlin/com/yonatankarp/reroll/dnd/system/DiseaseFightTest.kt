@@ -243,7 +243,7 @@ class HamperedRestTest {
         val sick = aSickFighter(1, infected(SLUM_PLAGUE), hp = 3)
         val expected = listOf(
             DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
-            conSave(15, 17, 11).event, DndEvent.ExhaustionChanged(PLAYER, -1), DndEvent.DiseaseCured(PLAYER, SLUM_PLAGUE.id),
+            DndEvent.InspirationGranted(PLAYER), conSave(15, 17, 11).event, DndEvent.ExhaustionChanged(PLAYER, -1), DndEvent.DiseaseCured(PLAYER, SLUM_PLAGUE.id),
             DndEvent.RestFinished(Rest.Long, 8),
         )
 
