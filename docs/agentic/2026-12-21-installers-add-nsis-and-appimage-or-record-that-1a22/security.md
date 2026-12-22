@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxx2q4vn-1a22` |
-| Rounds | 3 |
+| Rounds | 4 |
 
 ## Round 1: passed
 
@@ -61,3 +61,22 @@ This change is safe to ship. The release workflow only gives the signing key to 
 ### Suggestions
 
 - **Address from latest.json reaches open/explorer/xdg-open without the HTTPS/GitHub host check** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt:32`): `showRelease` passes `releasePageOf(update.installer.url)` straight to `open`, `explorer` or `xdg-open`. `releasePageOf` only requires the text `/releases/download/` somewhere in the address, and `installerOf` in LatestJson.kt accepts any non-blank url. The removed download path ran every address through `GitHubReleases.onGitHub` (HTTPS on github.com or GitHub's download hosts), and nothing runs it now. An attacker would first need a `latest.json` signed with the release key, so there is no direct exploit today. But a leaked key or a signing mistake could make the game open, for example, `file:///…/releases/download/x/evil.exe`, `\\attacker\share\releases\download\…` (`explorer` opens or runs it) or a custom URL scheme handler. Before this change the same key could only point to addresses on GitHub. — Fix: In `releasePageOf` (or in `installerOf`), parse the address as a URI and require the https scheme, the host github.com, and a path of the form /<owner>/<repo>/releases/download/<tag>/<file>. You could also require the owner/repo to be this game's. Then rebuild the page address from those parsed parts instead of editing the string.
+
+## Round 1: passed
+
+2026-12-22 14:05:57 UTC · strong (high), opus
+
+The change is safe to ship. The game no longer downloads or runs anything itself. It now opens a release page with the system's opener, and only after the signature on latest.json checks against the release key built into the game. The opener gets the address as a single argument with no shell, so it can't be used to inject commands. The release workflow's new shell steps use only the static matrix values and the version from gradle.properties, and the build and smoke-test job still never gets the signing key. One minor hardening is suggested.
+
+### Trigger
+
+- .github/workflows/kotlin-release.yml: -# with the game's own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
+- .github/workflows/kotlin-release.yml: +# own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
+- .github/workflows/kotlin-release.yml: +      # keeps what the app needs: ditto a Mac bundle's links and permissions, tar Linux's executable bits.
+- kotlin/docs/ui-slices.md: -credentials. Its mutation pass planted 14 defects, each alone, and each was killed by the test written for it: the
+- kotlin/docs/ui-slices.md: +a body given up let go of so the line stops sending), and one that a redirect's wait keeps within the deadline; `publis
+- reviewer: Changes how the game runs the system's opener on a url from the network (`open`/`explorer`/`xdg-open`, no longer checked against GitHub's hosts), removes the download path's hash and host checks, and changes the release workflow's shell steps and how artifacts are signed and published.
+
+### Suggestions
+
+- **The address handed to the system's opener is no longer checked to be HTTPS on github.com** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt:33`): Reaching this needs latest.json signed with the release key. The removed download path used to check the archive's address against GitHub's hosts (`onGitHub`). Now `releasePageOf` only checks that the address contains "/releases/download/" before it goes to `open`, `explorer` or `xdg-open`. If the signing key leaked or a release was published by mistake, a signed latest.json could list a `file://`, `smb://` or custom-scheme address, and the opener would hand it to whatever program handles that scheme on the player's machine, not just the browser. Without the key, nobody can exploit this: replaying an old signed file only offers old GitHub addresses. — Fix: Before calling the opener, parse the address as a URI and require `https` with host `github.com` and the path `/<owner>/<repo>/releases/download/...`, for example by reusing `GitHubReleases`' `onGitHub` or checking the host when `latestOf` reads the address. Better still, build the page address from the repository and the release's version instead of from the listed address.
