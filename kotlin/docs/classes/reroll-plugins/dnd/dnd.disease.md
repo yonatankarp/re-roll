@@ -13,6 +13,7 @@ classDiagram
         +fight: Disease.Fight?
         +id: ContentId
         +immuneSpecies: Set#lt;String#gt;
+        +onsetDice: DiceExpression?
         +onsetRests: Int
         +symptoms: Disease.Symptoms
     }
@@ -25,6 +26,12 @@ classDiagram
         +streak: Boolean
         +successLessens: Boolean
     }
+    class `Disease.Laughter` {
+        <<data>>
+        +damage: DiceExpression
+        +save: Disease.Save
+        +type: DamageType
+    }
     class `Disease.Save` {
         <<data>>
         +ability: Ability
@@ -35,8 +42,14 @@ classDiagram
         +blinded: Boolean
         +exhaustion: Int
         +halfHitDice: Boolean
+        +holdsExhaustion: Boolean
+        +keepExhaustion: Boolean
+        +laughter: Disease.Laughter?
+        +noRestHealing: Boolean
     }
     `Disease.Fight` --> `Disease.Save` : save
+    `Disease.Laughter` --> `Disease.Save` : save
+    `Disease.Symptoms` --> `Disease.Laughter` : laughter
     `Disease` *-- `Disease.Fight` : fight
     `Disease` *-- `Disease.Save` : caught
     `Disease` *-- `Disease.Symptoms` : symptoms

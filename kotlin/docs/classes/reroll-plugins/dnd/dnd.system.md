@@ -154,6 +154,7 @@ classDiagram
         <<data>>
         +disease: ContentId
         +references: List#lt;ContentId#gt;
+        +save: Disease.Save?
         +who: DndEffect.Contagion.Who
     }
     class `DndEffect.Contagion.Who` {
@@ -802,6 +803,11 @@ classDiagram
         ~state: DndState
         ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
+    }
+    class `Kept` {
+        <<data>>
+        +exhaustion: Boolean
+        +hp: Boolean
     }
     class `LevelChoice` {
         +actor: ActorId

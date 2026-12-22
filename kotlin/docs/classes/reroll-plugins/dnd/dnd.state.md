@@ -467,6 +467,8 @@ classDiagram
     class `DndEvent.Rested` {
         <<data>>
         +actor: ActorId
+        +keepExhaustion: Boolean
+        +keepHp: Boolean
         +maxHp: Int
         +rest: Rest
         +spent: Actor.Spent
