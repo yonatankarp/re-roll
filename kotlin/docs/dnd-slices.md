@@ -9358,6 +9358,37 @@ content-yaml, data or save change.
   attack names a trait, not an action; death-kiss's replacements and adventures-in-faerun spore-of-moander's second
   routine are not read (the first names no action, the second only the attack its first routine counts).
 
+**#330: a creature type outside the fourteen refused wherever it is written (2026-12-21).** From #330 (queue #238),
+from the books session's importer review. `dnd-files` only (`CreatureTypes.kt`, one call in `DndFiles.entry`); no
+engine, kernel or content-yaml change, saves untouched.
+- Rule: every D&D content entry, of any folder, played or not, is walked once as written; each word where a creature
+  type goes that is none of the fourteen of `Monster.CreatureType` is a flaw at its place (`Problem.NotOneOf`, every
+  type named), so the entry is refused and checkPack reports it. The places: the entry's own `creatureType` (a stat
+  block's or species', any case; a stat block's was already refused by `MonsterFile`, and the two flaws are one);
+  `creatureType` anywhere else (a check's `with`), `creatureTypes`, `exceptTypes` and `attackers` anywhere, lowercase;
+  `types` and `except` under `forms` (a shape change's); and an environmental effect's own `except`. A refused entry
+  keeps the reader's other flaws beside these.
+- Left unchecked on purpose: lists the rules match against a creature type or a people (a character's species), as a
+  save's `edges[].creatureTypes`, a hit's or damage's `vs.creatureTypes`, a hit save's `exempt` and `only`, a damage's
+  `except` and `only`, `spares`, `kin` and a disease's `immuneSpecies`. Shipped data writes `elf` in some; checking
+  them needs the run's species, so they stay open (Owed).
+- Swarms: their data writes the swarm's base type (`beast`, `undead`); "Swarm of Tiny ..." is only in the text, so no
+  swarm word reaches a creature-type field.
+- Census before the change (`<scratchpad>/s330-impl/would-refuse.txt`, `scripts/classify.mjs`): shipped plugins (srd52
+  and the two adventures) 457 checked values, books at origin/main 545d121c 1693; none would be refused. No count or
+  census test moves.
+- Tests: `CreatureTypesTest` (11): every type read in every place; a misspelt one refused in each place at its place;
+  any case only for the entry's own; a word that isn't text; an environmental effect's spared types (and a passive's
+  `except` beside them left alone); `except`/`types` elsewhere left alone; edges and `vs` naming a people; a spell, a
+  species and a stat block through the whole reader (the stat block's flaw told once, a species' other flaws kept).
+- Mutation (`<scratchpad>/s330-impl/scripts/mutants.py`, `mutants.log`): a control and 30
+  mutants (26 in `CreatureTypes.kt`, 4 in `DndFiles.kt`), each alone, kills counted in `CreatureTypesTest`; the control
+  survived and all 30 were killed (a first round left 4, killed by the nested `with.creatureType` case, a passive's
+  `except` in the environmental effect, the species' other flaws, and a needless key test dropped from the edges and
+  `vs` guard).
+- Owed: the type-or-people lists above, checked against the creature types and the run's species once a reader reads
+  them. Once this is on main the importer's interim creature-type check in importer-dnd can go (books session).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
