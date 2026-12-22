@@ -53,3 +53,8 @@ The game must not depend on any one OS. Don't use macOS-only (or Windows-only) f
 
 - The game should feel like playing D&D, not a rules tool. Show only what the moment needs, put the rest in drawers or tabs, use transitions, and let the player act on the map by click or drag. The option list stays for keyboard players.
 - The look is a Player's Handbook page: parchment, Solbera CC BY-SA fonts in `kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/`, and a leather top bar. Keep it.
+
+
+## Kotlin test fixtures
+
+- A test `plugin.yaml` that goes through the Store install check (packing, installing) must declare `sdk` and `system` like a shipped plugin, or the check refuses it. Copy those values from a shipped `plugin.yaml` of the same kind.
