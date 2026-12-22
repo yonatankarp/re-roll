@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -67,9 +68,9 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
 private fun GameButtons(game: GameBar) {
     val open = game.open
     BarButton(Glyph.Rest, "Rest", game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
-    BarButton(Glyph.Party, "Party", game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party)
-    BarButton(Glyph.Journal, "Journal", game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown)
-    BarButton(Glyph.Save, "Save the game", game.intents::save, enabled = game.underWay)
+    BarButton(Glyph.Party, "Party", game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party, command = FrameShortcut.Party)
+    BarButton(Glyph.Journal, "Journal", game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown, command = FrameShortcut.Journal)
+    BarButton(Glyph.Save, "Save the game", game.intents::save, enabled = game.underWay, command = FrameShortcut.Save)
 }
 
 /** The game's name, on one line, smaller where a narrow window and large text leave it too little room. */

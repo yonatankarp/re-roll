@@ -53,6 +53,7 @@ classDiagram
         +story: List#lt;Line#gt;
         +title: String?
         +undoable: Boolean
+        +unforgiving: Boolean
     }
     class `PlayHolder` {
         +beginCue(place: Int) Unit
@@ -68,6 +69,7 @@ classDiagram
         +pick(option: Option.Id) Unit
         +pickFighter(fighter: ActorId?) Unit
         +playAgain() Unit
+        +putAwayTheChapter() Unit
         +putAwayTheCues() Unit
         +putAwayTheDice() Unit
         +putAwayTheSight() Unit
@@ -110,6 +112,7 @@ classDiagram
         +giveAnswer(answer: Sheet.Answer)* Unit
         +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
+        +putAwayTheChapter() Unit
         +putAwayTheCues()* Unit
         +putAwayTheDice()* Unit
         +putAwayTheSight()* Unit
@@ -127,6 +130,7 @@ classDiagram
         +aimed: List#lt;ChoiceGroup#gt;?
         +asking: Boolean
         +busy: Boolean
+        +chapter: ChapterOpening?
         +cues: List#lt;Cue#gt;
         +endTurn: ChoiceGroup.Choice?
         +endTurnKey: Int?
@@ -246,6 +250,7 @@ classDiagram
     }
     class `RunCases` {
         +answerDecision: AnswerDecision
+        +chapters: ChapterOpenings?
         +loadRun: LoadRun
         +readPicture: ReadPicture
         +readSound: ReadSound

@@ -81,6 +81,10 @@ classDiagram
         +edition: String
         +kinds: List#lt;String#gt;?
     }
+    class `FolderRulingsSource` {
+        +rulingMaps() List#lt;Map#lt;String, List#lt;RulingRef#gt;#gt;#gt;
+        +section(book: String, file: String) String?
+    }
     class `Heading` {
         <<data>>
         +body: String
@@ -196,6 +200,7 @@ classDiagram
     `ItemVerdict` <|.. `ItemVerdict.NotPlayed`
     `ItemVerdict` <|.. `ItemVerdict.Structural`
     `ItemVerdict` <|.. `ItemVerdict.Unmapped`
+    `RulingsSource` <|.. `FolderRulingsSource`
     `Verdict` <|.. `Verdict.Linked`
     `Verdict` <|.. `Verdict.Missing`
     `Verdict` <|.. `Verdict.Structural`

@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,14 +29,18 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
@@ -63,8 +68,8 @@ fun BottomBar(game: GameBar) {
     ) {
         val page = open != GameBar.Opened.Party && open != GameBar.Opened.Journal && open != GameBar.Opened.More
         Tab(Glyph.Story, "Story", page && game.map != true, game.shown, game.intents::close)
-        Tab(Glyph.Party, "Party", open == GameBar.Opened.Party, game.party, game.intents::toggleParty)
-        Tab(Glyph.Journal, "Journal", open == GameBar.Opened.Journal, game.shown, game.intents::toggleJournal)
+        Tab(Glyph.Party, "Party", open == GameBar.Opened.Party, game.party, game.intents::toggleParty, FrameShortcut.Party)
+        Tab(Glyph.Journal, "Journal", open == GameBar.Opened.Journal, game.shown, game.intents::toggleJournal, FrameShortcut.Journal)
         game.map?.let { shown -> Tab(Glyph.Map, MAP, page && shown, enabled = true, game.intents::showMap) }
         Tab(Glyph.More, "More", open == GameBar.Opened.More, game.shown, game.intents::toggleMore)
     }
@@ -75,9 +80,11 @@ fun BottomBar(game: GameBar) {
  * [enabled] is faded, read out as unavailable and does nothing; one selected is not pressed again.
  */
 @Composable
-private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit, command: FrameShortcut? = null) {
     val presses = remember { MutableInteractionSource() }
     val focused by presses.collectIsFocusedAsState()
+    val hovered by presses.collectIsHoveredAsState()
+    val key = command?.takeIf { enabled }?.let { LocalKeyNames.current?.command(it.letter) }
     val scheme = Palette
     val ink = (if (selected) scheme.gold else scheme.leatherInk).copy(alpha = if (enabled) 1f else FADED)
     val press = { if (enabled && !selected) onClick() }
@@ -85,10 +92,11 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
         Modifier.weight(1f).heightIn(min = Sizes.bottomBar)
             .focusRing(focused, RectangleShape, scheme.focusDark)
             .drawBehind { if (selected) drawRect(scheme.gold, Offset.Zero, Size(size.width, Sizes.tabRule.toPx())) }
+            .hoverable(presses)
             .selectable(selected, presses, indication = null, role = Role.Tab, onClick = press)
             // Read by its label alone, as the bar's buttons are, so a place is found by the same name on every width.
             .clearAndSetSemantics {
-                contentDescription = label
+                this[SemanticsProperties.ContentDescription] = listOfNotNull(label, key)
                 role = Role.Tab
                 this.selected = selected
                 if (!enabled) disabled()
@@ -97,6 +105,7 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        key?.let { KeyTip("$label ($it)", hovered || focused, above = true) }
         Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = ink)
         Text(label, color = ink, style = MaterialTheme.typography.labelMedium)
     }

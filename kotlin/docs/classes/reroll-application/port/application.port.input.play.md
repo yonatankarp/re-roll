@@ -20,6 +20,16 @@ classDiagram
     class `Answered.Refused` {
         +reason: Step.Refused
     }
+    class `ChapterArt` {
+        <<data>>
+        +chapter: String
+        +picture: PicturePath
+    }
+    class `ChapterOpenings` {
+        <<interface>>
+        +markSeen(session: Session, chapter: String)* Unit
+        +unseen(session: Session)* ChapterArt?
+    }
     class `Loaded` {
         <<sealed interface>>
     }
@@ -137,6 +147,7 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -170,6 +181,7 @@ classDiagram
         +tried(option: Option.Id) Trial?
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `SuggestAnswer` {
@@ -242,6 +254,7 @@ classDiagram
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session
+    `Session` --> `ChapterArt` : chapter
     `Undone.Back` --> `Saved` : autosaved
     `Undone.Back` --> `Session` : session
     `Undone.Refused` --> `Undone.Reason` : reason
