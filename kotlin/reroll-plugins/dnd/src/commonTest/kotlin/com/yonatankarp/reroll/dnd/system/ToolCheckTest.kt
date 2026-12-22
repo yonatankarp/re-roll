@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -23,7 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A dungeon feature's check made with a tool, as Thieves' Tools on a locked door: a character not carrying the tool
-// fails it outright, and one carrying it adds the tool's proficiency once, with Advantage when its skill is proficient too.
+// fails it outright, told it has no such tool, and one carrying it adds the tool's proficiency once, with Advantage when its skill is proficient too.
 
 private val LOCKED_DOOR = requireNotNull(ContentId.parse("test:dungeon-feature/locked-door"))
 private val STIFF_LOCK = requireNotNull(ContentId.parse("test:dungeon-feature/stiff-lock"))
@@ -70,6 +71,9 @@ private fun pickedOn(state: DndState, feature: ContentId, vararg faces: Int): Ch
 private fun carrying(pregen: Pregen, vararg items: ContentId): DndState =
     aRunAs(pregen, RULES_WITH_LOCKS).withPlayer { it.copy(inventory = Actor.Inventory(items.toList(), emptyList())) }
 
+// The player's check not even tried, for want of [tool].
+private fun missing(tool: ContentId): Occurrence<DndEvent> = Occurrence.Own(DndEvent.ToolMissing(ActorId.PLAYER, tool))
+
 // A miss on [face]: the roll, then the story's opening.
 private fun failedTo(roll: Occurrence<DndEvent>, face: Int) =
     Checked(FAILURE, listOf(roll, Occurrence.Told(NarrativeEvent.GmOpportunity)), listOf(d20(face)))
@@ -102,10 +106,10 @@ class ToolCheckTest {
     }
 
     @Test
-    fun `the rogue without its tools fails the lock outright with no roll and no opening for the story`() {
+    fun `the rogue without its tools fails the lock outright saying so with no roll and no opening for the story`() {
         // Given
         val rogue = carrying(SRD_ROGUE, SrdItems.shortsword)
-        val expected = Checked(FAILURE, emptyList(), emptyList())
+        val expected = Checked(FAILURE, listOf(missing(SrdItems.thievesTools)), emptyList())
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 20)
@@ -118,7 +122,7 @@ class ToolCheckTest {
     fun `the fighter as chosen carries no tools and fails the lock outright`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER, RULES_WITH_LOCKS)
-        val expected = Checked(FAILURE, emptyList(), emptyList())
+        val expected = Checked(FAILURE, listOf(missing(SrdItems.thievesTools)), emptyList())
 
         // When
         val actual = pickedOn(fighter, LOCKED_DOOR, 20)
@@ -249,7 +253,7 @@ class ToolCheckTest {
     fun `a lock naming a tool the content does not hold fails a character carrying no such tool`() {
         // Given
         val fighter = aRunAs(SRD_FIGHTER, RULES_WITH_LOCKS)
-        val expected = Checked(FAILURE, emptyList(), emptyList())
+        val expected = Checked(FAILURE, listOf(missing(UNHEARD_OF_TOOLS)), emptyList())
 
         // When
         val actual = pickedOn(fighter, ODD_LOCK, 12)

@@ -8670,8 +8670,6 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
   now shared with the background's tool found by name, `Origins`). Proficiency comes from the character's first class's
   tools and its background's tool.
 - Deliberate differences and shortcuts:
-  - The missing tool is not told: the oracle logs `toolMissing`, which needs a new event, its save record and its line
-    (owner's approval: a save and dnd-view change). `shortcut:` marked in `DndSystem.decideCheck`.
   - A class taken later gives none of its tools (`proficientWith`, `shortcut:`), where the oracle gives every class's
     tools and the SRD gives a multiclass Rogue Thieves' Tools and a Bard one instrument: weaker than printed until a
     class says what it gives a multiclass character. `ToolCheckTest` pins the fighter turned thief at 13 where the
@@ -8682,8 +8680,14 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
   one); the tool's own ability for a check naming none (a feature always names its ability); features that give tool
   proficiency (the oracle's `toolProficiency` and `anyTool` passives) and bonuses to checks with a tool (`bonusModifier`'s
   `tool`); a carried tool helping a check `about` what it handles (the oracle's `handles`, with A8's and A9's `about`).
+- The missing tool logged (second commit, owner's approval on #311, 2026-12-22): the outright failure logs
+  `DndEvent.ToolMissing(actor, tool)`, whose fold changes nothing, told "<name> has no <tool> to do it with." as the
+  oracle's line. Saves, additions only: the event `toolMissing` (`actor`, `tool`); `every-dnd-kind.json` gains its 5
+  lines, and the first golden save is byte-identical.
+  Full check after it: exit 0, 11393 tests, 0 failed, 4 skipped; no gate seed moves.
 - Tests: `ToolCheckTest` (15, every value from the oracle but the multiclass difference), `DungeonFeaturesTest` (3 for
-  the tool kept on both shapes and named as a reference; one that told the tool replaced).
+  the tool kept on both shapes and named as a reference; one that told the tool replaced), `GoodsLinesTest` (1, the
+  missing tool's line).
 - Mutation (`<scratchpad>/s311-impl/mut/`, `run.py`, `run.out`): 30 mutants and a control, counted in `ToolCheckTest`,
   `FeatureCheckTest`, `DungeonFeaturesTest`, `FeatureChecksAssembledTest`, `BackgroundToolsTest` and `BackgroundsTest`.
   All 30 killed, the control survived. Two survived the first run and were killed by tests added: a tool the content does
