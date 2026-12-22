@@ -5595,7 +5595,7 @@ Deviations:
   whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
   sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
   left out there ("S10 in D&D").
-- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+- A weapon's summary leaves out the property not played (Loading; Heavy is shown since #340); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
   "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
@@ -9713,6 +9713,44 @@ change.
   4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5053, dnd-files 1094, dnd-view 310).
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
+
+**#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
+#238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
+kernel, content-yaml, view code, save or data change.
+- Rule (SRD 5.2.1 "Heavy": Disadvantage on attack rolls with a Heavy weapon if it's a Melee weapon and the Strength
+  score isn't at least 13, or a Ranged weapon and the Dexterity score isn't at least 13). 5.2.1 has no Small-creature
+  clause, so size plays no part. `Weapon.Property.Heavy` is read (`heavy` is no longer told as not played), and
+  `Weapon.tooHeavyFor(abilities)` asks the score its kind needs: Dexterity for a weapon that fires ammunition (the
+  ranged weapons the rules model; the Dart, ranged without ammunition, is not Heavy), Strength for any other, thrown
+  or not. `EdgeRule.TooHeavy` gives the roll Disadvantage when a character's wielded or thrown weapon is too heavy for
+  its build's scores; a judge of the fight weighs it the same (`estimate` is `exact`). A stat block's attack is a
+  printed attack with no weapon behind it, so monsters keep their printed bonus and are never hampered. Before: no
+  Disadvantage (stronger than printed).
+- Loading (SRD 5.2.1: one piece of ammunition from a Loading weapon per action, Bonus Action or Reaction used to fire
+  it, whatever the number of attacks) is not built, and `loading` stays told as not played: no path fires a Loading
+  weapon twice in one action today. A character makes one attack with the Attack action (Extra Attack, and Fighter's
+  Two and Three Extra Attacks, are not played, D25's Owed); the off-hand attack is with a different Light melee
+  weapon, so never a crossbow; Cleave is melee only; an Opportunity Attack is one attack of a Reaction. Monster stat
+  blocks' crossbow attacks are printed attacks with no item, and their Multiattack prints its count, so they stay as
+  printed. srd52 has no feat that sets Loading aside (no Crossbow Expert). So the issue's first part plays as printed
+  now; the cap is owed with Extra Attack.
+- Tests: `HeavyTest` (8), over a rulebook of its own: a greatsword at Strength 12 has Disadvantage, at Strength 13
+  with Dexterity 8 neither edge; a warhammer (not Heavy) at Strength 8 neither; a heavy crossbow at Dexterity 12 has
+  Disadvantage, at Dexterity 13 with Strength 8 neither; a made-up Heavy thrown weapon (no SRD weapon is both) thrown
+  at Strength 12 has Disadvantage; a goblin's printed Scimitar has neither; a judge weighs the Strength-12 greatsword
+  at Disadvantage. dnd-files: the heavy crossbow tells `loading` and its weight and keeps Ammunition, Heavy and
+  Two-Handed (`EquipmentNotPlayedTest`), the refused property's message lists `heavy` among the played
+  (`EquipmentFlawsTest`), a class limited to `loading` martial weapons is told and limits nothing
+  (`ClassesNotPlayedTest`, was `heavy`). The test fixture's nine Heavy SRD weapons carry the property
+  (`SrdEquipment`, checked against the shipped YAML by `EquipmentReadTest`).
+- Parity: `SmartPlayParityTest` loses seeds and gains none: story 23, 55, 60, 130 (132 to 128), normal 55, 60, 130
+  (131 to 128), hard 130 (129 to 128). Traced with a temporary probe on `TooHeavy`: in each a companion (or, on 55, the
+  ready Paladin the player draws) starts with the heavy crossbow (`startingGear` takes the hardest-hitting ranged
+  weapon it is proficient with, whatever its Dexterity) at Dexterity under 13, and its shots now roll two d20s, so the
+  dice after them differ. Seed 173 meets the rule too and stays alike (its digest is unchanged: no roll's edge moved,
+  the rule only weighed); seeds 67, 100, 153, 159, 163, 176, 180, 181 and 199 meet it but were not pinned.
+- Owed: the Loading cap (one shot per action, Bonus Action or Reaction) with Extra Attack; `startingGear` choosing a
+  ranged weapon its new owner can fire without Disadvantage is a balance question, left (balance last).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
