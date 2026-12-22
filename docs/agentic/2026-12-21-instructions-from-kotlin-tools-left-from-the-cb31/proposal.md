@@ -17,4 +17,4 @@ Evidence:
 
 From ticket `t-mxx2q9rx-7629`: Kotlin tools left from the TypeScript CLI: bot --avoid-endings, the narration tool, store packing
 
-State: pending
+State: approved
