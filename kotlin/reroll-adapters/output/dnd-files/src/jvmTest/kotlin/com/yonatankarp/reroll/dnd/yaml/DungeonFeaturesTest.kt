@@ -111,6 +111,20 @@ class DungeonFeaturesTest {
     }
 
     @Test
+    fun `a skill beside another ability than its own keeps the tool on the ability's check`() {
+        // Given
+        val expected: FeatureCheck = FeatureCheck.OfAbility(Ability.Intelligence, THIEVES_TOOLS)
+
+        // When
+        val actual = readOf<DungeonFeatureEntry>(
+            FILE, ID, aFeature("{ skill: sleightOfHand, ability: int, tool: '$THIEVES_TOOLS' }"),
+        ).check
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a feature names the tool its check is made with so the content must hold it`() {
         // Given
         val expected = listOf(THIEVES_TOOLS)

@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.update.Installer
 import com.yonatankarp.reroll.application.port.input.update.Platform
-import com.yonatankarp.reroll.application.port.output.Downloaded
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
 
@@ -18,7 +17,4 @@ internal fun aRelease(version: String, vararg platforms: Platform = Platform.ent
 internal const val INSTALLER_SIZE = 100_000_000L
 
 /** The bytes of an installer that downloaded and matched what its release lists. */
-internal val SIGNED_INSTALLER: ByteArray = "an installer".encodeToByteArray()
 
-/** An installer downloaded and checked, its bytes [SIGNED_INSTALLER]. */
-internal fun aSignedDownload(): Downloaded = Downloaded.Signed(SIGNED_INSTALLER)
