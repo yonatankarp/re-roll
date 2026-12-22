@@ -24,7 +24,8 @@ class SrdDiseasesTest {
     fun `Cackle Fever spares gnomes, is caught on a DC 10 Constitution save, tires, and ends after three DC 13 successes`() {
         // Given
         val expected = Disease(
-            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 0, Disease.Symptoms(exhaustion = 1), Disease.Fight(con(13), cureAt = 3),
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), con(10), 0, Disease.Symptoms(exhaustion = 1, holdsExhaustion = true),
+            Disease.Fight(con(13), cureAt = 3),
             onsetDice = D4,
         )
 
@@ -39,7 +40,7 @@ class SrdDiseasesTest {
     fun `Sewer Plague is caught on a DC 11 save, tires and halves Hit Dice, and each DC 11 save tires or rests until no Exhaustion is left`() {
         // Given
         val expected = Disease(
-            srd("sewer-plague"), HUMANOIDS, emptySet(), con(11), 0, Disease.Symptoms(exhaustion = 1, halfHitDice = true),
+            srd("sewer-plague"), HUMANOIDS, emptySet(), con(11), 0, Disease.Symptoms(exhaustion = 1, halfHitDice = true, noRestHealing = true, keepExhaustion = true),
             Disease.Fight(con(11), failExhaustion = true, successLessens = true, cureAtZero = true), onsetDice = D4,
         )
 
@@ -69,8 +70,8 @@ class SrdDiseasesTest {
     fun `what the rules do not play of each is told`() {
         // Given
         val expected = listOf(
-            listOf(NotPlayedYet("symptoms.holdsExhaustion", "holdsExhaustion"), NotPlayedYet("symptoms.laughter", "laughter")),
-            listOf(NotPlayedYet("symptoms.noRestHealing", "noRestHealing"), NotPlayedYet("symptoms.keepExhaustion", "keepExhaustion")),
+            listOf(NotPlayedYet("symptoms.laughter", "laughter")),
+            emptyList(),
             listOf(NotPlayedYet("cureSpells", "cureSpells")),
         )
 

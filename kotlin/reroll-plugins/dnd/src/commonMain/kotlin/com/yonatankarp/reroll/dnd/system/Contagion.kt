@@ -43,7 +43,8 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
  * After a Long Rest, what each disease the member [id] has does, one after another, the member as the rest and the
  * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, and they set in once
  * none is left; one whose symptoms have is fought with its save, a success counted and a failure ending the successes
- * in a row, the save's Exhaustion given or taken, and cured once it has been fought off.
+ * in a row, the save's Exhaustion given or taken, and cured once it has been fought off, the Exhaustion it held until
+ * then taken away.
  */
 internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val events = mutableListOf<Occurrence<DndEvent>>()
@@ -85,7 +86,28 @@ private fun Actor.foughtAfterLongRest(
     }
     val successes = if (fight.streak) fought.streak else fought.saved
     val cured = fight.cureAt?.let { successes >= it } == true || fight.cureAtZero && levels <= 0
-    return events + Occurrence.Own(if (cured) DndEvent.DiseaseCured(id, disease.id) else DndEvent.DiseaseChanged(id, fought))
+    if (!cured) return events + Occurrence.Own(DndEvent.DiseaseChanged(id, fought))
+    val held = minOf(levels, disease.symptoms.exhaustion).takeIf { disease.symptoms.holdsExhaustion && it > 0 }
+    return events + listOfNotNull(held?.let { DndEvent.ExhaustionChanged(id, -it) }, DndEvent.DiseaseCured(id, disease.id))
+        .map { Occurrence.Own(it) }
+}
+
+/** What a Long Rest leaves of what it would give back: the Hit Points lost when [hp], the Exhaustion when [exhaustion]. */
+internal data class Kept(val hp: Boolean, val exhaustion: Boolean)
+
+/**
+ * What this creature's diseases whose symptoms have set in keep of a Long Rest while it is Exhausted: its Hit Points
+ * lost where one gives no healing from a rest, and its Exhaustion where one keeps it or where the levels are no more
+ * than the ones diseases hold until they are cured.
+ */
+internal fun Actor.keptOfLongRest(rulebook: Rulebook): Kept {
+    val symptoms = diseases.filter { it.onset == 0 }.map { rulebook.diseaseNamed(it.disease).symptoms }
+    val levels = exhaustion.levels
+    val held = symptoms.filter { it.holdsExhaustion }.sumOf { it.exhaustion }
+    return Kept(
+        hp = levels > 0 && symptoms.any { it.noRestHealing },
+        exhaustion = levels > 0 && (symptoms.any { it.keepExhaustion } || levels <= held),
+    )
 }
 
 /** Whether a Hit Point Die heals this creature half as much: it is Exhausted, and a disease's symptoms say so. */

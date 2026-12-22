@@ -43,14 +43,14 @@ class DiseasesTest {
         // Given
         val expected = Disease(
             AN_ID, setOf(Monster.CreatureType.Beast, Monster.CreatureType.Humanoid), setOf("gnome"), con(11), 1,
-            Disease.Symptoms(exhaustion = 1, blinded = true, halfHitDice = true),
+            Disease.Symptoms(exhaustion = 1, blinded = true, halfHitDice = true, holdsExhaustion = true, noRestHealing = true, keepExhaustion = true),
             Disease.Fight(con(13), failExhaustion = true, successLessens = true, cureAt = 3, streak = true, cureAtZero = true),
         )
 
         // When
         val actual = diseaseOf(
             "creatureTypes: [beast, humanoid], immuneSpecies: [gnome], catch: { ability: con, dc: 11 }, onsetRests: 1, " +
-                "symptoms: { exhaustion: 1, blinded: true, halfHitDice: true }, " +
+                "symptoms: { exhaustion: 1, blinded: true, halfHitDice: true, holdsExhaustion: true, noRestHealing: true, keepExhaustion: true }, " +
                 "fight: { ability: con, dc: 13, failExhaustion: true, successLessens: true, cureAt: 3, streak: true, cureAtZero: true }",
         ).disease
 
@@ -71,17 +71,14 @@ class DiseasesTest {
     }
 
     @Test
-    fun `the symptoms that hamper a rest, the laughter, the sight penalty, the falling DC and the curing spells are told`() {
+    fun `the laughter, the sight penalty, the falling DC and the curing spells are told`() {
         // Given
-        val expected = listOf(
-            "symptoms.holdsExhaustion", "symptoms.noRestHealing", "symptoms.keepExhaustion", "symptoms.sightPenalty",
-            "symptoms.laughter", "fight.dcDrop", "cureSpells",
-        ).map { NotPlayedYet(it, it.substringAfter('.')) }
+        val expected = listOf("symptoms.sightPenalty", "symptoms.laughter", "fight.dcDrop", "cureSpells")
+            .map { NotPlayedYet(it, it.substringAfter('.')) }
 
         // When
         val actual = diseaseOf(
-            "symptoms: { holdsExhaustion: true, noRestHealing: true, keepExhaustion: true, sightPenalty: 1, " +
-                "laughter: { dc: 13 } }, fight: { ability: con, dc: 13, dcDrop: 1 }, cureSpells: true",
+            "symptoms: { sightPenalty: 1, laughter: { dc: 13 } }, fight: { ability: con, dc: 13, dcDrop: 1 }, cureSpells: true",
         ).notPlayed
 
         // Then

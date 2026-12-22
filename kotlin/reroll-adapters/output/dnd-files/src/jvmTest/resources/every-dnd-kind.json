@@ -7681,6 +7681,15 @@
                     "disease": "test:disease/eye-rot"
                 },
                 {
+                    "kind": "dnd5.5e:rested",
+                    "actor": "player",
+                    "rest": "Long",
+                    "maxHp": 10,
+                    "spent": {},
+                    "keepHp": true,
+                    "keepExhaustion": true
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,

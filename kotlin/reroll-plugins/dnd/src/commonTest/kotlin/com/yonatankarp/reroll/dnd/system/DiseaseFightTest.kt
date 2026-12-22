@@ -230,3 +230,68 @@ class HalvedHitDiceTest {
         assertEquals(expected, actual)
     }
 }
+
+// A Long Rest a disease hampers, on the fighter (its Constitution save +4): what the rest keeps is settled before the
+// diseases are fought.
+class HamperedRestTest {
+    private fun DndState.longRest(vararg faces: Int) = restEnded(Rest.Long, this, RULEBOOK_WITH_DISEASES, ScriptedDice(faces.toList()))
+        .map { (it as Occurrence.Own).event }
+
+    @Test
+    fun `while Exhausted, a disease that heals nothing keeps the Hit Points lost and the Exhaustion, and is fought with both`() {
+        // Given
+        val sick = aSickFighter(1, infected(SLUM_PLAGUE), hp = 3)
+        val expected = listOf(
+            DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
+            conSave(15, 17, 11).event, DndEvent.ExhaustionChanged(PLAYER, -1), DndEvent.DiseaseCured(PLAYER, SLUM_PLAGUE.id),
+            DndEvent.RestFinished(Rest.Long, 8),
+        )
+
+        // When
+        val actual = sick.longRest(15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `without Exhaustion, or before the symptoms set in, the Long Rest is whole`() {
+        // Given
+        val rested = aSickFighter(0, infected(SLUM_PLAGUE), hp = 3)
+        val early = aSickFighter(1, infected(SLUM_PLAGUE, onset = 1), hp = 3)
+        val expected = listOf(Kept(hp = false, exhaustion = false), Kept(hp = false, exhaustion = false))
+
+        // When
+        val actual = listOf(rested, early).map { it.actors.getValue(PLAYER).keptOfLongRest(RULEBOOK_WITH_DISEASES) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the Exhaustion a disease holds stays through a Long Rest, but a level above it goes`() {
+        // Given
+        val held = aSickFighter(1, infected(CHUCKLES))
+        val above = aSickFighter(2, infected(CHUCKLES))
+        val expected = listOf(Kept(hp = false, exhaustion = true), Kept(hp = false, exhaustion = false))
+
+        // When
+        val actual = listOf(held, above).map { it.actors.getValue(PLAYER).keptOfLongRest(RULEBOOK_WITH_DISEASES) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cured of a disease that holds its Exhaustion, the level it held goes with it`() {
+        // Given
+        val sick = aSickFighter(2, infected(CHUCKLES, saved = 2))
+        val expected = listOf(conSave(15, 15, 13), tired(-1), cured(CHUCKLES))
+
+        // When
+        val actual = sick.fought(15).first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

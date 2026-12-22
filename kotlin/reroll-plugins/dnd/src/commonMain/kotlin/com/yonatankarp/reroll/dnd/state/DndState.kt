@@ -410,10 +410,10 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
     Rest.Short -> copy(spent = event.spent)
     Rest.Long -> copy(
         spent = event.spent,
-        hp = event.maxHp,
+        hp = if (event.keepHp) hp else event.maxHp,
         tempHp = 0,
         deathSaves = Actor.DeathSaves.None,
-        exhaustion = exhaustion + -1,
+        exhaustion = if (event.keepExhaustion) exhaustion else exhaustion + -1,
     )
 }
 

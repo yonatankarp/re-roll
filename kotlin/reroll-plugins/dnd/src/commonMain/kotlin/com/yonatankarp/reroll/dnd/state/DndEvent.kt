@@ -229,10 +229,18 @@ sealed interface DndEvent : SystemEvent {
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /**
-     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp]
-     * and takes away its Temporary Hit Points, its Death Saving Throws and a level of Exhaustion.
+     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp],
+     * unless a disease has it [keepHp], and takes away its Temporary Hit Points, its Death Saving Throws and a level of
+     * Exhaustion, unless a disease has it [keepExhaustion].
      */
-    data class Rested(override val actor: ActorId, val rest: Rest, val maxHp: Int, val spent: Actor.Spent) : ToActor {
+    data class Rested(
+        override val actor: ActorId,
+        val rest: Rest,
+        val maxHp: Int,
+        val spent: Actor.Spent,
+        val keepHp: Boolean = false,
+        val keepExhaustion: Boolean = false,
+    ) : ToActor {
         init {
             require(maxHp >= 1) { "A creature has 1 or more Hit Points at most, not $maxHp" }
         }

@@ -63,7 +63,8 @@ internal fun companionsSpent(state: DndState, rulebook: Rulebook, dice: Dice): S
 }
 
 /**
- * The [rest] ends for each living member of the party, with what it gives back, its features' uses among them and, after a
+ * The [rest] ends for each living member of the party, with what it gives back, but what a disease keeps of a Long
+ * Rest's, its features' uses among them and, after a
  * Short Rest, the slots its features recover, then
  * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
  */
@@ -76,7 +77,8 @@ internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List
             Rest.Short -> member.slotsRecovered(recharged, rulebook)
             Rest.Long -> recharged
         }
-        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), spent))
+        val kept = if (rest == Rest.Long) member.keptOfLongRest(rulebook) else Kept(hp = false, exhaustion = false)
+        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), spent, kept.hp, kept.exhaustion))
     }
     val inspired = members
         .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }

@@ -57,16 +57,23 @@ private val SAVE: Reads<Disease.Save> = Keys.map {
 }
 
 /**
- * What sets in: the levels of Exhaustion, none unless written, Blindness, and halved Hit Point Dice. Exhaustion that a
- * Long Rest keeps, a Long Rest that heals nothing, a growing penalty to sight and fits of laughter are told.
+ * What sets in: the levels of Exhaustion, none unless written, and whether it holds them until cured, Blindness, halved
+ * Hit Point Dice, a Long Rest that heals nothing and one that takes no Exhaustion away. A growing penalty to sight and
+ * fits of laughter are told.
  */
 private val SYMPTOMS: Reads<Disease.Symptoms> = Keys.map {
     val exhaustion = optional("exhaustion", Values.whole(least = 0)) ?: 0.takeUnless { has("exhaustion") }
     val blinded = flag("blinded")
     val halfHitDice = flag("halfHitDice")
-    notPlayedWhenTrue("holdsExhaustion", "noRestHealing", "keepExhaustion")
+    val holds = flag("holdsExhaustion")
+    val noRestHealing = flag("noRestHealing")
+    val keepExhaustion = flag("keepExhaustion")
     notPlayed("sightPenalty", "laughter")
-    if (exhaustion != null && blinded != null && halfHitDice != null) Disease.Symptoms(exhaustion, blinded, halfHitDice) else null
+    if (exhaustion != null && blinded != null && halfHitDice != null && holds != null && noRestHealing != null && keepExhaustion != null) {
+        Disease.Symptoms(exhaustion, blinded, halfHitDice, holds, noRestHealing, keepExhaustion)
+    } else {
+        null
+    }
 }
 
 /**

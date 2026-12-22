@@ -80,6 +80,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ItemUsed -> kinded("itemUsed", event.actor, "item" to event.item.toString().stored)
         is DndEvent.Rested -> kinded(
             "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
+            "keepHp" to event.keepHp.takeIf { it }?.stored, "keepExhaustion" to event.keepExhaustion.takeIf { it }?.stored,
         )
         is DndEvent.RestFinished -> Kinded("restFinished", fieldsOf("rest" to event.rest.name.stored, "hours" to event.hours.stored).fields)
         is DndEvent.TimePassed -> Kinded("timePassed", fieldsOf("hours" to event.hours.stored).fields)
@@ -222,7 +223,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
         "rested" to { fields ->
-            DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
+            DndEvent.Rested(
+                fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"),
+                fields.truthOrNull("keepHp") ?: false, fields.truthOrNull("keepExhaustion") ?: false,
+            )
         },
         "restFinished" to { fields -> DndEvent.RestFinished(fields.value("rest", ::rest), fields.whole("hours")) },
         "timePassed" to { fields -> DndEvent.TimePassed(fields.whole("hours")) },

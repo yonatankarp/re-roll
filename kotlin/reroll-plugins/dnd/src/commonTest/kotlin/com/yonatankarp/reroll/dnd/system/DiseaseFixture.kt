@@ -53,11 +53,19 @@ val SURE_THING = Disease(aDisease("sure-thing"), null, emptySet(), null, 0, Dise
 /** As [FILTH_FEVER], but its symptoms 1d4 Long Rests away, rolled as it is caught. */
 val SLOW_FEVER = FILTH_FEVER.copy(id = aDisease("slow-fever"), onsetDice = DiceExpression.of("1d4"))
 
+/** As [FILTH_FEVER], but while Exhausted a Long Rest gives back no Hit Points and takes no Exhaustion away. */
+val SLUM_PLAGUE = FILTH_FEVER.copy(
+    id = aDisease("slum-plague"), symptoms = FILTH_FEVER.symptoms.copy(noRestHealing = true, keepExhaustion = true),
+)
+
+/** As [GIGGLES], but its level of Exhaustion held until it is cured. */
+val CHUCKLES = GIGGLES.copy(id = aDisease("chuckles"), symptoms = GIGGLES.symptoms.copy(holdsExhaustion = true))
+
 val RULEBOOK_WITH_DISEASES: Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
         SrdItems.catalogue,
-        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING, SLOW_FEVER).associateBy { it.id },
+        diseases = listOf(FILTH_FEVER, EYE_ROT, GIGGLES, MUD_POX, BONE_ACHE, SURE_THING, SLOW_FEVER, SLUM_PLAGUE, CHUCKLES).associateBy { it.id },
     )
 ) {
     is Rulebook.Result.Built -> result.rulebook

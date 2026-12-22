@@ -31,10 +31,19 @@ data class Disease(
     data class Save(val ability: Ability, val dc: Dc)
 
     /**
-     * What sets in with it: [exhaustion] levels, Blinded until it is cured when [blinded], and half the Hit Points from
-     * each Hit Point Die spent while Exhausted when [halfHitDice].
+     * What sets in with it: [exhaustion] levels, kept until it is cured when it [holdsExhaustion], Blinded until it is
+     * cured when [blinded], and, while the creature is Exhausted, half the Hit Points from each Hit Point Die spent when
+     * [halfHitDice], no Hit Points back from a Long Rest when it gives [noRestHealing], and no level of Exhaustion off
+     * from one when it says to [keepExhaustion].
      */
-    data class Symptoms(val exhaustion: Int = 0, val blinded: Boolean = false, val halfHitDice: Boolean = false) {
+    data class Symptoms(
+        val exhaustion: Int = 0,
+        val blinded: Boolean = false,
+        val halfHitDice: Boolean = false,
+        val holdsExhaustion: Boolean = false,
+        val noRestHealing: Boolean = false,
+        val keepExhaustion: Boolean = false,
+    ) {
         init {
             require(exhaustion >= 0) { "A disease gives 0 levels of Exhaustion or more, not $exhaustion" }
         }
