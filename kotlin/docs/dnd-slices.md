@@ -9781,7 +9781,7 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
   - The reader tells nothing any more (`NOT_PLAYED_YET` and its `shortcut:` gone).
   - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
   - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
-  - Full check: FULL_CHECK_D.
+  - Full check: 11437 tests, 4 skipped, 0 failed (fresh result files only).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
