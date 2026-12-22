@@ -15522,11 +15522,6 @@
           condition: deafened
         - kind: removeCondition
           condition: poisoned
-        - kind: cure
-          conditions:
-            - blinded
-          befuddled: true
-          disease: true
 - id: srd52:spell/heroism
   name: Heroism
   level: 1
