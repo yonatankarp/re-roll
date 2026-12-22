@@ -88,7 +88,8 @@
   proficiency: 3
   saves: []
   initiative: 3
-  multiattack: 2
+  # shortcut: summoned-count: Reaping Scythe once a turn, not half the summoner's Proficiency Bonus rounded up (weaker from Proficiency Bonus 3 on); no field counts attacks by the summoner's bonus.
+  multiattack: 1
   passives:
     - kind: modifier
       modifier:
