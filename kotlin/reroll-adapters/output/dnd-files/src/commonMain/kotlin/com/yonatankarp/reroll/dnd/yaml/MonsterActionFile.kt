@@ -132,7 +132,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 }
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
-// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
+// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
+// it can land a Critical Hit.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -140,8 +141,9 @@ private class UnrangedAttack(
     val ridersLeftOff: Int,
     val unbloodied: List<Damage>?,
     val stabilizes: Boolean,
+    private val canCrit: Boolean,
 ) {
-    fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
+    fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
 }
 
 // Riders on a hit or a miss that only add to what the attack does, to the one it targets or for the attacker: each is
@@ -181,7 +183,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onFail", "onSuccess").forEach {
                 softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
             }
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes)) else null
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit) else null
         },
     ),
     KnownKinds.resolutions,
@@ -265,18 +267,20 @@ private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = w
 
 private fun List<Damage>.hasARepeatedType(): Boolean = map { it.type }.distinct().size < size
 
-// The printed bonus of a weapon attack, and the normal range past which it has Disadvantage where one is printed; one
-// worked out from an ability, and a spell attack, are not played yet.
-private class AttackRoll(val bonus: Int, val normal: Int?)
+// The printed bonus of a weapon attack, the normal range past which it has Disadvantage where one is printed, and
+// whether it can land a Critical Hit (`noCritical: true` says not, a Kotlin-only key); one worked out from an ability,
+// and a spell attack, are not played yet.
+private class AttackRoll(val bonus: Int, val normal: Int?, val canCrit: Boolean)
 
 private val ATTACK_ROLL: Reads<AttackRoll> = Keys.map {
     required("type", Values.oneOf(mapOf("weapon" to Unit), setOf("spell")))
     notPlayed("ability")
     val bonus = optional("flatBonus", Values.whole())
     val normal = optional("normalRange", Values.whole(least = NEAREST))
+    val noCritical = optional("noCritical", Values.trueOrFalse)
     notPlayed("proficient", "itemBonus", "bypassCover", "unarmed", "finesse", "shadowAdvantage")
     if (!has("flatBonus") && !has("ability")) tellWhole("ability")
-    bonus?.takeIf { allPlayed }?.let { AttackRoll(it, normal) }
+    bonus?.takeIf { allPlayed }?.let { AttackRoll(it, normal, canCrit = noCritical != true) }
 }
 
 // Whether an action as written is an attack that costs the action alone, read from its activation as it stands.

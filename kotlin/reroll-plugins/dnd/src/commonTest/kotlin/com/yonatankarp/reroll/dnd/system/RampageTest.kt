@@ -218,6 +218,62 @@ class RampageTest {
     }
 
     @Test
+    fun `between foes as hurt and reached from as near it rends the one first in the order`() {
+        // Given: the Bloodied fighter dropped; two fighters of 12 beside the gnoll, the one on 6,5 first in the order
+        val expected = RAMPAGE_SPENT to listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ALLY_3)), LOOK)
+
+        // When
+        val actual = anArena(
+            aGnoll() to Square(5, 4), anAlly(hp = 1) to Square(5, 5), anAlly(ALLY_3) to Square(6, 5),
+            anAlly(ALLY_2) to Square(4, 5),
+        ).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hit on a dying fighter sets off the Rampage, and the gnoll rends a foe still standing`() {
+        // Given: the fighter on 5,5 at 0 Hit Points, another fighter of 12 on 4,5
+        val expected = RAMPAGE_SPENT to listOf(Next.Run(DndFrame.AttackRoll(GNOLL, REND, ALLY_2)), LOOK)
+
+        // When
+        val actual = aGnollBeside(hp = 0, anAlly(ALLY_2) to Square(4, 5)).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slowed gnoll moves up to half its slowed Speed, too short to reach a foe 15 feet off`() {
+        // Given: Slowed, the gnoll walks 20 feet, so it may move 10; the Bloodied fighter dropped, the only other foe is
+        // on 5,0, and every square beside it is 15 feet away
+        val slowed = aGnoll().copy(effects = listOf(slowedBy(ALLY_2)))
+        val expected = NO_RAMPAGE
+
+        // When
+        val actual = aGnollBeside(hp = 1, anAlly(ALLY_2) to Square(5, 0), gnoll = slowed).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `unslowed, the gnoll moves 15 feet to rend the foe beyond the slowed one's reach`() {
+        // Given: as the slowed gnoll's fight, the gnoll walking its 30 feet, to 4,1, the first of the squares beside the foe
+        // 15 feet away
+        val expected = RAMPAGE_SPENT to listOf(
+            Next.Run(DndFrame.FinishMove(GNOLL, Square(4, 1), 0)), LOOK, Next.Run(DndFrame.AttackRoll(GNOLL, REND, ALLY_2)), LOOK,
+        )
+
+        // When
+        val actual = aGnollBeside(hp = 1, anAlly(ALLY_2) to Square(5, 0)).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a gnoll a command halts takes no Bonus Action, so a hit on a Bloodied fighter sets off nothing`() {
         // Given
         val halted = aGnoll().copy(

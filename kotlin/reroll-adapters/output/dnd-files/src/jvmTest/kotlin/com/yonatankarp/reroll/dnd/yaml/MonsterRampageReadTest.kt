@@ -45,6 +45,18 @@ class MonsterRampageReadTest {
     }
 
     @Test
+    fun `a Rampage printing two uses a day is used twice`() {
+        // Given
+        val expected = Rampage(Monster.Action.Uses.PerDay(RAMPAGES, 2), 1)
+
+        // When
+        val actual = aMonsterWith("actions: [${aRampage(keys = "perDay: 2,")}, $A_CLAW]").monster.rampage
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a Rampage keeps its place, so the attacks after it are known by theirs`() {
         // Given
         val expected = listOf("Claw") to 1
@@ -113,6 +125,20 @@ class MonsterRampageReadTest {
     }
 
     @Test
+    fun `a Rampage spending uses of two pools is told by its cost`() {
+        // Given
+        val cost = "[bonusAction, { resource: 'day:rampage' }, { resource: 'day:fury' }]"
+        val expected = null to listOf(NotPlayedYet("actions.1.activation.cost", "cost"))
+
+        // When
+        val read = aMonsterWith("actions: [$A_CLAW, ${aRampage(cost = cost)}]")
+        val actual = read.monster.rampage to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a Rampage that recharges is told by its recharge`() {
         // Given
         val expected = null to listOf(NotPlayedYet("actions.1.recharge", "recharge"))
@@ -143,6 +169,32 @@ class MonsterRampageReadTest {
         // Given
         val rampage = aRampage().replace("halfSpeed", "fullSpeed")
         val expected = listOf("0.actions.1.activation.resolution.move")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [$A_CLAW, $rampage]").map { it.substringBefore(":") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a Rampage targeting other than the monster itself is refused`() {
+        // Given
+        val rampage = aRampage().replace("self: true", "self: false")
+        val expected = listOf("0.actions.1.activation.targeting.self")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [$A_CLAW, $rampage]").map { it.substringBefore(":") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a Rampage writing no targeting is refused`() {
+        // Given
+        val rampage = aRampage().replace("targeting: { self: true }, ", "")
+        val expected = listOf("0.actions.1.activation.targeting")
 
         // When
         val actual = toldOfAMonsterWith("actions: [$A_CLAW, $rampage]").map { it.substringBefore(":") }
