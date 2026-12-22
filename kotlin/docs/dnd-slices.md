@@ -9325,8 +9325,8 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
     and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
     stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
     needs a rider condition rather than this key.
-  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
-    don't play; no spell or feature written for allies needs it yet.
+  - `notSelf`: now plays (#345, below). The unicorn's Blessing and the pirate admiral's Rally are still a stat block's
+    healing and Advantage, which don't play.
 
 **RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
 (queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
@@ -9714,24 +9714,13 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
-**#345: a feature for another creature, Action Surge's action not the Magic action, and Innate Sorcery's Sorcerer
-spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. dnd-files `ReachFile.kt`,
-`ActivationFile.kt`; the D&D plugin's `Feature.kt` (`Reach.Ally.notSelf`, `Activation.magic`, both defaulted),
-`FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`, `Reading.kt`, `ClassSpells.kt` (a comment); srd52
-`features/bard.yaml`, `core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`, `ranger.yaml`, `warlock.yaml`. No engine, kernel,
-content-yaml, view, save or importer change.
-- Another creature (SRD 5.2.1 Bardic Inspiration "another creature within 60 feet", Divine Spark "another creature you
-  can see"): `notSelf: true` on a feature's targeting of one creature of the user's side now plays (`Reach.Ally(feet,
-  notSelf)`): the user is not offered. Before, `notSelf` was only read and told (#324), and Divine Spark's heal and
-  Bardic Inspiration were offered on the user (stronger than printed). The key absent keeps the user among those
-  reached, as the SRD's "a creature" includes it (spells: "Targeting Yourself"). `notSelf` on any other feature reach
-  (Bloodied allies, a foe) is told; on a stat block's attack it stays told (#324), and on a spell's own side it plays (see
-  the spell path below). srd52 data: `notSelf: true` written on Bardic Inspiration and Divine Spark's heal, the two srd52 feature
-  activations whose SRD text says "another creature". Compared and left as they are ("a creature", the user included):
-  Cutting Words (a reaction, told), Lay On Hands and Restoring Touch ("which could be yourself"), Heightened Focus's Step
-  of the Wind carry ("a willing creature", told by `maxSize`), Investment of the Chain Master's Resistance (the familiar,
-  told), Otherworldly Steed's Healing Touch ("one creature within 5 feet of the steed"), Preserve Life ("which can
-  include you").
+**#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
+on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
+notSelf plays" below); #345 was rebuilt on it and keeps only what #355 does not do. dnd-files `ActivationFile.kt`; the
+D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`,
+`Reading.kt`, `ClassSpells.kt` (a comment); srd52 `features/core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`,
+`ranger.yaml`, `warlock.yaml`. No engine, kernel, content-yaml, view, save or importer change.
 - Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
   before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
   Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
@@ -9743,9 +9732,10 @@ content-yaml, view, save or importer change.
 - The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
   the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
   Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
-  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell). `shortcut:` a book feature that is a Magic
-  action but costs `action` stays usable with Action Surge's action (stronger than printed) until the books session
-  writes `magic` on it; magic items used with the Magic action have no action of their own yet.
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell).
+  `shortcut:` a book feature that is a Magic action but costs `action` stays usable with Action Surge's action (stronger
+  than printed) until the books session writes `magic` on it; magic items used with the Magic action have no action of
+  their own yet.
 - Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
   Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
   feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
@@ -9754,73 +9744,197 @@ content-yaml, view, save or importer change.
   at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
   restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
   than printed), in `ClassSpells.kt`.
-- Tests: dnd-files `FeatureAnotherAndMagicTest` (4): `notSelf` read on one ally, absent or false keeps the user, told
-  on Bloodied allies and a foe, `magic` read as the action marked. `FeatureActivationsTest`'s seen activations carry
-  `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine Spark as the Magic action and its heal `notSelf`,
-  Preserve Life the Magic action. Plugin: `AllyReachNotSelfTest` (4, a made-up class): a heal of the user's side offered
-  at the user and the ally, one with `notSelf` at the ally alone; with Action Surge's action a heal that isn't the Magic
-  action is offered and one that is isn't. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or
-  strike with its own action, may surge with it spent, and surged may strike or cast Healing Word but neither cast an
-  action spell nor spark; a wizard 1 / fighter 2 reads a Spell Scroll with its own action, not with Action Surge's.
-  `FreeCastSurgedTest` (2, a made-up class): Magic Missile cast without a slot with the user's own action, not with
-  Action Surge's.
+- Warding Bond (#355 writes its `notSelf`): it doesn't play yet (its resistances, the bond and the end when its caster
+  is Incapacitated are told). Merge condition: the slice that makes Warding Bond play must read and play the bond's end
+  when the two are more than 60 feet apart, or keep the spell told.
+- #355's srd52 `notSelf` checked against SRD 5.2.1 (`sources/srd52/text`): Bardic Inspiration (`features/bard.yaml:25`;
+  `03-classes.txt:820` "another creature"), Divine Spark's heal (`features/core.yaml:451`; `03-classes.txt:2893`
+  "another creature you can see") and Warding Bond (`spells/core.yaml:17434`; `07-spells.txt:8771` "another creature
+  that is willing") are printed so. Step of the Wind's carry under Heightened Focus (`features/monk.yaml:429`,
+  srd52:feature/heightened-focus) is printed "a willing creature within 5 feet of yourself" (`03-classes.txt:6624`),
+  not "another creature"; it is kept, as moving "the creature with you" can't be the monk itself, so it plays no
+  weaker than printed, and the activation is told whole anyway (`maxSize`, `carry`). `BloodiedAllies.notSelf` is
+  written by no srd52 entry: Preserve Life, its one user, is printed "which can include you" (`03-classes.txt:3788`).
+- Tests: dnd-files `FeatureMagicCostTest` (1): `magic` read as the action marked, `action` not.
+  `FeatureActivationsTest`'s seen activations carry `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine
+  Spark and Preserve Life as the Magic action. Plugin: `MagicFeatureSurgedTest` (2, a made-up class): with Action
+  Surge's action a heal that isn't the Magic action is offered and one that is isn't, though it is with the user's own
+  action. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or strike with its own action, may surge
+  with it spent, and surged may strike or cast Healing Word but neither cast an action spell nor spark; a wizard 1 /
+  fighter 2 reads a Spell Scroll with its own action, not with Action Surge's. `FreeCastSurgedTest` (2, a made-up
+  class): Magic Missile cast without a slot with the user's own action, not with Action Surge's.
   `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
-  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. Moved:
-  `ChannelDivinityOfferTest`, `SparkOfferTest` (no spark on the cleric itself), `DivineSparkTest` (the full-health case
-  on an ally), `DiscipleOfLifeTest` (Divine Spark on the hurt ally), `PartyChannelDivinityTest` ("hurt itself at 4"
-  now sparks the goblin, as it can't spark itself).
-- Mutation (`<scratchpad>/s345-impl/mutants.py`, `run.py`, `mutants.log`): 31 planted, each run alone, kills counted in
-  the slice's classes (`AllyReachNotSelfTest`, `ActionSurgeNoMagicTest`, `FreeCastSurgedTest`, `ChannelDivinityOfferTest`,
-  `SparkOfferTest`, `PartyChannelDivinityTest`, `FeatureUseOfferedTest`, `FeatureAnotherAndMagicTest`, `FeaturesTest`,
-  `FeatureActivationsTest`, `InnateSorceryOriginSpellsTest`, `InnateSorceryRollsTest` and the rest named in `run.py`), a control passing in each
-  round: the `notSelf` filter dropped, inverted, always or only for the user; the Magic bar dropped, on every action
-  feature, always, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action Surge twice a turn; the
-  bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts, and put on Bonus Action
-  spells; the reader's `notSelf` never read, dropped from the ally, never or always told elsewhere; `magic` never set,
-  set only when every part is, the token not marked, `action` marked; srd52 Divine Spark's `notSelf` dropped, Divine
-  Spark's and Preserve Life's `magic` put back to `action`; Bardic Inspiration's `notSelf` dropped; Innate Sorcery's class spells made every spell, or the class's plus the species'.
-  30 killed. Round 1 left the user always left out, the bar on every action feature and the free-cast bar: the
-  made-up heals of `AllyReachNotSelfTest` and `FreeCastSurgedTest` were added for them and kill them. One is
-  equivalent today: Bardic Inspiration's `notSelf` dropped, as its effect (`inspired`) is not played, so its activation
-  is told whole; the key is written for when it plays.
-- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (the bot's self-spark at 4
-  Hit Points is a unit case, not in a pinned seed; no pinned party has a fighter caster).
-- Full check (`check --rerun-tasks --continue`) on f4671862 (both commits with origin/main merged): 11394 tests, 4
-  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5074, dnd-files 1098, dnd-view 310).
-- Another creature on the spell path (follow-up): `notSelf: true` on a spell's targeting of creatures of the caster's
-  side (dnd-files `AimFile.kt` `Aim.Creatures.notSelf`, carried by `SpellMaking.kt` to the plugin's `Spell.notSelf`,
-  defaulted) leaves the caster out of those it may strike (`Casting.kt` `inReachOf`, the one place a spell's targets
-  are chosen from); on foes it is told and the spell left out. srd52 `spells/core.yaml` Warding Bond
-  (`activation.targeting.notSelf: true`), the one srd52 spell whose SRD text says "another creature" for its target.
-  Warding Bond doesn't play yet (its resistances, the bond and the end when its caster is Incapacitated are told), so it
-  was never cast on its caster; the key is written and read for when it plays. Merge condition: the slice that makes
-  Warding Bond play must read and play the bond's end when the two are more than 60 feet apart, or keep the spell told.
-  Checked in SRD 5.2.1's spells for "another
-  creature", "other than you" and "other than yourself": the rest are an area that spares the caster (each creature
-  other than you in the area), a creature's belief, an ending condition, a spell's later turns targeting another
-  creature than the first (a foe-side choice), and none is a targeting of the caster's side. Tests: dnd-files
-  `SpellNotSelfReadTest` (4: read, absent, told on foes, the shipped Warding Bond's key read and not told;
-  `SharedKeysToldTest` still sees it told on a foe targeting); plugin `SpellNotSelfTest` (2): a cure made `notSelf` is
-  offered at the ally and not the cleric, Healing Word at both.
-  Mutation (`<scratchpad>/s345-impl/m2/`): 10 planted, each run alone with a control passing: the caster filter
-  dropped, inverted or always on; `notSelf` never read, not carried to the aim or to the spell; on foes not told, told
-  always, or still told when true; Warding Bond's key dropped. 10 killed.
-  `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged (no seed moves: no pinned party casts a spell made
-  `notSelf`). Full check (`check --rerun-tasks --continue`): 11400 tests, 4 skipped, 0 failed (fresh result files
-  only; reroll-plugins:dnd 5076, dnd-files 1102, dnd-view 310).
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. `SpellNotSelfTest` (2,
+  adapted to #355's model): a Cure Wounds on `OtherAllies` is offered at the ally and not the cleric, Healing Word on
+  `Allies` at both (the turn's offer end to end, which #355's tests reach only below the offer). `DivineSparkTest`
+  (the full-health case on an ally) and `DiscipleOfLifeTest` (Divine Spark on the hurt ally) no longer spark the cleric
+  itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
+  the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
+- Mutation: MUTATION_LINE
+- Parity: PARITY_LINE
+- Full check: CHECK_LINE
 - Owed:
   - two `magic` marks have no test yet: Land's Aid and Abjure Foes. Their activations don't play yet; a test comes with
     the slice that plays them.
-  - books (ids for the books session, by text heuristic, to check): `notSelf` candidates phb:feature/bard-bardic-
-    inspiration, phb:feature/cleric-channel-divinity (Divine Spark's heal), phb:companion/celestial-spirit,
-    phb:feature/feat-interception, phb:feature/feat-protection, phb:feature/fighter-psi-warrior-psionic-power,
-    phb:feature/paladin-oath-of-glory-glorious-defense, phb:feature/sorcerer-clockwork-sorcery-bastion-of-law,
-    phb:feature/fighter-battle-master-maneuver-rally ("an ally"),
-    xanathars-guide:feature/barbarian-path-of-the-ancestral-guardian-spirit-shield,
-    eberron-forge-of-the-artificer:feature/artificer-alchemist-experimental-elixir; spells (wait for the spell path)
-    phb:spell/warding-bond, xanathars-guide:spell/life-transference, arcana-unleashed:spell/catnap. And `magic` on
-    every book feature activation that is a Magic action (the phb Channel Divinity and the others the srd52 list above
-    mirrors).
+  - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
+    srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
+
+**#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
+(queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
+`system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
+(`AimFile.kt`, `SpellMaking.kt`), and the key `targeting.seen` on srd52 spells; no engine, kernel, content-yaml, view,
+save, book data or importer change.
+- Rule (SRD 5.2.1, the spells' own targeting wording; "Invisible": "Concealed. You aren't affected by any effect that
+  requires its target to be seen unless the effect's creator can somehow see you"; "Blinded": "Can't See";
+  "Blindsight"): a spell whose text aims it at creatures "you can see" is offered, picked for and judged (`inReachOf`,
+  the one door every spell's targets go through: the turn's offers, the player's picks, the rules' picks, kept-together
+  firsts, a mark's move, a Spell Scroll read, the bot's worth) only at creatures its caster sees itself: not Blinded to
+  them (unless its Blindsight reaches), not kept from them by Invisible (a creature that hid is Invisible; Blindsight or
+  Truesight reaching sees it), and on a square it sees by the light with its own senses (Darkness only by its own
+  Darkvision, Blindsight or Truesight). Range and Total Cover are asked as before. Before: only the side's knowledge was
+  asked (`foeOf`), which is every foe with no fog and the whole party's sight in fog, so a hidden monster, a foe only an
+  ally's Darkvision saw, or anyone at all for a Blinded caster could be chosen (stronger than printed). Allies too: an
+  Invisible ally is no longer offered Healing Word; the caster itself is, while it can see.
+- Spells without that wording keep their targets: a spell attack (Guiding Bolt) still goes at a hidden foe, with
+  Disadvantage for an unseen target as every attack roll has (`EdgeRule.TargetInvisible`, `TargetInTheDark`,
+  `AttackerBlinded`); Bless, Cure Wounds, Inflict Wounds and the like are offered as before, Blinded or not.
+- Where "see" is read: a data field, the targeting's `seen: true` (false when unwritten), read with the chosen creatures
+  (`Aim.Creatures`) and with a sphere of foes of the caster's choice (`Aim.Area`) and carried to `Spell.seen`; any other
+  area ignores it. It is a Kotlin-only key, as #324's `notSelf` and `inOwnSpace` are (the TypeScript check-pack reports
+  it as unrecognised; no gate runs that on srd52). The coordinator ruled it a data field over reading the spell's prose
+  at load, which the first commit did. srd52 writes it on 52 spells, from the validator's hand census against the SRD:
+  animal-friendship, animal-shapes, bane, banishment, befuddlement, blight, blindness-deafness, chain-lightning,
+  charm-monster, charm-person, command, disintegrate, dissonant-whispers, dominate-beast, dominate-monster,
+  dominate-person, enlarge-reduce, eyebite, finger-of-death, flesh-to-stone, harm, haste, heal, healing-word,
+  heat-metal, hex, hideous-laughter, hold-monster, hold-person, hunter-s-mark, imprisonment, irresistible-dance,
+  levitate, magic-jar, magic-missile, mass-heal, mass-healing-word, mass-suggestion, maze, mind-spike, modify-memory,
+  phantasmal-force, phantasmal-killer, polymorph, power-word-heal, power-word-kill, power-word-stun, sacred-flame,
+  seeming, suggestion, telekinesis, true-polymorph (on the activation's targeting; Hex's and Hunter's Mark's moves too,
+  which must aim as the cast does). Vicious Mockery is not among them: its target is one that "can see or hear you".
+  Book spells stay unflagged until the books session writes the key, so they play as before #335 (not stronger than main
+  today).
+- Monsters: their spellcasting plays as stat-block actions, not `Spell`s, so it has no `seen` and is unchanged; a
+  creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
+  target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
+  print "a creature it can see" are Owed below.
+- Tests: `SeenTargetsTest` (15): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+  Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
+  a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
+  offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
+  Word, the cleric itself still is; a sphere of the foes its caster sees (a made-up seen Sleep) catches no goblin that
+  hid, and the rules aiming it weigh none, while Sleep still catches it; Magic Missile's darts sent at the weakest
+  (`nextTarget`), cast or read from a Spell Scroll (`scrollPicksOf`), skip the weakest goblin once it hid but not before,
+  and a Blinded wizard's choose no one. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
+  false and unwritten, on creatures and on a sphere. `SpellSeen` compares `seen`; `SpellsTest`, `ShippedSpellsTest` and
+  `MarkReadTest` check it for each shipped spell the rules are tested with, and the test fixtures of the ten seen spells
+  among them say so.
+- Mutation (`<scratchpad>/s335-impl/run.py`, `mutants.py`, `mutants.log`): a control and 26 mutants, each run alone,
+  kills counted in `SeenTargetsTest`, `SeenTargetsReadTest`, `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest`; the
+  control passed first, last and in round 2. In `Casting.kt` (the sight filter dropped, asked of every spell, its flag
+  inverted, asked of the target in place of the caster, kept to the unseen), `Sight.kt` (each of `seesCreature`'s three
+  terms dropped, Invisible and Blinded asked the wrong way round, the light read at the viewer's square or by the
+  target's senses, the terms joined by or), the reader (never, always or inverted seen; area spells seen too; only
+  areas; the flag dropped in making; the pattern crossing sentences, losing objects, losing targets, case sensitive, any
+  "can see", any "you can see") and `Spell` (seen by default). Round 1 killed 23; its three survivors (the target's
+  senses: the arena's goblins have no Darkvision; losing targets: that row also said "your choice"; any "can see": the
+  mutant did not apply) got a darkness test with Darkvision goblins, a row of their own and a fixed mutant, and round 2
+  killed them: 26 of 26.
+- Round 3, after the validator's FIX (the key in place of the prose, the spheres; the pattern mutants above went with
+  the pattern): a control and 8 mutants, kills counted in the same classes and `HexAndFavorReadTest`, the control
+  passing first and last: `seen` not passed on from the creatures' or the sphere's targeting, dropped in making for
+  either, read for the cubes too; the sphere's catch and the rules' sphere aims not asking sight, the catch kept to the
+  unseen. 8 of 8 killed. (A first try ran two runners over each other and is void in the log.)
+- Parity: no seed moved, with the prose and again with the key. `SmartPlayParityTest` (story, normal and hard play) and
+  `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 11371 tests, 4 skipped, 0 failed with the
+  first commit on main f71c4835; with the FIX merged with main 3657955e (#333, #334 in), 1610 files, 11387 tests, 4
+  skipped, 0 failed (`:reroll-plugins:dnd` 5070, dnd-files 1095, architecture 140);
+  `:reroll-tools:architecture:generate` moved no doc after the merge.
+- Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
+  key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
+- Extension (from the books data): `seen` is also read on an area from the caster (`cubeFromItself`: an emanation or a
+  cone), so the key is no unknown-key flaw there. It does nothing yet, as no emanation or cone from the caster plays
+  (its shape is told); a `shortcut:` comment says to honour it as a sphere's when one does. srd52 writes it on three
+  more, each against the SRD's "you can see": compulsion (`activation.targeting`, a self emanation of chosen foes, not
+  played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
+  the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
+  told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
+  and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
+  of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
+- Integration (after the re-validation): its surviving mutant, the darts' `nextTarget` asking `inReach` in place of
+  `inReachOf`, is killed by the three dart tests above (the control, the darts at a goblin that has not hidden, passes
+  under it). Merged with main 4b51e805 (#337, #342 in): `:reroll-tools:architecture:generate` moved no doc;
+  full check (`check --rerun-tasks --continue`, fresh result files only): 1612 files, 11379 tests, 4 skipped, 0 failed
+  (`:reroll-plugins:dnd` 5074, dnd-files 1099, dnd-view 310, architecture 140). dnd-files' floor 1097 to 1099.
+- Owed:
+  - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
+    creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
+  - foes kept together after the first (`Together.NearTheFirst`, `InACube`) are not asked for sight, as the srd52 spells
+    that keep them don't ask it of the others.
+  - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
+    `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
+  - `phb:spell/fount-of-moonlight`: its reaction at a creature within 60 feet that damages the
+    caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
+  - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
+    (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
+    area, read as a sphere's is.
+  - `phb:spell/conjure-volley` (no srd52 version): plays as a sphere of foes of the caster's choice; the
+    seen rule for such a sphere is built here, so it needs only `seen: true` on its targeting (books session). Until
+    then it catches unseen foes too, as before #335.
+  - `phb:spell/steel-wind-strike` and `xanathars-guide:spell/steel-wind-strike`: a spell attack at
+    creatures you can see; it does not play (`teleportAfter` is told). When it plays, `seen` on a spell attack must
+    refuse unseen targets, not roll at them with Disadvantage (`foesInReach`).
+  - book spells with the wording carry no `seen` until the books session writes it; they play as before #335.
+
+**#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
+the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
+plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the
+rule text (SRD 5.2.1 Chromatic Orb); the old game never asked, so no oracle script is behind the new questions.
+- Rule: "Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged
+  spell attack"; "the target takes 3d8 damage of the chosen type"; on two or more d8s alike "the orb leaps to a different
+  target of your choice within 30 feet of the target". The orb keeps its type when it leaps.
+- The player casting the orb (`TurnChoice.Use`, through `attacked`) is asked its type as it is cast, after the action and slot are spent and before the attack roll (`ChooseOrbType`, the types in the order
+  the spell writes them). The answer is the attack roll, carrying the `type` (`DndFrame.AttackRoll`, `ApplyHit`, `Leap`,
+  `Reroll`, `ApplyMiss` and `MissedAttack` gain `type: DamageType?`); a hit deals that type, and so does a leap, a
+  reroll with Heroic Inspiration and a miss that halves (`typedAgainst(picked)`). `shortcut:` a spell of several typed
+  beams would keep the automatic pick per beam (none is written); ask once per cast when one is.
+- A leap with two or more creatures to go to asks the player (`ChooseLeap`): the foes still standing within the leap's
+  feet of the creature hit, none it struck, offered in the order the leap took them by itself (nearest, then fewest Hit
+  Points, then the Initiative order); with one it goes there unasked. No answer turns the leap down, as the spell gives
+  none. The candidates are the foes the caster may target (`foesOf`, as R4), measured from the creature leapt from
+  (#332's leapt-from handling); #335's sight rules (`inReachOf` with `targeting.seen`) are not on main yet, so a leap
+  joins them when #335 lands (Owed).
+- Companions and monsters are never asked: their orb deals the type its first target takes the most from, and now keeps
+  it when it leaps. Before, a leap picked its type afresh for the creature it went to (R4, as the old game did), which is
+  stronger than printed; `ChromaticOrbTypeTest`'s afresh case is now the kept type (a goblin immune to Acid takes
+  nothing).
+- Bot policy (`decidePolicy`, both tactical): the type its target takes the most from (`orbTypePolicy`, the same pick
+  as before) and the first creature offered for a leap (the same pick as before), so a bot playing the player plays as
+  it did, but for the kept type.
+- Saves: new resume kinds `chooseOrbType` (attacker, action, target, slot, types) and `chooseLeap` (attacker, action,
+  slot, leapt, type, candidates); `type` on `attackRoll`, `applyHit`, `leap`, `reroll`, `applyMiss` and `missedAttack`,
+  written only where a type was picked, so earlier saves read as they did. Every-kind samples added (183 lines, additions
+  only); the first golden is unchanged.
+- Words the player sees: the prompt "Which type of orb?" over "Acid", "Cold", "Fire", "Lightning", "Poison", "Thunder";
+  then "Where does the orb leap?" over "Leap to Goblin Warrior 2 (7 HP)", one per creature. Both are plain option lists
+  in the existing choice list; no new screen or component.
+- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (8), `OrbChoicesTest` (2, view), the
+  every-kind samples; `ChromaticOrbTypeTest`'s leap case changed (above); the other orb tests answer through the policy
+  (`BY_POLICY`), unchanged otherwise.
+- Mutation (`<scratchpad>/s306b-impl/mutate.py`, `mutants.log`): a control and 36 mutants, each alone, kills counted in
+  the orb test classes, `DndSavedAsJsonTest`, `EveryKindSavedTest` and `OrbChoicesTest`: the question asked of others or
+  never, the answer's type, slot or refusal dropped, the picked type ignored or ranked last, the type dropped on each
+  frame and resume it rides, the leap's type picked afresh, the leap asked with one creature, of companions or never,
+  to the last offered, forgetting whom it struck, its slot or answer dropped, its order and 30 feet, both policies, the
+  records' new fields, and both view words. The control survived; 34 were killed in round 1, and the two survivors
+  (a companion asked where it leaps, a companion leaping to the last offered) by the companion leap test added for them
+  in round 2.
+- Parity: `SmartPlayParityTest` gains and loses no seed (no census orb leaps to a creature that takes another type the
+  most, and the policy's picks are the automatic ones); `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this branch merged with main at 3657955e: 11396 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5078, dnd-files 1094, dnd-view 312).
+- Owed: the leap's sight once #335 lands; a typed spell of several beams asking once per cast.
 
 **#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
 session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
@@ -10564,6 +10678,28 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## #345 notSelf plays
+
+`notSelf: true` on a targeting of creatures means the user is never a target: "another creature" as printed.
+
+- **Rule.** `Feature.Activation.Reach.Ally` and `BloodiedAllies` carry `notSelf` (default false). `alliesReached`
+  leaves the user out with it, so the offer, the pick (`FeaturePicking`) and the bot (`FeatureWorth`) never see the
+  user; with no one else in reach no choice is offered. Spells: `Spell.Side.OtherAllies` (the caster's side without the
+  caster) in `onSide`, which `AimFile` reads for `side: ally` with `notSelf: true`. With several targets only the user
+  is excluded.
+- **Readers.** `ReachFile` and `AimFile` read `notSelf` as true or false (anything else is refused, naming the key);
+  `notSelf` left `KnownKeys.creaturesWhenTrue`, so it is no longer told. Stat-block actions read it too, though a
+  stat block's healing (unicorn's Blessing, pirate admiral's Rally) still doesn't play.
+- **srd52 audited.** `notSelf: true` on Bardic Inspiration, Divine Spark's heal (Channel Divinity), Step of the Wind's
+  carrying activation (Heightened Focus) and Warding Bond. Lay on Hands, Restoring Touch, Preserve Life and Healing
+  Touch (companion) stay without it, their wording allowing the user.
+- **Tests.** `NotSelfReachTest`, `NotSelfReadTest`, `ShippedNotSelfTest`; `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` no longer offer or pick a cleric's spark on itself.
+- **Owed (books session):** private entries whose ally targeting is printed as "another creature" and need
+  `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
+  `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
+  `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
 ## Tools
 

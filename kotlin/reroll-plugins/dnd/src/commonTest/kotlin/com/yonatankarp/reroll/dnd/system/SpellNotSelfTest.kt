@@ -12,11 +12,13 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A spell that goes to another creature than its caster (`notSelf`), as Warding Bond: the caster is not offered, an ally
-// in reach is; a spell without it may still go to the caster. The level 1 cleric pregen, knowing Cure Wounds made to go
+// A spell that goes to another creature than its caster (on [Spell.Side.OtherAllies], `notSelf`), as Warding Bond: the
+// caster is not offered, an ally in reach is; a spell on its allies may still go to the caster. The level 1 cleric pregen, knowing Cure Wounds made to go
 // to another creature in place of its own, on 5,5 with a hurt ally beside it on 6,5 and a goblin on 5,3.
 
-private val CURE_ANOTHER = Spell(CURE_WOUNDS.id, CURE_WOUNDS.level, CURE_WOUNDS.range, CURE_WOUNDS.resolves, notSelf = true)
+private val CURE_ANOTHER = (CURE_WOUNDS.resolves as Spell.Resolution.Automatic.Gives).let {
+    Spell(CURE_WOUNDS.id, CURE_WOUNDS.level, CURE_WOUNDS.range, Spell.Resolution.Automatic.Gives(Spell.Side.OtherAllies, it.targets, it.gift))
+}
 
 private val THE_FIGHT: DndState = anArena(
     thePlayer(SRD_CLERIC).copy(build = clericPregen(1, levelled = listOf(BLESS, CURE_ANOTHER, HEALING_WORD, GUIDING_BOLT)).built()) to
@@ -43,7 +45,7 @@ class SpellNotSelfTest {
     }
 
     @Test
-    fun `healing word without it is offered at the cleric and the ally`() {
+    fun `healing word on allies is offered at the cleric and the ally`() {
         // Given
         val expected = setOf("player", ALLY.value)
 

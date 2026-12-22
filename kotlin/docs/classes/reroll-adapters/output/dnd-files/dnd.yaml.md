@@ -22,6 +22,7 @@ classDiagram
     class `Aim.Area` {
         +feet: Int
         +radius: Int
+        +seen: Boolean
     }
     class `Aim.ChosenInCube` {
         <<data>>
@@ -34,7 +35,7 @@ classDiagram
         +count: Int
         +feet: Int
         +kept: Spell.Resolution.Save.Together?
-        +notSelf: Boolean
+        +seen: Boolean
         +side: Spell.Side
     }
     class `Aim.Cube` {
@@ -99,7 +100,6 @@ classDiagram
         +stated: List#lt;String#gt;
     }
     class `CostPart` {
-        +magic: Boolean
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }

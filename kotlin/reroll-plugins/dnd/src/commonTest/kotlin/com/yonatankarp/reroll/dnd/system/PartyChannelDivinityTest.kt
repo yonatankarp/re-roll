@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 
 // A companion cleric's Divine Spark by the party's policy: weighed as healing worked out from the cleric (1d8 plus 3),
 // less a little for the use of Channel Divinity, against its sparks at the goblin. The level 2 cleric pregen as a companion on 5,5 at its 17 Hit Points
-// unless the test says otherwise, a goblin warrior beside it on 5,4, and the fighter pregen as the player on 6,5.
+// unless the test says otherwise (it never sparks itself: Divine Spark heals another creature, #345), a goblin warrior beside it on 5,4, and the fighter pregen as the player on 6,5.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -120,10 +120,23 @@ class PartyChannelDivinityTest {
     }
 
     @Test
-    fun `hurt itself at 4 it can't spark itself and sparks the goblin`() {
+    fun `hurt itself at 4 it sparks the goblin, never itself`() {
         // Given
         val fight = theFight(aLevelTwoCleric(hp = 4, spent = slotsAndSparks()))
         val expected = A_RADIANT_SPARK_AT_THE_GOBLIN
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hurt itself at 4 with the player at 3 it sparks the player`() {
+        // Given
+        val fight = theFight(aLevelTwoCleric(hp = 4, spent = slotsAndSparks()), playerHp = 3)
+        val expected = SPARKING_THE_PLAYER
 
         // When
         val actual = fight.partyAnswer()
@@ -180,19 +193,6 @@ class PartyChannelDivinityTest {
 
         // When
         val actual = fight.worthOfTheTurns(sparking(PLAYER, 0))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the spark on itself at 4 is worth a little`() {
-        // Given
-        val fight = theFight(aLevelTwoCleric(hp = 4, spent = slotsAndSparks()))
-        val expected = 1.5102626885981665
-
-        // When
-        val actual = fight.worthOfTheTurns(sparking(ALLY, 4))
 
         // Then
         assertEquals(expected, actual)

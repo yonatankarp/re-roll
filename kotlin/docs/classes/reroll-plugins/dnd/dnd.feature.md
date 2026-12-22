@@ -102,6 +102,7 @@ classDiagram
         <<data>>
         +count: Int
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>

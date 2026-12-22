@@ -5,14 +5,17 @@ import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Who a Cleric's Divine Spark is offered at: from level 2, with a use of Channel Divinity and its action left, each
-// other creature of its side within 30 feet in the Initiative order, the dying included but not the dead or itself, none
-// behind Total Cover. The cleric pregen on 5,5 (17 Hit Points at level 2), an ally on the square the test names and a
+// creature of its side but itself ("another creature", notSelf) within 30 feet in the Initiative order, the dying
+// included but not the dead, none behind Total Cover. The cleric pregen on 5,5 (17 Hit Points at level 2), an ally on the square the test names and a
 // goblin on 5,3; only the sparks that heal are looked at (the sparks at foes have their own tests).
+
+private val PLAYER = ActorId.PLAYER
 
 private fun theClericWith(ally: Pair<Actor, Square>, cleric: Actor = theClericAt(2)) =
     anArena(cleric to Square(5, 5), ally, aGoblin() to Square(5, 3))

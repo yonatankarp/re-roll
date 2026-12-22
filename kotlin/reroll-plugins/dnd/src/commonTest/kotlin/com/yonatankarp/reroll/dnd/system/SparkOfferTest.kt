@@ -16,7 +16,6 @@ import kotlin.test.assertEquals
 // Initiative order, the Radiant spark at each before the Necrotic, after the sparks that heal. The level 2 cleric pregen
 // on 5,5 at its 17 Hit Points, and goblin warriors where the test puts them.
 
-private val PLAYER = ActorId.PLAYER
 private val NEAR = ActorId("near")
 private val FAR = ActorId("far")
 private val CHARMER = ActorId("charmer")
@@ -29,7 +28,7 @@ private fun sparksOffered(fight: DndState) =
 private fun theClericFacing(vararg foes: Pair<Actor, Square>, cleric: Actor = theClericAt(2)) =
     anArena(cleric to Square(5, 5), *foes)
 
-/** The sparks offered at the one goblin; none heals the cleric itself. */
+/** The sparks offered at the one goblin; the cleric never sparks itself. */
 private val AT_THE_GOBLIN = listOf(radiantSparkOption(GOBLIN), necroticSparkOption(GOBLIN))
 
 class SparkOfferTest {

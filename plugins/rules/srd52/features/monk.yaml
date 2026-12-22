@@ -426,6 +426,7 @@
         creatures: 1
         range: 5
         side: ally
+        notSelf: true
         maxSize: large
       alsoSelf:
         - kind: disengage

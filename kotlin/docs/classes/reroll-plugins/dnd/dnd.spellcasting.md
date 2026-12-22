@@ -34,9 +34,9 @@ classDiagram
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
-        +notSelf: Boolean
         +range: Int
         +resolves: Spell.Resolution
+        +seen: Boolean
         +upcasts: Boolean
     }
     class `Spell.CastingTime` {
@@ -248,6 +248,7 @@ classDiagram
         <<enum>>
         Foes
         Allies
+        OtherAllies
         Itself
     }
     class `Spell.Targets` {
