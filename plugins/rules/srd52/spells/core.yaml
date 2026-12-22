@@ -436,7 +436,7 @@
     since the creature’s soul is elsewhere.
   automation: full
   activation:
-    cost: [action, slot, { gold: 1000 }]
+    cost: [action, slot]
     outOfCombat: true
     targeting: { creatures: 1, range: touch, side: ally }
     resolution:
@@ -752,9 +752,8 @@
         - kind: retain
           monster: srd52:monster/ghoul
           count:
-            base: -9
+            base: -3
             add:
-              - kind: slotLevel
               - kind: slotLevel
 - id: srd52:spell/darkvision
   name: Darkvision
@@ -2808,7 +2807,7 @@
     of old age, nor does it restore any missing body parts.
   automation: full
   activation:
-    cost: [action, slot, { gold: 300 }]
+    cost: [action, slot]
     targeting:
       {
         creatures: 1,
@@ -6191,7 +6190,7 @@
   # shortcut: possession isn't held off, and the Advantage on new saves against a Charmed or Frightened those types
   # already gave doesn't play: nothing limits it to them.
   activation:
-    cost: [action, slot, { gold: 25 }]
+    cost: [action, slot]
     targeting: { creatures: 1, range: touch, side: ally }
     resolution:
       kind: automatic
@@ -12316,7 +12315,7 @@
   automation: full
   # shortcut: the Hit Points gained are rolled apart from the maximum's rise.
   activation:
-    cost: [slot, { gold: 1000 }]
+    cost: [slot]
     outOfCombat: true
     targeting:
       { area: { shape: emanation, radius: 30 }, range: self, side: ally }
@@ -13089,7 +13088,7 @@
     can’t cast spells again, and you have Disadvantage on D20 Tests.
   automation: full
   activation:
-    cost: [action, slot, { gold: 1000 }]
+    cost: [action, slot]
     outOfCombat: true
     targeting: { creatures: 1, range: touch, side: ally, dead: true }
     resolution:
@@ -16641,7 +16640,7 @@
     the penalty is reduced by 1 until it becomes 0.
   automation: full
   activation:
-    cost: [action, slot, { gold: 500 }]
+    cost: [action, slot]
     outOfCombat: true
     targeting:
       { creatures: 1, range: touch, side: ally, dead: true, diedWithin: 240 }
@@ -16681,7 +16680,7 @@
   automation: full
   # The table's species this plugin has; the spell lets the GM pick another playable species.
   activation:
-    cost: [action, slot, { gold: 1000 }]
+    cost: [action, slot]
     outOfCombat: true
     targeting:
       {

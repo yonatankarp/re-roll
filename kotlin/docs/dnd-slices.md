@@ -10038,6 +10038,12 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
 - Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
   her first turn at the roadside, nor Chromatic Orb (50 GP) on the wizard's: `ShownFightChoicesTest` re-pinned
   without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+- The old `{ gold: N }` activation cost is dropped from clone, heroes-feast, protection-from-evil-and-good,
+  raise-dead, reincarnate, resurrection and revivify, so `material` alone charges. None starts playing: each is still
+  told for another piece (dead targets and `diedWithin`, `ordeal`, `clone`, `reincarnate`, `outOfCombat`, a ten-minute
+  cast's `cost`, the feast's area and modifiers, the ward's `attacksAgainst` and `conditionImmunity`).
+  `SpellCensusTest` stays 28 played whole, 13 in part, 298 not played; no seed moves. create-undead's Ghouls are
+  counted as the SRD's (slot level − 3: 3 at level 6, 4 at 7); it still does not play (`retain`, `perTarget`).
 - Full check (`check --rerun-tasks --continue`) on main 63065f2b with claude/dnd-lane3 and this change: 11415 tests,
   4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5092, dnd-files 1117, dnd-view 310).
 - Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
