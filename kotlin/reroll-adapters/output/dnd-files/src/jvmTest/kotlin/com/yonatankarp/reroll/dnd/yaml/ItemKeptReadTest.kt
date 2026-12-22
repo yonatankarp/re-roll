@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // An item's weight, who may attune to it, whether a tool is an artisan's and whether a weapon is Heavy are kept on the
-// item to be read, and none of them is told, as none changes anything in play yet.
+// item to be read, as none changes anything in play yet; Heavy alone is told as well, until it plays (#340).
 class ItemKeptReadTest {
     private val file = "equipment/e.yaml"
 
@@ -19,9 +19,9 @@ class ItemKeptReadTest {
     private fun refusedAt(item: String) = toldOf(file, item).map { it.substringBefore(": ") }
 
     @Test
-    fun `a longbow keeps its weight and that it is heavy and tells nothing`() {
+    fun `a longbow keeps its weight and that it is heavy and tells only that it is heavy`() {
         // Given
-        val expected = Triple(2.0, true, emptyList<NotPlayedYet>())
+        val expected = Triple(2.0, true, listOf(NotPlayedYet("properties.1", "heavy")))
 
         // When
         val read = shipped<EquipmentEntry>("srd52:item/longbow")

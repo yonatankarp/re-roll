@@ -90,6 +90,19 @@ class SpeciesTest {
     }
 
     @Test
+    fun `a tiny species keeps its size and is told by it, as the rules play every size as medium`() {
+        // Given
+        val expected = "tiny" to listOf(NotPlayedYet("size", "tiny"))
+
+        // When
+        val read = readOf<SpeciesEntry>("species/s.yaml", "a:species/x", "{ id: 'a:species/x', name: X, text: T, size: tiny, speed: 25 }")
+        val actual = read.size to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a species names its traits and the options it offers`() {
         // Given
         val expected = listOf("srd52:feature/elf-traits", "srd52:feature/elf-drow-lineage", "srd52:feature/elf-high-elf-lineage", "srd52:feature/elf-wood-elf-lineage")

@@ -32,7 +32,7 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
  * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort, rarity and who
  * may attune to it, a tool's being one of the Artisan's Tools and a weapon's being Heavy, which change nothing in play
- * yet. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * yet; Heavy is told as well. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
  * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
@@ -99,7 +99,7 @@ private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lo
 private fun Keys.weapon(): Weapon? {
     val category = required("category", Values.oneOf(Words.weaponCategories))
     val damage = required("damage", DAMAGE)
-    val written = optional("properties", Values.list(Values.oneOf(WEAPON_PROPERTIES, Words.unplayedWeaponProperties)))
+    val written = optional("properties", Values.list(Values.oneOf(WEAPON_PROPERTIES, Words.unplayedWeaponProperties).toldFor(setOf("heavy"))))
         .orEmpty()
     val properties = written.mapNotNull { it.played }.toSet()
     val mastery = required("mastery", Values.oneOf(Words.masteries))
@@ -117,7 +117,8 @@ private fun Keys.weapon(): Weapon? {
     }
 }
 
-// A weapon's property as written: one the rules play, or Heavy, which is kept apart ([played] null) to be read.
+// A weapon's property as written: one the rules play, or Heavy, which is kept apart ([played] null) to be read and
+// told, as no Disadvantage below Strength 13 plays yet (#340).
 private class WrittenProperty(val played: Weapon.Property?) {
     companion object {
         val HEAVY = WrittenProperty(null)

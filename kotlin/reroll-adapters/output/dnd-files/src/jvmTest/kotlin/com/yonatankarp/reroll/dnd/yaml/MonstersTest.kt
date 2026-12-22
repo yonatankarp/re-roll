@@ -80,13 +80,16 @@ class MonstersTest {
     }
 
     @Test
-    fun `each tiny huge and gargantuan stat block the srd ships keeps its size`() {
+    fun `each tiny huge and gargantuan stat block the srd ships keeps its size and is told by it`() {
         // Given
-        val expected = mapOf(Size.Tiny to 25, Size.Huge to 34, Size.Gargantuan to 15)
+        val counts = mapOf(Size.Tiny to 25, Size.Huge to 34, Size.Gargantuan to 15)
+        val expected = counts to counts.mapKeys { it.key.name.lowercase() }
 
         // When
-        val sizes = shippedIds("monsters").mapNotNull { shipped<MonsterEntry>(it.toString()).monster.size }
-        val actual = sizes.filter { it in expected }.groupingBy { it }.eachCount()
+        val read = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+        val sizes = read.mapNotNull { it.monster.size }.filter { it in counts }.groupingBy { it }.eachCount()
+        val told = read.flatMap { it.notPlayed }.filter { it.at == "size" }.groupingBy { it.piece }.eachCount()
+        val actual = sizes to told
 
         // Then
         assertEquals(expected, actual)

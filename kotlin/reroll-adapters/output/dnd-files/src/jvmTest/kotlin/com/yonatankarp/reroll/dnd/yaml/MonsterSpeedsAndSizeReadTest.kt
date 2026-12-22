@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block's speeds besides walking and its size are kept on the monster to be read, and neither is told, as
-// neither changes anything in play yet.
+// A stat block's speeds besides walking and its size are kept on the monster to be read, as neither changes anything
+// in play yet; a Tiny, Huge or Gargantuan size is told as well, as the rules play every size as Medium.
 class MonsterSpeedsAndSizeReadTest {
     @Test
     fun `each speed besides walking is kept by its way of moving and none is told`() {
@@ -84,9 +84,10 @@ class MonsterSpeedsAndSizeReadTest {
     }
 
     @Test
-    fun `every size is kept as written and none is told`() {
+    fun `every size is kept as written and tiny huge and gargantuan are told`() {
         // Given
-        val expected = Size.entries.map { it to emptyList<NotPlayedYet>() }
+        val told = setOf(Size.Tiny, Size.Huge, Size.Gargantuan)
+        val expected = Size.entries.map { it to listOfNotNull(NotPlayedYet("size", it.name.lowercase()).takeIf { _ -> it in told }) }
 
         // When
         val actual = DndWords.sizes.map { aMonsterWith("size: $it, actions: [$A_CLAW]") }.map { it.monster.size to it.notPlayed }

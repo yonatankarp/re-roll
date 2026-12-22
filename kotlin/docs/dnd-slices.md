@@ -9756,6 +9756,11 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   1125, dnd-view 310).
 - Owed: sizes, Heavy, and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
   spell metadata after #335.
+- Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
+  stat block's, and a species' Tiny) and a weapon's Heavy are kept on the model and told as well (`Words.toldFor`),
+  until push and shove use size (D40) and Heavy plays. #340 plays Heavy as `Weapon.Property.Heavy`: whichever of #295
+  and #340 lands second drops the Heavy tell, `Weapon.heavy` and its Owed entry. Pinned by `MonsterSpeedsAndSizeReadTest`,
+  `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
