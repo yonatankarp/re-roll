@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -268,6 +269,21 @@ class RampageTest {
 
         // When
         val actual = aGnollBeside(hp = 1, anAlly(ALLY_2) to Square(5, 0)).rendHits(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a Bloodied fighter concentrating tries to keep its Concentration before the Rampage's Rend`() {
+        // Given: the Rend's 1 + 2 damage calls for a DC 10 Constitution save
+        val concentrating = anAlly(hp = 6).copy(concentratingOn = ActiveEffect.Source.of("test:spell"))
+        val expected = RAMPAGE_SPENT to listOf(
+            Next.Run(DndFrame.ConcentrationSave(ALLY, Dc.of(10))), Next.Run(DndFrame.AttackRoll(GNOLL, REND, ALLY)), LOOK,
+        )
+
+        // When
+        val actual = anArena(aGnoll() to Square(5, 4), concentrating to Square(5, 5)).rendHits(1)
 
         // Then
         assertEquals(expected, actual)

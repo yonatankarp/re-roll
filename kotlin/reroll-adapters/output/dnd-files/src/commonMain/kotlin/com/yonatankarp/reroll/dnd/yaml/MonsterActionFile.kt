@@ -33,7 +33,8 @@ private const val LOWEST_RECHARGE = 2
  * at a time; one that may soften it, and does not play, is told by its kind and leaves the action out, which would
  * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
  * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
- * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks. Any other action, and one with any other piece the rules do not play, is
+ * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
+ * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
@@ -44,6 +45,13 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
     notPlayed("rolled")
+    if (setOffByAKill(written("activation"))) {
+        // shortcut: a Rampage set off by the monster's kill (`trigger.afterKill`) is told and left out, weaker than
+        // printed; upgrade when it plays (owed by #336).
+        tellAt("activation.trigger.afterKill", "afterKill")
+        leaveTheRest()
+        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), rampage = null) }
+    }
     if (setOffByDamage(written("activation"))) {
         val rampage = required("activation", RAMPAGE_ACTIVATION)
         if (recharge != null) tellAt("recharge", "recharge")

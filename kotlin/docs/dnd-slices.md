@@ -9740,6 +9740,8 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   attacks after it keep theirs. `perDay` defaults to 1. Told: a cost other than the Bonus Action and one pool, a
   `recharge`, any other activation key, a `makes` naming no attack the stat block plays every turn (one of limited use,
   one left out, none of that name), and each Rampage after the first. Refused: any other `afterDamage` value or `move`.
+  An action set off by a kill (`trigger: { afterKill: melee }`) is told by `afterKill` and left out at its place,
+  whatever else it writes, so the rest of the stat block loads and plays (a `shortcut:`, weaker than printed).
   `Monster` refuses a Rampage whose place is not an attack it plays every turn.
 - Book stat blocks printing this trigger (ids only, for the books session): monster-manual:monster/gnoll-warrior,
   monster-manual:monster/giant-hyena, monster-manual:monster/gnoll-demoniac,
@@ -9749,16 +9751,17 @@ engine, kernel, content-yaml, view, frame, resume or save change.
 - `shortcut:`s (weaker than printed): only an attack's hit sets it off, not damage a monster deals another way (a
   save's, a miss's, an aura's); with no foe it can reach after the walk it keeps the Bonus Action and the use rather
   than walking without attacking; half Speed rounds down to the 5-foot square.
-- Tests: `RampageTest` (17): fires on a Bloodied fighter, the gnoll rending it again where it stands; played through,
+- Tests: `RampageTest` (18): fires on a Bloodied fighter, the gnoll rending it again where it stands; played through,
   the second Rend comes right after the first and once; nothing on a newly Bloodied fighter, a miss, a spent pool, a
   spent Bonus Action, another's turn, a halted gnoll, no damage; with the Bloodied fighter dropped it walks a corridor
   to the most hurt foe, the fighter whose reach it leaves getting its Opportunity Attack, the walk spending 0 feet;
   between foes as hurt it stays to rend the one beside it; none in reach within half its Speed, or held in place,
   nothing; between foes as hurt and reached from as near, the first in the Initiative order; a hit on a dying fighter
   sets it off, rending a foe still standing; Slowed, it moves half its slowed Speed (10 feet, short of a foe 15 feet off,
-  which the unslowed gnoll reaches). `RampageMadeTest` (3), `MonsterRampageReadTest` (15, the srd52 gnoll warrior and
-  giant hyena included; `perDay: 2` read as two uses, a cost of the Bonus Action and two pools told, `self: false` and
-  a missing `targeting` refused).
+  which the unslowed gnoll reaches); a Bloodied fighter concentrating makes its Concentration save before the
+  Rampage's Rend. `RampageMadeTest` (3), `MonsterRampageReadTest` (16, the srd52 gnoll warrior and giant hyena
+  included; `perDay: 2` read as two uses, a cost of the Bonus Action and two pools told, `self: false` and a missing
+  `targeting` refused, an `afterKill` Rampage told and left out at its place with the attack after it playing).
 - Mutation (`<scratchpad>/s336-impl/mutate.py`, `pairs.py`, `mutants.log`): 35 planted, 3 of them (R14, R17, Y6)
   left out of the first log; the control passed. In `Rampaging.kt` (a character rampaging, any turn, the Bonus Action, the halt or the pool unchecked or off
   by one, Bloodied strict or read after the hit, no damage firing, full Speed, held creatures moving, never staying,
@@ -9774,7 +9777,9 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   reversed), V1 (unslowed Speed), V5 (the dying not Bloodied), W2 (two pools accepted), W3 (`self: false` accepted),
   W4 (`perDay` ignored) and W5 (`targeting` optional) alive; the fix pass's tests above kill each (`<scratchpad>/s336-fix/mut.log`, the control passing), as they kill the
   scythe's three: a natural 20 or a certain critical landing a Critical Hit anyway (`AttackRollHitTest`) and `noCritical`
-  ignored (`MonsterNoCriticalReadTest`).
+  ignored (`MonsterNoCriticalReadTest`). Round two: V3 (the Rampage queued before the Concentration save, killed in
+  `RampageTest`), N3 (`Attack.dealing` dropping `canCrit`, killed in `MonsterNoCriticalReadTest`) and K1 (`afterKill`
+  untold, killed in `MonsterRampageReadTest`).
 - Parity: no shipped adventure fields a gnoll warrior or giant hyena, so `SmartPlayParityTest` and
   `DndBlackBoxPartsTest` seeds are unchanged; `MonstersTest`'s census keeps both among the stat blocks playing all
   their actions (the Rampage tells nothing).
@@ -9782,7 +9787,7 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5075, dnd-files 1105, dnd-view 310).
 - Owed: the shortcuts above, and the books' stat blocks (the books session writes them with this shape); the second
   Rampage form, set off when the monster reduces a creature to 0 Hit Points with a melee attack (`trigger: { afterKill:
-  melee }`, no `perDay`), not built: it fires only on the monster's own turn (a kill by an Opportunity Attack on a
+  melee }`, no `perDay`), told and not built: when built it fires only on the monster's own turn (a kill by an Opportunity Attack on a
   foe's turn sets off nothing), from the same `hitApplied` hook through `Rampaging.kt`.
 - `srd52:monster/avatar-of-death`'s Proficiency Bonus (the card: its summoner's): `proficiency: 2` in place of 3, the
   weakest summoner's, with a `shortcut: summoned-stats` comment, since no field scales it by the summoner;
@@ -9793,7 +9798,8 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   neither on a natural 20 nor from within 5 feet on a Paralyzed or Unconscious target, since an automatic hit never
   crits (`shortcut: automatic hit played as +30 that can't crit; upgrade when automatic hits play`). Tests:
   `AttackRollHitTest` (the scythe's natural 20 and its hit on a Paralyzed fighter beside it, each a plain hit),
-  `MonsterNoCriticalReadTest` (3: the key read and told nothing, its absence, the srd52 avatar).
+  `MonsterNoCriticalReadTest` (4: the key read and told nothing, kept with the damage it deals while not Bloodied, its
+  absence, the srd52 avatar).
 
 **#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
 session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`

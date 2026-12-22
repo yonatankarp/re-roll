@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.Rampage
@@ -198,6 +199,20 @@ class MonsterRampageReadTest {
 
         // When
         val actual = toldOfAMonsterWith("actions: [$A_CLAW, $rampage]").map { it.substringBefore(":") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a Rampage set off by a kill is told, left out at its place, and the rest of the stat block plays`() {
+        // Given
+        val rampage = aRampage(keys = "").replace("afterDamage: alreadyBloodied", "afterKill: melee")
+        val expected = Triple(null, listOf(NotPlayedYet("actions.0.activation.trigger.afterKill", "afterKill")), listOf(KnownAction.Id.Printed(1)))
+
+        // When
+        val read = aMonsterWith("actions: [$rampage, $A_CLAW]")
+        val actual = Triple(read.monster.rampage, read.notPlayed, read.monster.stats().actions.map { it.id })
 
         // Then
         assertEquals(expected, actual)

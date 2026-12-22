@@ -53,10 +53,12 @@ internal fun Keys.rampageOf(printed: List<PrintedRead>): Rampage? {
 }
 
 /** Whether an action as written is set off by its monster's damage: its activation's trigger writes `afterDamage`. */
-internal fun setOffByDamage(activation: Yaml?): Boolean {
-    val trigger = (activation as? Yaml.Mapping)?.get("trigger") as? Yaml.Mapping
-    return trigger?.get("afterDamage") != null
-}
+internal fun setOffByDamage(activation: Yaml?): Boolean = triggerOf(activation)?.get("afterDamage") != null
+
+/** Whether an action as written is set off by its monster's kill: its activation's trigger writes `afterKill`. */
+internal fun setOffByAKill(activation: Yaml?): Boolean = triggerOf(activation)?.get("afterKill") != null
+
+private fun triggerOf(activation: Yaml?): Yaml.Mapping? = (activation as? Yaml.Mapping)?.get("trigger") as? Yaml.Mapping
 
 // Right after the monster deals damage to a creature that was Bloodied before it, the one occasion read.
 private val AFTER_DAMAGE: Reads<Unit> = Keys.map { required("afterDamage", Values.oneOf(mapOf("alreadyBloodied" to Unit))) }

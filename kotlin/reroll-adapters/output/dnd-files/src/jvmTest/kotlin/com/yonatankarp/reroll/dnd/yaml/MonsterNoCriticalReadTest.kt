@@ -25,6 +25,21 @@ class MonsterNoCriticalReadTest {
     }
 
     @Test
+    fun `an attack written noCritical lands none either with the damage it deals while its monster is not Bloodied`() {
+        // Given
+        val more = ", noCritical: true }, damage: [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: slashing }], " +
+            "altDamage: { when: notBloodied, damage: [{ amount: { dice: 2d6 }, type: slashing }] } } } }"
+        val claw = A_CLAW.substringBefore(" }, damage:") + more
+        val expected = listOf(false)
+
+        // When
+        val actual = aMonsterWith("actions: [$claw]").monster.actionsAt(current = 1000).map { it.attack.canCrit }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an attack writing no noCritical can land a critical hit`() {
         // Given
         val expected = listOf(true)
