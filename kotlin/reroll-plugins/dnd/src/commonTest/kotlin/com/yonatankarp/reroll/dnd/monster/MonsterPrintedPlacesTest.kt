@@ -50,9 +50,9 @@ class MonsterPrintedPlacesTest {
     }
 
     @Test
-    fun `a multiattack's step naming an attack left out is the chosen claw again`() {
+    fun `a multiattack's step naming an attack left out is skipped, the claws made as printed`() {
         // Given
-        val expected = mapOf(place(1) to List(3) { place(1) })
+        val expected = mapOf(place(1) to List(2) { place(1) })
 
         // When
         val beast = aBeastPrinting(Monster.Told("Bite", attackWithTheAction = true), CLAW, text = ONE_BITE_AND_TWO_CLAWS)
@@ -89,10 +89,10 @@ class MonsterPrintedPlacesTest {
     }
 
     @Test
-    fun `a multiattack's step naming an attack left out is the chosen sting, not the claw printed first`() {
+    fun `a multiattack's step naming an attack left out is skipped for the sting, not refilled`() {
         // Given
         val sting = action("Sting", 4, 5, printed("1d6", 2, DamageType.Piercing))
-        val expected = mapOf(place(0) to listOf(place(0)), place(2) to listOf(place(2), place(2)))
+        val expected = mapOf(place(0) to listOf(place(0)), place(2) to listOf(place(2)))
 
         // When
         val beast = aBeastPrinting(

@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.ui.update
 
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -18,7 +17,7 @@ import com.yonatankarp.reroll.application.port.input.update.Update
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANCEL
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
-import com.yonatankarp.reroll.ui.fixtures.INSTALL
+import com.yonatankarp.reroll.ui.fixtures.DOWNLOAD
 import com.yonatankarp.reroll.ui.fixtures.NOT_NOW
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
@@ -49,7 +48,7 @@ class UpdateOfferTest {
     fun `the update is offered over the shelf`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
-        val expected = listOf(UPDATE_OFFERED, NOT_NOW, INSTALL, CHOOSE_AN_ADVENTURE)
+        val expected = listOf(UPDATE_OFFERED, NOT_NOW, DOWNLOAD, CHOOSE_AN_ADVENTURE)
 
         // When
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
@@ -82,27 +81,26 @@ class UpdateOfferTest {
 
         // When
         waitForIdle()
-        val actual = onAllNodes(isFocused() and hasText(INSTALL)).fetchSemanticsNodes().size == 1
+        val actual = onAllNodes(isFocused() and hasText(DOWNLOAD)).fetchSemanticsNodes().size == 1
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `pressing install installs the update offered and closes the game once its installer runs`() = inADesktopWindow {
+    fun `pressing download opens the download page of the update offered and says so`() = inADesktopWindow {
         // Given
         val installs = WatchedInstalls()
-        val closed = mutableStateListOf<Unit>()
         setContent {
-            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs))
         }
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
-        val expected = listOf(RE_ROLL_1_2) to 1
+        val expected = listOf(RE_ROLL_1_2) to true
 
         // When
-        onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { closed.isNotEmpty() }
-        val actual = installs.asked.toList() to closed.size
+        onAllNodesWithText(DOWNLOAD).onFirst().performClick()
+        waitUntil(timeoutMillis = PATIENCE) { shows(PAGE_OPENED) }
+        val actual = installs.asked.toList() to shows(PAGE_OPENED)
 
         // Then
         assertEquals(expected, actual)
@@ -146,17 +144,15 @@ class UpdateOfferTest {
     fun `pressing cancel while an update is fetched stops it and goes back to the shelf without closing the game`() = inADesktopWindow {
         // Given
         val installs = WatchedInstalls(answering = CountDownLatch(1))
-        val closed = mutableStateListOf<Unit>()
         setContent {
             TheGame(
                 aShelfOf(THE_OLD_ROAD),
                 updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
-                onHandedOver = { closed += Unit },
                 worker = Dispatchers.Default,
             )
         }
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
-        onAllNodesWithText(INSTALL).onFirst().performClick()
+        onAllNodesWithText(DOWNLOAD).onFirst().performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_INSTALLING) }
         val expected = listOf(true, false, false, true, false)
 
@@ -164,55 +160,52 @@ class UpdateOfferTest {
         onAllNodesWithText(CANCEL).onFirst().performClick()
         val stopped = installs.interrupted.await(WITHIN_SECONDS, TimeUnit.SECONDS)
         waitForIdle()
-        val actual = listOf(stopped, shows(UPDATE_INSTALLING), shows(CANT_UPDATE), shows(CHOOSE_AN_ADVENTURE), closed.isNotEmpty())
+        val actual = listOf(stopped, shows(UPDATE_INSTALLING), shows(CANT_UPDATE), shows(CHOOSE_AN_ADVENTURE), shows(PAGE_OPENED))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a cancel that comes once the installer has started closes the game as the installer runs`() = inADesktopWindow {
+    fun `a cancel that comes once the page has opened still says it is open`() = inADesktopWindow {
         // Given
         val installs = WatchedInstalls(answering = CountDownLatch(1), whenStopped = Installed.HandedOver)
-        val closed = mutableStateListOf<Unit>()
         setContent {
             TheGame(
                 aShelfOf(THE_OLD_ROAD),
                 updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
-                onHandedOver = { closed += Unit },
                 worker = Dispatchers.Default,
             )
         }
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
-        onAllNodesWithText(INSTALL).onFirst().performClick()
+        onAllNodesWithText(DOWNLOAD).onFirst().performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_INSTALLING) }
         val expected = true
 
         // When
         onAllNodesWithText(CANCEL).onFirst().performClick()
-        waitUntil(timeoutMillis = TimeUnit.SECONDS.toMillis(WITHIN_SECONDS)) { closed.isNotEmpty() }
-        val actual = closed.isNotEmpty()
+        waitUntil(timeoutMillis = TimeUnit.SECONDS.toMillis(WITHIN_SECONDS)) { shows(PAGE_OPENED) }
+        val actual = shows(PAGE_OPENED)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an update that was not installed never closes the game`() = inADesktopWindow {
+    fun `a page that could not be opened is never said to be open`() = inADesktopWindow {
         // Given
-        val closed = mutableStateListOf<Unit>()
         val installs = WatchedInstalls(Installed.Failed("the connection was reset"))
         setContent {
-            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs))
         }
         waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = true to false
 
         // When
-        onAllNodesWithText(INSTALL).onFirst().performClick()
+        onAllNodesWithText(DOWNLOAD).onFirst().performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(CANT_UPDATE) }
         waitForIdle()
-        val actual = shows(CANT_UPDATE) to closed.isNotEmpty()
+        val actual = shows(CANT_UPDATE) to shows(PAGE_OPENED)
 
         // Then
         assertEquals(expected, actual)

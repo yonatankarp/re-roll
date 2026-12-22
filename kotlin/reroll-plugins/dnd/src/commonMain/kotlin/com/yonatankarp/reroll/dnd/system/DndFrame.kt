@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -60,7 +61,9 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
      * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
-     * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first.
+     * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first. A spell attack
+     * whose caster picks its damage type deals the [type] picked as it was cast, or with none picked yet the one its
+     * target takes the most from.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -69,12 +72,13 @@ sealed interface DndFrame : SystemFrame {
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
+        val type: DamageType? = null,
     ) : DndFrame
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
      * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with, one that [leapt] to it from
-     * the creatures it struck before.
+     * the creatures it struck before, of the damage [type] picked for it.
      */
     data class ApplyHit(
         val attacker: ActorId,
@@ -85,11 +89,12 @@ sealed interface DndFrame : SystemFrame {
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
+        val type: DamageType? = null,
     ) : DndFrame
 
     /**
      * [attacker]'s attack with its [action], a levelled spell's cast with a [slot] of that level, leaps on from [from], the
-     * creature it just hit, having [leapt] to it from those it struck before.
+     * creature it just hit, having [leapt] to it from those it struck before, keeping the damage [type] it dealt.
      */
     data class Leap(
         val attacker: ActorId,
@@ -97,6 +102,7 @@ sealed interface DndFrame : SystemFrame {
         val from: ActorId,
         val slot: Spell.Level?,
         val leapt: List<ActorId> = emptyList(),
+        val type: DamageType? = null,
     ) : DndFrame
 
     /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
@@ -104,7 +110,8 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
-     * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before.
+     * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
+     * damage [type] picked for it.
      */
     data class Reroll(
         val attacker: ActorId,
@@ -113,6 +120,7 @@ sealed interface DndFrame : SystemFrame {
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
+        val type: DamageType? = null,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */
@@ -126,13 +134,14 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
-     * itself gives, a levelled spell's cast with a slot of [slot].
+     * itself gives, a levelled spell's cast with a slot of [slot], of the damage [type] picked for it.
      */
     data class ApplyMiss(
         val attacker: ActorId,
         val action: KnownAction.Id,
         val target: ActorId,
         val slot: Spell.Level? = null,
+        val type: DamageType? = null,
     ) : DndFrame
 
     /** What [attacker]'s miss with its [action] at [target] does by its mastery. */

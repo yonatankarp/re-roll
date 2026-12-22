@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -149,7 +150,8 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
 /**
  * [actor]'s attacks with [action] as one choice makes them ([routineOf]), with the [chosen] slot or else the lowest that
  * will do, each at its own one of [targets], in order: the slot and a use of limited use spent first, then each attack
- * roll, then each thrown weapon landing.
+ * roll, then each thrown weapon landing. The player casting a spell attack whose caster picks its damage type is asked
+ * the type first ([ChooseOrbType]); anyone else's deals the type its target takes the most from.
  */
 internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: Spell.Level?, targets: List<ActorId>, rulebook: Rulebook): Stepped {
     val attacker = actors.getValue(actor)
@@ -158,7 +160,14 @@ internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: S
     check(routine.size == targets.size) { "${actor.value}'s ${action.key} makes ${routine.size} attacks, not ${targets.size}" }
     val paid = (slot?.let { attacker.slotSpent(it, this) }.orEmpty() + attacker.useSpentOn(action, rulebook))
         .map { Occurrence.Own(it) }
-    val rolls = routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
+    val types = attacker.spellAttackOf(action)?.types.orEmpty()
+    // shortcut: only a spell of one attack asks its type (no spell of several typed beams is written); ask once per cast when one is.
+    val rolls: List<Next<DndFrame, DndResume>> = if (actor == ActorId.PLAYER && types.size > 1 && routine.size == 1) {
+        val choice = ChooseOrbType(actor, routine.single(), targets.single(), slot, types)
+        listOf(Next.Ask(Decision("dnd5.5e:orbType:${actor.value}", actor, "Which type of orb?", choice.options, choice)))
+    } else {
+        routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
+    }
     // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
     val throws = routine.zip(targets).mapNotNull { (step, target) -> step.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(actor, it, target)) } }
     val marked = attacker.lightAttackMarks(action, rulebook).map { Occurrence.Own(it) }

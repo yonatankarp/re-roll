@@ -50,25 +50,24 @@ class UpdateHolder(
             UpdateScreen.Quiet, is UpdateScreen.Installing, is UpdateScreen.Refused, UpdateScreen.HandedOver -> return
         }
         shown.value = UpdateScreen.Installing(update)
-        // Interruptible, so a cancel stops the download where it waits.
+        // Interruptible, so a cancel stops the opening where it waits.
         installing = viewModelScope.launch {
             var answered: Installed? = null
             try {
                 answered = told(Installed::Failed) { runInterruptible(worker) { cases.install(update).also { answered = it } } }
             } catch (cancelled: CancellationException) {
-                // A cancel that came once the installer was started cannot stop it: the game closes as it would have.
+                // A cancel that came once the page was opened cannot close it, so that is told all the same.
                 if (answered == Installed.HandedOver) shown.value = UpdateScreen.HandedOver
                 throw cancelled
             }
             shown.value = when (val installed = answered) {
                 Installed.HandedOver -> UpdateScreen.HandedOver
-                Installed.Tampered -> UpdateScreen.Refused(Notice(CANT_UPDATE, listOf(TAMPERED)))
                 is Installed.Failed -> UpdateScreen.Refused(Notice(CANT_UPDATE, listOf(installed.said)))
             }
         }
     }
 
-    /** Stops the update being installed, its download let go, and goes back to the shelf; nothing while none is. */
+    /** Stops the update being installed, its wait let go, and goes back to the shelf; nothing while none is. */
     fun cancel() {
         when (shown.value) {
             is UpdateScreen.Installing -> {
@@ -82,14 +81,11 @@ class UpdateHolder(
     /** Puts the update offered, or the notice of one refused, away until the game is next started. */
     fun later() {
         when (shown.value) {
-            is UpdateScreen.Offered, is UpdateScreen.Refused -> shown.value = UpdateScreen.Quiet
-            UpdateScreen.Quiet, is UpdateScreen.Installing, UpdateScreen.HandedOver -> Unit
+            is UpdateScreen.Offered, is UpdateScreen.Refused, UpdateScreen.HandedOver -> shown.value = UpdateScreen.Quiet
+            UpdateScreen.Quiet, is UpdateScreen.Installing -> Unit
         }
     }
 }
 
 /** The words for an update that was not installed. */
-internal const val CANT_UPDATE = "The update couldn't be installed."
-
-/** The detail of an update whose installer did not match the release's signature. */
-internal const val TAMPERED = "The installer downloaded isn't the one the release signed, so it wasn't run."
+internal const val CANT_UPDATE = "The download page couldn't be opened."

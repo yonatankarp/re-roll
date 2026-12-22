@@ -39,8 +39,7 @@ internal val Platform.key: String
         Platform.MAC_ARM64 -> "darwin-aarch64"
         Platform.MAC_X64 -> "darwin-x86_64"
         Platform.WINDOWS_X64 -> "windows-x86_64"
-        Platform.LINUX_X64_DEB -> "linux-x86_64-deb"
-        Platform.LINUX_X64_RPM -> "linux-x86_64-rpm"
+        Platform.LINUX_X64 -> "linux-x86_64"
     }
 
 private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
@@ -53,7 +52,7 @@ private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
 
 private val SHA256 = Regex("[0-9a-f]{64}")
 
-// An installer is a hundred megabytes or so; one listed past this is no installer the game would hold in memory.
+// An archive is a hundred megabytes or so; one listed past this is no archive a release would list.
 private const val LARGEST_INSTALLER = 1L shl 30
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {

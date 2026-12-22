@@ -16,7 +16,7 @@ cd re-roll/kotlin
 ./gradlew :reroll-app:desktop:run
 ```
 
-`./gradlew :reroll-app:desktop:packageDmg` (macOS), `packageMsi` (Windows) or `packageDeb` and `packageRpm` (Linux) makes an installer on that OS. A `kotlin-v<version>` tag builds them for macOS, Windows and Linux on GitHub and drafts a release with them; [docs/release.md](docs/release.md) says what a build holds and how a release is made.
+`./gradlew :reroll-app:desktop:createDistributable` makes the game's folder, with its Java runtime, on that OS: nothing is installed, you unpack it and start it. A `kotlin-v<version>` tag builds an archive for macOS, Windows and Linux on GitHub, tests that each starts, and drafts a release with them; [docs/release.md](docs/release.md) says what a build holds and how a release is made.
 
 Two original adventures come with the game, built on the free SRD 5.2 rules:
 
@@ -59,7 +59,7 @@ npm run format:check
 ```
 
 - `npm run check-pack` checks every plugin's content.
-- `npm run import` turns your saved book pages into plugins under `books/`. Its subcommands are `parse`, `library`, `extract`, `split`, `draft` and `approve`, and section 11 of the design doc explains them.
+- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"` from `kotlin/`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval` and `webp`. Section 11 of the design doc explains them and names the steps that still run in the TypeScript (`parse` of the kinds slice 20 ports, `npm run import:world`).
 - `npm run narrate -- <adventure>` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
 
 ### Making a store
