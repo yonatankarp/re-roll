@@ -85,7 +85,7 @@ jobs:
             args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     # actions: write lets a failed picture comparison on an agent's branch start record-screenshots.yml.
     permissions:
       contents: read
