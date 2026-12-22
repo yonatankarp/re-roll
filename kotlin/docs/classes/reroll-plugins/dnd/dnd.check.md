@@ -37,16 +37,19 @@ classDiagram
     class `FeatureCheck` {
         <<sealed interface>>
         +against(dc: Dc)* DndCheck.Rolled
+        +tool: ContentId?
     }
     class `FeatureCheck.OfAbility` {
         <<data>>
         +ability: Ability
         +against(dc: Dc) DndCheck.Rolled
+        +tool: ContentId?
     }
     class `FeatureCheck.WithSkill` {
         <<data>>
         +against(dc: Dc) DndCheck.Rolled
         +skill: Skill
+        +tool: ContentId?
     }
     `Check` <|.. `DndCheck`
     `DndCheck.Rolled` <|.. `DndCheck.OfAbility`

@@ -126,6 +126,12 @@ class Rulebook private constructor(
                 .against(check.dc)
     }
 
+    /** The tool [check] is made with: a dungeon feature's, as Thieves' Tools on a lock, and none for any other check. */
+    internal fun toolFor(check: DndCheck): ContentId? = when (check) {
+        is DndCheck.Rolled -> null
+        is DndCheck.AgainstFeature -> featureChecks[check.feature]?.tool
+    }
+
     /** What the environmental effect [id] does: the content names every effect a story puts the party in. */
     internal fun environment(id: ContentId): Environment =
         checkNotNull(environments[id]) { "No environmental effect $id in the content" }

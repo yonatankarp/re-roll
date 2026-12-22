@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,6 +11,8 @@ import kotlin.test.assertEquals
 private const val FILE = "dungeon-features/f.yaml"
 
 private const val ID = "a:dungeon-feature/f"
+
+private val THIEVES_TOOLS = requireNotNull(ContentId.parse("srd52:item/thieves-tools"))
 
 /** The dungeon feature a:dungeon-feature/f, asking [check] as written, or none when it is null. */
 private fun aFeature(check: String?) =
@@ -81,16 +84,39 @@ class DungeonFeaturesTest {
     }
 
     @Test
-    fun `the tool a check is made with is told and the skill's check asked`() {
+    fun `the tool a check is made with is kept beside the skill and only what it acts on told`() {
         // Given
-        val expected = FeatureCheck.WithSkill(Skill.SleightOfHand) to
-            listOf(NotPlayedYet("check.tool", "tool"), NotPlayedYet("check.about", "about"))
+        val expected = FeatureCheck.WithSkill(Skill.SleightOfHand, THIEVES_TOOLS) to listOf(NotPlayedYet("check.about", "about"))
 
         // When
         val feature = readOf<DungeonFeatureEntry>(
-            FILE, ID, aFeature("{ skill: sleightOfHand, ability: dex, tool: 'srd52:item/thieves-tools', about: [lock] }"),
+            FILE, ID, aFeature("{ skill: sleightOfHand, ability: dex, tool: '$THIEVES_TOOLS', about: [lock] }"),
         )
         val actual = feature.check to feature.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check of an ability alone keeps its tool too`() {
+        // Given
+        val expected: FeatureCheck = FeatureCheck.OfAbility(Ability.Dexterity, THIEVES_TOOLS)
+
+        // When
+        val actual = readOf<DungeonFeatureEntry>(FILE, ID, aFeature("{ ability: dex, tool: '$THIEVES_TOOLS' }")).check
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feature names the tool its check is made with so the content must hold it`() {
+        // Given
+        val expected = listOf(THIEVES_TOOLS)
+
+        // When
+        val actual = readOf<DungeonFeatureEntry>(FILE, ID, aFeature("{ ability: dex, tool: '$THIEVES_TOOLS' }")).references
 
         // Then
         assertEquals(expected, actual)
