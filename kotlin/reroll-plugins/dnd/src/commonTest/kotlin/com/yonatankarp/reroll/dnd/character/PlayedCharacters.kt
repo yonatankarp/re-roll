@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill.Survival
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character.Equipped
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
@@ -46,6 +47,7 @@ val HUMAN = Species(
         Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
     ),
     listOf(OriginChoice.Skills("skillful", 1, Skill.entries), OriginChoice.Feat("versatile", ORIGIN_FEATS)),
+    size = Size.Medium,
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))

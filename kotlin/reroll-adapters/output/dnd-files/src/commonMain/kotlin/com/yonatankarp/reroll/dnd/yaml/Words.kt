@@ -40,7 +40,7 @@ internal object Words {
     /** Each size by the word written for it. */
     val sizeOf: Map<String, Size> = sizes.zip(Size.entries).toMap()
 
-    /** The sizes the rules do not play yet: push, shove and moving through treat them as Medium. */
+    /** The sizes the rules do not play whole yet: space, moving through and dragging treat them as Medium. */
     val unplayedSizes: Set<String> = setOf("tiny", "huge", "gargantuan")
 
     val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }

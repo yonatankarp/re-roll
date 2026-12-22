@@ -26,7 +26,7 @@ val MASTERY_RULES = DndSystem(
                 "warhammer" to SrdEquipment.warhammer, "heavy-crossbow" to SrdEquipment.heavyCrossbow,
                 "greataxe" to SrdEquipment.greataxe, "halberd" to SrdEquipment.halberd,
             ).mapKeys { (name, _) -> srdItem(name) },
-            SRD_SHIELDS, SRD_MONSTERS + TACTIC_GOBLINS + CONDITION_IMMUNE_GOBLINS,
+            SRD_SHIELDS, SRD_MONSTERS + TACTIC_GOBLINS + CONDITION_IMMUNE_GOBLINS + SIZED_MONSTERS,
             items = emptyMap(),
         )
     ) {

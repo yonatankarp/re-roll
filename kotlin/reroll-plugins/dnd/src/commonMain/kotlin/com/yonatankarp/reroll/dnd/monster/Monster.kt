@@ -27,8 +27,8 @@ import kotlin.jvm.JvmInline
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
- * it is immune to ([conditionImmunities]). Its other [speeds], in feet, and its [size], null where it prints none, are
- * kept to be read, and play nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
+ * it is immune to ([conditionImmunities]). Its [size], null where it prints none, limits what pushes, shoves and
+ * grapples it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -207,9 +207,10 @@ class Monster(
 
         /**
          * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
-         * prints. Each grappling action holds one creature, letting go of the one before as it grapples another.
+         * prints, only where the target is no larger than the [largest] size it prints, if it prints one. Each grappling
+         * action holds one creature, letting go of the one before as it grapples another.
          */
-        data class Grapple(val escape: Dc)
+        data class Grapple(val escape: Dc, val largest: Size? = null)
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {

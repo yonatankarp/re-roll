@@ -6,12 +6,13 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Values
 
-// The sizes a species may be, Tiny to Large; a Tiny one is told as well, as the rules do not play it yet.
+// The sizes a species may be, Tiny to Large; a Tiny one is told as well, as the rules do not play its space yet.
 private val SIZE = Values.oneOf(Words.sizes.slice(0..Words.sizes.indexOf("large")).associateWith { it }).toldFor(Words.unplayedSizes)
 
 /**
- * A species read from its file: its name, its speed, its traits and what it asks, its text, and its size, one of four,
- * and its creature type, Humanoid where none is written, both kept to be read and playing nothing yet.
+ * A species read from its file: its name, its speed, its traits and what it asks, its text, its size, one of four,
+ * which limits what pushes, shoves and grapples a character of it, and its creature type, Humanoid where none is
+ * written, kept to be read and playing nothing yet.
  */
 internal fun readSpecies(item: Yaml): Decoded<SpeciesEntry> = Keys.entry(item) {
     val (id, replaces) = base()

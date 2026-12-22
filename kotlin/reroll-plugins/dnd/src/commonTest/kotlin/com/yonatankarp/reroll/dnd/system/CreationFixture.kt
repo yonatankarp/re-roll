@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.srdBackground
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdSpecies
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -155,13 +156,14 @@ val SRD_PRICES = mapOf(
 )
 
 /** A halfling, as far as making a companion reads it: it walks 30 feet. */
-val HALFLING = Species(srdSpecies("halfling"), 30)
+val HALFLING = Species(srdSpecies("halfling"), 30, size = Size.Small)
 
 /** An orc, as far as the rules read it: it walks 30 feet and sees 120 feet in the dark. */
 val ORC = Species(
     srdSpecies("orc"),
     30,
     listOf(Feature(featureId("orc-darkvision"), "Darkvision", listOf(Passive.Darkvision(120)), null, emptyList())),
+    size = Size.Medium,
 )
 
 /** Every SRD species, in the content's order. */

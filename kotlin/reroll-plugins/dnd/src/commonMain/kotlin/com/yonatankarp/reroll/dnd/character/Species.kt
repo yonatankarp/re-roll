@@ -8,8 +8,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * A character's species, as far as the rules read it: its [id], the speed it walks at, in feet, its traits, and the
- * [choices] it asks as a character of it is made, in the order it asks them. Its [size] and [creatureType], null where
- * not given, are kept to be read, and play nothing yet.
+ * [choices] it asks as a character of it is made, in the order it asks them. Its [size], null where not given, limits
+ * what pushes, shoves and grapples a character of it; its [creatureType], null where not given, is kept to be read,
+ * and plays nothing yet.
  */
 class Species(
     val id: ContentId,

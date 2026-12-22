@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -56,6 +57,21 @@ class MonsterGrappleReadTest {
     }
 
     @Test
+    fun `a grapple keeps the size limit written beside it, any of the six, and none where none is written`() {
+        // Given
+        val written = listOf("tiny", "small", "medium", "large", "huge", "gargantuan")
+        val expected = Size.entries.map { listOf(Monster.Action.Grapple(Dc.of(13), it)) } + listOf(listOf(Monster.Action.Grapple(Dc.of(13))))
+
+        // When
+        val actual = (written.map { "maxSize: $it" } + "duration: { minutes: 1 }").map { piece ->
+            aBiteGrappling("{ kind: applyCondition, condition: grappled, escapeDc: 13, $piece }", null).monster.actions.map { it.grapple }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the written escape DC wins over one the text prints`() {
         // Given
         val expected = emptyList<NotPlayedYet>() to listOf(Dc.of(13))
@@ -98,7 +114,7 @@ class MonsterGrappleReadTest {
             "{ name: Bite, activation: { cost: [action], targeting: { creatures: 1, range: 5, side: enemy }$oneTarget, " +
                 "resolution: ${A_BITE_ATTACK.dropLast(2)}, onHit: [$GRAPPLED] } } }"
         }
-        val expected = listOf(Monster.Action.Grapple(Dc.of(13)), Monster.Action.Grapple(Dc.of(13)))
+        val expected = listOf(Monster.Action.Grapple(Dc.of(13), Size.Large), Monster.Action.Grapple(Dc.of(13), Size.Large))
 
         // When
         val actual = listOf(", oneTarget: true", "").map { written -> aMonsterWith("actions: [${bite(written)}]").monster.actions.single().grapple }
@@ -143,7 +159,7 @@ class MonsterGrappleReadTest {
         // Given
         val written = mapOf(
             "a restrained rider" to "$GRAPPLED, { kind: applyCondition, condition: restrained }",
-            "a Small size limit" to "{ kind: applyCondition, condition: grappled, escapeDc: 13, maxSize: small }",
+            "a size limit that is no size" to "{ kind: applyCondition, condition: grappled, escapeDc: 13, maxSize: big }",
             "a time in rounds" to "{ kind: applyCondition, condition: grappled, escapeDc: 13, duration: { rounds: 1 } }",
             "a repeated save" to "{ kind: applyCondition, condition: grappled, escapeDc: 13, repeatSave: true }",
             "an end on damage" to "{ kind: applyCondition, condition: grappled, escapeDc: 13, endsOnDamage: true }",
