@@ -86,3 +86,11 @@ internal fun DndState.blindedTo(viewer: Actor, target: Actor, senses: SensesOf):
 internal fun DndState.unseenInvisible(target: Actor, viewer: Actor, senses: SensesOf): Boolean =
     target.id != viewer.id && target.has(Condition.Invisible) &&
         !senses.sensesOf(viewer).seesInvisibleAt(feetBetween(viewer, target))
+
+/**
+ * Whether [viewer] sees [target] itself: not Blinded to it ([blindedTo]), not kept from it by Invisible ([unseenInvisible],
+ * as a creature that hid is), and on a square it sees by the light ([sees]). Total Cover is asked apart ([coverAgainst]).
+ */
+internal fun DndState.seesCreature(viewer: Actor, target: Actor, senses: SensesOf): Boolean =
+    !blindedTo(viewer, target, senses) && !unseenInvisible(target, viewer, senses) &&
+        sees(viewer, squareOf(target), senses)

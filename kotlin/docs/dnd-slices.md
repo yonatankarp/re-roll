@@ -9769,6 +9769,113 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
+(queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
+`system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
+(`AimFile.kt`, `SpellMaking.kt`), and the key `targeting.seen` on srd52 spells; no engine, kernel, content-yaml, view,
+save, book data or importer change.
+- Rule (SRD 5.2.1, the spells' own targeting wording; "Invisible": "Concealed. You aren't affected by any effect that
+  requires its target to be seen unless the effect's creator can somehow see you"; "Blinded": "Can't See";
+  "Blindsight"): a spell whose text aims it at creatures "you can see" is offered, picked for and judged (`inReachOf`,
+  the one door every spell's targets go through: the turn's offers, the player's picks, the rules' picks, kept-together
+  firsts, a mark's move, a Spell Scroll read, the bot's worth) only at creatures its caster sees itself: not Blinded to
+  them (unless its Blindsight reaches), not kept from them by Invisible (a creature that hid is Invisible; Blindsight or
+  Truesight reaching sees it), and on a square it sees by the light with its own senses (Darkness only by its own
+  Darkvision, Blindsight or Truesight). Range and Total Cover are asked as before. Before: only the side's knowledge was
+  asked (`foeOf`), which is every foe with no fog and the whole party's sight in fog, so a hidden monster, a foe only an
+  ally's Darkvision saw, or anyone at all for a Blinded caster could be chosen (stronger than printed). Allies too: an
+  Invisible ally is no longer offered Healing Word; the caster itself is, while it can see.
+- Spells without that wording keep their targets: a spell attack (Guiding Bolt) still goes at a hidden foe, with
+  Disadvantage for an unseen target as every attack roll has (`EdgeRule.TargetInvisible`, `TargetInTheDark`,
+  `AttackerBlinded`); Bless, Cure Wounds, Inflict Wounds and the like are offered as before, Blinded or not.
+- Where "see" is read: a data field, the targeting's `seen: true` (false when unwritten), read with the chosen creatures
+  (`Aim.Creatures`) and with a sphere of foes of the caster's choice (`Aim.Area`) and carried to `Spell.seen`; any other
+  area ignores it. It is a Kotlin-only key, as #324's `notSelf` and `inOwnSpace` are (the TypeScript check-pack reports
+  it as unrecognised; no gate runs that on srd52). The coordinator ruled it a data field over reading the spell's prose
+  at load, which the first commit did. srd52 writes it on 52 spells, from the validator's hand census against the SRD:
+  animal-friendship, animal-shapes, bane, banishment, befuddlement, blight, blindness-deafness, chain-lightning,
+  charm-monster, charm-person, command, disintegrate, dissonant-whispers, dominate-beast, dominate-monster,
+  dominate-person, enlarge-reduce, eyebite, finger-of-death, flesh-to-stone, harm, haste, heal, healing-word,
+  heat-metal, hex, hideous-laughter, hold-monster, hold-person, hunter-s-mark, imprisonment, irresistible-dance,
+  levitate, magic-jar, magic-missile, mass-heal, mass-healing-word, mass-suggestion, maze, mind-spike, modify-memory,
+  phantasmal-force, phantasmal-killer, polymorph, power-word-heal, power-word-kill, power-word-stun, sacred-flame,
+  seeming, suggestion, telekinesis, true-polymorph (on the activation's targeting; Hex's and Hunter's Mark's moves too,
+  which must aim as the cast does). Vicious Mockery is not among them: its target is one that "can see or hear you".
+  Book spells stay unflagged until the books session writes the key, so they play as before #335 (not stronger than main
+  today).
+- Monsters: their spellcasting plays as stat-block actions, not `Spell`s, so it has no `seen` and is unchanged; a
+  creature on the monsters' side with a character's spells does not exist in the game (the turn's offers read every
+  target's stat block). The rule is the caster's own, not its side's, so it would hold for one. Monster actions that
+  print "a creature it can see" are Owed below.
+- Tests: `SeenTargetsTest` (15): a goblin that hid is not offered to Sacred Flame with no fog, and is still offered to
+  Guiding Bolt; with no fog a goblin in Darkness is not offered to the cleric, whatever its own Darkvision sees; in fog
+  a goblin in Darkness that only a dragonborn ally's Darkvision sees is not offered to the cleric; a Blinded cleric is
+  offered Sacred Flame and Healing Word at no one, and may still Bless; an Invisible ally is not offered to Healing
+  Word, the cleric itself still is; a sphere of the foes its caster sees (a made-up seen Sleep) catches no goblin that
+  hid, and the rules aiming it weigh none, while Sleep still catches it; Magic Missile's darts sent at the weakest
+  (`nextTarget`), cast or read from a Spell Scroll (`scrollPicksOf`), skip the weakest goblin once it hid but not before,
+  and a Blinded wizard's choose no one. `SeenTargetsReadTest` (1, 5 rows): `seen` true,
+  false and unwritten, on creatures and on a sphere. `SpellSeen` compares `seen`; `SpellsTest`, `ShippedSpellsTest` and
+  `MarkReadTest` check it for each shipped spell the rules are tested with, and the test fixtures of the ten seen spells
+  among them say so.
+- Mutation (`<scratchpad>/s335-impl/run.py`, `mutants.py`, `mutants.log`): a control and 26 mutants, each run alone,
+  kills counted in `SeenTargetsTest`, `SeenTargetsReadTest`, `SpellsTest`, `ShippedSpellsTest` and `MarkReadTest`; the
+  control passed first, last and in round 2. In `Casting.kt` (the sight filter dropped, asked of every spell, its flag
+  inverted, asked of the target in place of the caster, kept to the unseen), `Sight.kt` (each of `seesCreature`'s three
+  terms dropped, Invisible and Blinded asked the wrong way round, the light read at the viewer's square or by the
+  target's senses, the terms joined by or), the reader (never, always or inverted seen; area spells seen too; only
+  areas; the flag dropped in making; the pattern crossing sentences, losing objects, losing targets, case sensitive, any
+  "can see", any "you can see") and `Spell` (seen by default). Round 1 killed 23; its three survivors (the target's
+  senses: the arena's goblins have no Darkvision; losing targets: that row also said "your choice"; any "can see": the
+  mutant did not apply) got a darkness test with Darkvision goblins, a row of their own and a fixed mutant, and round 2
+  killed them: 26 of 26.
+- Round 3, after the validator's FIX (the key in place of the prose, the spheres; the pattern mutants above went with
+  the pattern): a control and 8 mutants, kills counted in the same classes and `HexAndFavorReadTest`, the control
+  passing first and last: `seen` not passed on from the creatures' or the sphere's targeting, dropped in making for
+  either, read for the cubes too; the sphere's catch and the rules' sphere aims not asking sight, the catch kept to the
+  unseen. 8 of 8 killed. (A first try ran two runners over each other and is void in the log.)
+- Parity: no seed moved, with the prose and again with the key. `SmartPlayParityTest` (story, normal and hard play) and
+  `DndBlackBoxPartsTest` pass unchanged.
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 11371 tests, 4 skipped, 0 failed with the
+  first commit on main f71c4835; with the FIX merged with main 3657955e (#333, #334 in), 1610 files, 11387 tests, 4
+  skipped, 0 failed (`:reroll-plugins:dnd` 5070, dnd-files 1095, architecture 140);
+  `:reroll-tools:architecture:generate` moved no doc after the merge.
+- Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
+  key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
+- Extension (from the books data): `seen` is also read on an area from the caster (`cubeFromItself`: an emanation or a
+  cone), so the key is no unknown-key flaw there. It does nothing yet, as no emanation or cone from the caster plays
+  (its shape is told); a `shortcut:` comment says to honour it as a sphere's when one does. srd52 writes it on three
+  more, each against the SRD's "you can see": compulsion (`activation.targeting`, a self emanation of chosen foes, not
+  played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
+  the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
+  told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
+  and play as without the key. Mutation round 4 (control first and last): `seen` not read there, and read as a number: 2
+  of 2 killed (the shipped srd52 reading fails too, as compulsion's key then refuses the pack).
+- Integration (after the re-validation): its surviving mutant, the darts' `nextTarget` asking `inReach` in place of
+  `inReachOf`, is killed by the three dart tests above (the control, the darts at a goblin that has not hidden, passes
+  under it). Merged with main 4b51e805 (#337, #342 in): `:reroll-tools:architecture:generate` moved no doc;
+  full check (`check --rerun-tasks --continue`, fresh result files only): 1612 files, 11379 tests, 4 skipped, 0 failed
+  (`:reroll-plugins:dnd` 5074, dnd-files 1099, dnd-view 310, architecture 140). dnd-files' floor 1097 to 1099.
+- Owed:
+  - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
+    creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
+  - foes kept together after the first (`Together.NearTheFirst`, `InACube`) are not asked for sight, as the srd52 spells
+    that keep them don't ask it of the others.
+  - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
+    `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
+  - `phb:spell/fount-of-moonlight`: its reaction at a creature within 60 feet that damages the
+    caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
+  - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
+    (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
+    area, read as a sphere's is.
+  - `phb:spell/conjure-volley` (no srd52 version): plays as a sphere of foes of the caster's choice; the
+    seen rule for such a sphere is built here, so it needs only `seen: true` on its targeting (books session). Until
+    then it catches unseen foes too, as before #335.
+  - `phb:spell/steel-wind-strike` and `xanathars-guide:spell/steel-wind-strike`: a spell attack at
+    creatures you can see; it does not play (`teleportAfter` is told). When it plays, `seen` on a spell attack must
+    refuse unseen targets, not roll at them with Disadvantage (`foesInReach`).
+  - book spells with the wording carry no `seen` until the books session writes it; they play as before #335.
+
 **#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
 the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
 plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the

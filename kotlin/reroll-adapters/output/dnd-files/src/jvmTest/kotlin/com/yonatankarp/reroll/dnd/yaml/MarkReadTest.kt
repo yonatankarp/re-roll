@@ -34,6 +34,7 @@ class MarkReadTest {
                 ),
                 Spell.CastingTime.BonusAction,
                 concentration = 60,
+                seen = true,
             ),
         )
 
