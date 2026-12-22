@@ -16,7 +16,7 @@ cd re-roll/kotlin
 ./gradlew :reroll-app:desktop:run
 ```
 
-`./gradlew :reroll-app:desktop:packageDmg` (macOS), `packageMsi` (Windows) or `packageDeb` and `packageRpm` (Linux) makes an installer on that OS. A `kotlin-v<version>` tag builds them for macOS, Windows and Linux on GitHub and drafts a release with them; [docs/release.md](docs/release.md) says what a build holds and how a release is made.
+`./gradlew :reroll-app:desktop:createDistributable` makes the game's folder, with its Java runtime, on that OS: nothing is installed, you unpack it and start it. A `kotlin-v<version>` tag builds an archive for macOS, Windows and Linux on GitHub, tests that each starts, and drafts a release with them; [docs/release.md](docs/release.md) says what a build holds and how a release is made.
 
 Two original adventures come with the game, built on the free SRD 5.2 rules:
 

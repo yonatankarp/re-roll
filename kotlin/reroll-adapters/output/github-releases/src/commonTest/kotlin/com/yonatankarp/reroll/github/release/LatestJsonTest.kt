@@ -30,27 +30,22 @@ class LatestJsonTest {
               "version": "1.2.0",
               "platforms": {
                 "darwin-aarch64": {
-                  "url": "$URL-darwin-aarch64.dmg",
+                  "url": "$URL-darwin-aarch64.zip",
                   "sha256": "$SHA_A",
                   "size": 70582012
                 },
                 "darwin-x86_64": {
-                  "url": "$URL-darwin-x86_64.dmg",
+                  "url": "$URL-darwin-x86_64.zip",
                   "sha256": "$SHA_B",
                   "size": 72970443
                 },
-                "linux-x86_64-deb": {
-                  "url": "$URL-linux-x86_64.deb",
+                "linux-x86_64": {
+                  "url": "$URL-linux-x86_64.tar.gz",
                   "sha256": "$SHA_C",
                   "size": 63757318
                 },
-                "linux-x86_64-rpm": {
-                  "url": "$URL-linux-x86_64.rpm",
-                  "sha256": "$SHA_D",
-                  "size": 73400320
-                },
                 "windows-x86_64": {
-                  "url": "$URL-windows-x86_64.msi",
+                  "url": "$URL-windows-x86_64.zip",
                   "sha256": "$SHA_E",
                   "size": 70361088
                 }
@@ -60,11 +55,10 @@ class LatestJsonTest {
         val expected = Latest.Found(
             Version.of("1.2.0"),
             listOf(
-                Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.dmg", SHA_A, 70582012),
-                Installer(Platform.MAC_X64, "$URL-darwin-x86_64.dmg", SHA_B, 72970443),
-                Installer(Platform.LINUX_X64_DEB, "$URL-linux-x86_64.deb", SHA_C, 63757318),
-                Installer(Platform.LINUX_X64_RPM, "$URL-linux-x86_64.rpm", SHA_D, 73400320),
-                Installer(Platform.WINDOWS_X64, "$URL-windows-x86_64.msi", SHA_E, 70361088),
+                Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.zip", SHA_A, 70582012),
+                Installer(Platform.MAC_X64, "$URL-darwin-x86_64.zip", SHA_B, 72970443),
+                Installer(Platform.LINUX_X64, "$URL-linux-x86_64.tar.gz", SHA_C, 63757318),
+                Installer(Platform.WINDOWS_X64, "$URL-windows-x86_64.zip", SHA_E, 70361088),
             ).associateBy(Installer::platform),
         )
 
@@ -78,11 +72,11 @@ class LatestJsonTest {
     @Test
     fun `an installer listed at the largest size the game holds is read`() {
         // Given
-        val text = """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "$URL-darwin-aarch64.dmg", "sha256": "$SHA_A",
+        val text = """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "$URL-darwin-aarch64.zip", "sha256": "$SHA_A",
             |"size": 1073741824}}}""".trimMargin()
         val expected = Latest.Found(
             Version.of("1.2.0"),
-            mapOf(Platform.MAC_ARM64 to Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.dmg", SHA_A, 1_073_741_824)),
+            mapOf(Platform.MAC_ARM64 to Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.zip", SHA_A, 1_073_741_824)),
         )
 
         // When
@@ -95,7 +89,7 @@ class LatestJsonTest {
     @Test
     fun `a release built for some platforms lists only theirs`() {
         // Given
-        val built = listOf(Platform.MAC_X64, Platform.LINUX_X64_RPM)
+        val built = listOf(Platform.MAC_X64, Platform.LINUX_X64)
         val expected = Latest.Found(Version.of("1.2.0"), built.associateWith(::theInstallerFor))
 
         // When
@@ -130,29 +124,29 @@ class LatestJsonTest {
             """{"version": "1.2", "platforms": {}}""" to "latest.json's version 1.2 is not a version",
             """{"version": "1.2.0"}""" to "latest.json has no platforms",
             """{"version": "1.2.0", "platforms": []}""" to "latest.json has no platforms",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": "https://example.org/a.dmg"}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": "https://example.org/a.zip"}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
             """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"sha256": "$SHA_A", "size": 1}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
             """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": " ", "sha256": "$SHA_A", "size": 1}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "size": 1}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "size": 1}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "${SHA_A.uppercase()}", "size": 1}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "${SHA_A.uppercase()}", "size": 1}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "${SHA_A.drop(1)}", "size": 1}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "${SHA_A.drop(1)}", "size": 1}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A"}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A"}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": "1"}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A", "size": "1"}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 0}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A", "size": 0}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 1.5}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A", "size": 1.5}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 1073741825}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A", "size": 1073741825}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
-            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 9223372036854775807}}}""" to
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.zip", "sha256": "$SHA_A", "size": 9223372036854775807}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
         )
 
@@ -166,7 +160,7 @@ class LatestJsonTest {
     @Test
     fun `one bad installer fails the release whether it is listed first in the middle or last`() {
         // Given
-        val listed = listOf(Platform.MAC_ARM64, Platform.WINDOWS_X64, Platform.LINUX_X64_DEB)
+        val listed = listOf(Platform.MAC_ARM64, Platform.WINDOWS_X64, Platform.LINUX_X64)
         val expected = listed.associateWith { "latest.json's ${it.key} has no url, SHA-256 or size" }
 
         // When
