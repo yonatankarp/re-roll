@@ -9714,6 +9714,48 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#346: who may attune to a magic item (2026-12-22).** From #346 (queue #238), found by the books session's DMG
+equipment review. `equipment/Item.kt` (`Item.AttunedBy`, a defaulted property), `system/Statistics.kt`
+(`Actor.mayAttuneTo`, `itemBonus`), `system/ChangingGear.kt`, dnd-files `EquipmentFile.kt`; no engine, kernel,
+content-yaml, view, save or shipped data change.
+- Reachable before: a book adventure's treasure (deadfall's) hands the player class-limited items needing attunement,
+  among them `dmg:item/staff-of-power`, whose `ac` and `savingThrows` bonuses play; any class could attune at rest and
+  take them (stronger than printed). srd52 ships no item with a requirement, so nothing shipped moves.
+- Rule (SRD 5.2.1 "Magic Item Rules", Attunement Prerequisites: a creature must be a member of the class an item names
+  to attune to it; "Attunement": without it, none of its magical properties): an item needing attunement whose
+  `attuneBy` names classes, species or items one must be attuned to (or a `--n` version of one) is offered at rest only
+  to a character who meets one of them, and its bonuses count only while it does. An item with `attunementBy` words and
+  no `attuneBy` beside them, or an `attuneBy` of creature types only (told as not played), is met by no one.
+  `shortcut:` creature types, alignment and being a spellcaster are never met; check them once characters carry them.
+- Already played, unchanged: the limit of three (an attunement is offered only while attuned to fewer than three,
+  `ChangingGear.kt`, so no play reaches a fourth), one copy of an item (an item attuned to is offered only its end),
+  and the bond made at rest (attuning is a gear change at rest or, between scenes, `needsRest`). A save hand-written with
+  four attuned items would still count all four; no play writes one.
+- Coordination with #295: #295 reads the `attunementBy` words (`optional("attunementBy", Values.words)`); this slice only
+  asks `has("attunementBy")` and reads the structured `attuneBy` in `Keys.magic()`, dropping `attuneBy` from
+  `magicItem()`'s not-played list. The one shared line is the `Item(...)` call in `readEquipment`.
+- Constraint for later (#346 item 3): when a magic item's `to: attack` and `to: damage` bonuses play, they apply only to
+  attacks made with that item (a rod's +3 never to a sword also carried); `itemBonus` sums an item's bonuses into the
+  bearer's numbers and must not be the seam for them. Today `BONUS` in `EquipmentFile.kt` tells them as not played and
+  `Item.Bonus.To` has no such member, so nothing applies them.
+- Data finding for the books session: of the 111 book items with `attunementBy` words (books main, 2026-12-22), 79 have no `attuneBy`
+  and so benefit no one; class-only ones among them could gain an `attuneBy`. `dmg:item/talisman-of-pure-good`'s words
+  also ask an alignment its `attuneBy` leaves out, so a cleric or paladin of any alignment meets it.
+- Tests: `AttunedByTest` (5, plugin): a wizard is offered the made-up staff and a fighter is not; attuned, the staff
+  raises a wizard's Armor Class by 2 and a fighter's by nothing; a dwarf meets an item for dwarves, a human does not;
+  one attuned to the item another names, or to a version of it, has its benefit; an unchecked requirement benefits no
+  one. `AttunedByReadTest` (4, dnd-files): classes, species and items read; none written lets anyone; words alone let
+  no one; creature types told and met by no one.
+- Mutation (`<scratchpad>/s346-impl/mutants.py`, `run.sh`, `run2.sh`, `results.txt`): 17 planted in `Statistics.kt`
+  (anyone-may made no-one-may; the class test inverted or dropped; the species test dropped; the attuned-to test's
+  equality or version dropped; the bonus counted while attuned whoever bears it, or while either), `ChangingGear.kt`
+  (the offer ignoring who may attune), `EquipmentFile.kt` (words alone letting anyone; the words key misread; the
+  classes key misread; species or items attuned to read as none; creature types read instead of told; who may attune
+  not passed to the item) and `Item.kt` (`holding` dropping who may attune), each run alone, kills counted in
+  `AttunedByTest`, `AttunementTest` and `AttunedByReadTest`; the control passed. 16 killed. The survivor is equivalent:
+  `Item.holding` has no caller. Three runs timed out queueing for a build slot and were rerun.
+FULLCHECK
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

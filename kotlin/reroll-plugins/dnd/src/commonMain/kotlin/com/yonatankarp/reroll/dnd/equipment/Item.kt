@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.equipment
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * Something a character can carry, as a merchant and a pack see it: its [name], what it [cost]s, null for an item with
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
  * [bonuses] to its bearer's numbers while carried at hand, and one that needs [attunement] adds them only to a bearer
  * attuned to it. Its [category] and [rarity], where its file gives them, say what it is and how rare, and change nothing
  * in play. A Spell Scroll holds the [spell] reading it casts, once, without a spell slot; null for anything else.
+ * One that needs attunement [attunedBy] some creatures only gives its benefits to them; null when anyone may attune.
  */
 class Item(
     val name: String,
@@ -20,6 +22,7 @@ class Item(
     val category: Category? = null,
     val rarity: Rarity? = null,
     val spell: Spell? = null,
+    val attunedBy: AttunedBy? = null,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
@@ -31,7 +34,7 @@ class Item(
     val resale: Coins? get() = cost?.let { Coins.of(it.copper / 2) }?.takeIf { it > Coins.None }
 
     /** This item holding [spell], which reading it casts. */
-    fun holding(spell: Spell): Item = Item(name, cost, healing, attunement, bonuses, category, rarity, spell)
+    fun holding(spell: Spell): Item = Item(name, cost, healing, attunement, bonuses, category, rarity, spell, attunedBy)
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
     fun bonusTo(to: Bonus.To): Int = bonuses.filter { it.to == to }.sumOf { it.amount }
@@ -44,6 +47,18 @@ class Item(
 
         /** What a bonus adds to. */
         enum class To { ArmorClass, SavingThrows }
+    }
+
+    /**
+     * Who may attune to a magic item: a member of one of the [classes], one of the [species], or a creature already
+     * attuned to one of the items [attunedTo] (or a version of it), each by its name within its content. A requirement
+     * none of these says, as an alignment or being a spellcaster, is met by no one.
+     */
+    data class AttunedBy(val classes: Set<String>, val species: Set<String>, val attunedTo: Set<ContentId>) {
+        companion object {
+            /** A requirement the rules cannot check: no one meets it. */
+            val NoOne = AttunedBy(emptySet(), emptySet(), emptySet())
+        }
     }
 
     /** What sort of thing an item is: gear's sort, or a magic item's. */

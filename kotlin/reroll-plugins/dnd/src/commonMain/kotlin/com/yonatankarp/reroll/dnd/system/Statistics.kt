@@ -68,11 +68,25 @@ fun Actor.armorClass(rulebook: Rulebook): Int {
 
 /**
  * What the magic items this creature has at hand add [to] its numbers: each item once, however many it carries, and
- * one that needs attunement only while it is attuned to it.
+ * one that needs attunement only while it is attuned to it and meets who the item lets attune.
  */
 internal fun Actor.itemBonus(to: Item.Bonus.To, rulebook: Rulebook): Int =
-    atHand().distinct().filter { rulebook.item(it)?.attunement != true || it in attuned }
-        .sumOf { rulebook.item(it)?.bonusTo(to) ?: 0 }
+    atHand().distinct().sumOf { id ->
+        val item = rulebook.item(id) ?: return@sumOf 0
+        if (!item.attunement || (id in attuned && mayAttuneTo(item))) item.bonusTo(to) else 0
+    }
+
+/**
+ * Whether this creature may attune to [item]: anyone may, unless the item names who: a member of one of its classes,
+ * one of its species, or a creature attuned to one of the items it names, or to a version of one.
+ */
+// shortcut: a creature type, an alignment or being a spellcaster is never met, as the rules don't check them; check them when characters carry them.
+internal fun Actor.mayAttuneTo(item: Item): Boolean {
+    val by = item.attunedBy ?: return true
+    return build?.levels.orEmpty().any { it.characterClass.id.name in by.classes } ||
+        build?.species?.id?.name in by.species ||
+        attuned.any { id -> by.attunedTo.any { id == it || id.toString().startsWith("$it--") } }
+}
 
 /** The lowest d20 its attack rolls land as Critical Hits on: a 20, or less with a feature such as Improved Critical. */
 internal val Actor.criticalFrom: D20Face
