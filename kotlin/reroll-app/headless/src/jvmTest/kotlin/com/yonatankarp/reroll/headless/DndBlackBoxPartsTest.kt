@@ -18,8 +18,10 @@ class DndBlackBoxPartsTest {
     // - Companion tactics (the D&D track's): the recorded bard companion spends a level 1 slot where here it shoots its
     //   Light Crossbow (random-hard-bot-45); the recorded barbarian companion shoots its Heavy Crossbow at a foe in
     //   half cover (AC 17) where here it swings its Battleaxe (AC 15) (map-move, save-load-in-combat,
-    //   random-normal-bot-2); the recorded wizard companion casts Ray of Frost where here it shoots its Light Crossbow
-    //   (smart-normal-bot-1).
+    //   random-normal-bot-2).
+    // - Feather Fall acts (#312 W0, a deliberate difference): a companion's spells are drawn among those that act, one
+    //   more with Feather Fall, so the recorded sorcerer companion casts Sleep where here it knows other spells and
+    //   casts Poison Spray (smart-normal-bot-1).
     // The haunted house's clues found are told, so its cases' logs agree to their last step.
     @Test
     fun `every dnd case shows its recorded log up to the step it waits at`() {
@@ -28,7 +30,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-story-bot-0" to (12 to 1), // Extend Rage
             "goblin-ambush/smart-normal-bot-0" to (8 to 1), // Extend Rage
             "goblin-ambush/smart-hard-bot-0" to (7 to 2), // Extend Rage
-            "goblin-ambush/smart-normal-bot-1" to (6 to 10), // companion tactics
+            "goblin-ambush/smart-normal-bot-1" to (4 to 0), // Feather Fall acts
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to (8 to 8), // companion tactics
             "goblin-ambush/random-hard-bot-45" to (4 to 0), // companion tactics
@@ -105,7 +107,7 @@ class DndBlackBoxPartsTest {
     }
 
     // - After the log differs: Hit Points (smart-story-bot-0, smart-normal-bot-0), a companion stable or dying
-    //   (random-hard-bot-45), random-normal-bot-2, map-move and save-load-in-combat, and smart-normal-bot-1's party, which agrees through its ranger's free Hunter's Mark. The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
+    //   (random-hard-bot-45), random-normal-bot-2, map-move and save-load-in-combat, and smart-normal-bot-1's party (Sleep, above). The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
     //   (smart-hard-bot-0).
     @Test
     fun `every dnd case shows its recorded party up to the step it waits at`() {
@@ -114,11 +116,12 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-story-bot-0" to 16, // after the log differs
             "goblin-ambush/smart-normal-bot-0" to 12, // after the log differs
             "goblin-ambush/smart-hard-bot-0" to null,
-            "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
+            "goblin-ambush/smart-normal-bot-1" to 4, // Feather Fall acts: no Sleep to concentrate on
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 14, // after the log differs
-            // after the log differs: Bram, knowing Thunderwave, now mocks a goblin in round 1, which then misses Oren
-            "goblin-ambush/random-hard-bot-45" to 4,
+            // after the log differs: the Medicine check on Oren fails here. The bard companion's spells, drawn with Feather
+            // Fall among them (#312 W0), now leave Oren down in round 1 as recorded.
+            "goblin-ambush/random-hard-bot-45" to 5,
             "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,

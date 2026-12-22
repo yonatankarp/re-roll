@@ -3,10 +3,10 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 // What an effect may do for a spell to act: heal or ward, change a creature's numbers or conditions, fill a place, call
-// up or change a creature, move one, or mend, raise or restore one between fights.
+// up or change a creature, move one or slow its fall, or mend, raise or restore one between fights.
 private val ACTING = setOf(
     "heal", "hitDieHeal", "tempHp", "modifier", "removeCondition", "cure", "dispel", "zone", "polymorph", "summon",
-    "commandFamiliar", "counter", "extraAction", "reduceDamage", "acAgainstHit", "teleport", "forcedMove",
+    "commandFamiliar", "counter", "extraAction", "reduceDamage", "acAgainstHit", "teleport", "forcedMove", "slowFall",
     "weaponAttack", "randomAction", "copySpell", "createItems", "untilLongRest", "repose", "transference",
     "reincarnate", "clone",
 )
@@ -24,8 +24,8 @@ internal fun acts(activation: Yaml?): Boolean = activation["resolution"]?.let(::
  * Whether a [resolution], as a file writes it, does anything in a fight, played or not: it deals damage, or one of its
  * effects acts (those an automatic resolution has, those on a hit or a miss of an attack, or on a failed or a made
  * save). An effect acts when it heals or wards, changes a creature's numbers or conditions (any condition but being
- * deafened or grappled), fills a place, calls up or changes a creature, moves one, clears exhaustion, or mends, raises
- * or restores one between fights. A spell whose resolution does nothing would only waste a slot in a fight.
+ * deafened or grappled), fills a place, calls up or changes a creature, moves one or slows its fall, clears exhaustion,
+ * or mends, raises or restores one between fights. A spell whose resolution does nothing would only waste a slot in a fight.
  */
 fun doesSomething(resolution: Yaml): Boolean {
     if (resolution["damage"].items.isNotEmpty()) return true

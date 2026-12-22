@@ -31,7 +31,7 @@ class ShippedCompanionsTest {
         // Given
         val expected = listOf(
             "srd52:spell/minor-illusion", "srd52:spell/dancing-lights", "srd52:spell/fire-bolt", "srd52:spell/poison-spray",
-            "srd52:spell/detect-magic", "srd52:spell/thunderwave",
+            "srd52:spell/grease", "srd52:spell/jump",
         )
 
         // When

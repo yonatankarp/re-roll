@@ -78,9 +78,10 @@ class RecordedHeroBuiltTest {
     fun `the spells folded for the story only here that the old game played are the ones the rules here don't cast (D30d)`() {
         // Given
         val shown = shownAfter(answers = 7)
+        // Feather Fall acts here (#312 W0), so its recording is moved among the spells offered to play.
         val expected = listOf(
             "Acid Splash", "Dancing Lights", "Light", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Color Spray",
-            "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Floating Disk",
+            "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Feather Fall", "Floating Disk",
             "Fog Cloud", "Grease", "Ice Knife", "Identify", "Jump", "Longstrider", "Protection from Evil and Good",
             "Silent Image", "Unseen Servant",
         )
