@@ -9714,6 +9714,63 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
+approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
+`monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
+`SpellWorth.kt`; dnd-files `SpeciesFile.kt`, `SpeciesEntry.kt`, `rulebook/Origins.kt`, `SpellResolutionFile.kt`,
+`AfflictionFile.kt`, `AimFile.kt`, `SpellMaking.kt`, `MonsterFile.kt`, `Words.kt`. One import line in `reroll-app/installed`
+`DndCoverage.kt` and one in a dnd-view test follow the type's move (no behaviour). No engine, kernel, content-yaml, view,
+save, data or importer change.
+- The creature type is `creature.type.CreatureType` (was `Monster.CreatureType`), so a spell can name it without a package
+  cycle. A character is of its species' type: the species reader reads `creatureType` (Humanoid where none is written,
+  as the schema defaults), no longer told. `Actor.creatureType`: the species' for a character, the stat block's
+  otherwise (null where it prints none).
+- Sleep's edges (SRD 5.2.1 Sleep: creatures that don't sleep, such as elves, succeed automatically): a save's `edges`
+  that `succeed` for creatures named by `creatureTypes` play where the failure afflicts: a creature of one of the types,
+  or a character whose species id is named by one of the other words (a people: `elf`), succeeds without a roll and
+  nothing is logged for it (`OnFail.Afflicts.sparedTypes`, `sparedPeoples`, `sparedBy`). Before: told, and the spared
+  rolled like anyone (stronger than printed). Sleep now plays whole.
+- Other edges: one that only hampers the target (`fail`, `disadvantage`: Blight's plants, Shatter's constructs) is told
+  and left off, the spell weaker, as before. One that would play the spell stronger if left off (`advantage`, `immune`,
+  or a success that also names a size, a score, an immunity or the caster's charm, or names no creature) is told and
+  keeps the spell from playing; so is a success spared a damaging or commanding save. No shipped spell that played
+  before stops.
+- Creature-type targeting (SRD 5.2.1 Hold Person: choose a Humanoid): `creatureTypes` on a spell's creatures targeting
+  plays: `Spell.creatureTypes`, read in `inReachOf`, so the offer, the targets chosen one by one or kept together, the
+  scrolls and the judge all see only creatures of those types; a stat block that prints none is of none. Hold Person
+  plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
+  known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
+  the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
+  and area). The old judge weighed the save as rolled.
+- Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
+  character's species id; `succeed` skips the roll and reports none); no value needed a run.
+- Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
+  Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
+  targeting.
+- Tests: `SleepSparedTest` (4), `SparedWorthTest` (2), `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (3, one a
+  table of 7), `CreatureTypeTargetingReadTest` (4), `SpeciesTest` (the type read, Humanoid by default),
+  `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
+  `SpellCensusTest`; `CreatureTypeTest` moved with the type.
+- Mutation: 29 defects and a control (control passed); 28 killed in the first pass, the 29th (Origins dropping the
+  species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. Killing classes per mutant in the lane report.
+- Parity seeds: not yet run on the final tree (full check owed).
+- Full check: not yet run on the final tree (owed before merge).
+- Owed, needing the owner's approval (STOPPED, not built):
+  - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
+    subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
+    it needs a save-record change: `RollBonus(to, dice, subtracts: Boolean = false)`, the `adds` record writing
+    `subtracts: true` only when set (old saves read unchanged), plus a new `OnFail.Modifies(bonuses)` held with
+    Concentration (EffectAdded of `Modifier.Adds`, no new event or frame). The other ~30 each need modifier kinds of
+    their own.
+  - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
+    a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
+    `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
+  - Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1); srd52 writes no `immuneTo: exhaustion` edge for it,
+    so a Sleep target immune to Exhaustion that is not a construct, an undead or an elf still rolls (stronger than
+    printed): a data request for the books session (an edge `{ immuneTo: exhaustion, roll: succeed }`, whose reader
+    side is the `immuneTo` edge, now told).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
