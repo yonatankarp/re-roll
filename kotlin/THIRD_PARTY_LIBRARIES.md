@@ -2,7 +2,7 @@
 
 <!-- Written by `./gradlew :reroll-app:desktop:notices`; edit kotlin/reroll-app/desktop/build.gradle.kts, not this file. -->
 
-Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). Its Kotlin desktop game's installers carry the following libraries from Maven, the same for every OS they are built for. Each licence is as the library's POM names it, with the POM's link to its text; the full text of the Apache License 2.0, which nearly all of them use, is in `THIRD_PARTY_NOTICES.md`, which the installers carry beside this file. The rest of the third-party work the game carries, Concentus, the fonts, the music, sounds and art, and the SRD among it, is in that file too. The Java runtime the installers bundle carries its own notices in its `legal` folder.
+Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). Its Kotlin desktop game's archives carry the following libraries from Maven, the same for every OS they are built for. Each licence is as the library's POM names it, with the POM's link to its text; the full text of the Apache License 2.0, which nearly all of them use, is in `THIRD_PARTY_NOTICES.md`, which the archives carry beside this file. The rest of the third-party work the game carries, Concentus, the fonts, the music, sounds and art, and the SRD among it, is in that file too. The Java runtime the archives bundle carries its own notices in its `legal` folder.
 
 | Library | Version | Licence | Licence text |
 | --- | --- | --- | --- |

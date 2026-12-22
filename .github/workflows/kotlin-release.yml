@@ -1,13 +1,14 @@
-# The Kotlin desktop game's installers (kotlin/reroll-app/desktop), each built on its own OS by Compose's packaging: a DMG for
-# Apple silicon and one for Intel Macs, an MSI for Windows, a DEB and an RPM for Linux. None is signed by Apple or
-# Microsoft; the release notes say how to open them. latest.json lists each installer's SHA-256 and size, and is signed
-# with the game's own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
+# The Kotlin desktop game (kotlin/reroll-app/desktop) as one archive per OS, each built on its own OS: the app Compose
+# puts together with its Java runtime, zipped for Apple silicon Macs, Intel Macs and Windows, tarred for Linux. Each is
+# unpacked and started on the OS that built it before anything is published. None is signed by Apple or Microsoft; the
+# release notes say how to open them. latest.json lists each archive's SHA-256 and size, and is signed with the game's
+# own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
 # latest.json.sig; an installed game reads the newest release's latest.json only once that signature checks
 # (kotlin/docs/ui-slices.md, "U6 in detail").
 #
 # A kotlin-v<version> tag (kotlin/gradle.properties' reroll.version) makes a draft release of them, in the release
 # environment, the only job that is given the key. Run on a branch (by hand, or from CI's installers input), it
-# publishes nothing and never sees the key: the installers, latest.json and its signature are only this run's
+# publishes nothing and never sees the key: the archives, latest.json and its signature are only this run's
 # artifacts, signed with a throwaway key whose public half is kept beside them.
 name: Kotlin release
 
@@ -49,17 +50,17 @@ jobs:
         include:
           - os: macos-latest
             platform: darwin-aarch64
-            tasks: :reroll-app:desktop:packageDmg
+            tasks: :reroll-app:desktop:createDistributable
           - os: macos-15-intel
             platform: darwin-x86_64
-            tasks: :reroll-app:desktop:packageDmg
+            tasks: :reroll-app:desktop:createDistributable
           - os: windows-latest
             platform: windows-x86_64
-            tasks: :reroll-app:desktop:packageMsi
-          # The oldest supported Ubuntu, so the DEB runs on older systems too.
+            tasks: :reroll-app:desktop:createDistributable
+          # The oldest supported Ubuntu, so the build runs on systems with an older glibc too.
           - os: ubuntu-22.04
             platform: linux-x86_64
-            tasks: :reroll-app:desktop:packageDeb :reroll-app:desktop:packageRpm
+            tasks: :reroll-app:desktop:createDistributable
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -74,30 +75,73 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      # Compose's RPM is built by rpmbuild.
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm
       # The tests of the code that differs by OS first (saves, content files, the desktop's folders, bundle and wiring),
-      # on the OS and processor each installer is for, Intel macOS and Ubuntu 22.04 among them, which CI never runs.
+      # on the OS and processor each archive is for, Intel macOS and Ubuntu 22.04 among them, which CI never runs.
       # CI runs the whole check on every commit; here the UI's tests, which wait on the clock and time out on slow
       # macOS runners, would fail releases without finding anything about the OS. One Gradle run compiles once for
-      # tests and installer, so the tests add only their own time; a job can't need another workflow's jobs anyway.
+      # tests and app, so the tests add only their own time; a job can't need another workflow's jobs anyway.
       # A failed test fails this step, so nothing is uploaded or released, and so does a stale THIRD_PARTY_LIBRARIES.md,
-      # which the installers carry (checkNotices).
+      # which the archives carry (checkNotices).
       - run: ./gradlew :reroll-app:desktop:checkNotices :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.tasks }}
         working-directory: kotlin
-      # Re-roll-<version>-<platform>.<format>, the names latest.json is written from.
-      - env:
+      # Re-roll-<version>-<platform>.zip or .tar.gz, the names latest.json is written from. Each system's own tool
+      # keeps what the app needs: ditto a Mac bundle's links and permissions, tar Linux's executable bits.
+      - name: Archive
+        env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir dist
-          for file in kotlin/reroll-app/desktop/build/compose/binaries/main/{dmg,msi,deb,rpm}/*; do
-            [ -f "$file" ] && cp "$file" "dist/Re-roll-$VERSION-${{ matrix.platform }}.${file##*.}"
-          done
+          app=kotlin/reroll-app/desktop/build/compose/binaries/main/app
+          archive=dist/Re-roll-$VERSION-${{ matrix.platform }}
+          case $RUNNER_OS in
+            macOS) ditto -c -k --keepParent "$app/Re-roll.app" "$archive.zip" ;;
+            Linux) tar -czf "$archive.tar.gz" -C "$app" Re-roll ;;
+            Windows) pwsh -c "\$ErrorActionPreference = 'Stop'; Compress-Archive -Path $app/Re-roll -DestinationPath $archive.zip" ;;
+          esac
           ls -l dist
+          set -- dist/*
+          if [ $# -ne 1 ] || [[ $1 != *.zip && $1 != *.tar.gz ]]; then
+            echo "::error::Expected one .zip or .tar.gz in dist/, found: $*"
+            exit 1
+          fi
+      # Unpacked somewhere else, holding the notices and a bundled adventure, and started with no Java but the one in the archive; reroll.smoke makes the game
+      # quit by itself once its window is up.
+      - name: Smoke test the archive
+        timeout-minutes: 5
+        env:
+          JAVA_TOOL_OPTIONS: -Dreroll.smoke=true
+        run: |
+          unpacked="$RUNNER_TEMP/unpacked"
+          mkdir -p "$unpacked"
+          set -- dist/*
+          case $RUNNER_OS in
+            macOS)
+              ditto -x -k "$1" "$unpacked"
+              resources="$unpacked/Re-roll.app/Contents/app/resources"
+              launch=("$unpacked/Re-roll.app/Contents/MacOS/Re-roll")
+              # macOS has no timeout of its own; perl's alarm ends the game with a failing status.
+              limit=(perl -e 'alarm shift; exec @ARGV' 120) ;;
+            Linux)
+              tar -xzf "$1" -C "$unpacked"
+              resources="$unpacked/Re-roll/lib/app/resources"
+              launch=(xvfb-run -a "$unpacked/Re-roll/bin/Re-roll")
+              limit=(timeout 120) ;;
+            Windows)
+              pwsh -c "\$ErrorActionPreference = 'Stop'; Expand-Archive -Path $1 -DestinationPath '$(cygpath -w "$unpacked")'"
+              unpacked=$(cygpath -u "$unpacked")
+              resources="$unpacked/Re-roll/app/resources"
+              launch=("$unpacked/Re-roll/Re-roll.exe")
+              limit=(timeout 120) ;;
+          esac
+          test -f "$resources/THIRD_PARTY_NOTICES.md"
+          test -f "$resources/THIRD_PARTY_LIBRARIES.md"
+          test -f "$resources/plugins/adventures/goblin-ambush/adventure.yaml"
+          unset JAVA_HOME
+          PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -viE 'java|jdk' | paste -sd: -)
+          "${limit[@]}" "${launch[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installers-${{ matrix.platform }}
+          name: archives-${{ matrix.platform }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
@@ -112,7 +156,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: installers-*
+          pattern: archives-*
           path: dist
           merge-multiple: true
       - name: Sign latest.json with a throwaway key
@@ -148,7 +192,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: installers-*
+          pattern: archives-*
           path: dist
           merge-multiple: true
       - name: Sign latest.json with the update key
@@ -178,15 +222,15 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          Re-roll's desktop game for macOS, Windows and Linux. An installed copy offers each new release when it starts, and installs it only when you say so.
+          Re-roll's desktop game for macOS, Windows and Linux, with its own Java runtime: there is nothing to install. Unpack the archive for your system and start the game from the folder. Saved games and settings are kept outside it, so a new version can replace it.
 
           These builds are not signed by Apple or Microsoft, so the system warns the first time you open one:
 
-          - **macOS**: open the DMG and drag Re-roll to Applications. The first time you open it, macOS refuses it; open System Settings, Privacy & Security, and press Open Anyway beside Re-roll. Take the `darwin-aarch64` DMG for Apple silicon, `darwin-x86_64` for an Intel Mac.
-          - **Windows**: run the MSI. If SmartScreen says it protected your PC, press More info, then Run anyway.
-          - **Linux**: install the DEB (`sudo apt install ./Re-roll-*.deb`) or the RPM (`sudo dnf install ./Re-roll-*.rpm`).
+          - **macOS**: unzip and drag Re-roll to Applications. The first time you open it, macOS refuses it; open System Settings, Privacy & Security, and press Open Anyway beside Re-roll. Take the `darwin-aarch64` zip for Apple silicon, `darwin-x86_64` for an Intel Mac.
+          - **Windows**: unzip and run `Re-roll.exe` in the `Re-roll` folder. If SmartScreen says it protected your PC, press More info, then Run anyway.
+          - **Linux**: on any distribution, `tar -xzf Re-roll-*.tar.gz` and run `Re-roll/bin/Re-roll`.
 
-          `latest.json` is what an installed game reads to find this release, once `latest.json.sig` shows the game's own key signed it; it runs an installer only if its SHA-256 and size are the ones listed there.
+          `latest.json` is what the game reads to offer a new release, whose page it opens, once `latest.json.sig` shows the game's own key signed it.
           NOTES
           gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
             --title "Re-roll $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

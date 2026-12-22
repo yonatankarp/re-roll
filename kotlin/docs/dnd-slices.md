@@ -9714,6 +9714,69 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
+session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
+(with the `SrdMonsters.avatarOfDeath` fixture); no engine, kernel, content-yaml, view, save, importer or TypeScript change.
+- Multiattack (SRD 5.2.1: a Multiattack makes the attacks its stat block names): a routine's step naming an attack the
+  rules leave out (an attack told for its kind, or one of another shape, M4 and M4b) is now skipped. Before, it was the
+  chosen attack again, so a monster could make an attack more often than printed. The chosen attack is always in its
+  own routine, so no routine is left empty. This supersedes M4b's "a Multiattack step naming it is the chosen attack
+  again" above. Tests: `MonsterMultiattackReadTest` (the Claw with a Fire Bolt left out is made once),
+  `MonsterShapesReadTest` (a Bite of another shape is skipped), `MonsterPrintedPlacesTest` (two Claws with a Bite left
+  out, not three; the Sting once, not twice).
+- `srd52:monster/avatar-of-death` (SRD 5.2.1, the Mysterious Deck's Skull card's Avatar of Death: Reaping Scythe
+  attacks equal to half the summoner's Proficiency Bonus, rounded up): `multiattack: 1` in place of 2, with a
+  `shortcut: summoned-count:` comment. Deliberate difference: once a turn whatever the summoner's bonus, weaker from
+  Proficiency Bonus 3 on, since no field counts attacks by the summoner's bonus. `SrdMonsters.avatarOfDeath` makes 1;
+  `ThreatDamageTest`'s avatar threat halves (23.94 to 11.97).
+- `srd52:monster/avatar-of-death`'s HP (the card: half the HP maximum of its summoner): `hp: 1` in place of 50, with a
+  `shortcut: summoned-stats:` comment. Deliberate difference: the HP of the weakest summoner, a level 1 Sorcerer or
+  Wizard (6 + Constitution modifier) with Constitution 3, which Random Generation allows: 6 - 4 = 2, halved. Weaker
+  than printed for every other summoner, since no field scales HP by the summoner. The Reaping Scythe does not scale
+  (printed as an automatic hit for 1d8 + 3 Slashing plus 1d8 Necrotic), so its `flatBonus: 30` and damage stay.
+  `SrdMonsters.avatarOfDeath` has 1 HP.
+- Map code `w`: refused as `UnknownCode` (`CODES` is `#.~htdx`). It played as open ground, where water was meant; no code
+  marks water, which the rules do not play. No shipped map uses it (2 `walls:` lists), nor any book map (149 at books
+  7f1283c8). `MapRowsTest` gains the refusal; `BattlemapsTest`'s 4 by 3 map writes `....` in place of `w...`;
+  the test fixture `MapFixture` stops passing `w` through and `BattlemapTerrainTest`'s every-code maps draw `.` there.
+- Census: every monster's routines dumped from the reader (a temporary print in `MonsterFile.kt`, not committed) over
+  checkPack's whole read of the shipped plugins and books 7f1283c8, with the refill and with the skip: 1507 stat
+  blocks (332 srd52), 0 change, so no book or shipped monster's routine moves (the books had already cut the cases
+  this would reach). SmartPlayParityTest and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- Mutation (`<scratchpad>/s337-impl/mutate.py`, `mut.log`): 10 planted, each run alone, kills counted by the slice's
+  test classes in dnd-files and reroll-plugins:dnd, with a control passing: the refill restored, left-out steps kept,
+  only left-out steps kept, routines of left-out attacks kept, steps made distinct, only the first step kept; `w` known
+  again, `x` dropped, a space known; the avatar back at 2. 10 killed.
+- checkPack over the books (7f1283c8, a fresh copy beside the plugins): 0 issues, 22949 not played yet.
+- Full check (`check --rerun-tasks --continue`) on main f71c4835 with this change: 11362 tests, 4 skipped, 0 failed
+  (fresh result files only).
+- Owed: the avatar's attack count by the summoner's Proficiency Bonus and its HP by the summoner's HP maximum,
+  when a field scales a creature by its summoner's numbers; water squares, when the rules play swimming.
+
+**#342, the Wizard half: a wizard's spellbook stays inside its learned spells, a guard for D43 (2026-12-22).** From
+#342's scope. Tests and this doc only; no production, engine, kernel, content-yaml, view, save or data change.
+- Rule (SRD 5.2.1 Wizard, "Spellbook"): the book starts with six level 1 spells and gains two of a level the wizard
+  has slots for at each Wizard level after. As built, the book is the wizard's prepared picks, fixed forever: level 1
+  asks 4 (`preparedSpells`), each later level asks the table's gain (0 to 2), offered from the Wizard list up to the
+  highest slot and never one already learned (`ClassChoices.kt` `choicesOf`, `LevelChoices.kt` `offered`). That fits
+  inside a legal book, and with no re-preparing it plays weaker than printed. `swaps` stays not played
+  (`ClassFile.kt`), and Spell Mastery's and Signature Spells' stated `spells` choices are not read, so they ask nothing.
+- Constraint on D43 (#312): a wizard prepares only from its learned spells. Reading the wizard's
+  `swaps.spells: prepare` as the cleric's is read would make the whole Wizard list its book; that is refused here.
+- Tests: `WizardSpellbookGuardTest` (2, dnd-files, shipped srd52): the wizard pregen taken from level 1 to 20 through
+  the real path (`DndEffect.LevelUp`, `AdvanceParty`, `BuildStep`, each pick by the rules' policy) holds at most 6
+  levelled spells at level 1, at most 2 more each level after, loses none, holds none twice and none above its
+  highest slot; and, the seam D43 touches, no wizard level asks more spells than 6 at level 1 or 2 after, and a Long
+  Rest offers no spell and changes no learned spell.
+- Mutation (`<scratchpad>/s342g-impl/mutants.py`, `mutants.log`): 4 planted, each run alone, kills counted in
+  `WizardSpellbookGuardTest`, control passing before and after. 3 picks a level after level 1, and the full prepared
+  count every level (a cleric-style re-prepare): both tests fail. No slot cap on the spells offered, and spells
+  already learned offered again: the level-up test fails. A Long Rest that offers spells has no small mutant (no rest
+  path asks a pick today); that check pins only what D43 would add.
+- Parity: no seed moves (tests only).
+- Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
+  and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
 **#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
 P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
 `Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
@@ -9780,7 +9843,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D40 | Mounts, height and falling, movement modes, anchors, teleport, forced movement | `mounts.ts`, `falling.ts`, `movement-modes.ts`, `anchor.ts`, `effects/forced-movement.ts` | L (3) | D15 |
 | D41 | Fear, confusion, madness, duel, charm/control (`policy` flag S7), trade | `fear.ts`, `confusion.ts`, `madness.ts`, `duel.ts`, `trade.ts` | L (3) | D21 |
 | D42 | Environment, disease, hazards, scene damage, tool and feature checks | `environment.ts`, `scene.ts` `sceneDamage`, `explore.ts` rest, `tools.ts` | L (3) | D21, D23 |
-| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
+| D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`). Constraint (#342): a wizard prepares only from its learned spells; reading its `swaps.spells: prepare` as the cleric's must not open the whole Wizard list (`WizardSpellbookGuardTest`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
 | D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
 | D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
 | D46 | Lint and coverage as a tools module; a pregen's `hitPointGain` that differs from the rule's Hit Points (from D29b2a) | `lint.ts` | S | after everything |
