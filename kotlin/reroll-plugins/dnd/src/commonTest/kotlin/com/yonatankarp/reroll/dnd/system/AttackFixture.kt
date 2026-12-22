@@ -258,6 +258,12 @@ fun DndState.withOutsider(actor: Actor, square: Square): DndState {
     )
 }
 
+/** The same fight on [actor]'s turn. */
+fun DndState.onTurnOf(actor: ActorId): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(actors.values.toList(), gold, difficulty, combat.at(combat.order.indexOf(actor), combat.round))
+}
+
 /** The same fight with [actor] still in it and in the order, but with no square (the map had no room for it). */
 fun DndState.withoutSquare(actor: ActorId): DndState {
     val combat = checkNotNull(combat)

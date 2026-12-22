@@ -9448,6 +9448,161 @@ engine, kernel, content-yaml, importer or data change, saves untouched.
   and all 28 were killed.
 - Owed: none in this slice; the importer's `glossary` command (books session) reads these.
 
+**#331: an attack whose target dropped goes only to a foe it reaches, or is lost (2026-12-22).** From #331 (queue
+#238), found by #306 part 1's validator. `system/AttackRoll.kt` only; no engine, kernel, content-yaml, view or save
+change.
+- Rule (SRD 5.2.1: Multiattack, Extra Attack and a spell's several attacks are each made at a target in the attack's
+  reach or range; "Opportunity Attacks": the attack is made against the provoking creature; "Cover": a target behind
+  Total Cover can't be targeted directly): an attack roll whose target is already down when it comes is made, on the
+  attacker's own turn, at the first foe in the Initiative order its action reaches (`foesInReach`: one its side knows of,
+  not its charmer, within the action's reach or long range, not behind Total Cover, not one it spares, such as the
+  creature a Tail's monster grapples). With none, the attack is lost. An Opportunity Attack goes only to the creature that provoked it, so it is lost too:
+  off the attacker's turn (a move, a flight), or on it once its Reaction is spent (the attack at a creature its
+  Dissonant Whispers sends fleeing, made on the caster's own turn). The frame carries no mark of an Opportunity Attack
+  (a new field would be a save change), so the spent Reaction tells it apart (a `shortcut:`): an attacker whose Reaction
+  went earlier in its own turn, as on Shield against an attack it provoked, loses the retarget its later attacks could
+  make (weaker). The bot and monsters keep the first in the order, now among those the attack reaches.
+- Before: the retarget went to the first foe in the order (`foesOf`), wherever it stood and behind any cover, and an
+  Opportunity Attack whose mover an earlier one dropped went to it as well (stronger than printed). The old rules did
+  the same, so this is a deliberate difference.
+- Paths it covers, all through `attackRoll`: a stat block's Multiattack routine and a weapon's Extra Attack
+  (`TurnChoice.Use`'s rolls at one target), a spell's several attack rolls (#306 part 1's spreads, each ray at its own foe
+  through `DndState.attacked`, roll through `attackRoll` too), a thrown weapon's routine, the Opportunity Attacks of a move,
+  a flight and a forced flight. Cleave, a leaping attack, the Heroic Inspiration reroll and the off-hand attack pick a
+  standing target as they are made, so they never retarget.
+- A lost attack is silent, as the attack not made at a creature its action spares (#324) and the one with no foe left
+  already were: nothing is rolled or spent at it. Ammunition: the SRD spends a piece "each time you attack with the
+  weapon"; a lost attack is not made, so it would spend none, and the rules don't count ammunition yet anyway.
+- Tests: `AttackRetargetTest` (13): to a foe within the Scimitar's reach; one out of reach passed over for one in reach
+  later in the order; none in reach, lost; the Shortbow's retarget at 100 feet (long range) the Scimitar doesn't reach;
+  beyond its long range (325 feet), lost; Total Cover passed over for the open, and every foe behind it, lost; in fog,
+  a goblin the party doesn't see passed over; off the attacker's turn, lost; on the wizard's own turn, its Opportunity Attack at
+  the goblin its Dissonant Whispers sends fleeing, lost once the ally's drops it (the validator's case); a Tail at a downed ally passing over the
+  creature its crocodile grapples; and the crocodile's routine end to end: its Bite drops the player, the Tail goes to
+  the ally 10 feet off, and is lost with the ally 15 feet off. `AttackRollTargetTest`'s retarget cases now stand the
+  allies beside the goblin (Armor Class 11 with no cover, in place of 13 behind the downed player 20 squares away, which
+  the Scimitar no longer reaches), one table row and `ShieldReactionTest`'s retarget case set on the goblin's turn
+  (`onTurnOf`, AttackFixture), since their first creature was the defender.
+- Mutation (`<scratchpad>/s331-impl/run.py`, `mutants.py`, `mutants.round1.log`, `mutants.log`): 26 planted in
+  `AttackRoll.kt` (the turn gate, `foesInReach` in place of `foesOf`, the first in the order, the action reached with,
+  when it retargets, the spares check, a lost attack made at the downed target, a downed attacker), `Attacking.kt`
+  (`foesInReach`'s range, long range, distance, Total Cover and spares) and `Foes.kt` (charm, known, standing, side),
+  each run alone, kills counted in `AttackRetargetTest`, `AttackRollTargetTest`, `TailSparesTheGrappledTest` and
+  `ShieldReactionTest`; a control passed in each of the three rounds. 26 killed, two after the first round (the
+  retarget measured to the normal range, and the party's knowing dropped) by the long-range and fog tests added for
+  them. A 27th, the out-of-fight check removed, does not compile (`combat` is read past it) and is not counted. After
+  the validator's finding (an Opportunity Attack on the attacker's own turn retargeted), the Reaction gate was added
+  and two more planted (`mutants.round123.log` holds the first three rounds, `mutants.log` this one): the gate dropped
+  (killed by the forced-flight test only) and inverted (killed by four classes' tests); the control passed. After merging
+  #306 part 1 (main at a8240d89), `ScorchingRayRetargetTest` (4): a spread of three rays all aimed at a goblin the first
+  drops, the other two going to a goblin within 120 feet past one beyond it, and to one in the open past one behind
+  Total Cover, and lost with only the far or the covered goblin left. The reach filter's mutants (`foesOf` in place of
+  `foesInReach`, its range dropped, its Total Cover dropped) each fail it (`mutants.log`; the control passed).
+- Parity: `SmartPlayParityTest` gains and loses no seed, before and after merging main at b8fd73de (srd52's Tails back
+  with `notGrappledByUser` and `multiattack: 2`); `DndBlackBoxPartsTest` and the censuses pass unchanged. No shipped
+  fight in the pinned seeds retargets out of reach.
+- Full check (`check --rerun-tasks --continue`) on main at b8fd73de with this change: 11267 tests, 4 skipped, 0 failed (fresh result files only).
+- Owed:
+  - the player choosing the new target (weaker than printed: the first in the order is taken). It needs a question in
+    the middle of a routine: a new resume in `system/` (as `MissedAttack`) holding the attacker, action, slot,
+    `withoutModifier`, `leapt` and the foes in reach as options; its save record in dnd-files `ResumeRecords.kt` (with an
+    `EveryResume` sample, an addition); its words and choice in dnd-view (`AskedWords.kt`, `Choices.kt`, `Cards.kt`).
+  - an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
+    `DndFrame.AttackRoll` (say `opportunity: Boolean = false`) set at its three call sites (`MoveSteps.moveStarted`,
+    `TurnChoice.Flee`, `SpellSave.fledFrom`), with its key in dnd-files `FrameRecords.kt` and an `EveryFrame` sample (an
+    addition); needs the owner's approval as a save change.
+  - telling a lost attack in the log needs a new `DndEvent` with its save record in dnd-files and a line in dnd-view;
+    left silent as above.
+  - a thrown weapon's landing follows the target the use was chosen at (`DndFrame.ThrowWeapon` is made before the
+    rolls), so a retargeted throw lands by the creature that dropped, and a lost one is still thrown. Following the roll
+    needs the throw to come from the roll's step or the frame to carry the roll's target (a `FrameRecords` change).
+  - an Opportunity Attack lost because an earlier one dropped the mover still spends its Reaction (spent as the attacks
+    are queued); the foe would not take it then.
+  - Magic Missile's darts (`dartStruck`) retarget a dart whose creature dropped to the first foe in the order with no
+    range or Total Cover check, the same flaw outside `attackRoll` (the SRD's darts strike together, so none would
+    retarget at all). Not an attack roll, so outside this slice.
+  - a target pushed out of reach between a routine's attacks (Push mastery) is still attacked; a target still standing
+    is not retargeted.
+
+**#332: Magic Missile's darts strike together, and each attack checks its reach as it is made (2026-12-22).** From
+#332 (queue #238), found by #331's implementer. `system/AttackRoll.kt`, `Attacking.kt`, `AttackSteps.kt`, `Casting.kt`
+(and a KDoc in `DndFrame.kt`); no engine, kernel, content-yaml, view, save or data change.
+- Magic Missile (SRD 5.2.1: "The darts all strike simultaneously, and you can direct them to hit one creature or
+  several"; each dart strikes a creature of the caster's choice in range): the darts are chosen as the spell is cast and
+  strike together, so none goes anywhere else. A dart at a creature an earlier dart dropped strikes it all the same and
+  its damage past 0 Hit Points is lost, as damage past 0 always is: nothing is rolled or dealt, so a downed player takes no
+  death-save failure from it. Before: such a dart went to the caster's first foe in the Initiative order, with no
+  range, sight or cover check (stronger than printed). Spell Scrolls' darts read the same way (`dartStruck`).
+- Reach (SRD 5.2.1: an attack is made at a target within the attack's reach or range; Multiattack and Extra Attack make
+  each attack in turn; "Cover": a target behind Total Cover can't be targeted directly): on the attacker's own turn each
+  attack roll checks, as it is made, that its action still reaches its target (`Actor.reaches`: within its reach or
+  long range, not behind Total Cover, the same test `foesInReach` uses). A target still standing that it no longer
+  reaches, pushed away between a routine's attacks or out of reach from the start, is passed over for the first foe in
+  the order the action reaches (#331's rule), and with none the attack is lost, silently, as #331's. A target pushed into
+  long range is still attacked, with Disadvantage. Before: a standing target was never checked again, so the attack went
+  at it wherever it stood (stronger than printed).
+- Paths it covers: a stat block's Multiattack routine (each roll by its own action's reach, so a shorter-reach attack
+  in a routine aimed at a creature only a longer one reaches is no longer made at it), a spell's several attack rolls,
+  a thrown weapon's routine, the off-hand attack. A leap (Chromatic Orb) is measured from the creature it leapt from, as the spell says,
+  not from the attacker, so it is not checked from the attacker (`DndFrame.AttackRoll.leapt`). Cleave already picks a
+  target in reach. No character has Extra Attack yet and only characters have masteries, so in today's game no Push
+  lands between two attacks of one routine; the check is in place for when Extra Attack plays.
+- An Opportunity Attack is not checked for reach (told apart as #331's second commit tells it: off the attacker's turn,
+  or on it once its Reaction is spent, as at a creature its Dissonant Whispers sends fleeing). The rules make a walk's,
+  a flight's and a forced flight's Opportunity Attacks before the mover sets out, at its starting square, while what
+  provokes one is leaving the foe's reach at any step of the walk. A mover that starts out of a foe's reach and walks
+  into and out of it provokes an Opportunity Attack made while it still stands out of reach, so checking reach there
+  would lose rightful ones (weaker than printed). The case #332 names, an earlier Opportunity Attack's Push moving the
+  mover out of a later one's reach, so stays attacked (stronger than printed, Owed): telling it apart needs the square
+  each was provoked from on the frame (a `FrameRecords` save change). Such a pushed mover still ends its walk on the
+  square it chose, as before.
+- Tests: `AttackReachTest` (11): the next warhammer swing at a goblin it pushed out of reach goes to a goblin beside the
+  fighter, and is lost with none in reach; the next heavy crossbow bolt at a goblin pushed from 95 to 105 feet has
+  Disadvantage; the glaive reaches 10 feet and loses an attack at 15; a thrown dagger within its long range is made; a
+  goblin behind Total Cover is passed over for one in the open; on its turn the goblin's Scimitar at a player 10 feet off
+  goes to the ally beside it; off its turn it is still made at the player (an Opportunity Attack comes before the
+  walk), and so is the fighter's on its own turn with its Reaction spent; and, end to end, the fighter walking from 10
+  feet off through the goblin's reach to 7,4 is still attacked as it leaves.
+  `ChromaticOrbLeapTest` gains a leap to a goblin 105 feet from the wizard, beyond the orb's 90. `MagicMissileCastTest`:
+  the three retarget cases (first standing, charmed, fog) become two: a dart at a goblin an earlier dart dropped goes to
+  no other goblin, and every dart after the first at a goblin it drops is lost. `ScrollReadTest`'s retarget case now
+  loses the two darts. `AttackRollCoverTest`'s Total Cover case now makes no attack (it used to roll at Armor Class 15
+  through the wall). `HelpedAttackTest`'s ally stood 10 feet from the goblin with its Unarmed Strike (reach 5 feet); it
+  now stands beside it on 4,3 (Armor Class 15 with no half cover, in place of 17).
+- Mutation (`<scratchpad>/s332-impl/run.py`, `mutants.py`, `mutants.log`): 29 planted, each run alone, kills
+  counted in eleven test classes (`AttackReachTest`, `AttackRetargetTest`, `AttackRollTargetTest`, `MagicMissileCastTest`,
+  `ScrollReadTest`, `ChromaticOrbLeapTest`, `AttackRollCoverTest`, `HelpedAttackTest`, `TailSparesTheGrappledTest`,
+  `AttackRollRangeTest`, `ShieldReactionTest`), a control passing before and after each round: in `AttackRoll.kt` (the
+  standing target's reach check dropped, inverted, made off the turn too, made on a leap, made with the turn gate in
+  place of the Reaction gate; the turn and Reaction gates inverted or dropped; a downed target attacked; an out-of-reach
+  one lost in place of retargeted; the retarget off the turn, to the last in reach; the spares check), `Attacking.kt`
+  (`reaches`: strictly within, 5 feet longer, the normal range, Total Cover ignored, half cover blocking, measured from
+  the target, range ignored; `foesInReach`'s reach and spares filters), `AttackSteps.kt` (the leap flag never, always,
+  inverted) and `Casting.kt` (a dart retargeting to the first foe or the weakest, striking a downed creature, striking the
+  caster; the weakest dart's Total Cover). 29 killed. The non-AttackRoll mutants ran before merging #331's second commit
+  and the rest after it (round 2); the off-the-turn mutant was run again (round 3) once the walk test was added, which
+  kills it with the two pin tests. The normal-range mutant first gave no results (a build slot clash) and was killed on
+  its rerun.
+- Parity: `SmartPlayParityTest`'s story play loses seed 197 (re-pinned, 133 seeds to 132): the wizard's Magic Missile
+  sends a dart at `rearguard:goblin-warrior-1` after an earlier dart dropped it; that dart went to the next foe in the
+  order and is now lost (found by tracing the seed). Normal play gains and loses none. `DndBlackBoxPartsTest` passes
+  unchanged. No pinned seed reached an unreachable standing target.
+- Full check (`check --rerun-tasks --continue`) on #331's tip f072eb10 (main at a8240d89) with this change: 11304 tests,
+  4 skipped, 0 failed (fresh result files only).
+- Owed:
+  - Magic Missile's "lowest HP first" aim (`Aimed.LowestHitPoints`) still picks each dart's creature as it flies, by
+    the Hit Points the darts before it left: it uses the earlier darts' rolls, which simultaneous darts can't (stronger
+    than printed), and it checks Total Cover but not range or sight. Choosing all its darts' creatures at the cast needs
+    an owner decision on how the shortcut spreads them.
+  - massive damage from darts that strike together is checked dart by dart, not on their sum.
+  - an Opportunity Attack at a mover an earlier one pushed out of its reach is still made (above); it needs the
+    provoking square on `DndFrame.AttackRoll` (a `FrameRecords` change, owner approval), and the walk to go on from the
+    pushed square.
+  - an attacker whose Reaction went earlier in its own turn (Shield) has its own attacks taken for Opportunity Attacks:
+    a target pushed out of reach is still attacked, and one that drops is not retargeted (#331's shortcut, shared).
+  - of #331's Owed items, the darts' is done here, and the pushed target's for a creature's own attacks; for
+    Opportunity Attacks it stays Owed above. #331's player choice of a new target and lost-attack log line still apply.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
