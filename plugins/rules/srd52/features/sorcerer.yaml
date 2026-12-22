@@ -96,6 +96,7 @@
   automation: partial
   # shortcut: the Sorcery Points can pay for Innate Sorcery even with uses of it left, so the Innate Sorcery they buy
   # gives only its Advantage, not the +1 spell save DC, which would stack with a free use's.
+  # shortcut: sorcerer-spells-only: that Advantage is left out too, since no field keeps it to Sorcerer spells (weaker).
   passives:
     - kind: doubleMetamagic
       while:
@@ -113,9 +114,7 @@
         effects:
           - kind: modifier
             modifier:
-              kind: advantage
-              on: attacks
-              spellAttacks: true
+              kind: mark
             duration:
               minutes: 1
 - id: srd52:feature/arcane-apotheosis

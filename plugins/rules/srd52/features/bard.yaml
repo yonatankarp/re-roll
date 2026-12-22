@@ -120,16 +120,12 @@
 - id: srd52:feature/words-of-creation
   name: Words of Creation
   text: "You have mastered two of the Words of Creation: the words of life and death. You therefore always have the Power Word Heal and Power Word Kill spells prepared. When you cast either spell, you can target a second creature with it if that creature is within 10 feet of the first target."
-  automation: full
+  automation: partial
+  # shortcut: second-target-near-first: the second creature is left out, since no field keeps it within 10 feet of the first target (weaker).
   spells:
     "20":
       - srd52:spell/power-word-heal
       - srd52:spell/power-word-kill
-  passives:
-    - kind: extraTarget
-      spells:
-        - srd52:spell/power-word-heal
-        - srd52:spell/power-word-kill
 - id: srd52:feature/bonus-proficiencies
   name: Bonus Proficiencies
   text: You gain proficiency with three skills of your choice.
