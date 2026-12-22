@@ -43,7 +43,9 @@ classDiagram
         +types: Set#lt;Armor.Type#gt;
     }
     class `Item` {
+        +artisan: Boolean
         +attunement: Boolean
+        +attunementBy: String?
         +bonusTo(to: Item.Bonus.To) Int
         +bonuses: List#lt;Item.Bonus#gt;
         +category: Item.Category?
@@ -54,6 +56,7 @@ classDiagram
         +rarity: Item.Rarity?
         +resale: Coins?
         +spell: Spell?
+        +weight: Double?
     }
     class `Item.Bonus` {
         <<data>>
@@ -108,6 +111,7 @@ classDiagram
         +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
         +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
+        +tooHeavyFor(abilities: AbilityScores) Boolean
         +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
     }
     class `Weapon.Attack` {
@@ -154,6 +158,7 @@ classDiagram
         <<enum>>
         Ammunition
         Finesse
+        Heavy
         Light
         Reach
         Thrown

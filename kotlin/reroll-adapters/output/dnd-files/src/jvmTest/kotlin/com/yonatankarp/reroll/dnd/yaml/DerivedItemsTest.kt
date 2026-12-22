@@ -211,7 +211,6 @@ class DerivedItemsTest {
         // Given
         val expected = listOf(
             "equipment/m.yaml 1.variants: variants",
-            "equipment/m.yaml 1.weightLb: weightLb",
             "equipment/m.yaml 1.baseWeapon: baseWeapon",
             "equipment/m.yaml 1.bonuses: bonuses",
         )

@@ -57,10 +57,10 @@ class ChromaticOrbTypeTest {
     }
 
     @Test
-    fun `the leap picks its type afresh for the goblin it goes to`() {
+    fun `the leap keeps the type the orb was cast in, so a goblin immune to acid it leaps to takes nothing`() {
         // Given
         val fight = theOrbWizardAmong(aGoblin(hp = 20) to Square(5, 1), aGoblin(GOBLIN_2, hp = 20, statBlock = ACID_IMMUNE) to Square(7, 1))
-        val expected = listOf(orbRolled(GOBLIN, 15), orbDamaged(GOBLIN, 9), orbRolled(GOBLIN_2, 14), orbDamaged(GOBLIN_2, 6, type = DamageType.Cold))
+        val expected = listOf(orbRolled(GOBLIN, 15), orbDamaged(GOBLIN, 9), orbRolled(GOBLIN_2, 14))
 
         // When
         val actual = fight.orbed(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 14, 1, 2, 3)

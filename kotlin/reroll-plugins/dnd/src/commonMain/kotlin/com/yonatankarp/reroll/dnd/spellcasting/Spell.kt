@@ -125,8 +125,11 @@ class Spell(
      */
     enum class CastingTime { Action, BonusAction, Reaction }
 
-    /** Which side of the caster a spell strikes, or the caster alone. */
-    enum class Side { Foes, Allies, Itself }
+    /**
+     * Which side of the caster a spell strikes, or the caster alone. [OtherAllies] is the caster's own side without
+     * the caster, as "another creature" is printed.
+     */
+    enum class Side { Foes, Allies, OtherAllies, Itself }
 
     /** What a spell strikes. */
     sealed interface Targets {
