@@ -100,7 +100,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
     return Afflicts(
         conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
-        spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(),
+        spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
     )
 }
 
@@ -129,5 +129,8 @@ private fun heldWithConcentration(lasts: Lasts): Lasts.Concentration? = when (la
     Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
 }
 
-/** The creatures a save spares, succeeding without a roll: those of [types], and characters of [peoples] (by species). */
-internal class Spared(val types: Set<CreatureType>, val peoples: Set<String>)
+/**
+ * The creatures a save spares, succeeding without a roll: those of [types], characters of [peoples] (by species), and
+ * those immune to Exhaustion where it spares the [exhaustionImmune].
+ */
+internal class Spared(val types: Set<CreatureType>, val peoples: Set<String>, val exhaustionImmune: Boolean = false)

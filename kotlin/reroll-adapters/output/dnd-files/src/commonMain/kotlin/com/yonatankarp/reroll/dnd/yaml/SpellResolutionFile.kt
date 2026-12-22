@@ -162,7 +162,8 @@ private fun Keys.automatic(): SpellResolved? {
 }
 
 /**
- * How the save goes otherwise for creatures of some types or peoples, as `creatureTypes` names them: those it [spares]
+ * How the save goes otherwise for creatures of some types or peoples, as `creatureTypes` names them, or those immune to
+ * Exhaustion (`immuneTo: exhaustion`): those it [spares]
  * succeed without a roll. Any other edge is told, and it [favoursTheTarget] where leaving it off would play the spell
  * stronger than printed (a success, Advantage, or no save at all), which keeps the spell from playing; one that only
  * hampers the target (a failure, Disadvantage) is left off, and the spell plays weaker.
@@ -174,12 +175,17 @@ private val TOWARD_THE_TARGET = setOf("succeed", "advantage", "immune")
 private val EDGE: Reads<Edge> = Keys.map {
     val words = optional("creatureTypes", Values.list(Values.words, atLeastOne = true))
     val succeeds = required("roll", Values.oneOf(mapOf("succeed" to Unit), setOf("fail", "advantage", "disadvantage", "immune")))
+    // Immunity to Exhaustion plays; one to a condition is told by the read itself.
+    val exhaustion = optional("immuneTo", Values.oneOf(mapOf("exhaustion" to true), Words.conditions.keys)) == true
     val other = tells {
-        notPlayed("minSize", "maxScore", "immuneTo")
+        notPlayed("minSize", "maxScore")
         notPlayedWhenTrue("charmedByCaster")
-    }
-    val spares = words?.takeIf { succeeds != null && !other }?.let { written ->
-        Spared(written.mapNotNull(Words.creatureTypes::get).toSet(), written.filterNot(Words.creatureTypes::containsKey).toSet())
+        // Creatures named with an immunity besides: whether it means both or either is unwritten.
+        if (words != null && exhaustion) notPlayed("immuneTo")
+    } || (has("immuneTo") && !exhaustion)
+    val spares = (words != null || exhaustion).takeIf { it && succeeds != null && !other }?.let {
+        val written = words.orEmpty()
+        Spared(written.mapNotNull(Words.creatureTypes::get).toSet(), written.filterNot(Words.creatureTypes::containsKey).toSet(), exhaustion)
     }
     if (succeeds != null && spares == null && !other) tellWhole("edges")
     Edge(spares, spares == null && writtenText("roll") in TOWARD_THE_TARGET)

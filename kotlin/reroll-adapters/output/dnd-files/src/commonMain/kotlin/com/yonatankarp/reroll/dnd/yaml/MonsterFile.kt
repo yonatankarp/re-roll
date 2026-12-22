@@ -68,6 +68,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             creatureType = creatureType,
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
+            immuneToExhaustion = defences.immuneToExhaustion,
         )
         MonsterEntry(id, replaces, name, monster)
     } else {
@@ -103,6 +104,7 @@ private class Defences {
     private val immunities = mutableSetOf<DamageType>()
     private val absorbs = mutableSetOf<DamageType>()
     val conditionImmunities = mutableSetOf<Condition>()
+    var immuneToExhaustion = false
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
 
@@ -113,6 +115,7 @@ private class Defences {
             is MonsterTrait.ImmuneTo -> immunities += trait.type
             is MonsterTrait.Absorbs -> absorbs += trait.types
             is MonsterTrait.ImmuneToCondition -> conditionImmunities += trait.condition
+            MonsterTrait.ImmuneToExhaustion -> immuneToExhaustion = true
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
         }

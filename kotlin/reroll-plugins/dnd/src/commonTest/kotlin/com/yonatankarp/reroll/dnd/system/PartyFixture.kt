@@ -131,11 +131,15 @@ val BRIGHT = testMonster("bright")
 /** A goblin warrior with Undead for its creature type, under `test:monster/undead-swordsman`. */
 val UNDEAD_SWORDSMAN = testMonster("undead-swordsman")
 
-/** A goblin warrior made up with [actions], [defences] and its [creatureType]. */
+/** A goblin warrior immune to Exhaustion, under `test:monster/tireless-swordsman`. */
+val TIRELESS_SWORDSMAN = testMonster("tireless-swordsman")
+
+/** A goblin warrior made up with [actions], [defences], its [creatureType] and whether it is [immuneToExhaustion]. */
 private fun aGoblinWarriorWith(
     actions: List<Monster.Action>,
     defences: DamageResponse = DamageResponse.None,
     creatureType: CreatureType = CreatureType.Fey,
+    immuneToExhaustion: Boolean = false,
 ) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1, actions, null,
     initiative = 2,
@@ -144,6 +148,7 @@ private fun aGoblinWarriorWith(
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
     creatureType = creatureType,
+    immuneToExhaustion = immuneToExhaustion,
 )
 
 private val A_SCIMITAR = action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))
@@ -154,6 +159,7 @@ private val A_SHORTBOW = action("Shortbow", 4, 80, printed("1d6", 2, DamageType.
 private val PARTY_GOBLINS = mapOf(
     SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR)),
     UNDEAD_SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR), creatureType = CreatureType.Undead),
+    TIRELESS_SWORDSMAN to aGoblinWarriorWith(listOf(A_SCIMITAR), immuneToExhaustion = true),
     HARMLESS to aGoblinWarriorWith(emptyList()),
     BRIGHT to aGoblinWarriorWith(listOf(A_SCIMITAR, A_SHORTBOW), damageResponse(resistances = setOf(DamageType.Radiant))),
     GHOST to aGoblinWarriorWith(

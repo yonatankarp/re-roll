@@ -23,10 +23,12 @@ internal fun Actor.givenOf(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rule
 
 /**
  * Whether [this] creature succeeds on its save against [afflicts] without a roll: it is of a creature type the
- * affliction spares, or a character of a people it spares.
+ * affliction spares, a character of a people it spares, or a monster immune to Exhaustion where it spares those.
  */
 internal fun Actor.sparedBy(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rulebook: Rulebook): Boolean =
-    creatureType(rulebook) in afflicts.sparedTypes || build?.species?.id?.name in afflicts.sparedPeoples
+    creatureType(rulebook) in afflicts.sparedTypes || build?.species?.id?.name in afflicts.sparedPeoples ||
+        // shortcut: a character is immune to Exhaustion by nothing the rules play, upgrade when a species or feature gives it.
+        afflicts.sparesExhaustionImmune && build == null && statBlock(rulebook).immuneToExhaustion
 
 /** The creature type [this] creature is: its character's species', or its stat block's, null where that prints none. */
 internal fun Actor.creatureType(rulebook: Rulebook): CreatureType? = build?.species?.creatureType ?: statBlock(rulebook).creatureType

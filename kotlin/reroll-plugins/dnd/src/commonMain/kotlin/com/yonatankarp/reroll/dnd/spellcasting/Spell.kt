@@ -319,7 +319,8 @@ class Spell(
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
                  * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
                  * that one either. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
-                 * (its species, by the name of its id), succeeds on the save without a roll.
+                 * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
+                 * immune to Exhaustion where the affliction [sparesExhaustionImmune].
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -331,6 +332,7 @@ class Spell(
                     immuneWith: Map<Condition, Condition> = emptyMap(),
                     sparedTypes: Set<CreatureType> = emptySet(),
                     sparedPeoples: Set<String> = emptySet(),
+                    val sparesExhaustionImmune: Boolean = false,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
@@ -352,10 +354,11 @@ class Spell(
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
-                        other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples
+                        other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
+                        other.sparesExhaustionImmune == sparesExhaustionImmune
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples).hashCode()
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
