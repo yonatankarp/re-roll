@@ -9746,11 +9746,21 @@ rule text (SRD 5.2.1 Chromatic Orb); the old game never asked, so no oracle scri
 - Words the player sees: the prompt "Which type of orb?" over "Acid", "Cold", "Fire", "Lightning", "Poison", "Thunder";
   then "Where does the orb leap?" over "Leap to Goblin Warrior 2 (7 HP)", one per creature. Both are plain option lists
   in the existing choice list; no new screen or component.
-- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (7), `OrbChoicesTest` (2, view), the
+- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (8), `OrbChoicesTest` (2, view), the
   every-kind samples; `ChromaticOrbTypeTest`'s leap case changed (above); the other orb tests answer through the policy
   (`BY_POLICY`), unchanged otherwise.
-MUTATION_PLACEHOLDER
-PARITY_PLACEHOLDER
+- Mutation (`<scratchpad>/s306b-impl/mutate.py`, `mutants.log`): a control and 36 mutants, each alone, kills counted in
+  the orb test classes, `DndSavedAsJsonTest`, `EveryKindSavedTest` and `OrbChoicesTest`: the question asked of others or
+  never, the answer's type, slot or refusal dropped, the picked type ignored or ranked last, the type dropped on each
+  frame and resume it rides, the leap's type picked afresh, the leap asked with one creature, of companions or never,
+  to the last offered, forgetting whom it struck, its slot or answer dropped, its order and 30 feet, both policies, the
+  records' new fields, and both view words. The control survived; 34 were killed in round 1, and the two survivors
+  (a companion asked where it leaps, a companion leaping to the last offered) by the companion leap test added for them
+  in round 2.
+- Parity: `SmartPlayParityTest` gains and loses no seed (no census orb leaps to a creature that takes another type the
+  most, and the policy's picks are the automatic ones); `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this branch merged with main at 3657955e: 11396 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5078, dnd-files 1094, dnd-view 312).
 - Owed: the leap's sight once #335 lands; a typed spell of several beams asking once per cast.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
