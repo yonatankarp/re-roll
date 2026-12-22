@@ -417,7 +417,7 @@ shapes and the numbers, dice, damage types, save and attack its text must write 
 cantrip upgrade); and `refusalsOf`, D&D's reader's flaws in an entry.
 
 **The command.** `draft --plugin <id> --kind spells --input <file> --encodings <file> [--requires <id>]` reads the
-`--requires` rules (their ids, and each reviewed spell as its file writes it, `writtenEntries`), drafts the text and
+`--requires` rules (their ids, and each reviewed spell as its file writes it, `RulesRead.Read.written`), drafts the text and
 prints the oracle's progress (`\rEntry n of m`) and summary, the report's path under the books folder given.
 `--check` replaces the books skill's `validate-encodings.ts`: one book a run, named by `--plugin`, its encodings
 checked as drafting reads them and nothing written (`checkEncodings`): `EXTRA KEY`, `REJECTED`, `INVALID`, `DIFFERS`
@@ -1077,9 +1077,11 @@ Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters
 that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
 refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
-the game tells it (`Finding.issues(catalog)`, `ChoiceIssues.kt`): a required plugin that is not installed as `[id]
+the game tells it (`RulesRead.Unchosen.issues`, content-yaml's `Selection.Refused.issues`, #299): a required plugin that is not installed as `[id]
 missing plugin "id"`, one whose folder the scan could not read by what the scan found wrong with it (its manifest's
-issues), and one installed twice by the scan's finding on its copies. A page that cannot be read prints `Can't read
+issues), and one installed twice by the scan's finding on its copies; the whole refusal in the game's order (what
+following the requirements met, then what the scan found wrong with the plugins that load, then the rest), where the
+importer once told each finding in turn by its own copy of that wording. A page that cannot be read prints `Can't read
 <file>`, and a library that cannot be read `Can't read the library <folder>`, exit 1.
 
 Deliberate differences. Only the equipment parser's, recorded under slice 19 (the thrown weapons' range above all),
@@ -1132,16 +1134,14 @@ the `--requires` rules.
   class id with a line break after it is refused); a pattern with flags fails the read loudly, since none of the
   schema's has any. The two refinements written as code (one on creature types, one the exhaustion check that a
   change gives either levels or a clear) are not data and not checked; the rules' reader has already read the spell.
-- **The spell's file as written** (`writtenEntries`): `RulesRead` keeps no entry as its file writes it, and `SpellEntry`
-  holds the played `Spell`, not the activation the spell book works on, so the plugins are read a second time with D&D's
-  own reader wrapped to keep each item it reads, by id (a twin filled from the entry it plays as, as the reader is
-  handed it), chosen as `RulesRead` chooses them (a world plugin required left out). Only `parse --kind monsters` reads
-  it. A `shortcut:` until `RulesRead` hands an entry as written (requested of the rules session). It refuses loudly
-  (`parse` exits 1, each issue on the error stream): rules it cannot choose, content it cannot read, and any spell of
-  `RulesRead`'s ids with no entry as written, so a spellcaster never loses its spells unseen. It reads with
-  `DndSystem.DEFINITION`, not `RulesRead`'s own definition, which also declares the folders of kinds not played and is
-  private to `dnd-files`; so the one refusal it passes over is the content reader's "unknown content folder" for a
-  folder of `UNPLAYED_FOLDERS`, whose entries no spell needs.
+- **The spell's file as written** (`RulesRead.Read.written`, #299): `SpellEntry` holds the played `Spell`, not the
+  activation the spell book works on, so each spell is asked of the rules' read as its file writes it, a twin filled
+  from the entry it plays as. The importer once read the plugins a second time for it (`writtenEntries`, a
+  `shortcut:` now gone); over `monster-manual`, `monsters-of-the-multiverse` and `spelljammer-creatures` `parse --kind
+  monsters` writes the same drafts and output through `RulesRead` as through that second read. `WrittenEntriesTest`'s
+  five went with it (`dnd-files`' own tests of `written` cover them); `ParseCommandTest` and `DraftCommandTest` gained
+  one each, rules that cannot be chosen told whole by `parse` and by `draft`. Mutation pass on the switch: 4 planted, 4
+  killed (2 by the new tests).
 - **The rules' answers**: `doesSomething` and `scaleActivation` are IR10's, in `dnd-files`, over the value turned into
   the content's YAML value and back (`YamlValues.kt`).
 
@@ -1377,6 +1377,4 @@ pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose sh
 - Slice 20.
 - Slice 13 (eval): it runs `importSource` through the model over the SRD's spells; slices 22 to 24 are in, so it waits
   only on the run's content (R2). It will want each answer's tokens and time, which `ModelResponse` leaves out.
-- `RulesRead` handing an entry as its file writes it (asked of the rules session), so `writtenEntries` need not read
-  the plugins a second time.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

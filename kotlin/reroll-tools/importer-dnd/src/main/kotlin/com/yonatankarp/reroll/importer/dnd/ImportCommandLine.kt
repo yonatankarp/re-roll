@@ -11,10 +11,7 @@ import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Folders
-import com.yonatankarp.reroll.yaml.plugin.scanPlugins
-import com.yonatankarp.reroll.yaml.run.issues
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.yaml.check.PackFinding
 import com.yonatankarp.reroll.importer.library.LibrarySection
@@ -75,24 +72,17 @@ class ImportCommandLine(
             err.appendLine("System $DND can't parse \"$folder\" yet")
             return 2
         }
-        val ids = when (val rules = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> rules.ids
-            is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
-            is RulesRead.Refused -> return refused(rules.issues)
+        val rules = when (val read = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> read
+            is RulesRead.Unchosen -> return refused(read.issues)
+            is RulesRead.Refused -> return refused(read.issues)
         }
+        val ids = rules.ids
         val html = when (val input = readInput(invocation)) {
             is Input.Read -> input.html
             is Input.Refused -> return input.code
         }
-        val spells = if (folder != MONSTERS) {
-            emptyMap()
-        } else {
-            when (val written = writtenEntries(invocation.books, requires, ids)) {
-                is Written.Read -> written.entries
-                is Written.Refused -> return refused(written.issues)
-            }
-        }
-        val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, spells::get))
+        val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, rules::written))
         val summary = importParsed(invocation.books, system, plugin, folder, html)
         out.appendLine("Written: ${summary.written}")
         out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
@@ -252,15 +242,12 @@ class ImportCommandLine(
             report.lines.forEach { out.appendLine(it) }
             return if (report.problems == 0) 0 else 1
         }
-        val ids = when (val rules = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> rules.ids
-            is RulesRead.Unchosen -> return refused(unchosen(invocation.books, rules.findings))
-            is RulesRead.Refused -> return refused(rules.issues)
+        val rules = when (val read = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> read
+            is RulesRead.Unchosen -> return refused(read.issues)
+            is RulesRead.Refused -> return refused(read.issues)
         }
-        val written = when (val entries = writtenEntries(invocation.books, requires, ids)) {
-            is Written.Read -> entries.entries
-            is Written.Refused -> return refused(entries.issues)
-        }
+        val ids = rules.ids
         val client = try {
             model(checkNotNull(options["server"]), "allow-remote" in invocation.flags)
         } catch (refused: IllegalArgumentException) {
@@ -274,7 +261,7 @@ class ImportCommandLine(
         val request = SourceRequest(
             invocation.books, DndImportSystem(emptyList(), null), plugin, folder, text, ids.map(ContentId::toString),
             // A reviewed spell as the schema the first drafts were written against reads it, defaults filled.
-            contentOf = { id -> ContentId.parse(id)?.let(written::get)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
+            contentOf = { id -> ContentId.parse(id)?.let(rules::written)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
             encodings = encodings?.entries?.toMap(),
             client = client,
             onProgress = { done, total -> out.append("\rEntry $done of $total") },
@@ -388,30 +375,8 @@ private fun readRules(books: File, plugin: PluginId): RulesRead {
     return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
 }
 
-// Why the rules the [books] folder's book requires cannot be chosen, as the game tells it: each of the [findings] by
-// what it is, or by what the scan found wrong with the plugin's folder, a plugin installed twice by where its copies are.
-private fun unchosen(books: File, findings: List<Selection.Finding>): List<Issue> {
-    val folder = books.absoluteFile
-    val catalog = scanPlugins(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name))
-    return findings.flatMap { finding ->
-        if (finding is Selection.Finding.InstalledTwice) {
-            catalog.findings.filter { it.plugin == finding.plugin.value }.map { it.issue }
-        } else {
-            finding.issues(catalog)
-        }
-    }
-}
-
 // The content folders parse reads a page into.
 private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
-
-private const val MONSTERS = "monsters"
-
-
-// Each entry of the rules the [books] folder's book requires as its file writes it, read as [readRules] reads them,
-// every spell of their [ids] among them.
-private fun writtenEntries(books: File, plugin: PluginId, ids: List<ContentId>) =
-    books.absoluteFile.let { folder -> writtenEntries(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin, ids) }
 
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 

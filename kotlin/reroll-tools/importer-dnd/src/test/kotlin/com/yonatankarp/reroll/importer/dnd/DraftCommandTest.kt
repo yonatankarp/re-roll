@@ -143,6 +143,20 @@ class DraftCommandTest {
     }
 
     @Test
+    fun `rules a book requires that cannot be chosen are told and exit 1 drafting nothing`() {
+        // Given
+        val shelf = aShelf()
+        shelf.resolve("plugins/rules/fixture/plugin.yaml").apply { writeText(readText().replace("distribution:", "requires:\n  - { plugin: absent, version: ^1 }\ndistribution:")) }
+        val expected = Triple(1, "[fixture] missing plugin \"absent\"\n", emptyMap<String, String>())
+
+        // When
+        val actual = draft(shelf, *encodings()).let { Triple(it.code, it.err, it.files) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no plugin is told how it is used and encodings that cannot be read exit 1`() {
         // Given
         val shelf = aShelf()
