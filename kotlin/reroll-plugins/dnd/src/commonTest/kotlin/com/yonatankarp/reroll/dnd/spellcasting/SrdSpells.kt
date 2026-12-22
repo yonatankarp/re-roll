@@ -269,7 +269,7 @@ val SLEEP = Spell(
         Ability.Wisdom,
         Spell.Resolution.Save.OnFail.Afflicts(
             listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
-            sparedTypes = setOf(CreatureType.Construct, CreatureType.Undead), sparedPeoples = setOf("elf"),
+            sparedTypes = setOf(CreatureType.Construct, CreatureType.Undead), sparedPeoples = setOf("elf"), sparesExhaustionImmune = true,
         ),
         Spell.Resolution.Save.Sphere(5),
     ),

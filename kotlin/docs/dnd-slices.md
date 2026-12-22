@@ -9741,6 +9741,11 @@ save, data or importer change.
   plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
   known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
   the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1 Sleep): srd52 Sleep writes the edge
+  `{ immuneTo: exhaustion, roll: succeed }`, which plays (`OnFail.Afflicts.sparesExhaustionImmune`); a stat block's
+  `noExhaustion` passive is read as `Monster.immuneToExhaustion` (nothing gives a monster Exhaustion, so it changes
+  nothing else). An edge naming creatures and an immunity both, or an immunity to a condition, is told and keeps the
+  spell from playing. The frozen TypeScript schema rejects the key, which the owner does not hold as a gate.
 - Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
   and area). The old judge weighed the save as rolled.
 - Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
@@ -9770,13 +9775,8 @@ save, data or importer change.
   - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
     a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
     `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
-  - Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1). The reader plays the edge
-    `{ immuneTo: exhaustion, roll: succeed }` (`OnFail.Afflicts.sparesExhaustionImmune`; a stat block's `noExhaustion`
-    passive is read as `Monster.immuneToExhaustion`; nothing gives a monster Exhaustion, so it changes nothing else),
-    but srd52 Sleep does not write it yet: the frozen TypeScript schema's `ConditionSchema` has no `exhaustion`, and
-    the TypeScript tests read srd52. Until the owner allows the data, a Sleep target immune to Exhaustion that is not a
-    construct, an undead or an elf still rolls (stronger than printed). An edge naming creatures and an immunity both,
-    or an immunity to a condition, is told and keeps the spell from playing.
+  - A character immune to Exhaustion is not spared by Sleep (`shortcut:` in `sparedBy`): nothing the rules play gives a
+    character that immunity yet.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
