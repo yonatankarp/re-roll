@@ -14,8 +14,9 @@ import kotlin.jvm.JvmInline
 
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
- * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]).
+ * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, for one its caster
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), and for one that strikes only creatures of
+ * some types, those types ([creatureTypes]; empty for any creature).
  */
 class Spell(
     override val id: Id,
@@ -24,7 +25,10 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    creatureTypes: Set<CreatureType> = emptySet(),
 ) : ListedSpell {
+    val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
+
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
         val grows = when (resolves) {

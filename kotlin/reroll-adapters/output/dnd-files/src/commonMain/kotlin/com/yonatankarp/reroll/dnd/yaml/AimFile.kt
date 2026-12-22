@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -15,8 +16,17 @@ internal sealed interface Aim {
     /** Its caster alone. */
     data object Itself : Aim
 
-    /** Up to [count] creatures of one [side] within [feet], [kept] together where they must be. */
-    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int, val kept: Spell.Resolution.Save.Together? = null) : Aim
+    /**
+     * Up to [count] creatures of one [side] within [feet], [kept] together where they must be, of one of the creature
+     * [types] where it names any.
+     */
+    data class Creatures(
+        val count: Int,
+        val side: Spell.Side,
+        val feet: Int,
+        val kept: Spell.Resolution.Save.Together? = null,
+        val types: Set<CreatureType> = emptySet(),
+    ) : Aim
 
     /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet]. */
     class Area(val radius: Int, val feet: Int) : Aim
@@ -42,7 +52,7 @@ private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
 
 /**
  * A spell's targeting: itself, creatures of a side within a range (foes with `within` kept that near the first, or
- * with `withinEachOther` every two that near each other), a
+ * with `withinEachOther` every two that near each other, and with `creatureTypes` only creatures of those types), a
  * sphere of foes of the caster's choice, every creature in a cube from the caster or round a point in range, or up to
  * `creatures` foes of the caster's choice in a cube round a point in range. Every other way of picking creatures, any
  * other area, a sphere that also catches the caster's own side and a cube of the caster's choice with no count are told.
@@ -73,16 +83,23 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val near = optional("within", Values.whole(least = TOUCH))
     val eachOther = optional("withinEachOther", Values.whole(least = TOUCH))
     val kept = near?.let(Spell.Resolution.Save.Together::NearTheFirst) ?: eachOther?.let(Spell.Resolution.Save.Together::WithinEachOther)
+    // Only creatures of these types, as Hold Person's Humanoid.
+    val types = optional("creatureTypes", Values.list(Values.oneOf(Words.creatureTypes), atLeastOne = true))
     // One way of keeping them together, for foes alone.
     val apart = tells {
         if (near != null && side != Spell.Side.Foes) tellAt("within", "within")
         if (eachOther != null && (side != Spell.Side.Foes || near != null)) tellAt("withinEachOther", "withinEachOther")
     }
     val other = tells {
-        notPlayed(*KnownKeys.creatures.without("within", "withinEachOther"))
+        notPlayed(*KnownKeys.creatures.without("within", "withinEachOther", "creatureTypes"))
         notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
     }
-    if (count != null && feet != null && side != null && !other && !apart) Aim.Creatures(count, side, feet, kept) else null
+    val typed = types != null || !has("creatureTypes")
+    if (count != null && feet != null && side != null && !other && !apart && typed) {
+        Aim.Creatures(count, side, feet, kept, types.orEmpty().toSet())
+    } else {
+        null
+    }
 }
 
 private val AREA: Reads<Aim> = Keys.map {
