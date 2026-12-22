@@ -23,9 +23,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * the Initiative order the action reaches ([foesInReach]: within its reach or range, not behind Total Cover, not
  * spared); with none the attack is lost and not made. An [opportunity] attack, rerolled or not, is made only at the
  * creature that provoked it, from [provokedFrom]: lost once that is down, and lost when something (an earlier one's
- * Push) moved it off that square out of the attacker's reach; otherwise it is not checked for reach, since it comes
- * before the mover sets out, so one at a mover still on that square whose walk enters the attacker's reach from outside
- * is made. Any other attack off the attacker's turn (a reroll, Cleave) is made at its standing target as it is. An attack that
+ * Push) moved it off that square, wherever it stands; otherwise it is not checked for reach, since it comes before the
+ * mover sets out, so one at a mover still on that square whose walk enters the attacker's reach from outside is made. Any other attack off the attacker's turn (a reroll, Cleave) is made at its standing target as it is. An attack that
  * [leapt] on from a creature it hit goes where it leapt, measured from that creature, not from the attacker. Nor is it
  * made at one the action [spares], as a Tail is not made at the creature its monster's Bite holds.
  *
@@ -51,8 +50,9 @@ internal fun DndState.attackRoll(
     val known = checkNotNull(attacking.knownActions(rulebook).find { it.id == action }) {
         "${attacker.value} has no action $action"
     }
+    if (opportunity && movedSinceItProvoked(target, provokedFrom)) return null
     val ownAttack = !opportunity && combat.current == attacker
-    val checksReach = if (ownAttack) !leapt else opportunity && movedSinceItProvoked(target, provokedFrom)
+    val checksReach = ownAttack && !leapt
     val aimed = actors.getValue(target).takeUnless { it.isDown || (checksReach && !attacking.reaches(known, it, this)) }
         ?: attacking.takeIf { ownAttack }?.foesInReach(known, this, rulebook)?.firstOrNull()
         ?: return null
@@ -74,12 +74,10 @@ internal fun DndState.attackRoll(
     return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }
 
-// shortcut: a walk's Opportunity Attacks come in the Initiative order, not in the order the walk leaves each reach, so
-// a Push from one whose reach the walk leaves later can lose one it leaves earlier, and a mover pushed out of a reach is
-// not attacked though its walk from the pushed square would enter and leave that reach again (both weaker than
-// printed); one pushed but still in a reach is attacked, as printed in outcome (its walk leaves that reach, even if it
-// comes back), though the walk goes on to the square it chose, not from where it was pushed, and the attack comes
-// before the walk rather than as it leaves (timing approximated). Upgrade with the walk's steps played one by one (#332's Owed).
+// shortcut: an Opportunity Attack at a mover moved since it provoked it (an earlier one's Push) is lost wherever the mover
+// stands, though in print its walk goes on from the pushed square and leaves a reach it is still in when it ends outside
+// it (weaker than printed: the end square is not on the frame). Upgrade with the walk's steps played one by one (#332's
+// Owed), or with the walk's end square on the frame (a save change).
 /** Whether [mover] no longer stands on [provokedFrom], the square it provoked an Opportunity Attack from. */
 private fun DndState.movedSinceItProvoked(mover: ActorId, provokedFrom: Square?): Boolean =
     provokedFrom != null && combat?.placement?.positions?.get(mover) != provokedFrom

@@ -200,12 +200,12 @@ class OpportunityAttackTest {
     }
 
     @Test
-    fun `stepping out of both goblins' reach provokes each, in the initiative order`() {
-        // Given
+    fun `stepping out of both goblins' reach provokes each, in the order the walk leaves them`() {
+        // Given: the walk to 7,5 goes by 6,4, leaving the reach of the second goblin, on 5,6, first
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(5, 6),
         )
-        val expected = provoking(PLAYER, Square(7, 5), 10, GOBLIN to SCIMITAR, GOBLIN_2 to SCIMITAR)
+        val expected = provoking(PLAYER, Square(7, 5), 10, GOBLIN_2 to SCIMITAR, GOBLIN to SCIMITAR)
 
         // When
         val actual = fight.walking(PLAYER, Square(7, 5))

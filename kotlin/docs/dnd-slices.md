@@ -9727,9 +9727,8 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   Opportunity Attacks come before it moves; none for a mover with no square), set at the three places they are queued
   (`moveStarted`, `TurnChoice.Flee`, `fledFrom`, through `rollOf`). As it is rolled, an Opportunity Attack:
   - is made only at the creature that provoked it, never retargeted, and lost once that creature is down (#331);
-  - is lost when the mover stands off its provoked-from square (an earlier one's Push moved it) out of the attacker's
-    reach, whether or not it was within that reach on the provoked-from square (fixer's change, below). An attacker
-    that still reaches it where it was pushed makes its attack (a reach weapon at 10 feet).
+  - is lost when the mover stands off its provoked-from square (an earlier one's Push moved it), wherever it stands,
+    even within the attacker's reach (fixer's second change, below; weaker than printed).
   - is made, unchecked, when the mover still stands where it provoked it, though the attacker did not reach that
     square: the walk enters the attacker's reach from outside, and it still goes on to its chosen square
     (`FinishMove`) through that reach, so it still leaves it.
@@ -9745,14 +9744,14 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   reach from outside was lost (weaker), and a later walk the same turn was judged the same way. The mark, its
   `PUSHED` name and `attacksOnItsTurn` are gone. A save holding a `mastery:pushed` mark still reads (named marks are
   free text) and the mark now does nothing; it ends at the mover's next turn.
-- Kept as `shortcut:`s (`AttackRoll.kt`, above `movedSinceItProvoked`): a walk's Opportunity Attacks come in the
-  Initiative order, not in the order the walk leaves each reach, so a Push from one whose reach the walk leaves later
-  can lose one it leaves earlier; a mover pushed out of a reach loses that reach's attack though its walk from the
-  pushed square would enter and leave the reach again (both weaker than printed); and the pushed mover still goes on
-  to its chosen square, not from where it was pushed (#332's Owed walk from the pushed square). One pushed but still
-  in a reach is attacked: this matches print in outcome, since its walk leaves that reach (a walk that leaves and comes
-  back still provoked the attack as it left); only the timing is approximated (the attack comes before the walk, not
-  as it leaves the reach) until #332's step-by-step walk.
+- Kept as `shortcut:`s: an Opportunity Attack at a mover moved since it provoked it is lost wherever the mover stands
+  (`AttackRoll.kt`, above `movedSinceItProvoked`): in print the rest of the walk starts from the pushed square, and an
+  attacker that still reaches it is owed its attack only if the walk then leaves that reach; without the walk's end
+  square on the frame that can't be told, so it is always lost (weaker than printed). Opportunity Attacks whose
+  reaches the walk leaves on the same step come in the Initiative order (`OpportunityAttacks.kt`), where in print
+  (Simultaneous Effects) the creature whose turn it is chooses their order. The pushed mover still goes on to its
+  chosen square, not from where it was pushed. All three upgrade with #332's step-by-step walk (or, for the first, the
+  walk's end square on the frame, a save change).
 - Save changes (owner-approved 2026-12-22, additions only): `FrameRecords` writes `opportunity: true` only on an
   Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
   otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
@@ -9815,8 +9814,27 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
   - Full check (`check --rerun-tasks --continue`) at b44ffe53: 11387 tests, 4 skipped, 0 failed (fresh result files
     only; reroll-plugins:dnd 5071, dnd-files 1094, dnd-view 310).
-- Owed: the walk's Opportunity Attacks in the order the walk leaves each reach, and the walk going on from the pushed
-  square (#332's Owed, above).
+  - The two `MissedAttack` resume fields (`opportunity`, `provokedFrom` in `ResumeRecords`) were approved by the owner
+    on 2026-12-22, with the `Reroll` frame's.
+- Fixer's second change, after the slice A validator found two cases that could play stronger than printed:
+  - A pushed mover still within a later attacker's reach: in print, after the push the rest of the walk starts from the
+    pushed square, and when that square and the chosen end both lie in the attacker's reach the mover never leaves it
+    and the attacker gets no attack. Kotlin made it. Now any Opportunity Attack at a mover moved since it provoked it is
+    lost (weaker than printed, the `shortcut:` above); no save change.
+  - The Initiative order (from before this slice): a walk's Opportunity Attacks were queued in the Initiative order, so
+    an attacker earlier in it made its attack before one whose reach the walk leaves first, whose attack in print comes
+    first and may drop or push the mover. `provokedByWalking` (walks, and Dissonant Whispers' forced flights) now
+    queues them in the order the walk leaves each reach, from the path known at `moveStarted`: the step on which it
+    first leaves the reach of the attack's action; ties keep the Initiative order (the `shortcut:` above). Running from
+    the fight (`provokedByFleeing`) leaves every reach at once, so it keeps the Initiative order as the same tie.
+  - Tests: `OpportunityAttackPushTest` (16): the ally's glaive attack at the goblin pushed 10 feet from it is now lost
+    (made before; weaker than printed); a goblin on 5,5 walking to 7,5 by 6,4 leaves the reach of the ally on 5,6
+    first and of the fighter's glaive on 4,3, earlier in the Initiative order, second, and the attacks come in that
+    order; and when the ally's warhammer hits first and pushes the goblin, the fighter's is lost.
+    `OpportunityAttackTest`: the player walking to 7,5 by 6,4 between two goblins provokes the one on 5,6 first (it
+    was the Initiative order before).
+- Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
+  mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

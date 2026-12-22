@@ -12,10 +12,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A walk's Opportunity Attacks come before the mover sets out, in the Initiative order, each provoked from the square
-// it sets out from. When an earlier one's Push moves the mover off that square out of the reach a later one's attacker
-// had it in, that one is lost unless its attacker still reaches the mover where it was pushed to; so is one whose
-// attacker the walk only comes within reach of later. The goblin on 5,4 walks north to 5,1 on its turn, leaving the
+// A walk's Opportunity Attacks come before the mover sets out, in the order the walk leaves each reach, each provoked
+// from the square it sets out from. When an earlier one's Push moves the mover off that square, every later one is lost,
+// wherever the mover stands (weaker than printed when a later attacker still reaches it). The goblin on 5,4 walks north to 5,1 on its turn, leaving the
 // reach of the fighter south of it on 5,5 and then of the ally west of it on 4,4; a warhammer's Push sends it to 5,2,
 // 10 feet from the ally. By MASTERY_RULES.
 
@@ -32,6 +31,12 @@ private fun theGoblinWalkingAway(weapon: String, ally: Actor, vararg faces: Int,
     anArena(theFighterMastering(weapon) to Square(5, 5), ally to Square(4, 4), aGoblin() to Square(5, 4), *others.toTypedArray())
         .onTurnOf(GOBLIN)
         .played(DndFrame.Move(GOBLIN, Square(5, 1)), *faces, rules = MASTERY_RULES)
+
+/** The goblin on 5,5 walking east to 7,5 past the fighter's glaive on 4,3 and [ally] on 5,6, on dice showing [faces]. */
+private fun theGoblinWalkingEast(ally: Actor, vararg faces: Int): Played =
+    anArena(theFighterMastering("glaive") to Square(4, 3), ally to Square(5, 6), aGoblin() to Square(5, 5))
+        .onTurnOf(GOBLIN)
+        .played(DndFrame.Move(GOBLIN, Square(7, 5)), *faces, rules = MASTERY_RULES)
 
 /** Who rolled an attack, in turn. */
 private val Played.attackers: List<ActorId>
@@ -64,9 +69,10 @@ class OpportunityAttackPushTest {
     }
 
     @Test
-    fun `the ally's glaive still reaches the goblin pushed 10 feet from it`() {
-        // Given: the fighter's 18 hits, its damage dice 1s; the ally's 2 misses
-        val expected = listOf(PLAYER, ALLY)
+    fun `the ally's glaive attack is lost on the goblin pushed 10 feet from it, though it still reaches it`() {
+        // Given: the fighter's 18 hits, its damage dice 1s; the ally's 2 is never rolled. Weaker than printed: the walk
+        // going on from 5,2 to 5,1 would leave the glaive's reach (shortcut until #332)
+        val expected = listOf(PLAYER)
 
         // When
         val actual = theGoblinWalkingAway("warhammer", anAllyMastering("glaive"), 18, 1, 1, 2).attackers
@@ -223,6 +229,32 @@ class OpportunityAttackPushTest {
         val actual = MASTERY_RULES.runFrame(DndFrame.Move(GOBLIN, Square(5, 1)), fight, noDice()).next
             .filterIsInstance<Next.Run<DndFrame>>().map { it.frame }.filterIsInstance<DndFrame.AttackRoll>()
             .map { Triple(it.attacker, it.opportunity, it.provokedFrom) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the walk's opportunity attacks come in the order it leaves each reach, not the initiative order`() {
+        // Given: the goblin on 5,5 walks east to 7,5 by 6,4, leaving the reach of the ally on 5,6 on its first step and
+        // that of the fighter's glaive on 4,3, earlier in the Initiative order, on its second; the ally's 2 misses, the
+        // fighter's 2 misses
+        val expected = listOf(ALLY, PLAYER)
+
+        // When
+        val actual = theGoblinWalkingEast(anAllyMastering("warhammer"), 2, 2).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the glaive's opportunity attack is lost once the ally's warhammer, whose reach the walk leaves first, pushed the goblin`() {
+        // Given: the ally's 18 hits, its damage dice 1s, pushing the goblin to 5,3; the fighter's 15 is never rolled
+        val expected = listOf(ALLY)
+
+        // When
+        val actual = theGoblinWalkingEast(anAllyMastering("warhammer"), 18, 1, 1, 15).attackers
 
         // Then
         assertEquals(expected, actual)

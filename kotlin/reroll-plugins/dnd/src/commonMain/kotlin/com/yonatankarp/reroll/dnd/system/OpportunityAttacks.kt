@@ -21,17 +21,25 @@ internal fun DndState.rollOf(attack: OpportunityAttack, mover: ActorId): DndFram
     attack.foe.id, attack.action, mover, opportunity = true, provokedFrom = combat?.placement?.positions?.get(mover),
 )
 
+// shortcut: Opportunity Attacks whose reaches the walk leaves on the same step come in the Initiative order, where in print
+// (Simultaneous Effects) the creature whose turn it is chooses their order; upgrade by asking that creature (#332).
 /**
- * The Opportunity Attacks [mover] provokes taking [walk] from where it stands: from each foe, in the Initiative order,
- * whose reach some step of the walk leaves, but not from one it drags along, which never leaves its reach.
+ * The Opportunity Attacks [mover] provokes taking [walk] from where it stands: from each foe whose reach some step of
+ * the walk leaves, in the order the walk leaves them (the Initiative order for reaches it leaves on the same step), but
+ * not from one it drags along, which never leaves its reach.
  */
 internal fun DndState.provokedByWalking(mover: Actor, walk: Walk, rulebook: Rulebook): List<OpportunityAttack> {
-    val start = combat?.placement?.positions?.get(mover.id) ?: return emptyList()
-    val steps = listOf(start) + walk.reach.path
+    val positions = combat?.placement?.positions.orEmpty()
+    val start = positions[mover.id] ?: return emptyList()
+    val steps = (listOf(start) + walk.reach.path).zipWithNext()
     val dragged = walk.dragged.map { it.actor }.toSet()
-    return provoked(mover, rulebook) { reach, foe ->
-        steps.zipWithNext().any { (from, to) -> from.feetTo(foe) <= reach && to.feetTo(foe) > reach }
-    }.filter { it.foe.id !in dragged }
+    val leftAt = { reach: Int, foe: Square -> steps.indexOfFirst { (from, to) -> from.feetTo(foe) <= reach && to.feetTo(foe) > reach } }
+    return provoked(mover, rulebook) { reach, foe -> leftAt(reach, foe) >= 0 }
+        .filter { it.foe.id !in dragged }
+        .sortedBy { attack ->
+            val reach = attack.foe.knownActions(rulebook).first { it.id == attack.action }.attack.range.feet
+            leftAt(reach, positions.getValue(attack.foe.id))
+        }
 }
 
 /**
