@@ -9760,7 +9760,7 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   attacked after the first walk's push (lost under the mark); and the walk's two Opportunity Attacks marked and
   provoked from 5,4. `AttackRetargetTest` (15): an Opportunity Attack on the goblin's own turn at the downed player is
   lost; on its own turn with its Reaction spent its attack at the downed player goes to the ally (lost under the
-  spent-Reaction test). `AttackReachTest` (12): on the fighter's own turn with its Reaction spent its own attack at a
+  spent-Reaction test). `AttackReachTest` (14): on the fighter's own turn with its Reaction spent its own attack at a
   goblin 10 feet off is lost (made under the spent-Reaction test), and its Opportunity Attack is made; the
   off-the-turn case is now an Opportunity Attack; off its turn the fighter's reroll (no mark) at a goblin 10 feet off
   is made; and the glaive's Opportunity Attack at a goblin still on 3,2, where it provoked it, is made though a wall
@@ -9781,7 +9781,11 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   three: other off-turn attacks checked and the moved test dropped, killed by the reroll and wall tests added for them;
   no square counted as moved is equivalent: a mover with no square stands 0 feet from every creature, so the attacker
   reaches it all the same.
-- Parity: (full check below).
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this change with main at 2c862863 merged: 11383 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5067, dnd-files 1094; floors unchanged).
+- Owed: the walk's Opportunity Attacks in the order the walk leaves each reach, and the walk going on from the pushed
+  square (#332's Owed, above); the mark and square on `DndFrame.Reroll` (a save change, needs approval).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
