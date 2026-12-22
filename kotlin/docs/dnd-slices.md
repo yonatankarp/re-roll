@@ -9833,6 +9833,13 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
     order; and when the ally's warhammer hits first and pushes the goblin, the fighter's is lost.
     `OpportunityAttackTest`: the player walking to 7,5 by 6,4 between two goblins provokes the one on 5,6 first (it
     was the Initiative order before).
+  - Mutation (`<scratchpad>/sA-fix/mutants3.py`, `mutants3.out`): 4 planted, each alone, after a passing control: the
+    moved-mover loss dropped, or kept only out of reach (the first fix's rule); the walk order dropped, or reversed.
+    All 4 killed (`OpportunityAttackPushTest`, with `AttackReachTest` or `OpportunityAttackTest`).
+  - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+    `:reroll-tools:architecture:generate` changes no doc.
+  - Full check (`check --rerun-tasks --continue`) at 5dedfc4a: 11389 tests, 4 skipped, 0 failed (fresh result files
+    only; reroll-plugins:dnd 5073, dnd-files 1094, dnd-view 310).
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
