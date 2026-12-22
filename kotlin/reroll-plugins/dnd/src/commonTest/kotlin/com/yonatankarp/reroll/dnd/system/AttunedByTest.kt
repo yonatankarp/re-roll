@@ -112,6 +112,19 @@ class AttunedByTest {
     }
 
     @Test
+    fun `one attuned to an item whose id merely starts with the named one has no benefit`() {
+        // Given
+        val lookalike = madeUp("stone-girdle-x")
+        val expected = 0
+
+        // When
+        val actual = raised(SRD_FIGHTER, CROWN, lookalike)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an item whose requirement the rules can't check is offered to no one and benefits no one`() {
         // Given
         val expected = listOf(false to 0, false to 0)

@@ -9739,12 +9739,13 @@ content-yaml, view, save or shipped data change.
   bearer's numbers and must not be the seam for them. Today `BONUS` in `EquipmentFile.kt` tells them as not played and
   `Item.Bonus.To` has no such member, so nothing applies them.
 - Data finding for the books session: of the 111 book items with `attunementBy` words (books main, 2026-12-22), 79 have no `attuneBy`
-  and so benefit no one; class-only ones among them could gain an `attuneBy`. `dmg:item/talisman-of-pure-good`'s words
-  also ask an alignment its `attuneBy` leaves out, so a cleric or paladin of any alignment meets it.
-- Tests: `AttunedByTest` (5, plugin): a wizard is offered the made-up staff and a fighter is not; attuned, the staff
+  and so benefit no one; class-only ones among them could gain an `attuneBy`. `dmg:item/talisman-of-pure-good`'s
+  `attuneBy` names classes only, as its `attunementBy` does (an alignment appears only on the 2014 reprint), so a cleric
+  or paladin of any alignment meets it.
+- Tests: `AttunedByTest` (6, plugin): a wizard is offered the made-up staff and a fighter is not; attuned, the staff
   raises a wizard's Armor Class by 2 and a fighter's by nothing; a dwarf meets an item for dwarves, a human does not;
-  one attuned to the item another names, or to a version of it, has its benefit; an unchecked requirement benefits no
-  one. `AttunedByReadTest` (4, dnd-files): classes, species and items read; none written lets anyone; words alone let
+  one attuned to the item another names, or to a version of it, has its benefit, one attuned to an item whose id only
+  starts with the named one has not; an unchecked requirement benefits no one. `AttunedByReadTest` (4, dnd-files): classes, species and items read; none written lets anyone; words alone let
   no one; creature types told and met by no one.
 - Mutation (`<scratchpad>/s346-impl/mutants.py`, `run.sh`, `run2.sh`, `results.txt`): 17 planted in `Statistics.kt`
   (anyone-may made no-one-may; the class test inverted or dropped; the species test dropped; the attuned-to test's
