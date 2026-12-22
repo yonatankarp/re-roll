@@ -46,7 +46,7 @@ import kotlin.coroutines.CoroutineContext
  * and whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off
  * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
- * release through [updates], and [onHandedOver] is told once its installer runs. Nothing moves while the system asks
+ * release through [updates]. Nothing moves while the system asks
  * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
  * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it.
  */
@@ -62,7 +62,6 @@ fun Desktop(
     onPreferences: (Preferences) -> Unit = {},
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = ::openSpeaker,
     updates: UpdateCases? = null,
-    onHandedOver: () -> Unit = {},
     still: Boolean = false,
     books: Path? = null,
     placed: Boolean = false,
@@ -104,7 +103,6 @@ fun Desktop(
             still = still,
             speakers = speakers,
             updates = updates,
-            onHandedOver = onHandedOver,
             content = remember(folders, content, books) {
                 books?.let {
                     val folder = DesktopFolder(it)
