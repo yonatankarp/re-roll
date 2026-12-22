@@ -10025,7 +10025,7 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
   judge's threat of a spell attack and of a saving throw spell the party can't pay for, a weapon needing none, a monster
   paying nothing);
-  `SpellMaterialReadTest` (12, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
+  `SpellMaterialReadTest` (11, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
   played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
   chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
   components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
@@ -10033,11 +10033,14 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   content, both with no gold) agrees again once the fixtures carry the components.
 - Mutation: 28 mutants and a control (control passes). 25 killed by the two new test classes, one more
   (`hasMaterialFor` of an action that casts no spell answering false) killed once the weapon test was added. Two
-  survive, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging): no spell cast free of a slot
-  has a costly component in srd52, so nothing can show them; they keep the same rule as a slotted cast.
+  survived, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging), as no srd52 spell cast free
+  of a slot has a costly component; `FreeCastMaterialTest` now kills both (the first by the offer at 9.99 GP, the
+  second by the payment).
 - Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
-  her first turn at the roadside, nor Chromatic Orb (50 GP) on the wizard's: `ShownFightChoicesTest` re-pinned
-  without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+  her first turn at the roadside (the wizard pregen doesn't know Chromatic Orb, so nothing else is lost):
+  `ShownFightChoicesTest` re-pinned without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+  `FreeCastMaterialTest` (3) pins the free cast: a Favored Enemy ranger's Hunter's Mark given 10 GP of consumed
+  components is not offered free at 9.99 GP, is at 10 GP, and pays once; it kills the two free-cast survivors.
 - The old `{ gold: N }` activation cost is dropped from clone, heroes-feast, protection-from-evil-and-good,
   raise-dead, reincarnate, resurrection and revivify, so `material` alone charges. None starts playing: each is still
   told for another piece (dead targets and `diedWithin`, `ordeal`, `clone`, `reincarnate`, `outOfCombat`, a ten-minute
@@ -10059,7 +10062,14 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   invulnerability, iron-body.
 - Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
   target (`perTarget` stays told: create-undead's corpses are counted by its `retain` effect, which the rules don't
-  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell attack that consumes its components; each caster's components counted apart.
+  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell
+  attack that consumes its components; each caster's components counted apart. Printed limits the data doesn't hold,
+  so none of these may play until they are: Revivify can't return a creature that died of old age; Raise Dead's −4
+  penalty drops by 1 each Long Rest, and `ordeal` writes only `penalty: 4`, so the drop must be part of what
+  `ordeal` means when it plays (it has no rules code yet); Reincarnate lists 3 species where the SRD rolls 1d10 on its
+  table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
+  no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
+  caster wields, so it must count as had when the weapon is.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
