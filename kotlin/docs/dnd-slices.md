@@ -8745,35 +8745,59 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
     `laughter`, `dcDrop`); its flags are written only as true.
 - srd52 data (fourth commit): `plugins/rules/srd52/diseases/core.yaml`, Cackle Fever, Sewer Plague and Sight Rot as
   SRD 5.2.1 prints them, text and all.
+- The owner's decisions (after validation), each its own commit:
+  - Onset rolled: a disease may roll the Long Rests to its symptoms as it is caught (`onsetDice`, after the failed
+    save), kept in the infection's `onset`; srd52 Cackle Fever and Sewer Plague roll 1d4, replacing `onsetRests: 1`.
+    No save is made before the symptoms set in.
+  - A hampered Long Rest, owner-approved and additive: `Rested` gains `keepHp` and `keepExhaustion`, written only when
+    true. The symptoms `noRestHealing`, `keepExhaustion` and `holdsExhaustion` now play: while Exhausted under the
+    symptoms, Sewer Plague's Long Rest restores no Hit Points and takes no Exhaustion away, and Cackle Fever's level
+    stays through a Long Rest (a level above it still goes) until the disease is cured, when it goes. What the rest
+    keeps is settled in `Rested`, before the disease saves.
+  - The two view lines and the companions' halved Hit Dice are kept.
+  - Species: with #295, a character catches a disease only where its species' creature type is one the disease
+    catches (a Humanoid where the species gives none); the every-character-a-Humanoid shortcut is gone.
+  - The exposure's save comes from its source: a story's contagion may give `save` (ability and DC), else the
+    disease's own; srd52 Cackle Fever has no catch save, since its tainted potions give none (its DC 10 is a carrier's).
+    Saves, additions only: the contagion effect's `save`.
+  - Cackle Fever's laughter plays (`Disease.Laughter`, read from `laughter: { ability, dc, damage }`): while Exhausted,
+    damage of a type but the laughter's own, in a fight (`dealt`) or from a trap, gives the save; a failure deals 1d10
+    Psychic, which sets off no laughter, and in a fight leaves the creature Incapacitated (`Source.ofDisease`), saved
+    against at the end of each of its turns, running out after a minute. Outside a fight the minute passes with the
+    scene, and the Psychic damage is kept to leave 1 Hit Point, as a trap's is. Existing events and records only.
 - Deviations and shortcuts:
   - The days a disease takes pass as Long Rests (`shortcut:` in `Contagion.kt`): onset is a count of Long Rests and the
-    dawn save is made after each Long Rest. srd52 writes `onsetRests: 1` for "1d4 days", as the books and the oracle
-    do, which is sooner than printed on average (owner's call).
-  - Every character counts as a Humanoid (`shortcut:` in `Contagion.kt`), since a species' creature type is not read
-    yet (#295). Every SRD species is one; a book species that is not would catch a Humanoid's disease (stronger than
-    printed against the party, flagged).
+    dawn save is made after each Long Rest.
+  - An attack's extra damage (a favor, a mark), dealt apart from its own, sets laughter off again (`shortcut:` in
+    `Contagion.kt`), harsher than print by a save.
   - A disease does not spread from one member to another (the SRD's "Spreading the Contagion"), and Cackle Fever's
     year of immunity is not kept: weaker than printed.
   - The oracle halves only the player's Hit Dice; Kotlin halves the companions' too, as Sewer Plague prints.
   - The old game told no line for a disease; Kotlin tells two (owner's approval covers the view lines).
-- Owed: a Long Rest a disease hampers (Sewer Plague's Restlessness, Cackle Fever's Exhaustion that a Long Rest keeps)
-  needs `Rested` to keep Hit Points and an Exhaustion floor, a save change not yet approved (owner's call); Cackle
-  Fever's laughter (a save on damage, Incapacitated); a 2014 disease's sight penalty and falling DC (reprints are not
+- Owed: a 2014 disease's sight penalty and falling DC (reprints are not
   played); a spell that cures a disease (Lesser Restoration, Heal: `SpellFile`'s lane, #335); Sight Rot's ointment;
   something that makes an effect linger for hours (spells have no durations yet), so `TimePassed` has no producer in
   play today; an effect lingering until a Long Rest; a dead member's hours.
 - Tests: 45 new. `LingeringTest` 3, `TimePassedTest` 4, `DiseaseFoldTest` 4, `ContagionTest` 7, `DiseaseFightTest` 9,
   `HalvedHitDiceTest` 2 (every value from the oracle but the companions' halving, and one ordering test whose numbers
   follow from the fighter's +4), `DiseasesTest` 6, `ContagionReadTest` 3, `SrdDiseasesTest` 4, `DiseaseLinesTest` 3;
-  `FolderKindsTest`, `StoryPartsNotPlayedTest` and `ShippedContentTest` follow the folder and effect now read.
+  `FolderKindsTest`, `StoryPartsNotPlayedTest` and `ShippedContentTest` follow the folder and effect now read. The
+  owner's decisions add 20: `ContagionTest` 4, `HamperedRestTest` 5, `RestedTest` 1, `DiseaseLaughterTest` 6,
+  `DiseasesTest` 3, `ContagionReadTest` 1, every number from SRD 5.2.1's three contagions and the fighter's sheet.
 - Mutation: 30 mutants against the slice's own test classes (the plugin's six for the rules and the fold, the files'
   `DiseasesTest`, `ContagionReadTest`, `DndSavedAsJsonTest` and `EveryKindSavedTest` for the readers and records),
   with a control that changes nothing surviving as it should; all 30 killed. One survived the first run, symptoms
   setting in on every Long Rest before the onset, as no test had a disease two rests away: a test was added. Run first
   one mutant to a build, then as a schema, every mutant behind its own switch in one build, the slice's test classes
-  run once per switch; the streak's record mutant there writes the streak as 0 rather than leaving it out.
-- Full check: `check verifyTestCounts --rerun-tasks --continue` at 76c59828 (origin/main 44edbb49 merged in): exit 0,
-  11509 tests from fresh result files, 4 skipped, 0 failed (dnd 5156, dnd-files 1122, dnd-view 316).
+  run once per switch; the streak's record mutant there writes the streak as 0 rather than leaving it out. The
+  owner's decisions' code had its own schema pass: 32 mutants (the onset roll, the hampered rest and its records, the
+  cure taking held Exhaustion, the species gate, the source's save and its record, the laughter in a fight and out of
+  one, and the reader's new keys) and a control; five survived the first run (a Short Rest keeping nothing, a source's
+  save standing in for the disease's, laughter before onset, a trap's laughter saved off, the two rest flags read
+  apart), tests were added, and all 32 are killed.
+- Full check: `check verifyTestCounts --rerun-tasks --continue` at b8a32b60 (origin/main 8a6995c5 merged in, the owner's
+  decisions built): exit 0, 11578 tests from fresh result files, 4 skipped, 0 failed (dnd 5178, dnd-files 1169,
+  dnd-view 316). The first, before the decisions: 11509 at 76c59828.
 
 **M4: a monster action keeps its printed place (2026-12-20).** From `re-roll-coord/REMAINING.md` M4, #278 and #264's
 step 3, on the owner's decision of 2026-12-19 (D29b1d's owed decision). A stat block keeps each printed action at its
