@@ -9728,14 +9728,16 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   (`moveStarted`, `TurnChoice.Flee`, `fledFrom`, through `rollOf`). As it is rolled, an Opportunity Attack:
   - is made only at the creature that provoked it, never retargeted, and lost once that creature is down (#331);
   - is lost when the mover stands off its provoked-from square (an earlier one's Push moved it) out of the attacker's
-    reach, having been within that reach on the provoked-from square: the push took it out of the reach before the walk
-    could leave it. An attacker that still reaches it where it was pushed makes its attack (a reach weapon at 10 feet).
-  - is made, unchecked, when the mover still stands where it provoked it, and when the attacker did not reach that
+    reach, whether or not it was within that reach on the provoked-from square (fixer's change, below). An attacker
+    that still reaches it where it was pushed makes its attack (a reach weapon at 10 feet).
+  - is made, unchecked, when the mover still stands where it provoked it, though the attacker did not reach that
     square: the walk enters the attacker's reach from outside, and it still goes on to its chosen square
     (`FinishMove`) through that reach, so it still leaves it.
+  - keeps its mark and square through a Heroic Inspiration reroll (`MissedAttack` and `DndFrame.Reroll` carry both, fixer's
+    change, below), so a rerolled one is judged as above and never retargeted.
 - An attack that is not an Opportunity Attack and comes on the attacker's own turn is its own (#331's and #332's rule:
-  checked for reach, retargeted to the first foe in reach). Any other attack off its turn (a Heroic Inspiration reroll
-  of an Opportunity Attack, Cleave from one) is made at its standing target as it is, as before.
+  checked for reach, retargeted to the first foe in reach). Any other attack off its turn (Cleave from an Opportunity
+  Attack, a reroll of an attack that was not one) is made at its standing target as it is, as before.
 - Before: an Opportunity Attack was told apart by the attacker's spent Reaction (`Actor.attacksOnItsTurn`, #331's
   shortcut), so an attacker whose Reaction went earlier in its own turn (Shield) neither retargeted nor checked reach on
   its own attacks (weaker); and a Push marked the mover `mastery:pushed` until its next turn, after which every
@@ -9743,12 +9745,12 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   reach from outside was lost (weaker), and a later walk the same turn was judged the same way. The mark, its
   `PUSHED` name and `attacksOnItsTurn` are gone. A save holding a `mastery:pushed` mark still reads (named marks are
   free text) and the mark now does nothing; it ends at the mover's next turn.
-- Kept as `shortcut:`s: a walk's Opportunity Attacks come in the Initiative order, not in the order the walk leaves
-  each reach, so a Push from one whose reach the walk leaves later can lose one it leaves earlier (weaker than printed),
-  and the pushed mover still goes on to its chosen square (#332's Owed walk from the pushed square). `DndFrame.Reroll`
-  carries no mark, so a Heroic Inspiration reroll of an Opportunity Attack made on the attacker's own turn (at a creature
-  its Dissonant Whispers sends fleeing) is taken for one of its own attacks and checks reach from where the mover
-  stands (weaker); upgrading it needs the same two fields on `Reroll` (a further save change, not approved).
+- Kept as `shortcut:`s (`AttackRoll.kt`, above `movedSinceItProvoked`): a walk's Opportunity Attacks come in the
+  Initiative order, not in the order the walk leaves each reach, so a Push from one whose reach the walk leaves later
+  can lose one it leaves earlier; a mover pushed out of a reach loses that reach's attack though its walk from the
+  pushed square would enter and leave the reach again (both weaker than printed); and the pushed mover still goes on
+  to its chosen square, not from where it was pushed (#332's Owed walk from the pushed square), so one pushed but still
+  in a reach is attacked as it leaves for that square.
 - Save changes (owner-approved 2026-12-22, additions only): `FrameRecords` writes `opportunity: true` only on an
   Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
   otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
@@ -9784,8 +9786,25 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
 - Full check (`check --rerun-tasks --continue`) on this change with main at 2c862863 merged: 11383 tests, 4 skipped,
   0 failed (fresh result files only; reroll-plugins:dnd 5067, dnd-files 1094; floors unchanged).
+- Fixer's change after the validator's FIX (slice B folded in, owner-approved 2026-12-22): a reroll was unmarked, so a
+  rerolled Opportunity Attack on the attacker's own turn (during a Dissonant Whispers flight) counted as its own attack
+  and could be retargeted to a creature that never provoked (stronger than printed). `MissedAttack` and
+  `DndFrame.Reroll` now carry `opportunity` and `provokedFrom`, passed from the missed roll to the rerolled one. And an
+  Opportunity Attack at a mover moved off its provoked-from square is now lost whenever it stands out of the
+  attacker's reach; before, an attacker that did not reach the provoked-from square made it unchecked at a mover
+  pushed out of its reach (stronger). The provoked-from reach test (`pushedOffItsSquare`) is gone.
+  - Save changes (additions only, like the frame's): `FrameRecords` writes the two fields on `reroll` and
+    `ResumeRecords` on `missedAttack` only when set, read as absent otherwise. `EveryFrame` gains a marked `Reroll`,
+    `EveryResume` a marked `MissedAttack`; `every-dnd-kind.json` gains their two entries (the frame after the
+    Opportunity Attacks, the question as `asked-44` after the last), nothing else; the first golden is byte-identical.
+  - Tests: `OpportunityAttackPushTest` (14): the walk west to 0,4 entering the ally's reach from outside now loses the
+    ally's attack once pushed out of it (made before); the same with the ally on 3,3, its provoked-from square one square
+    beyond the ally's reach; and that walk with the warhammer missing, both made. `AttackReachTest` (15): on the
+    fighter's own turn its rerolled Opportunity Attack at a goblin since moved 15 feet off is lost, not sent to a second
+    goblin beside it; the off-turn unmarked attack case renamed. `InspirationRerollTest`: the reroll of a missed
+    Opportunity Attack is a marked `Reroll` from the same square.
 - Owed: the walk's Opportunity Attacks in the order the walk leaves each reach, and the walk going on from the pushed
-  square (#332's Owed, above); the mark and square on `DndFrame.Reroll` (a save change, needs approval).
+  square (#332's Owed, above).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

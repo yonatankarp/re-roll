@@ -131,6 +131,8 @@ internal class ResumeRecords(
             "withoutModifier" to resume.withoutModifier.stored,
             "slot" to resume.slot?.stored,
             "leapt" to leapt(resume.leapt),
+            "opportunity" to resume.opportunity.takeIf { it }?.stored,
+            "provokedFrom" to resume.provokedFrom?.stored,
         )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
@@ -227,6 +229,8 @@ internal class ResumeRecords(
                 fields.truth("withoutModifier"),
                 fields.slot(),
                 fields.leapt(),
+                fields.truthOrNull("opportunity") ?: false,
+                fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },

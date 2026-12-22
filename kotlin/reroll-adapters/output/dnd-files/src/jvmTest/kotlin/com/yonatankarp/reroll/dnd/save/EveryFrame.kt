@@ -135,10 +135,14 @@ private val LEAPING_FRAMES: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
 )
 
-/** An Opportunity Attack at a player provoked from its square, and one at a player with no square, since #331 and #334. */
+/**
+ * An Opportunity Attack at a player provoked from its square, and one at a player with no square, since #331 and #334;
+ * then the player's reroll of one, since slice A's fix.
+ */
 private val OPPORTUNITY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true, provokedFrom = Square(3, 6)),
     DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)),
 )
 
 /**

@@ -60,6 +60,7 @@ internal class FrameRecords(
         is DndFrame.Reroll -> kinded(
             "reroll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
         is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
         is DndFrame.ApplyMiss -> kinded(
@@ -181,7 +182,8 @@ internal class FrameRecords(
         "reroll" to { fields ->
             DndFrame.Reroll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(),
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.truthOrNull("opportunity") ?: false,
+                fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },

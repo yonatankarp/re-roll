@@ -216,9 +216,9 @@ class AttackReachTest {
     }
 
     @Test
-    fun `off the fighter's turn its reroll of an opportunity attack at a goblin 10 feet off is still made`() {
-        // Given: the goblin's turn, setting out from 10 feet off on a walk through the fighter's reach; a reroll's
-        // attack roll carries no mark of an Opportunity Attack
+    fun `off the fighter's turn its attack that is no opportunity attack, as a reroll of one, at a goblin 10 feet off is still made`() {
+        // Given: the goblin's turn, the goblin 10 feet off; an attack roll off the attacker's turn with no mark of an
+        // Opportunity Attack (Cleave's, or a reroll of an attack that was not one)
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 3)).onTurnOf(GOBLIN)
         val expected = GOBLIN
 
@@ -242,6 +242,22 @@ class AttackReachTest {
         val actual = MASTERY_RULES.runFrame(
             DndFrame.AttackRoll(PLAYER, A_GLAIVE, GOBLIN, opportunity = true, provokedFrom = Square(3, 2)), fight, ScriptedDice(listOf(15, 1, 1)),
         ).events.target()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the fighter's own turn its rerolled opportunity attack at a goblin since moved out of reach is lost, not sent to another`() {
+        // Given: the fighter's turn; the goblin provoked it from 5,4 and now stands on 5,2, 15 feet off; a second
+        // goblin beside the fighter on 4,5
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 2), aGoblin(GOBLIN_2) to Square(4, 5))
+        val expected = emptyList<ActorId>()
+
+        // When
+        val actual = fight.played(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), 15).events
+            .mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.RollReported)?.against as? DndEvent.RollReported.Against.Attack }
+            .map { it.target }
 
         // Then
         assertEquals(expected, actual)

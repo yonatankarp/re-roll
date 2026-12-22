@@ -243,7 +243,8 @@ val EVERY_RESUME: List<DndResume> =
         ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
         ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK +
         BREAKING_FREE + READING + WRITTEN_IDS +
-        MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE))
+        MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)) +
+        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

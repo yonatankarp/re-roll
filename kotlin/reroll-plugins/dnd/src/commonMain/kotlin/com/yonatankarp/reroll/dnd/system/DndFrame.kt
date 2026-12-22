@@ -108,7 +108,8 @@ sealed interface DndFrame : SystemFrame {
 
     /**
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
-     * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before.
+     * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, an
+     * [opportunity] attack still the Opportunity Attack [target] provoked from [provokedFrom].
      */
     data class Reroll(
         val attacker: ActorId,
@@ -117,6 +118,8 @@ sealed interface DndFrame : SystemFrame {
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
+        val opportunity: Boolean = false,
+        val provokedFrom: Square? = null,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */

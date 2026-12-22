@@ -55,7 +55,9 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-    val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt)
+    val missed = MissedAttack(
+        frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.opportunity, frame.provokedFrom,
+    )
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
         attacker.id,
@@ -84,11 +86,16 @@ private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: A
     return halved + mastery
 }
 
-/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again. */
+/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */
 internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
     events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
     next = listOf(
-        Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt)),
+        Next.Run(
+            DndFrame.AttackRoll(
+                frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.opportunity,
+                frame.provokedFrom,
+            ),
+        ),
     ),
 )
 
