@@ -10,27 +10,28 @@ class EquipmentNotPlayedTest {
     private val file = "equipment/e.yaml"
 
     @Test
-    fun `a weapons heavy property and its weight are not played yet`() {
+    fun `a weapons loading property and its weight are not played yet`() {
         // Given
-        val expected = listOf(NotPlayedYet("weightLb", "weightLb"), NotPlayedYet("properties.1", "heavy"))
+        val expected = listOf(NotPlayedYet("weightLb", "weightLb"), NotPlayedYet("properties.2", "loading"))
 
         // When
-        val actual = shipped<EquipmentEntry>("srd52:item/longbow").notPlayed
+        val actual = shipped<EquipmentEntry>("srd52:item/heavy-crossbow").notPlayed
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a weapon with a property not played yet keeps the properties it plays`() {
+    fun `a weapon with a property not played yet keeps the properties it plays, heavy among them`() {
         // Given
         val expected = setOf(
             com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Ammunition,
+            com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Heavy,
             com.yonatankarp.reroll.dnd.equipment.Weapon.Property.TwoHanded,
         )
 
         // When
-        val actual = shipped<EquipmentEntry>("srd52:item/longbow").gear.wielded()?.properties
+        val actual = shipped<EquipmentEntry>("srd52:item/heavy-crossbow").gear.wielded()?.properties
 
         // Then
         assertEquals(expected, actual)

@@ -600,6 +600,7 @@ classDiagram
         Crowded
         LongRange
         ProneAway
+        TooHeavy
         GrappledElsewhere
         Hampered
         Frightened
@@ -678,6 +679,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TooHeavy` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -1599,6 +1603,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
