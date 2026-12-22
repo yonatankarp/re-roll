@@ -9801,15 +9801,15 @@ save, book data or importer change.
     that keep them don't ask it of the others.
   - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
     `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
-  - phb Fount of Moonlight (`phb:spell/fount-of-moonlight`): its reaction at a creature within 60 feet that damages the
+  - `phb:spell/fount-of-moonlight`: its reaction at a creature within 60 feet that damages the
     caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
   - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
     (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
     area, read as a sphere's is.
-  - Conjure Volley (`phb:spell/conjure-volley`, no srd52 version): plays as a sphere of foes of the caster's choice; the
+  - `phb:spell/conjure-volley` (no srd52 version): plays as a sphere of foes of the caster's choice; the
     seen rule for such a sphere is built here, so it needs only `seen: true` on its targeting (books session). Until
     then it catches unseen foes too, as before #335.
-  - Steel Wind Strike (`phb:spell/steel-wind-strike`, `xanathars-guide:spell/steel-wind-strike`): a spell attack at
+  - `phb:spell/steel-wind-strike` and `xanathars-guide:spell/steel-wind-strike`: a spell attack at
     creatures you can see; it does not play (`teleportAfter` is told). When it plays, `seen` on a spell attack must
     refuse unseen targets, not roll at them with Disadvantage (`foesInReach`).
   - book spells with the wording carry no `seen` until the books session writes it; they play as before #335.

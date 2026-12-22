@@ -45,6 +45,12 @@ private fun DndState.caughtAt(spell: Spell): List<ActorId> =
     caughtBy(actors.getValue(PLAYER), spell, checkNotNull((spell.resolves as? Spell.Resolution.Save)?.area), Square(5, 2), ARENA_RULEBOOK)
         .map { it.id }
 
+/** The wizard, with [conditions] on it, on 5,5 before a goblin of 3 Hit Points on 5,4, hidden if [hid], and one of 10 on 6,4. */
+private fun theWizardBeforeTwoGoblins(hid: Boolean, conditions: List<Condition> = emptyList()): DndState = anArena(
+    aWizard(1).copy(effects = conditions.map { given(it, by = GOBLIN) }) to Square(5, 5),
+    aGoblin(hp = 3, effects = if (hid) hiding(GOBLIN) else emptyList()) to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4),
+)
+
 class SeenTargetsTest {
     @Test
     fun `a goblin that hid is not offered to sacred flame in a fight with no fog`() {
@@ -191,6 +197,58 @@ class SeenTargetsTest {
 
         // When
         val actual = fight.aimsFor(fight.actors.getValue(PLAYER), SEEN_SLEEP, sphere, ARENA_RULEBOOK).flatMap { it.caught }.map { it.id }.distinct()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `magic missile's darts sent at the weakest skip the goblin that hid`() {
+        // Given
+        val fight = theWizardBeforeTwoGoblins(hid = true)
+        val expected = listOf(GOBLIN_2, GOBLIN_2, GOBLIN_2)
+
+        // When
+        val actual = fight.picksOf(fight.actors.getValue(PLAYER), MAGIC_MISSILE_ID, null, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `magic missile's darts sent at the weakest go first to the same goblin when it has not hidden`() {
+        // Given
+        val fight = theWizardBeforeTwoGoblins(hid = false)
+        val expected = GOBLIN
+
+        // When
+        val actual = fight.picksOf(fight.actors.getValue(PLAYER), MAGIC_MISSILE_ID, null, ARENA_RULEBOOK).first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blinded wizard's darts sent at the weakest choose no one`() {
+        // Given
+        val fight = theWizardBeforeTwoGoblins(hid = false, conditions = listOf(Condition.Blinded))
+        val expected = emptyList<ActorId>()
+
+        // When
+        val actual = fight.picksOf(fight.actors.getValue(PLAYER), MAGIC_MISSILE_ID, null, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scroll of magic missile's darts skip the goblin that hid`() {
+        // Given
+        val fight = theWizardBeforeTwoGoblins(hid = true)
+        val expected = listOf(GOBLIN_2, GOBLIN_2, GOBLIN_2)
+
+        // When
+        val actual = fight.scrollPicksOf(fight.actors.getValue(PLAYER), A_SCROLL, SCROLL_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
