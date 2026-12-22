@@ -238,6 +238,13 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** [hours] passed outside a fight, as the party went on to another scene: what lingers runs down by them. */
+    data class TimePassed(val hours: Int) : DndEvent {
+        init {
+            require(hours >= 1) { "Time passes an hour or more, not $hours" }
+        }
+    }
+
     /** The party's [rest] is over, [hours] after it began. */
     data class RestFinished(val rest: Rest, val hours: Int) : DndEvent {
         init {

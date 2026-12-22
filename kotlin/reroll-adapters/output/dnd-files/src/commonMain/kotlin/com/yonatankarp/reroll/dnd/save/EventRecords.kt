@@ -82,6 +82,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
         )
         is DndEvent.RestFinished -> Kinded("restFinished", fieldsOf("rest" to event.rest.name.stored, "hours" to event.hours.stored).fields)
+        is DndEvent.TimePassed -> Kinded("timePassed", fieldsOf("hours" to event.hours.stored).fields)
         is DndEvent.SurpriseSet -> Kinded("surpriseSet", fieldsOf("caught" to event.caught.name.stored).fields)
         is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
         is DndEvent.EnvironmentEntered -> Kinded("environmentEntered", fieldsOf("effects" to texts(event.effects)).fields)
@@ -221,6 +222,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
         },
         "restFinished" to { fields -> DndEvent.RestFinished(fields.value("rest", ::rest), fields.whole("hours")) },
+        "timePassed" to { fields -> DndEvent.TimePassed(fields.whole("hours")) },
         "surpriseSet" to { fields -> DndEvent.SurpriseSet(fields.value("caught", ::side)) },
         "goldSpent" to { fields -> DndEvent.GoldSpent(fields.coins("gold")) },
         "environmentEntered" to { fields -> DndEvent.EnvironmentEntered(fields.list("effects", Item.value(ContentId::parse))) },

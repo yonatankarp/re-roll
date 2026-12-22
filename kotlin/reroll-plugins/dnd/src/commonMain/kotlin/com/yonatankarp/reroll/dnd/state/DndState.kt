@@ -77,6 +77,7 @@ class DndState(
             Rest.Long -> copy(sinceLongRest = event.hours, actors = lingeredLess(event.hours))
             Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours), actors = lingeredLess(event.hours))
         }
+        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours))
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
             if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")

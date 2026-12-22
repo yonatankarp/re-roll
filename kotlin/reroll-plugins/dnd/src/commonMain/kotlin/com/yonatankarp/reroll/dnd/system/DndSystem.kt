@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -198,6 +199,14 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
+
+    // Going on to another scene takes about an hour, which runs down what lingers for hours.
+    override fun sceneEntered(state: DndState): List<DndEvent> =
+        if (state.actors.values.any { actor -> actor.effects.any { it.lingers is ActiveEffect.Lingers.Hours } }) {
+            listOf(DndEvent.TimePassed(1))
+        } else {
+            emptyList()
+        }
 
     /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
     override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)
