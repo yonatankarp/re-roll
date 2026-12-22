@@ -10052,7 +10052,8 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   divination, legend-lore; xanathars-guide ceremony; heroes-of-faerun death-armor; arcana-unleashed hindsight,
   invulnerability, iron-body.
 - Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
-  target; a spell attack that consumes its components; each caster's components counted apart.
+  target (`perTarget` stays told: create-undead's corpses are counted by its `retain` effect, which the rules don't
+  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell attack that consumes its components; each caster's components counted apart.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
