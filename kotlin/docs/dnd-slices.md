@@ -9803,6 +9803,16 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
     fighter's own turn its rerolled Opportunity Attack at a goblin since moved 15 feet off is lost, not sent to a second
     goblin beside it; the off-turn unmarked attack case renamed. `InspirationRerollTest`: the reroll of a missed
     Opportunity Attack is a marked `Reroll` from the same square.
+  - Mutation (`<scratchpad>/sA-fix/mutants.py`, `mutants.log`): 21 planted, each run alone, kills counted in 10 dnd
+    test classes and the save tests; a control passed before each round (the run was restarted once after an outside
+    kill). In `AttackRoll.kt` the moved test never, always, inverted; `AttackSteps.kt` and `MissedAttack.kt` the mark
+    or square dropped from the question, its answer or the rerolled roll; `FrameRecords.kt` and `ResumeRecords.kt`
+    each field unwritten, the mark always written, each read as absent. 19 killed. Two are equivalent: no square
+    counted as moved (a mover with no square stands 0 feet from every creature) and the moved test without the
+    `opportunity` gate (only an Opportunity Attack has a provoked-from square).
+  - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+  - Full check (`check --rerun-tasks --continue`) at b44ffe53: 11387 tests, 4 skipped, 0 failed (fresh result files
+    only; reroll-plugins:dnd 5071, dnd-files 1094, dnd-view 310).
 - Owed: the walk's Opportunity Attacks in the order the walk leaves each reach, and the walk going on from the pushed
   square (#332's Owed, above).
 
