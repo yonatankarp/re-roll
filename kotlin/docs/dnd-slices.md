@@ -9603,6 +9603,38 @@ change.
   - of #331's Owed items, the darts' is done here, and the pushed target's for a creature's own attacks; for
     Opportunity Attacks it stays Owed above. #331's player choice of a new target and lost-attack log line still apply.
 
+**#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
+session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
+(with the `SrdMonsters.avatarOfDeath` fixture); no engine, kernel, content-yaml, view, save, importer or TypeScript change.
+- Multiattack (SRD 5.2.1: a Multiattack makes the attacks its stat block names): a routine's step naming an attack the
+  rules leave out (an attack told for its kind, or one of another shape, M4 and M4b) is now skipped. Before, it was the
+  chosen attack again, so a monster could make an attack more often than printed. The chosen attack is always in its
+  own routine, so no routine is left empty. This supersedes M4b's "a Multiattack step naming it is the chosen attack
+  again" above. Tests: `MonsterMultiattackReadTest` (the Claw with a Fire Bolt left out is made once),
+  `MonsterShapesReadTest` (a Bite of another shape is skipped), `MonsterPrintedPlacesTest` (two Claws with a Bite left
+  out, not three; the Sting once, not twice).
+- `srd52:monster/avatar-of-death` (SRD 5.2.1, the Mysterious Deck's Skull card's Avatar of Death: Reaping Scythe
+  attacks equal to half the summoner's Proficiency Bonus, rounded up): `multiattack: 1` in place of 2, with a
+  `shortcut: summoned-count:` comment. Deliberate difference: once a turn whatever the summoner's bonus, weaker from
+  Proficiency Bonus 3 on, since no field counts attacks by the summoner's bonus. `SrdMonsters.avatarOfDeath` makes 1;
+  `ThreatDamageTest`'s avatar threat halves (23.94 to 11.97).
+- Map code `w`: refused as `UnknownCode` (`CODES` is `#.~htdx`). It played as open ground, where water was meant; no code
+  marks water, which the rules do not play. No shipped map uses it (2 `walls:` lists), nor any book map (149 at books
+  7f1283c8). `MapRowsTest` gains the refusal; `BattlemapsTest`'s 4 by 3 map writes `....` in place of `w...`.
+- Census: every monster's routines dumped from the reader (a temporary print in `MonsterFile.kt`, not committed) over
+  checkPack's whole read of the shipped plugins and books 7f1283c8, with the refill and with the skip: 1507 stat
+  blocks (332 srd52), 0 change, so no book or shipped monster's routine moves (the books had already cut the cases
+  this would reach). SmartPlayParityTest and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- Mutation (`<scratchpad>/s337-impl/mutate.py`, `mut.log`): 10 planted, each run alone, kills counted by the slice's
+  test classes in dnd-files and reroll-plugins:dnd, with a control passing: the refill restored, left-out steps kept,
+  only left-out steps kept, routines of left-out attacks kept, steps made distinct, only the first step kept; `w` known
+  again, `x` dropped, a space known; the avatar back at 2. 10 killed.
+- checkPack over the books (7f1283c8, a fresh copy beside the plugins): 0 issues, 22949 not played yet.
+- Full check (`check --rerun-tasks --continue`) on main f71c4835 with this change: 11362 tests, 4 skipped, 0 failed
+  (fresh result files only).
+- Owed: the avatar's attack count by the summoner's Proficiency Bonus, when a field counts attacks by a summoner's
+  numbers; water squares, when the rules play swimming.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
