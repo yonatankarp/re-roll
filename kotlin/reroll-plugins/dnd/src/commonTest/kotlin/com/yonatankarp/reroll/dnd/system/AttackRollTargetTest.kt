@@ -10,14 +10,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Who an attack roll is made at, and when none is made: a target already down is passed over for the attacker's
-// first foe in the Initiative order it may attack (standing, one its side knows of, and not its charmer); an attacker down or dead, or one outside a fight, makes none. A
-// creature with no square stands 0 feet from everyone. The goblin warrior's Scimitar (+4) from 5,4 unless the test
-// says otherwise.
+// first foe in the Initiative order it may attack (standing, one its side knows of, and not its charmer) and its action
+// reaches (AttackRetargetTest); an attacker down or dead, or one outside a fight, makes none. A creature with no square
+// stands 0 feet from everyone. The goblin warrior's Scimitar (+4) from 5,4 unless the test says otherwise, the fight
+// on the goblin's turn.
 
 private val PLAYER = ActorId.PLAYER
 
-/** An ally with no gear (Armor Class 11), behind the downed player from the goblin, so with half cover: 13. */
-private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, ally, 13, A_HIT)), listOf(15))
+/** An ally with no gear beside the goblin: Armor Class 11. */
+private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, ally, 11, A_HIT)), listOf(15))
 
 private val NOTHING = Attacked(emptyList(), emptyList())
 
@@ -31,7 +32,7 @@ class AttackRollTargetTest {
     fun `an attack at a downed player goes to its ally still standing`() {
         // Given
         val fight = anArena(
-            aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(20, 20),
+            aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(5, 3),
         )
         val expected = aHitOnTheAlly(ALLY)
 
@@ -47,18 +48,18 @@ class AttackRollTargetTest {
         // Given: the standing ally first in the order, between downed ones, and last after two downed ones
         val table = listOf(
             anArena(
-                anAlly() to Square(20, 20), aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5),
-                anAlly(ALLY_2) to Square(21, 21),
+                anAlly() to Square(5, 3), aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5),
+                anAlly(ALLY_2) to Square(4, 3),
+            ).onTurnOf(GOBLIN),
+            anArena(
+                aGoblin() to Square(5, 4), anAlly(ALLY_2, hp = 0) to Square(4, 3),
+                thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(5, 3),
+                anAlly(ALLY_3) to Square(6, 3),
             ),
             anArena(
-                aGoblin() to Square(5, 4), anAlly(ALLY_2, hp = 0) to Square(21, 21),
-                thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(20, 20),
-                anAlly(ALLY_3) to Square(22, 22),
-            ),
-            anArena(
-                aGoblin() to Square(5, 4), anAlly(ALLY_2, hp = 0) to Square(20, 20),
-                thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly(ALLY_3, hp = 0) to Square(22, 22),
-                anAlly() to Square(21, 21),
+                aGoblin() to Square(5, 4), anAlly(ALLY_2, hp = 0) to Square(4, 3),
+                thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly(ALLY_3, hp = 0) to Square(6, 3),
+                anAlly() to Square(5, 3),
             ),
         )
         val expected = table.map { aHitOnTheAlly(ALLY) }
@@ -75,8 +76,8 @@ class AttackRollTargetTest {
         // Given
         val charmed = aGoblin(effects = listOf(given(Condition.Charmed, by = ALLY)))
         val fight = anArena(
-            charmed to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(20, 20),
-            anAlly(ALLY_2) to Square(21, 21),
+            charmed to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(4, 3),
+            anAlly(ALLY_2) to Square(5, 3),
         )
         val expected = aHitOnTheAlly(ALLY_2)
 
@@ -122,7 +123,7 @@ class AttackRollTargetTest {
     fun `an ally standing outside the initiative order is not attacked instead`() {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5))
-            .withOutsider(anAlly(), Square(20, 20))
+            .withOutsider(anAlly(), Square(5, 3))
         val expected = NOTHING
 
         // When

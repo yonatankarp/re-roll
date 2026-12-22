@@ -225,7 +225,7 @@ class ShieldReactionTest {
         // Given
         val fight = anArena(
             aWizard(1) to Square(5, 9), aGoblin() to Square(5, 8), aCompanion(pregen = SRD_FIGHTER, hp = 0) to Square(6, 8),
-        )
+        ).onTurnOf(GOBLIN)
         val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
