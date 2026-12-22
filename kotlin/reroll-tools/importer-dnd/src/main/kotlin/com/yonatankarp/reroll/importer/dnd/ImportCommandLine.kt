@@ -34,6 +34,8 @@ import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
 import java.io.File
 
 /**
@@ -48,6 +50,7 @@ class ImportCommandLine(
     private val codec: PictureCodec = CwebpCodec(),
     private val checkPack: (books: File) -> List<String> = ::dndIssues,
     private val model: (server: String, allowRemote: Boolean) -> ModelClient = ::LlamaClient,
+    private val clock: () -> Long = System::nanoTime,
 ) {
     /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
     fun run(args: List<String>): Int {
@@ -61,7 +64,8 @@ class ImportCommandLine(
             ImportCommand.Split -> split(invocation)
             ImportCommand.Draft -> draft(invocation)
             ImportCommand.Glossary -> glossary(invocation)
-            ImportCommand.World, ImportCommand.Eval -> notPorted(invocation.command)
+            ImportCommand.Eval -> eval(invocation)
+            ImportCommand.World -> notPorted(invocation.command)
         }
     }
 
@@ -290,6 +294,68 @@ class ImportCommandLine(
         return 0
     }
 
+    // How well the model drafts a spell text: the spells the rules encode by hand and a sample of the others (every spell
+    // under `--all`) drafted by the model at `--server`, under `<output>/verified-drafts`, with no reviewed spell lent,
+    // and `<output>/report.md` comparing each spell encoded by hand with its draft, field by field.
+    private fun eval(invocation: Invocation): Int {
+        val options = invocation.options
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        val sample = (options["sample"] ?: "$EVAL_SAMPLE").toIntOrNull()?.takeIf { it >= 0 }
+        if (requires == null || sample == null) return usage()
+        val output = File(options["output"] ?: EVAL_OUTPUT)
+        val input = options["input"] ?: output.resolve("srd-spells.txt").path
+        val text = try {
+            File(input).readText()
+        } catch (_: java.io.IOException) {
+            err.appendLine("Can't read $input")
+            return 1
+        }
+        val rules = when (val read = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> read
+            is RulesRead.Unchosen -> return refused(read.issues)
+            is RulesRead.Refused -> return refused(read.issues)
+        }
+        val ids = rules.ids
+        val handEncoded = HAND_ENCODED.map { slug ->
+            val id = ContentId.parse("$requires:spell/$slug")
+            val spell = id?.let(rules::written) ?: return refused(listOf(Issue(requires.value, null, "no spell $requires:spell/$slug to compare with")))
+            slug to (OldSpellSchema.read(spell) ?: valueOf(spell))
+        }
+        val client = try {
+            model(checkNotNull(options["server"]), "allow-remote" in invocation.flags)
+        } catch (refused: IllegalArgumentException) {
+            err.appendLine(refused.message)
+            return 1
+        }
+        val split = splitSource(SpellImportKind, text)
+        val sampled = sampleOf(split.sources, sample, SeededDice(RngState.fromSeed(EVAL_SEED)))
+        val everything = "all" in invocation.flags
+        val selected = if (everything) split.sources.map { it.slug }.toSet() else (HAND_ENCODED + sampled).toSet()
+        val drafts = output.resolve("verified-drafts")
+        val started = clock()
+        val summary = try {
+            importSource(
+                SourceRequest(
+                    invocation.books, DndImportSystem(emptyList(), null), EVAL_PLUGIN, SPELLS, text, ids.map(ContentId::toString),
+                    contentOf = { null }, encodings = null, client = client,
+                    onProgress = { done, total -> out.appendLine("Entry $done of $total") },
+                    drafts = drafts, only = { it.slug in selected },
+                ),
+            )
+        } catch (failure: ModelFailure) {
+            err.appendLine(failure.message)
+            return 1
+        }
+        val seconds = (clock() - started) / NANOS_IN_A_SECOND
+        val draftOf = { slug: String ->
+            drafts.resolve("$EVAL_PLUGIN/$SPELLS/$slug.yaml").takeIf { it.isFile }?.let { readYamlValue(it.readText()) as? Value.Mapping }
+        }
+        val listed = if (everything) selected.toList() else sampled
+        writeWhole(output.resolve("report.md"), evalReport(EvalRun(split, summary, seconds, handEncoded, draftOf, listed)))
+        out.appendLine("Report: ${output.path}/report.md (${fixed(seconds, 0)}s)")
+        return 0
+    }
+
     // The encodings written ahead of time in [file], by slug: none where no file is named, refused where it cannot be
     // read, is not JSON or holds no map of slugs.
     private fun readEncodings(file: String?): Encodings {
@@ -390,11 +456,20 @@ private fun readRules(books: File, plugin: PluginId): RulesRead {
 // The content folders parse reads a page into.
 private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
 
+// Where an evaluation writes, the plugin its drafts are made for, how many spells it samples and the seed it samples
+// them by.
+private const val EVAL_OUTPUT = "out/import-eval"
+private const val EVAL_PLUGIN = "srd-eval"
+private const val EVAL_SAMPLE = 25
+private const val EVAL_SEED = "import-eval"
+private const val NANOS_IN_A_SECOND = 1e9
+
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 
 // The options each command may take, and the defaults of those that have one.
 private val OPTIONS = setOf(
     "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
+    "sample",
 )
 private val FLAGS = setOf("all", "allow-remote", "dry-run", "check", "show")
 private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
