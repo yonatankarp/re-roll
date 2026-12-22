@@ -37,13 +37,13 @@ private fun theGoblinProvoking(
     to: Square = Square(5, 2),
 ) =
     attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
-        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, GOBLIN)) } +
+        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, GOBLIN, opportunity = true, provokedFrom = Square(5, 4))) } +
         Next.Run(DndFrame.FinishMove(GOBLIN, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
 
-/** What the fighter's 5-foot walk to [to] gives once [attack], a foe and its action, is provoked. */
-private fun provokingTheFighter(to: Square, attack: Pair<ActorId, KnownAction.Id>) =
+/** What the fighter's 5-foot walk from [from] to [to] gives once [attack], a foe and its action, is provoked. */
+private fun provokingTheFighter(from: Square, to: Square, attack: Pair<ActorId, KnownAction.Id>) =
     listOf(Occurrence.Own(DndEvent.BudgetSpent(attack.first, Actor.Budget.Part.Reaction))) to listOf(
-        Next.Run(DndFrame.AttackRoll(attack.first, attack.second, PLAYER)), Next.Run(DndFrame.FinishMove(PLAYER, to, 5)),
+        Next.Run(DndFrame.AttackRoll(attack.first, attack.second, PLAYER, opportunity = true, provokedFrom = from)), Next.Run(DndFrame.FinishMove(PLAYER, to, 5)),
         Next.Run(DndFrame.CheckCombatEnd),
     )
 
@@ -176,7 +176,7 @@ class OpportunityAttackerTest {
     fun `stepping from 5 to 10 feet of a goblin with a shortbow, a scimitar and a glaive provokes the scimitar between`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aSpearGoblin() to Square(5, 4))
-        val expected = provokingTheFighter(Square(5, 6), GOBLIN to SCIMITAR_AFTER_A_SHORTBOW)
+        val expected = provokingTheFighter(Square(5, 5), Square(5, 6), GOBLIN to SCIMITAR_AFTER_A_SHORTBOW)
 
         // When
         val actual = fight.walking(PLAYER, Square(5, 6))
@@ -189,7 +189,7 @@ class OpportunityAttackerTest {
     fun `stepping from 10 to 15 feet of a goblin with a shortbow, a scimitar and a glaive provokes the glaive, last`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 6), aSpearGoblin() to Square(5, 4))
-        val expected = provokingTheFighter(Square(5, 7), GOBLIN to GLAIVE_LAST)
+        val expected = provokingTheFighter(Square(5, 6), Square(5, 7), GOBLIN to GLAIVE_LAST)
 
         // When
         val actual = fight.walking(PLAYER, Square(5, 7))

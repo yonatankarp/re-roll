@@ -11,9 +11,15 @@ import com.yonatankarp.reroll.dnd.sight.unseenInvisible
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** An Opportunity Attack a creature leaving [foe]'s reach gives it, made with its [action]. */
 internal class OpportunityAttack(val foe: Actor, val action: KnownAction.Id)
+
+/** [attack]'s roll at [mover], provoked from the square it stands on now, as it sets out. */
+internal fun DndState.rollOf(attack: OpportunityAttack, mover: ActorId): DndFrame.AttackRoll = DndFrame.AttackRoll(
+    attack.foe.id, attack.action, mover, opportunity = true, provokedFrom = combat?.placement?.positions?.get(mover),
+)
 
 /**
  * The Opportunity Attacks [mover] provokes taking [walk] from where it stands: from each foe, in the Initiative order,

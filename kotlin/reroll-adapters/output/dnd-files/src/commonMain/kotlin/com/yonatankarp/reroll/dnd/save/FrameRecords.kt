@@ -42,6 +42,7 @@ internal class FrameRecords(
         is DndFrame.AttackRoll -> kinded(
             "attackRoll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
+            "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
         is DndFrame.ApplyHit -> kinded(
             "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
@@ -157,7 +158,8 @@ internal class FrameRecords(
         "attackRoll" to { fields ->
             DndFrame.AttackRoll(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(),
+                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.truthOrNull("opportunity") ?: false,
+                fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "applyHit" to { fields ->

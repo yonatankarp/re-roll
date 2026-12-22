@@ -60,7 +60,9 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
      * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
-     * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first.
+     * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first. An
+     * [opportunity] attack is an Opportunity Attack [target] provoked, standing on [provokedFrom] (none for a creature
+     * with no square), where it stood as it set out: the walk's Opportunity Attacks come before it moves.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -69,6 +71,8 @@ sealed interface DndFrame : SystemFrame {
         val withoutModifier: Boolean = false,
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
+        val opportunity: Boolean = false,
+        val provokedFrom: Square? = null,
     ) : DndFrame
 
     /**

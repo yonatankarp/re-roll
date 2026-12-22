@@ -24,10 +24,10 @@ private val PLAYER = ActorId.PLAYER
 private fun DndState.walking(actor: ActorId, to: Square) =
     TACTIC_RULES.runFrame(DndFrame.Move(actor, to), this, noDice()).let { it.events to it.next }
 
-/** What a walk to [to] of [feet] gives once [attacks], each a foe and its action, are provoked from [mover]. */
-private fun provoking(mover: ActorId, to: Square, feet: Int, vararg attacks: Pair<ActorId, KnownAction.Id>) =
+/** What a walk to [to] of [feet] gives once [attacks], each a foe and its action, are provoked from [mover] on [from]. */
+private fun provoking(mover: ActorId, to: Square, feet: Int, vararg attacks: Pair<ActorId, KnownAction.Id>, from: Square = Square(5, 5)) =
     attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
-        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, mover)) } +
+        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, mover, opportunity = true, provokedFrom = from)) } +
         Next.Run(DndFrame.FinishMove(mover, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
 
 private fun theFighterBeside(goblin: Actor) = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), goblin to Square(5, 4))
@@ -233,7 +233,7 @@ class OpportunityAttackTest {
     fun `stepping from 10 to 15 feet of a goblin reaching 10 feet provokes it`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 6), aPikeGoblin() to Square(5, 4))
-        val expected = provoking(PLAYER, Square(5, 7), 5, GOBLIN to SCIMITAR)
+        val expected = provoking(PLAYER, Square(5, 7), 5, GOBLIN to SCIMITAR, from = Square(5, 6))
 
         // When
         val actual = fight.walking(PLAYER, Square(5, 7))
@@ -259,7 +259,7 @@ class OpportunityAttackTest {
     fun `stepping from 10 to 15 feet of a goblin with a scimitar and a glaive provokes the glaive`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 6), aGlaiveGoblin() to Square(5, 4))
-        val expected = provoking(PLAYER, Square(5, 7), 5, GOBLIN to GLAIVE)
+        val expected = provoking(PLAYER, Square(5, 7), 5, GOBLIN to GLAIVE, from = Square(5, 6))
 
         // When
         val actual = fight.walking(PLAYER, Square(5, 7))

@@ -135,6 +135,12 @@ private val LEAPING_FRAMES: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
 )
 
+/** An Opportunity Attack at a player provoked from its square, and one at a player with no square, since #331 and #334. */
+private val OPPORTUNITY_ATTACKS: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true, provokedFrom = Square(3, 6)),
+    DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -149,6 +155,6 @@ val EVERY_FRAME: List<DndFrame> =
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
-        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + OPPORTUNITY_ATTACKS
 
 

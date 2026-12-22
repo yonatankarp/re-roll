@@ -117,7 +117,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     ) ?: return SystemResult()
     return SystemResult(
         events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))) + attacks.map { reactionSpent(it) },
-        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, fleeing.id)) } +
+        next = attacks.map { Next.Run(rollOf(it, fleeing.id)) } +
             Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
     )
 }

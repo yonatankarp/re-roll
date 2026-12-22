@@ -12,10 +12,12 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A walk's Opportunity Attacks come before the mover sets out, in the Initiative order. When an earlier one's Push
-// moves the mover, a later one is made only if its attacker still has the mover within reach where it was pushed to.
-// The goblin on 5,4 walks north to 5,1 on its turn, leaving the reach of the fighter south of it on 5,5 and then of the
-// ally west of it on 4,4; a warhammer's Push sends it to 5,2, 10 feet from the ally. By MASTERY_RULES.
+// A walk's Opportunity Attacks come before the mover sets out, in the Initiative order, each provoked from the square
+// it sets out from. When an earlier one's Push moves the mover off that square out of the reach a later one's attacker
+// had it in, that one is lost unless its attacker still reaches the mover where it was pushed to; one whose attacker
+// the walk only comes within reach of later is made. The goblin on 5,4 walks north to 5,1 on its turn, leaving the
+// reach of the fighter south of it on 5,5 and then of the ally west of it on 4,4; a warhammer's Push sends it to 5,2,
+// 10 feet from the ally. By MASTERY_RULES.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -110,11 +112,10 @@ class OpportunityAttackPushTest {
     }
 
     @Test
-    fun `the warhammer's opportunity attack pushes the goblin and marks it pushed`() {
+    fun `the warhammer's opportunity attack pushes the goblin`() {
         // Given: the goblin's turn
         val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), aGoblin() to Square(5, 4)).onTurnOf(GOBLIN)
-        val expected = listOf(DndEvent.Moved(GOBLIN, Square(5, 2), 0), DndEvent.OncePerTurnUsed(GOBLIN, PUSHED))
-            .map { Occurrence.Own(it) } to emptyList<Next<DndFrame, DndResume>>()
+        val expected = listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, Square(5, 2), 0))) to emptyList<Next<DndFrame, DndResume>>()
 
         // When
         val actual = fight.masteryOfTheHit(swinging("warhammer"), 7)
@@ -124,7 +125,7 @@ class OpportunityAttackPushTest {
     }
 
     @Test
-    fun `the warhammer's opportunity attack at a goblin on the grid's edge pushes nothing and marks nothing`() {
+    fun `the warhammer's opportunity attack at a goblin on the grid's edge pushes nothing`() {
         // Given: the goblin's turn
         val fight = anArena(theFighterMastering("warhammer") to Square(5, 1), aGoblin() to Square(5, 0)).onTurnOf(GOBLIN)
         val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
@@ -145,6 +146,53 @@ class OpportunityAttackPushTest {
 
         // When
         val actual = fight.played(DndFrame.FleeFrom(GOBLIN, PLAYER), 18, 1, 1, 15, rules = MASTERY_RULES).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ally's opportunity attack is made at a goblin whose walk enters its reach from outside, though pushed out of it`() {
+        // Given: the ally on 2,3, 15 feet from the goblin and from 5,2; the goblin walks west to 0,4, through the
+        // ally's reach; the fighter's 18 hits, its damage dice 1s; the ally's 2 misses
+        val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 3), aGoblin() to Square(5, 4))
+            .onTurnOf(GOBLIN)
+        val expected = listOf(PLAYER, ALLY)
+
+        // When
+        val actual = fight.played(DndFrame.Move(GOBLIN, Square(0, 4)), 18, 1, 1, 2, rules = MASTERY_RULES).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a later walk the same turn through the ally's reach is attacked, the push on the first walk long done`() {
+        // Given: the goblin's walk north to 5,3 out of the fighter's reach, pushed to 5,2 by its 18 and 1s, then a
+        // walk from 5,3 west to 0,3 through the reach of the ally on 2,2; the ally's 2 misses
+        val walked = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 2), aGoblin() to Square(5, 4))
+            .onTurnOf(GOBLIN)
+            .played(DndFrame.Move(GOBLIN, Square(5, 3)), 18, 1, 1, rules = MASTERY_RULES).state
+        val expected = listOf(ALLY)
+
+        // When
+        val actual = walked.played(DndFrame.Move(GOBLIN, Square(0, 3)), 2, rules = MASTERY_RULES).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the walk's opportunity attacks are provoked from the square the goblin sets out from`() {
+        // Given
+        val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(4, 4), aGoblin() to Square(5, 4))
+            .onTurnOf(GOBLIN)
+        val expected = listOf(PLAYER, ALLY).map { Triple(it, true, Square(5, 4)) }
+
+        // When
+        val actual = MASTERY_RULES.runFrame(DndFrame.Move(GOBLIN, Square(5, 1)), fight, noDice()).next
+            .filterIsInstance<Next.Run<DndFrame>>().map { it.frame }.filterIsInstance<DndFrame.AttackRoll>()
+            .map { Triple(it.attacker, it.opportunity, it.provokedFrom) }
 
         // Then
         assertEquals(expected, actual)

@@ -254,6 +254,8 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +opportunity: Boolean
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean

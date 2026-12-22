@@ -15,8 +15,8 @@ import kotlin.test.assertEquals
 
 // Each attack checks its reach as it is made: on the attacker's own turn a target still standing that the action no
 // longer reaches (pushed away since the routine began, or behind Total Cover) is passed over for the first foe in the
-// Initiative order the action reaches, and with none the attack is lost. An Opportunity Attack (off the attacker's
-// turn, or on it with its Reaction spent) is made before the mover sets out and is not checked. The attacker's turn
+// Initiative order the action reaches, and with none the attack is lost. An Opportunity Attack, on the attacker's turn
+// or off it, is made before the mover sets out and is not checked while the mover stands where it provoked it. The attacker's turn
 // unless the test says otherwise; the fighter mastering a warhammer, a heavy crossbow or a glaive plays by MASTERY_RULES.
 
 private val PLAYER = ActorId.PLAYER
@@ -39,6 +39,11 @@ private fun DndState.fighterAttacking(action: KnownAction.Id, target: ActorId, v
 /** The fighter's hit with [action] on the goblin, its d20 an 18 and its damage dice (Savage Attacker's two) 1s, pushing it 10 feet. */
 private fun DndState.pushingTheGoblin(action: KnownAction.Id): DndState =
     played(DndFrame.AttackRoll(PLAYER, action, GOBLIN), 18, 1, 1, rules = MASTERY_RULES).state
+
+/** [attacker]'s Opportunity Attack with [action] at [mover], provoked from [from], on d20s showing [faces]: whom it went to. */
+private fun DndState.opportunityAttack(attacker: ActorId, action: KnownAction.Id, mover: ActorId, from: Square, vararg faces: Int): ActorId? =
+    ARENA_RULES.runFrame(DndFrame.AttackRoll(attacker, action, mover, opportunity = true, provokedFrom = from), this, ScriptedDice(faces.toList()))
+        .events.target()
 
 class AttackReachTest {
     @Test
@@ -155,24 +160,38 @@ class AttackReachTest {
     }
 
     @Test
-    fun `off the goblin's turn its attack at the player 10 feet off is still made, as a walk's opportunity attack comes before the walk`() {
+    fun `off the goblin's turn its opportunity attack at the player 10 feet off is still made, as a walk's opportunity attack comes before the walk`() {
         // Given: the player's turn, setting out from 10 feet off on a walk through the goblin's reach
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 6)).onTurnOf(PLAYER)
         val expected = PLAYER
 
         // When
-        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15).events.target()
+        val actual = fight.opportunityAttack(GOBLIN, SCIMITAR, PLAYER, Square(5, 6), 15)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on the fighter's own turn with its reaction spent its attack at a goblin 10 feet off is still made, as an opportunity attack`() {
+    fun `on the fighter's own turn its opportunity attack at a goblin 10 feet off is still made`() {
         // Given: the fighter's turn, its Reaction spent on the Opportunity Attack at a goblin its spell sends fleeing
         val fighter = thePlayer(SRD_FIGHTER).copy(budget = Actor.Budget(action = true, bonusAction = true, reaction = false))
         val fight = anArena(fighter to Square(5, 5), aGoblin() to Square(5, 3))
         val expected = GOBLIN
+
+        // When
+        val actual = fight.opportunityAttack(PLAYER, LONGSWORD, GOBLIN, Square(5, 3), 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the fighter's own turn with its reaction spent its own attack at a goblin 10 feet off is lost`() {
+        // Given: the fighter's turn, its Reaction spent earlier (Shield), the goblin 10 feet off and none nearer
+        val fighter = thePlayer(SRD_FIGHTER).copy(budget = Actor.Budget(action = true, bonusAction = true, reaction = false))
+        val fight = anArena(fighter to Square(5, 5), aGoblin() to Square(5, 3))
+        val expected = null
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 15).events.target()
@@ -191,6 +210,38 @@ class AttackReachTest {
         val actual = fight.played(DndFrame.Move(PLAYER, Square(7, 4)), 2).events
             .mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.RollReported)?.against as? DndEvent.RollReported.Against.Attack }
             .map { it.target }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `off the fighter's turn its reroll of an opportunity attack at a goblin 10 feet off is still made`() {
+        // Given: the goblin's turn, setting out from 10 feet off on a walk through the fighter's reach; a reroll's
+        // attack roll carries no mark of an Opportunity Attack
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 3)).onTurnOf(GOBLIN)
+        val expected = GOBLIN
+
+        // When
+        val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 15).events.target()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the glaive's opportunity attack at a goblin still where it provoked it is made though a wall stands between`() {
+        // Given: the goblin's turn, setting out from 3,2, 10 feet from the fighter on 1,2 across the wall down column 2;
+        // the attack comes as it leaves the fighter's reach later on its walk, not where it set out
+        val wall = List(30) { ".".repeat(30) }.marked('#', *(0..4).map { Square(2, it) }.toTypedArray())
+        val fight = anArena(theFighterMastering("glaive") to Square(1, 2), aGoblin() to Square(3, 2), terrain = terrainOf(wall))
+            .onTurnOf(GOBLIN)
+        val expected = GOBLIN
+
+        // When
+        val actual = MASTERY_RULES.runFrame(
+            DndFrame.AttackRoll(PLAYER, A_GLAIVE, GOBLIN, opportunity = true, provokedFrom = Square(3, 2)), fight, ScriptedDice(listOf(15, 1, 1)),
+        ).events.target()
 
         // Then
         assertEquals(expected, actual)

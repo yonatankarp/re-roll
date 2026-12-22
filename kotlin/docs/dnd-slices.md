@@ -9507,7 +9507,7 @@ change.
     the middle of a routine: a new resume in `system/` (as `MissedAttack`) holding the attacker, action, slot,
     `withoutModifier`, `leapt` and the foes in reach as options; its save record in dnd-files `ResumeRecords.kt` (with an
     `EveryResume` sample, an addition); its words and choice in dnd-view (`AskedWords.kt`, `Choices.kt`, `Cards.kt`).
-  - an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
+  - (done by the #331 and #334 follow-up below) an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
     `DndFrame.AttackRoll` (say `opportunity: Boolean = false`) set at its three call sites (`MoveSteps.moveStarted`,
     `TurnChoice.Flee`, `SpellSave.fledFrom`), with its key in dnd-files `FrameRecords.kt` and an `EveryFrame` sample (an
     addition); needs the owner's approval as a save change.
@@ -9711,8 +9711,77 @@ change.
 - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
 - Full check (`check --rerun-tasks --continue`) on #332's tip 8e70771d with this change: 11318 tests,
   4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5053, dnd-files 1094, dnd-view 310).
-- Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
-  from the pushed square (#332's Owed).
+- Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark (done by the #331
+  and #334 follow-up below); the walk going on from the pushed square (#332's Owed).
+
+**#331 and #334 follow-up: an Opportunity Attack marked on its frame, with the square it was provoked from (2026-12-22).**
+From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-from square). `system/DndFrame.kt`,
+`AttackRoll.kt`, `AttackSteps.kt`, `OpportunityAttacks.kt`, `MoveSteps.kt`, `TurnChoiceTaken.kt`, `SpellSave.kt`,
+`Mastery.kt`; dnd-files `FrameRecords.kt` (owner-approved save change); no engine, kernel, content-yaml or view change.
+- Rule (SRD 5.2.1 "Opportunity Attacks": a creature can make one when a creature it can see leaves its reach using its
+  action, Bonus Action, Reaction or one of its speeds, as one melee attack against the provoking creature, made right
+  before it leaves that reach; "Push": the hit pushes the creature 10 feet straight away, which is none of those, so a
+  push out of a foe's reach provokes nothing and takes the mover out of it before the walk leaves it): every
+  Opportunity Attack's frame now says so (`DndFrame.AttackRoll.opportunity`) and carries the square the mover stood on as
+  it provoked it (`provokedFrom`: the square it sets out from, as a walk's, a flight's and a forced flight's
+  Opportunity Attacks come before it moves; none for a mover with no square), set at the three places they are queued
+  (`moveStarted`, `TurnChoice.Flee`, `fledFrom`, through `rollOf`). As it is rolled, an Opportunity Attack:
+  - is made only at the creature that provoked it, never retargeted, and lost once that creature is down (#331);
+  - is lost when the mover stands off its provoked-from square (an earlier one's Push moved it) out of the attacker's
+    reach, having been within that reach on the provoked-from square: the push took it out of the reach before the walk
+    could leave it. An attacker that still reaches it where it was pushed makes its attack (a reach weapon at 10 feet).
+  - is made, unchecked, when the mover still stands where it provoked it, and when the attacker did not reach that
+    square: the walk enters the attacker's reach from outside, and it still goes on to its chosen square
+    (`FinishMove`) through that reach, so it still leaves it.
+- An attack that is not an Opportunity Attack and comes on the attacker's own turn is its own (#331's and #332's rule:
+  checked for reach, retargeted to the first foe in reach). Any other attack off its turn (a Heroic Inspiration reroll
+  of an Opportunity Attack, Cleave from one) is made at its standing target as it is, as before.
+- Before: an Opportunity Attack was told apart by the attacker's spent Reaction (`Actor.attacksOnItsTurn`, #331's
+  shortcut), so an attacker whose Reaction went earlier in its own turn (Shield) neither retargeted nor checked reach on
+  its own attacks (weaker); and a Push marked the mover `mastery:pushed` until its next turn, after which every
+  Opportunity Attack at it checked reach from where it stood (#334's shortcut): one whose walk entered the attacker's
+  reach from outside was lost (weaker), and a later walk the same turn was judged the same way. The mark, its
+  `PUSHED` name and `attacksOnItsTurn` are gone. A save holding a `mastery:pushed` mark still reads (named marks are
+  free text) and the mark now does nothing; it ends at the mover's next turn.
+- Kept as `shortcut:`s: a walk's Opportunity Attacks come in the Initiative order, not in the order the walk leaves
+  each reach, so a Push from one whose reach the walk leaves later can lose one it leaves earlier (weaker than printed),
+  and the pushed mover still goes on to its chosen square (#332's Owed walk from the pushed square). `DndFrame.Reroll`
+  carries no mark, so a Heroic Inspiration reroll of an Opportunity Attack made on the attacker's own turn (at a creature
+  its Dissonant Whispers sends fleeing) is taken for one of its own attacks and checks reach from where the mover
+  stands (weaker); upgrading it needs the same two fields on `Reroll` (a further save change, not approved).
+- Save changes (owner-approved 2026-12-22, additions only): `FrameRecords` writes `opportunity: true` only on an
+  Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
+  otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
+  provoked from 3,6, one with no square); `every-dnd-kind.json` gains their two `framePushed` entries after the leaping
+  frames, nothing else; the first golden (`every-dnd-kind-as-first-saved.json`) is byte-identical.
+- Tests: `OpportunityAttackPushTest` (12): its nine cases kept (the two mark cases now check the push alone), plus the
+  walk west to 0,4 that enters the ally's reach from outside, attacked by both though the warhammer pushed the goblin
+  15 feet from the ally (lost under the mark); a second walk the same turn, from 5,3 to 0,3 through the ally's reach,
+  attacked after the first walk's push (lost under the mark); and the walk's two Opportunity Attacks marked and
+  provoked from 5,4. `AttackRetargetTest` (15): an Opportunity Attack on the goblin's own turn at the downed player is
+  lost; on its own turn with its Reaction spent its attack at the downed player goes to the ally (lost under the
+  spent-Reaction test). `AttackReachTest` (12): on the fighter's own turn with its Reaction spent its own attack at a
+  goblin 10 feet off is lost (made under the spent-Reaction test), and its Opportunity Attack is made; the
+  off-the-turn case is now an Opportunity Attack; off its turn the fighter's reroll (no mark) at a goblin 10 feet off
+  is made; and the glaive's Opportunity Attack at a goblin still on 3,2, where it provoked it, is made though a wall
+  gives it Total Cover from 1,2 (the attack comes as it leaves the reach later on its walk). The frame lists of `OpportunityAttackTest`, `OpportunityAttackerTest`,
+  `OpportunityAttackPlayedTest`, `FleeTest`, `DraggedMoveTest`, `MoverUnseenTest` and `ShockingGraspTest` now carry the
+  mark and square (the player's with no square in `FleeTest`: none).
+- Mutation (`<scratchpad>/sA-impl/mutants.py`, `mutants.round1.log`, `mutants.log`): 30 planted, each run alone, kills
+  counted in 17 dnd test classes (the ones named above, `ScorchingRayRetargetTest`, `AttackRollTargetTest`,
+  `ShieldReactionTest`, `PushTest`, `DissonantWhispersOpportunityTest`, `ChromaticOrbLeapTest`, `CleaveTest`) and for
+  the save's mutants in `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest`, `EveryNameSavedTest`; a
+  control passed in both rounds. In `AttackRoll.kt` (the own-attack gate without the turn, without the mark, as the
+  spent-Reaction test, or-ed; an Opportunity Attack's reach never or always checked; other off-turn attacks checked;
+  the leap check always or never; an Opportunity Attack retargeted; the moved test dropped or inverted; the
+  provoked-from reach test dropped, strict, inverted, measured from the mover; no square counted as moved),
+  `AttackSteps.kt` (the mark or the square not passed on), `OpportunityAttacks.kt` (`rollOf` unmarked, with no square,
+  with the attacker's square), the three queues unmarked (`MoveSteps`, `TurnChoiceTaken`, `SpellSave`) and
+  `FrameRecords.kt` (each field not written, the mark always written, each read as absent). 29 killed. Round 1 left
+  three: other off-turn attacks checked and the moved test dropped, killed by the reroll and wall tests added for them;
+  no square counted as moved is equivalent: a mover with no square stands 0 feet from every creature, so the attacker
+  reaches it all the same.
+- Parity: (full check below).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
