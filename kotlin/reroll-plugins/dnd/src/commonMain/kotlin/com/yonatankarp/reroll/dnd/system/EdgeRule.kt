@@ -92,6 +92,19 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun estimate(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.likelyBeside
     },
 
+    /** The attacker's weapon is Heavy, and its Strength (melee) or Dexterity (ranged) score is under 13. */
+    TooHeavy(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean {
+            val abilities = roll.attacker.build?.abilities ?: return false
+            val weapon = when (val id = roll.action.id) {
+                is KnownAction.Id.Wielded -> roll.rulebook.weapon(id.weapon)
+                is KnownAction.Id.Thrown -> roll.rulebook.weapon(id.weapon)
+                is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
+            }
+            return weapon?.tooHeavyFor(abilities) == true
+        }
+    },
+
     /** The attacker is Grappled, and not by the target. */
     GrappledElsewhere(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.attacker.grappledAwayFrom(roll.target)
