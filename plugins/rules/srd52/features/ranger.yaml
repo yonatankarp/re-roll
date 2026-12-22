@@ -173,6 +173,8 @@
   name: Hunter’s Prey
   text: You gain one of the following feature options of your choice. Whenever you finish a Short or Long Rest, you can replace the chosen option with the other one. Colossus Slayer. Your tenacity can wear down even the most resilient foes. When you hit a creature with a weapon, the weapon deals an extra 1d8 damage to the target if it’s missing any of its Hit Points. You can deal this extra damage only once per turn. Horde Breaker. Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target, that is within the weapon’s range, and that you haven’t attacked this turn.
   automation: partial
+  # shortcut: not-attacked-this-turn: Horde Breaker's attack is left out, since no field keeps its creature to one not
+  # attacked this turn (weaker).
   variantSwap: shortRest
   variants:
     - id: colossus-slayer
@@ -185,27 +187,6 @@
           oncePerTurn: true
     - id: horde-breaker
       name: Horde Breaker
-      passives:
-        - kind: missReroll
-          with: weapon
-          oncePerTurn: true
-          onceKey: horde-breaker
-          ownTurn: true
-          newTarget: 5
-      activations:
-        - cost: []
-          oncePerTurn: horde-breaker
-          trigger:
-            afterHit: weapon
-            near: 5
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: automatic
-            effects:
-              - kind: weaponAttack
 - id: srd52:feature/defensive-tactics
   name: Defensive Tactics
   text: You gain one of the following feature options of your choice. Whenever you finish a Short or Long Rest, you can replace the chosen option with the other one. Escape the Horde. Opportunity Attacks have Disadvantage against you. Multiattack Defense. When a creature hits you with an attack roll, that creature has Disadvantage on all other attack rolls against you this turn.

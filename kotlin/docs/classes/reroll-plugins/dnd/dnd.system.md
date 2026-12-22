@@ -345,9 +345,6 @@ classDiagram
         <<data>>
         +target: ActorId
     }
-    class `DndFrame.Dart.Aimed.LowestHitPoints` {
-        <<data object>>
-    }
     class `DndFrame.EndTurn` {
         <<data object>>
     }
@@ -1481,7 +1478,6 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
-    `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.LowestHitPoints`
     `DndFrame` <|.. `DndFrame.AdvanceParty`
     `DndFrame` <|.. `DndFrame.AfterAction`
     `DndFrame` <|.. `DndFrame.AimingArea`

@@ -83,7 +83,7 @@ private fun Actor.freeCastChoices(spell: Spell, state: DndState, rulebook: Ruleb
  * The ways [this] creature can cast [spell], cast without an attack roll, with the part of its turn the spell spends
  * still left and, for a levelled spell, a slot it may spend: with the slot it would spend, then with each higher slot
  * left when that adds to it. For each slot, as many targets as it then has: darts all at each creature in reach, chosen
- * one by one, or each at the foe with the fewest Hit Points; one creature at each in reach; several creatures chosen
+ * one by one, or spread at the cast by its foes' Hit Points ([picksOf]); one creature at each in reach; several creatures chosen
  * one by one. None with no creature in reach.
  */
 private fun Actor.castChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
@@ -237,7 +237,6 @@ internal fun DndState.cast(
         aims.map { aim ->
             when (aim) {
                 is DndFrame.Dart.Aimed.At -> aim.target
-                DndFrame.Dart.Aimed.LowestHitPoints -> error("$spell strikes creatures chosen, not the weakest")
             }
         }
     }
@@ -455,7 +454,7 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 }
 
 /**
- * [frame]'s dart strikes: at the creature it was aimed at, or at the foe with the fewest Hit Points it was sent to find.
+ * [frame]'s dart strikes: at the creature it was aimed at, chosen as the spell was cast.
  * The darts strike together, so one at a creature an earlier dart dropped strikes it all the same and its damage past 0
  * Hit Points is lost: nothing is rolled or dealt, and it goes to no other creature. Its damage, that of the spell the
  * caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no foe left to find it strikes
@@ -465,8 +464,6 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     val caster = actors.getValue(frame.caster)
     val target = when (val aimed = frame.aimed) {
         is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown }
-        DndFrame.Dart.Aimed.LowestHitPoints ->
-            foesOf(caster, rulebook).filter { coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
     } ?: return emptyList()
     val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage

@@ -96,7 +96,6 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.AimingArea(PLAYER, MAGIC_MISSILE.id, null),
     DndFrame.CastInArea(PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, Square(6, 2)),
     DndFrame.Dart(PLAYER, MAGIC_MISSILE.id, DndFrame.Dart.Aimed.At(THE_GOBLIN)),
-    DndFrame.Dart(PLAYER, MAGIC_MISSILE.id, DndFrame.Dart.Aimed.LowestHitPoints),
     DndFrame.ConcentrationSave(PLAYER, Dc.of(10)),
     DndFrame.ChooseSomethingElse,
     DndFrame.AfterAction(PLAYER),
