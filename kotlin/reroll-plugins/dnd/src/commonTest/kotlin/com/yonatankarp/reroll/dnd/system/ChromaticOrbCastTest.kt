@@ -118,7 +118,7 @@ class ChromaticOrbCastTest {
         )
 
         // When
-        val actual = fight.played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 14, 1, 2, 3).events.filter {
+        val actual = fight.played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 14, 1, 2, 3, answering = BY_POLICY).events.filter {
             it is Occurrence.Told || it is Occurrence.Own && (it.event is DndEvent.RollReported || it.event is DndEvent.Damaged)
         }
 
