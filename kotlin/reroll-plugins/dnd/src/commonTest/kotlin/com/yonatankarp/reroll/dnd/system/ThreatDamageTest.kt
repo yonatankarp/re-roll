@@ -284,10 +284,10 @@ class ThreatDamageTest {
     }
 
     @Test
-    fun `the avatar of death, 30 to hit, still misses the fighter one time in twenty with each of its two scythes`() {
+    fun `the avatar of death, 30 to hit, still misses the fighter one time in twenty with its scythe`() {
         // Given
         val fight = theFighterFacing(aGoblin(AVATAR, statBlock = AVATAR_OF_DEATH) to Square(5, 15))
-        val expected = 23.94
+        val expected = 11.97
 
         // When
         val actual = fight.threatOf(AVATAR)

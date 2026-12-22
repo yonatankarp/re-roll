@@ -79,6 +79,14 @@ classDiagram
         +name: String
         +text: String
     }
+    class `EvalRun` {
+        +draftOf: Function1#lt;String, Value.Mapping?#gt;
+        +handEncoded: List#lt;Pair#lt;String, Value.Mapping#gt;#gt;
+        +listed: List#lt;String#gt;
+        +seconds: Double
+        +split: SplitSources#lt;out ImportSource#gt;
+        +summary: SourceSummary
+    }
     class `Granting` {
         +id: String
         +levels: List#lt;List#lt;String#gt;#gt;
@@ -258,6 +266,11 @@ classDiagram
         +doesSomething(resolution: Value.Mapping)* Boolean
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double)* Value.Mapping
         +spell(name: String)* Value.Mapping?
+    }
+    class `SpellShape` {
+        +differing(other: SpellShape) List#lt;String#gt;
+        +json() String
+        +of(activation: Value.Mapping?)$ SpellShape
     }
     class `SpellSource` {
         <<data>>

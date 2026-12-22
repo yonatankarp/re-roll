@@ -38,9 +38,6 @@ classDiagram
     class `Installed.HandedOver` {
         <<data object>>
     }
-    class `Installed.Tampered` {
-        <<data object>>
-    }
     class `Installer` {
         <<data>>
         +platform: Platform
@@ -53,8 +50,7 @@ classDiagram
         MAC_ARM64
         MAC_X64
         WINDOWS_X64
-        LINUX_X64_DEB
-        LINUX_X64_RPM
+        LINUX_X64
     }
     class `Update` {
         <<data>>
@@ -66,7 +62,6 @@ classDiagram
     `Checked` <|.. `Checked.UpToDate`
     `Installed` <|.. `Installed.Failed`
     `Installed` <|.. `Installed.HandedOver`
-    `Installed` <|.. `Installed.Tampered`
     `Checked.Ready` --> `Update` : update
     `Installer` --> `Platform` : platform
     `Update` --> `Installer` : installer

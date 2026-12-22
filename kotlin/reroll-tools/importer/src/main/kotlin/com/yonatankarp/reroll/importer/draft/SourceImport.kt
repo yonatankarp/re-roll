@@ -10,7 +10,7 @@ import java.io.File
  * A book's [text] to draft into [folder] of [plugin] under the [books] folder, by [system]: the [knownIds] of the rules
  * it requires, a reviewed entry by its id ([contentOf]), and the [encodings] written ahead of time, by slug, or null
  * where the [client]'s model is asked instead. Each source drafted is told to [onProgress] as a count of the sources
- * to draft.
+ * to draft. Only the sources [only] takes are drafted, each under [drafts]' `<plugin>/<folder>`.
  */
 class SourceRequest(
     val books: File,
@@ -23,10 +23,12 @@ class SourceRequest(
     val encodings: Map<String, Value>?,
     val client: ModelClient,
     val onProgress: (done: Int, total: Int) -> Unit,
+    val drafts: File = books.resolve("import"),
+    val only: (ImportSource) -> Boolean = { true },
 )
 
 /**
- * What drafting a book's text did: the sources it went through ([total]), the drafts [written] this run, of them
+ * What drafting a book's text did: the sources it went through ([total], those it was asked to draft), the drafts [written] this run, of them
  * those [encoded] (some [reused] from reviewed entries) and those [textOnly], those [skippedAlreadyDone] since their
  * text has not changed, and the names [unparsed], [invalid] and left out as [duplicates].
  */
@@ -43,8 +45,8 @@ data class SourceSummary(
 )
 
 /**
- * Drafts each source the system's import kind for the folder cuts from the text, under the books folder's
- * `import/<plugin>/<folder>`, with a `report.md` of what to look at. A source whose draft was made from the same text
+ * Drafts each source the system's import kind for the folder cuts from the text and the request takes, under the
+ * request's drafts folder's `<plugin>/<folder>` (the books folder's `import` unless named), with a `report.md` of what to look at. A source whose draft was made from the same text
  * is passed over, so a run stopped part way goes on where it stopped; each draft is written whole as it is made. A
  * reviewed entry of the rules with the same text lends its mechanics; an encoding written ahead of time is checked,
  * and one rejected is told in the draft's notes; where none are given, a model is asked for each source no reviewed
@@ -64,7 +66,8 @@ fun importSource(request: SourceRequest): SourceSummary {
 private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKind<S>): SourceSummary {
     val (plugin, folder) = request.plugin to request.folder
     val split = splitSource(kind, request.text)
-    val root = request.books.resolve("import/$plugin/$folder")
+    val selected = split.sources.filter(request.only)
+    val root = request.drafts.resolve("$plugin/$folder")
     val unparsed = mutableListOf<String>()
     val invalid = mutableListOf<String>()
     var written = 0
@@ -74,8 +77,8 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
     var skipped = 0
     val reportLines = mutableListOf<String>()
 
-    split.sources.forEachIndexed { index, source ->
-        request.onProgress(index + 1, split.sources.size)
+    selected.forEachIndexed { index, source ->
+        request.onProgress(index + 1, selected.size)
         val problem = source.problem
         if (problem != null) {
             unparsed += source.name
@@ -115,7 +118,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
     }
 
     val summary = SourceSummary(
-        split.sources.size, written, encoded, reused, textOnly, skipped, unparsed, invalid, split.duplicates,
+        selected.size, written, encoded, reused, textOnly, skipped, unparsed, invalid, split.duplicates,
     )
     writeWhole(root.resolve("report.md"), reportOf(plugin, folder, summary, reportLines))
     return summary

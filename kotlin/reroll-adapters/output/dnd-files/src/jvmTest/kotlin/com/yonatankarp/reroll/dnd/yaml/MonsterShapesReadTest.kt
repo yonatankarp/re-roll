@@ -68,10 +68,10 @@ class MonsterShapesReadTest {
     }
 
     @Test
-    fun `a multiattack naming an attack of another shape makes the chosen attack in its place`() {
+    fun `a multiattack naming an attack of another shape skips it`() {
         // Given
         val claw: KnownAction.Id = KnownAction.Id.Printed(0)
-        val expected = mapOf(claw to listOf(claw, claw))
+        val expected = mapOf(claw to listOf(claw))
 
         // When
         val actual = aMonsterWith(

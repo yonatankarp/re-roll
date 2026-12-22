@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.github.release
 
 import com.yonatankarp.reroll.application.port.input.update.Installer
 import com.yonatankarp.reroll.application.port.input.update.Platform
-import com.yonatankarp.reroll.application.port.output.Downloaded
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
 import org.junit.jupiter.api.Timeout
@@ -47,16 +46,12 @@ class GitHubReleasesTest {
             "long.json" to tooLong,
             "long.json.sig" to releaseKey.sign(tooLong),
             MSI to installerBytes,
-            "Re-roll-1.2.0-tampered.msi" to installerBytes.copyOf().also { it[0] = (it[0] + 1).toByte() },
-            "Re-roll-1.2.0-longer.msi" to installerBytes + byteArrayOf(0),
         ),
     )
-    private val installer = listed.copy(url = page.at("/download/$MSI").toString())
     private val releases = releasesAt("/latest/latest.json")
-    private val impatient = releasesAt("/latest/latest.json", idle = IDLE, longest = LONGEST)
 
-    private fun releasesAt(path: String, idle: Duration = PATIENT, longest: Duration = PATIENT) =
-        GitHubReleases(page.at(path), key, trusted = { it.host == "127.0.0.1" }, idle = idle, longest = longest)
+    private fun releasesAt(path: String, idle: Duration = PATIENT) =
+        GitHubReleases(page.at(path), key, trusted = { it.host == "127.0.0.1" }, idle = idle)
 
     private fun listingOf(version: String, padding: String = ""): ByteArray =
         """{"version": "$version", "platforms": {"windows-x86_64": {"url": "${listed.url}", "sha256": "${listed.sha256}",
@@ -152,74 +147,14 @@ class GitHubReleasesTest {
     }
 
     @Test
-    fun `an installer that is the one listed is given with its bytes`() {
+    fun `a releases page away from where the releases are is never fetched`() {
         // Given
-        val expected = installerBytes.toList()
+        val url = URI("http://localhost:${page.at("/").port}/download/latest.json")
+        val away = GitHubReleases(url, key, trusted = { it.host == "127.0.0.1" })
+        val expected = Latest.Failed("$COULD_NOT_READ$url isn't where the game's releases are")
 
         // When
-        val actual = releases.download(installer).listedBytes()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an installer whose bytes are not the ones listed is told as tampered`() {
-        // Given
-        val expected = Downloaded.Tampered
-
-        // When
-        val actual = releases.download(installer.copy(url = page.at("/download/Re-roll-1.2.0-tampered.msi").toString()))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an installer longer than its listed size is told as tampered`() {
-        // Given
-        val expected = Downloaded.Tampered
-
-        // When
-        val actual = releases.download(installer.copy(url = page.at("/download/Re-roll-1.2.0-longer.msi").toString()))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an installer that is not there is a failed download saying what it answered`() {
-        // Given
-        val url = page.at("/download/Re-roll-1.3.0-windows-x86_64.msi").toString()
-        val expected = Downloaded.Failed("$url couldn't be downloaded: answered 404")
-
-        // When
-        val actual = releases.download(installer.copy(url = url))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an installer url that is no address is a failed download and never an exception`() {
-        // Given
-        val expected = true
-
-        // When
-        val actual = releases.download(installer.copy(url = "https://exa mple.org/a.msi")) is Downloaded.Failed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `an installer away from where the releases are is never fetched`() {
-        // Given
-        val url = "http://localhost:${page.at("/").port}/download/$MSI"
-        val expected = Downloaded.Failed("$url couldn't be downloaded: $url isn't where the game's releases are")
-
-        // When
-        val actual = releases.download(installer.copy(url = url))
+        val actual = within { away.latest() }
 
         // Then
         assertEquals(expected, actual)
@@ -228,12 +163,11 @@ class GitHubReleasesTest {
     @Test
     fun `a redirect away from where the releases are is not followed`() {
         // Given
-        val url = page.at("/away/$MSI").toString()
-        val away = "http://localhost:${page.at("/").port}/download/$MSI"
-        val expected = Downloaded.Failed("$url couldn't be downloaded: $away isn't where the game's releases are")
+        val away = "http://localhost:${page.at("/").port}/download/latest.json"
+        val expected = Latest.Failed("$COULD_NOT_READ$away isn't where the game's releases are")
 
         // When
-        val actual = releases.download(installer.copy(url = url))
+        val actual = within { releasesAt("/away/latest.json").latest() }
 
         // Then
         assertEquals(expected, actual)
@@ -242,37 +176,22 @@ class GitHubReleasesTest {
     @Test
     fun `a line that never answers is given up once it has been quiet too long`() {
         // Given
-        val url = page.at("/silent/$MSI").toString()
         val expected = true
 
         // When
-        val actual = within { impatient.download(installer.copy(url = url)) }.let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
+        val actual = within { releasesAt("/silent/latest.json", idle = IDLE).latest() }.let { it is Latest.Failed && it.said.startsWith(COULD_NOT_READ) }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a download that stalls after its first bytes is given up once it has been quiet too long`() {
+    fun `a reading that stalls after its first bytes is given up`() {
         // Given
-        val url = page.at("/stalling/$MSI").toString()
-        val expected = Downloaded.Failed("$url couldn't be downloaded: stalled")
+        val expected = true
 
         // When
-        val actual = within { impatient.download(installer.copy(url = url)) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a download that trickles on past the longest a download may take is given up`() {
-        // Given
-        val url = page.at("/trickling/$MSI").toString()
-        val expected = Downloaded.Failed("$url couldn't be downloaded: took too long")
-
-        // When
-        val actual = within { impatient.download(installer.copy(url = url)) }
+        val actual = within { releasesAt("/stalling/latest.json", idle = IDLE).latest() }.let { it is Latest.Failed && it.said.startsWith(COULD_NOT_READ) }
 
         // Then
         assertEquals(expected, actual)
@@ -281,11 +200,10 @@ class GitHubReleasesTest {
     @Test
     fun `a line that redirects without end is given up after a few hops`() {
         // Given
-        val url = page.at("/looping/$MSI").toString()
-        val expected = Downloaded.Failed("$url couldn't be downloaded: was redirected more than 5 times")
+        val expected = Latest.Failed("${COULD_NOT_READ}was redirected more than 5 times")
 
         // When
-        val actual = within { releases.download(installer.copy(url = url)) }
+        val actual = within { releasesAt("/looping/latest.json").latest() }
 
         // Then
         assertEquals(expected, actual)
@@ -294,52 +212,47 @@ class GitHubReleasesTest {
     @Test
     fun `a redirect to a line that never answers is given up within what is left of the deadline`() {
         // Given
-        val url = page.at("/delayed/$MSI").toString()
-        val hasty = releasesAt("/latest/latest.json", idle = Duration.ofSeconds(4), longest = Duration.ofSeconds(2))
         val expected = true
 
         // When
-        val actual = within(seconds = 3) { hasty.download(installer.copy(url = url)) }
-            .let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
+        val actual = within(seconds = 3) { releasesAt("/delayed/latest.json", idle = Duration.ofSeconds(2)).latest() }.let { it is Latest.Failed && it.said.startsWith(COULD_NOT_READ) }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a latest json that trickles is given up within the wait for latest json and not an installer's`() {
+    fun `a latest json that trickles is given up once it has taken too long`() {
         // Given
-        val trickling = releasesAt("/trickling/latest.json", idle = IDLE, longest = Duration.ofMinutes(10))
-        val expected = Latest.Failed("latest.json couldn't be read: took too long")
+        val expected = Latest.Failed("${COULD_NOT_READ}took too long")
 
         // When
-        val actual = within { trickling.latest() }
+        val actual = within { releasesAt("/trickling/latest.json", idle = IDLE).latest() }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an installer that never ends is refused once it is longer than listed and not read on`() {
+    fun `a latest json that never ends is refused once it is too long and not read on`() {
         // Given
-        val url = page.at("/endless/$MSI").toString()
-        val expected = Downloaded.Tampered
+        val expected = Latest.Failed("${COULD_NOT_READ}was larger than $LISTING_LIMIT bytes")
 
         // When
-        val actual = within { releases.download(installer.copy(url = url)) }
+        val actual = within { releasesAt("/endless/latest.json").latest() }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a download given up is let go of so the line stops sending`() {
+    fun `a reading given up is let go of so the line stops sending`() {
         // Given
-        val url = page.at("/trickling/$MSI").toString()
+        val trickling = releasesAt("/trickling/latest.json", idle = IDLE)
         val expected = true
 
         // When
-        impatient.download(installer.copy(url = url))
+        trickling.latest()
         val actual = page.abandoned.await(WITHIN_SECONDS, TimeUnit.SECONDS)
 
         // Then
@@ -347,19 +260,18 @@ class GitHubReleasesTest {
     }
 
     @Test
-    fun `a download whose thread is interrupted stops waiting at once`() {
+    fun `a reading whose thread is interrupted stops waiting at once`() {
         // Given
-        val url = page.at("/stalling/$MSI").toString()
-        val patient = releasesAt("/latest/latest.json", idle = Duration.ofMinutes(5), longest = Duration.ofMinutes(5))
-        val downloaded = AtomicReference<Downloaded>()
-        val downloading = Thread { downloaded.set(patient.download(installer.copy(url = url))) }.apply { start() }
+        val patient = releasesAt("/stalling/latest.json", idle = Duration.ofMinutes(5))
+        val read = AtomicReference<Latest>()
+        val reading = Thread { read.set(patient.latest()) }.apply { start() }
         val stalled = page.stalled.await(WITHIN_SECONDS, TimeUnit.SECONDS)
         val expected = true to true
 
         // When
-        downloading.interrupt()
-        downloading.join(TimeUnit.SECONDS.toMillis(WITHIN_SECONDS))
-        val actual = stalled to (downloaded.get() is Downloaded.Failed)
+        reading.interrupt()
+        reading.join(TimeUnit.SECONDS.toMillis(WITHIN_SECONDS))
+        val actual = stalled to (read.get() is Latest.Failed)
 
         // Then
         assertEquals(expected, actual)
@@ -390,12 +302,6 @@ class GitHubReleasesTest {
 // What a line that goes wrong comes to, waited for no longer than a test may take, so one that hangs fails.
 private fun <T> within(seconds: Long = WITHIN_SECONDS, work: () -> T): T = CompletableFuture.supplyAsync(work).get(seconds, TimeUnit.SECONDS)
 
-// The bytes of a download that was the installer listed; any other is the test's failure.
-private fun Downloaded.listedBytes(): List<Byte> = when (this) {
-    is Downloaded.Signed -> bytes.toList()
-    Downloaded.Tampered, is Downloaded.Failed -> error("Not the one listed: $this")
-}
-
 private const val MSI = "Re-roll-1.2.0-windows-x86_64.msi"
 private const val INSTALLER_SIZE = 100_000
 private const val LISTING_LIMIT = 64 * 1024
@@ -405,4 +311,3 @@ private const val WITHIN_SECONDS = 20L
 private val IDLE: Duration = Duration.ofSeconds(5)
 // What a line that answers is given: a busy Windows runner once took over 5 seconds to answer, and latest()'s two waits fit in the test's 60.
 private val PATIENT: Duration = Duration.ofSeconds(25)
-private val LONGEST: Duration = Duration.ofSeconds(10)

@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.application.port.input.update.Installed
-import com.yonatankarp.reroll.ui.fixtures.INSTALL
+import com.yonatankarp.reroll.ui.fixtures.DOWNLOAD
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
@@ -34,7 +34,7 @@ import kotlin.test.Test
 
 /**
  * The update to 1.2.0 as pictures over the shelf, at a desktop's 1280 by 800 and a phone's 400 by 860: offered, its
- * installer being fetched, and refused as tampered. Each is compared with its committed picture when CI verifies; the
+ * installer being fetched, and whose page could not be opened. Each is compared with its committed picture when CI verifies; the
  * pictures are made on Linux by CI only, since fonts render differently on each system.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -66,7 +66,7 @@ class UpdatePicturesTest {
     }
 
     private fun ComposeUiTest.installing(then: String) {
-        onAllNodesWithText(INSTALL).onFirst().performClick()
+        onAllNodesWithText(DOWNLOAD).onFirst().performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(then) }
     }
 
@@ -125,13 +125,13 @@ class UpdatePicturesTest {
     }
 
     @Test
-    fun `an update refused as tampered on a desktop`() = inADesktopWindow {
+    fun `an update whose page could not be opened on a desktop`() = inADesktopWindow {
         // Given
-        anUpdateOffered(WatchedInstalls(Installed.Tampered))
+        anUpdateOffered(WatchedInstalls(Installed.Failed("xdg-open was not found")))
         val expected = "update-refused-desktop"
 
         // When
-        installing(then = "The update couldn't be installed.")
+        installing(then = "The download page couldn't be opened.")
         val actual = window()
 
         // Then
@@ -139,13 +139,13 @@ class UpdatePicturesTest {
     }
 
     @Test
-    fun `an update refused as tampered on a phone`() = onAPhone {
+    fun `an update whose page could not be opened on a phone`() = onAPhone {
         // Given
-        anUpdateOffered(WatchedInstalls(Installed.Tampered))
+        anUpdateOffered(WatchedInstalls(Installed.Failed("xdg-open was not found")))
         val expected = "update-refused-phone"
 
         // When
-        installing(then = "The update couldn't be installed.")
+        installing(then = "The download page couldn't be opened.")
         val actual = window()
 
         // Then

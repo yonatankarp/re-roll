@@ -1,0 +1,91 @@
+Bless
+Level 1 Enchantment (Cleric)
+Casting Time: Action
+Range: 30 feet
+Components: V, S
+Duration: Instantaneous
+Up to three creatures you choose regain 1d4 Hit Points.
+Ember Dart
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A dart of embers flies at a creature, which makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much on a success.
+Cure Wounds
+Level 1 Abjuration (Cleric)
+Casting Time: Action
+Range: Touch
+Components: V, S
+Duration: Instantaneous
+A creature you touch regains 2d8 Hit Points plus your spellcasting ability modifier.
+Fire Bolt
+Evocation Cantrip (Wizard)
+Casting Time: Action
+Range: 120 feet
+Components: V, S
+Duration: Instantaneous
+Make a ranged spell attack against a creature. On a hit, it takes 1d10 Fire damage.
+Glow Mote
+Level 1 Illusion (Wizard)
+Casting Time: Action
+Range: 30 feet
+Components: V
+Duration: 1 hour
+A mote of light hovers
+above a creature you choose.
+Fireball
+Level 3 Evocation (Wizard)
+Casting Time: Action
+Range: 150 feet
+Components: V, S, M (a bead)
+Duration: Instantaneous
+Each creature in a 20-foot-radius Sphere makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much on a success.
+Broken Spell
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Components: V
+Duration: Instantaneous
+A spell with no range.
+Healing Word
+Level 1 Abjuration (Cleric)
+Casting Time: Bonus Action
+Range: 60 feet
+Components: V
+Duration: Instantaneous
+A creature you can see regains 2d4 Hit Points.
+Warding Word
+Level 3 Abjuration (Wizard)
+Casting Time: Reaction, which you take when you see a creature cast a spell
+Range: 60 feet
+Components: S
+Duration: Instantaneous
+The creature makes a Constitution saving throw, taking 3d8 Psychic damage on a failed save.
+Magic Missile
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 120 feet
+Components: V, S
+Duration: Instantaneous
+A dart strikes a creature, dealing 1d4 Force damage plus your spellcasting ability modifier.
+Sacred Flame
+Evocation Cantrip (Cleric)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A creature makes a Dexterity saving throw, taking 1d8 Radiant damage on a failed save.
+Swift Mend
+Level 1 Abjuration (Cleric)
+Casting Time: Bonus Action
+Range: 60 feet
+Components: V
+Duration: Instantaneous
+A creature you can see regains Hit Points equal to 1d4 plus your spellcasting ability modifier.
+Ember Dart
+Level 1 Evocation (Wizard)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A second dart of embers.
