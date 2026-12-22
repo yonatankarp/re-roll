@@ -8695,6 +8695,12 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
 - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 11392 tests, 0 failed, 4 skipped.
   No shipped plugin holds a dungeon feature, so `SmartPlayParityTest` and `DndBlackBoxPartsTest` pin the same seeds.
   Check-pack over the books (not run here): the dmg locked door's `check.tool` told line goes.
+- Validation (2026-12-22): 21 planted defects, 14 killed by the tests above; five more killed by tests added
+  (`ToolCheckTest`: expertise kept doubled beside the tool, exhaustion on a tool check, the background's tool beside
+  the class's, the missing tool's fold changing nothing; `DungeonFeaturesTest`: a paired skill keeps the tool). One
+  equivalent (`toolKey` without `trim`), one left (`Origins` taking the last same-named tool, unchanged behaviour).
+  No item in srd52 or the books' equipment that is not a tool has a tool's name, so `sameTool`'s shortcut matches
+  nothing more than the oracle today.
 
 **D42a (#311): time, lingering effects and diseases: not built, owner's approval needed (2026-12-22).** Each part
 needs a save change, so the slice stops before it as #311 says: `TimePassed` is an event (`DndEvent.TimePassed(hours)`,

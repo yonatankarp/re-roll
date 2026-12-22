@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregenAsCriminal
 import com.yonatankarp.reroll.dnd.character.fighterPregenAsThief
 import com.yonatankarp.reroll.dnd.character.roguePregenAsSoldier
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
@@ -30,6 +31,9 @@ private val LOCKED_DOOR = requireNotNull(ContentId.parse("test:dungeon-feature/l
 private val STIFF_LOCK = requireNotNull(ContentId.parse("test:dungeon-feature/stiff-lock"))
 private val WARDED_LOCK = requireNotNull(ContentId.parse("test:dungeon-feature/warded-lock"))
 private val ODD_LOCK = requireNotNull(ContentId.parse("test:dungeon-feature/odd-lock"))
+private val TRAPPED_LOCK = requireNotNull(ContentId.parse("test:dungeon-feature/trapped-lock"))
+private val RIGGED_DICE = requireNotNull(ContentId.parse("test:dungeon-feature/rigged-dice"))
+private val GAMING_SET = srdItem("gaming-set")
 private val UNHEARD_OF_TOOLS = requireNotNull(ContentId.parse("test:item/unheard-of"))
 private val OTHER_THIEVES_TOOLS = requireNotNull(ContentId.parse("test:item/thieves-tools"))
 
@@ -49,6 +53,8 @@ private val RULES_WITH_LOCKS = DndSystem(
                 STIFF_LOCK to FeatureCheck.OfAbility(Ability.Dexterity, SrdItems.thievesTools),
                 WARDED_LOCK to FeatureCheck.WithSkill(Skill.Arcana, SrdItems.thievesTools),
                 ODD_LOCK to FeatureCheck.OfAbility(Ability.Dexterity, UNHEARD_OF_TOOLS),
+                TRAPPED_LOCK to FeatureCheck.WithSkill(Skill.Perception, SrdItems.thievesTools),
+                RIGGED_DICE to FeatureCheck.OfAbility(Ability.Wisdom, GAMING_SET),
             ),
         )
     ) {
@@ -270,6 +276,60 @@ class ToolCheckTest {
 
         // When
         val actual = pickedOn(rogue, STIFF_LOCK, 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rogue's expertise with the skill is kept doubled beside its tools at advantage`() {
+        // Given
+        val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
+        val perception = DndCheck.OfSkill(Skill.Perception, Dc.of(15))
+        val expected = Checked(SUCCESS, listOf(rolled(perception, natural = 12, total = 18)), listOf(d20(3), d20(12)))
+
+        // When
+        val actual = pickedOn(rogue, TRAPPED_LOCK, 3, 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `exhaustion lowers a check made with tools as any other`() {
+        // Given
+        val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS).withPlayer { it.copy(exhaustion = Actor.Exhaustion.of(1)) }
+        val expected = Checked(SUCCESS, listOf(rolled(DEXTERITY, natural = 12, total = 15)), listOf(d20(12)))
+
+        // When
+        val actual = pickedOn(rogue, STIFF_LOCK, 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rogue with a soldier's past is proficient with its background's tool beside its class's`() {
+        // Given
+        val rogue = carrying(ROGUE_FROM_THE_ARMY, GAMING_SET)
+        val wisdom = DndCheck.OfAbility(Ability.Wisdom, Dc.of(15))
+        val expected = Checked(SUCCESS, listOf(rolled(wisdom, natural = 12, total = 16)), listOf(d20(12)))
+
+        // When
+        val actual = pickedOn(rogue, RIGGED_DICE, 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a missing tool told changes nothing of the run`() {
+        // Given
+        val rogue = carrying(SRD_ROGUE, SrdItems.shortsword)
+        val expected = rogue.actors
+
+        // When
+        val actual = rogue.apply(DndEvent.ToolMissing(ActorId.PLAYER, SrdItems.thievesTools)).actors
 
         // Then
         assertEquals(expected, actual)
