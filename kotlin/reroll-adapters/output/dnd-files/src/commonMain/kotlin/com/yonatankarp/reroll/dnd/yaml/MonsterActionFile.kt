@@ -32,10 +32,11 @@ private const val LOWEST_RECHARGE = 2
  * does is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
  * at a time; one that may soften it, and does not play, is told by its kind and leaves the action out, which would
  * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
- * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
+ * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
+ * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
+internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
@@ -43,6 +44,12 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
     notPlayed("rolled")
+    if (setOffByDamage(written("activation"))) {
+        val rampage = required("activation", RAMPAGE_ACTIVATION)
+        if (recharge != null) tellAt("recharge", "recharge")
+        val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
+        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
+    }
     val attack = required("activation", ATTACK_ACTIVATION)
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = when {
@@ -58,9 +65,15 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
-        plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction)
+        PrintedRead(
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction),
+            rampage = null,
+        )
     }
 }
+
+/** A printed action as read: what it plays as at its place, and the [rampage] it is where it is one that plays. */
+internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?)
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
@@ -302,7 +315,7 @@ private fun Yaml?.says(word: String): Boolean = when (this) {
 }
 
 // How many parts are written in a list, or none where it is no list.
-private fun partsOf(written: Yaml?): Int = when (written) {
+internal fun partsOf(written: Yaml?): Int = when (written) {
     is Yaml.Sequence -> written.items.size
     null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> 0
 }

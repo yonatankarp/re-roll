@@ -11413,9 +11413,20 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage (a Rend after damaging an already Bloodied creature and a half-Speed
-    # move) is left out (weaker): no field sets it off by damage, and a Rend at any Bloodied creature after the
-    # action would play when the action missed or only now Bloodied its target (stronger).
+    - name: Rampage
+      perDay: 1
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:rampage
+        trigger:
+          afterDamage: alreadyBloodied
+        targeting:
+          self: true
+        resolution:
+          kind: rampage
+          move: halfSpeed
+          makes: Rend
   passives: []
   text: |-
     Medium Fiend, Chaotic Evil
@@ -33738,9 +33749,20 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage (a Bite after damaging an already Bloodied creature and a half-Speed
-    # move) is left out (weaker): no field sets it off by damage, and a Bite at any Bloodied creature after the
-    # action would play when the action missed or only now Bloodied its target (stronger).
+    - name: Rampage
+      perDay: 1
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:rampage
+        trigger:
+          afterDamage: alreadyBloodied
+        targeting:
+          self: true
+        resolution:
+          kind: rampage
+          move: halfSpeed
+          makes: Bite
   passives: []
   text: |-
     Large Beast, Unaligned

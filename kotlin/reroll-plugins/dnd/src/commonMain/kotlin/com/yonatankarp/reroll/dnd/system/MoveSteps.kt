@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -43,11 +44,19 @@ internal fun moveStarted(frame: DndFrame.Move, state: DndState, rulebook: Rulebo
     val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
         "${frame.actor.value} can't reach ${frame.to}"
     }
-    val attacks = state.provokedByWalking(mover, walk, rulebook)
+    return state.walked(mover, walk, walk.reach.feet, rulebook)
+}
+
+/**
+ * [mover] sets out on [walk], spending [feet] of its movement: the Opportunity Attacks it provokes come before the
+ * walk, so one that drops it stops it where it stood, then a look at the fight.
+ */
+internal fun DndState.walked(mover: Actor, walk: Walk, feet: Int, rulebook: Rulebook): Stepped {
+    val attacks = provokedByWalking(mover, walk, rulebook)
     return SystemResult(
         events = attacks.map { reactionSpent(it) },
-        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
-            Next.Run(DndFrame.FinishMove(frame.actor, frame.to, walk.reach.feet, walk.dragged)) +
+        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, mover.id)) } +
+            Next.Run(DndFrame.FinishMove(mover.id, walk.reach.square, feet, walk.dragged)) +
             Next.Run(DndFrame.CheckCombatEnd),
     )
 }

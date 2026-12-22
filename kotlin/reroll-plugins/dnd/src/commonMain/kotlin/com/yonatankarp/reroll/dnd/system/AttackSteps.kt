@@ -102,7 +102,7 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
 
 /**
  * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then the attack leaping
- * on where it does, then a look at the fight.
+ * on where it does, then the attacker's Rampage where the hit sets it off ([rampaged]), then a look at the fight.
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val struck = state.hit(
@@ -120,7 +120,8 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     // Keeping Concentration through the hit comes before the hit's mastery.
     val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt))) else emptyList()
-    return SystemResult(events = dealt, next = kept + mastery + leap + Next.Run(DndFrame.CheckCombatEnd))
+    val rampage = state.rampaged(frame.attacker, frame.target, dealt, rulebook)
+    return SystemResult(events = dealt + rampage.events, next = kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /**

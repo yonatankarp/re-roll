@@ -25,7 +25,8 @@ import kotlin.jvm.JvmInline
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
- * it is immune to ([conditionImmunities]). Each printed action keeps its place, one the rules leave out ([Told]) as
+ * it is immune to ([conditionImmunities]), and the [rampage] its Bonus Action makes after it damages a creature already
+ * Bloodied, where it prints one. Each printed action keeps its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -44,6 +45,7 @@ class Monster(
     val creatureType: CreatureType?,
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
+    val rampage: Rampage? = null,
 ) {
     private val printed: List<Printed> = printed.toList()
 
@@ -59,6 +61,9 @@ class Monster(
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
+        require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
+            "A Rampage makes an attack the stat block plays every turn"
+        }
     }
 
     /**
