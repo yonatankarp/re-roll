@@ -154,6 +154,14 @@ sealed interface DndEffect : SystemEffect {
         override fun toString(): String = "Environment(effects=$effects, hours=$hours, minutes=$minutes)"
     }
 
+    /** The party's living characters, or the player's alone ([who]), are exposed to [disease]. */
+    data class Contagion(val disease: ContentId, val who: Who) : DndEffect {
+        override val references: List<ContentId> get() = listOf(disease)
+
+        /** Whom an exposure reaches. */
+        enum class Who { Player, Party }
+    }
+
     /** The player's character gains the character [option], as a supernatural gift. */
     data class GrantOption(val option: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(option)

@@ -58,6 +58,9 @@ data class ActiveEffect(
                 require(hours >= 1) { "An effect lingers an hour or more, not $hours" }
             }
         }
+
+        /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
+        data object UntilCured : Lingers
     }
 
     /** What it changes about the creature, when it [What.Changes] it. */
@@ -90,8 +93,8 @@ data class ActiveEffect(
         override fun toString(): String = name
 
         /**
-         * What it came from, read from how its name is written: a tactic or a weapon's mastery by its word, a spell or a
-         * feature by its content (without the use or the free cast its name adds), or nothing the content names.
+         * What it came from, read from how its name is written: a tactic or a weapon's mastery by its word, a spell, a
+         * feature or a disease by its content (without the use or the free cast its name adds), or nothing the content names.
          */
         val origin: Origin
             get() {
@@ -133,15 +136,19 @@ data class ActiveEffect(
             /** What taking the tactic [word] names leaves, as "help" or "bonus-dash". */
             fun ofTactic(word: String): Source = of("$TACTIC$word")
 
+            /** What the symptoms of [disease] leave. */
+            fun ofDisease(disease: ContentId): Source = of("$DISEASE$disease")
+
             /** What a hit with a weapon's [mastery] leaves. */
             fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
 
             private const val SPELL = "spell:"
             private const val FEATURE = "feature:"
+            private const val DISEASE = "disease:"
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
-            private val KIND = Regex("^($SPELL|$FEATURE)")
+            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE)")
             private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }

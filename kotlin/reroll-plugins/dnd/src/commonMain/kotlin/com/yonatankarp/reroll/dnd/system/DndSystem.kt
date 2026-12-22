@@ -169,7 +169,7 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.GearWhileResting ->
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
         DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
+        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, state, rulebook, dice))
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -190,6 +190,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
+        is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))

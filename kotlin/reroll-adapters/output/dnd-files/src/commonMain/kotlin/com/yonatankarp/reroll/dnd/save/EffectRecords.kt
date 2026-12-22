@@ -6,11 +6,11 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * What a story can make the D&D rules do, as a save holds it: each effect under its own name, each item it names read
@@ -34,6 +34,10 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
         is DndEffect.SceneDamage -> Kinded("sceneDamage", effect.stored.fields)
         is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
+        is DndEffect.Contagion -> Kinded(
+            "contagion",
+            fieldsOf("disease" to effect.disease.toString().stored, "who" to effect.who.name.stored).fields,
+        )
         is DndEffect.Environment -> Kinded(
             "environment",
             fieldsOf("effects" to texts(effect.effects), "hours" to effect.hours.stored, "minutes" to effect.minutes.stored).fields,
@@ -58,6 +62,9 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },
         "sceneDamage" to { fields -> fields.sceneDamage() },
         "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
+        "contagion" to { fields ->
+            DndEffect.Contagion(fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) })
+        },
         "environment" to { fields ->
             DndEffect.Environment(fields.list("effects", Item.value(ContentId::parse)), fields.whole("hours"), fields.whole("minutes"))
         },

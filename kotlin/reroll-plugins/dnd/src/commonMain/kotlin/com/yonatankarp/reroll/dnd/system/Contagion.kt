@@ -1,0 +1,115 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.exhaustionEvents
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+
+// Diseases: caught on exposure, their symptoms setting in after as many Long Rests as they take, then fought off with a
+// save after each Long Rest.
+// shortcut: the days a disease takes pass as Long Rests, so its 1d4 days are its Long Rests to onset and its dawn saves
+// come after each Long Rest; it does not spread from one member of the party to another. Upgrade with a clock of days.
+
+/**
+ * The party's living characters, or the player's alone, exposed to [contagion]'s disease, in the order they joined: each
+ * that can catch it makes its save, if it has one, and on a failure catches it, its symptoms setting in at once when it
+ * takes no Long Rest to.
+ */
+internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val disease = rulebook.diseaseNamed(contagion.disease)
+    return actors.values
+        .filter { it.side == Actor.Side.Party && it.monster == null && !it.isDead }
+        .filter { contagion.who == DndEffect.Contagion.Who.Party || it.id == ActorId.PLAYER }
+        .filter { it.canCatch(disease) }
+        .flatMap { member ->
+            val save = disease.caught?.let { member.rollSave(it.ability, it.dc, rulebook, dice) }
+            val rolled = listOfNotNull(save?.rolled).map { Occurrence.Own(it) }
+            if (save?.saved == true) return@flatMap rolled
+            val infection = Actor.Infection(disease.id, disease.onsetRests)
+            val symptoms = if (infection.onset == 0) member.symptomsOf(disease) else emptyList()
+            rolled + Occurrence.Own(DndEvent.DiseaseCaught(member.id, infection)) + symptoms
+        }
+}
+
+/**
+ * After a Long Rest, what each disease the member [id] has does, one after another, the member as the rest and the
+ * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, and they set in once
+ * none is left; one whose symptoms have is fought with its save, a success counted and a failure ending the successes
+ * in a row, the save's Exhaustion given or taken, and cured once it has been fought off.
+ */
+internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    actors.getValue(id).diseases.forEach { infection ->
+        val now = afterOwn(events).actors.getValue(id).takeUnless { it.isDead } ?: return events
+        events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), rulebook, dice)
+    }
+    return events
+}
+
+// What one [infection] of [disease] does after a Long Rest.
+private fun Actor.foughtAfterLongRest(
+    infection: Actor.Infection,
+    disease: Disease,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    if (infection.onset > 0) {
+        val nearer = infection.copy(onset = infection.onset - 1)
+        val symptoms = if (nearer.onset == 0) symptomsOf(disease) else emptyList()
+        return listOf(Occurrence.Own(DndEvent.DiseaseChanged(id, nearer))) + symptoms
+    }
+    val fight = disease.fight ?: return listOf(Occurrence.Own(DndEvent.DiseaseChanged(id, infection)))
+    val save = rollSave(fight.save.ability, fight.save.dc, rulebook, dice)
+    val events = listOfNotNull(save.rolled).map { Occurrence.Own(it) }.toMutableList<Occurrence<DndEvent>>()
+    var levels = exhaustion.levels
+    val fought = if (save.saved) {
+        if (fight.successLessens && levels > 0) {
+            levels -= 1
+            events += Occurrence.Own(DndEvent.ExhaustionChanged(id, -1))
+        }
+        infection.copy(saved = infection.saved + 1, streak = infection.streak + 1)
+    } else {
+        if (fight.failExhaustion) {
+            events += exhaustionEvents(1)
+            levels += 1
+        }
+        infection.copy(failed = infection.failed + 1, streak = 0)
+    }
+    val successes = if (fight.streak) fought.streak else fought.saved
+    val cured = fight.cureAt?.let { successes >= it } == true || fight.cureAtZero && levels <= 0
+    return events + Occurrence.Own(if (cured) DndEvent.DiseaseCured(id, disease.id) else DndEvent.DiseaseChanged(id, fought))
+}
+
+/** Whether a Hit Point Die heals this creature half as much: it is Exhausted, and a disease's symptoms say so. */
+internal fun Actor.halvesHitDice(rulebook: Rulebook): Boolean = exhaustion.levels > 0 &&
+    diseases.any { it.onset == 0 && rulebook.diseaseNamed(it.disease).symptoms.halfHitDice }
+
+// shortcut: every character is a Humanoid, as every SRD species is, since a species' creature type is not read yet;
+// read it with the species reader's metadata (#295).
+/** Whether this character can catch [disease]: a Humanoid, of no species immune to it, that has not caught it already. */
+private fun Actor.canCatch(disease: Disease): Boolean =
+    (disease.catchers == null || Monster.CreatureType.Humanoid in disease.catchers) &&
+        build?.species?.id?.name !in disease.immuneSpecies &&
+        diseases.none { it.disease == disease.id }
+
+/** [disease]'s symptoms setting in on this creature: its levels of Exhaustion, then Blinded until it is cured. */
+private fun Actor.symptomsOf(disease: Disease): List<Occurrence<DndEvent>> {
+    val tired = if (disease.symptoms.exhaustion > 0) exhaustionEvents(disease.symptoms.exhaustion) else emptyList()
+    val blinded = ActiveEffect(
+        ActiveEffect.Source.ofDisease(disease.id), id, ActiveEffect.What.Has(Condition.Blinded), ActiveEffect.Lasts.UntilEnded,
+        lingers = ActiveEffect.Lingers.UntilCured,
+    )
+    return tired + listOfNotNull(Occurrence.Own(DndEvent.EffectAdded(id, blinded)).takeIf { disease.symptoms.blinded })
+}
+
+/** The disease [id] names: the content holds every disease a story exposes the party to, and every one caught. */
+private fun Rulebook.diseaseNamed(id: ContentId): Disease =
+    checkNotNull(disease(id)) { "No disease $id in the content" }

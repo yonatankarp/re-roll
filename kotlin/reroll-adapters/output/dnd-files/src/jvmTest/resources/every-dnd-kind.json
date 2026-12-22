@@ -590,6 +590,20 @@
                                                 "is": "hours",
                                                 "hours": 3
                                             }
+                                        },
+                                        {
+                                            "source": "disease:test:disease/eye-rot",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Blinded"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "lingers": {
+                                                "is": "untilCured"
+                                            }
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -698,6 +712,15 @@
                                     "name": "Dara Wynn",
                                     "granted": [
                                         "test:supernatural-gift/blessing-of-health"
+                                    ],
+                                    "diseases": [
+                                        {
+                                            "disease": "test:disease/eye-rot",
+                                            "onset": 1,
+                                            "saved": 2,
+                                            "failed": 1,
+                                            "streak": 1
+                                        }
                                     ]
                                 },
                                 {
@@ -6505,6 +6528,19 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:contagion",
+                                "disease": "test:disease/eye-rot",
+                                "who": "Player"
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -7433,6 +7469,33 @@
                 {
                     "kind": "dnd5.5e:timePassed",
                     "hours": 3
+                },
+                {
+                    "kind": "dnd5.5e:diseaseCaught",
+                    "actor": "ally",
+                    "infection": {
+                        "disease": "test:disease/eye-rot",
+                        "onset": 1,
+                        "saved": 0,
+                        "failed": 0,
+                        "streak": 0
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:diseaseChanged",
+                    "actor": "ally",
+                    "infection": {
+                        "disease": "test:disease/eye-rot",
+                        "onset": 0,
+                        "saved": 2,
+                        "failed": 1,
+                        "streak": 1
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:diseaseCured",
+                    "actor": "player",
+                    "disease": "test:disease/eye-rot"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

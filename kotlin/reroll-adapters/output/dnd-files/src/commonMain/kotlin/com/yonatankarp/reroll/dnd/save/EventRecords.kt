@@ -8,13 +8,13 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * What happened to the D&D state as a save holds it: each event under its own name, with the outcome it carries. The
@@ -96,6 +96,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
         is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
         is DndEvent.ToolMissing -> kinded("toolMissing", event.actor, "tool" to event.tool.toString().stored)
+        is DndEvent.DiseaseCaught -> kinded("diseaseCaught", event.actor, "infection" to event.infection.stored)
+        is DndEvent.DiseaseChanged -> kinded("diseaseChanged", event.actor, "infection" to event.infection.stored)
+        is DndEvent.DiseaseCured -> kinded("diseaseCured", event.actor, "disease" to event.disease.toString().stored)
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -239,6 +242,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
         "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
         "toolMissing" to { fields -> DndEvent.ToolMissing(fields.actor(), fields.value("tool", ContentId::parse)) },
+        "diseaseCaught" to { fields -> DndEvent.DiseaseCaught(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
+        "diseaseChanged" to { fields -> DndEvent.DiseaseChanged(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
+        "diseaseCured" to { fields -> DndEvent.DiseaseCured(fields.actor(), fields.value("disease", actors::disease)) },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(

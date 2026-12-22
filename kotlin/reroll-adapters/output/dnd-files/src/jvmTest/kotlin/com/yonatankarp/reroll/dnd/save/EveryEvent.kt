@@ -136,7 +136,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
- * and a supernatural gift granted.
+ * a supernatural gift granted, a tool missing, three hours passing, and a disease caught, fought and cured.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -150,6 +150,9 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.OptionGranted(PLAYER, A_GIFT),
     DndEvent.ToolMissing(PLAYER, srdItem("thieves-tools")),
     DndEvent.TimePassed(3),
+    DndEvent.DiseaseCaught(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 1)),
+    DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
+    DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
 )
 
 

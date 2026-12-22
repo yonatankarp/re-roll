@@ -245,10 +245,12 @@ class DndState(
         combat = null,
     )
 
-    // An effect that lingers for hours outlasts the fight when a creature of the other side left it.
+    // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
+    // lingers until cured always does.
     private fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
         null -> false
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
+        ActiveEffect.Lingers.UntilCured -> true
     }
 
     // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
@@ -257,7 +259,7 @@ class DndState(
         actor.copy(
             effects = actor.effects.mapNotNull { effect ->
                 when (val lingers = effect.lingers) {
-                    null -> effect
+                    null, ActiveEffect.Lingers.UntilCured -> effect
                     is ActiveEffect.Lingers.Hours ->
                         if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
                 }
@@ -282,6 +284,12 @@ class DndState(
             is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
             // Told only: a check not even tried changes nothing.
             is DndEvent.ToolMissing -> actor
+            is DndEvent.DiseaseCaught -> actor.copy(diseases = actor.diseases.with(event.infection))
+            is DndEvent.DiseaseChanged -> actor.copy(diseases = actor.diseases.with(event.infection))
+            is DndEvent.DiseaseCured -> actor.copy(
+                diseases = actor.diseases.without(event.disease),
+                effects = actor.effects.filterNot { it.source == ActiveEffect.Source.ofDisease(event.disease) },
+            )
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
@@ -416,6 +424,13 @@ private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if
 } else {
     Actor.Inventory(items.lessOne(event.item), stowed.lessOne(event.item))
 }
+
+// The diseases caught but [disease].
+private fun List<Actor.Infection>.without(disease: ContentId): List<Actor.Infection> = filterNot { it.disease == disease }
+
+// The diseases caught with [infection] in its disease's place, or last when it is a new one.
+private fun List<Actor.Infection>.with(infection: Actor.Infection): List<Actor.Infection> =
+    if (any { it.disease == infection.disease }) map { if (it.disease == infection.disease) infection else it } else this + infection
 
 /** The list with the first copy of [item] taken out, so two daggers become one. */
 internal fun List<ContentId>.lessOne(item: ContentId): List<ContentId> {

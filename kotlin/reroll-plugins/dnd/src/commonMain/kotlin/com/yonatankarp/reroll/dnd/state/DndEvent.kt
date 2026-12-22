@@ -330,6 +330,15 @@ sealed interface DndEvent : SystemEvent {
     /** The [actor] could not even try a check made with [tool], as it carries no such tool. */
     data class ToolMissing(override val actor: ActorId, val tool: ContentId) : ToActor
 
+    /** The [actor] caught a disease, as [infection] has it. */
+    data class DiseaseCaught(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** A disease the [actor] has came a Long Rest nearer to its symptoms, or was fought, and is now as [infection] has it. */
+    data class DiseaseChanged(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** The [actor] is cured of [disease], and what its symptoms left on it ends. */
+    data class DiseaseCured(override val actor: ActorId, val disease: ContentId) : ToActor
+
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor
 

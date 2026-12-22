@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
-import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Stored
 
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
@@ -60,10 +60,12 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
 private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
         is ActiveEffect.Lingers.Hours -> tagged("hours", "hours" to hours.stored)
+        ActiveEffect.Lingers.UntilCured -> tagged("untilCured")
     }
 
 private val LINGERS: Map<String, (Fields) -> ActiveEffect.Lingers> = mapOf(
     "hours" to { fields -> ActiveEffect.Lingers.Hours(fields.whole("hours")) },
+    "untilCured" to { _ -> ActiveEffect.Lingers.UntilCured },
 )
 
 private val ActiveEffect.What.stored: Stored.Record
