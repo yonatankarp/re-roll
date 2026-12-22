@@ -40,6 +40,8 @@ node scrolls-model.ts $PWD $PWD/$F/scrolls-model
 node model-draft.ts $PWD $PWD/$F/model-draft <scratch folder>
 rm -rf <scratch>/books && cp -R $F/glossary/before <scratch>/books && mkdir <scratch>/books/library
 node glossary.ts $F/glossary/terms.json <scratch>/books > $F/glossary/summary.txt && cp <scratch>/books/library/glossary.json $F/glossary/
+rm -rf <scratch>/books && cp -R $F/glossary/command/before <scratch>/books && mkdir <scratch>/books/library
+(O=$PWD G=$PWD/$F/glossary/command && cd <scratch> && node $O/app/cli/import.ts glossary > $G/summary.txt && cp books/library/glossary.json $G/)
 node described.ts $PWD $PWD/$F/model-draft
 R=../re-roll/kotlin/reroll-tools/importer-dnd/src/main/resources/com/yonatankarp/reroll/importer/dnd
 node model-schemas.ts | gzip -9 -n > $R/spell-draft-schema.json.gz
