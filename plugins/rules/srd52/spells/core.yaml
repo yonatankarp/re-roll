@@ -5345,21 +5345,8 @@
     it is cast with a level 9 spell slot, targeting either the prison or the
     component used to create it."
   automation: partial
-  # shortcut: whatever its form, the prisoner is sent away for good.
-  activation:
-    cost: [action, slot]
-    targeting: { creatures: 1, range: 30, side: enemy, seen: true }
-    resolution:
-      kind: save
-      ability: wis
-      dc: { base: 0, add: [{ kind: spellSaveDc }] }
-      onFail:
-        - { kind: sendAway }
-      # shortcut: the 24-hour immunity is to this caster's Imprisonment only; another caster's can still be tried (stronger)
-      onSuccess:
-        - kind: modifier
-          modifier: { kind: areaImmunity }
-          duration: { minutes: 1440 }
+  # shortcut: imprisonment-left-out: nothing plays (weaker): the 24-hour immunity on a success could only bar
+  # this caster's Imprisonment, letting another caster try again, which would play stronger than print.
   outOfCombat: castingTime
 - id: srd52:spell/irresistible-dance
   name: Irresistible Dance
