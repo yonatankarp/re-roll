@@ -109,7 +109,7 @@ class R2ReadAloudTest {
         val expected = LiveRegionMode.Polite
 
         // When
-        val actual = onNodeWithText("Getting Re-roll 1.2.0…").fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+        val actual = onNodeWithText("Opening the page of Re-roll 1.2.0…").fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
         // Then
         assertEquals(expected, actual)

@@ -20,9 +20,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
  * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
  * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
- * Action Surge gave ([onSurgedAction]), and for a steady aim only before it has moved this turn.
- * One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in reach, the user left
- * out where it must be another creature.
+ * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, and for a Rage only out
+ * of Heavy armour. One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
+ * reach, the user left out where it must be another creature.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
     build?.features.orEmpty().flatMap { feature ->
@@ -236,9 +236,8 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
-        is Feature.Activation.Effect.Lasting,
-        -> true
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal -> true
+        is Feature.Activation.Effect.Lasting -> !activation.effect.extended || !wearsHeavyArmour(rulebook)
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
     }

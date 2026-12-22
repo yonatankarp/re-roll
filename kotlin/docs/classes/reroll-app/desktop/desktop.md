@@ -33,9 +33,8 @@ classDiagram
         +seen(run: String) Set#lt;String#gt;
     }
     class `ThisComputer` {
-        +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;
         +platform: Platform?
-        +sweep() Unit
+        +showRelease(update: Update) Result#lt;Unit#gt;
         +version: Version
     }
     `ContentFolder` <|.. `DesktopFolder`

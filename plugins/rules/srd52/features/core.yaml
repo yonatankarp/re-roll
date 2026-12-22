@@ -193,7 +193,9 @@
 - id: "srd52:feature/dwarf-traits"
   name: Dwarf Traits
   text: "Darkvision, Dwarven Resilience, Dwarven Toughness and Stonecunning."
-  automation: full
+  automation: partial
+  # shortcut: stone-surface: Stonecunning is left out, as nothing tells whether the bearer is on or touching stone
+  # (weaker).
   passives:
     - {
         kind: modifier,
@@ -206,19 +208,6 @@
         kind: bonus
         to: maxHp
         amount: { bonus: { add: [{ kind: level }] } }
-  resources:
-    - id: stonecunning
-      max: { add: [{ kind: proficiency }] }
-      recharge: [{ on: longRest, amount: all }]
-  activations:
-    - cost: [bonusAction, { resource: stonecunning }]
-      targeting: { self: true }
-      resolution:
-        kind: automatic
-        effects:
-          - kind: modifier
-            duration: { minutes: 10 }
-            modifier: { kind: tremorsense, feet: 60 }
 
 - id: "srd52:feature/elf-traits"
   name: Elf Traits

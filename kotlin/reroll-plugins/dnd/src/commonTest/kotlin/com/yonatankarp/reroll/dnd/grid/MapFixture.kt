@@ -66,7 +66,7 @@ fun Terrain.Reach.text(): String = "${square.x},${square.y}/$feet/" + path.joinT
  * something else fails here when the map is refused.
  */
 fun battlemapOf(rows: List<String>): Battlemap = battlemapOf(
-    rows.map { row -> row.map { if (it.isLetterOrDigit() && it !in "htdxw") '.' else it }.joinToString("") },
+    rows.map { row -> row.map { if (it.isLetterOrDigit() && it !in "htdx") '.' else it }.joinToString("") },
     squaresOf(rows, "123456789"),
     squaresOf(rows, "abcdefghi"),
 )

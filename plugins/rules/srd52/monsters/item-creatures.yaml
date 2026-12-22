@@ -73,7 +73,8 @@
   size: medium
   creatureType: undead
   ac: 20
-  hp: 50
+  # shortcut: summoned-stats: HP for the weakest summoner (a level 1 Sorcerer or Wizard with Constitution 3: 6 - 4 = 2, halved); no field scales it by the summoner.
+  hp: 1
   speed: 60
   speeds:
     walk: 60
@@ -88,7 +89,8 @@
   proficiency: 3
   saves: []
   initiative: 3
-  multiattack: 2
+  # shortcut: summoned-count: Reaping Scythe once a turn, not half the summoner's Proficiency Bonus rounded up (weaker from Proficiency Bonus 3 on); no field counts attacks by the summoner's bonus.
+  multiattack: 1
   passives:
     - kind: modifier
       modifier:
