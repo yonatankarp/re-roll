@@ -114,11 +114,12 @@ internal fun Actor.keptOfLongRest(rulebook: Rulebook): Kept {
 internal fun Actor.halvesHitDice(rulebook: Rulebook): Boolean = exhaustion.levels > 0 &&
     diseases.any { it.onset == 0 && rulebook.diseaseNamed(it.disease).symptoms.halfHitDice }
 
-// shortcut: every character is a Humanoid, as every SRD species is, since a species' creature type is not read yet;
-// read it with the species reader's metadata (#295).
-/** Whether this character can catch [disease]: a Humanoid, of no species immune to it, that has not caught it already. */
+/**
+ * Whether this character can catch [disease]: of a kind it catches, by its species' creature type (a Humanoid where
+ * the species gives none), of no species immune to it, and not sick with it already.
+ */
 private fun Actor.canCatch(disease: Disease): Boolean =
-    (disease.catchers == null || Monster.CreatureType.Humanoid in disease.catchers) &&
+    (disease.catchers == null || (build?.species?.creatureType ?: Monster.CreatureType.Humanoid) in disease.catchers) &&
         build?.species?.id?.name !in disease.immuneSpecies &&
         diseases.none { it.disease == disease.id }
 

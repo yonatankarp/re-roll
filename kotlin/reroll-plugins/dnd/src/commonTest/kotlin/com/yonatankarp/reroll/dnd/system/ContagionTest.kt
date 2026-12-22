@@ -2,16 +2,19 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.GNOME
+import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -102,6 +105,20 @@ class ContagionTest {
 
         // When
         val actual = listOf(infected.exposed(FILTH_FEVER).first, aSickFighter().exposed(BONE_ACHE).first, gnome.exposed(GIGGLES).first)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character of a Fey species is spared a Humanoid's disease, but not one anyone catches`() {
+        // Given
+        val sprite = Species(requireNotNull(ContentId.parse("test:species/sprite")), 30, creatureType = Monster.CreatureType.Fey)
+        val fey = aSickFighter().withPlayer { it.copy(build = fighterPregen(1, sprite).built()) }
+        val expected = listOf(emptyList<Occurrence<DndEvent>>(), listOf(conSave(PLAYER, 5, 9, 12), caught(PLAYER, MUD_POX, 0)))
+
+        // When
+        val actual = listOf(fey.exposed(GIGGLES).first, fey.exposed(MUD_POX, 5).first)
 
         // Then
         assertEquals(expected, actual)
