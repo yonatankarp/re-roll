@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-private fun helpEnded(on: ActorId) = Occurrence.Own(DndEvent.EffectEnded(on, ActiveEffect.Source.of("tactic:help"), null))
+private fun helpEnded(on: ActorId, by: ActorId = ALLY) = Occurrence.Own(DndEvent.EffectEnded(on, ActiveEffect.Source.of("tactic:help"), by))
 
 private fun aHelpedGoblin(vararg more: ActiveEffect) = aGoblin(effects = listOf(openedBy(ALLY)) + more)
 
@@ -118,7 +118,7 @@ class HelpedAttackTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5),
         )
         val expected = Attacked(
-            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
+            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN, ALLY_2), helpEnded(GOBLIN, PLAYER)), listOf(3, 15),
         )
 
         // When
@@ -146,7 +146,7 @@ class HelpedAttackTest {
         // Given
         val opened = thePlayer(SRD_FIGHTER, effects = listOf(openedBy(GOBLIN_2)))
         val fight = anArena(aGoblin() to Square(5, 4), opened to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT), helpEnded(PLAYER)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT), helpEnded(PLAYER, GOBLIN_2)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 3, 15)
@@ -187,7 +187,9 @@ class HelpedAttackTest {
         val fight = anArena(
             anAlly() to Square(4, 3), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
         )
-        val expected = Attacked(listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN)), listOf(3, 15))
+        val expected = Attacked(
+            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN, PLAYER)), listOf(3, 15),
+        )
 
         // When
         val actual = attacked(fight, ALLY, UNARMED_STRIKE, GOBLIN, 3, 15)
@@ -205,12 +207,28 @@ class HelpedAttackTest {
         )
         val fight = theFighterAt(aGoblin(effects = listOf(opened)))
         val expected = Attacked(
-            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), Occurrence.Own(DndEvent.EffectEnded(GOBLIN, bolt, null))),
+            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), Occurrence.Own(DndEvent.EffectEnded(GOBLIN, bolt, PLAYER))),
             listOf(3, 15),
         )
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `after the ally's attack at a goblin both it and the fighter helped against, the ally's own help stays on it`() {
+        // Given: the ally beside the goblin on 4,3, within its Unarmed Strike's reach
+        val fight = anArena(
+            anAlly() to Square(4, 3), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+        )
+        val expected = listOf(openedBy(ALLY))
+
+        // When
+        val struck = ARENA_RULES.runFrame(DndFrame.AttackRoll(ALLY, UNARMED_STRIKE, GOBLIN), fight, ScriptedDice(listOf(3, 15)))
+        val actual = fight.after(struck.events).actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)

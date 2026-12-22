@@ -55,8 +55,8 @@ class TacticSmallPrintTest {
     fun `stabilizing an ally is told as every help is`() {
         // Given
         val choice = TurnChoice.Stabilise(ActorId("ally"))
-        val expected = "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, " +
-            "their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        val expected = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage. " +
+            "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
 
         // When
         val actual = smallPrintOf(choice)

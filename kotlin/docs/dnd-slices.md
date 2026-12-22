@@ -10100,13 +10100,15 @@ view, save, data or importer change.
 
 **#308: three cases stronger than printed, fixed weaker or as printed (2026-12-22).** From #308's design (§0.1 to
 §0.3, slices R9c and R6h). D&D plugin only (`system/Helping.kt`, `EdgeRule.kt`, `AttackRoll.kt`, `AttackSteps.kt`,
-`ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`); no engine, kernel, content-yaml, view, save, data,
-importer or TypeScript change.
+`ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's `SmallPrint.HELP` (A1's words, approved);
+no engine, kernel, content-yaml, save, data, importer or TypeScript change.
 - Help on an attack (SRD 5.2.1 Help: Advantage to the next attack roll by one of your allies against the foe): the
   helper's own attack at the foe it helped against now neither gets the Advantage nor spends the help
   (`Actor.openingsFor`, read by `EdgeRule.Opened`, the attack roll's spend and a kept miss's spend). Before, the
   helper's own Bonus Action attack took it. Another ally's help on the same foe, and a spell's opening (Guiding Bolt's,
-  which favours its caster too), still count for the helper.
+  which favours its caster too), still count for the helper. Each opening spent ends by its caster
+  (`EffectEnded(target, source, caster)`; the record already writes `caster`, so saves are unchanged): with no caster
+  the fold ended every Help on the foe, the attacker's own too, which must stay for the next ally (validator FIX).
 - Help on a check (SRD 5.2.1 Help: Advantage on the ally's next check with a skill or tool the helper is proficient in
   and chose): `TurnChoice.HelpCheck` names no skill, and the code knows no pending check to scope it to, so scoping
   needs a saved field and a prompt (A1, D12). Interim, weaker than printed: Help on a check is no longer offered
@@ -10118,8 +10120,14 @@ importer or TypeScript change.
   the save DC now does too (`Character.spellSaveDcFor`, read by `Actor.spellSaveDc` through `ownSpellSaveDc`). The
   chosen ability was already in the build (`Answer.SpellAbility`), so no save change. Settles D26a2's owed "a
   lineage's spells with the chosen one". Spell healing still adds the class's modifier; no lineage spell heals.
+- `SmallPrint.HELP` now reads: "On a foe beside you, the next attack an ally makes against it before your next turn has
+  Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable." A1's attack and dying-ally
+  sentences; its check sentence waits for R9c (`shortcut:` there). Screenshots, desktop and phone:
+  `coord/shots/308/help-small-print-*.png`.
 - Tests: `HelpedAttackTest` (the helper's own attack has no Advantage and keeps the help; a kept miss keeps it; an ally
-  helped by itself and the fighter spends only the fighter's; a Guiding Bolt opening the attacker cast still counts),
+  helped by itself and the fighter spends only the fighter's, by caster, and folded the ally's own Help stays on the
+  goblin; a Guiding Bolt opening the attacker cast still counts); `NextAttackTest`, `HiddenTest` and
+  `MarksAmongOtherEffectsTest` expect the opening's caster; `TacticSmallPrintTest` the new words;
   `HelpChoiceTest`, `HelpAmongAlliesTest`, `AttackTargetsTest` and `fog/KnownFoesTest` (no Help on a check offered),
   `InfernalLegacyTest` (a tiefling wizard's legacy spell DC 11 of Charisma against its own spell's 13), and
   `LegacySpellAbilityTest` (through the actor: DC 10 of the chosen Charisma; the cleric's Guiding Bolt keeps 13).
@@ -10129,14 +10137,17 @@ importer or TypeScript change.
   target's id; Help on a check offered again; Help offered with no ally standing; the lineage ability ignored, or
   taken for every spell; the lineage DC without proficiency; the actor's DC ignoring the spell, or read from
   `numbers` again. 13 killed. The four that restore the old code (own help counts, `Opened` back, Help on a check
-  offered again, the lineage ability ignored) are the before cases: each fails the new tests.
+  offered again, the lineage ability ignored) are the before cases: each fails the new tests. After the validator's
+  FIX, a control and the help ended with no caster (the old fold-all end): killed by `HelpedAttackTest`, `HiddenTest`,
+  `MarksAmongOtherEffectsTest` and `NextAttackTest`. 14 of 14 killed.
 - Parity: no seed moves; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged. Companions never Help, so
   only the player's Help changes, and no pinned run casts a lineage's save spell with a chosen ability its class lacks.
-- Full check (`check --rerun-tasks --continue`) on main a0d158dc with this change: 11391 tests, 4 skipped, 0 failed (fresh
-  result files only; reroll-plugins:dnd 5081, dnd-files 1104, dnd-view 310).
+- Full check (`check --rerun-tasks --continue`) on main 5a107418 with both commits: 11464 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5122, dnd-files 1115, dnd-view 312). `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass unchanged: no seed moves after the FIX either.
 - Owed: R9c as designed (A1 and D12, owner approval): `HelpCheck(ally, skill)` for the helper's proficient skills, a
   saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
-  `SmallPrint.HELP`, whose current words still describe Help on a check.
+  A1's check sentence in `SmallPrint.HELP`.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

@@ -66,9 +66,12 @@ internal fun Actor.openingsFor(attacker: ActorId): List<ActiveEffect> =
     effects.filter { it.what == ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) }
         .filterNot { it.source == HELP_SOURCE && it.caster == attacker }
 
-/** What the next attack roll [attacker] makes at [this] creature spends: each effect opening it to that attack. */
+/**
+ * What the next attack roll [attacker] makes at [this] creature spends: each effect opening it to that attack, by its
+ * caster, so Help [attacker] gave itself stays for the next ally.
+ */
 internal fun Actor.openingsSpent(attacker: ActorId): List<DndEvent> =
-    openingsFor(attacker).map { DndEvent.EffectEnded(id, it.source, null) }
+    openingsFor(attacker).map { DndEvent.EffectEnded(id, it.source, it.caster) }
 
 /** [this] creature's allies in the fight, in the order, other than itself. */
 internal fun Actor.alliesOf(state: DndState): List<Actor> =
