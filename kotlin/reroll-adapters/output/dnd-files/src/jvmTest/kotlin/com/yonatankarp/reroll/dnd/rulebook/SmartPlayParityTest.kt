@@ -102,7 +102,7 @@ private fun seeds(numbers: String) = numbers.trim().split(Regex("\\s+")).map(Str
 // character drawn as they drew it: the seeds that play alike, decision for decision, dice for dice, to the same end.
 class SmartPlayParityTest {
     @Test
-    fun `smart runs on story play as recorded on these 133 seeds`() {
+    fun `smart runs on story play as recorded on these 132 seeds`() {
         // Given
         val expected = seeds(
             """
@@ -110,7 +110,7 @@ class SmartPlayParityTest {
             49 50 51 52 53 54 55 56 57 58 59 60 65 66 68 69 70 72 73 74 76 77 78 83 84 85 86 87 89 91 92 93 95 97 101 103
             108 109 110 111 112 113 114 116 117 119 120 121 122 123 124 127 130 132 134 135 136 137 141 143 145 147 148
             149 150 151 152 154 157 158 160 161 164 165 166 168 169 170 171 172 173 175 177 178 179 182 183 185 188 189
-            190 191 195 197
+            190 191 195
             """,
         )
 

@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Cover adds to the target's Armor Class: half cover 2, three-quarters 5, and Total Cover nothing (nothing can be
-// aimed through it, which the choice of target sees to). The fighter's shortbow (+3) from 1,2 at a goblin warrior
+// Cover adds to the target's Armor Class: half cover 2, three-quarters 5; a target behind Total Cover can't be
+// targeted, so no attack is made at it (AttackReachTest). The fighter's shortbow (+3) from 1,2 at a goblin warrior
 // (Armor Class 15) on 5,2, with the ground and the creatures between as each test draws them.
 
 private val PLAYER = ActorId.PLAYER
@@ -63,10 +63,10 @@ class AttackRollCoverTest {
     }
 
     @Test
-    fun `total cover behind a wall adds nothing`() {
+    fun `a goblin behind total cover is not shot at`() {
         // Given
         val wall = FIELD.marked('#', Square(3, 0), Square(3, 1), Square(3, 2), Square(3, 3), Square(3, 4))
-        val expected = aShotAt(armorClass = 15, natural = 10)
+        val expected = Attacked(emptyList(), emptyList())
 
         // When
         val actual = theShot(wall, faces = listOf(10))

@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * to spend it on a reroll.
  */
 internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
-    val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
+    val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice, leapt = frame.leapt.isNotEmpty())
         ?: return SystemResult()
     val report = rolled.report
     // An attack roll against a foe extends what the attacker keeps up turn by turn.

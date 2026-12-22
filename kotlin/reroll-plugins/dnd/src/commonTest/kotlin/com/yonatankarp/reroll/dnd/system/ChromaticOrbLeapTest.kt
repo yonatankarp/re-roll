@@ -50,6 +50,18 @@ class ChromaticOrbLeapTest {
     }
 
     @Test
+    fun `it leaps to a goblin within 30 feet of the one hit though beyond the orb's 90 feet from the wizard`() {
+        // Given: the goblin hit 85 feet from the wizard, the next 20 feet from it and 105 from the wizard, in the open
+        val fight = theOrbWizardAmong(aGoblin(hp = 20) to Square(5, 22), goblin(GOBLIN_2) to Square(9, 26))
+
+        // When
+        val actual = fight.orbed(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 14, 1, 2, 3)
+
+        // Then
+        assertEquals(LEAPT_TO_GOBLIN_2, actual)
+    }
+
+    @Test
     fun `a goblin 35 feet off is out of reach`() {
         // Given
         val fight = hitAmong(goblin(GOBLIN_2) to Square(12, 1))

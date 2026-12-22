@@ -16,7 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Casting Magic Missile: the action and a slot are spent, then each dart strikes in turn for 1d4 + 1 Force, against the
-// Hit Points the last one left; whether the fight is over is looked at once all have struck. The wizard on 5,5;
+// Hit Points the last one left, and one at a creature an earlier dart dropped is lost on it, since the darts strike together; whether the fight is over is looked at once all have struck. The wizard on 5,5;
 // goblin warriors on 5,4 (10 HP) and 6,4 (4 HP).
 
 private val PLAYER = ActorId.PLAYER
@@ -153,11 +153,11 @@ class MagicMissileCastTest {
     }
 
     @Test
-    fun `a dart at a goblin already down strikes the first goblin still standing, not the weakest`() {
+    fun `a dart at a goblin an earlier dart dropped goes to no other goblin, its damage lost`() {
         // Given: a third goblin, with 6 Hit Points, on 4,4, last in the order
         val fight = theWizardFacingTwoGoblins(others = arrayOf(aGoblin(GOBLIN_3, hp = 6) to Square(4, 4)))
         val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN))
-        val expected = listOf(GOBLIN_2 to 5, GOBLIN to 2, GOBLIN to 2)
+        val expected = listOf(GOBLIN_2 to 5, GOBLIN to 2)
 
         // When
         val actual = fight.played(picked, 4, 1, 1).struck()
@@ -167,29 +167,11 @@ class MagicMissileCastTest {
     }
 
     @Test
-    fun `a dart at a goblin already down passes over the goblin that has the wizard charmed`() {
-        // Given: a third goblin, with 6 Hit Points, on 4,4, last in the order
-        val charmed = aWizard(1).copy(effects = listOf(given(Condition.Charmed, by = GOBLIN)))
-        val fight = theWizardFacingTwoGoblins(charmed, others = arrayOf(aGoblin(GOBLIN_3, hp = 6) to Square(4, 4)))
-        val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN))
-        val expected = listOf(GOBLIN_2 to 5, GOBLIN_3 to 2, GOBLIN to 2)
-
-        // When
-        val actual = fight.played(picked, 4, 1, 1).struck()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `in fog a dart at a goblin already down passes over the goblin the party does not see`() {
-        // Given: the first goblin past the room's wall, the others in sight
-        val fight = aFoggedFight(
-            aWizard(1) to Square(2, 3), aGoblin() to Square(9, 6), aGoblin(GOBLIN_2, hp = 4) to Square(2, 2),
-            aGoblin(GOBLIN_3) to Square(3, 2),
-        )
-        val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN_3))
-        val expected = listOf(GOBLIN_2 to 5, GOBLIN_3 to 2, GOBLIN_3 to 2)
+    fun `every dart after the first at a goblin it drops is lost, with other goblins standing`() {
+        // Given
+        val fight = theWizardFacingTwoGoblins()
+        val picked = DndFrame.CastAt(PLAYER, MAGIC_MISSILE_ID, null, listOf(GOBLIN_2, GOBLIN_2, GOBLIN_2))
+        val expected = listOf(GOBLIN_2 to 5)
 
         // When
         val actual = fight.played(picked, 4, 1, 1).struck()

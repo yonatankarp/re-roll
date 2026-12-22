@@ -87,10 +87,10 @@ class ScrollReadTest {
     }
 
     @Test
-    fun `once the first dart drops the hurt goblin the others strike the goblin left`() {
+    fun `once the first dart drops the hurt goblin the others are lost on it, striking no other goblin`() {
         // Given
         val fight = theWizardWith()
-        val expected = listOf(GOBLIN_2 to 5, GOBLIN to 3, GOBLIN to 4, DndEvent.ItemUsed(PLAYER, A_SCROLL))
+        val expected = listOf(GOBLIN_2 to 5, DndEvent.ItemUsed(PLAYER, A_SCROLL))
 
         // When
         val actual = fight.played(reading(TurnChoice.Cast.Aim.At(GOBLIN_2, TurnChoice.Use.Looks.Hurt(Wounds.Bloodied))), 4, 2, 3, rules = SCROLL_RULES)

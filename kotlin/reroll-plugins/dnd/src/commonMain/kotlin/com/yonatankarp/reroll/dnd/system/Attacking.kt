@@ -33,8 +33,12 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
  */
 internal fun Actor.foesInReach(action: KnownAction, state: DndState, rulebook: Rulebook): List<Actor> =
     state.foesOf(this, rulebook)
-        .filter { state.feetBetween(this, it) <= action.attack.range.feet && state.coverAgainst(this, it) != Cover.Total }
+        .filter { reaches(action, it, state) }
         .filterNot { spares(action.id, it, rulebook) }
+
+/** Whether [action] reaches [target] from where this creature stands: within its reach or long range, not behind Total Cover. */
+internal fun Actor.reaches(action: KnownAction, target: Actor, state: DndState): Boolean =
+    state.feetBetween(this, target) <= action.attack.range.feet && state.coverAgainst(this, target) != Cover.Total
 
 /** How [this] creature looks to whoever picks it as a target: a party member by its Hit Points, a foe by its wounds. */
 internal fun Actor.looks(rulebook: Rulebook): TurnChoice.Use.Looks = when (side) {
