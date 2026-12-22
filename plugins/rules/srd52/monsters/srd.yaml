@@ -11204,6 +11204,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
   text: |-
     Large Fiend (Demon), Chaotic Evil
     AC 17 Initiative +6
@@ -16571,6 +16572,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
     - name: Counterspell
       activation:
         cost:
@@ -21371,6 +21373,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
     - name: Lesser Restoration
       perDay: 3
       activation:

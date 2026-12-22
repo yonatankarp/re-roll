@@ -151,13 +151,17 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) : N
     }
 
     /**
-     * The attack bonus [spell] is cast with: a spell its species' traits or lineage give, with the ability chosen for
-     * them, though its class knows it too; any other with [spellAbility].
+     * The spellcasting ability's modifier [spell] is cast with: a spell its species' traits or lineage give, with the
+     * ability chosen for them, though its class knows it too; any other with [spellAbility].
      */
-    private fun spellAttackBonusFor(spell: Spell): Int {
-        val chosen = build.originSpellAbility?.takeIf { spell.id in build.originSpells } ?: return spellAttackBonus
-        return proficiency + build.abilities[chosen].modifier
-    }
+    private fun spellModifierFor(spell: Spell.Id): Int =
+        build.originSpellAbility?.takeIf { spell in build.originSpells }?.let { build.abilities[it].modifier } ?: spellModifier
+
+    /** The attack bonus [spell] is cast with, its ability as [spellModifierFor] takes it. */
+    private fun spellAttackBonusFor(spell: Spell): Int = proficiency + spellModifierFor(spell.id)
+
+    /** The spell save DC [spell] is cast with, its ability as [spellModifierFor] takes it. */
+    fun spellSaveDcFor(spell: Spell.Id): Int = SPELL_SAVE_BASE + proficiency + spellModifierFor(spell)
 
     /**
      * A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit, out to

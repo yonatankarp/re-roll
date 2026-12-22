@@ -43,11 +43,14 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
         is TurnChoice.Study -> STUDY
-        is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Stabilise -> HELP
+        is TurnChoice.HelpAttack -> HELP_ATTACK
+        is TurnChoice.Stabilise -> STABILISE
         is TurnChoice.Grapple -> GRAPPLE
         is TurnChoice.Shove -> SHOVE
         is TurnChoice.StandUp -> STAND
         is TurnChoice.OffHand -> OFF_HAND
+        // shortcut: no words for Help on a check, not offered until it names a skill (#308 R9c); A1's check sentence then.
+        is TurnChoice.HelpCheck,
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp,
         is TurnChoice.Escape, is TurnChoice.Flee,
         -> null
@@ -200,8 +203,8 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
         const val STUDY =
             "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
-        const val HELP = "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, " +
-            "their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        const val HELP_ATTACK = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."
+        const val STABILISE = "On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
         const val GRAPPLE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +
             "it's Grappled, with Speed 0, until it escapes."
         const val SHOVE = "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure " +

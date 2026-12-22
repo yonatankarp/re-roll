@@ -7594,6 +7594,11 @@
                     "option": "test:supernatural-gift/blessing-of-health"
                 },
                 {
+                    "kind": "dnd5.5e:toolMissing",
+                    "actor": "player",
+                    "tool": "srd52:item/thieves-tools"
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,
