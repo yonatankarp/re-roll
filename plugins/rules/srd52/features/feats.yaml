@@ -12,6 +12,7 @@
   name: Boon of Dimensional Travel
   text: You gain the following benefits. Ability Score Increase. Increase one ability score of your choice by 1, to a maximum of 30. Blink Steps. Immediately after you take the Attack action or the Magic action, you can teleport up to 30 feet to an unoccupied space you can see.
   automation: full
+  # shortcut: once-per-turn: Blink Steps is used once a turn, so a second Attack or Magic action in the same turn gets no teleport (weaker).
   resources:
     - id: blink-steps
       max:
@@ -69,22 +70,13 @@
   name: Boon of Irresistible Offense
   text: You gain the following benefits. Ability Score Increase. Increase your Strength or Dexterity score by 1, to a maximum of 30. Overcome Defenses. The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance. Overwhelming Strike. When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage’s type is the same as the attack’s type.
   automation: partial
-  # shortcut: Overwhelming Strike adds the higher of Strength and Dexterity, not only the score this feat raised.
+  # shortcut: raised-score: Overwhelming Strike is left out, as nothing records which score this feat raised (weaker).
   passives:
     - kind: overcomeResistance
       damage:
         - bludgeoning
         - piercing
         - slashing
-    - kind: extraDamage
-      bonus:
-        add:
-          - kind: abilityScore
-            abilities:
-              - str
-              - dex
-      when: natural20
-      with: attack
 - id: srd52:feature/boon-of-spell-recall
   name: Boon of Spell Recall
   text: You gain the following benefits. Ability Score Increase. Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30. Free Casting. Whenever you cast a spell with a level 1–4 spell slot, roll 1d4. If the number you roll is the same as the slot’s level, the slot isn’t expended.
