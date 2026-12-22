@@ -133,7 +133,7 @@ private val higherLevels = JsRegex("""Using a Higher-Level Spell Slot\.|Cantrip 
 // The spell file's keys an encoding written by hand gives; the rest come from the book's text.
 internal val MECHANICS = listOf(
     "automation", "activation", "lasting", "scene", "granted", "rolled", "spheres", "castRounds", "outOfCombat",
-    "companion", "familiar", "upcast", "cantrip",
+    "companion", "familiar", "upcast", "cantrip", "material",
 )
 
 // What a spell's mechanics give in place of an activation: why it needs none.
