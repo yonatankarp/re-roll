@@ -1,12 +1,12 @@
 # Report: Instructions from: Kotlin UI: rulings beside a section, chapter title pages, sho
 
-As of 2026-12-22 04:00:50 UTC (in progress)
+As of 2026-12-22 07:51:38 UTC (in progress)
 
 ## Time in each status
 
 | Status | Time | Entries |
 |---|---|---|
-| Approve proposal | 0s | 1 |
+| Approve proposal | 3h 51m | 1 |
 
 ## Where the time went
 
@@ -14,9 +14,9 @@ As of 2026-12-22 04:00:50 UTC (in progress)
 |---|---|---|
 | Agent working | 0s | 0% |
 | Lab working | 0s | 0% |
-| Waiting for you | 0s | 100% |
+| Waiting for you | 3h 51m | 100% |
 | Waiting for CI | 0s | 0% |
-| Total | 0s | 100% |
+| Total | 3h 51m | 100% |
 
 ## Asks
 

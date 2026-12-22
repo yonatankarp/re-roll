@@ -34,4 +34,4 @@ Evidence:
 
 From ticket `t-mxx2pl66-a34c`: Kotlin UI: rulings beside a section, chapter title pages, shortcuts named beside controls
 
-State: pending
+State: approved
