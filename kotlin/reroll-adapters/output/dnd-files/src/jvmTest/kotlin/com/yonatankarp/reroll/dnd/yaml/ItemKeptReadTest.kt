@@ -1,11 +1,12 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An item's weight, who may attune to it, whether a tool is an artisan's and whether a weapon is Heavy are kept on the
-// item to be read, as none changes anything in play yet; Heavy alone is told as well, until it plays (#340).
+// An item's weight, who may attune to it and whether a tool is an artisan's are kept on the item to be read, as none
+// changes anything in play yet.
 class ItemKeptReadTest {
     private val file = "equipment/e.yaml"
 
@@ -19,25 +20,13 @@ class ItemKeptReadTest {
     private fun refusedAt(item: String) = toldOf(file, item).map { it.substringBefore(": ") }
 
     @Test
-    fun `a longbow keeps its weight and that it is heavy and tells only that it is heavy`() {
+    fun `a longbow keeps its weight and plays as heavy and tells nothing`() {
         // Given
-        val expected = Triple(2.0, true, listOf(NotPlayedYet("properties.1", "heavy")))
+        val expected = Triple(2.0, true, emptyList<NotPlayedYet>())
 
         // When
         val read = shipped<EquipmentEntry>("srd52:item/longbow")
-        val actual = Triple(read.item.weight, read.gear.wielded()?.heavy, read.notPlayed)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a weapon that is not heavy is kept so`() {
-        // Given
-        val expected = false
-
-        // When
-        val actual = shipped<EquipmentEntry>("srd52:item/dagger").gear.wielded()?.heavy
+        val actual = Triple(read.item.weight, read.gear.wielded()?.properties?.contains(Weapon.Property.Heavy), read.notPlayed)
 
         // Then
         assertEquals(expected, actual)

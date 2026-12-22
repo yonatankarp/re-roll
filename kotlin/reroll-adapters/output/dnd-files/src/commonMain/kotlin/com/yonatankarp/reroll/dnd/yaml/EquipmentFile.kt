@@ -31,8 +31,7 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
  * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort, rarity and who
- * may attune to it, a tool's being one of the Artisan's Tools and a weapon's being Heavy, which change nothing in play
- * yet; Heavy is told as well. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * may attune to it and a tool's being one of the Artisan's Tools, which change nothing in play yet. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
  * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
@@ -99,9 +98,8 @@ private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lo
 private fun Keys.weapon(): Weapon? {
     val category = required("category", Values.oneOf(Words.weaponCategories))
     val damage = required("damage", DAMAGE)
-    val written = optional("properties", Values.list(Values.oneOf(WEAPON_PROPERTIES, Words.unplayedWeaponProperties).toldFor(setOf("heavy"))))
-        .orEmpty()
-    val properties = written.mapNotNull { it.played }.toSet()
+    val properties = optional("properties", Values.list(Values.oneOf(Words.weaponProperties, Words.unplayedWeaponProperties)))
+        .orEmpty().toSet()
     val mastery = required("mastery", Values.oneOf(Words.masteries))
     val range = optional("range", RANGE)
     notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
@@ -111,22 +109,11 @@ private fun Keys.weapon(): Weapon? {
     if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
     val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
     return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
-        Weapon(category, damage, properties, reach, mastery, heavy = WrittenProperty.HEAVY in written)
+        Weapon(category, damage, properties, reach, mastery)
     } else {
         null
     }
 }
-
-// A weapon's property as written: one the rules play, or Heavy, which is kept apart ([played] null) to be read and
-// told, as no Disadvantage below Strength 13 plays yet (#340).
-private class WrittenProperty(val played: Weapon.Property?) {
-    companion object {
-        val HEAVY = WrittenProperty(null)
-    }
-}
-
-private val WEAPON_PROPERTIES: Map<String, WrittenProperty> =
-    Words.weaponProperties.mapValues { (_, property) -> WrittenProperty(property) } + ("heavy" to WrittenProperty.HEAVY)
 
 // A weapon that fires ammunition and prints no range fires out to 80 feet, with no long range beyond it. A thrown one
 // that prints none is refused, as it would be thrown as far.

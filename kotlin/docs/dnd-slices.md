@@ -5595,7 +5595,7 @@ Deviations:
   whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
   sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
   left out there ("S10 in D&D").
-- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+- A weapon's summary leaves out the property not played (Loading; Heavy is shown since #340); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
   "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
@@ -9783,8 +9783,7 @@ P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFi
 properties); no engine, kernel, content-yaml, view or save change, nothing plays the new values.
 - Kept, each no longer told: an item's `weightLb` (`Item.weight`, any number from 0; words, infinity or below 0 are
   refused at their place), a magic item's `attunementBy` words (`Item.attunementBy`; the structured `attuneBy` stays
-  told, #346's), a tool's `artisan` (`Item.artisan`), a weapon's Heavy property (`Weapon.heavy`, kept out of
-  `Weapon.Property` so nothing that reads the played properties changes); a stat block's fly, swim, climb and burrow
+  told, #346's), a tool's `artisan` (`Item.artisan`); a stat block's fly, swim, climb and burrow
   speeds (`Monster.speeds`, a map by `Monster.Movement`) and its size, all six (`Monster.size`, the new
   `creature.Size`); a feat's `abilityIncrease` and `requires` (`FeatEntry`, `Feat`; `requires` is not among the
   entries it names, so a missing id is not a flaw); a species' `creatureType`, Humanoid where none is written, and its
@@ -9794,8 +9793,8 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   subclass's `requires`. Spells' `components`, school, `ritual` and `castingTime` wait for #335 (SpellFile.kt).
 - Never stronger than printed: play is unchanged, but the tells were the record of three gaps that play stronger
   than printed, so each is marked `shortcut:` in the reader and Owed here: every size plays as Medium (a Huge or
-  Gargantuan creature is pushed, shoved and dragged as a Medium one, D40); a Heavy weapon has no Disadvantage below
-  13 (owed with the weapon rules); a feat's increase and `requires` are not applied or checked (D44). Other speeds
+  Gargantuan creature is pushed, shoved and dragged as a Medium one, D40); a Heavy weapon had no Disadvantage below
+  13 (#340 plays it); a feat's increase and `requires` are not applied or checked (D44). Other speeds
   only make a creature weaker (it walks).
 - Probe (`:reroll-app:headless:checkPack` with books at 7f1283c8 copied in; `<scratchpad>/s295-impl/count.sh`):
   pieces told 22719 before, 20595 after (main also moved srd52 between the two runs). The #295 keys went to 0:
@@ -9817,13 +9816,64 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
 - Full check (`check --rerun-tasks --continue`, run in eight module batches to fit the 30-minute cap) on main 0ef974e9
   with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
   1125, dnd-view 310).
-- Owed: sizes, Heavy, and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
+- Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
   spell metadata after #335.
 - Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
-  stat block's, and a species' Tiny) and a weapon's Heavy are kept on the model and told as well (`Words.toldFor`),
-  until push and shove use size (D40) and Heavy plays. #340 plays Heavy as `Weapon.Property.Heavy`: whichever of #295
-  and #340 lands second drops the Heavy tell, `Weapon.heavy` and its Owed entry. Pinned by `MonsterSpeedsAndSizeReadTest`,
+  stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
+  use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
+  tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
   `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
+
+**#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
+#238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
+kernel, content-yaml, view code, save or data change.
+- Rule (SRD 5.2.1 "Heavy": Disadvantage on attack rolls with a Heavy weapon if it's a Melee weapon and the Strength
+  score isn't at least 13, or a Ranged weapon and the Dexterity score isn't at least 13). 5.2.1 has no Small-creature
+  clause, so size plays no part. `Weapon.Property.Heavy` is read (`heavy` is no longer told as not played), and
+  `Weapon.tooHeavyFor(abilities)` asks the score its kind needs: Dexterity for a weapon that fires ammunition (the
+  ranged weapons the rules model; the Dart, ranged without ammunition, is not Heavy), Strength for any other, thrown
+  or not. `EdgeRule.TooHeavy` gives the roll Disadvantage when a character's wielded or thrown weapon is too heavy for
+  its build's scores; a judge of the fight weighs it the same (`estimate` is `exact`). A stat block's attack is a
+  printed attack with no weapon behind it, so monsters keep their printed bonus and are never hampered. Before: no
+  Disadvantage (stronger than printed).
+- Loading (SRD 5.2.1: one piece of ammunition from a Loading weapon per action, Bonus Action or Reaction used to fire
+  it, whatever the number of attacks) is not built, and `loading` stays told as not played: no path fires a Loading
+  weapon twice in one action today. A character makes one attack with the Attack action (Extra Attack, and Fighter's
+  Two and Three Extra Attacks, are not played, D25's Owed); the off-hand attack is with a different Light melee
+  weapon, so never a crossbow; Cleave is melee only; an Opportunity Attack is one attack of a Reaction. Monster stat
+  blocks' crossbow attacks are printed attacks with no item, and their Multiattack prints its count, so they stay as
+  printed. No srd52 feat sets Loading aside. So the issue's first part plays as printed
+  now; the cap is owed with Extra Attack.
+- Tests: `HeavyTest` (8), over a rulebook of its own: a greatsword at Strength 12 has Disadvantage, at Strength 13
+  with Dexterity 8 neither edge; a warhammer (not Heavy) at Strength 8 neither; a heavy crossbow at Dexterity 12 has
+  Disadvantage, at Dexterity 13 with Strength 8 neither; a made-up Heavy thrown weapon (no SRD weapon is both) thrown
+  at Strength 12 has Disadvantage; a goblin's printed Scimitar has neither; a judge weighs the Strength-12 greatsword
+  at Disadvantage. dnd-files: the heavy crossbow tells `loading` and its weight and keeps Ammunition, Heavy and
+  Two-Handed (`EquipmentNotPlayedTest`), the refused property's message lists `heavy` among the played
+  (`EquipmentFlawsTest`), a class limited to `loading` martial weapons is told and limits nothing
+  (`ClassesNotPlayedTest`, was `heavy`). The test fixture's nine Heavy SRD weapons carry the property
+  (`SrdEquipment`, checked against the shipped YAML by `EquipmentReadTest`).
+- Mutation (`<scratchpad>/s340-impl/mutants.py`, `mutants.round1.log`, `mutants.round2.log`, `mutants.log`): 26
+  planted in `Weapon.kt` (the bound 13 moved to 12 or 14, `<` to `<=`, `>`, `>=`, the modifier read for the score, the
+  abilities swapped, always Strength, always Dexterity, the ranged test by Thrown or Two-Handed, Constitution read, the
+  Heavy check dropped or or-ed, always and never), `EdgeRule.kt` (Advantage given, never, the wielded or the thrown
+  weapon dropped, a creature with no build hampered, the result inverted, the target's scores read, the judge leaving
+  it out) and `Words.kt` (`heavy` not read, `loading` read as played), each run alone, kills counted in `HeavyTest`,
+  `LikelyEdgeTest`, `EquipmentNotPlayedTest`, `EquipmentReadTest` and `EquipmentFlawsTest`; the control passed in
+  every round. All 26 killed. The first pass left two: the thrown weapon dropped and a creature with no build hampered,
+  killed by the made-up thrown weapon and the goblin's Scimitar tests added for them (a timed-out run in the first
+  log, `needs-14`, was rerun).
+- Parity: `SmartPlayParityTest` loses seeds and gains none: story 23, 55, 60, 130 (132 to 128), normal 55, 60, 130
+  (131 to 128), hard 130 (129 to 128). Traced with a temporary probe on `TooHeavy`: in each a companion (or, on 55, the
+  ready Paladin the player draws) starts with the heavy crossbow (`startingGear` takes the hardest-hitting ranged
+  weapon it is proficient with, whatever its Dexterity) at Dexterity under 13, and its shots now roll two d20s, so the
+  dice after them differ. Seed 173 meets the rule too and stays alike (its digest is unchanged: no roll's edge moved,
+  the rule only weighed); seeds 67, 100, 153, 159, 163, 176, 180, 181 and 199 meet it but were not pinned.
+- `DndBlackBoxPartsTest` and the censuses pass unchanged. Full check (`check --rerun-tasks --continue`) on the merge
+  of origin/main a6c64e67 with this change: 11386 tests, 4 skipped, 0 failed (fresh result files only;
+  reroll-plugins:dnd 5067, dnd-files 1097, dnd-view 310).
+- Owed: the Loading cap (one shot per action, Bonus Action or Reaction) with Extra Attack; `startingGear` choosing a
+  ranged weapon its new owner can fire without Disadvantage is a balance question, left (balance last).
 
 **#341: Rage ends in Heavy armor; a rage's `untilIncapacitated` is read; Monk's armour gate checked (2026-12-22).** From
 #341 (queue #238), found by the books reviews. `system/Extending.kt`, `FeatureUse.kt`, `TurnSteps.kt` (and a KDoc in
