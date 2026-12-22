@@ -1,38 +1,38 @@
 # Report: Kotlin D&D: play notSelf on ally targeting (Bardic Inspiration, Divine Spark can't target their user)
 
-As of 2026-12-22 18:44:37 UTC (in progress)
+As of 2026-12-22 20:03:25 UTC (in progress)
 
 ## Time in each status
 
 | Status | Time | Entries |
 |---|---|---|
-| Queued | 4s | 8 |
-| Running | 24m | 7 |
+| Queued | 4s | 10 |
+| Running | 25m | 8 |
 | Answer needed | 9m | 2 |
 | Split the ticket? | 6m | 1 |
 | Approve spec | 17s | 1 |
 | Checking the plan | 4m | 1 |
 | Approve plan | 50s | 1 |
-| Running checks | 9m | 3 |
-| Reviewing | 3m | 2 |
-| Ready to merge | 0s | 2 |
-| Shipping | 6s | 1 |
-| PR open | 1h 32m | 1 |
+| Running checks | 9m | 4 |
+| Reviewing | 3m | 3 |
+| Ready to merge | 1s | 3 |
+| Shipping | 10s | 2 |
+| PR open | 2h 49m | 2 |
 
 ## Where the time went
 
 |  | Time | Share |
 |---|---|---|
-| Agent working | 31m | 21% |
-| Lab working | 9m | 6% |
-| Waiting for you | 16m | 11% |
-| Waiting for CI | 1h 32m | 62% |
+| Agent working | 32m | 14% |
+| Lab working | 10m | 4% |
+| Waiting for you | 16m | 7% |
+| Waiting for CI | 2h 49m | 75% |
 | Queued | 4s | 0% |
-| Total | 2h 28m | 100% |
+| Total | 3h 47m | 100% |
 
 ## Asks
 
-Needed you 14 times: 9 tool asks, 5 gates.
+Needed you 15 times: 9 tool asks, 6 gates.
 
 ### Tool asks
 
@@ -46,7 +46,7 @@ Needed you 14 times: 9 tool asks, 5 gates.
 
 | Reason | Count |
 |---|---|
-| Ready to merge | 2 |
+| Ready to merge | 3 |
 | Split the ticket? | 1 |
 | Approve spec | 1 |
 | Approve plan | 1 |
@@ -58,7 +58,7 @@ Needed you 14 times: 9 tool asks, 5 gates.
 | spec | 1 | 0 | strong (high), opus | $0.77 |
 | plan | 1 | 0 | strong (high), opus | $2.44 |
 | plancheck | 1 | 0 | strong (high), opus | $2.38 |
-| build | 3 | 0 | balanced (medium), sonnet | $2.02 |
-| review | 2 | 0 | strong (high), opus | $1.75 |
+| build | 4 | 0 | balanced (medium), sonnet | $2.65 |
+| review | 3 | 0 | strong (high), opus | $2.26 |
 
-Total: 8 runs, $9.37
+Total: 10 runs, $10.51

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxywpanb-fbd2` |
-| Rounds | 2 |
+| Rounds | 3 |
 
 ## Round 1: passed
 
@@ -82,6 +82,49 @@ The change does what the spec and plan ask. With `notSelf: true` the user is lef
 ### Previous round
 
 - ● still open (suggestion): **Monster Blessing test expects one more finding than the plan said**: The test still expects [activation.resolution, activation.targeting]. The header comment was updated, but the test body still has no comment saying the targeting finding is the stat block's ally reach and not notSelf.
+
+### Suggestions
+
+- **Monster Blessing test expects one more finding than the plan said** (`kotlin/reroll-adapters/output/dnd-files/src/jvmTest/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterSparesTheGrappledReadTest.kt`): The plan expected `listOf("activation.resolution")`. The test expects `listOf("activation.resolution", "activation.targeting")`. The extra finding is correct: `MonsterActionFile.ATTACK_ACTIVATION` (lines 99-104) already reports any ally reach on a stat-block action, so the same Blessing without `notSelf` would give the same two findings. The test still checks what matters: `notSelf` is no longer reported. A short comment in the test saying the targeting finding is the stat block's ally reach, not `notSelf`, would save the next reader from wondering.
+
+## Round 1: passed
+
+2026-12-22 20:03:25 UTC · strong (high), opus
+
+The change does what the spec and plan ask. `notSelf` on ally creature targetings is read as true or false, carried on `Reach.Ally` and `BloodiedAllies` and as `Spell.Side.OtherAllies`, and honoured in `alliesReached`/`onSide`, which the offer, the pick and the bot all use. The srd52 data is audited: Bardic Inspiration, Divine Spark, Step of the Wind's carry and Warding Bond get the key. Every planned test is in place, and the dnd-slices write-up lists the book ids. The one finding from last round, a short in-test comment, is still open as a suggestion.
+
+### Acceptance criteria
+
+- ✓ **AC1**: Shown on Divine Spark as the plan says, since Bardic Inspiration's `inspired` effect doesn't play yet. ChannelDivinityOfferTest `a level 2 cleric may spark its hurt ally beside it but not itself` offers only the ally. ShippedNotSelfTest shows bard.yaml Bardic Inspiration has `notSelf: true`. A pick outside the offered options is refused by the decision; for bloodied picks, FeaturePicking uses bloodiedReached, which honours notSelf.
+- ✓ **AC2**: ChannelDivinityOfferTest `an ally 35 feet off is out of reach` expects emptyList, and NotSelfReachTest `with notSelf and no one else in reach no ally is reached` gives an empty list. An empty `alliesReached` result in featureUses produces no choice.
+- ✓ **AC3**: PartyChannelDivinityTest `hurt itself at 4 it sparks the goblin, never itself` and `hurt itself at 4 with the player at 3 it sparks the player`. SPARKING_ITSELF and its worth test are removed.
+- ✓ **AC4**: NotSelfReachTest `allies reached without notSelf include the user`. ShippedNotSelfTest `entries printed for any creature leave it out` checks lay-on-hands.
+- ✓ **AC5**: NotSelfReachTest `bloodied allies with notSelf leave a bloodied user out` (with notSelf=false both are reached). PartyPreserveLifeTest is unchanged, and ShippedNotSelfTest checks that preserve-life has no key.
+- ✓ **AC6**: NotSelfReachTest `a spell on other allies reaches every ally in range but the caster`. NotSelfReadTest `a spell on another ally strikes other allies` reads it as Spell.Side.OtherAllies.
+- ✓ **AC7**: Proven on a spell with three allies (NotSelfReachTest test 4), as the plan says, because feature targetings of several non-Bloodied creatures aren't played. The bloodied feature form is covered by NotSelfReachTest test 6.
+- ✓ **AC8**: monk.yaml's `Step of the Wind, carrying an ally` targeting has `notSelf: true`. ShippedNotSelfTest checks heightened-focus has the key and that no notPlayed finding names notSelf.
+- ✓ **AC9**: NotSelfReadTest `notSelf written as anything but true or false is refused` and `a spell writing notSelf maybe is refused` each expect a single finding naming notSelf with 'expected true or false'. NotSelfReadTest test 1 and ShippedNotSelfTest `bardic inspiration is not told for notSelf` cover the second half.
+- ✓ **AC10**: bard.yaml, core.yaml (Divine Spark), monk.yaml and spells/core.yaml (Warding Bond) are edited. Lay on Hands and Preserve Life are untouched. The SrdClericFeatures fixture now uses Ally(30, notSelf = true), so FeaturesTest checks it against the data. checkPack passes.
+- ✓ **AC11**: The dnd-slices.md `#345 notSelf plays` entry has an `Owed (books session)` list of ids only: phb:feature/fighter-battle-master-maneuver-rally and three others, with no book text.
+- ✓ **AC12**: The only test changes are those where a cleric sparked itself (ChannelDivinityOfferTest, SparkOfferTest, PartyChannelDivinityTest) and the notSelf key rows. The agreed check run, with headless parity, passes.
+
+### Planned tests
+
+- ✓ **NotSelfReachTest (6 tests)**: kotlin/reroll-plugins/dnd/src/commonTest/.../system/NotSelfReachTest.kt has all six tests as planned.
+- ✓ **NotSelfReadTest (5 tests)**: kotlin/reroll-adapters/output/dnd-files/src/jvmTest/.../yaml/NotSelfReadTest.kt has all five: the feature plays, false is the same as none, a feature with `maybe` is refused, a spell reads OtherAllies, and a spell with `maybe` is refused.
+- ✓ **SharedKeysToldTest**: "notSelf" is removed from the spell targeting row.
+- ✓ **MonsterSparesTheGrappledReadTest**: The last test is renamed and expects [activation.resolution, activation.targeting]. The extra targeting finding comes from the stat block's existing ally-reach check (MonsterActionFile ATTACK_ACTIVATION), not from notSelf. The header comment is updated.
+- ✓ **SrdClericFeatures fixture / FeaturesTest Divine Spark row**: CHANNEL_DIVINITY uses Reach.Ally(30, notSelf = true).
+- ✓ **ChannelDivinityOfferTest**: The self-spark is removed from every expected list and the first test is renamed. The 35 ft, dead and wall tests expect emptyList.
+- ✓ **SparkOfferTest**: THE_SPARK_ON_ITSELF is dropped from every list, and the list that held only it is now emptyList.
+- ✓ **PartyChannelDivinityTest**: The goblin and player spark tests are added or replaced. The self-spark worth test and SPARKING_ITSELF are removed.
+- ✓ **PartyPreserveLifeTest unchanged**: It isn't in the diff, and the checks pass.
+- ✓ **ShippedNotSelfTest (4 tests)**: It has entryText and all four tests. The monk rows use srd52:feature/heightened-focus, the shipped entry that holds the carrying activation.
+- ✓ **Headless parity/census expectations**: No change was needed, and the agreed check run passes with the recorded expectations untouched.
+
+### Previous round
+
+- ● still open (suggestion): **Monster Blessing test expects one more finding than the plan said**: The test body still has no comment saying the `activation.targeting` finding comes from the stat block's ally reach, not from notSelf. The header comment mentions notSelf playing and the Blessing being left out for its healing, but not where the targeting finding comes from.
 
 ### Suggestions
 
