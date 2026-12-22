@@ -30,14 +30,13 @@ internal fun Actor.dyingBeside(state: DndState): List<TurnChoice> = alliesOf(sta
 
 /**
  * Whom [this] creature can help: with an ally still standing, each foe still standing within 5 feet that its side knows
- * of, for the next attack against it; then each ally still standing within 5 feet, with its next check.
+ * of, for the next attack an ally makes against it.
  */
 internal fun Actor.helping(state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val friends = alliesOf(state).filter { !it.isDown }
-    val foes = state.knownFoes(side, rulebook)
-    val atFoes = if (friends.isEmpty()) emptyList() else foes.filter { state.feetBetween(this, it) <= BESIDE }
-    return atFoes.map { TurnChoice.HelpAttack(it.id) } +
-        friends.filter { state.feetBetween(this, it) <= BESIDE }.map { TurnChoice.HelpCheck(it.id) }
+    // shortcut: Help on a check not offered until it names a skill (#308 R9c): as printed it gives Advantage only on
+    // the skill or tool the helper chose; offer it again once TurnChoice.HelpCheck carries that skill (A1, D12).
+    if (alliesOf(state).none { !it.isDown }) return emptyList()
+    return state.knownFoes(side, rulebook).filter { state.feetBetween(this, it) <= BESIDE }.map { TurnChoice.HelpAttack(it.id) }
 }
 
 /** [helper]'s help leaves [modifier] on [helped] until the helper's next turn. */
@@ -59,10 +58,17 @@ internal fun DndState.stabilised(
     return if (rolled.success) rolled.events + Occurrence.Own(DndEvent.Stabilized(dying)) else rolled.events
 }
 
-/** What the next attack roll at [this] creature spends: each effect Help left opening it to that attack. */
-internal fun Actor.openingsSpent(): List<DndEvent> =
+/**
+ * The effects opening [this] creature to the next attack roll [attacker] makes at it: each one but Help [attacker] gave
+ * itself, since Help gives Advantage only to the helper's allies.
+ */
+internal fun Actor.openingsFor(attacker: ActorId): List<ActiveEffect> =
     effects.filter { it.what == ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) }
-        .map { DndEvent.EffectEnded(id, it.source, null) }
+        .filterNot { it.source == HELP_SOURCE && it.caster == attacker }
+
+/** What the next attack roll [attacker] makes at [this] creature spends: each effect opening it to that attack. */
+internal fun Actor.openingsSpent(attacker: ActorId): List<DndEvent> =
+    openingsFor(attacker).map { DndEvent.EffectEnded(id, it.source, null) }
 
 /** [this] creature's allies in the fight, in the order, other than itself. */
 internal fun Actor.alliesOf(state: DndState): List<Actor> =
