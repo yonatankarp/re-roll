@@ -74,7 +74,7 @@ fun theRuns(
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
- * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; a
+ * looked for and installed through [updates], none unless given; a
  * content folder offered through [content], none unless given; the
  * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
  * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme; moving
@@ -95,7 +95,6 @@ fun TheGame(
     preferences: Preferences = Preferences(),
     onPreferences: (Preferences) -> Unit = {},
     updates: UpdateCases? = null,
-    onHandedOver: () -> Unit = {},
     content: ContentCases? = null,
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
@@ -105,7 +104,7 @@ fun TheGame(
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        onHandedOver = onHandedOver, content = content, dark = dark, still = still, backTakesSteps = backTakesSteps,
+        content = content, dark = dark, still = still, backTakesSteps = backTakesSteps,
     )
 }
 

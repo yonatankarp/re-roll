@@ -10,15 +10,15 @@ import java.net.URI
 
 /**
  * How an installed game is updated: from the newest release on GitHub, what it lists checked against [key], and its
- * installer run on this computer. None for a game run from its sources, which has no [installed] version, or for a
+ * release page opened on this computer. None for a game run from its sources, which has no [installed] version, or for a
  * [key] that is no Ed25519 public key.
  */
 fun updatesOf(installed: String?, key: String = RELEASE_KEY): UpdateCases? {
     val version = installed?.let(Version::parse) ?: return null
     // A key that isn't one turns updates off rather than stopping the game.
     val releases = GitHubReleases(LATEST, ReleaseKey.parse(key) ?: return null)
-    val computer = ThisComputer(version).apply { sweep() }
-    return UpdateCases(CheckForUpdateService(releases, computer), InstallUpdateService(releases, computer))
+    val computer = ThisComputer(version)
+    return UpdateCases(CheckForUpdateService(releases, computer), InstallUpdateService(computer))
 }
 
 /**
