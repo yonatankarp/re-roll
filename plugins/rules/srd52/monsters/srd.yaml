@@ -7252,7 +7252,6 @@
               curse: true
               maxHp: true
               exhaustion: true
-              befuddled: true
     - name: Lesser Restoration
       perDay: 2
       activation:
