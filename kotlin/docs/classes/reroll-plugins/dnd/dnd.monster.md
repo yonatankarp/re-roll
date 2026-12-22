@@ -19,7 +19,9 @@ classDiagram
         +initiative: Int
         +saveModifier(ability: Ability) Int
         +senses() Senses
+        +size: Size?
         +speed: Int
+        +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
     }
     class `Monster.Action` {
@@ -64,6 +66,13 @@ classDiagram
         Undead
         +studiedWith: Skill
     }
+    class `Monster.Movement` {
+        <<enum>>
+        Fly
+        Swim
+        Climb
+        Burrow
+    }
     class `Monster.Printed` {
         <<sealed interface>>
         +name: String
@@ -79,5 +88,6 @@ classDiagram
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.CreatureType` : creatureType
+    `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
 ```

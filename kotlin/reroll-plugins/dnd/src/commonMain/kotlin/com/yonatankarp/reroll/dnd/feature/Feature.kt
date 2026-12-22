@@ -82,14 +82,14 @@ class Feature(
         enum class Cost { Action, BonusAction, Free }
 
         /**
-         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included, one foe
+         * Whom it works on: the one using it, one creature of its side within [Ally.feet], itself included unless [Ally.notSelf], one foe
          * within [Foe.feet], or up to [BloodiedAllies.count] creatures of its side within [BloodiedAllies.feet] that
-         * are Bloodied, itself included, chosen one by one.
+         * are Bloodied, itself included unless [BloodiedAllies.notSelf], chosen one by one.
          */
         sealed interface Reach {
             data object Itself : Reach
 
-            data class Ally(val feet: Int) : Reach {
+            data class Ally(val feet: Int, val notSelf: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
@@ -101,7 +101,7 @@ class Feature(
                 }
             }
 
-            data class BloodiedAllies(val feet: Int, val count: Int) : Reach {
+            data class BloodiedAllies(val feet: Int, val count: Int, val notSelf: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                     require(count >= 1) { "A feature works on at least one creature, not $count" }
