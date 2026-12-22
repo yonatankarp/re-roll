@@ -77,8 +77,9 @@ internal fun DndState.attackRoll(
 // shortcut: a walk's Opportunity Attacks come in the Initiative order, not in the order the walk leaves each reach, so
 // a Push from one whose reach the walk leaves later can lose one it leaves earlier, and a mover pushed out of a reach is
 // not attacked though its walk from the pushed square would enter and leave that reach again (both weaker than
-// printed); one pushed but still in a reach is attacked, its walk going on to the square it chose (out of that reach, as
-// it provoked), not from where it was pushed. Upgrade with the walk's steps played one by one (#332's Owed).
+// printed); one pushed but still in a reach is attacked, as printed in outcome (its walk leaves that reach, even if it
+// comes back), though the walk goes on to the square it chose, not from where it was pushed, and the attack comes
+// before the walk rather than as it leaves (timing approximated). Upgrade with the walk's steps played one by one (#332's Owed).
 /** Whether [mover] no longer stands on [provokedFrom], the square it provoked an Opportunity Attack from. */
 private fun DndState.movedSinceItProvoked(mover: ActorId, provokedFrom: Square?): Boolean =
     provokedFrom != null && combat?.placement?.positions?.get(mover) != provokedFrom

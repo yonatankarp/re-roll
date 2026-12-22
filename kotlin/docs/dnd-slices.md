@@ -9749,8 +9749,10 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
   Initiative order, not in the order the walk leaves each reach, so a Push from one whose reach the walk leaves later
   can lose one it leaves earlier; a mover pushed out of a reach loses that reach's attack though its walk from the
   pushed square would enter and leave the reach again (both weaker than printed); and the pushed mover still goes on
-  to its chosen square, not from where it was pushed (#332's Owed walk from the pushed square), so one pushed but still
-  in a reach is attacked as it leaves for that square.
+  to its chosen square, not from where it was pushed (#332's Owed walk from the pushed square). One pushed but still
+  in a reach is attacked: this matches print in outcome, since its walk leaves that reach (a walk that leaves and comes
+  back still provoked the attack as it left); only the timing is approximated (the attack comes before the walk, not
+  as it leaves the reach) until #332's step-by-step walk.
 - Save changes (owner-approved 2026-12-22, additions only): `FrameRecords` writes `opportunity: true` only on an
   Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
   otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
