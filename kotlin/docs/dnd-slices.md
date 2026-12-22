@@ -9718,7 +9718,7 @@ change.
 spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. dnd-files `ReachFile.kt`,
 `ActivationFile.kt`; the D&D plugin's `Feature.kt` (`Reach.Ally.notSelf`, `Activation.magic`, both defaulted),
 `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`, `Reading.kt`, `ClassSpells.kt` (a comment); srd52
-`features/bard.yaml`, `core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`, `ranger.yaml`. No engine, kernel,
+`features/bard.yaml`, `core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`, `ranger.yaml`, `warlock.yaml`. No engine, kernel,
 content-yaml, view, save or importer change.
 - Another creature (SRD 5.2.1 Bardic Inspiration "another creature within 60 feet", Divine Spark "another creature you
   can see"): `notSelf: true` on a feature's targeting of one creature of the user's side now plays (`Reach.Ally(feet,
@@ -9743,7 +9743,7 @@ content-yaml, view, save or importer change.
 - The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
   the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
   Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
-  Points, Land's Aid, Nature's Sanctuary (its four variants) and Abjure Foes. `shortcut:` a book feature that is a Magic
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell). `shortcut:` a book feature that is a Magic
   action but costs `action` stays usable with Action Surge's action (stronger than printed) until the books session
   writes `magic` on it; magic items used with the Magic action have no action of their own yet.
 - Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
@@ -9793,7 +9793,9 @@ content-yaml, view, save or importer change.
   are chosen from); on foes it is told and the spell left out. srd52 `spells/core.yaml` Warding Bond
   (`activation.targeting.notSelf: true`), the one srd52 spell whose SRD text says "another creature" for its target.
   Warding Bond doesn't play yet (its resistances, the bond and the end when its caster is Incapacitated are told), so it
-  was never cast on its caster; the key is written and read for when it plays. Checked in SRD 5.2.1's spells for "another
+  was never cast on its caster; the key is written and read for when it plays. Merge condition: the slice that makes
+  Warding Bond play must read and play the bond's end when the two are more than 60 feet apart, or keep the spell told.
+  Checked in SRD 5.2.1's spells for "another
   creature", "other than you" and "other than yourself": the rest are an area that spares the caster (each creature
   other than you in the area), a creature's belief, an ending condition, a spell's later turns targeting another
   creature than the first (a foe-side choice), and none is a targeting of the caster's side. Tests: dnd-files
@@ -9807,6 +9809,8 @@ content-yaml, view, save or importer change.
   `notSelf`). Full check (`check --rerun-tasks --continue`): 11400 tests, 4 skipped, 0 failed (fresh result files
   only; reroll-plugins:dnd 5076, dnd-files 1102, dnd-view 310).
 - Owed:
+  - two `magic` marks have no test yet: Land's Aid and Abjure Foes. Their activations don't play yet; a test comes with
+    the slice that plays them.
   - books (ids for the books session, by text heuristic, to check): `notSelf` candidates phb:feature/bard-bardic-
     inspiration, phb:feature/cleric-channel-divinity (Divine Spark's heal), phb:companion/celestial-spirit,
     phb:feature/feat-interception, phb:feature/feat-protection, phb:feature/fighter-psi-warrior-psionic-power,
