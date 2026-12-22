@@ -370,6 +370,7 @@ classDiagram
     }
     class `Species` {
         +choices: List#lt;OriginChoice#gt;
+        +creatureType: CreatureType
         +id: ContentId
         +speed: Int
         +traits: List#lt;Feature#gt;
