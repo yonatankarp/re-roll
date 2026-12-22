@@ -1,0 +1,20 @@
+sourceHash: 44e58c62e19999a025a91e1efa27e1fc
+status: textOnly
+notes:
+  - "mechanics rejected after 3 attempts: mechanics: the review could not
+    decide, so write a safer version."
+entry:
+  id: ember-spells:spell/swift-mend
+  name: Swift Mend
+  level: 1
+  school: abjuration
+  classes:
+    - fixture:class/cleric
+  castingTime: Bonus Action
+  ritual: false
+  range: 60 feet
+  components: V
+  duration: instantaneous
+  text: A creature you can see regains Hit Points equal to 1d4 plus your
+    spellcasting ability modifier.
+  automation: text

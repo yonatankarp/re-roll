@@ -8,7 +8,7 @@ class TraitsTest {
     @Test
     fun `light and shadow read as their sensitivity and resistance`() {
         // Given
-        val names = listOf("sunlight sensitivity", "bright light with a burn", "living shadow")
+        val names = listOf("sunlight sensitivity", "bright light with a burn", "dusk mantle")
         val expected = TraitEntries.expectedFor(names)
 
         // When

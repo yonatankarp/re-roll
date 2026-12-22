@@ -112,6 +112,12 @@ classDiagram
         +invocationOf(args: List#lt;String#gt;) ImportCommandLine.Invocation?
         +run(args: List#lt;String#gt;) Int
     }
+    class `ImportCommandLine.Encodings.Read` {
+        +encodings: Value.Mapping?
+    }
+    class `ImportCommandLine.Encodings.Refused` {
+        <<data object>>
+    }
     class `ImportCommandLine.Input.Read` {
         +html: String
     }
@@ -242,6 +248,7 @@ classDiagram
         <<object>>
         +build(source: SpellSource, draft: Value?, reference: Value?, plugin: String, knownIds: List#lt;String#gt;) Built
         +idPrefix: String
+        +job(source: SpellSource) ModelJob
         +matchesReference(source: SpellSource, reference: Value) Boolean
         +split(text: String) List#lt;SpellSource#gt;
         +validateProvided(encoding: Value, source: SpellSource) Checked
@@ -270,23 +277,14 @@ classDiagram
         +label: String
         +text: String
     }
-    class `Written` {
-        <<sealed interface>>
-    }
-    class `Written.Read` {
-        +entries: Map#lt;ContentId, Yaml.Mapping#gt;
-    }
-    class `Written.Refused` {
-        +issues: List#lt;Issue#gt;
-    }
+    `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Read`
+    `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Refused`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
     `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
     `SpellRules` <|.. `RulesSpells`
-    `Written` <|.. `Written.Read`
-    `Written` <|.. `Written.Refused`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures

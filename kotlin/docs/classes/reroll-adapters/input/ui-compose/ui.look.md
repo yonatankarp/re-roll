@@ -128,6 +128,18 @@ classDiagram
         +read()$ Faces
         +title: FontFamily
     }
+    class `FrameShortcut` {
+        <<enum>>
+        Save
+        Saves
+        Undo
+        Journal
+        Party
+        Larger
+        Smaller
+        +key: Key
+        +letter: String
+    }
     class `Glyph` {
         <<enum>>
         Check
@@ -215,6 +227,10 @@ classDiagram
     class `Key.Typed` {
         <<data>>
         +digit: String
+    }
+    class `KeyNames` {
+        +command(letter: String) String?
+        +spoken: Boolean
     }
     class `Scheme` {
         +Dark: Scheme$

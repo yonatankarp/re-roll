@@ -1,0 +1,17 @@
+sourceHash: 4ec0c260c67c281367fa14ade44d09dd
+status: textOnly
+notes: []
+entry:
+  id: ember-spells:spell/hand-extra
+  name: Hand Extra
+  level: 1
+  school: divination
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: Self
+  components: V, S
+  duration: instantaneous
+  text: You learn the way north.
+  automation: text

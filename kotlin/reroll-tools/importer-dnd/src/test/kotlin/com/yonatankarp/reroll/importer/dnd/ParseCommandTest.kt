@@ -243,6 +243,23 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `every plugin missing among the rules a book requires is told, each on a line of its own`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: absent, version: ^1 }\n  - { plugin: gone, version: ^1 }\ndistribution: shipped\n"),
+        )
+        val expected = 1 to "[fixture] missing plugin \"absent\"\n[fixture] missing plugin \"gone\"\n"
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The game tells it so too: a plugin whose manifest cannot be read is not missing.
     @Test
     fun `a required plugin whose manifest cannot be read is told by its manifest's issues`() {

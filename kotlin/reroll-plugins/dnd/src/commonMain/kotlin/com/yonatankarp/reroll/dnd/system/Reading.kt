@@ -33,7 +33,7 @@ internal fun Actor.scrollsToRead(rulebook: Rulebook): List<Pair<ContentId, Spell
 /**
  * The ways [this] creature can read each Spell Scroll it can ([scrollsToRead]) on its turn, with the part of its turn
  * the spell's casting time spends left, nothing barring it from spells and a creature in the spell's reach: all the
- * darts at each creature in reach, chosen one by one, or each at the foe with the fewest Hit Points.
+ * darts at each creature in reach, chosen one by one, or spread as it is read by its foes' Hit Points ([scrollPicksOf]).
  */
 internal fun Actor.reads(state: DndState, rulebook: Rulebook): List<TurnChoice.Read> =
     scrollsToRead(rulebook).flatMap { (scroll, spell) ->

@@ -22,7 +22,7 @@ class SpellListFidelityTest {
             activation: { cost: [action, slot], targeting: { area: { shape: sphere, radius: 20 }, range: 60, side: enemy },
               resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] },
                 damage: [{ amount: { dice: 6d6 }, type: fire }], onSuccessDamage: half, onFail: [], onSuccess: [] } } }""",
-        """{ id: "tome:spell/far-step", name: Far Step, level: 7, school: conjuration, classes: [], castingTime: Action,
+        """{ id: "tome:spell/long-hop", name: Long Hop, level: 7, school: conjuration, classes: [], castingTime: Action,
             range: 10 feet, components: V, duration: instantaneous, text: T, automation: text, outOfCombat: utility }""",
         """{ id: "tome:spell/dry-gust", name: Dry Gust, level: 1, school: evocation, classes: [], castingTime: Action,
             range: 60 feet, components: V, duration: instantaneous, text: T, automation: full,
@@ -55,10 +55,10 @@ class SpellListFidelityTest {
             """<tr><th>Cha</th><td>10</td><td>+0</td><td>+0</td></tr></tbody></table></div><p><strong>CR</strong> 9 (XP 5,000; PB +4)</p>$rest</div>"""
 
     private val warden = block(
-        "Hollow Warden",
+        "Hollow Keeper",
         """<p class="monster-header">Actions</p><p><strong><em>Spellcasting.</em></strong> The warden casts one of the following spells, """ +
             """using Intelligence as the spellcasting ability (spell save DC 16, +8 to hit with spell attacks):</p><p><strong>At Will:</strong> Spark</p>""" +
-            "\n<strong>2/Day Each:</strong> Flame Wave<br><strong>1/Day Each:</strong> Far Step, Dry Gust\n\n" +
+            "\n<strong>2/Day Each:</strong> Flame Wave<br><strong>1/Day Each:</strong> Long Hop, Dry Gust\n\n" +
             """<p class="monster-header">Reactions</p><p><strong><em>Flinch.</em></strong> The warden flinches.</p>""",
     )
 
@@ -90,7 +90,7 @@ class SpellListFidelityTest {
         val expected = jsonText(
             readYamlValue(
                 """{ actions: ["Spark at will", "Flame Wave 2"], spark: 1d8,
-                     notes: ["no combat use: Far Step", "not automated: Dry Gust", "not automated: Flinch"] }""",
+                     notes: ["no combat use: Long Hop", "not automated: Dry Gust", "not automated: Flinch"] }""",
             ),
         )
 
@@ -119,7 +119,7 @@ class SpellListFidelityTest {
         val html = block(
             "Hollow Clerk",
             """<p class="monster-header">Actions</p><p><strong><em>Bite.</em></strong> <em>Melee Attack Roll:</em> +5, reach 5 ft. """ +
-                """<em>Hit:</em> 6 (1d8 + 2) Piercing damage.</p><p><strong><em>Errand.</em></strong> The clerk casts Far Step or Dry Gust, """ +
+                """<em>Hit:</em> 6 (1d8 + 2) Piercing damage.</p><p><strong><em>Errand.</em></strong> The clerk casts Long Hop or Dry Gust, """ +
                 """using Intelligence as the spellcasting ability.</p>""",
         )
         val expected = listOf("not automated: Errand")

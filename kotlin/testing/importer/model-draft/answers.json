@@ -1,0 +1,366 @@
+[
+  {
+    "text": "{\"encoding\":{\"tar",
+    "finishReason": "length"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"},\"upcast\":{\"perSlotLevel\":{\"addDice\":\"1d6\"}}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\"Half as much on a SUCCESS\",\"problem\":\"The save's half is left out.\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"},\"upcast\":{\"perSlotLevel\":{\"addDice\":\"1d6\"}}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "Glow Bolt hits.",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":120,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"weapon\"},\"damage\":[{\"amount\":{\"dice\":\"1d10\"},\"type\":\"radiant\"}]},\"cantrip\":{\"perTier\":{\"addDice\":\"1d10\"}}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\"it bursts into flames\",\"problem\":\"Flames are left out.\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"1d4\",\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "looks fine",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"1d4\",\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[",
+    "finishReason": "length"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"1d4\",\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\"regains\",\"problem\":\"Problem 1.\"},{\"quote\":\"regains\",\"problem\":\"Problem 2.\"},{\"quote\":\"regains\",\"problem\":\"Problem 3.\"},{\"quote\":\"regains\",\"problem\":\"Problem 4.\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d10\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\"creature\",\"problem\":\"x\",\"extra\":1}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d10\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\"The creature makes\",\"problem\":\"Who saves is changed.\"},{\"quote\":\"2d10 fire\",\"problem\":\"The fire is changed.\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d10\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":\" ... \",\"problem\":\"Nothing quoted.\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"self\":true},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"until\":\"yourNextTurnStart\"},\"modifier\":{\"kind\":\"bonus\",\"to\":\"ac\",\"amount\":{\"bonus\":{\"base\":5}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[],\"note\":\"fine\"}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"self\":true},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"until\":\"yourNextTurnStart\"},\"modifier\":{\"kind\":\"bonus\",\"to\":\"ac\",\"amount\":{\"bonus\":{\"base\":5}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"con\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d8\"},\"type\":\"psychic\"}]},\"upcast\":{\"perSlotLevel\":{\"addDice\":\"1d8\"}}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":\"touch\",\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"con\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"1d8\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":3,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[{\"quote\":3,\"problem\":\"x\"}]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":3,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":15,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d8\"},\"type\":\"thunder\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":15,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d8\"},\"type\":\"thunder\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":15,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d8\"},\"type\":\"thunder\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{\"base\":3}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{\"base\":3}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{\"base\":3}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d8\"},\"type\":\"cold\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d8\"},\"type\":\"cold\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d8\"},\"type\":\"cold\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"3d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"con\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"con\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"con\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":90,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":\"touch\",\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":\"touch\",\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":\"touch\",\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"advantage\",\"on\":\"saves\",\"ability\":\"wis\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"advantage\",\"on\":\"saves\",\"ability\":\"wis\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"advantage\",\"on\":\"saves\",\"ability\":\"wis\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"checks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"checks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"checks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"dice\":\"1d4\"}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"spare\":1,\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"int\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"1d6\"},\"type\":\"psychic\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"1d8\"},\"type\":\"radiant\"}],\"onMiss\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"1d8\"},\"type\":\"radiant\"}],\"onMiss\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"spell\"},\"damage\":[{\"amount\":{\"dice\":\"1d8\"},\"type\":\"radiant\"}],\"onMiss\":[{\"kind\":\"cure\",\"conditions\":[\"blinded\"]}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"modifier\",\"duration\":{\"concentration\":true,\"minutes\":1},\"modifier\":{\"kind\":\"bonus\",\"to\":\"attacks\",\"amount\":{\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":null}",
+    "finishReason": "stop"
+  }
+]

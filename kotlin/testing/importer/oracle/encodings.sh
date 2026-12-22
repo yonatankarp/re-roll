@@ -30,3 +30,5 @@ cp -R $F/check/rules $W/check/books/rules/clean/spells
 cd $W/check
 REROLL=$W/check node $TS/../validate-encodings.ts ember-spells > $F/check/out.txt || true
 REROLL=$W/check node $TS/../validate-encodings.ts clean > $F/check/clean.out.txt
+REROLL=$W/check SHOW=1 node $TS/../validate-encodings.ts ember-spells > $F/check/out.show.txt || true
+REROLL=$W/check SHOW=1 node $TS/../validate-encodings.ts clean > $F/check/clean.out.show.txt

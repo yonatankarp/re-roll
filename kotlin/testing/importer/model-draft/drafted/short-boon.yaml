@@ -1,0 +1,21 @@
+sourceHash: 717ff04aaeaf8dd868421735e6981c11
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+  - "mechanics rejected after 3 attempts: : A bonus must last as long as the
+    spell."
+entry:
+  id: ember-spells:spell/short-boon
+  name: Short Boon
+  level: 1
+  school: enchantment
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature adds 1d4 to its attack rolls for the duration.
+  automation: text

@@ -1,0 +1,17 @@
+sourceHash: 9a64efd3db382b2485e9313320786f9a
+status: textOnly
+notes: []
+entry:
+  id: ember-spells:spell/hand-text
+  name: Hand Text
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: Sparks dance in the air.
+  automation: text

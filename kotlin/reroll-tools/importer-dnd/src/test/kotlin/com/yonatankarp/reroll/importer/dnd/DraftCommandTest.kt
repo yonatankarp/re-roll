@@ -103,19 +103,21 @@ class DraftCommandTest {
     }
 
     @Test
-    fun `drafting without encodings or into a folder not cut from text is refused with exit 2`() {
+    fun `checking without encodings or drafting into a folder not cut from text is refused with exit 2`() {
         // Given
         val shelf = aShelf()
         val expected = listOf(
-            2 to "draft without --encodings asks a model, which is not ported yet.\n",
+            2 to true,
+            2 to "System dnd5.5e can't import \"monsters\" yet\n",
             2 to "System dnd5.5e can't import \"monsters\" yet\n",
         )
 
         // When
         val actual = listOf(
-            draft(shelf),
-            draft(shelf, "--kind", "monsters", *encodings()),
-        ).map { it.code to it.err }
+            draft(shelf, "--check").let { it.code to it.err.startsWith("Usage: import") },
+            draft(shelf, "--kind", "monsters", *encodings()).let { it.code to it.err },
+            draft(shelf, "--kind", "monsters").let { it.code to it.err },
+        )
 
         // Then
         assertEquals(expected, actual)
@@ -135,6 +137,20 @@ class DraftCommandTest {
         // When
         val drafted = draft(shelf, "--encodings", twice.path, input = input)
         val actual = drafted.code to drafted.out.lines().first { it.startsWith("With mechanics:") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rules a book requires that cannot be chosen are told and exit 1 drafting nothing`() {
+        // Given
+        val shelf = aShelf()
+        shelf.resolve("plugins/rules/fixture/plugin.yaml").apply { writeText(readText().replace("distribution:", "requires:\n  - { plugin: absent, version: ^1 }\ndistribution:")) }
+        val expected = Triple(1, "[fixture] missing plugin \"absent\"\n", emptyMap<String, String>())
+
+        // When
+        val actual = draft(shelf, *encodings()).let { Triple(it.code, it.err, it.files) }
 
         // Then
         assertEquals(expected, actual)

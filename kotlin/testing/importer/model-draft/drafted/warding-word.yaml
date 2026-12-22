@@ -1,0 +1,19 @@
+sourceHash: 08f656afd41711d2f85b772742922249
+status: textOnly
+notes:
+  - "mechanics dropped: casting time isn't supported yet"
+entry:
+  id: ember-spells:spell/warding-word
+  name: Warding Word
+  level: 3
+  school: abjuration
+  classes:
+    - fixture:class/wizard
+  castingTime: Reaction, which you take when you see a creature cast a spell
+  ritual: false
+  range: 60 feet
+  components: S
+  duration: instantaneous
+  text: The creature makes a Constitution saving throw, taking 3d8 Psychic damage
+    on a failed save.
+  automation: text

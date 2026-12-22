@@ -8,9 +8,9 @@
   "confused": "The target rolls 1d8 to determine what it does during its next turn.",
   "confused with no reactions until a turn": "The target rolls 1d8 to determine what it does, and it can’t take Reactions until the start of the ember beast's next turn.",
   "confused with no reactions": "The target rolls 1d8 to determine what it does, and it can't take Reactions.",
-  "marked as prey": "The ember hound has Advantage on attack rolls against the target until the end of the hound's next turn.",
-  "marked as prey until the target's turn": "The ember hound has Advantage on attack rolls against the target until the start of their next turn.",
-  "marked as prey and exhausted": "The target gains 1 Exhaustion level, and the ember hound has Advantage on attack rolls against the target until the start of the hound's next turn.",
+  "marked as prey": "The ember hound has Advantage on attack rolls against the target, its quarry, until the end of the hound's next turn.",
+  "marked as prey until the target's turn": "The ember hound has Advantage on attack rolls against the target, its quarry, until the start of their next turn.",
+  "marked as prey and exhausted": "The target gains 1 Exhaustion level, and the ember hound has Advantage on attack rolls against the target, its quarry, until the start of the hound's next turn.",
   "nothing": "The target sneezes.",
   "empty": ""
 }

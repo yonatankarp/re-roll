@@ -1,0 +1,20 @@
+sourceHash: 85aa428e1f93de6ca9a47020642c3149
+status: textOnly
+notes:
+  - "unknown class dropped: Paladin"
+  - "mechanics dropped: casting time isn't supported yet"
+entry:
+  id: ember-spells:spell/ember-smite
+  name: Ember Smite
+  level: 1
+  school: evocation
+  classes: []
+  castingTime: Bonus Action, which you take immediately after hitting a creature
+    with a weapon
+  ritual: false
+  range: Touch
+  components: V
+  duration: instantaneous
+  text: The target makes a Constitution saving throw, taking 2d6 Fire damage on a
+    failed save.
+  automation: text

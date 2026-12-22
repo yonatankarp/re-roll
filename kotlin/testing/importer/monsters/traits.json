@@ -7,8 +7,8 @@
     "Light Hatred",
     "While in Bright Light, the ember shade has Disadvantage on D20 Tests. It takes 10 Radiant damage if it starts its turn in sunlight."
   ],
-  "living shadow": [
-    "Living Shadow",
+  "dusk mantle": [
+    "Dusk Mantle",
     "While in Dim Light or Darkness, the ember shade has Resistance to damage that isn’t Force, Psychic, or Radiant."
   ],
   "greater magic resistance": [
@@ -53,7 +53,7 @@
   ],
   "ward while not attacking": [
     "Shimmer",
-    "Attack rolls against the ember wisp have Disadvantage. If the ember wisp makes an attack roll, this trait is suppressed until the start of its next turn."
+    "Attack rolls against the ember wisp have Disadvantage. If the ember wisp makes an attack roll, the ward is suppressed until the start of its next turn."
   ],
   "ward while not incapacitated": [
     "Blur",
@@ -80,12 +80,12 @@
     "The ember mimic adheres to anything that touches it."
   ],
   "stone restoration": [
-    "Stone Camouflage",
-    "If the ember golem drops to 0 Hit Points while it doesn't have the Petrified condition, it turns to stone, regains 10 Hit Points, and gains the Petrified condition."
+    "Stone Sleep",
+    "If the ember golem drops to 0 Hit Points while it doesn't have the Petrified condition, it hardens and turns to stone; it regains 10 Hit Points, and gains the Petrified condition."
   ],
   "fey ancestry": [
     "Fey Ancestry",
-    "The ember elf has Advantage on saving throws it makes to avoid or end the Charmed condition."
+    "The ember elf has Advantage on saving throws it makes to avoid, and to shake off, the Charmed condition."
   ],
   "lucky": [
     "Lucky",
@@ -101,7 +101,7 @@
   ],
   "swarm": [
     "Swarm",
-    "The ember swarm can occupy another creature’s space and vice versa, and it can move through any opening large enough for a Tiny creature."
+    "The ember swarm can occupy another creature’s space and vice versa, and it can also move through any opening large enough for a Tiny creature."
   ],
   "incorporeal": [
     "Incorporeal Movement",
@@ -156,12 +156,12 @@
     "Creatures within 10 feet of the ember wight can't regain Hit Points."
   ],
   "inspiring presence": [
-    "Inspiring Leader",
-    "Creatures of the ember captain's choice in a 30-foot Emanation originating from it have Advantage on attack rolls and saving throws unless the ember captain has the Incapacitated condition."
+    "Rallying Captain",
+    "Creatures of the ember captain's choice in a 30-foot Emanation originating from it, while near, have Advantage on attack rolls and saving throws unless the ember captain has the Incapacitated condition."
   ],
   "undead presence": [
     "Marshal Undead",
-    "Undead creatures of the ember lich's choice (excluding itself) in a 60-foot Emanation originating from it have Advantage on saving throws."
+    "Undead creatures of the ember lich's choice (excluding itself) in a 60-foot Emanation originating from it, while near, have Advantage on saving throws."
   ],
   "own presence": [
     "Aura of Authority",
@@ -193,11 +193,11 @@
   ],
   "bravery": [
     "Aura of Bravery",
-    "Creatures of the ember paladin's choice in a 10-foot Emanation originating from it have Immunity to the Charmed and Frightened conditions while there."
+    "Creatures of the ember paladin's choice in a 10-foot Emanation originating from it, while near, have Immunity to the Charmed and Frightened conditions while there."
   ],
   "words of reason": [
     "Words of Reason",
-    "Allies in a 10-foot Emanation originating from the ember sage have Advantage on saving throws to avoid or end the Charmed, Frightened or Glowing conditions."
+    "Allies in a 10-foot Emanation originating from the ember sage, while near, have Advantage on saving throws to avoid or end the Charmed, Frightened or Glowing conditions."
   ],
   "haunted zone": [
     "Haunted Zone",
@@ -209,11 +209,11 @@
   ],
   "violence": [
     "Aura of Violence",
-    "At the end of each of the ember demon's turns, each creature of its choice in a 30-foot Emanation originating from it suffers the following effect. Wisdom Saving Throw: DC 15. Failure: The target takes a Reaction to make a melee attack roll against a creature within reach. If no creature is within reach, the target takes 7 (2d6) Psychic damage."
+    "At the end of each of the ember demon's turns, each creature of its choice in a 30-foot Emanation originating from it suffers this rage effect. Wisdom Saving Throw: DC 15. Failure: The maddened target takes a Reaction to make a melee attack against whoever stands nearest. If no creature is within reach, it takes 7 (2d6) Psychic damage."
   ],
   "fog bound": [
     "One with Fog",
-    "While the ember wraith is in fog or mist, it has the Invisible condition. The ember wraith has the Poisoned condition while it is outside an area of fog or mist."
+    "While the ember wraith is in fog or mist, it has the Invisible condition. The ember wraith has the Poisoned condition while it is outside of any fog or mist."
   ],
   "stench": [
     "Stench",
@@ -229,7 +229,7 @@
   ],
   "possessive aura": [
     "Possessive Aura",
-    "A creature that starts its turn in the aura must succeed on a save. Charisma Saving Throw: DC 13, the creature in a 10-foot Emanation. Failure: The target has the Charmed condition for 1 minute. While the creature is Charmed in this way, its Speed is reduced to 0, and it repeats the save at the end of each of its turns."
+    "A creature that starts its turn in the aura must succeed on a save. Charisma Saving Throw: DC 13, the creature in a 10-foot Emanation. Failure: The target has the Charmed condition for 1 minute. While the creature stays Charmed in this way, its Speed is reduced to 0, and it repeats the save at the end of each of its turns."
   ],
   "aura that cannot be read": [
     "Odd Aura",

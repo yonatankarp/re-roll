@@ -7,6 +7,8 @@ dependencies {
     implementation(project(":reroll-domain:kernel"))
     // The drafts and rules files read back, for approve.
     implementation(libs.snakeyaml.engine.kmp)
+    // A model's answers and its server's replies, read as strict JSON.
+    implementation(libs.kotlinx.serialization.json)
 }
 
 // The pages written for the importer's tests, and what reading them gives.

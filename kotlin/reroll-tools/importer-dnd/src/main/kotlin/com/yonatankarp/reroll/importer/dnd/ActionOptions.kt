@@ -15,7 +15,7 @@ fun optionsOf(list: String): List<EntryOption> = bullet.split(list).mapNotNull {
     namedOption.find(item.orEmpty())?.let { EntryOption(it.groupValues[1], it.groupValues[2].trimmed()) }
 }
 
-private val rolledType = JsRegex("""\(roll 1d\d+ to determine damage type: ([^)]+)\)""")
+private val rolledType = JsRegex("""\(roll 1d\d+\b[^):]*?\bdamage type: ([^)]+)\)""")
 private val typeChoice = JsRegex("""\d+\s*[—–-]\s*(\w+)""", "g")
 private val typeRoll = JsRegex("""(\)) damage\s*\(roll [^)]*\)""")
 private val numberedOption = JsRegex("""\s(?:\d:|•) ([A-Z][^.:]{1,40})\.\s""")
@@ -26,7 +26,7 @@ private val saveHead = JsRegex("""(Saving Throw: DC \d+)\.\s""")
 private val bloodiedTwice = JsRegex("""\bWhile Bloodied, [^.]+ manifests two\b""")
 
 /**
- * A roll for one of several effects, "(roll 1d4 to determine damage type: 1—Acid; 2—Fire; …)" in a save or "roll 1d4"
+ * A roll for one of several effects, "(roll 1d4 for the damage type: 1—Acid; …)" in a save or "roll 1d4"
  * before numbered options "1: Insect Hive. …": the entry picks one at random at its target, each option an action of
  * its own taken only so; null with fewer than two options read.
  */

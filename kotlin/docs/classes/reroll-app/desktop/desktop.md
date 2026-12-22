@@ -28,6 +28,10 @@ classDiagram
         +least() Dimension
         +opening(kept: Preferences.Window?) DpSize
     }
+    class `SeenChaptersFile` {
+        +markSeen(run: String, chapter: String) Unit
+        +seen(run: String) Set#lt;String#gt;
+    }
     class `ThisComputer` {
         +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;
         +platform: Platform?
@@ -36,5 +40,6 @@ classDiagram
     }
     `ContentFolder` <|.. `DesktopFolder`
     `SeedSource` <|.. `RandomSeeds`
+    `SeenChapters` <|.. `SeenChaptersFile`
     `ThisMachine` <|.. `ThisComputer`
 ```

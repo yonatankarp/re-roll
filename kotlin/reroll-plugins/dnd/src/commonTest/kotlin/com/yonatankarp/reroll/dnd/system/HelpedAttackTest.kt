@@ -93,12 +93,12 @@ class HelpedAttackTest {
 
     @Test
     fun `an attack at a goblin helped against twice ends both helps`() {
-        // Given
+        // Given: the ally beside the goblin on 4,3, within its Unarmed Strike's reach
         val fight = anArena(
-            anAlly() to Square(5, 6), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
+            anAlly() to Square(4, 3), aHelpedGoblin(openedBy(PLAYER)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5),
         )
         val expected = Attacked(
-            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 17, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
+            listOf(reported(ALLY, UNARMED_STRIKE, 15, 20, GOBLIN, 15, A_HIT), helpEnded(GOBLIN), helpEnded(GOBLIN)), listOf(3, 15),
         )
 
         // When

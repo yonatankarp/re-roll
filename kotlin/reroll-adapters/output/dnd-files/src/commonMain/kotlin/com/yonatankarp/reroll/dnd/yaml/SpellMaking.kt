@@ -81,12 +81,12 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
     val oneFoe = when (val aim = cast.aim) {
-        is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes && aim.near == null
+        is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes && aim.kept == null
         Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
     }
     // Foes a save strikes, chosen by the caster: one, or several kept together.
     val chosen: Pair<Int, Save.Together?>? = when (val aim = cast.aim) {
-        is Aim.Creatures -> aim.near?.let { aim.count to Save.Together.NearTheFirst(it) } ?: (1 to null).takeIf { oneFoe }
+        is Aim.Creatures -> aim.kept?.let { aim.count to it } ?: (1 to null).takeIf { oneFoe }
         is Aim.ChosenInCube -> aim.count to Save.Together.InACube(aim.side)
         Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
     }
@@ -142,7 +142,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
 private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spell.Level, steps: Steps): Automatic? {
     val reaches = when (val aim = cast.aim) {
         Aim.Itself -> Spell.Side.Itself to 1
-        is Aim.Creatures -> (aim.side to aim.count).takeIf { aim.near == null }
+        is Aim.Creatures -> (aim.side to aim.count).takeIf { aim.kept == null }
         is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> null
     }
     val darts = cast.darts

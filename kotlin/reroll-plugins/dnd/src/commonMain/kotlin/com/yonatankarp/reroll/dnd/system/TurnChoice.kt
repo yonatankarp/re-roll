@@ -317,7 +317,10 @@ sealed interface TurnChoice {
                     }
             }
 
-            /** Each dart at the foe with the fewest Hit Points as it flies. */
+            /**
+             * The darts spread at the cast, as the caster chooses them then, by the Hit Points its foes in reach have before
+             * any strikes: each at the one nearest to dropping once the darts already sent at it strike at their average.
+             */
             data object LowestHitPoints : Aim {
                 override val id get() = "all"
                 override val words get() = "lowest HP first"

@@ -1,0 +1,198 @@
+{
+  "system": "dnd5.5e",
+  "terms": {
+    "condition:prone": {
+      "book": "phb",
+      "file": "0101-made-up-conditions.md",
+      "entity": "conditions/prone.yaml"
+    },
+    "action:dash": {
+      "book": "basic-rules",
+      "file": "0301-made-up-actions/dash.md",
+      "entity": "actions/dash.yaml"
+    },
+    "mastery:sap": {
+      "book": "srd52",
+      "file": "0402-made-up-masteries.md",
+      "entity": "weapon-masteries/sap.yaml"
+    },
+    "rule:advantage": {
+      "book": "dmg",
+      "file": "0201-made-up-terms.md",
+      "entity": "rule-terms/terms.yaml"
+    },
+    "creature-type:aberration": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:beast": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:celestial": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:construct": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:dragon": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:elemental": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:fey": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:fiend": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:giant": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:humanoid": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:monstrosity": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:ooze": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:plant": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "creature-type:undead": {
+      "book": "monster-manual",
+      "file": "0501-made-up-creature-types.md",
+      "entity": "rule-terms/creature-type.yaml"
+    },
+    "skill:stealth": {
+      "book": "srd52",
+      "file": "0401-made-up-skills.md",
+      "entity": "skills/stealth.yaml"
+    }
+  },
+  "missing": [
+    "condition:blinded",
+    "condition:charmed",
+    "condition:deafened",
+    "condition:frightened",
+    "condition:grappled",
+    "condition:incapacitated",
+    "condition:invisible",
+    "condition:paralyzed",
+    "condition:petrified",
+    "condition:poisoned",
+    "condition:restrained",
+    "condition:stunned",
+    "condition:unconscious",
+    "damage:acid",
+    "damage:bludgeoning",
+    "damage:cold",
+    "damage:fire",
+    "damage:force",
+    "damage:lightning",
+    "damage:necrotic",
+    "damage:piercing",
+    "damage:poison",
+    "damage:psychic",
+    "damage:radiant",
+    "damage:slashing",
+    "damage:thunder",
+    "action:disengage",
+    "action:dodge",
+    "action:help",
+    "action:hide",
+    "action:ready",
+    "action:search",
+    "action:study",
+    "action:influence",
+    "action:utilize",
+    "action:grapple",
+    "action:shove",
+    "mastery:cleave",
+    "mastery:graze",
+    "mastery:nick",
+    "mastery:slow",
+    "mastery:topple",
+    "mastery:vex",
+    "property:ammunition",
+    "property:finesse",
+    "property:loading",
+    "property:thrown",
+    "property:two-handed",
+    "property:versatile",
+    "rule:disadvantage",
+    "rule:opportunity-attack",
+    "rule:saving-throw",
+    "rule:death-saving-throw",
+    "rule:bonus-action",
+    "rule:reaction",
+    "rule:concentration",
+    "rule:cover",
+    "rule:difficult-terrain",
+    "rule:critical-hit",
+    "rule:temporary-hit-points",
+    "rule:resistance",
+    "rule:vulnerability",
+    "rule:immunity",
+    "rule:bloodied",
+    "rule:stable",
+    "rule:dead",
+    "rule:initiative",
+    "rule:exhaustion",
+    "rule:armor-class",
+    "rule:hit-points",
+    "rule:surprise",
+    "rule:darkvision",
+    "rule:speed",
+    "rule:reach",
+    "rule:heroic-inspiration",
+    "rule:short-rest",
+    "rule:long-rest",
+    "rule:hit-point-dice",
+    "rule:proficiency",
+    "skill:acrobatics",
+    "skill:animalHandling",
+    "skill:arcana",
+    "skill:athletics",
+    "skill:deception",
+    "skill:history",
+    "skill:insight",
+    "skill:intimidation",
+    "skill:investigation",
+    "skill:medicine",
+    "skill:nature",
+    "skill:perception",
+    "skill:performance",
+    "skill:persuasion",
+    "skill:religion",
+    "skill:sleightOfHand",
+    "skill:survival"
+  ]
+}

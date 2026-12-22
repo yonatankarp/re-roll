@@ -239,6 +239,10 @@ classDiagram
         <<data>>
         +feet: Int
     }
+    class `Spell.Resolution.Save.Together.WithinEachOther` {
+        <<data>>
+        +feet: Int
+    }
     class `Spell.Side` {
         <<enum>>
         Foes
@@ -304,6 +308,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
+    `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
     `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
     `Spell.Resolution` <|.. `Spell.Resolution.Save`

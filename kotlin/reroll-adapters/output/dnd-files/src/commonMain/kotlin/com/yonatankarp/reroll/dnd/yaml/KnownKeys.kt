@@ -25,11 +25,14 @@ internal object KnownKeys {
     /** The keys of a targeting of some creatures beside their count, range and side. */
     val creatures = arrayOf(
         "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
-        "afflicted", "within",
+        "afflicted", "within", "withinEachOther",
     )
 
     /** The options of a targeting of some creatures, each played by none of its readers when true. */
-    val creaturesWhenTrue = arrayOf("dead", "dust", "bloodied", "swimmers", "downed", "reach")
+    val creaturesWhenTrue = arrayOf(
+        "dead", "dust", "bloodied", "swimmers", "downed", "reach", "notGrappledByUser",
+        "inOwnSpace", "notSelf",
+    )
 
     /** The keys of an `advantage` modifier beside what it is on. */
     val advantage = arrayOf("ability", "conditions", "skills", "with")

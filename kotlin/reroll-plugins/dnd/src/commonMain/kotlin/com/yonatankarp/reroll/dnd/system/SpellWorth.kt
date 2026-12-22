@@ -56,14 +56,15 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
  * besides ([saveRiderWorth]), all its darts at one creature, or spread as
  * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level, or of a use of the
  * feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
- * ([nextPick]).
+ * ([nextPick]), and for a spell attack's beams spread.
  */
 internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(cast.spell))) { "${actor.id.value} knows no spell ${cast.spell}" }
     val level = if (cast.free) null else actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
     val levels = level?.let(spell::levelsAbove) ?: 0
     val gained = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Attack -> error("${cast.spell} strikes with a spell attack")
+        // Its beams go all at one foe, as an attack at that foe is weighed; spread one by one they are left to the player.
+        is Spell.Resolution.Attack -> return null
         is Spell.Resolution.Save -> when (val aim = cast.aim) {
             is TurnChoice.Cast.Aim.At -> saveWorthOn(actor, state.actors.getValue(aim.target), spell, resolves, levels)
             TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell, levels)

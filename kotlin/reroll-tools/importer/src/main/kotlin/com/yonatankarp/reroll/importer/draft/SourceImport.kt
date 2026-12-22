@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.draft
 
+import com.yonatankarp.reroll.importer.model.ModelClient
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.kernel.dice.hashText
@@ -7,8 +8,9 @@ import java.io.File
 
 /**
  * A book's [text] to draft into [folder] of [plugin] under the [books] folder, by [system]: the [knownIds] of the rules
- * it requires, a reviewed entry by its id ([contentOf]), and the [encodings] written ahead of time, by slug. Each
- * source drafted is told to [onProgress] as a count of the sources to draft.
+ * it requires, a reviewed entry by its id ([contentOf]), and the [encodings] written ahead of time, by slug, or null
+ * where the [client]'s model is asked instead. Each source drafted is told to [onProgress] as a count of the sources
+ * to draft.
  */
 class SourceRequest(
     val books: File,
@@ -18,7 +20,8 @@ class SourceRequest(
     val text: String,
     val knownIds: List<String>,
     val contentOf: (String) -> Value?,
-    val encodings: Map<String, Value>,
+    val encodings: Map<String, Value>?,
+    val client: ModelClient,
     val onProgress: (done: Int, total: Int) -> Unit,
 )
 
@@ -44,7 +47,9 @@ data class SourceSummary(
  * `import/<plugin>/<folder>`, with a `report.md` of what to look at. A source whose draft was made from the same text
  * is passed over, so a run stopped part way goes on where it stopped; each draft is written whole as it is made. A
  * reviewed entry of the rules with the same text lends its mechanics; an encoding written ahead of time is checked,
- * and one rejected is told in the draft's notes. A plugin id or folder not safe as a file name, or a folder the system
+ * and one rejected is told in the draft's notes; where none are given, a model is asked for each source no reviewed
+ * entry lends to, and one whose every answer failed is told in the notes with the last answer's problems. A model
+ * that cannot be asked stops the run. A plugin id or folder not safe as a file name, or a folder the system
  * cannot import, is refused.
  */
 fun importSource(request: SourceRequest): SourceSummary {
@@ -85,8 +90,10 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
         }
         val referenceId = request.knownIds.find { it.endsWith(":${kind.idPrefix}/${source.slug}") }
         val reference = referenceId?.let(request.contentOf)?.takeIf { kind.matchesReference(source, it) }
-        val check = request.encodings[source.slug]?.let { kind.validateProvided(it, source) }
-        val built = kind.build(source, (check as? Checked.Passed)?.encoding, reference, plugin, request.knownIds)
+        val check = request.encodings?.get(source.slug)?.let { kind.validateProvided(it, source) }
+        val asked = if (reference == null && request.encodings == null) runJob(kind.job(source), request.client, SEED, TEMPERATURE) else null
+        val draft = (check as? Checked.Passed)?.encoding ?: (asked as? JobResult.Written)?.output
+        val built = kind.build(source, draft, reference, plugin, request.knownIds)
         val refusals = request.system.refusals(folder, built.entry)
         if (refusals.isNotEmpty()) {
             invalid += source.name
@@ -94,8 +101,9 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
             return@forEachIndexed
         }
         val status = statusOf(built.entry)
-        val rejected = (check as? Checked.Rejected)?.let { listOf("mechanics rejected: ${it.problems.joinToString(" ")}") }.orEmpty()
-        val notes = built.notes + rejected
+        val failed = (asked as? JobResult.Failed)?.let { "mechanics rejected after $MAX_ATTEMPTS attempts: ${it.problems.joinToString(" ")}" }
+        val rejected = (check as? Checked.Rejected)?.let { "mechanics rejected: ${it.problems.joinToString(" ") { problem -> problem.message }}" }
+        val notes = built.notes + listOfNotNull(failed, rejected)
         writeWhole(file, DraftFile(sourceHash, status, notes, built.entry).text())
         written += 1
         if (reference != null) reused += 1
@@ -112,6 +120,10 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
     writeWhole(root.resolve("report.md"), reportOf(plugin, folder, summary, reportLines))
     return summary
 }
+
+// The first seed a model is asked from, and how freely it answers: a little, so a retry can differ.
+private const val SEED = 42
+private const val TEMPERATURE = 0.2
 
 // The source hash a draft's file records, or null where the file is not a draft.
 private fun hashOfDraft(text: String): String? {

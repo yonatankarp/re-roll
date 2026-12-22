@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.importer.draft
 
-import com.yonatankarp.reroll.importer.json.jsonText
 import com.yonatankarp.reroll.importer.value.Value
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -39,24 +38,9 @@ class ScrollImportTest {
     private fun draftTheBook(books: File) = importSource(
         SourceRequest(
             books, ScrollSystem(), "tome", "scrolls", book, listOf("shelf:scroll/fire-ward", "shelf:scroll/ember", "older:scroll/fire-ward"),
-            reviewed::get, encodings, { _, _ -> },
+            reviewed::get, encodings, AnsweringModel(emptyList()), { _, _ -> },
         ),
     )
-
-    private fun told(summary: SourceSummary): String {
-        fun count(number: Int) = Value.Number(number.toDouble())
-        fun names(names: List<String>) = Value.Sequence(names.map(Value::Text))
-        return jsonText(
-            Value.Mapping(
-                listOf(
-                    "total" to count(summary.total), "written" to count(summary.written), "encoded" to count(summary.encoded),
-                    "reused" to count(summary.reused), "textOnly" to count(summary.textOnly),
-                    "skippedAlreadyDone" to count(summary.skippedAlreadyDone), "unparsed" to names(summary.unparsed),
-                    "invalid" to names(summary.invalid), "duplicates" to names(summary.duplicates),
-                ),
-            ),
-        ) + "\n"
-    }
 
     private fun filesIn(folder: File): Map<String, String> = folder.listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readText() }
 

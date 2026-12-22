@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * How D&D is read from YAML files: each entry of a content folder into what the rules play of it, with every piece they
  * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
  * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
+ * that writes a creature type outside the fourteen, anywhere it writes one, is refused. An entry
  * that plays as another reaches D&D only once the reader has filled it from that entry, and a version of a magic item
  * that something names, as a +2 Longsword, is made from the item and read as written. An entry of a kind the rules
  * do not play (companions, and conditions other than those the rules build in) is kept by its id and told whole as not
@@ -33,7 +34,9 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
      */
     val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
 
-    override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
+    override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = withCreatureTypes(folder, item, read(folder, item))
+
+    private fun read(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
         "classes" -> readClass(item)
         "subclasses" -> readSubclass(item)
         "backgrounds" -> readBackground(item)
@@ -50,6 +53,13 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "supernatural-gifts" -> readSupernaturalGift(item)
         // Kinds the rules do not play.
         else -> readUnplayed(item)
+    }
+
+    // An entry with a creature type that is none of the fourteen is refused, beside whatever else is wrong with it.
+    private fun withCreatureTypes(folder: String, item: Yaml, read: Decoded<DndEntry>): Decoded<DndEntry> {
+        val flaws = creatureTypeFlaws(item, folder)
+        if (flaws.isEmpty()) return read
+        return Decoded.Refused(((read as? Decoded.Refused)?.flaws.orEmpty() + flaws).distinct())
     }
 
     override fun rank(plugin: PluginId): Int = precedence(plugin)

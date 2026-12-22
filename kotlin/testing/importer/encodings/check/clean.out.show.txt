@@ -1,0 +1,5 @@
+ember-dart [partial] Affects 1 enemy creature(s) within 60 feet. Each target makes one Dexterity saving throw. On a failure: 2d6 fire damage. On a success: half damage. upcast {"perSlotLevel":{"addDice":"1d6"}}
+glow-bolt [partial] Affects 1 enemy creature(s) within 120 feet. One spell attack roll per target. On a hit: 1d10 radiant damage. On a miss: nothing. cantrip {"perTier":{"addDice":"1d10"}}
+swift-mend [partial] Affects 1 ally creature(s) within 60 feet. No roll. Each target regains 1d4 + the caster's spellcasting modifier hit points.
+clean: 3 spells, 3 encoded (partial), 0 with mechanics written by hand, 0 text only, 0 rules files differing, 0 with no key
+ok: 0 rejected, 0 dropped, no extra keys

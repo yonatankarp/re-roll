@@ -22,12 +22,12 @@ internal fun checkProvided(encoding: Value, source: SpellSource): Checked {
 // Mechanics written by hand are read as the spell's own, and their dice must be in its text. Taken, they are kept as
 // written, so the rules file approved from them reads the same.
 private fun checkMechanics(provided: Value.Mapping, slug: String, facts: SpellFacts): Checked {
-    val mechanics = provided.mapAt("mechanics") ?: return Checked.Rejected(listOf("The mechanics must be a map."))
+    val mechanics = provided.mapAt("mechanics") ?: return rejected(listOf("The mechanics must be a map."))
     val inner = unrecognized(mechanics, MECHANICS)
     val outer = unrecognized(provided, setOf("mechanics"))
     val known = mechanics.entries.filter { it.first in MECHANICS }
     val refusals = refusalsOf(SPELLS, Value.Mapping(factsEntry(slug, facts, PROBE, emptyList()) + known))
-    if (refusals.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + refusals)
+    if (refusals.isNotEmpty()) return rejected(listOfNotNull(inner, outer) + refusals)
     val names = known.map { it.first }.toSet()
     val problems = listOfNotNull(
         inner,
@@ -35,29 +35,30 @@ private fun checkMechanics(provided: Value.Mapping, slug: String, facts: SpellFa
         "Mechanics need an activation, or why the spell needs none.".takeIf { names.none { it in PURPOSES } },
         outer,
     ) + missingDice(Value.Mapping(known), facts.description)
-    return if (problems.isEmpty()) Checked.Passed(provided) else Checked.Rejected(problems)
+    return if (problems.isEmpty()) Checked.Passed(provided) else rejected(problems)
 }
 
 // The model's format: its targeting and resolution read as a spell's activation, then held to the spell's text before
 // any higher-level slot or cantrip upgrade, and to the shapes the format plays.
-private fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Checked {
-    if (provided !is Value.Mapping) return Checked.Rejected(listOf("An encoding must be a map."))
-    val outer = unrecognized(provided, setOf("encoding"))
+internal fun checkEncoding(provided: Value, slug: String, facts: SpellFacts): Checked {
+    if (provided !is Value.Mapping) return rejected(listOf("An encoding must be a map."))
+    val outer = unrecognized(provided, setOf("encoding"))?.let(Checked::Problem)
     val encoding = when (val written = provided["encoding"]) {
         Value.Null -> return if (outer == null) Checked.Passed(Value.Mapping(listOf("encoding" to Value.Null))) else Checked.Rejected(listOf(outer))
         is Value.Mapping -> written
-        else -> return Checked.Rejected(listOfNotNull("An encoding is a map or null.", outer))
+        else -> return Checked.Rejected(listOfNotNull(Checked.Problem("An encoding is a map or null."), outer))
     }
-    val inner = unrecognized(encoding, ENCODED)
+    // Keys the format does not have are told at the encoding they were written in.
+    val inner = unrecognized(encoding, ENCODED)?.let { Checked.Problem(it, "encoding") }
     if (encoding["targeting"] == null || encoding["resolution"] == null) {
-        return Checked.Rejected(listOfNotNull(inner, "An encoding needs its targeting and resolution.", outer))
+        return Checked.Rejected(listOfNotNull(inner, Checked.Problem("An encoding needs its targeting and resolution."), outer))
     }
     val probe = probeOf(slug, facts, encoding)
-    val refusals = refusalsOf(SPELLS, probe)
-    if (refusals.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + refusals)
+    val unread = toldInFormat(refusalsOf(SPELLS, probe), probe, baseRules(facts.description))
+    if (unread.isNotEmpty()) return Checked.Rejected(listOfNotNull(inner, outer) + unread.map(Checked::Problem))
     val shaped = shapedEncoding(probe, encoding)
-    val problems = listOfNotNull(inner, outer) + sourceProblems(shaped, baseRules(facts.description), facts.range) +
-        shapeProblems(shaped, facts.duration)
+    val problems = listOfNotNull(inner, outer) +
+        (sourceProblems(shaped, baseRules(facts.description), facts.range) + shapeProblems(shaped, facts.duration)).map(Checked::Problem)
     return if (problems.isEmpty()) Checked.Passed(Value.Mapping(listOf("encoding" to shaped))) else Checked.Rejected(problems)
 }
 
@@ -69,6 +70,28 @@ private fun probeOf(slug: String, facts: SpellFacts, encoding: Value.Mapping): V
     )
     val scaling = listOf("upcast", "cantrip").mapNotNull { name -> encoding[name]?.let { name to it } }
     return Value.Mapping(factsEntry(slug, facts, PROBE, emptyList()) + listOf("automation" to Value.Text("partial"), "activation" to activation) + scaling)
+}
+
+// D&D's reader's refusals of a probe, told as the model's format has them: dice the reader refuses that the spell's
+// [description] does not write are told as any such dice are, and the rest at their place under `encoding`, where the
+// probe's activation holds the format's targeting and resolution.
+private fun toldInFormat(refusals: List<String>, probe: Value.Mapping, description: String): List<String> = refusals.map { refusal ->
+    val path = refusal.substringBefore(": ")
+    val steps = path.split('.')
+    val at = steps.fold<String, Value?>(probe) { value, step ->
+        when (value) {
+            is Value.Mapping -> value[step]
+            is Value.Sequence -> step.toIntOrNull()?.let(value.items::getOrNull)
+            else -> null
+        }
+    }
+    val dice = (at as? Value.Text)?.text?.takeIf { steps.last() == "dice" }
+    when {
+        dice != null && dice.lowercase() !in description.lowercase() -> "The dice $dice don't appear in the spell's text."
+        steps.first() == "activation" -> "encoding.${refusal.removePrefix("activation.")}"
+        steps.first() in ENCODED -> "encoding.$refusal"
+        else -> refusal
+    }
 }
 
 // The encoding as the format's first drafts were written: every default its schema fills and each map's keys in the
@@ -91,6 +114,9 @@ private fun missingDice(mechanics: Value.Mapping, description: String): List<Str
 
 /** The spell's rules before what a higher-level slot or a cantrip's growth adds, which no encoding plays. */
 internal fun baseRules(description: String): String = higherLevels.split(description).firstOrNull().orEmpty().trimmed()
+
+// Problems each about the whole of what was written or its text.
+private fun rejected(problems: List<String>) = Checked.Rejected(problems.map(Checked::Problem))
 
 // The keys of [mapping] beyond [allowed], told as one problem, or null where there are none.
 private fun unrecognized(mapping: Value.Mapping, allowed: Collection<String>): String? {

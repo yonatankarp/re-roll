@@ -34,6 +34,9 @@ interface PlayIntents : CreationIntents, BarIntents {
     /** Puts away the plate of the foes first seen. */
     fun putAwayTheSight()
 
+    /** Closes a chapter's title page. */
+    fun putAwayTheChapter() = Unit
+
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
 

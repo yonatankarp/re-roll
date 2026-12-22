@@ -252,14 +252,8 @@ sealed interface DndFrame : SystemFrame {
     data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
         /** Where a dart goes. */
         sealed interface Aimed {
-            /** At [target], or once the target is down at the caster's first foe in the Initiative order it may harm. */
+            /** At [target]; once an earlier dart dropped it, its damage is lost on it. */
             data class At(val target: ActorId) : Aimed
-
-            /**
-             * At the foe the caster may harm with the fewest Hit Points, the first in the Initiative order of equals, not
-             * behind Total Cover from the caster.
-             */
-            data object LowestHitPoints : Aimed
         }
     }
 

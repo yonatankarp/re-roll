@@ -90,8 +90,8 @@ internal fun guardOf(text: String): Guard? {
     return if (halvesDamage.test(response.trimmed())) Guard(melee, halving(), null) else null
 }
 
-// Older books: "adds 3 to its AC against one melee attack that would hit it. To do so, … must see the attacker …",
-// or "halves the damage that it takes from an attack that hits it"; the attacker is taken to be seen.
+// Older books: a bonus to its AC against one melee attack about to hit it, which needs the attacker in sight, or half
+// the damage of an attack that hits it; the attacker is taken to be seen.
 private fun olderGuardOf(text: String): Guard? {
     olderAddsToAc.find(text)?.let { return Guard(!it.groups[2].isNullOrEmpty(), acAgainstHit(it.groupValues[1]), null) }
     return olderHalves.find(text)?.let { Guard(!it.groups[1].isNullOrEmpty(), halving(), null) }

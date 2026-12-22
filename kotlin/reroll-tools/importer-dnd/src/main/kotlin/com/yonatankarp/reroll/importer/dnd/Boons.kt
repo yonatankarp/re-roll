@@ -14,7 +14,7 @@ private val targetsItselfOr = JsRegex("""^The [^.]+ targets itself or\b""")
 private val advantageOnAttacks = JsRegex("""\bhas Advantage on attack rolls\b""")
 private val acIncrease = JsRegex("""\bAC increases by (\d+)\b""")
 private val restorativeNap = JsRegex("""\bhas the Unconscious condition until it takes damage\b""")
-private val advantageOnChecksAndSaves = JsRegex("""\bhas Advantage on ability checks and saving throws for (\d+) minutes?\b""")
+private val advantageOnChecksAndSaves = JsRegex("""\bhas Advantage on ability checks and saving throws\b[^.]*?\bfor (\d+) minutes?\b""")
 private val gainSentence = JsRegex("""[^.]*\bgains \d+[^.]*\.""")
 private val sharedGain = JsRegex(""",? and (?:the [^.,]+ and )?each (?:ally|creature)\b""")
 private val checksSentence = JsRegex("""[^.]*\bhas Advantage on ability checks[^.]*\.""")
@@ -47,7 +47,7 @@ internal fun boonOf(text: String): Boon? {
             "duration" to lasting,
         )
     }
-    // "has the Unconscious condition until it takes damage or the end of its next turn"
+    // Asleep, waking when hurt or after its next turn.
     if (restorativeNap.test(text)) {
         effects += mapping(
             "kind" to "applyCondition".text,

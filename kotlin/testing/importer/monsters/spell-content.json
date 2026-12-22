@@ -232,8 +232,8 @@
     "outOfCombat": "utility"
   },
   {
-    "id": "fixture:spell/beast-bond",
-    "name": "Beast Bond",
+    "id": "fixture:spell/kin-bond",
+    "name": "Kin Bond",
     "level": 1,
     "school": "evocation",
     "classes": [],
@@ -242,7 +242,7 @@
     "range": "60 feet",
     "components": "V, S",
     "duration": "instantaneous",
-    "text": "An invented spell, Beast Bond.",
+    "text": "An invented spell, Kin Bond.",
     "automation": "full",
     "activation": {
       "cost": [
