@@ -12,6 +12,6 @@ interface ThisMachine {
     /** What the machine installs, or none where no release has an installer for it. */
     val platform: Platform?
 
-    /** Starts the system's installer on [bytes], the checked download of [update]'s installer, or says why it could not. */
-    fun handOver(update: Update, bytes: ByteArray): Result<Unit>
+    /** Opens the release page of [update] in the system's browser, or says why it could not. */
+    fun showRelease(update: Update): Result<Unit>
 }
