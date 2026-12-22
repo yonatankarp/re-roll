@@ -89,7 +89,6 @@ class SharedKeysToldTest {
         val rows = keys(
             "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
             "afflicted", "dead", "dust", "bloodied", "swimmers", "downed", "reach", "notGrappledByUser", "inOwnSpace",
-            "notSelf",
         )
         val expected = rows.toldAt("activation.targeting")
 

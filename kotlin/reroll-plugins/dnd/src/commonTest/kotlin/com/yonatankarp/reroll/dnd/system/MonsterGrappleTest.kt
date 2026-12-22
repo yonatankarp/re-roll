@@ -150,7 +150,7 @@ class MonsterGrappleTest {
         val expected = emptyList<DndEvent.EffectAdded>()
 
         // When
-        val actual = dying.hit(GRAPPLER, KnownAction.Id.Printed(0), ALLY, false, Edge.None, false, null, ARENA_RULEBOOK, ScriptedDice(listOf(1)))
+        val actual = dying.hit(GRAPPLER, KnownAction.Id.Printed(0), ALLY, false, Edge.None, false, null, null, ARENA_RULEBOOK, ScriptedDice(listOf(1)))
             .events.mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.EffectAdded }
 
         // Then

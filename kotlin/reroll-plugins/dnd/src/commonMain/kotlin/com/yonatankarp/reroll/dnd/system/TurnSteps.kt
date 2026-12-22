@@ -47,12 +47,11 @@ internal fun afterAction(frame: DndFrame.AfterAction, state: DndState, rulebook:
 }
 
 /**
- * Grapples that no longer hold end first, as the fight is looked at, then what an Incapacitated creature can no longer
- * keep up.
+ * Grapples that no longer hold end first, as the fight is looked at, then what a creature can no longer keep up.
  */
 internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
     val over = fightOver(state, rulebook)
-    val ended = state.releasedGrapples(rulebook) + state.droppedWhenIncapacitated()
+    val ended = state.releasedGrapples(rulebook) + state.droppedUnkept(rulebook)
     return SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
 }
 

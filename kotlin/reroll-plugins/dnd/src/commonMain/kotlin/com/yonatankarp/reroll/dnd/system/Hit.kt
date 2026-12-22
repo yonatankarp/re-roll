@@ -25,8 +25,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
  * and deals them after it, in that order. A stat block action printed to grapple then grapples the target, as
  * [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
- * attack whose caster picks its type, and a stat block's damage printed with `types`, deal the one the target takes the
- * most from ([typedAgainst]); a spell attack that leaps
+ * attack whose caster picks its type deals the [type] picked as it was cast; with none picked, and a stat block's damage
+ * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
  */
 internal fun DndState.hit(
@@ -37,13 +37,14 @@ internal fun DndState.hit(
     edge: Edge,
     withoutModifier: Boolean,
     slot: Spell.Level?,
+    type: DamageType?,
     rulebook: Rulebook,
     dice: Dice,
 ): Struck {
     val hitting = actors.getValue(attacker)
     val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
-    val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook)
+    val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook, type)
     val leaping = hitting.spellAttackOf(action)?.leap != null
     val faces = mutableListOf<Int>()
     val numbers = hitting.numbers(rulebook)
