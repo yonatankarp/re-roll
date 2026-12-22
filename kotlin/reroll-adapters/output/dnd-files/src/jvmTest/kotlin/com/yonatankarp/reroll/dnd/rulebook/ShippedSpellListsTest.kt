@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.WARLOCK
+import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -55,6 +56,19 @@ class ShippedSpellListsTest {
                 is StorySpell -> null
             }
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `Feather Fall slows a fall, yet with its falling trigger told it is never cast, so its spell entry doesn't act`() {
+        // Given
+        val expected = story("srd52:spell/feather-fall", 1, acts = false)
+        val wizard = requireNotNull(goblinAmbushRulebook.characterClass(WIZARD.id))
+
+        // When
+        val actual = wizard.spellList.single { it.id == expected.id }
 
         // Then
         assertEquals(expected, actual)
