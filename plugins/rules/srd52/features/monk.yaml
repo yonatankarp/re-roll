@@ -539,89 +539,9 @@
 - id: srd52:feature/superior-defense
   name: Superior Defense
   text: At the start of your turn, you can expend 3 Focus Points to bolster yourself against harm for 1 minute or until you have the Incapacitated condition. During that time, you have Resistance to all damage except Force damage.
-  automation: full
-  activations:
-    - cost:
-        - resource: focus-points
-          count: 3
-      label: Superior Defense
-      targeting:
-        self: true
-      resolution:
-        kind: automatic
-        effects:
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: acid
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: bludgeoning
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: cold
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: fire
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: lightning
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: necrotic
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: piercing
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: poison
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: psychic
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: radiant
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: slashing
-            duration:
-              minutes: 1
-          - kind: modifier
-            modifier:
-              kind: resistance
-              damage: thunder
-            duration:
-              minutes: 1
+  automation: partial
+  # shortcut: turn-start-only: Superior Defense is left out, since no field keeps it to the start of the bearer's turn
+  # (weaker).
 - id: srd52:feature/body-and-mind
   name: Body and Mind
   text: You have developed your body and mind to new heights. Your Dexterity and Wisdom scores increase by 4, to a maximum of 25.
@@ -636,10 +556,12 @@
 - id: srd52:feature/open-hand-technique
   name: Open Hand Technique
   text: Whenever you hit a creature with an attack granted by your Flurry of Blows, you can impose one of the following effects on that target. Addle. The target can’t make Opportunity Attacks until the start of its next turn. Push. The target must succeed on a Strength saving throw or be pushed up to 15 feet away from you. Topple. The target must succeed on a Dexterity saving throw or have the Prone condition.
-  automation: full
+  automation: partial
+  # shortcut: one-per-hit: only one effect a turn, since no field keeps a hit to one of the three (weaker).
   activations:
     - label: Addle
       cost: []
+      oncePerTurn: open-hand-technique
       trigger:
         afterHit: unarmed
         withFeature: srd52:feature/monk-s-focus
@@ -658,6 +580,7 @@
               until: itsNextTurnStart
     - label: Push
       cost: []
+      oncePerTurn: open-hand-technique
       trigger:
         afterHit: unarmed
         withFeature: srd52:feature/monk-s-focus
@@ -680,6 +603,7 @@
             direction: away
     - label: Topple
       cost: []
+      oncePerTurn: open-hand-technique
       trigger:
         afterHit: unarmed
         withFeature: srd52:feature/monk-s-focus
@@ -737,37 +661,9 @@
 - id: srd52:feature/fleet-step
   name: Fleet Step
   text: When you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind immediately after that Bonus Action.
-  automation: full
-  resources:
-    - id: fleet-step
-      max:
-        base: 1
-      recharge:
-        - on: turnStart
-          amount: all
-  activations:
-    - cost:
-        - resource: fleet-step
-      afterBonusAction: true
-      label: Dash
-      targeting:
-        self: true
-      resolution:
-        kind: automatic
-        effects:
-          - kind: dash
-    - cost:
-        - resource: fleet-step
-        - resource: focus-points
-      afterBonusAction: true
-      label: Disengage and Dash
-      targeting:
-        self: true
-      resolution:
-        kind: automatic
-        effects:
-          - kind: disengage
-          - kind: dash
+  automation: partial
+  # shortcut: after-other-bonus-action: Fleet Step is left out, since no field keeps it from following Step of the Wind
+  # itself (weaker).
 - id: srd52:feature/quivering-palm
   name: Quivering Palm
   text: You gain the ability to set up lethal vibrations in someone’s body. When you hit a creature with an Unarmed Strike, you can expend 4 Focus Points to start these imperceptible vibrations, which last for a number of days equal to your Monk level. The vibrations are harmless unless you take an action to end them. Alternatively, when you take the Attack action on your turn, you can forgo one of the attacks to end the vibrations. To end them, you and the target must be on the same plane of existence. When you end them, the target must make a Constitution saving throw, taking 10d12 Force damage on a failed save or half as much damage on a successful one. You can have only one creature under the effect of this feature at a time. You can end the vibrations harmlessly (no action required).

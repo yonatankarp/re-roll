@@ -194,7 +194,9 @@
 - id: srd52:feature/aura-of-courage
   name: Aura of Courage
   text: You and your allies have Immunity to the Frightened condition while in your Aura of Protection. If a Frightened ally enters the aura, that condition has no effect on that ally while there.
-  automation: full
+  automation: partial
+  # shortcut: immunity-in-aura: the Immunity is played as Advantage on saves against the Frightened condition in the aura,
+  # since an Immunity granted there would end the condition for good (weaker).
   passives:
     - kind: aura
       name: Aura of Courage
@@ -208,8 +210,10 @@
         self: true
         awake: true
         grants:
-          - kind: conditionImmunity
-            condition: frightened
+          - kind: advantage
+            on: saves
+            conditions:
+              - frightened
 - id: srd52:feature/radiant-strikes
   name: Radiant Strikes
   text: Your strikes now carry supernatural power. When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage.
@@ -306,7 +310,9 @@
 - id: srd52:feature/aura-of-devotion
   name: Aura of Devotion
   text: You and your allies have Immunity to the Charmed condition while in your Aura of Protection. If a Charmed ally enters the aura, that condition has no effect on that ally while there.
-  automation: full
+  automation: partial
+  # shortcut: immunity-in-aura: the Immunity is played as Advantage on saves against the Charmed condition in the aura,
+  # since an Immunity granted there would end the condition for good (weaker).
   passives:
     - kind: aura
       name: Aura of Devotion
@@ -320,8 +326,10 @@
         self: true
         awake: true
         grants:
-          - kind: conditionImmunity
-            condition: charmed
+          - kind: advantage
+            on: saves
+            conditions:
+              - charmed
 - id: srd52:feature/smite-of-protection
   name: Smite of Protection
   text: Your magical smite now radiates protective energy. Whenever you cast Divine Smite, you and your allies have Half Cover while in your Aura of Protection. The aura has this benefit until the start of your next turn.
