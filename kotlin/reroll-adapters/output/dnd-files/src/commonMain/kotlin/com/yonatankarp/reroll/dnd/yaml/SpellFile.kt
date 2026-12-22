@@ -9,9 +9,6 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit)
 
-// A sentence that aims the spell at a creature or target the caster can see, as "a creature you can see within range".
-private val SEEN = Regex("""\b(creatures?|targets?|humanoids?|beasts?|choice|object)\b[^.]*?\byou can see\b""", RegexOption.IGNORE_CASE)
-
 private val LEVEL: Reads<Spell.Level> = { value, at, found ->
     Values.whole(least = 0, most = 9)(value, at, found)?.let(Spell.Level::of)
 }
@@ -20,7 +17,7 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
  * Its school, casting time and range are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read where
- * it says it moves what the spell left. Its rules text says whether its creatures are ones its caster can see ([SEEN]).
+ * it says it moves what the spell left.
  * Its components, casting it as a ritual and every other thing a spell may do (any
  * other action while it lasts, its use between fights, a companion it gives, and more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
@@ -53,7 +50,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     if (!has("activation")) tellWhole("spell")
     val steps = Steps(upcast, cantrip)
     val spell = if (id != null && level != null && lasts != null && cast != null && !other) {
-        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, seen = text != null && SEEN.containsMatchIn(text))
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved)
     } else {
         null
     }

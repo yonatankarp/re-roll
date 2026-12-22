@@ -22,7 +22,8 @@ internal class AreaAim(val square: Square, caught: List<Actor>, val score: Int) 
 /**
  * Where [caster] can aim [spell]'s [area], with whom it would catch there among those its side knows of, the best for
  * the caster first and the first of equals first; none for a caster with no square. A sphere is aimed at any square
- * on the map within the spell's range (row by row), catching foes alone, each counting 1 (a foe caught is always one
+ * on the map within the spell's range (row by row), catching foes alone (those the caster sees, for a spell of seen
+ * creatures), each counting 1 (a foe caught is always one
  * still standing: a foe at 0 Hit Points is dead). A cube from the caster is aimed at one of the caster's neighbours on
  * the map, clockwise from north, catching every creature in it: each foe counts 1, and each of the caster's own side 2
  * against (the caster itself stands outside its own cube). A cube of rough ground is aimed at any square within the
@@ -35,7 +36,7 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
     val grid = combat.placement.grid
     val aims = when (area) {
         is Spell.Resolution.Save.Sphere -> {
-            val foes = everyoneIn().filter { it.side != caster.side }.filter(known)
+            val foes = everyoneIn().filter { it.side != caster.side }.filter(known).filter(choosableBy(caster, spell, rulebook))
             squaresWithin(spell.range, origin).map { square -> foes.filter { covers(area, square, it) }.let { AreaAim(square, it, it.size) } }
         }
         is Spell.Resolution.Save.Cube -> {
@@ -54,19 +55,22 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
 }
 
 /**
- * Whom [caster]'s [area] aimed at [square] catches, in the Initiative order, seen or not: a sphere's foes alive within
- * it, whatever cover they have from the caster; a cube's creatures alive within it, of either side (but a cube of rough
+ * Whom [caster]'s [area] of [spell] aimed at [square] catches, in the Initiative order: a sphere's foes alive within
+ * it, whatever cover they have from the caster, seen or not unless the spell chooses only those its caster sees
+ * ([choosableBy]); a cube's creatures alive within it, of either side (but a cube of rough
  * ground never its caster), not one behind Total Cover from the square it was aimed at.
  */
-internal fun DndState.caughtBy(caster: Actor, area: Spell.Resolution.Save.Area, square: Square): List<Actor> = when (area) {
-    is Spell.Resolution.Save.Sphere -> everyoneIn().filter { it.side != caster.side && covers(area, square, it) }
-    is Spell.Resolution.Save.Cube -> {
-        val origin = checkNotNull(squareOf(caster)) { "${caster.id.value} aims from no square" }
-        everyoneIn().filter { creature -> covers(area, origin, square, creature) && unwalled(caster, square, creature) }
+internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> =
+    when (area) {
+        is Spell.Resolution.Save.Sphere ->
+            everyoneIn().filter { it.side != caster.side && covers(area, square, it) }.filter(choosableBy(caster, spell, rulebook))
+        is Spell.Resolution.Save.Cube -> {
+            val origin = checkNotNull(squareOf(caster)) { "${caster.id.value} aims from no square" }
+            everyoneIn().filter { creature -> covers(area, origin, square, creature) && unwalled(caster, square, creature) }
+        }
+        is Spell.Resolution.Save.RoughCube ->
+            everyoneIn().filter { creature -> creature.id != caster.id && covers(area, square, creature) && unwalled(caster, square, creature) }
     }
-    is Spell.Resolution.Save.RoughCube ->
-        everyoneIn().filter { creature -> creature.id != caster.id && covers(area, square, creature) && unwalled(caster, square, creature) }
-}
 
 /** Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from. */
 internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor): Boolean =

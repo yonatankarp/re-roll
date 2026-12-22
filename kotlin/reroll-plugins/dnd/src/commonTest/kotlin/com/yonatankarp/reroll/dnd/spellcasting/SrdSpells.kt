@@ -129,7 +129,6 @@ val VICIOUS_MOCKERY = Spell(
             Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
         ),
     ),
-    seen = true,
 )
 
 /**

@@ -142,7 +142,6 @@ class ShippedSpellsTest {
                             Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
                         ),
                     ),
-                    seen = true,
                 ),
             ))),
         )

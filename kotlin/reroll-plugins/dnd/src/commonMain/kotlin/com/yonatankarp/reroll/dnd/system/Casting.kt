@@ -127,7 +127,11 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook).filter { !spell.seen || seesCreature(caster, it, rulebook) }
+    inReach(caster, spell.range, side, rulebook).filter(choosableBy(caster, spell, rulebook))
+
+/** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
+internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
+    { !spell.seen || seesCreature(caster, it, rulebook) }
 
 /**
  * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes
@@ -524,7 +528,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
     val paid = paidFor(caster, slot)
-    val caught = caughtBy(caster, area.area, frame.square)
+    val caught = caughtBy(caster, area.spell, area.area, frame.square, rulebook)
     return when (val failed = area.onFail) {
         is Spell.Resolution.Save.OnFail.Afflicts -> {
             val source = ActiveEffect.Source.ofSpell(frame.spell)

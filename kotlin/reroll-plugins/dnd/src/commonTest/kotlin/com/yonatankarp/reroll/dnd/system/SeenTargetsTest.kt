@@ -7,7 +7,9 @@ import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.testSpellId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -34,6 +36,14 @@ private fun DndState.castAt(spell: Spell, rulebook: Rulebook = ARENA_RULEBOOK): 
 private fun DndState.spellAttacksAt(spell: Spell): List<ActorId> =
     actors.getValue(PLAYER).turnChoices(this, checkNotNull(combat), ARENA_RULEBOOK).filterIsInstance<TurnChoice.Use>()
         .filter { it.action == KnownAction.Id.Cast(spell.id) && it.slot == null }.map { it.target }
+
+/** Sleep made up to catch only the foes its caster sees in its sphere, as a volley at those you can see in an area. */
+private val SEEN_SLEEP = Spell(testSpellId("seen-sleep"), SLEEP.level, SLEEP.range, SLEEP.resolves, concentration = 1, seen = true)
+
+/** Whom the cleric's [spell], a sphere, catches aimed at 5,2. */
+private fun DndState.caughtAt(spell: Spell): List<ActorId> =
+    caughtBy(actors.getValue(PLAYER), spell, checkNotNull((spell.resolves as? Spell.Resolution.Save)?.area), Square(5, 2), ARENA_RULEBOOK)
+        .map { it.id }
 
 class SeenTargetsTest {
     @Test
@@ -141,6 +151,46 @@ class SeenTargetsTest {
 
         // When
         val actual = fight.castingOffered(BLESS_KEY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sphere of the foes its caster sees catches no goblin that hid`() {
+        // Given
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(5, 2))
+        val expected = listOf(GOBLIN_2)
+
+        // When
+        val actual = fight.caughtAt(SEEN_SLEEP)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sphere that asks for no sight still catches the goblin that hid`() {
+        // Given
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(5, 2))
+        val expected = listOf(GOBLIN, GOBLIN_2)
+
+        // When
+        val actual = fight.caughtAt(SLEEP)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rules aiming a sphere of the foes its caster sees weigh no goblin that hid`() {
+        // Given
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1))
+        val sphere = checkNotNull((SEEN_SLEEP.resolves as? Spell.Resolution.Save)?.area)
+        val expected = listOf(GOBLIN_2)
+
+        // When
+        val actual = fight.aimsFor(fight.actors.getValue(PLAYER), SEEN_SLEEP, sphere, ARENA_RULEBOOK).flatMap { it.caught }.map { it.id }.distinct()
 
         // Then
         assertEquals(expected, actual)
