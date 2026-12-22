@@ -88,10 +88,10 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val targeting = required("targeting", ATTACK_REACH)
     val reach = targeting?.reach
     val attack = required("resolution", ATTACK)
-    // Keeping its effects on one creature at a time only bears on its riders: a grapple that plays keeps it, and
-    // otherwise it is left off with them.
+    // Keeping its effects on one creature at a time only bears on its riders: a grapple that plays holds one creature
+    // per action anyway, and otherwise it is left off with them.
     val toldBefore = told
-    val holdsOne = if (attack?.grapple != null) optional("oneTarget", Values.trueOrFalse) == true else false.also { notPlayed("oneTarget") }
+    if (attack?.grapple != null) optional("oneTarget", Values.trueOrFalse) else notPlayed("oneTarget")
     val oneTarget = told - toldBefore
     notPlayed(*KnownKeys.activation.without("oneTarget"))
     // Every attack a stat block prints that the rules play costs the action, and a use of one pool besides where it is
@@ -117,7 +117,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple?.let { Monster.Action.Grapple(it, holdsOne) },
+            attack.grapple?.let(Monster.Action::Grapple),
         )
     } else {
         null

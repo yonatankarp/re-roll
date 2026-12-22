@@ -9799,9 +9799,11 @@ No engine, kernel, content-yaml, view, save-record or importer change.
   grapple holds: the reach of the printed action that made it (at least 5 feet; 5 for the Grapple tactic).
 - What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with its `escapeDc` and no piece but
   `maxSize` (Medium or larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and
-  `casterIncapacitated`. The written minute is not kept: a grapple lasts until escaped or released. `oneTarget` on such
-  an action plays: grappling another creature lets go of the one that action held (the printed "one of two claws"
-  plays as one at a time, weaker). A grapple with any other hit rider beside it (a Restrained "until the grapple
+  `casterIncapacitated`. The written minute is not kept: a grapple lasts until escaped or released. Each grappling
+  action holds one creature (SRD glossary, One Grapple per Hand): grappling another lets go of the one that action
+  held, whether or not `oneTarget` is written (accepted, changes nothing). `shortcut:` one creature per grappling
+  action, upgrade when parts are counted; weaker only where one action prints several parts (the aboleth's tentacles,
+  "one of two claws"). Validator fix: before it, an action without `oneTarget` held every creature it hit. A grapple with any other hit rider beside it (a Restrained "until the grapple
   ends", Blinded), a save action's grapple, a time not in minutes, or a size limit below Medium stays told, and the
   attack plays without it. `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or
   Medium, and one below Medium is told, since creature sizes do not play (#351); checked when sizes play.
@@ -9818,10 +9820,10 @@ No engine, kernel, content-yaml, view, save-record or importer change.
 - Not played: an attack with no damage whose hit only grapples. `Attack` deals at least one damage (a plugin invariant
   other rules lean on, such as a weapon's damage type), so `damage: []` on an attack stays a flaw (too few), as before.
 - Tests: `MonsterGrappleTest` (20: the hit grapples, a miss or another action doesn't, immune, already held, killed,
-  dropped still grappled, one at a time lets go and keeps another action's hold and another grappler's, any-number
-  keeps; escapes offered at 15 and 13 written, 16 for a tactic grapple, the check against 15; holds at 10 feet for a
+  dropped still grappled, a second grapple by the same action releases the first (bite and tentacle), keeps another
+  action's hold and another grappler's; escapes offered at 15 and 13 written, 16 for a tactic grapple, the check against 15; holds at 10 feet for a
   10-foot action, ends at 15 and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the
-  Grapple tactic), `MonsterGrappleReadTest` (11: the key read; no key told whatever the text prints; the key wins over
+  Grapple tactic), `MonsterGrappleReadTest` (10: the key read; no key told whatever the text prints; the key wins over
   the text; kind, condition and key alone; `oneTarget`; anything else told; a DC below 1 refused; another kind never
   grapples; a monster's save grapple with the key told as a save; a spell save's key told at its place),
   `HitConditionReadTest` (a spell hit's key told at its place) and a `MonstersTest` census of srd52's 16 playing grapples
@@ -9832,11 +9834,15 @@ No engine, kernel, content-yaml, view, save-record or importer change.
   riders, any piece, size, condition, kind, duration, repeated save, end on damage, Small plays, Medium told, stabilize
   first, no onHit, action drops the grapple, `oneTarget` dropped or told, key unknown on a spell's save or hit, the
   plugin working out the DC, a grapple with no data), all killed; the control (two advantage damages told only past two)
-  passed. Three first survived (0 allowed, key on a spell's hit, another kind) and are killed by the tests added for them.
+  passed. Validator fix: "every action holds any number" (the release made conditional again) killed by
+  `MonsterGrappleTest`. Three first survived (0 allowed, key on a spell's hit, another kind) and are killed by the tests added for them.
 - Parity: no shipped adventure fields a grappling stat block; `SmartPlayParityTest`, `DndBlackBoxPartsTest` and the
   censuses pass unchanged.
 - Full check (`check --rerun-tasks --continue`, merged with origin/main 90681ab8): 11393 tests, 4
-  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310); `:reroll-tools:architecture:generate` changes nothing.
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310); `:reroll-tools:architecture:generate` changes nothing. After the validator's fix (one creature per grappling
+  action): 11393 tests, 4 skipped, 0 failed (reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310), with
+  `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) passing and no seed moved; the generated monster class doc
+  drops `oneAtATime`.
 - Owed: grapples on a save action and those with riders "until the grapple ends" (Restrained, Blinded) play with M7 or
   the rider slice; sizes (#351); a monster grappling up to two creatures ("one of two claws") as printed; an attack
   with no damage whose hit only grapples; `escapeDc` on the books' grapples (books session, from the census).

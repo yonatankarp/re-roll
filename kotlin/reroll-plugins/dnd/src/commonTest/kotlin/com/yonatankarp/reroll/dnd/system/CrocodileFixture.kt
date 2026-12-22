@@ -42,7 +42,7 @@ val CROCODILES: Map<Monster.Id, Monster> = mapOf(
         14, 85, abilityScores(21, 9, 17, 2, 10, 7), 3, 1,
         listOf(
             action("Bite", 8, 5, printed("1d4", null, DamageType.Piercing)).grappling(15),
-            action("Tentacle", 8, 10, printed("1d4", null, DamageType.Bludgeoning)).grappling(13, oneAtATime = true),
+            action("Tentacle", 8, 10, printed("1d4", null, DamageType.Bludgeoning)).grappling(13),
             action("Claw", 8, 5, printed("1d4", null, DamageType.Slashing)),
         ),
         null,
@@ -56,5 +56,4 @@ val CROCODILES: Map<Monster.Id, Monster> = mapOf(
 )
 
 /** The same action, its hit grappling with escape DC [escape]. */
-private fun Monster.Action.grappling(escape: Int, oneAtATime: Boolean = false) =
-    Monster.Action(name, attack, grapple = Monster.Action.Grapple(Dc.of(escape), oneAtATime))
+private fun Monster.Action.grappling(escape: Int) = Monster.Action(name, attack, grapple = Monster.Action.Grapple(Dc.of(escape)))

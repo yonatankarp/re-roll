@@ -34,7 +34,6 @@ classDiagram
     class `Monster.Action.Grapple` {
         <<data>>
         +escape: Dc
-        +oneAtATime: Boolean
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>

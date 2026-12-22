@@ -56,7 +56,7 @@ private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Mon
 /**
  * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
  * by it until it escapes or the grapple ends, unless the hit killed it, it is immune to being Grappled, or the action
- * holds it already. An action that holds one creature at a time lets go of any other it holds first.
+ * holds it already. The action lets go of any other creature it holds first: one creature per grappling action.
  */
 internal fun DndState.grappledOnAHit(
     hitting: Actor,
@@ -66,7 +66,7 @@ internal fun DndState.grappledOnAHit(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val place = (action as? KnownAction.Id.Printed)?.index ?: return emptyList()
-    val grapple = hitting.monster?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
+    hitting.monster?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
     val source = ActiveEffect.Source.ofPrintedGrapple(place)
     val held = afterOwn(dealt).actors.getValue(target)
     val holds = !held.isDead && !held.immuneTo(Condition.Grappled, rulebook) &&
@@ -74,7 +74,8 @@ internal fun DndState.grappledOnAHit(
     if (!holds) return emptyList()
     val effect = ActiveEffect(source, hitting.id, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
     val others = actors.values.filter { other -> other.grapples().any { it.caster == hitting.id && it.source == source } }
-    val letGo = if (grapple.oneAtATime) others.map { DndEvent.EffectEnded(it.id, source, hitting.id) } else emptyList()
+    // shortcut: one creature per grappling action (SRD One Grapple per Hand), upgrade when parts are counted.
+    val letGo = others.map { DndEvent.EffectEnded(it.id, source, hitting.id) }
     return (letGo + DndEvent.EffectAdded(target, effect)).map { Occurrence.Own(it) }
 }
 

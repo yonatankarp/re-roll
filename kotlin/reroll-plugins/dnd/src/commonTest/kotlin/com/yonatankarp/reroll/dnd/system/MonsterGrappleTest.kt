@@ -158,7 +158,7 @@ class MonsterGrappleTest {
     }
 
     @Test
-    fun `an action that holds one creature at a time lets go of the one it held as it grapples another`() {
+    fun `a reaching grappling action lets go of the one it held as it grapples another too`() {
         // Given
         val fight = theGrapplerHoldingTheAlly(TENTACLE_HOLD)
         val expected = listOf(
@@ -174,7 +174,7 @@ class MonsterGrappleTest {
     }
 
     @Test
-    fun `an action that holds one creature at a time keeps a hold another action made`() {
+    fun `a grappling action keeps a hold another action made`() {
         // Given
         val fight = theGrapplerHoldingTheAlly(BITE_HOLD)
         val expected = listOf(DndEvent.EffectAdded(PLAYER, hold(TENTACLE_HOLD)))
@@ -187,7 +187,7 @@ class MonsterGrappleTest {
     }
 
     @Test
-    fun `an action that holds one creature at a time keeps the hold another of its kind made`() {
+    fun `a grappling action keeps the hold another of its kind made`() {
         // Given
         val other = ActorId("grappler-2")
         val fight = anArena(
@@ -206,10 +206,10 @@ class MonsterGrappleTest {
     }
 
     @Test
-    fun `an action that holds any number keeps the one it held as it grapples another`() {
+    fun `a second grapple by the same action releases the first`() {
         // Given
         val fight = theGrapplerHoldingTheAlly(BITE_HOLD)
-        val expected = listOf(DndEvent.EffectAdded(PLAYER, hold(BITE_HOLD)))
+        val expected = listOf(DndEvent.EffectEnded(ALLY, BITE_HOLD, GRAPPLER), DndEvent.EffectAdded(PLAYER, hold(BITE_HOLD)))
 
         // When
         val actual = fight.holdsChangedBy(0, PLAYER)

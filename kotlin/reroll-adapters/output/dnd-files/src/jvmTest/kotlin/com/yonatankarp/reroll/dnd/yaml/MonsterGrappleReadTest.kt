@@ -92,13 +92,13 @@ class MonsterGrappleReadTest {
     }
 
     @Test
-    fun `a grapple written to stay on one creature at a time holds one, and one written without holds any`() {
+    fun `a grapple plays whether or not it is written to stay on one creature at a time`() {
         // Given
         val bite = { oneTarget: String ->
             "{ name: Bite, activation: { cost: [action], targeting: { creatures: 1, range: 5, side: enemy }$oneTarget, " +
                 "resolution: ${A_BITE_ATTACK.dropLast(2)}, onHit: [$GRAPPLED] } } }"
         }
-        val expected = listOf(Monster.Action.Grapple(Dc.of(13), oneAtATime = true), Monster.Action.Grapple(Dc.of(13)))
+        val expected = listOf(Monster.Action.Grapple(Dc.of(13)), Monster.Action.Grapple(Dc.of(13)))
 
         // When
         val actual = listOf(", oneTarget: true", "").map { written -> aMonsterWith("actions: [${bite(written)}]").monster.actions.single().grapple }

@@ -198,9 +198,9 @@ class Monster(
 
         /**
          * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
-         * prints; one that holds a creature at a time ([oneAtATime]) lets go of the one before as it grapples another.
+         * prints. Each grappling action holds one creature, letting go of the one before as it grapples another.
          */
-        data class Grapple(val escape: Dc, val oneAtATime: Boolean = false)
+        data class Grapple(val escape: Dc)
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {
