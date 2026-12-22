@@ -13903,8 +13903,8 @@
   initiative: 5
   multiattack: 2
   actions:
-    # shortcut: Draconic Origin's chosen type is played as Acid throughout (resistance, Claw, Dragon's Breath); a chosen
-    # damage type has no field yet (RQ5).
+    # shortcut: Draconic Origin's chosen type is played as Acid throughout (resistance, Claw, Dragon's Breath); chosen
+    # once for the creature, it can't be written as `types`, which picks on each use.
     - name: Claw
       activation:
         cost:
