@@ -528,9 +528,8 @@ In the importer, naming no rule system:
 D&D's part, `spellJob`: the oracle's system prompt, examples, review system prompt and review prompt, verbatim (they
 hold no book text; the examples are the format's own); the prompt the spell's name, range, duration as one line of
 JSON and text; 500 tokens; an answer checked as an encoding written ahead of time in the model's format is
-(`checkEncoding`, slice 23: read by `dnd-files`, each creature type named in a `creatureTypes` one of the rules' own
-(`DndWords.creatureTypes`, as the oracle's schema refined it: `encoding.targeting.creatureTypes.0: must be a lowercase
-creature type`), the reader's refusals told at their place in the model's format (`encoding.…`, not the probe's
+(`checkEncoding`, slice 23: read by `dnd-files`, which refuses a creature type that is none of the rules' fourteen
+wherever an entry writes one, #330), the reader's refusals told at their place in the model's format (`encoding.…`, not the probe's
 `activation.…`) and dice it refuses that the text does not write told as such dice are (`The dice 1d7 don't appear in
 the spell's text.`), then the text and shape checks; mechanics written by hand are not the model's to give); the review, named `mechanics`, applying where the answer encodes something, shows the spell's rules
 before any higher-level slot or cantrip upgrade and the encoding in plain English (`describeEncoding`), and counts a
@@ -565,6 +564,11 @@ Deliberate differences:
   where the port tells only the reader's refusals; dice the reader refuses that the text does write (a printed `1d7`)
   are told as the reader's refusal. A scaling's dice (`addDice`), which the oracle's check of dice never read, stay
   the reader's refusal.
+- **A creature type not the rules' own is the reader's refusal** (#330): `encoding.targeting.creatureTypes.0: must be
+  one of "aberration", …`, where the oracle's schema told `must be a lowercase creature type`. The importer's own check
+  of every `creatureTypes`, added in this slice's review, is gone now that `dnd-files` refuses such a word itself; as
+  the reader does, a save's `edges` and a hit's `vs`, which may name a people, are left to the rules, and an
+  `exceptTypes` is held to the fourteen too.
 - **The review's prompt is made from the answer as checked**, the encoding shaped as slice 23 shapes it, where the
   oracle parsed the answer's text again with the same schema; the same encoding either way.
 - **What no import reads is left out**: the job's id, kind, spoiler terms and fallback (always none), a review that
