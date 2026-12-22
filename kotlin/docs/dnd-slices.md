@@ -9397,9 +9397,12 @@ change.
   Total Cover can't be targeted directly): an attack roll whose target is already down when it comes is made, on the
   attacker's own turn, at the first foe in the Initiative order its action reaches (`foesInReach`: one its side knows of,
   not its charmer, within the action's reach or long range, not behind Total Cover, not one it spares, such as the
-  creature a Tail's monster grapples). With none, the attack is lost. Off the attacker's turn (an Opportunity Attack,
-  on a move, a flight or a forced flight) it is lost too, since it goes only to the creature that provoked it. The bot and
-  monsters keep the first in the order, now among those the attack reaches.
+  creature a Tail's monster grapples). With none, the attack is lost. An Opportunity Attack goes only to the creature that provoked it, so it is lost too:
+  off the attacker's turn (a move, a flight), or on it once its Reaction is spent (the attack at a creature its
+  Dissonant Whispers sends fleeing, made on the caster's own turn). The frame carries no mark of an Opportunity Attack
+  (a new field would be a save change), so the spent Reaction tells it apart (a `shortcut:`): an attacker whose Reaction
+  went earlier in its own turn, as on Shield against an attack it provoked, loses the retarget its later attacks could
+  make (weaker). The bot and monsters keep the first in the order, now among those the attack reaches.
 - Before: the retarget went to the first foe in the order (`foesOf`), wherever it stood and behind any cover, and an
   Opportunity Attack whose mover an earlier one dropped went to it as well (stronger than printed). The old rules did
   the same, so this is a deliberate difference.
@@ -9414,7 +9417,8 @@ change.
 - Tests: `AttackRetargetTest` (13): to a foe within the Scimitar's reach; one out of reach passed over for one in reach
   later in the order; none in reach, lost; the Shortbow's retarget at 100 feet (long range) the Scimitar doesn't reach;
   beyond its long range (325 feet), lost; Total Cover passed over for the open, and every foe behind it, lost; in fog,
-  a goblin the party doesn't see passed over; off the attacker's turn, lost; a Tail at a downed ally passing over the
+  a goblin the party doesn't see passed over; off the attacker's turn, lost; on the wizard's own turn, its Opportunity Attack at
+  the goblin its Dissonant Whispers sends fleeing, lost once the ally's drops it (the validator's case); a Tail at a downed ally passing over the
   creature its crocodile grapples; and the crocodile's routine end to end: its Bite drops the player, the Tail goes to
   the ally 10 feet off, and is lost with the ally 15 feet off. `AttackRollTargetTest`'s retarget cases now stand the
   allies beside the goblin (Armor Class 11 with no cover, in place of 13 behind the downed player 20 squares away, which
@@ -9427,7 +9431,10 @@ change.
   each run alone, kills counted in `AttackRetargetTest`, `AttackRollTargetTest`, `TailSparesTheGrappledTest` and
   `ShieldReactionTest`; a control passed in each of the three rounds. 26 killed, two after the first round (the
   retarget measured to the normal range, and the party's knowing dropped) by the long-range and fog tests added for
-  them. A 27th, the out-of-fight check removed, does not compile (`combat` is read past it) and is not counted.
+  them. A 27th, the out-of-fight check removed, does not compile (`combat` is read past it) and is not counted. After
+  the validator's finding (an Opportunity Attack on the attacker's own turn retargeted), the Reaction gate was added
+  and two more planted (`mutants.round123.log` holds the first three rounds, `mutants.log` this one): the gate dropped
+  (killed by the forced-flight test only) and inverted (killed by four classes' tests); the control passed.
 - Parity: `SmartPlayParityTest` gains and loses no seed, before and after merging main at b8fd73de (srd52's Tails back
   with `notGrappledByUser` and `multiattack: 2`); `DndBlackBoxPartsTest` and the censuses pass unchanged. No shipped
   fight in the pinned seeds retargets out of reach.
@@ -9437,6 +9444,10 @@ change.
     the middle of a routine: a new resume in `system/` (as `MissedAttack`) holding the attacker, action, slot,
     `withoutModifier`, `leapt` and the foes in reach as options; its save record in dnd-files `ResumeRecords.kt` (with an
     `EveryResume` sample, an addition); its words and choice in dnd-view (`AskedWords.kt`, `Choices.kt`, `Cards.kt`).
+  - an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
+    `DndFrame.AttackRoll` (say `opportunity: Boolean = false`) set at its three call sites (`MoveSteps.moveStarted`,
+    `TurnChoice.Flee`, `SpellSave.fledFrom`), with its key in dnd-files `FrameRecords.kt` and an `EveryFrame` sample (an
+    addition); needs the owner's approval as a save change.
   - telling a lost attack in the log needs a new `DndEvent` with its save record in dnd-files and a line in dnd-view;
     left silent as above.
   - a thrown weapon's landing follows the target the use was chosen at (`DndFrame.ThrowWeapon` is made before the

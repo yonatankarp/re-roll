@@ -16,8 +16,9 @@ import kotlin.test.assertEquals
 
 // An attack whose target is already down goes, on the attacker's own turn, to the first foe in the Initiative order
 // its action reaches: within the action's reach or range, not behind Total Cover, and not one it spares. With none, or
-// off the attacker's turn, the attack is lost. The goblin warrior on 5,4 with its Scimitar (5 feet) and its Shortbow
-// (80 feet, 320 long), the downed player beside it on 5,5, the goblin's turn unless the test says otherwise.
+// off the attacker's turn or once its Reaction is spent (an Opportunity Attack), the attack is lost. The goblin
+// warrior on 5,4 with its Scimitar (5 feet) and its Shortbow (80 feet, 320 long), the downed player beside it on 5,5,
+// the goblin's turn unless the test says otherwise.
 
 private val PLAYER = ActorId.PLAYER
 private val CROCODILE = ActorId("crocodile")
@@ -173,6 +174,25 @@ class AttackRetargetTest {
 
         // Then
         assertEquals(NOTHING, actual)
+    }
+
+    @Test
+    fun `on the wizard's own turn its opportunity attack at a goblin its whispers send fleeing is lost once another drops it`() {
+        // Given: the ally first in the order beside the goblin on 13 Hit Points, the wizard's turn, a second goblin
+        // beside the wizard
+        val fight = anArena(
+            anAlly() to Square(6, 9), aWhisperingWizard() to Square(5, 10), aGoblin(hp = 13) to Square(5, 9),
+            aGoblin(GOBLIN_2) to Square(4, 10),
+        ).onTurnOf(PLAYER)
+        val expected = listOf(GOBLIN)
+
+        // When: 12 Psychic, the save failed, each Opportunity Attack a 19 for 4
+        val actual = fight.played(whispersAtTheGoblin(), 3, 4, 5, 2, 19, 4, 19, 4).events
+            .mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.RollReported)?.against as? DndEvent.RollReported.Against.Attack }
+            .map { it.target }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

@@ -19,8 +19,9 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * [attacker]'s attack roll with its [action] at [target], reported with what came of it, or null when none is made. Nothing happens outside a
  * fight, nor when the attacker is down or dead. A target already down is passed over, on the attacker's own turn, for the
  * first foe in the Initiative order the action reaches ([foesInReach]: within its reach or range, not behind Total Cover,
- * not spared); with none, or off its turn (an Opportunity Attack is made only at the creature that provoked it), the
- * attack is lost and not made. Nor is it made at one the action [spares], as a Tail is not made at the creature its
+ * not spared); with none, off its turn, or once its Reaction is spent (an Opportunity Attack, made only at the creature
+ * that provoked it, even one on the attacker's own turn, at a creature its spell sends fleeing), the attack is lost and
+ * not made. Nor is it made at one the action [spares], as a Tail is not made at the creature its
  * monster's Bite holds.
  *
  * The d20 has Advantage and Disadvantage from each [EdgeRule] that holds for the roll as it is made. The total is the
@@ -43,7 +44,11 @@ internal fun DndState.attackRoll(
         "${attacker.value} has no action $action"
     }
     val aimed = actors.getValue(target).takeUnless { it.isDown }
-        ?: attacking.takeIf { combat.current == attacker }?.foesInReach(known, this, rulebook)?.firstOrNull()
+        // shortcut: an Opportunity Attack is told apart by the Reaction it spent before its roll, so an attacker whose
+        // Reaction went earlier in its own turn (Shield against an attack it provoked) loses a retarget it may make;
+        // upgrade to a saved mark on the frame if that matters.
+        ?: attacking.takeIf { combat.current == attacker && it.budget.reaction }
+            ?.foesInReach(known, this, rulebook)?.firstOrNull()
         ?: return null
     if (attacking.spares(action, aimed, rulebook)) return null
     val attack = known.attack
