@@ -8,13 +8,15 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]).
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), and the costly [material] components its
+ * caster must have, if any.
  */
 class Spell(
     override val id: Id,
@@ -23,6 +25,7 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    val material: Material? = null,
 ) : ListedSpell {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
@@ -101,6 +104,17 @@ class Spell(
     fun levelsAbove(slot: Level): Int {
         require(slot >= level) { "A spell of level ${level.value} is cast with a slot of its level or higher, not ${slot.value}" }
         return slot.value - level.value
+    }
+
+    /**
+     * A spell's costly Material components: what they are [worth] together, which its caster must have to cast it, and
+     * the part of that the spell [consumes], spent each time it is cast.
+     */
+    data class Material(val worth: Coins, val consumes: Coins = Coins.None) {
+        init {
+            require(worth > Coins.None) { "A costly component is worth something" }
+            require(consumes <= worth) { "A spell consumes at most what its components are worth, not $consumes of $worth" }
+        }
     }
 
     /**

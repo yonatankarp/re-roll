@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.system.Keys
 
 /** A spell's upcast and cantrip growth, each step marked once something it adds to takes it. */
@@ -55,8 +56,17 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
+ * Its costly [material] components go with it.
  */
-internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps, moved: Cast? = null): Spell? {
+internal fun Keys.spellOf(
+    id: Spell.Id,
+    level: Spell.Level,
+    lasts: Lasts,
+    cast: Cast,
+    steps: Steps,
+    moved: Cast? = null,
+    material: Spell.Material? = null,
+): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
     val resolves = resolutionOf(cast, level, steps)?.let { movedBy(id, it, cast, moved) }
@@ -76,7 +86,9 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         is Aim.CubeAt -> aim.feet
         is Aim.ChosenInCube -> aim.feet
     }
-    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
+    // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
+    if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
+    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, material = material) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {

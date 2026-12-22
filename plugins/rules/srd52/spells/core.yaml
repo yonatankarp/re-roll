@@ -154,6 +154,9 @@
   ritual: false
   range: Touch
   components: V, S, M (gold dust worth 25+ GP, which the spell consumes)
+  material:
+    costGp: 25
+    consumedGp: 25
   duration:
     text: Until dispelled
   text: You touch a closed door, window, gate, container, or hatch and magically
@@ -263,6 +266,8 @@
   ritual: false
   range: 30 feet
   components: V, S, M (a Holy Symbol worth 5+ GP)
+  material:
+    costGp: 5
   duration:
     concentration: true
     minutes: 1
@@ -412,6 +417,9 @@
     V, S, M (a diamond worth 1,000+ GP, which the spell consumes, and a
     sealable vessel worth 2,000+ GP that is large enough to hold the creature
     being cloned)
+  material:
+    costGp: 3000
+    consumedGp: 1000
   duration: instantaneous
   text: You touch a creature or at least 1 cubic inch of its flesh. An inert
     duplicate of that creature forms inside the vessel used in the spell’s
@@ -702,6 +710,9 @@
   ritual: false
   range: 10 feet
   components: V, S, M (one 150+ GP black onyx stone for each corpse)
+  material:
+    costGp: 150
+    perTarget: true
   duration: instantaneous
   text: You can cast this spell only at night. Choose up to three corpses of
     Medium or Small Humanoids within range. Each one becomes a Ghoul under your
@@ -876,6 +887,9 @@
   ritual: true
   range: Self
   components: V, S, M (incense worth 25+ GP, which the spell consumes)
+  material:
+    costGp: 25
+    consumedGp: 25
   duration: instantaneous
   text:
     This spell puts you in contact with a god or a god’s servants. You ask one
@@ -1491,6 +1505,9 @@
   ritual: false
   range: Touch
   components: V, S, M (powdered diamond worth 200+ GP, which the spell consumes)
+  material:
+    costGp: 200
+    consumedGp: 200
   duration:
     text: Until dispelled or triggered
   text: You inscribe a glyph that later unleashes a magical effect. You inscribe
@@ -1633,6 +1650,9 @@
   ritual: false
   range: Touch
   components: V, S, M (incense worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration:
     text: Until dispelled
   text:
@@ -1944,6 +1964,9 @@
   ritual: true
   range: Touch
   components: S, M (ink worth 10+ GP, which the spell consumes)
+  material:
+    costGp: 10
+    consumedGp: 10
   duration:
     minutes: 14400
   text: You write on parchment, paper, or another suitable material and imbue it
@@ -1968,6 +1991,8 @@
   ritual: true
   range: Touch
   components: V, S, M (a sapphire worth 1,000+ GP)
+  material:
+    costGp: 1000
   duration:
     text: Until dispelled
   text: You touch the sapphire used in the casting and an object weighing 10
@@ -1995,6 +2020,9 @@
   range: Self
   components: V, S, M (incense worth 250+ GP, which the spell consumes, and four
     ivory strips worth 50+ GP each)
+  material:
+    costGp: 450
+    consumedGp: 250
   duration: instantaneous
   text: Name or describe a famous person, place, or object. The spell brings to
     your mind a brief summary of the significant lore about that famous thing,
@@ -2365,6 +2393,8 @@
   components:
     V, S, M (a forked, metal rod worth 250+ GP and attuned to a plane of
     existence)
+  material:
+    costGp: 250
   duration: instantaneous
   text: You and up to eight willing creatures who link hands in a circle are
     transported to a different plane of existence. You can specify a target
@@ -2761,6 +2791,9 @@
   ritual: false
   range: Touch
   components: V, S, M (a diamond worth 300+ GP, which the spell consumes)
+  material:
+    costGp: 300
+    consumedGp: 300
   duration: instantaneous
   text: You touch a creature that has died within the last minute. That creature
     revives with 1 Hit Point. This spell can’t revive a creature that has died
@@ -2799,6 +2832,8 @@
   components:
     V, S, M (a focus worth 1,000+ GP, such as a crystal ball, mirror, or
     water-filled font)
+  material:
+    costGp: 1000
   duration:
     concentration: true
     minutes: 10
@@ -3136,6 +3171,8 @@
   ritual: false
   range: 60 feet
   components: V, S, M (an object with the image of a dragon engraved on it worth 500+ GP)
+  material:
+    costGp: 500
   duration:
     concentration: true
     minutes: 60
@@ -3680,6 +3717,8 @@
   ritual: false
   range: 90 feet
   components: V, S, M (a miniature sword worth 250+ GP)
+  material:
+    costGp: 250
   duration:
     concentration: true
     minutes: 1
@@ -3749,6 +3788,9 @@
   ritual: false
   range: Touch
   components: V, S, M (an agate worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration: instantaneous
   text: You spend the casting time tracing magical pathways within a precious
     gemstone, and then touch the target. The target must be either a Beast or
@@ -4988,6 +5030,8 @@
   ritual: false
   range: Touch
   components: V, S, M (a silver rod worth 10+ GP)
+  material:
+    costGp: 10
   duration:
     minutes: 1440
   text: "You create a ward that protects up to 2,500 square feet of floor space.
@@ -5306,6 +5350,8 @@
   ritual: false
   range: 30 feet
   components: V, S, M (a statuette of the target worth 5,000+ GP)
+  material:
+    costGp: 5000
   duration:
     text: Until dispelled
   text:
@@ -5540,6 +5586,9 @@
   ritual: false
   range: 10 feet
   components: V, S, M (salt and powdered silver worth 100+ GP, which the spell consumes)
+  material:
+    costGp: 100
+    consumedGp: 100
   duration:
     minutes: 60
   text: "You create a 10-foot-radius, 20-foot-tall Cylinder of magical energy
@@ -5624,6 +5673,8 @@
   ritual: false
   range: 300 feet
   components: V, S, M (a miniature door worth 15+ GP)
+  material:
+    costGp: 15
   duration:
     minutes: 1440
   text: You conjure a shimmering door in range that lasts for the duration. The
@@ -6096,6 +6147,9 @@
   ritual: false
   range: Touch
   components: V, S, M (a flask of Holy Water worth 25+ GP, which the spell consumes)
+  material:
+    costGp: 25
+    consumedGp: 25
   duration:
     concentration: true
     minutes: 10
@@ -6358,6 +6412,9 @@
   ritual: false
   range: Touch
   components: V, S, M (gem dust worth 5,000+ GP, which the spell consumes)
+  material:
+    costGp: 5000
+    consumedGp: 5000
   duration:
     text: Until dispelled
   text:
@@ -6427,6 +6484,9 @@
   ritual: false
   range: Touch
   components: V, S, M (powdered ruby worth 1,500+ GP, which the spell consumes)
+  material:
+    costGp: 1500
+    consumedGp: 1500
   duration:
     text: Until dispelled
   text:
@@ -6751,6 +6811,9 @@
   ritual: false
   range: Touch
   components: V, S, M (diamonds worth 25,000+ GP, which the spell consumes)
+  material:
+    costGp: 25000
+    consumedGp: 25000
   duration: instantaneous
   text: You touch a creature that has been dead for no longer than 200 years and
     that died for any reason except old age. The creature is revived with all
@@ -7444,6 +7507,8 @@
   ritual: false
   range: 90 feet
   components: V, S, M (a diamond worth 50+ GP)
+  material:
+    costGp: 50
   duration: instantaneous
   text: You hurl an orb of energy at a target within range. Choose Acid, Cold,
     Fire, Lightning, Poison, or Thunder for the type of orb you create, and then
@@ -8200,6 +8265,9 @@
   ritual: true
   range: 10 feet
   components: V, S, M (burning incense worth 10+ GP, which the spell consumes)
+  material:
+    costGp: 10
+    consumedGp: 10
   duration: instantaneous
   text: "You gain the service of a familiar, a spirit that takes an animal form
     you choose: Bat, Cat, Frog, Hawk, Lizard, Octopus, Owl, Rat, Raven, Spider,
@@ -9029,6 +9097,8 @@
   ritual: false
   range: Self
   components: V, S, M (a gem, crystal, or reliquary worth 500+ GP)
+  material:
+    costGp: 500
   duration:
     text: Until dispelled
   text: Your body falls into a catatonic state as your soul leaves it and enters
@@ -9316,6 +9386,9 @@
   ritual: false
   range: Touch
   components: V, S, M (a pinch of diamond dust worth 25+ GP, which the spell consumes)
+  material:
+    costGp: 25
+    consumedGp: 25
   duration:
     minutes: 480
   text:
@@ -9642,6 +9715,8 @@
     V, S, M (a chest, 3 feet by 2 feet by 2 feet, constructed from rare
     materials worth 5,000+ GP, and a Tiny replica of the chest made from the
     same materials worth 50+ GP)
+  material:
+    costGp: 5050
   duration:
     text: Until dispelled
   text: You hide a chest and all its contents on the Ethereal Plane. You must
@@ -9669,6 +9744,8 @@
   ritual: false
   range: Self
   components: V, S, M (a jade circlet worth 1,500+ GP)
+  material:
+    costGp: 1500
   duration:
     concentration: true
     minutes: 60
@@ -9961,6 +10038,9 @@
   ritual: false
   range: Touch
   components: V, S, M (diamond dust worth 100+ GP, which the spell consumes)
+  material:
+    costGp: 100
+    consumedGp: 100
   duration:
     concentration: true
     minutes: 60
@@ -10068,6 +10148,9 @@
   ritual: false
   range: 10 feet
   components: V, M (rare inks worth 50+ GP, which the spell consumes)
+  material:
+    costGp: 50
+    consumedGp: 50
   duration:
     until: yourNextTurnStart
   text: As you cast the spell, you draw a 5-foot-radius circle on the ground
@@ -10158,6 +10241,9 @@
   ritual: false
   range: Touch
   components: V, S, M (mushroom powder worth 25+ GP, which the spell consumes)
+  material:
+    costGp: 25
+    consumedGp: 25
   duration:
     minutes: 60
   text: For the duration, the willing creature you touch has Truesight with a
@@ -10527,6 +10613,10 @@
   range: 10 feet
   components: V, S, M (for each of the spell’s targets, one jacinth worth 1,000+
     GP and one silver bar worth 100+ GP, all of which the spell consumes)
+  material:
+    costGp: 1100
+    consumedGp: 1100
+    perTarget: true
   duration:
     text: Until dispelled
   text: You and up to eight willing creatures within range project your astral
@@ -10774,6 +10864,8 @@
   ritual: false
   range: 150 feet
   components: V, S, M (the powder of a crushed black pearl worth 500+ GP)
+  material:
+    costGp: 500
   duration: instantaneous
   text: Negative energy ripples out in a 60-foot-radius Sphere from a point you
     choose within range. Each creature in that area makes a Constitution saving
@@ -11027,6 +11119,8 @@
   ritual: false
   range: Self
   components: V, S, M (a gem-encrusted statuette of yourself worth 1,500+ GP)
+  material:
+    costGp: 1500
   duration:
     minutes: 14400
   text: Choose a spell of level 5 or lower that you can cast, that has a casting
@@ -11805,6 +11899,8 @@
   ritual: true
   range: Touch
   components: V, S, M (ruby dust worth 1,000+ GP)
+  material:
+    costGp: 1000
   duration:
     minutes: 1440
   text: "You create a ward against magical travel that protects up to 40,000
@@ -12165,6 +12261,9 @@
   ritual: false
   range: Self
   components: V, S, M (a gem-encrusted bowl worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration: instantaneous
   text: You conjure a feast that appears on a surface in an unoccupied 10-foot
     Cube next to you. The feast takes 1 hour to consume and disappears at the
@@ -12837,6 +12936,8 @@
   ritual: false
   range: 120 feet
   components: V, S, M (jade dust worth 25+ GP)
+  material:
+    costGp: 25
   duration:
     text: Until dispelled
   text: You create an illusion of an object, a creature, or some other visible
@@ -12929,6 +13030,9 @@
   ritual: false
   range: Touch
   components: V, S, M (a diamond worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration: instantaneous
   text: With a touch, you revive a dead creature that has been dead for no more
     than a century, didn’t die of old age, and wasn’t Undead when it died. The
@@ -13345,6 +13449,9 @@
   ritual: false
   range: Touch
   components: V, S, M (powdered diamond worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration:
     text: Until dispelled or triggered
   text: "You inscribe a harmful glyph either on a surface (such as a section of
@@ -13501,6 +13608,8 @@
   ritual: false
   range: Self
   components: S, M (a weapon with which you have proficiency and that is worth 1+ CP)
+  material:
+    costGp: 0.01
   duration: instantaneous
   text:
     Guided by a flash of magical insight, you make one attack with the weapon
@@ -14142,6 +14251,8 @@
   components:
     V, S, M (specially marked sticks, bones, cards, or other divinatory
     tokens worth 25+ GP)
+  material:
+    costGp: 25
   duration: instantaneous
   text: You receive an omen from an otherworldly entity about the results of a
     course of action that you plan to take within the next 30 minutes. The GM
@@ -14353,6 +14464,8 @@
   components:
     V, S, M (a focus worth 100+ GP, either a jeweled horn for hearing or
     a glass eye for seeing)
+  material:
+    costGp: 100
   duration:
     concentration: true
     minutes: 10
@@ -14570,6 +14683,9 @@
   ritual: false
   range: Touch
   components: V, S, M (ruby dust worth 50+ GP, which the spell consumes)
+  material:
+    costGp: 50
+    consumedGp: 50
   duration:
     text: Until dispelled
   text: A flame springs from an object that you touch. The effect casts Bright
@@ -15065,6 +15181,8 @@
   ritual: false
   range: Self
   components: V, S, M (a set of divination tools—such as cards or runes—worth 100+ GP)
+  material:
+    costGp: 100
   duration:
     concentration: true
     minutes: 1440
@@ -15231,6 +15349,9 @@
   ritual: false
   range: 100 feet
   components: V, S, M (ruby dust worth 1,500+ GP, which the spell consumes)
+  material:
+    costGp: 1500
+    consumedGp: 1500
   duration:
     concentration: true
     minutes: 60
@@ -15302,6 +15423,8 @@
   ritual: false
   range: 60 feet
   components: V, S, M (a diamond worth 5,000+ GP)
+  material:
+    costGp: 5000
   duration:
     concentration: true
     minutes: 1
@@ -15394,6 +15517,9 @@
   ritual: false
   range: Touch
   components: V, S, M (diamond dust worth 100+ GP, which the spell consumes)
+  material:
+    costGp: 100
+    consumedGp: 100
   duration: instantaneous
   text: "You touch a creature and magically remove one of the following effects
     from it: • 1 Exhaustion level • The Charmed or Petrified condition • A
@@ -15577,6 +15703,8 @@
   ritual: false
   range: Self
   components: V, S, M (a reliquary worth 1,000+ GP)
+  material:
+    costGp: 1000
   duration:
     concentration: true
     minutes: 1
@@ -15629,6 +15757,8 @@
   ritual: true
   range: Touch
   components: V, S, M (a pearl worth 100+ GP)
+  material:
+    costGp: 100
   duration: instantaneous
   text: You touch an object throughout the spell’s casting. If the object is a
     magic item or some other magical object, you learn its properties and how to
@@ -15848,6 +15978,9 @@
   ritual: true
   range: 30 feet
   components: V, S, M (jade dust worth 10+ GP, which the spell consumes)
+  material:
+    costGp: 10
+    consumedGp: 10
   duration:
     text: Until dispelled
   text:
@@ -16113,6 +16246,9 @@
   ritual: false
   range: 60 feet
   components: V, S, M (a jewel worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration:
     minutes: 1440
   text: You attempt to bind a Celestial, an Elemental, a Fey, or a Fiend to your
@@ -16380,6 +16516,8 @@
   ritual: false
   range: 500 miles
   components: V, S, M (a statuette of yourself worth 5+ GP)
+  material:
+    costGp: 5
   duration:
     concentration: true
     minutes: 1440
@@ -16438,6 +16576,9 @@
   ritual: false
   range: Touch
   components: V, S, M (a diamond worth 500+ GP, which the spell consumes)
+  material:
+    costGp: 500
+    consumedGp: 500
   duration: instantaneous
   text: With a touch, you revive a dead creature if it has been dead no longer
     than 10 days and it wasn’t Undead when it died. The creature returns to life
@@ -16473,6 +16614,9 @@
   ritual: false
   range: Touch
   components: V, S, M (rare oils worth 1,000+ GP, which the spell consumes)
+  material:
+    costGp: 1000
+    consumedGp: 1000
   duration: instantaneous
   text:
     You touch a dead Humanoid or a piece of one. If the creature has been dead
@@ -17365,6 +17509,8 @@
   range: Touch
   components: V, S, M (a pair of platinum rings worth 50+ GP each, which you and
     the target must wear for the duration)
+  material:
+    costGp: 100
   duration:
     minutes: 60
   text:

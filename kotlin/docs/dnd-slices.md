@@ -9777,6 +9777,60 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
 
+**#343: costly Material components, had to cast a spell and paid for when it consumes them (2026-12-22).** From #343
+(queue #238), asked by the books session. Rules text: SRD 5.2.1 Spellcasting, Components, Material (a component with a
+cost must be had, and no Component Pouch or Spellcasting Focus stands in for it; it is not consumed unless the spell
+says so), Spell Scroll (read, it needs no Material components), and each spell's components entry.
+- Census (srd52, 57 spells whose components name a price; consumed per the SRD wording): consumed: arcane-lock,
+  astral-projection (each target), awaken, clone (diamond consumed, vessel kept), continual-flame, divination,
+  find-familiar, forcecage, glyph-of-warding, greater-restoration, hallow, heroes-feast, illusory-script, legend-lore
+  (incense consumed, ivory strips kept), magic-circle, magic-mouth, nondetection, planar-binding,
+  protection-from-evil-and-good, raise-dead, reincarnate, resurrection, revivify, sequester, simulacrum, stoneskin,
+  symbol, teleportation-circle, true-resurrection, true-seeing; kept: arcane-sword, augury, bless, chromatic-orb,
+  circle-of-death, clairvoyance, contingency, create-undead (each corpse), find-the-path, forbiddance, gate,
+  guards-and-wards, holy-aura, identify, imprisonment, instant-summons, magic-jar, magnificent-mansion, plane-shift,
+  programmed-illusion, project-image, scrying, secret-chest, shapechange, summon-dragon, true-strike, warding-bond.
+  None recorded a cost before. Two of them play in Kotlin, both with a kept component and neither checking for it:
+  bless (5 GP) and chromatic-orb (50 GP); no consumed one plays (the 41 spells that play are unchanged). No srd52
+  spell's component costs more with a higher slot.
+- Rule as built: a spell's `material: { costGp, consumedGp, perTarget }` (Kotlin-only keys, gold pieces, parts allowed:
+  `costGp: 0.01` is 1 CP) is read onto `Spell.Material(worth, consumes)`. `costGp` is what all its costly components
+  are worth together, `consumedGp` (default 0) the part the spell consumes. A party member is offered a spell (cast
+  with a slot or freely, a spell attack or not) only while the party's gold covers `costGp` (`Materials.kt`
+  `hasMaterialFor`, gating `spellChoices`); casting it spends `consumedGp` of that gold with the existing
+  `GoldSpent` event, beside the slot (`paidFor`, `paidFreely`). Monsters' spells need none. The judge's threat counts
+  no spell or spell attack the party can't pay for. A spell whose `components` name a price (any case of GP, SP, CP,
+  PP, EP) with no `material` written does not play and is told (`components: material`), so no book spell plays free.
+  `perTarget: true` is told and the spell does not play. Refused: `costGp` of 0, `consumedGp` above `costGp`.
+- Deviations (each `shortcut:` in code): a component is had when the party's gold covers its worth, never carried as
+  an item (no srd52 item is a priced component: the Holy Symbol's own data costs 1 CP), and every caster's is weighed
+  against the same gold; a spell attack that consumes its components is told, not played (none in srd52); components
+  bought for each target are told (astral-projection, create-undead, neither played). No save field, event, frame or
+  view word is new: `GoldSpent` and its line "The party pays …" exist.
+- Tests: `MaterialComponentTest` (11, dnd plugin: offered with the worth, not a copper short, kept components gated
+  too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
+  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a monster paying nothing);
+  `SpellMaterialReadTest` (12, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
+  played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
+  chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
+  components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
+  (`ARENA_PURSE`) so their offers stand; `LoadedFightReplayTest`'s rearguard policy run (fixtures against shipped
+  content, both with no gold) agrees again once the fixtures carry the components.
+- Mutation: MUTATION_DETAIL
+- Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
+  to 128, normal 131 to 127, hard 129 to 126). Traced with the gate switched off (all three pins pass as before, so the
+  gate alone moves them) against on: on 26, 130 and 147 the cleric pregen's first turn chose Bless with no gold, now
+  Guiding Bolt or the mace; on 7 (a ready cleric) and 184 (a ready druid) a turn the rules take inside a step chose
+  otherwise, so the dice after it differ (184 now plays as recorded). `DndBlackBoxPartsTest` unchanged.
+- Data for the books session (write beside `components`, numbers from the book's own components entry): `material:
+  { costGp: <worth of all priced components>, consumedGp: <the part consumed> }`; leave `consumedGp` out when nothing
+  is consumed; `perTarget: true` when bought for each target. Book ids to restore once written (cut by the books
+  session): phb stoneskin, symbol, glyph-of-warding, magic-circle, hallow, teleportation-circle, contingency, awaken,
+  divination, legend-lore; xanathars-guide ceremony; heroes-of-faerun death-armor; arcana-unleashed hindsight,
+  invulnerability, iron-body.
+- Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
+  target; a spell attack that consumes its components; each caster's components counted apart.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
