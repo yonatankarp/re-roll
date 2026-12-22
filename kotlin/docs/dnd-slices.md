@@ -9603,6 +9603,55 @@ change.
   - of #331's Owed items, the darts' is done here, and the pushed target's for a creature's own attacks; for
     Opportunity Attacks it stays Owed above. #331's player choice of a new target and lost-attack log line still apply.
 
+**#334: an Opportunity Attack after a Push is lost on a mover pushed out of its reach (2026-12-22).** From #334 (queue
+#238), following #332. `system/AttackRoll.kt`, `Mastery.kt`; no engine, kernel, content-yaml, view, save or data change.
+- Rule (SRD 5.2.1 "Opportunity Attacks": a creature can make one when a creature it can see leaves its reach, as one
+  melee attack against that creature, right before it leaves; "Push": a hit pushes the creature up to 10 feet straight
+  away), as the owner ruled for #334 with no save change: when an Opportunity Attack's Push moves the mover, each of the
+  walk's later queued Opportunity Attacks at it is lost when its action no longer reaches the mover from the square it
+  was pushed to (`Actor.reaches`, #332's: within reach, so a reach weapon still counts at 10 feet, and not behind Total
+  Cover); an attacker that still reaches it makes its attack. A Push that misses, or moves nothing (the grid's edge, a
+  wall, a creature behind), changes nothing. A lost one is not retargeted, and its Reaction stays spent (spent as the
+  attacks are queued, as #332 records for one lost because the mover dropped). Before: every queued one was made
+  wherever the mover stood (stronger than printed).
+- How, with no save change: the queued `DndFrame.AttackRoll`s can't be read or removed (the kernel's `Next` only adds
+  frames), so the Push marks the mover with a turn mark, `mastery:pushed` (`PUSHED`, an `Actor.TurnMark.Named`, saved as
+  every named mark is), when it is made as an Opportunity Attack (told apart by #331's spent-Reaction test, now
+  `Actor.attacksOnItsTurn`). An Opportunity Attack checks reach only at a mover so marked: without the mark it stays
+  unchecked, so a mover that sets out from beyond a foe's reach and walks through it is still attacked (#332's case).
+  `shortcut:` the mark lasts until the mover's next turn, not only the walk it was pushed on: a later walk before then
+  (after a Dash, or a second forced flight) has its Opportunity Attacks checked too, and loses one from a foe whose reach
+  it enters and leaves from outside. The clean fix stays the provoking square on `DndFrame.AttackRoll` (a `FrameRecords`
+  change, owner's batch).
+- The rest of the walk, unchanged: `FinishMove` still ends the walk on the square chosen before the attacks, with the
+  feet the walk from the starting square cost, so a pushed mover steps from where it was pushed straight to that
+  square, whatever lies between (#332's Owed walk from the pushed square still applies). A flight's Opportunity Attacks
+  (`provokedByFleeing`, `fledFrom`) are all from foes in reach at the start, so the check is exact there.
+- Tests: `OpportunityAttackPushTest` (8): a goblin walking north past the fighter and the ally; the fighter's warhammer
+  hit pushes it 10 feet, out of the ally's Unarmed Strike reach, and the ally's attack is lost, not sent to a second
+  goblin beside the ally; an ally's glaive still reaches it 10 feet off; with a club (Slow) or a warhammer miss both
+  attacks are made; the pushed goblin still ends its walk on 5,1; the Opportunity Attack's push gives the move and the
+  mark, and one at a goblin on the grid's edge gives neither.
+- Mutation (`<scratchpad>/s334-impl/mutants.py`, `mutants.round1.log`, `mutants.log`): 26 planted in `Mastery.kt` (the
+  mark dropped, put on the attacker, given on the attacker's own turn only or always, given with no move, the downed
+  check inverted, the mark's name shared with Cleave's or Sneak Attack's) and `AttackRoll.kt` (an Opportunity Attack's
+  reach check always, never, unless pushed, read off the attacker; the reach test inverted or or-ed; the downed test
+  and-ed; the own-attack branch's leap check always, never, inverted, the branches swapped; `attacksOnItsTurn` or-ed,
+  turn inverted, Reaction dropped or inverted, always, never; a lost Opportunity Attack retargeted), each run alone,
+  kills counted in `OpportunityAttackPushTest`, `AttackReachTest`, `PushTest`, `OpportunityAttackPlayedTest`,
+  `OpportunityAttackTest`, `OpportunityAttackerTest`, `DissonantWhispersOpportunityTest`, `CleaveTest`, `SneakAttackTest`
+  and (round 2) `ChromaticOrbLeapTest`; the control passed in every round. 24 killed. Round 1 left three: the mark with
+  no move and the lost attack retargeted, killed by the edge and second-goblin tests added for them, and the leap
+  check made always, killed by `ChromaticOrbLeapTest` once added to the classes. Two are equivalent: the mark named as
+  Cleave's or Sneak Attack's; only characters have masteries and Sneak Attack and only a monster is pushed by an
+  Opportunity Attack, so no creature carries both. The retarget mutant first failed to compile (an unneeded `?.`) and
+  was rewritten.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on #332's tip 8e70771d with this change: 11318 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5053, dnd-files 1094, dnd-view 310).
+- Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
+  from the pushed square (#332's Owed).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

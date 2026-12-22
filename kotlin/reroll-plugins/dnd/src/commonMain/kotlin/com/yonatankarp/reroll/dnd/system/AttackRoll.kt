@@ -22,10 +22,10 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * the Initiative order the action reaches ([foesInReach]: within its reach or range, not behind Total Cover, not
  * spared); with none the attack is lost and not made. An Opportunity Attack (off the attacker's turn, or on it once its
  * Reaction is spent, at a creature its spell sends fleeing) is made only at the creature that provoked it: lost once that
- * is down, and not checked for reach, since it is made before the mover sets out. An attack that [leapt] on from a
- * creature it hit goes where it leapt, measured from that creature, not from the attacker. Nor is it made at one the
- * action [spares], as a Tail is not made at the creature its
- * monster's Bite holds.
+ * is down, and not checked for reach, since it is made before the mover sets out, unless an earlier one's Push moved the
+ * mover ([PUSHED]): then it is lost when the action no longer [reaches] the mover where it was pushed to. An attack that
+ * [leapt] on from a creature it hit goes where it leapt, measured from that creature, not from the attacker. Nor is it
+ * made at one the action [spares], as a Tail is not made at the creature its monster's Bite holds.
  *
  * The d20 has Advantage and Disadvantage from each [EdgeRule] that holds for the roll as it is made. The total is the
  * d20, the attack's bonus, what effects on the attacker add to its attack rolls (rolled after the d20), and 2 less for
@@ -50,9 +50,11 @@ internal fun DndState.attackRoll(
     // shortcut: an Opportunity Attack is told apart by the Reaction it spent before its roll, so an attacker whose
     // Reaction went earlier in its own turn (Shield against an attack it provoked) loses a retarget it may make, and its
     // attacks go unchecked for reach; upgrade to a saved mark on the frame if that matters.
-    val ownAttack = combat.current == attacker && attacking.budget.reaction
+    val ownAttack = attacking.attacksOnItsTurn(this)
     // Each of its own attacks checks reach as it is made: a target pushed out of it since the routine began is passed over.
-    val aimed = actors.getValue(target).takeUnless { it.isDown || (ownAttack && !leapt && !attacking.reaches(known, it, this)) }
+    // An Opportunity Attack checks it only once a Push moved the mover; before that it is made before the mover sets out.
+    val checksReach = if (ownAttack) !leapt else PUSHED in actors.getValue(target).usedThisTurn
+    val aimed = actors.getValue(target).takeUnless { it.isDown || (checksReach && !attacking.reaches(known, it, this)) }
         ?: attacking.takeIf { ownAttack }?.foesInReach(known, this, rulebook)?.firstOrNull()
         ?: return null
     if (attacking.spares(action, aimed, rulebook)) return null
@@ -72,6 +74,9 @@ internal fun DndState.attackRoll(
     val spent = attacking.nextAttackSpent() + aimed.openingsSpent() + attacking.givenAway()
     return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }
+
+/** Whether [this] creature's attack now is one of its own on its turn, not an Opportunity Attack: see [attackRoll]'s shortcut. */
+internal fun Actor.attacksOnItsTurn(state: DndState): Boolean = state.combat?.current == id && budget.reaction
 
 /**
  * An attack roll made: its [report], the creature it went to, the edge it was rolled with, and what making it [spent]:
