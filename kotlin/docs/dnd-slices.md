@@ -9806,12 +9806,25 @@ kernel, content-yaml, view code, save or data change.
   (`EquipmentFlawsTest`), a class limited to `loading` martial weapons is told and limits nothing
   (`ClassesNotPlayedTest`, was `heavy`). The test fixture's nine Heavy SRD weapons carry the property
   (`SrdEquipment`, checked against the shipped YAML by `EquipmentReadTest`).
+- Mutation (`<scratchpad>/s340-impl/mutants.py`, `mutants.round1.log`, `mutants.round2.log`, `mutants.log`): 26
+  planted in `Weapon.kt` (the bound 13 moved to 12 or 14, `<` to `<=`, `>`, `>=`, the modifier read for the score, the
+  abilities swapped, always Strength, always Dexterity, the ranged test by Thrown or Two-Handed, Constitution read, the
+  Heavy check dropped or or-ed, always and never), `EdgeRule.kt` (Advantage given, never, the wielded or the thrown
+  weapon dropped, a creature with no build hampered, the result inverted, the target's scores read, the judge leaving
+  it out) and `Words.kt` (`heavy` not read, `loading` read as played), each run alone, kills counted in `HeavyTest`,
+  `LikelyEdgeTest`, `EquipmentNotPlayedTest`, `EquipmentReadTest` and `EquipmentFlawsTest`; the control passed in
+  every round. All 26 killed. The first pass left two: the thrown weapon dropped and a creature with no build hampered,
+  killed by the made-up thrown weapon and the goblin's Scimitar tests added for them (a timed-out run in the first
+  log, `needs-14`, was rerun).
 - Parity: `SmartPlayParityTest` loses seeds and gains none: story 23, 55, 60, 130 (132 to 128), normal 55, 60, 130
   (131 to 128), hard 130 (129 to 128). Traced with a temporary probe on `TooHeavy`: in each a companion (or, on 55, the
   ready Paladin the player draws) starts with the heavy crossbow (`startingGear` takes the hardest-hitting ranged
   weapon it is proficient with, whatever its Dexterity) at Dexterity under 13, and its shots now roll two d20s, so the
   dice after them differ. Seed 173 meets the rule too and stays alike (its digest is unchanged: no roll's edge moved,
   the rule only weighed); seeds 67, 100, 153, 159, 163, 176, 180, 181 and 199 meet it but were not pinned.
+- `DndBlackBoxPartsTest` and the censuses pass unchanged. Full check (`check --rerun-tasks --continue`) on the merge
+  of origin/main a6c64e67 with this change: 11386 tests, 4 skipped, 0 failed (fresh result files only;
+  reroll-plugins:dnd 5067, dnd-files 1097, dnd-view 310).
 - Owed: the Loading cap (one shot per action, Bonus Action or Reaction) with Extra Attack; `startingGear` choosing a
   ranged weapon its new owner can fire without Disadvantage is a balance question, left (balance last).
 
