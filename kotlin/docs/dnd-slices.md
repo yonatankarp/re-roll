@@ -9619,19 +9619,25 @@ change.
   every named mark is), when it is made as an Opportunity Attack (told apart by #331's spent-Reaction test, now
   `Actor.attacksOnItsTurn`). An Opportunity Attack checks reach only at a mover so marked: without the mark it stays
   unchecked, so a mover that sets out from beyond a foe's reach and walks through it is still attacked (#332's case).
-  `shortcut:` the mark lasts until the mover's next turn, not only the walk it was pushed on: a later walk before then
-  (after a Dash, or a second forced flight) has its Opportunity Attacks checked too, and loses one from a foe whose reach
-  it enters and leaves from outside. The clean fix stays the provoking square on `DndFrame.AttackRoll` (a `FrameRecords`
-  change, owner's batch).
+  `shortcut:` the later attacks are judged by reach from the pushed square, not by what the walk provoked. On the same
+  walk, one from a foe whose reach the path enters from outside is lost when the pushed square is out of its reach
+  (weaker than printed), and one whose attacker still reaches the pushed square is kept though the rest of the walk
+  would not leave its reach (stronger than printed). The mark also lasts until the mover's next turn, not only the walk
+  it was pushed on, so a later walk before then (after a Dash, or a second forced flight) is judged the same way. All
+  of these go with the clean fix, the provoking square on `DndFrame.AttackRoll` (a `FrameRecords` change, owner's
+  batch).
 - The rest of the walk, unchanged: `FinishMove` still ends the walk on the square chosen before the attacks, with the
   feet the walk from the starting square cost, so a pushed mover steps from where it was pushed straight to that
-  square, whatever lies between (#332's Owed walk from the pushed square still applies). A flight's Opportunity Attacks
-  (`provokedByFleeing`, `fledFrom`) are all from foes in reach at the start, so the check is exact there.
-- Tests: `OpportunityAttackPushTest` (8): a goblin walking north past the fighter and the ally; the fighter's warhammer
+  square, whatever lies between (#332's Owed walk from the pushed square still applies). Running from the fight
+  (`provokedByFleeing`) provokes only from foes in reach at the start, so the check is exact there. A forced flight
+  (`fledFrom`, Dissonant Whispers) is a walk (`provokedByWalking`), so the shortcut above applies to it as to any walk.
+- Tests: `OpportunityAttackPushTest` (9): a goblin walking north past the fighter and the ally; the fighter's warhammer
   hit pushes it 10 feet, out of the ally's Unarmed Strike reach, and the ally's attack is lost, not sent to a second
   goblin beside the ally; an ally's glaive still reaches it 10 feet off; with a club (Slow) or a warhammer miss both
   attacks are made; the pushed goblin still ends its walk on 5,1; the Opportunity Attack's push gives the move and the
-  mark, and one at a goblin on the grid's edge gives neither.
+  mark, and one at a goblin on the grid's edge gives neither; a goblin Dissonant Whispers sends fleeing (`fledFrom`)
+  past the two loses the ally's attack once the warhammer pushed it out of the ally's reach (it fails with the drop
+  removed).
 - Mutation (`<scratchpad>/s334-impl/mutants.py`, `mutants.round1.log`, `mutants.log`): 26 planted in `Mastery.kt` (the
   mark dropped, put on the attacker, given on the attacker's own turn only or always, given with no move, the downed
   check inverted, the mark's name shared with Cleave's or Sneak Attack's) and `AttackRoll.kt` (an Opportunity Attack's

@@ -135,4 +135,18 @@ class OpportunityAttackPushTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the ally's opportunity attack is lost on a goblin fleeing dissonant whispers once the warhammer pushed it out of its reach`() {
+        // Given: on the fighter's turn the goblin flees from it (its forced flight, fledFrom) past the fighter and the
+        // ally; the fighter's 18 hits, its damage dice 1s; the ally's 15 is never rolled
+        val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(4, 4), aGoblin() to Square(5, 4))
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.played(DndFrame.FleeFrom(GOBLIN, PLAYER), 18, 1, 1, 15, rules = MASTERY_RULES).attackers
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

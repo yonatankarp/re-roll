@@ -167,9 +167,12 @@ private val SLOWED = ActiveEffect.What.Changes(Modifier.Slowed)
 
 private val CLEAVED = Actor.TurnMark.of("mastery:cleave")
 
-// shortcut: the mark lasts until the mover's next turn, not only the walk it was pushed on, so a later walk before then
-// checks its Opportunity Attacks' reach too and loses one whose reach that walk passes through from outside it; upgrade
-// to the square each was provoked from, saved on DndFrame.AttackRoll (#334's clean fix), when that is approved.
+// shortcut: the walk's later Opportunity Attacks are judged by reach from the pushed square, not by what the walk
+// provoked: one from a foe whose reach the path enters from outside is lost when that square is out of its reach
+// (weaker than printed), and one whose attacker still reaches that square is kept though the rest of the walk would
+// not leave its reach (stronger than printed). The mark also lasts until the mover's next turn, not only the walk it
+// was pushed on, so a later walk before then is judged the same way. Upgrade to the square each was provoked from,
+// saved on DndFrame.AttackRoll (#334's clean fix, the owner's batch), when that is approved.
 /** On a creature an Opportunity Attack's Push moved: the walk's later Opportunity Attacks at it check their reach. */
 internal val PUSHED = Actor.TurnMark.of("mastery:pushed")
 
