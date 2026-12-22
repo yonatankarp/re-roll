@@ -9714,6 +9714,63 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#341: Rage ends in Heavy armor; a rage's `untilIncapacitated` is read; Monk's armour gate checked (2026-12-22).** From
+#341 (queue #238), found by the books reviews. `system/Extending.kt`, `FeatureUse.kt`, `TurnSteps.kt` (and a KDoc in
+`state/ActiveEffect.kt`); dnd-files `yaml/EffectFile.kt`, `ActivationFile.kt`. No engine, kernel, content-yaml, view,
+save, data or importer change.
+- Rule (SRD 5.2.1 Barbarian, Rage: it can be entered as a Bonus Action if the barbarian isn't wearing Heavy armor; it
+  lasts until the end of the barbarian's next turn, extended as before, up to 10 minutes, and ends early if the
+  barbarian dons Heavy armor or has the Incapacitated condition).
+  - Entering: a Rage (an activation whose lasting changes are extended turn by turn, which the reader gives only to what
+    spends a rage) is offered only to a creature wearing no Heavy armour (`Actor.wearsHeavyArmour`: Heavy armour at
+    hand; stowed armour doesn't count). Before: offered in any armour (stronger than printed). Other lasting
+    changes, as Innate Sorcery's, are offered in any armour.
+  - Ending: `droppedWhenIncapacitated` is now `droppedUnkept(rulebook)`: as the fight is looked at, a kept-up effect
+    ends when its caster is down, Incapacitated (as before, since the Rage slice) or wearing Heavy armour. Gear can't
+    change during a fight today (`sceneGearActions` offers nothing in a fight, finds and rests come outside one, and a
+    fight's end clears every effect), so donning Heavy armour mid-Rage can't happen yet; the check sits where it would
+    catch it once gear changes in a fight.
+- Reader: `untilIncapacitated` on a `modifier` effect was told as not played, which dropped the whole activation, so
+  data writing it on a Rage lost the Rage. It is now read: on a change that lasts minutes in an activation that spends a
+  rage it plays (Kotlin already ends a Rage when its barbarian is Incapacitated); anywhere else it is still told at the
+  same path (`...effects.N.untilIncapacitated`), at the activation for a change that lasts minutes, since a non-Rage
+  lasting effect has nothing that ends it on incapacitation (`ActiveEffect` would need a save-record field), and at the
+  effect for any other modifier. The shipped srd52 Rage doesn't need the field, so its data is unchanged. No shipped or
+  book entry's told set moves: srd52 Draconic Flight and the book cases below are already told by their modifier kind.
+- Monk (SRD 5.2.1 Martial Arts: its benefits hold only while the monk wears no armor and wields no Shield; Unarmored
+  Defense and Unarmored Movement share that gate): Kotlin plays none of Martial Arts yet (its two activations are
+  `attack` resolutions, told; its `weaponRider` passive is told) and none of Unarmored Movement (its passive `armor` key
+  and scaling amount are told), so neither plays stronger than printed; a monk's Unarmed Strike is the one every creature
+  has. Unarmored Defense already holds only with no armour and, for the monk, no Shield
+  (`Character.armorClass`, `UnarmoredDefenseReadTest`). The gate is Owed when either is played.
+- Books (ids only, for the books session): `phb:feature/barbarian-rage` may now write `untilIncapacitated: true` on its
+  modifiers (it plays); its `shortcut:` comment is stale for Kotlin, which extends the Rage turn by turn and ends it when
+  Incapacitated, down or in Heavy armour. Still told, unchanged:
+  `phb:feature/barbarian-path-of-the-zealot-rage-of-the-gods` (spends its own pool; flight told),
+  `ravenloft-horrors-within:feature/ranger-hollow-warden-wrath-of-the-wild` (AC bonus told),
+  `phb:feature/monk-warrior-of-shadow-cloak-of-shadows`, `phb:feature/dragonborn-draconic-flight`.
+- Tests: `RageHeavyArmorTest` (6): no Rage offered in chain mail, offered in scale mail and with chain mail stowed,
+  Innate Sorcery still offered to a sorcerer in chain mail, a raging barbarian in chain mail loses its Rage and one in
+  scale mail keeps it. `UntilIncapacitatedReadTest` (4): a rage's change with the field plays extended and tells
+  nothing; another pool's is told at the field and left out; a turn-end advantage with it is told even in a rage; the
+  shipped Martial Arts and Unarmored Movement play no passive and no activation.
+- Mutation (`<scratchpad>/s341-impl/run.py`, `mutants.py`, `mutants.log`): 27 planted, each run alone, kills
+  counted from fresh result files, a control passing for each module: 13 in `Extending.kt` (the armour check dropped
+  or and-ed with Incapacitated, Medium for Heavy, not Heavy, not Light, `any` as `all`, stowed armour counted),
+  `FeatureUse.kt` (the gate always true, on every lasting change, inverted either way, and-ed) and `TurnSteps.kt` (no
+  dropping), kills in `RageHeavyArmorTest`, `RageIncapacitatedTest`, `RageOfferedTest`, `RagePolicyTest`; 14 in
+  `EffectFile.kt` (the field read inverted, not carried to the leaf, the turn-end tell dropped, narrowed, or-ed, renamed,
+  the key told again) and `ActivationFile.kt` (the activation tell inverted, dropped, on every lasting change, on Rage
+  too, at the wrong index, renamed), kills in `UntilIncapacitatedReadTest`, `SharedKeysToldTest`, `FeatureActivationsTest`,
+  `EffectDurationsTest`. 27 killed, none survived; one first timed out waiting for a build slot and was rerun.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (no pregen barbarian wears
+  Heavy armour, and gear offers a barbarian no armour it isn't trained in).
+- Full check (`check --rerun-tasks --continue`) on main 3657955e with this change: 11385 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5065, dnd-files 1098, dnd-view 310).
+- Owed: the armour gate on Martial Arts (bonus Unarmed Strike, die, Dexterity) and Unarmored Movement when they are
+  played; ending a non-Rage lasting change on incapacitation (needs `ActiveEffect` and its save record); Rage ending on
+  donning Heavy armour becomes reachable only once gear changes in a fight.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
