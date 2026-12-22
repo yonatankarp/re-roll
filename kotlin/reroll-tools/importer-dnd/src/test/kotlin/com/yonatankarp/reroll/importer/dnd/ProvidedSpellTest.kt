@@ -22,7 +22,7 @@ class ProvidedSpellTest {
     // What the check gave: the encoding it took, as its file would print it, or the problems it found.
     private fun checked(yaml: String): Pair<String?, List<String>> = when (val check = SpellImportKind.validateProvided(encoding(yaml), chainSpark)) {
         is Checked.Passed -> yamlText(check.encoding) to emptyList()
-        is Checked.Rejected -> null to check.problems
+        is Checked.Rejected -> null to check.problems.map { it.message }
     }
 
     @Test
@@ -40,14 +40,34 @@ class ProvidedSpellTest {
     }
 
     @Test
-    fun `an amount with nothing in it is refused by the reader before any check of its own`() {
+    fun `an amount with nothing in it is refused by the reader before any check of its own, at its place in the format`() {
         // Given
         val written = "encoding:\n  targeting: { creatures: 1, range: 60, side: ally }\n" +
             "  resolution: { kind: automatic, effects: [{ kind: modifier, duration: instantaneous, modifier: { kind: bonus, to: attacks, amount: {} } }] }\n"
-        val expected = null to listOf("activation.resolution.effects.0.modifier.amount: not written in any way allowed here")
+        val expected = null to listOf("encoding.resolution.effects.0.modifier.amount: not written in any way allowed here")
 
         // When
         val actual = checked(written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scaling the reader refuses is told at its place in the format and dice it refuses as dice the text does not write`() {
+        // Given
+        val written = "encoding:\n  targeting: { creatures: 2, range: 60, side: enemy, within: 30 }\n" +
+            "  resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: lightning }, " +
+            "{ amount: { dice: 1d7 }, type: lightning }, { amount: { dice: 1d7 }, type: lightning }] }\n" +
+            "  upcast: { perSlotLevel: { addDice: 1d7 } }\n"
+        val expected = null to listOf(
+            "The dice 1d7 don't appear in the spell's text.",
+            "The dice 1d7 don't appear in the spell's text.",
+            "encoding.upcast.perSlotLevel.addDice",
+        )
+
+        // When
+        val actual = checked(written).let { (taken, problems) -> taken to problems.map { it.substringBefore(": ") } }
 
         // Then
         assertEquals(expected, actual)
@@ -78,6 +98,21 @@ class ProvidedSpellTest {
 
         // When
         val actual = listOf("[]\n", "encoding: 3\nspare: 1\n", "encoding: { targeting: { self: true } }\n", "mechanics: 3\n").map(::checked)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a key the format does not have is told at the encoding it is in and one beside the encoding at the whole`() {
+        // Given
+        val written = "encoding:\n  targeting: { creatures: 2, range: 60, side: enemy }\n" +
+            "  resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d6 }, type: lightning }] }\n" +
+            "  sparks: 3\nspare: 1\n"
+        val expected = listOf(Checked.Problem("Unrecognized key: \"sparks\"", "encoding"), Checked.Problem("Unrecognized key: \"spare\""))
+
+        // When
+        val actual = (SpellImportKind.validateProvided(encoding(written), chainSpark) as? Checked.Rejected)?.problems
 
         // Then
         assertEquals(expected, actual)
@@ -120,7 +155,7 @@ class ProvidedSpellTest {
 
         // When
         val check = SpellImportKind.validateProvided(encoding(written), dullEdge)
-        val actual = (check as? Checked.Passed)?.encoding?.let(::jsonText) ?: (check as? Checked.Rejected)?.problems.toString()
+        val actual = (check as? Checked.Passed)?.encoding?.let(::jsonText) ?: (check as? Checked.Rejected)?.problems?.map { it.message }.toString()
 
         // Then
         assertEquals(expected, actual)

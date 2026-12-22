@@ -1,0 +1,187 @@
+[
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Frost Ward\nA ward of ice.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 42
+  },
+  {
+    "system": "You check a scroll's power.",
+    "prompt": "Is {\"power\":3} right for Frost Ward?",
+    "schema": {
+      "type": "object"
+    },
+    "maxTokens": 250,
+    "temperature": 0,
+    "seed": 42
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Frost Ward\nA ward of ice.\n\nYour previous answer had these problems, so fix them:\n- mechanics: the review could not decide, so write a safer version.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 43
+  },
+  {
+    "system": "You check a scroll's power.",
+    "prompt": "Is {\"power\":3} right for Frost Ward?",
+    "schema": {
+      "type": "object"
+    },
+    "maxTokens": 250,
+    "temperature": 0,
+    "seed": 43
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Gust\nA breath of wind.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 42
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Gust\nA breath of wind.\n\nYour previous answer had these problems, so fix them:\n- The answer was too long and got cut off.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 43
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Gust\nA breath of wind.\n\nYour previous answer had these problems, so fix them:\n- The answer was not valid JSON.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 44
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Thunderous Clap\nStrikes 3 foes.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 42
+  },
+  {
+    "system": "You check a scroll's power.",
+    "prompt": "Is {\"power\":5} right for Thunderous Clap?",
+    "schema": {
+      "type": "object"
+    },
+    "maxTokens": 250,
+    "temperature": 0,
+    "seed": 42
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Mist\nA veil.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 42
+  },
+  {
+    "system": "You check a scroll's power.",
+    "prompt": "Is {\"power\":2} right for Mist?",
+    "schema": {
+      "type": "object"
+    },
+    "maxTokens": 250,
+    "temperature": 0,
+    "seed": 42
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Mist\nA veil.\n\nYour previous answer had these problems, so fix them:\n- mechanics: Too strong for a veil.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 43
+  },
+  {
+    "system": "You check a scroll's power.",
+    "prompt": "Is {\"power\":1} right for Mist?",
+    "schema": {
+      "type": "object"
+    },
+    "maxTokens": 250,
+    "temperature": 0,
+    "seed": 43
+  },
+  {
+    "system": "You write a scroll's power.",
+    "prompt": "Scroll: Mist\nA veil.\n\nYour previous answer had these problems, so fix them:\n- mechanics: the review could not decide, so write a safer version.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "number"
+        }
+      }
+    },
+    "maxTokens": 64,
+    "temperature": 0.2,
+    "seed": 44
+  }
+]

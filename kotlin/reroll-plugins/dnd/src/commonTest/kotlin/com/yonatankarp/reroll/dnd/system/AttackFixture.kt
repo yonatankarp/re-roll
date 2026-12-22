@@ -172,7 +172,7 @@ val ARENA_RULEBOOK: Rulebook =
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
             items = emptyMap(),
@@ -256,6 +256,12 @@ fun DndState.withOutsider(actor: Actor, square: Square): DndState {
             combat.dropped,
         ),
     )
+}
+
+/** The same fight on [actor]'s turn. */
+fun DndState.onTurnOf(actor: ActorId): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(actors.values.toList(), gold, difficulty, combat.at(combat.order.indexOf(actor), combat.round))
 }
 
 /** The same fight with [actor] still in it and in the order, but with no square (the map had no room for it). */

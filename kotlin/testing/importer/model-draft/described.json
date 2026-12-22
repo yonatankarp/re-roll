@@ -1,0 +1,263 @@
+[
+  {
+    "encoding": {
+      "targeting": {
+        "area": {
+          "shape": "sphere",
+          "radius": 20
+        },
+        "range": 150,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "dex",
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          },
+          {
+            "amount": {
+              "dice": "1d6",
+              "bonus": {
+                "base": 2,
+                "add": []
+              }
+            },
+            "type": "cold"
+          }
+        ],
+        "onSuccessDamage": "half",
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "repeatSave": true,
+            "endsOnDamage": true
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "described": "Affects every enemy in a 20-foot sphere within 150 feet. Each target makes one Dexterity saving throw. On a failure: 2d6 fire damage and 1d6 + 2 cold damage; has the prone condition, repeating the save at the end of each of its turns, ending if it takes damage. On a success: half damage."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "area": {
+          "shape": "cube",
+          "radius": 15
+        },
+        "range": "self",
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "dice": "1d8",
+              "bonus": {
+                "base": 0,
+                "add": [
+                  {
+                    "kind": "spellMod"
+                  },
+                  {
+                    "kind": "proficiency"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "described": "Affects every ally in a 15-foot cube around the caster. No roll. Each target regains 1d8 + the caster's spellcasting modifier + proficiency hit points."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "creatures": 2,
+        "range": "touch",
+        "side": "ally"
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [],
+        "effects": [
+          {
+            "kind": "tempHp",
+            "amount": {
+              "bonus": {
+                "base": 5,
+                "add": []
+              }
+            }
+          },
+          {
+            "kind": "removeCondition",
+            "condition": "poisoned"
+          },
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "bonus",
+              "to": "ac",
+              "amount": {
+                "bonus": {
+                  "base": -1,
+                  "add": []
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "described": "Affects 2 ally creature(s) by touch. No roll. Each target gains 5 temporary hit points; loses the poisoned condition; adds -1 to ac for the spell's duration."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 60,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "wis",
+        "damage": [],
+        "onFail": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened"
+          }
+        ],
+        "onSuccess": []
+      }
+    },
+    "described": "Affects 1 enemy creature(s) within 60 feet. Each target makes one Wisdom saving throw. On a failure: has the frightened condition. On a success: nothing."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "creatures": 1,
+        "range": 120,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "attack",
+        "attack": {
+          "type": "spell"
+        },
+        "damage": [
+          {
+            "amount": {
+              "dice": "1d10",
+              "bonus": {
+                "base": 0,
+                "add": [
+                  {
+                    "kind": "spellMod"
+                  }
+                ]
+              }
+            },
+            "type": "radiant"
+          }
+        ],
+        "onHit": [],
+        "onMiss": []
+      }
+    },
+    "described": "Affects 1 enemy creature(s) within 120 feet. One spell attack roll per target. On a hit: 1d10 + the caster's spellcasting modifier radiant damage. On a miss: nothing."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "self": true
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "modifier",
+            "modifier": {
+              "kind": "advantage",
+              "on": "attacks"
+            }
+          },
+          {
+            "kind": "cure",
+            "conditions": [
+              "blinded"
+            ]
+          }
+        ]
+      }
+    },
+    "described": "Affects the caster. No roll. Each target 2d6 fire damage; modifier; cure."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "area": {
+          "shape": "line",
+          "radius": 30
+        }
+      },
+      "resolution": {
+        "kind": "automatic",
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "effects": []
+      }
+    },
+    "described": "Affects every ally in a 30-foot line around the caster. No roll. Each target 2d6 fire damage."
+  },
+  {
+    "encoding": {
+      "targeting": {
+        "creatures": 3,
+        "range": 2.5,
+        "side": "enemy"
+      },
+      "resolution": {
+        "kind": "save",
+        "ability": "cha",
+        "damage": [
+          {
+            "amount": {
+              "dice": "2d6"
+            },
+            "type": "fire"
+          }
+        ],
+        "onSuccessDamage": "none",
+        "onFail": [],
+        "onSuccess": []
+      }
+    },
+    "described": "Affects 3 enemy creature(s) within 2.5 feet. Each target makes one Charisma saving throw. On a failure: 2d6 fire damage. On a success: nothing."
+  }
+]

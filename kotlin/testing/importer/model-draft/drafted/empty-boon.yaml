@@ -1,0 +1,20 @@
+sourceHash: 5fff0a446cc38e1ce037e27da868f11c
+status: textOnly
+notes:
+  - "unknown class dropped: Bard"
+  - "mechanics rejected after 3 attempts: : A bonus effect has no amount."
+entry:
+  id: ember-spells:spell/empty-boon
+  name: Empty Boon
+  level: 1
+  school: enchantment
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: 30 feet
+  components: V
+  duration:
+    concentration: true
+    minutes: 1
+  text: A creature feels luckier on its attack rolls.
+  automation: text

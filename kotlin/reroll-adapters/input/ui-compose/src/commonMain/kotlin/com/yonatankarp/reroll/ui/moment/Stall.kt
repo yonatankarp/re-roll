@@ -33,6 +33,7 @@ import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
@@ -123,7 +124,7 @@ private fun Traded(said: String, onUndo: (() -> Unit)?) {
             Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.success)
             Text(said, style = MaterialTheme.typography.titleSmall)
         }
-        onUndo?.let { BookButton(UNDO_TRADE, it, look = ButtonLook.Text, description = "$UNDO_TRADE: $said") }
+        onUndo?.let { BookButton(UNDO_TRADE, it, look = ButtonLook.Text, description = "$UNDO_TRADE: $said", command = FrameShortcut.Undo) }
     }
 }
 

@@ -2,8 +2,10 @@ package com.yonatankarp.reroll.yaml.art
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.yaml.plugin.Catalog
-import com.yonatankarp.reroll.yaml.plugin.yamlAt
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.sequence
+import com.yonatankarp.reroll.yaml.plugin.text
+import com.yonatankarp.reroll.yaml.plugin.yamlAt
 
 private const val ART_INDEX = "assets/index.json"
 
@@ -20,6 +22,18 @@ internal fun covers(storage: Folders, catalog: Catalog): Map<String, PicturePath
         for ((covered, file) in coversIn(index)) {
             val picture = PicturePath.parse("${plugin.root}/assets/$file") ?: continue
             found.putIfAbsent(covered, picture)
+        }
+    }
+    return found
+}
+
+// The chapters the art indexes of [plugins] give a picture, each `<adventure>:<scene>`; the first to name one gives it.
+internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<String, PicturePath> {
+    val found = linkedMapOf<String, PicturePath>()
+    for (plugin in plugins.filter { ART_INDEX in it.files }) {
+        for (entry in entriesOf(yamlAt(storage, "${plugin.root}/$ART_INDEX")).orEmpty()) {
+            val picture = entry["file"]?.text()?.let { PicturePath.parse("${plugin.root}/assets/$it") } ?: continue
+            for (chapter in entry["chapter"]?.sequence().orEmpty()) chapter.text()?.let { found.putIfAbsent(it, picture) }
         }
     }
     return found

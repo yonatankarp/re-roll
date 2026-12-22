@@ -248,6 +248,13 @@ class Spell(
                     }
                 }
 
+                /** Each within the spell's range, and every two within [feet] of each other. */
+                data class WithinEachOther(val feet: Int) : Together {
+                    init {
+                        require(feet >= TOUCH) { "Targets kept within reach of each other are kept at least $TOUCH feet off, not $feet" }
+                    }
+                }
+
                 /** All inside one cube [side] feet across, aimed at a square within the spell's range. */
                 data class InACube(val side: Int) : Together {
                     init {

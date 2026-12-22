@@ -1,0 +1,19 @@
+sourceHash: 08b36db95757e2effe1273735ee73db7
+status: textOnly
+notes:
+  - "mechanics rejected after 3 attempts: : The effect cure can't be encoded
+    yet."
+entry:
+  id: ember-spells:spell/cleansing-light
+  name: Cleansing Light
+  level: 2
+  school: abjuration
+  classes:
+    - fixture:class/cleric
+  castingTime: Action
+  ritual: false
+  range: Touch
+  components: V, S
+  duration: instantaneous
+  text: A creature you touch is no longer Blinded.
+  automation: text

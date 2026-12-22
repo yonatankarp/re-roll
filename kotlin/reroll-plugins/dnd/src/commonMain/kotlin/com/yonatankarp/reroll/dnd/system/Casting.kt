@@ -26,16 +26,31 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
- * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks], and a spell cast
- * without an attack roll as [castChoices] offers it, then the moves of its mark ([markMoves]).
+ * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
+ * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
+ * its mark ([markMoves]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> =
     spells(rulebook).flatMap { freeCastChoices(it, state, rulebook) } + spells(rulebook).flatMap { spell ->
         when (spell.resolves) {
-            is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }
+            is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
             is Spell.Resolution.Save -> if (spell.resolves.area != null) areaChoices(spell, state, rulebook) else castChoices(spell, state, rulebook)
             is Automatic -> castChoices(spell, state, rulebook)
         } + markMoves(spell, state, rulebook)
+    }
+
+/**
+ * Casting [spell], a spell attack of two or more beams, with each beam at a foe chosen one by one, any foe again, once
+ * for each slot one of its [attacks] is offered with, where they reach two foes or more.
+ */
+private fun Actor.spreadChoices(spell: Spell.Id, attacks: List<TurnChoice.Use>): List<TurnChoice.Cast> =
+    if (attacks.distinctBy { it.target }.size < 2) {
+        emptyList()
+    } else {
+        attacks.distinctBy { it.slot }.mapNotNull { use ->
+            val beams = beamsOf(use.action, slotFor(use.action, use.slot))
+            if (beams < 2) null else TurnChoice.Cast(spell, TurnChoice.Cast.Aim.Choose(Spell.Targets.Darts(beams)), use.slot)
+        }
     }
 
 /**
@@ -68,7 +83,7 @@ private fun Actor.freeCastChoices(spell: Spell, state: DndState, rulebook: Ruleb
  * The ways [this] creature can cast [spell], cast without an attack roll, with the part of its turn the spell spends
  * still left and, for a levelled spell, a slot it may spend: with the slot it would spend, then with each higher slot
  * left when that adds to it. For each slot, as many targets as it then has: darts all at each creature in reach, chosen
- * one by one, or each at the foe with the fewest Hit Points; one creature at each in reach; several creatures chosen
+ * one by one, or spread at the cast by its foes' Hit Points ([picksOf]); one creature at each in reach; several creatures chosen
  * one by one. None with no creature in reach.
  */
 private fun Actor.castChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
@@ -139,6 +154,7 @@ internal fun DndState.onSide(caster: Actor, side: Spell.Side, rulebook: Rulebook
  */
 internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rulebook): Decision<DndFrame, DndResume> {
     val caster = actors.getValue(frame.actor)
+    if (caster.spellAttackOf(KnownAction.Id.Cast(frame.spell)) != null) return beamsToPick(caster, frame, rulebook)
     val spell = caster.picked(frame.spell)
     val targets = spell.targetsAbove((frame.slot ?: caster.slotToSpend(spell))?.let(spell::levelsAbove) ?: 0)
     val darts = when (targets) {
@@ -150,6 +166,18 @@ internal fun DndState.targetsToPick(frame: DndFrame.ChooseTargets, rulebook: Rul
     val reached = together?.let { keptWith(caster, spell, it, picked, rulebook) } ?: inReachOf(caster, spell, spell.side, rulebook)
     val candidates = reached.map { PickTargets.Candidate(it.id, it.hp) }
     return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, targets.count, darts, picked))
+}
+
+/**
+ * Where each beam of [frame]'s spell attack goes, one by one: at any foe its attack reaches ([foesInReach]), as often as
+ * it likes, as many as it makes with its slot.
+ */
+private fun DndState.beamsToPick(caster: Actor, frame: DndFrame.ChooseTargets, rulebook: Rulebook): Decision<DndFrame, DndResume> {
+    val action = KnownAction.Id.Cast(frame.spell)
+    val attack = caster.knownActions(rulebook).single { it.id == action }
+    val candidates = caster.foesInReach(attack, this, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
+    val beams = caster.beamsOf(action, caster.slotFor(action, frame.slot))
+    return pickDecision(PickTargets(frame.actor, Picking.OfSpell(frame.spell, frame.slot), candidates, beams, darts = true, frame.picked))
 }
 
 /**
@@ -209,7 +237,6 @@ internal fun DndState.cast(
         aims.map { aim ->
             when (aim) {
                 is DndFrame.Dart.Aimed.At -> aim.target
-                DndFrame.Dart.Aimed.LowestHitPoints -> error("$spell strikes creatures chosen, not the weakest")
             }
         }
     }
@@ -427,17 +454,16 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 }
 
 /**
- * [frame]'s dart strikes: at the creature it was aimed at, or once that is down at the caster's first foe in the
- * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage, that
- * of the spell the caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no such foe
- * left it strikes nothing.
+ * [frame]'s dart strikes: at the creature it was aimed at, chosen as the spell was cast.
+ * The darts strike together, so one at a creature an earlier dart dropped strikes it all the same and its damage past 0
+ * Hit Points is lost: nothing is rolled or dealt, and it goes to no other creature. Its damage, that of the spell the
+ * caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no foe left to find it strikes
+ * nothing.
  */
 internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
-    val foes = foesOf(caster, rulebook)
     val target = when (val aimed = frame.aimed) {
-        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown } ?: foes.firstOrNull()
-        DndFrame.Dart.Aimed.LowestHitPoints -> foes.filter { coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
+        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown }
     } ?: return emptyList()
     val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage

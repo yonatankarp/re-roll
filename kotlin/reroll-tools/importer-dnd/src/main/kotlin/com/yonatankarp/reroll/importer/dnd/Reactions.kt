@@ -48,14 +48,14 @@ private class ReadTrigger(val trigger: Value.Mapping, val left: String? = null)
 private val lastFullStop = JsRegex("""\.$""")
 private val attackedTrigger = JsRegex("""makes an attack roll against (?:it|him|her|them)$""")
 private val selfOrSeenHit = JsRegex("""^(?:The [^.]*?|An attack roll hits (?:the )?[^.]*?) or a creature (?:it|he|she|they) can see within (\d+) feet$""")
-private val selfOrAllyHit = JsRegex("""^The [^.]*? or an ally it can see is hit with an attack roll$""")
+private val selfOrAllyHit = JsRegex("""^The [^.]*? or an ally it can see is hit\b[^.]*? attack roll$""")
 private val wearerHit = JsRegex("""^An attack roll hits the wearer of [^.]*? while the wearer is within (\d+) feet of [^.]*$""")
 private val allyHitOrFailed = JsRegex(
-    """^A creature the [^.]*? can see hits an ally within (\d+) feet of the [^.]*? with an attack roll, or an ally within \d+ feet of the [^.]*? fails a saving throw against a spell or other magical effect$""",
+    """^A creature the [^.]*? can see hits an ally within (\d+) feet of the [^.]*? with an attack roll, or an ally within \d+ feet of the [^.]*? fails a saving throw against a spell or other\b[^.]*? effect$""",
 )
-private val ownSaveFailed = JsRegex("""^The [^.]*? fails a saving throw against a spell or another magical effect created by a creature$""")
-private val ownSaveOrSpellMissed = JsRegex("""^The [^.]*? succeeds on a saving throw against a spell, or a spell's attack roll misses it$""")
-private val d20Test = JsRegex("""^The [^.]*? or an ally it can see makes a D20 Test$""")
+private val ownSaveFailed = JsRegex("""^The [^.]*? fails a saving throw against a spell or another\b[^.]*? effect\b[^.]*? by a creature$""")
+private val ownSaveOrSpellMissed = JsRegex("""^The [^.]*? succeeds on a saving throw against a spell, or [^.]*?\battack roll misses it$""")
+private val d20Test = JsRegex("""^The [^.]*? or an ally it can see\b[^.]*? makes a D20 Test$""")
 private val nearbyRoll = JsRegex("""^The [^.]*? or another creature within (\d+) feet makes an ability check or a saving throw$""")
 private val hitByAttack = JsRegex(
     """^(?:The [^.]*? is hit by an? (melee |ranged )?attack roll|A creature (?:the [^.]*? can see )?hits (?:it|him|her|them|the [^.]*?) with an? (melee |ranged )?attack roll|An attack roll hits the [^.]*?)(.*)$""",
@@ -73,7 +73,7 @@ private val enemyEnters = JsRegex("""^An enemy the [^.]*? can see enters a space
 private val endsMove = JsRegex("""^Another creature the [^.]*? can see ends its move within (\d+) feet of the [^.]*$""")
 private val startsTurn = JsRegex("""^A creature the [^.]*? can see starts its turn within (\d+) feet of the [^.]*? and can see the [^.]*$""")
 private val studiesOrConcentrates = JsRegex(
-    """^A creature the [^.]*? can see within (\d+) feet of itself takes the Study action or makes a Constitution saving throw to maintain Concentration$""",
+    """^A creature the [^.]*? can see within (\d+) feet of itself takes the Study action or [^.]*?\bto maintain Concentration$""",
 )
 
 private fun within(match: JsMatch): Pair<String, Value>? = match.groups[1]?.takeIf { it.isNotEmpty() }?.let { "within" to it.toDouble().number }
@@ -155,19 +155,19 @@ private class Response(val targeting: Value, val resolution: Value.Mapping)
 private val saveHead = JsRegex("""\b(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw: DC \d+""")
 private val anySave = JsRegex("""Saving Throw: DC \d+""")
 private val attackMisses = JsRegex("""Failure:\s*The attack(?: roll)? misses(?: the [^,.]+)?(?: instead)?(?:\.|, and)\s*(.*)$""", "s")
-private val stuckWeapon = JsRegex("""has the Grappled condition while the weapon is stuck \(escape DC (\d+)\)""")
+private val stuckWeapon = JsRegex("""has the Grappled condition while the weapon\b[^.]*? stuck \(escape DC (\d+)\)""")
 private val abilitySave = JsRegex("""(\w+) Saving Throw: DC (\d+)""")
 private val sentenceBreak = JsRegex("""(?<=\.)\s+""")
 private val clauseBreak = JsRegex(""",? and (?=(?:it|he|she|the|its)\b)""")
 private val charmedSwap = JsRegex("""chooses a Small or Medium creature within 5 feet of [^.]*? that has the Charmed condition""")
 private val swapsPlaces = JsRegex("""^[^.]*? and that (?:ally|creature) swap places$""")
 private val imposesDisadvantage = JsRegex("""^the [^.]*? imposes Disadvantage on the roll$""", "i")
-private val advantageUntilNextTurn = JsRegex("""gains Advantage on attack rolls against the target until the end of [^.]*? next turn$""")
+private val advantageUntilNextTurn = JsRegex("""gains Advantage on attack rolls against the target\b[^.]*? next turn$""")
 private val halvesDamage = JsRegex(
     """halves the (?:attack's )?damage(?: \(round down\))?(?: (?:it|he|she|they) takes? from (?:that|the) attack| to itself)?(?: \(round down\))?$""",
 )
-private val otherHalf = JsRegex("""^the podling takes the other half of the damage$""")
-private val becomesTarget = JsRegex("""^the (?:ally|creature) becomes the target of the attack instead$""")
+private val otherHalf = JsRegex("""^the podling takes the other half\b[^.]*$""")
+private val becomesTarget = JsRegex("""^the (?:ally|creature)\b[^.]*? becomes the target\b[^.]*? instead$""")
 private val reducesDamage = JsRegex("""(?:reduces the damage (?:it|he|she) takes from the attack|damage is reduced) by \d+ \(""")
 private val addsToAc = JsRegex("""adds (\d+) to (?:its|his|her|their)(?: or the ally's)? AC against (?:that|the) attack, (?:possibly|potentially) causing (?:it|the attack) to miss""")
 private val acUntilNextTurn = JsRegex("""gains a \+(\d+) bonus to AC, including against the triggering attack[^.]*?, until the start of [^.]*? next turn$""")
@@ -182,8 +182,9 @@ private val attacksBack = JsRegex(
 )
 private val usesAction = JsRegex("""^The [^.]*? uses ([A-Z][\w' -]*?)(, but [^.]*)?$""")
 private val triggererDamaged = JsRegex("""^The triggering creature takes \d+ (\([^)]+\)) (\w+) damage$""", "i")
+private val replacesRoll = JsRegex("""\brolls 1d20 and chooses whether to use that roll\b[^.]*? d20 rolled\b""")
 private val addsToRoll = JsRegex("""adds (\d+) to the roll$""")
-private val absorbs = JsRegex("""gives itself Resistance to that instance of damage and gains (\d+) Temporary Hit Points$""")
+private val absorbs = JsRegex("""gives itself Resistance to that instance of damage\b[^.]*? gains (\d+) Temporary Hit Points$""")
 
 private fun strike(action: String, advantage: Boolean, approach: Boolean): Value.Mapping =
     mapping("kind" to "strike".text, "action" to action.text, "advantage" to advantage.flag, "approach" to approach.flag)
@@ -280,7 +281,7 @@ private fun responseOf(response: String, trigger: Value.Mapping, save: ActionRea
                 targeting = anEnemy(120.0)
                 continue
             }
-            if ("rolls 1d20 and chooses whether to use that roll in place of the d20 rolled" in clause) {
+            if (replacesRoll.test(clause)) {
                 effects += mapping("kind" to "replaceRoll".text)
                 continue
             }
@@ -395,7 +396,7 @@ private val splitsWhenDamaged = JsRegex(
     "i",
 )
 private val mirroredDamage = JsRegex(
-    """^In response to being damaged by a creature it can see within (\d+) feet of itself, the [^.]*? forces that creature to make (.*)$""",
+    """^In response to being damaged by a creature\b[^.]*? within (\d+) feet of itself, the [^.]*? forces that creature to make (.*)$""",
     "s",
 )
 private val mirroredSave = JsRegex(

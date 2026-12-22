@@ -4225,7 +4225,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `27-menu-with-saves`: Continue, Load a game | `Shelf`, `ShelfHolder` | U3 | `shelf-saves` | at parity |
 | The menu that could not be opened (code only) | `ShelfScreen`, `NoticeLine` with Try again | R3b | `shelf-failed` | at parity |
 | `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
-| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (Encumbrance, Skills with Different Abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
+| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (basic-rules-2014:variant-rule/encumbrance, basic-rules-2014:variant-rule/skills-with-different-abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
 | Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
 | The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
 | The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |
@@ -4247,7 +4247,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
 | The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); "Make your hero." not drawn over the build steps, the step standing in for it ("U12b in detail") |
-| A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
+| A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | `ChapterOpenings`, `SeenChapters`, `ChapterPlate` | #292 | none (`ChapterPlateTest`) | at parity |
 | `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
 | `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
 | Load game, Restart adventure, Undo last choice, Main menu (the game menu's) | `MenuItems`, `Confirmation` | U3 (C2), R3a | `saves-from-a-run`, `play-restart`, `play-undone`, `play-leave` | at parity |
@@ -4262,7 +4262,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
 | An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
 | Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
-| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | none: the keys work, but no control, tooltip or menu item names its shortcut | none | none | missing: no slice draws it and no decision drops it |
+| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | `KeyNames`, `BookButton`, `KeyTip` | #292 | none (`ShortcutLabelsTest`) | at parity on desktop; none on Android |
 
 **Drawers and panels**
 
@@ -4316,7 +4316,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
-| The rulings beside a section (`library.e2e.ts`) | none | U11 | none | owed: U11 |
+| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
@@ -4344,7 +4344,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - `DndView.combat`, so a fight's music is heard live ("U12c in detail").
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
-- The two missing rows: a chapter's title page, and a shortcut named beside its control.
+- A chapter's title page and a shortcut named beside its control are built.
 - A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
 
 ### U12b in detail

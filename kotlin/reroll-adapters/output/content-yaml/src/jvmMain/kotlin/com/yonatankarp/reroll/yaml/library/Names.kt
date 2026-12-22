@@ -25,7 +25,7 @@ fun singular(key: String): String {
 /**
  * The keys a heading is matched by: [named], the heading as printed first, then without its labels ("Level 3: Rage",
  * "Feature: Moss Haven", "Acid (25 GP)", "The Gilded Hand"), and [loose], the looser ones after those: the singular
- * ("High Elves") and the name inside a wrapper label ("Aasimar Traits", "Bard Spell List").
+ * ("High Elves") and the name inside a wrapper label ("Dwarf Traits", "Bard Spell List").
  */
 class Variants(val named: List<String>, val loose: List<String>) {
     companion object {

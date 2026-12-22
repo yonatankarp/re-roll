@@ -6,7 +6,10 @@ import com.yonatankarp.reroll.importer.value.Value
 sealed interface Checked {
     class Passed(val encoding: Value) : Checked
 
-    class Rejected(problems: List<String>) : Checked {
-        val problems: List<String> = problems.toList()
+    class Rejected(problems: List<Problem>) : Checked {
+        val problems: List<Problem> = problems.toList()
     }
+
+    /** A problem with an encoding, and the [path] of the part of it the problem is about, empty for the whole or its text. */
+    data class Problem(val message: String, val path: String = "")
 }

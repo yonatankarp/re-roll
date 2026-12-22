@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +48,13 @@ fun BookButton(
     glyph: Glyph? = null,
     keycap: String? = null,
     unoffered: String? = null,
+    command: FrameShortcut? = null,
 ) {
+    // A key that would do nothing now is not named.
+    val live = enabled && unoffered == null
+    val names = LocalKeyNames.current
+    val key = names?.let { if (command == null) keycap else it.command(command.letter) }
+    val shown = key?.takeIf { live }
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
@@ -59,7 +66,7 @@ fun BookButton(
             .heightIn(min = Sizes.fingertip)
             .widthIn(min = look.least)
             .semantics {
-                contentDescription = description
+                this[SemanticsProperties.ContentDescription] = listOfNotNull(description, shown.takeIf { names?.spoken == true })
                 unoffered?.let { stateDescription = it }
                 if (!enabled) disabled()
             },
@@ -85,7 +92,7 @@ fun BookButton(
             style = words,
             textAlign = if (start) TextAlign.Start else TextAlign.Center,
         )
-        keycap?.let { Keycap(name = it, modifier = Modifier.padding(start = Sizes.apart)) }
+        shown?.let { Keycap(name = it, modifier = Modifier.padding(start = Sizes.apart)) }
     }
 }
 

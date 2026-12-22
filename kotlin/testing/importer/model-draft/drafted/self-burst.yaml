@@ -1,0 +1,20 @@
+sourceHash: 5e014cfbd0bae8e83f6940f49b2b035f
+status: textOnly
+notes:
+  - "unknown class dropped: Sorcerer"
+  - "mechanics rejected after 3 attempts: : The range is Self, so the target
+    must be self or an area around the caster."
+entry:
+  id: ember-spells:spell/self-burst
+  name: Self Burst
+  level: 1
+  school: evocation
+  classes: []
+  castingTime: Action
+  ritual: false
+  range: Self (15-foot cube)
+  components: V, S
+  duration: instantaneous
+  text: Each creature in the cube makes a Dexterity saving throw, taking 2d8
+    Thunder damage on a failed save.
+  automation: text

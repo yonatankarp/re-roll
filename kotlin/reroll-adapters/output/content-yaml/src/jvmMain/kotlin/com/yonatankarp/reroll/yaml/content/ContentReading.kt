@@ -18,8 +18,10 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
+import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
@@ -28,7 +30,6 @@ import com.yonatankarp.reroll.yaml.plugin.fileText
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
-import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val YAML = ".yaml"
 private const val MANIFEST = "plugin.yaml"
@@ -61,6 +62,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     val presentations = linkedMapOf<PluginId, Presentation>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
+    val chapters = chapters(storage, catalog.plugins)
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
         val documents = linkedMapOf<StoryFile, Yaml?>()
@@ -73,7 +75,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         when (read) {
             is StoryRead.Built -> {
                 adventures[manifest.id] = read.adventure
-                presentations[manifest.id] = presentationOf(plugin.root, read.scenes)
+                presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value)
                 notPlayed += read.notPlayed.map {
                     Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
                 }

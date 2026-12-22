@@ -19,6 +19,8 @@ object SpellImportKind : ImportKind<SpellSource> {
 
     override fun validateProvided(encoding: Value, source: SpellSource): Checked = checkProvided(encoding, source)
 
+    override fun job(source: SpellSource) = spellJob(source)
+
     // A reviewed spell lends its mechanics only where they play something and its text says what the book's does.
     override fun matchesReference(source: SpellSource, reference: Value): Boolean {
         val facts = checkNotNull(source.facts) { "${source.name} has no parsed facts" }
@@ -127,8 +129,8 @@ private fun spellAttack(resolution: Value): Value =
 // This value, or [other] where this is missing or null.
 private fun Value?.orElse(other: Value?): Value? = if (this == null || this == Value.Null) other else this
 
-// A text's words in lower case, everything else one space, to compare two texts' words.
-private fun words(text: String): String = notWord.replace(text.lowercase(), " ").trimmed()
+/** A text's words in lower case, everything else one space, to compare two texts' words. */
+internal fun words(text: String): String = notWord.replace(text.lowercase(), " ").trimmed()
 
 private val leadingOne = JsRegex("""^1\s+""")
 private val notWord = JsRegex("[^a-z0-9]+", "g")

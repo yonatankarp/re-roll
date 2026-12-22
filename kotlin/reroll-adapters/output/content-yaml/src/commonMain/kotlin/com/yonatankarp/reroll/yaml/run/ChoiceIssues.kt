@@ -8,11 +8,13 @@ import com.yonatankarp.reroll.kernel.system.SDK_VERSION
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 
 /**
+ * Everything the game reports for a refused choice.
+ *
  * What a refused choice of [catalog]'s plugins tells its author: what following the requirements met, then what the
  * scan found wrong with the plugins that load, then what the SDK and the rule system refuse. A plugin installed
  * twice is told by the scan, which knows where its first copy is.
  */
-internal fun Selection.Refused.issues(catalog: Catalog): List<Issue> = issues(catalog, findings)
+fun Selection.Refused.issues(catalog: Catalog): List<Issue> = issues(catalog, findings)
 
 /** As above, telling only those of its [findings] given, in the same order. */
 internal fun Selection.Refused.issues(catalog: Catalog, findings: List<Finding>): List<Issue> {
@@ -38,13 +40,9 @@ private val Finding.isMetFollowingRequirements: Boolean
         -> false
     }
 
-/**
- * The issues the game tells for this one finding of a refused choice of [catalog]'s plugins, worded as the game words
- * them. A plugin the scan could not read is not missing: what the scan found wrong with its folder says why, each
- * time it is required. A plugin installed twice tells nothing here, the scan telling it. A caller holding the whole
- * refusal tells it with [Selection.Refused.issues], which orders the findings and adds the scan's issues.
- */
-fun Finding.issues(catalog: Catalog): List<Issue> = when (this) {
+// A plugin the scan could not read is not missing: what the scan found wrong with its folder says why, each time it
+// is required. A plugin installed twice tells nothing here, the scan telling it.
+private fun Finding.issues(catalog: Catalog): List<Issue> = when (this) {
     is Finding.Missing -> catalog.issuesOf(listOf(missing))
         .ifEmpty { listOf(Issue(plugin.value, null, "missing plugin \"$missing\"")) }
     is Finding.Cycle -> listOf(Issue(plugin.value, null, "dependency cycle through \"$through\""))

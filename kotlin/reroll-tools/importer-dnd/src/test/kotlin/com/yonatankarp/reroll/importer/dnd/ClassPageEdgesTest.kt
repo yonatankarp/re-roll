@@ -47,6 +47,7 @@ class ClassPageEdgesTest {
             "druid-circle-of-smolder-circle-spells", "druid-circle-of-smolder-smolder-sight", "druid-circle-of-smolder-banked-fire",
             "druid-circle-of-smolder-ash-cloak", "druid-circle-of-smolder-ash-cloak-14", "druid-circle-of-smolder-circle-spells-null",
             "druid-circle-of-smolder-blaze", "druid-circle-of-soot-soot-sight", "druid-circle-of-soot-soot-step", "druid-circle-of-soot-soot-storm",
+            "monk-way-of-cinders-cinder-step", "monk-way-of-cinders-cinder-fist", "monk-way-of-cinders-cinder-calm",
             "warlock-ember-pact", "warlock-pact-of-flame", "warlock-pact-of-ash", "warlock-hex-reach", "warlock-sear", "warlock-sear-2",
             "sootling-soot-lungs", "feat-smokewise",
         )

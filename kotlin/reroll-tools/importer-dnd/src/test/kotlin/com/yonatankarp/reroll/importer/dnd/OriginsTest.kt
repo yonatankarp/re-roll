@@ -130,7 +130,7 @@ class OriginsTest {
             "steady",
             "blade-dance",
             "boon-of-ash",
-            "shadow-touched",
+            "soot-touched",
             "mark-of-flame",
             "bold-strike",
         )
@@ -165,7 +165,7 @@ class OriginsTest {
             "feat-steady",
             "feat-blade-dance",
             "feat-boon-of-ash",
-            "feat-shadow-touched",
+            "feat-soot-touched",
             "feat-mark-of-flame",
             "feat-bold-strike",
             "feat-eager",

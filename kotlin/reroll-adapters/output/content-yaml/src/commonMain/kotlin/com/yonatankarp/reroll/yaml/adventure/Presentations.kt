@@ -15,7 +15,7 @@ private const val VOICE = "af_heart"
  * place it stands in; and where in the plugin's narration folder the recorded reading of each text would be, named for
  * the text's hash.
  */
-internal fun presentationOf(root: String, scenes: List<SceneDraft>): Presentation {
+internal fun presentationOf(root: String, scenes: List<SceneDraft>, chapters: Map<String, PicturePath> = emptyMap(), adventure: String = ""): Presentation {
     val places = placesOf(scenes)
     return Presentation(
         scenes.mapNotNull { scene -> scene.title?.let { scene.id to it } }.toMap(),
@@ -26,6 +26,7 @@ internal fun presentationOf(root: String, scenes: List<SceneDraft>): Presentatio
         scenes.flatMap { it.texts }.mapNotNull { text ->
             SoundPath.parse("$root/narration/$VOICE/${textHash(text)}.ogg")?.let { text to it }
         }.toMap(),
+        scenes.mapNotNull { scene -> chapters["$adventure:${scene.id}"]?.let { scene.id to it } }.toMap(),
     )
 }
 

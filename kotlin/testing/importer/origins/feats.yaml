@@ -55,14 +55,14 @@ text: |-
 grants:
   - ember-origins:feature/feat-boon-of-ash
 ---
-id: ember-origins:feat/shadow-touched
-name: Shadow Touched
+id: ember-origins:feat/soot-touched
+name: Soot Touched
 category: darkGift
 text: |-
   Dark Gift Feat
   A gift from the dark.
 grants:
-  - ember-origins:feature/feat-shadow-touched
+  - ember-origins:feature/feat-soot-touched
 ---
 id: ember-origins:feat/mark-of-flame
 name: Mark of Flame

@@ -42,7 +42,7 @@ class ScorchingRayUpcastTest {
         )
 
         // When
-        val actual = fight.castingOffered(key)
+        val actual = fight.castingOffered(key).filterNot { it.id.value.contains("|pick") }
 
         // Then
         assertEquals(expected, actual)

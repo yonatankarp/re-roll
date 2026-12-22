@@ -1,0 +1,9 @@
+- id: ember:condition/blank
+  library: [""]
+- id: ember:condition/mixed
+  library: [3, ~, ember/0003-mixed#mixed]
+- id: ember:condition/notlist
+  library: ember/0004-notlist#notlist
+- id: ember:condition/dupe
+  library: [ember/0012-dupe-early#dupe]
+- id: ember:condition/nolibrary

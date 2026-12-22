@@ -2039,17 +2039,6 @@
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:dart",
-                        "caster": "player",
-                        "spell": "srd52:spell/magic-missile",
-                        "aimed": {
-                            "is": "lowestHitPoints"
-                        }
-                    }
-                },
-                {
-                    "kind": "framePushed",
-                    "frame": {
                         "kind": "dnd5.5e:concentrationSave",
                         "actor": "player",
                         "dc": 10

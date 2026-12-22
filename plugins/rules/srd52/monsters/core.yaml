@@ -193,6 +193,8 @@
               - kind: applyCondition
                 condition: paralyzed
                 duration: { until: itsNextTurnEnd }
+  # The SRD 5.2.1 Multiattack sentence, so the Multiattack makes two Bites and the Claw is made alone.
+  text: "Actions Multiattack. The ghoul makes two Bite attacks."
 - id: "srd52:monster/awakened-tree"
   name: Awakened Tree
   size: huge

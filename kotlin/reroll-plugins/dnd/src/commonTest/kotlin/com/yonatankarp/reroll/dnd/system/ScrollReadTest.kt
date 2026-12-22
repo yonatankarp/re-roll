@@ -87,10 +87,10 @@ class ScrollReadTest {
     }
 
     @Test
-    fun `once the first dart drops the hurt goblin the others strike the goblin left`() {
+    fun `once the first dart drops the hurt goblin the others are lost on it, striking no other goblin`() {
         // Given
         val fight = theWizardWith()
-        val expected = listOf(GOBLIN_2 to 5, GOBLIN to 3, GOBLIN to 4, DndEvent.ItemUsed(PLAYER, A_SCROLL))
+        val expected = listOf(GOBLIN_2 to 5, DndEvent.ItemUsed(PLAYER, A_SCROLL))
 
         // When
         val actual = fight.played(reading(TurnChoice.Cast.Aim.At(GOBLIN_2, TurnChoice.Use.Looks.Hurt(Wounds.Bloodied))), 4, 2, 3, rules = SCROLL_RULES)
@@ -101,10 +101,24 @@ class ScrollReadTest {
     }
 
     @Test
-    fun `sent at the weakest each dart finds the goblin with the fewest hit points as it flies`() {
+    fun `sent at the weakest its darts are all aimed as it is read, before any die is rolled`() {
         // Given
         val fight = theWizardWith()
-        val expected = listOf(GOBLIN_2 to 4, GOBLIN to 4, GOBLIN to 4, DndEvent.ItemUsed(PLAYER, A_SCROLL))
+        val expected = listOf(dart(GOBLIN_2), dart(GOBLIN_2), dart(GOBLIN)).map { Next.Run(it) } +
+            Next.Run(DndFrame.UsedUp(PLAYER, A_SCROLL))
+
+        // When
+        val actual = SCROLL_RULES.runFrame(reading(TurnChoice.Cast.Aim.LowestHitPoints), fight, ScriptedDice(emptyList())).next.take(4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `sent at the weakest the darts are spread as it is read, one at the goblin an earlier dart dropped lost`() {
+        // Given
+        val fight = theWizardWith()
+        val expected = listOf(GOBLIN_2 to 4, GOBLIN to 4, DndEvent.ItemUsed(PLAYER, A_SCROLL))
 
         // When
         val actual = fight.played(reading(TurnChoice.Cast.Aim.LowestHitPoints), 3, 3, 3, rules = SCROLL_RULES).told()
