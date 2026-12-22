@@ -101,7 +101,6 @@ internal class FrameRecords(
             "dart", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "aimed" to when (val aimed = frame.aimed) {
                 is DndFrame.Dart.Aimed.At -> tagged("at", "target" to aimed.target.stored)
-                DndFrame.Dart.Aimed.LowestHitPoints -> tagged("lowestHitPoints")
             },
         )
         is DndFrame.ConcentrationSave -> kinded("concentrationSave", "actor" to frame.actor.stored, "dc" to frame.dc.value.stored)
@@ -337,5 +336,4 @@ internal fun Fields.dragged(): Walk.Dragged = Walk.Dragged(actor("actor"), recor
 
 private val AIMED: Map<String, (Fields) -> DndFrame.Dart.Aimed> = mapOf(
     "at" to { fields -> DndFrame.Dart.Aimed.At(fields.actor("target")) },
-    "lowestHitPoints" to { _ -> DndFrame.Dart.Aimed.LowestHitPoints },
 )

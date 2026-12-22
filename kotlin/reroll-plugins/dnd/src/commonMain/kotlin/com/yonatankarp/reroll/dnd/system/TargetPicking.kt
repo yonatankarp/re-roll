@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 // How the rules pick a spell's targets for a creature they play, one at a time, as a sensible caster would.
@@ -68,6 +69,12 @@ internal fun DndState.nextTarget(
 /** Every creature [caster] picks for its [spell] cast with the [chosen] slot or else the lowest that will do, one by one ([nextPick]). */
 internal fun DndState.picksOf(caster: Actor, spell: Spell.Id, chosen: Spell.Level?, rulebook: Rulebook): List<ActorId> =
     buildList { while (true) add(nextPick(caster, spell, chosen, this, rulebook) ?: break) }
+
+/** Every creature [reader] sends its Spell Scroll [scroll]'s darts at, one by one ([nextTarget]). */
+internal fun DndState.scrollPicksOf(reader: Actor, scroll: ContentId, rulebook: Rulebook): List<ActorId> {
+    val spell = rulebook.spellOfScroll(scroll)
+    return buildList { while (true) add(nextTarget(reader, spell, spell.targetsAbove(0), this, rulebook) ?: break) }
+}
 
 /**
  * The rules' answer to [asked] for the creature choosing: add whom [nextPick] picks for a spell, or [nextTarget] for a
