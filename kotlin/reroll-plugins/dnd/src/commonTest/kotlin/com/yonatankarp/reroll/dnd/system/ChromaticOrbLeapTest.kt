@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -138,10 +139,10 @@ class ChromaticOrbLeapTest {
     fun `a leap that misses asks the inspired wizard to reroll it, keeping whom the orb struck`() {
         // Given
         val fight = hitAmong(goblin(GOBLIN_2) to Square(7, 1), wizard = anOrbWizard(inspired = true))
-        val expected = MissedAttack(ActorId.PLAYER, THE_ORB, GOBLIN_2, slot = Spell.Level.of(1), leapt = listOf(GOBLIN))
+        val expected = MissedAttack(ActorId.PLAYER, THE_ORB, GOBLIN_2, slot = Spell.Level.of(1), leapt = listOf(GOBLIN), type = DamageType.Acid)
 
         // When
-        val actual = fight.played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 3).asked
+        val actual = fight.played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 3, answering = BY_POLICY).asked
 
         // Then
         assertEquals(expected, actual)
@@ -151,7 +152,7 @@ class ChromaticOrbLeapTest {
     fun `a rerolled leap that hits with matching dice goes no further from a level 1 slot`() {
         // Given
         val missed = hitAmong(goblin(GOBLIN_2) to Square(7, 1), goblin(GOBLIN_3) to Square(3, 1), wizard = anOrbWizard(inspired = true))
-            .played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 3)
+            .played(castingTheOrbAt(GOBLIN), 15, 2, 2, 5, 3, answering = BY_POLICY)
         val reroll = checkNotNull(missed.asked as? MissedAttack).answered(MissedAttack.REROLL.id)
         val expected = listOf(orbRolled(GOBLIN_2, 14), orbDamaged(GOBLIN_2, 9))
 

@@ -1,0 +1,70 @@
+[
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":3,\"range\":30,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"1d4\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"2d6\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":\"touch\",\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"2d8\",\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":120,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"attack\",\"attack\":{\"type\":\"weapon\"},\"damage\":[{\"amount\":{\"dice\":\"1d10\"},\"type\":\"fire\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":150,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"8d6\"},\"type\":\"fire\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"3d4\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"3d4\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"ally\"},\"resolution\":{\"kind\":\"automatic\",\"effects\":[{\"kind\":\"heal\",\"amount\":{\"dice\":\"3d4\"}}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":120,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"automatic\",\"damage\":[{\"amount\":{\"dice\":\"1d4\",\"bonus\":{\"add\":[{\"kind\":\"spellMod\"}]}},\"type\":\"force\"}]}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"encoding\":{\"targeting\":{\"creatures\":1,\"range\":60,\"side\":\"enemy\"},\"resolution\":{\"kind\":\"save\",\"ability\":\"dex\",\"dc\":{\"add\":[{\"kind\":\"spellSaveDc\"}]},\"damage\":[{\"amount\":{\"dice\":\"1d8\"},\"type\":\"radiant\"}],\"onSuccessDamage\":\"half\"}}}",
+    "finishReason": "stop"
+  },
+  {
+    "text": "{\"differences\":[]}",
+    "finishReason": "stop"
+  }
+]
