@@ -16,7 +16,6 @@ classDiagram
         <<data object>>
     }
     class `GitHubReleases` {
-        +download(installer: Installer) Downloaded
         +latest() Latest
     }
     class `ReleaseKey` {

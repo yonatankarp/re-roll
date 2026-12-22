@@ -342,6 +342,7 @@ classDiagram
     class `Leaf.Lasting` {
         +change: Feature.Activation.Effect.Lasting.Change
         +minutes: Int
+        +untilIncapacitated: Boolean
     }
     class `Leaf.NextAttackAdvantage` {
         <<data object>>
