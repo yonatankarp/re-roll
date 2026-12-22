@@ -116,9 +116,11 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             is TurnChoice.Cast.Aim.At ->
                 state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice, choice.free) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }
                     .thenDoneActing(frame.actor)
-            TurnChoice.Cast.Aim.LowestHitPoints ->
-                state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }
+            TurnChoice.Cast.Aim.LowestHitPoints -> {
+                val spread = state.picksOf(state.actors.getValue(frame.actor), choice.spell, choice.slot, rulebook)
+                state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { spread.map(DndFrame.Dart.Aimed::At) }
                     .thenDoneActing(frame.actor)
+            }
             TurnChoice.Cast.Aim.Area ->
                 SystemResult(next = listOf(Next.Run(DndFrame.AimingArea(frame.actor, choice.spell, choice.slot))))
         }
@@ -129,8 +131,10 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             is TurnChoice.Cast.Aim.Choose -> SystemResult(next = listOf(Next.Run(DndFrame.ChooseReadTargets(frame.actor, read.scroll, emptyList()))))
             is TurnChoice.Cast.Aim.At ->
                 state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }.thenDoneActing(frame.actor)
-            TurnChoice.Cast.Aim.LowestHitPoints ->
-                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }.thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.LowestHitPoints -> {
+                val spread = state.scrollPicksOf(state.actors.getValue(frame.actor), read.scroll, rulebook)
+                state.read(frame.actor, read.scroll, rulebook, dice) { spread.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor)
+            }
             TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
         }
     }
