@@ -9779,8 +9779,10 @@ save, book data or importer change.
   unseen. 8 of 8 killed. (A first try ran two runners over each other and is void in the log.)
 - Parity: no seed moved, with the prose and again with the key. `SmartPlayParityTest` (story, normal and hard play) and
   `DndBlackBoxPartsTest` pass unchanged.
-- Full check (`check --rerun-tasks --continue`) on main f71c4835: 11371 tests, 4 skipped, 0 failed with the first
-  commit; CHECK2 with the FIX (fresh result files only).
+- Full check (`check --rerun-tasks --continue`, fresh result files only): 11371 tests, 4 skipped, 0 failed with the
+  first commit on main f71c4835; with the FIX merged with main 3657955e (#333, #334 in), 1610 files, 11387 tests, 4
+  skipped, 0 failed (`:reroll-plugins:dnd` 5070, dnd-files 1095, architecture 140);
+  `:reroll-tools:architecture:generate` moved no doc after the merge.
 - Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
   key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
 - Owed:
