@@ -9,10 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.look.BookButton
-import com.yonatankarp.reroll.ui.look.Glyph
-import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.BookSlider
+import com.yonatankarp.reroll.ui.look.FrameShortcut
+import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Ribbons
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.math.roundToInt
 
 /**
@@ -33,8 +35,15 @@ internal fun MenuItems(
 ) {
     game?.let {
         Row {
-            BookButton(LOAD_A_GAME, it.onSaves, description = "Load a saved game")
-            BookButton(UNDO, it.intents::undo, enabled = it.undoable, glyph = Glyph.Undo)
+            // A desktop's menu saves too, naming its key. A phone saves from More.
+            if (LocalKeyNames.current?.spoken == true) {
+                BookButton(SAVE_GAME, it.intents::save, enabled = it.underWay, glyph = Glyph.Save, command = FrameShortcut.Save)
+            }
+            BookButton(LOAD_A_GAME, it.onSaves, description = "Load a saved game", command = FrameShortcut.Saves)
+            // A difficulty that takes nothing back offers no Undo, and so names no key for it.
+            if (!it.undoForbidden) {
+                BookButton(UNDO, it.intents::undo, enabled = it.undoable, glyph = Glyph.Undo, command = FrameShortcut.Undo)
+            }
             BookButton("Restart", it.intents::restart, enabled = it.underWay, description = "Start the adventure again")
             BookButton("Back to the menu", it.onLeave, description = "Leave for the menu")
         }
@@ -76,8 +85,8 @@ private fun TextSizeSlider(textSize: TextSize, onTextSize: (TextSize) -> Unit) {
         printed = words,
         said = "${textSize.name}, ${textSize.percent} percent",
         onChange = { at -> TextSize.entries[at.roundToInt()].takeIf { it != textSize }?.let(onTextSize) },
-        low = { BookButton("A−", { smaller?.let(onTextSize) }, enabled = smaller != null, description = "A− Smaller text") },
-        high = { BookButton("A+", { larger?.let(onTextSize) }, enabled = larger != null, description = "A+ Larger text") },
+        low = { BookButton("A−", { smaller?.let(onTextSize) }, enabled = smaller != null, description = "A− Smaller text", command = FrameShortcut.Smaller) },
+        high = { BookButton("A+", { larger?.let(onTextSize) }, enabled = larger != null, description = "A+ Larger text", command = FrameShortcut.Larger) },
         steps = TextSize.entries.size - 2,
     )
 }
@@ -90,7 +99,7 @@ internal const val TEXT_SIZE = "Text size"
 internal fun MoreItems(game: GameBar) {
     Row {
         BookButton("Rest", game.intents::camp, glyph = Glyph.Rest, unoffered = NONE_NOW.takeUnless { game.rests })
-        BookButton("Save", game.intents::save, enabled = game.underWay, description = "Save the game", glyph = Glyph.Save)
+        BookButton("Save", game.intents::save, enabled = game.underWay, description = "Save the game", glyph = Glyph.Save, command = FrameShortcut.Save)
     }
 }
 
@@ -104,4 +113,5 @@ private fun Row(content: @Composable () -> Unit) {
 internal const val LOAD_A_GAME = "Load a game"
 
 /** The Menu's button that takes back the last choice. */
+internal const val SAVE_GAME = "Save game"
 internal const val UNDO = "Undo last choice"

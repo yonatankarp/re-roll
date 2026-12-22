@@ -68,6 +68,7 @@ classDiagram
     }
     class `Presentation` {
         +ambience(scene: Scene.Id, text: String) Ambience
+        +chapterPicture(scene: Scene.Id) PicturePath?
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
@@ -76,6 +77,11 @@ classDiagram
         <<interface>>
         +download(installer: Installer)* Downloaded
         +latest()* Latest
+    }
+    class `RulingsSource` {
+        <<interface>>
+        +rulingMaps()* List#lt;Map#lt;String, List#lt;RulingRef#gt;#gt;#gt;
+        +section(book: String, file: String)* String?
     }
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
@@ -136,6 +142,11 @@ classDiagram
     class `SeedSource` {
         <<interface>>
         +next()* Seed
+    }
+    class `SeenChapters` {
+        <<interface>>
+        +markSeen(run: String, chapter: String)* Unit
+        +seen(run: String)* Set#lt;String#gt;
     }
     class `SoundSource` {
         <<interface>>

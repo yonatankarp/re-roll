@@ -16,6 +16,7 @@ class Presentation(
     pictures: Map<Scene.Id, PicturePath>,
     ambiences: Map<Scene.Id, Map<String, Ambience>> = emptyMap(),
     readings: Map<String, SoundPath> = emptyMap(),
+    chapters: Map<Scene.Id, PicturePath> = emptyMap(),
 ) {
     private val titles: Map<Scene.Id, String> = titles.toMap()
     private val pictures: Map<Scene.Id, PicturePath> = pictures.toMap()
@@ -25,6 +26,11 @@ class Presentation(
     /** The title of [scene]: its own, or else its id read as words, each dash a space and the first letter a capital. */
     fun title(scene: Scene.Id): String =
         titles[scene] ?: scene.toString().replace('-', ' ').replaceFirstChar { it.uppercase() }
+
+    private val chapters: Map<Scene.Id, PicturePath> = chapters.toMap()
+
+    /** The picture of the chapter [scene] opens, or none where it opens none. */
+    fun chapterPicture(scene: Scene.Id): PicturePath? = chapters[scene]
 
     /** The painting [scene] shows, or none. */
     fun picture(scene: Scene.Id): PicturePath? = pictures[scene]

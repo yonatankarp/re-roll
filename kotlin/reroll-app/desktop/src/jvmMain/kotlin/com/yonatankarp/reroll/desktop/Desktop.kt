@@ -1,10 +1,12 @@
 package com.yonatankarp.reroll.desktop
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.AutosaveService
+import com.yonatankarp.reroll.application.usecase.ChapterOpeningService
 import com.yonatankarp.reroll.application.usecase.DeleteSaveService
 import com.yonatankarp.reroll.application.usecase.InstallZipService
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
@@ -24,6 +26,8 @@ import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.openSpeaker
+import com.yonatankarp.reroll.ui.look.KeyNames
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.table.RunCases
@@ -80,29 +84,34 @@ fun Desktop(
             readPicture = ReadPictureService(FilePictureSource(folders)),
             readSound = ReadSoundService(FileSoundSource(folders)),
             undoAnswer = UndoAnswerService(autosave),
+            chapters = ChapterOpeningService(SeenChaptersFile(saves.resolveSibling("seen-chapters"))),
         )
     }
-    ReRoll(
-        remember(content) { ListAdventuresService(content) },
-        remember(content) { SettingsForService(content) },
-        remember(content, store) { ListSavesService(content, store) },
-        remember(store) { DeleteSaveService(store) },
-        runs,
-        onTitle = onTitle,
-        onUnkept = onUnkept,
-        worker = worker,
-        preferences = preferences,
-        onPreferences = onPreferences,
-        still = still,
-        speakers = speakers,
-        updates = updates,
-        onHandedOver = onHandedOver,
-        content = remember(folders, content, books) {
-            books?.let {
-                val folder = DesktopFolder(it)
-                ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
-            }
-        },
-        backTakesSteps = false,
-    )
+    // Only here are keys named: a desktop has them, each written as its system writes them.
+    val keys = remember { KeyNames(mac = System.getProperty("os.name").startsWith("Mac")) }
+    CompositionLocalProvider(LocalKeyNames provides keys) {
+        ReRoll(
+            remember(content) { ListAdventuresService(content) },
+            remember(content) { SettingsForService(content) },
+            remember(content, store) { ListSavesService(content, store) },
+            remember(store) { DeleteSaveService(store) },
+            runs,
+            onTitle = onTitle,
+            onUnkept = onUnkept,
+            worker = worker,
+            preferences = preferences,
+            onPreferences = onPreferences,
+            still = still,
+            speakers = speakers,
+            updates = updates,
+            onHandedOver = onHandedOver,
+            content = remember(folders, content, books) {
+                books?.let {
+                    val folder = DesktopFolder(it)
+                    ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
+                }
+            },
+            backTakesSteps = false,
+        )
+    }
 }
