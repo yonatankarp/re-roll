@@ -104,7 +104,7 @@ jobs:
             echo "::error::Expected one .zip or .tar.gz in dist/, found: $*"
             exit 1
           fi
-      # Unpacked somewhere else and started with no Java but the one in the archive; reroll.smoke makes the game
+      # Unpacked somewhere else, holding the notices and a bundled adventure, and started with no Java but the one in the archive; reroll.smoke makes the game
       # quit by itself once its window is up.
       - name: Smoke test the archive
         timeout-minutes: 5
@@ -117,24 +117,25 @@ jobs:
           case $RUNNER_OS in
             macOS)
               ditto -x -k "$1" "$unpacked"
-              resources="$unpacked/Re-roll.app/Contents/app/resources/common"
+              resources="$unpacked/Re-roll.app/Contents/app/resources"
               launch=("$unpacked/Re-roll.app/Contents/MacOS/Re-roll")
               # macOS has no timeout of its own; perl's alarm ends the game with a failing status.
               limit=(perl -e 'alarm shift; exec @ARGV' 120) ;;
             Linux)
               tar -xzf "$1" -C "$unpacked"
-              resources="$unpacked/Re-roll/lib/app/resources/common"
+              resources="$unpacked/Re-roll/lib/app/resources"
               launch=(xvfb-run -a "$unpacked/Re-roll/bin/Re-roll")
               limit=(timeout 120) ;;
             Windows)
               pwsh -c "\$ErrorActionPreference = 'Stop'; Expand-Archive -Path $1 -DestinationPath '$(cygpath -w "$unpacked")'"
               unpacked=$(cygpath -u "$unpacked")
-              resources="$unpacked/Re-roll/app/resources/common"
+              resources="$unpacked/Re-roll/app/resources"
               launch=("$unpacked/Re-roll/Re-roll.exe")
               limit=(timeout 120) ;;
           esac
           test -f "$resources/THIRD_PARTY_NOTICES.md"
           test -f "$resources/THIRD_PARTY_LIBRARIES.md"
+          test -f "$resources/plugins/adventures/goblin-ambush/adventure.yaml"
           unset JAVA_HOME
           PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -viE 'java|jdk' | paste -sd: -)
           "${limit[@]}" "${launch[@]}"
