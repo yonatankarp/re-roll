@@ -45,7 +45,7 @@ import kotlin.time.Clock
  * time is told by [clock] in [zone], and the player's saves are named by it. The title a window would wear, the
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
  * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
- * through [updates], and installs it only when the player says so, telling [onHandedOver] once its installer runs.
+ * through [updates], and opens its download page only when the player says so.
  * A game with a content folder offers it on the shelf through [content]: shown, and a zip installed in it. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
@@ -68,7 +68,6 @@ fun ReRoll(
     onPreferences: (Preferences) -> Unit = {},
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = { null },
     updates: UpdateCases? = null,
-    onHandedOver: () -> Unit = {},
     content: ContentCases? = null,
     dark: Boolean = isSystemInDarkTheme(),
     still: Boolean = false,
@@ -110,7 +109,7 @@ fun ReRoll(
                     },
                     content = content,
                 )
-                updates?.let { UpdateRoute(it, worker, onHandedOver) }
+                updates?.let { UpdateRoute(it, worker) }
             }
             composable<Route.Saves> {
                 SavesRoute(
