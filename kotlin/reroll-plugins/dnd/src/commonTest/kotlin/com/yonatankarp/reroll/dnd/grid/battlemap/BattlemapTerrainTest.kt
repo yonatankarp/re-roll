@@ -72,7 +72,7 @@ class BattlemapTerrainTest {
         val written = listOf(
             "..t.~.",
             ".h#~..",
-            "dxw...",
+            "dx....",
             ".#t.h.",
         )
         val party = listOf(Square(0, 0))
@@ -97,7 +97,7 @@ class BattlemapTerrainTest {
         val written = listOf(
             "..t.~.",
             ".h#~..",
-            "dxw...",
+            "dx....",
             ".#t.h.",
         )
         val party = listOf(Square(0, 0))
@@ -117,13 +117,13 @@ class BattlemapTerrainTest {
     }
 
     @Test
-    fun `dim light darkness and the code w give no cover of their own`() {
+    fun `dim light and darkness give no cover of their own`() {
         // Given
         val written = listOf(
             "dd~~xx",
-            "wwhhtt",
+            "..hhtt",
             "..##..",
-            "~h.t.w",
+            "~h.t..",
         )
         val party = listOf(Square(0, 3), Square(1, 0))
         val monsters = listOf(Square(5, 0))
@@ -142,13 +142,13 @@ class BattlemapTerrainTest {
     }
 
     @Test
-    fun `dim light darkness and the code w are open ground to walk across`() {
+    fun `dim light and darkness are open ground to walk across`() {
         // Given
         val written = listOf(
             "dd~~xx",
-            "wwhhtt",
+            "..hhtt",
             "..##..",
-            "~h.t.w",
+            "~h.t..",
         )
         val party = listOf(Square(0, 3), Square(1, 0))
         val monsters = listOf(Square(5, 0))
