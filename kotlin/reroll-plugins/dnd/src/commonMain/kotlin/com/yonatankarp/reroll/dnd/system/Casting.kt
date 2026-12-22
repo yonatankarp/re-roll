@@ -83,7 +83,7 @@ private fun Actor.freeCastChoices(spell: Spell, state: DndState, rulebook: Ruleb
  * The ways [this] creature can cast [spell], cast without an attack roll, with the part of its turn the spell spends
  * still left and, for a levelled spell, a slot it may spend: with the slot it would spend, then with each higher slot
  * left when that adds to it. For each slot, as many targets as it then has: darts all at each creature in reach, chosen
- * one by one, or each at the foe with the fewest Hit Points; one creature at each in reach; several creatures chosen
+ * one by one, or spread at the cast by its foes' Hit Points ([picksOf]); one creature at each in reach; several creatures chosen
  * one by one. None with no creature in reach.
  */
 private fun Actor.castChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
@@ -455,7 +455,8 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 }
 
 /**
- * [frame]'s dart strikes: at the creature it was aimed at, or at the foe with the fewest Hit Points it was sent to find.
+ * [frame]'s dart strikes: at the creature it was aimed at, or at the foe with the fewest Hit Points it was sent to find
+ * (a save's from before the darts were spread at the cast).
  * The darts strike together, so one at a creature an earlier dart dropped strikes it all the same and its damage past 0
  * Hit Points is lost: nothing is rolled or dealt, and it goes to no other creature. Its damage, that of the spell the
  * caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no foe left to find it strikes

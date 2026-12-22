@@ -9569,7 +9569,7 @@ change.
   - Magic Missile's "lowest HP first" aim (`Aimed.LowestHitPoints`) still picks each dart's creature as it flies, by
     the Hit Points the darts before it left: it uses the earlier darts' rolls, which simultaneous darts can't (stronger
     than printed), and it checks Total Cover but not range or sight. Choosing all its darts' creatures at the cast needs
-    an owner decision on how the shortcut spreads them.
+    an owner decision on how the shortcut spreads them. Done by #333, below.
   - massive damage from darts that strike together is checked dart by dart, not on their sum.
   - an Opportunity Attack at a mover an earlier one pushed out of its reach is still made (above); it needs the
     provoking square on `DndFrame.AttackRoll` (a `FrameRecords` change, owner approval), and the walk to go on from the
@@ -9578,6 +9578,57 @@ change.
     a target pushed out of reach is still attacked, and one that drops is not retargeted (#331's shortcut, shared).
   - of #331's Owed items, the darts' is done here, and the pushed target's for a creature's own attacks; for
     Opportunity Attacks it stays Owed above. #331's player choice of a new target and lost-attack log line still apply.
+
+**#333: Magic Missile's "lowest HP first" darts are spread at the cast (2026-12-22).** From #333 (queue #238), found by
+#332's implementer. `system/TurnChoiceTaken.kt`, `TargetPicking.kt` (and KDocs in `Casting.kt`, `TurnChoice.kt`,
+`DndFrame.kt`); no engine, kernel, content-yaml, view, save, data or importer change.
+- Rule (SRD 5.2.1 Magic Missile: each dart strikes a creature of the caster's choice that it can see within range; the
+  darts strike simultaneously): the "lowest HP first" aim (`TurnChoice.Cast.Aim.LowestHitPoints`, the player's shortcut
+  beside choosing each dart) now chooses every dart's creature as the spell is cast or the scroll is read, from what is
+  known then, and sends the darts there as `Aimed.At` darts, which #332 made strike together and never retarget. No
+  earlier dart's roll is read. Before: each dart found the foe with the fewest Hit Points as it flew, after the earlier
+  darts' damage, with only Total Cover checked (stronger than printed).
+- Who may be chosen: the creatures the spell's own targeting offers (`inReachOf`, as each dart picked one by one): foes the
+  party knows of (the fog), not one that has the caster Charmed, within the spell's 120 feet, not behind Total Cover.
+- The spread (the rules track's policy, the one the bot already uses when it chooses darts one by one, `nextTarget`): each
+  dart at the creature nearest to dropping once the darts already sent at it strike at their average (1d4 + 1 = 3.5),
+  those still standing first, then, once all would drop, the one dropped with the least to spare; the first in the
+  Initiative order of equals. So at goblins on 10 and 4 Hit Points three darts go 4, 4, 10: two at the hurt goblin (on
+  average leaving it 0.5) and the third at the other. A Spell Scroll's darts spread the same way (`scrollPicksOf`).
+- The bot never takes this aim over choosing where its darts go (the two are worth the same and choosing is listed
+  first), so no bot play moves. The player still gets the spread without a prompt: it is the shortcut they choose; the
+  "choose where 3 go" option stays for picking each dart.
+- `DndFrame.Dart.Aimed.LowestHitPoints` is no longer made by any cast. It is kept, as is its branch in `dartStruck`,
+  because `FrameRecords` reads and writes it: a save made before this change that holds such a dart still plays it as
+  before. Removing it is a save change (owner approval).
+- Tests: `MagicMissileCastTest` (20): the three darts at the weakest are aimed at the cast with no die rolled (4, 4, 10);
+  at goblins on 10 and 7 the third goes to the one on 10, as two average darts leave the other exactly 0;
+  the second dart at the hurt goblin the first dropped is lost, not sent on (rolls 3, 4, 1: 4 then 5 to the other); four
+  darts with a level 2 slot (4, 4, 10, 10; the second lost); in fog the third dart goes to the seen goblin on 10 (it
+  used to send all three at the one on 6); a goblin at 1 Hit Point 125 feet off is never chosen, and one 120 feet off
+  is. Equal Hit Points, the charmer and Total Cover keep their cases. `ScrollReadTest`: a scroll's darts at the weakest
+  are aimed as it is read with no die rolled (4, 4, 10), and its weakest case now loses the second dart (4, then 4 to
+  the other). Expected values from `<scratchpad>/s333-impl/oracle.py` (the rule and policy
+  above; the frozen TypeScript picks as each dart flies, so it is not the oracle here).
+- Mutation (`<scratchpad>/s333-impl/run.py`, `mutants.py`, `mutants.log`): 25 planted, each run alone, kills counted in
+  `MagicMissileCastTest`, `ScrollReadTest`, `PartyCastTest` and `ScrollWorthTest`, a control passing in each of three
+  rounds: in `TurnChoiceTaken.kt` (the cast's and the scroll's spread put back to darts finding the weakest as they fly,
+  reversed, one dart short, all at the first pick; the cast's made distinct and with the chosen slot ignored; the
+  scroll's one dart more), `TargetPicking.kt` (`nextTarget`: no or twice the average dart damage, every pick counted
+  against each creature, the dropped before the standing, the most Hit Points first, exactly 0 left counted standing,
+  the last of equals, range and cover ignored), `Casting.kt` (`inReach`: strictly within, 5 feet longer, range ignored,
+  Total Cover ignored) and `Foes.kt` (the charmer not spared, unknown foes too). 25 killed. Exactly 0 left survived
+  round 1 and the scroll's one dart short round 2 (its lost second dart hid it); the 7 Hit Point boundary case and the
+  scroll's aimed-at-reading case kill them.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves (the bot never takes the aim).
+- Full check (`check --rerun-tasks --continue`) on #332's tip 2df6e9ba with this change: 11309 tests, 4 skipped, 0
+  failed (fresh result files only; #332's 11304 and this slice's five new tests).
+- Owed:
+  - sight: no spell's targeting checks that the caster can see the creature beyond the party knowing of it (the fog), so
+    a Blinded caster, or one facing an Invisible creature it knows of, can still choose it, by this aim and by every
+    spell chosen one by one (stronger than printed). Shared by all spell targeting (`inReach`), not this aim's alone.
+  - massive damage from darts that strike together is still checked dart by dart, not on their sum (weaker than
+    printed, #333's second item).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
