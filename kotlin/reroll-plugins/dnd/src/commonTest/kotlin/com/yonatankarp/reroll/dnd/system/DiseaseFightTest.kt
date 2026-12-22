@@ -51,6 +51,19 @@ class DiseaseFightTest {
     }
 
     @Test
+    fun `symptoms two rests away do not set in after the first`() {
+        // Given
+        val sick = aSickFighter(0, infected(FILTH_FEVER, onset = 2))
+        val expected = listOf(changed(FILTH_FEVER, onset = 1))
+
+        // When
+        val actual = sick.fought().first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a success that takes the last level of Exhaustion away cures one that ends at none`() {
         // Given
         val sick = aSickFighter(1, infected(FILTH_FEVER))
