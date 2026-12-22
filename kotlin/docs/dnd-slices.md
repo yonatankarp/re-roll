@@ -9213,7 +9213,8 @@ no engine, view or save change (the choice, its picking and its cast are the exi
 - The bot is unchanged: the party's judge weighs spreading as nothing (`castWorth` null), so it keeps choosing every
   beam at one foe, and asked where a beam goes it turns back (`nextPick` null). Companions and monsters never spread.
   This pays part of D30k part 2's deliberate difference ("choose where they go"); "lowest HP first" stays unoffered.
-- Tests: `ScorchingRaySpreadTest` (13: offered at each slot, not with one foe, not for a spell attack of one beam, the
+- Tests: `ScorchingRaySpreadTest` (17: offered at each slot, after the offers at each foe, not with one foe, not for a
+  spell attack of one beam, no foe beyond the range or behind Total Cover to aim at, two rays at one foe kept, the
   first ray asked and nothing spent, four rays from a level 3 slot, a goblin aimed at again, no cast until all are
   aimed, the ally refused, each ray at its own goblin in order, the action and slot spent, a level 3 slot spent, the
   judge's null, the policy turning back);
@@ -9223,6 +9224,8 @@ no engine, view or save change (the choice, its picking and its cast are the exi
   `PolicyAnswersTest` and `AidTest`; the control survived, 24 were killed (two after new tests: a one-beam spell
   attack offered spread, a hurl's higher slot dropped). One survives, equivalent: a thrown weapon landing at the last
   target rather than its own, since only an attack at one foe throws a weapon.
+  The validator's three survivors (the candidates as every foe, the picks made distinct, the spread offers first) are
+  each killed by its new test (`mut-e.out`).
 - SmartPlayParityTest and `DndBlackBoxPartsTest`: unchanged.
 - Owed (part 2, needs approval: a view and save change): Chromatic Orb's damage type chosen by the player before the
   attack roll, kept by its leaps, and its leap's target chosen by the player among the creatures within 30 feet of the

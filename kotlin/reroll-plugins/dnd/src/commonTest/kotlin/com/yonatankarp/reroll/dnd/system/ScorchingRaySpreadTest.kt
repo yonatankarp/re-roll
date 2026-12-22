@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.spellcasting.SCORCHING_RAY
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -57,6 +59,69 @@ class ScorchingRaySpreadTest {
 
         // When
         val actual = fight.castingOffered(KEY).filter { it.id.value.contains("|pick") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the spread offers come after those at each goblin`() {
+        // Given
+        val fight = aRayWizardsFight()
+        val expected = listOf(
+            castingOption(KEY, GOBLIN), castingOption(KEY, GOBLIN_2), castingOption(KEY, GOBLIN, slot = 3), castingOption(KEY, GOBLIN_2, slot = 3),
+            Option(Option.Id("$KEY|pick"), "$KEY: choose where 3 go"),
+            Option(Option.Id("$KEY|pick|3"), "$KEY: choose where 4 go (level 3 slot)"),
+        )
+
+        // When
+        val actual = fight.castingOffered(KEY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin beyond the rays' 120 feet is not among those a ray may go at`() {
+        // Given
+        val fight = anArena(
+            aRayWizard() to Square(5, 5), aGoblin(hp = 40) to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1),
+            aGoblin(GOBLIN_3) to Square(5, 35), terrain = openGround(40, 40),
+        )
+        val expected = theRaysPicked(emptyList())
+
+        // When
+        val actual = fight.played(DndFrame.ChooseTargets(ActorId.PLAYER, SCORCHING_RAY.id, null, emptyList())).asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin behind Total Cover is not among those a ray may go at`() {
+        // Given
+        val wall = List(30) { ".".repeat(30) }.marked('#', *(0..10).map { Square(10, it) }.toTypedArray())
+        val fight = anArena(
+            aRayWizard() to Square(5, 5), aGoblin(hp = 40) to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1),
+            aGoblin(GOBLIN_3) to Square(12, 5), terrain = terrainOf(wall),
+        )
+        val expected = theRaysPicked(emptyList())
+
+        // When
+        val actual = fight.played(DndFrame.ChooseTargets(ActorId.PLAYER, SCORCHING_RAY.id, null, emptyList())).asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two rays at the same goblin stay two as the next is asked for`() {
+        // Given
+        val fight = aRayWizardsFight()
+        val expected = theRaysPicked(listOf(GOBLIN_2, GOBLIN_2))
+
+        // When
+        val actual = fight.played(DndFrame.ChooseTargets(ActorId.PLAYER, SCORCHING_RAY.id, null, listOf(GOBLIN_2, GOBLIN_2))).asked
 
         // Then
         assertEquals(expected, actual)
