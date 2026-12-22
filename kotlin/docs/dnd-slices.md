@@ -9164,8 +9164,10 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
 #322 (queue #238, split out of RQ6, #304). `monster/MultiattackRoutines.kt` only; no engine change, saves untouched.
 - Rule (the stat blocks' own Multiattack sentences): an attack named as the alternative to a counted one, in a count
   over names joined by "or" ("one Claw or Sting attack", "two Claw, Spear, or Longbow attacks"), is made in place of
-  that one counted attack: the canoloth's routine (one attack of a two-name alternative, then one Claw) chosen by Tongue is Tongue,
-  Claw (was Tongue, Tongue); the tlincalli's Spiked Chain is Spiked Chain, Sting (was twice); the drow house captain's
+  that one counted attack: `monsters-of-the-multiverse:monster/canoloth`'s routine (one attack of a two-name alternative, then one Claw) chosen
+  by the alternative's second attack is that attack, then Claw (was that attack twice);
+  `monsters-of-the-multiverse:monster/tlincalli`'s, chosen by its alternative's second attack, is that attack, then
+  Sting (was that attack twice); `monsters-of-the-multiverse:monster/drow-house-captain`'s
   routine (two Scimitar attacks, then one attack of a two-name alternative) chosen by Hand Crossbow is Scimitar, Scimitar, Hand
   Crossbow (was Hand Crossbow as often as the count). The counted attack is the name the count stands in front of,
   wherever it is printed. Where the alternative shares the only count ("two A or B attacks"), the
@@ -9183,10 +9185,10 @@ difference below). Expected values come from the SRD 5.2.1 text and the fixtures
   `cases.py`, `cases.out`).
 - Census, the port over every stat block of shipped srd52 and of the books at origin/main 009f87b7 (947 with a
   Multiattack sentence and a count; `census.out`): shipped srd52, none changes, so `MonstersTest` and the other census
-  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the canoloth's
-  Tongue, the tlincalli's Spiked Chain and the drow house captain's Hand Crossbow, as above (the captain's count is 1
-  in the data, so its Hand Crossbow went from once to Scimitar, Scimitar, Hand Crossbow), and Krik'thir the
-  Gatewatcher's routine, a Bite named with "a" before two Claws (count 2; "a" is no count word, so its Bite is named beside
+  tests, `SmartPlayParityTest`'s seeds and `DndBlackBoxPartsTest`'s pins do not move. Books, four: the three above,
+  `monsters-of-the-multiverse:monster/canoloth`, `monsters-of-the-multiverse:monster/tlincalli` and
+  `monsters-of-the-multiverse:monster/drow-house-captain` (the last's count is 1 in the data, so its Hand Crossbow went
+  from once to Scimitar, Scimitar, Hand Crossbow), and `world-of-warcraft:monster/krik-thir-the-gatewatcher`'s routine, a Bite named with "a" before two Claws (count 2; "a" is no count word, so its Bite is named beside
   a full count): Bite and Claw were Bite, Bite and Claw, Claw; both are now Claw, Claw, Bite, as printed. The vampire's
   and vampire spawn's Bite is a save, read as told, so it joins no routine and their routines are unchanged.
 - Tests: `MultiattackRoutinesTest` (13 to 18, 5 new: an alternative to the first counted attack; the counted attack

@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.dnd.yaml.DndWords
 import com.yonatankarp.reroll.importer.draft.Checked
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.draft.Verdict
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import java.io.File
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
@@ -50,7 +52,7 @@ class SpellJobTest {
     }
 
     @Test
-    fun `a model's creature type that is not one of the rules' own is rejected`() {
+    fun `a model's creature type that is not one of the rules' own is told as D&D's reader refuses it`() {
         // Given
         val glowBolt = SpellImportKind.split(fixtures.resolve("ember-spells.txt").readText()).first { it.slug == "glow-bolt" }
         val types = listOf("Undead", "humanoids", "dragonkin", "undead")
@@ -60,10 +62,11 @@ class SpellJobTest {
                     """{"kind":"attack","attack":{"type":"spell"},"damage":[{"amount":{"dice":"1d10"},"type":"radiant"}]}}}""",
             )
         }
-        val expected = listOf(true, true, true, false)
+        val refused = listOf("encoding.targeting.creatureTypes.0: " + Problem.NotOneOf(DndWords.creatureTypes).message)
+        val expected = listOf(refused, refused, refused, null)
 
         // When
-        val actual = answers.map { SpellImportKind.job(glowBolt).validate(it) is Checked.Rejected }
+        val actual = answers.map { (SpellImportKind.job(glowBolt).validate(it) as? Checked.Rejected)?.problems?.map { it.message } }
 
         // Then
         assertEquals(expected, actual)
