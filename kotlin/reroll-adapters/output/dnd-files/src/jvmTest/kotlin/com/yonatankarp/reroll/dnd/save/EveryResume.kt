@@ -55,6 +55,8 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
 // them do: it says nothing a run could play, only what a save can hold.
@@ -243,7 +245,10 @@ val EVERY_RESUME: List<DndResume> =
         ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
         ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK +
         BREAKING_FREE + READING + WRITTEN_IDS +
-        MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE))
+        MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)) +
+        MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Cold) +
+        ChooseOrbType(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.entries) +
+        ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

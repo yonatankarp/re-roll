@@ -108,6 +108,30 @@ classDiagram
         +source: ActiveEffect.Source
         +target: ActorId
     }
+    class `ChooseLeap` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +candidates: List#lt;ActorId#gt;
+        ~leapingTo(target: ActorId) DndFrame.AttackRoll
+        +leapt: List#lt;ActorId#gt;
+        +offered: List#lt;Offering#lt;ActorId#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +type: DamageType?
+    }
+    class `ChooseOrbType` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +offered: List#lt;Offering#lt;DamageType#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +target: ActorId
+        +types: List#lt;DamageType#gt;
+    }
     class `D20Test` {
         <<data>>
         +natural: D20Face
@@ -240,6 +264,7 @@ classDiagram
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.ApplyMiss` {
@@ -248,6 +273,7 @@ classDiagram
         +attacker: ActorId
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
     }
     class `DndFrame.AttackRoll` {
         <<data>>
@@ -256,6 +282,7 @@ classDiagram
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.Attune` {
@@ -416,6 +443,7 @@ classDiagram
         +from: ActorId
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
+        +type: DamageType?
     }
     class `DndFrame.LeaveShop` {
         <<data object>>
@@ -450,6 +478,7 @@ classDiagram
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.Sell` {
@@ -571,6 +600,7 @@ classDiagram
         Crowded
         LongRange
         ProneAway
+        TooHeavy
         GrappledElsewhere
         Hampered
         Frightened
@@ -649,6 +679,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TooHeavy` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -793,6 +826,7 @@ classDiagram
         +options: List#lt;Option#gt;
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `MissedAttack.Answer` {
@@ -1541,6 +1575,8 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseHindrance`
+    `DndResume` <|.. `ChooseLeap`
+    `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1568,6 +1604,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
@@ -1665,6 +1702,8 @@ classDiagram
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
+    `ChooseLeap` --> `Offering` : offered
+    `ChooseOrbType` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save

@@ -5596,7 +5596,7 @@ Deviations:
   whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
   sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
   left out there ("S10 in D&D").
-- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+- A weapon's summary leaves out the property not played (Loading; Heavy is shown since #340); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
   "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
@@ -9769,6 +9769,55 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#306, part 2: Chromatic Orb's type and leap chosen by the player (2026-12-22).** From #306 (queue #238), approved by
+the owner on 2026-12-22 (the `ChooseOrbType` and `ChooseLeap` questions, their save kinds and their view words). D&D
+plugin, `dnd-files` saves and `dnd-view` words; no engine, kernel or content-yaml change. Expected values come from the
+rule text (SRD 5.2.1 Chromatic Orb); the old game never asked, so no oracle script is behind the new questions.
+- Rule: "Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged
+  spell attack"; "the target takes 3d8 damage of the chosen type"; on two or more d8s alike "the orb leaps to a different
+  target of your choice within 30 feet of the target". The orb keeps its type when it leaps.
+- The player casting the orb (`TurnChoice.Use`, through `attacked`) is asked its type as it is cast, after the action and slot are spent and before the attack roll (`ChooseOrbType`, the types in the order
+  the spell writes them). The answer is the attack roll, carrying the `type` (`DndFrame.AttackRoll`, `ApplyHit`, `Leap`,
+  `Reroll`, `ApplyMiss` and `MissedAttack` gain `type: DamageType?`); a hit deals that type, and so does a leap, a
+  reroll with Heroic Inspiration and a miss that halves (`typedAgainst(picked)`). `shortcut:` a spell of several typed
+  beams would keep the automatic pick per beam (none is written); ask once per cast when one is.
+- A leap with two or more creatures to go to asks the player (`ChooseLeap`): the foes still standing within the leap's
+  feet of the creature hit, none it struck, offered in the order the leap took them by itself (nearest, then fewest Hit
+  Points, then the Initiative order); with one it goes there unasked. No answer turns the leap down, as the spell gives
+  none. The candidates are the foes the caster may target (`foesOf`, as R4), measured from the creature leapt from
+  (#332's leapt-from handling); #335's sight rules (`inReachOf` with `targeting.seen`) are not on main yet, so a leap
+  joins them when #335 lands (Owed).
+- Companions and monsters are never asked: their orb deals the type its first target takes the most from, and now keeps
+  it when it leaps. Before, a leap picked its type afresh for the creature it went to (R4, as the old game did), which is
+  stronger than printed; `ChromaticOrbTypeTest`'s afresh case is now the kept type (a goblin immune to Acid takes
+  nothing).
+- Bot policy (`decidePolicy`, both tactical): the type its target takes the most from (`orbTypePolicy`, the same pick
+  as before) and the first creature offered for a leap (the same pick as before), so a bot playing the player plays as
+  it did, but for the kept type.
+- Saves: new resume kinds `chooseOrbType` (attacker, action, target, slot, types) and `chooseLeap` (attacker, action,
+  slot, leapt, type, candidates); `type` on `attackRoll`, `applyHit`, `leap`, `reroll`, `applyMiss` and `missedAttack`,
+  written only where a type was picked, so earlier saves read as they did. Every-kind samples added (183 lines, additions
+  only); the first golden is unchanged.
+- Words the player sees: the prompt "Which type of orb?" over "Acid", "Cold", "Fire", "Lightning", "Poison", "Thunder";
+  then "Where does the orb leap?" over "Leap to Goblin Warrior 2 (7 HP)", one per creature. Both are plain option lists
+  in the existing choice list; no new screen or component.
+- Tests: `ChromaticOrbTypeChoiceTest` (11), `ChromaticOrbLeapChoiceTest` (8), `OrbChoicesTest` (2, view), the
+  every-kind samples; `ChromaticOrbTypeTest`'s leap case changed (above); the other orb tests answer through the policy
+  (`BY_POLICY`), unchanged otherwise.
+- Mutation (`<scratchpad>/s306b-impl/mutate.py`, `mutants.log`): a control and 36 mutants, each alone, kills counted in
+  the orb test classes, `DndSavedAsJsonTest`, `EveryKindSavedTest` and `OrbChoicesTest`: the question asked of others or
+  never, the answer's type, slot or refusal dropped, the picked type ignored or ranked last, the type dropped on each
+  frame and resume it rides, the leap's type picked afresh, the leap asked with one creature, of companions or never,
+  to the last offered, forgetting whom it struck, its slot or answer dropped, its order and 30 feet, both policies, the
+  records' new fields, and both view words. The control survived; 34 were killed in round 1, and the two survivors
+  (a companion asked where it leaps, a companion leaping to the last offered) by the companion leap test added for them
+  in round 2.
+- Parity: `SmartPlayParityTest` gains and loses no seed (no census orb leaps to a creature that takes another type the
+  most, and the policy's picks are the automatic ones); `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this branch merged with main at 3657955e: 11396 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5078, dnd-files 1094, dnd-view 312).
+- Owed: the leap's sight once #335 lands; a typed spell of several beams asking once per cast.
+
 **#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
 session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
 (with the `SrdMonsters.avatarOfDeath` fixture); no engine, kernel, content-yaml, view, save, importer or TypeScript change.
@@ -9831,6 +9880,57 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Parity: no seed moves (tests only).
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
+**#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
+#238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
+kernel, content-yaml, view code, save or data change.
+- Rule (SRD 5.2.1 "Heavy": Disadvantage on attack rolls with a Heavy weapon if it's a Melee weapon and the Strength
+  score isn't at least 13, or a Ranged weapon and the Dexterity score isn't at least 13). 5.2.1 has no Small-creature
+  clause, so size plays no part. `Weapon.Property.Heavy` is read (`heavy` is no longer told as not played), and
+  `Weapon.tooHeavyFor(abilities)` asks the score its kind needs: Dexterity for a weapon that fires ammunition (the
+  ranged weapons the rules model; the Dart, ranged without ammunition, is not Heavy), Strength for any other, thrown
+  or not. `EdgeRule.TooHeavy` gives the roll Disadvantage when a character's wielded or thrown weapon is too heavy for
+  its build's scores; a judge of the fight weighs it the same (`estimate` is `exact`). A stat block's attack is a
+  printed attack with no weapon behind it, so monsters keep their printed bonus and are never hampered. Before: no
+  Disadvantage (stronger than printed).
+- Loading (SRD 5.2.1: one piece of ammunition from a Loading weapon per action, Bonus Action or Reaction used to fire
+  it, whatever the number of attacks) is not built, and `loading` stays told as not played: no path fires a Loading
+  weapon twice in one action today. A character makes one attack with the Attack action (Extra Attack, and Fighter's
+  Two and Three Extra Attacks, are not played, D25's Owed); the off-hand attack is with a different Light melee
+  weapon, so never a crossbow; Cleave is melee only; an Opportunity Attack is one attack of a Reaction. Monster stat
+  blocks' crossbow attacks are printed attacks with no item, and their Multiattack prints its count, so they stay as
+  printed. No srd52 feat sets Loading aside. So the issue's first part plays as printed
+  now; the cap is owed with Extra Attack.
+- Tests: `HeavyTest` (8), over a rulebook of its own: a greatsword at Strength 12 has Disadvantage, at Strength 13
+  with Dexterity 8 neither edge; a warhammer (not Heavy) at Strength 8 neither; a heavy crossbow at Dexterity 12 has
+  Disadvantage, at Dexterity 13 with Strength 8 neither; a made-up Heavy thrown weapon (no SRD weapon is both) thrown
+  at Strength 12 has Disadvantage; a goblin's printed Scimitar has neither; a judge weighs the Strength-12 greatsword
+  at Disadvantage. dnd-files: the heavy crossbow tells `loading` and its weight and keeps Ammunition, Heavy and
+  Two-Handed (`EquipmentNotPlayedTest`), the refused property's message lists `heavy` among the played
+  (`EquipmentFlawsTest`), a class limited to `loading` martial weapons is told and limits nothing
+  (`ClassesNotPlayedTest`, was `heavy`). The test fixture's nine Heavy SRD weapons carry the property
+  (`SrdEquipment`, checked against the shipped YAML by `EquipmentReadTest`).
+- Mutation (`<scratchpad>/s340-impl/mutants.py`, `mutants.round1.log`, `mutants.round2.log`, `mutants.log`): 26
+  planted in `Weapon.kt` (the bound 13 moved to 12 or 14, `<` to `<=`, `>`, `>=`, the modifier read for the score, the
+  abilities swapped, always Strength, always Dexterity, the ranged test by Thrown or Two-Handed, Constitution read, the
+  Heavy check dropped or or-ed, always and never), `EdgeRule.kt` (Advantage given, never, the wielded or the thrown
+  weapon dropped, a creature with no build hampered, the result inverted, the target's scores read, the judge leaving
+  it out) and `Words.kt` (`heavy` not read, `loading` read as played), each run alone, kills counted in `HeavyTest`,
+  `LikelyEdgeTest`, `EquipmentNotPlayedTest`, `EquipmentReadTest` and `EquipmentFlawsTest`; the control passed in
+  every round. All 26 killed. The first pass left two: the thrown weapon dropped and a creature with no build hampered,
+  killed by the made-up thrown weapon and the goblin's Scimitar tests added for them (a timed-out run in the first
+  log, `needs-14`, was rerun).
+- Parity: `SmartPlayParityTest` loses seeds and gains none: story 23, 55, 60, 130 (132 to 128), normal 55, 60, 130
+  (131 to 128), hard 130 (129 to 128). Traced with a temporary probe on `TooHeavy`: in each a companion (or, on 55, the
+  ready Paladin the player draws) starts with the heavy crossbow (`startingGear` takes the hardest-hitting ranged
+  weapon it is proficient with, whatever its Dexterity) at Dexterity under 13, and its shots now roll two d20s, so the
+  dice after them differ. Seed 173 meets the rule too and stays alike (its digest is unchanged: no roll's edge moved,
+  the rule only weighed); seeds 67, 100, 153, 159, 163, 176, 180, 181 and 199 meet it but were not pinned.
+- `DndBlackBoxPartsTest` and the censuses pass unchanged. Full check (`check --rerun-tasks --continue`) on the merge
+  of origin/main a6c64e67 with this change: 11386 tests, 4 skipped, 0 failed (fresh result files only;
+  reroll-plugins:dnd 5067, dnd-files 1097, dnd-view 310).
+- Owed: the Loading cap (one shot per action, Bonus Action or Reaction) with Extra Attack; `startingGear` choosing a
+  ranged weapon its new owner can fire without Disadvantage is a balance question, left (balance last).
 
 **#341: Rage ends in Heavy armor; a rage's `untilIncapacitated` is read; Monk's armour gate checked (2026-12-22).** From
 #341 (queue #238), found by the books reviews. `system/Extending.kt`, `FeatureUse.kt`, `TurnSteps.kt` (and a KDoc in

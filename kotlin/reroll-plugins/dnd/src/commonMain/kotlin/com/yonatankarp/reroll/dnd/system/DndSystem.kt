@@ -226,7 +226,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
-     * hindered, and Initiative kept rather than swapped. After a find it puts on what
+     * hindered, and Initiative kept rather than swapped. An orb is cast of the type its target takes the most from
+     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -245,6 +246,8 @@ class DndSystem(private val rulebook: Rulebook) :
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
+            is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
+            is ChooseLeap -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -255,7 +258,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
-     * offered), a missed attack, swapping Initiative, the hero's sheet,
+     * offered), an orb's type and where it leaps, a missed attack, swapping Initiative, the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
      * pick first: those stay the player's.
@@ -267,7 +270,7 @@ class DndSystem(private val rulebook: Rulebook) :
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
         -> true
     }
 
