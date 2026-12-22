@@ -9785,6 +9785,14 @@ save, book data or importer change.
   `:reroll-tools:architecture:generate` moved no doc after the merge.
 - Merged with #333: Magic Missile's darts are now spread at the cast among the creatures `inReachOf` gives, so its seen
   key (it is among the 52) holds for them too; the Owed note on its darts aimed as they fly went with that aim.
+- Extension (from the books data): `seen` is also read on an area from the caster (`cubeFromItself`: an emanation or a
+  cone), so the key is no unknown-key flaw there. It does nothing yet, as no emanation or cone from the caster plays
+  (its shape is told); a `shortcut:` comment says to honour it as a sphere's when one does. srd52 writes it on three
+  more, each against the SRD's "you can see": compulsion (`activation.targeting`, a self emanation of chosen foes, not
+  played), conjure-celestial (`activation.targeting`, its sphere, not played: `areas` is told and the sphere is not of
+  the caster's choice) and dispel-evil-and-good's Dismissal (`spheres.actions[0].targeting`, not played: `spheres` is
+  told). `SeenTargetsReadTest` adds a test: an emanation with `seen` true or false, and a cone with and without it, read
+  and play as without the key.
 - Owed:
   - a monster action printing "a creature it can see" (many stat blocks' Spellcasting and gaze actions) still targets a
     creature it can't see; it needs the action to say so, in its data as a spell's targeting does.
@@ -9792,6 +9800,8 @@ save, book data or importer change.
     that keep them don't ask it of the others.
   - srd52 Hellish Rebuke: its trigger is damage from "a creature that you can see"; it does not play (the trigger
     `damaged` is told), so it is not stronger today. When it plays, the trigger's creature must be one the caster sees.
+  - phb Fount of Moonlight (`phb:spell/fount-of-moonlight`): its reaction at a creature within 60 feet that damages the
+    caster does not play (`granted` is told, and its trigger is `damaged`); owed with Hellish Rebuke's.
   - srd52 Compulsion: "each creature of your choice that you can see" in an emanation round the caster; it does not play
     (an area from the caster of the caster's choice is told, and it is partial). When it plays, `seen` belongs on its
     area, read as a sphere's is.

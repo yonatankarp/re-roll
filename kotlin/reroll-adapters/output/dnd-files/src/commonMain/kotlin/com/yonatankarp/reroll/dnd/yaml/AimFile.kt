@@ -159,6 +159,9 @@ private fun Keys.cubeFromItself(): Aim? {
     required("range", Values.oneOf(mapOf("self" to Unit)))
     val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
     val chosen = optional("choice", Values.trueOrFalse) == true
+    // shortcut: `seen` is read and does nothing, as no emanation or cone from the caster plays yet; when one plays,
+    // honour it as a sphere's is.
+    optional("seen", Values.trueOrFalse)
     val other = tells {
         notPlayed("creatures", "creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")

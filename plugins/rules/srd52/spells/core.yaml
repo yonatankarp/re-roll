@@ -4126,7 +4126,13 @@
   # Healing Light goes on its caster's side and Searing Light on the rest.
   activation:
     cost: [action, slot]
-    targeting: { area: { shape: sphere, radius: 10 }, range: 90, side: enemy }
+    targeting:
+      {
+        area: { shape: sphere, radius: 10 },
+        range: 90,
+        side: enemy,
+        seen: true,
+      }
     resolution:
       kind: automatic
       damage: []
@@ -7586,6 +7592,7 @@
       range: self
       side: enemy
       choice: true
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -7991,6 +7998,7 @@
             range: 5,
             side: enemy,
             creatureTypes: [celestial, elemental, fey, fiend, undead],
+            seen: true,
           }
         resolution:
           {

@@ -33,4 +33,24 @@ class SeenTargetsReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an emanation or a cone from its caster reads seen and plays no differently`() {
+        // Given
+        val emanation = "area: { shape: emanation, radius: 30 }, range: self, side: enemy, choice: true"
+        val cone = "area: { shape: cone, radius: 60 }, range: self, side: enemy, choice: true"
+        val rows = mapOf(
+            "the foes it sees in an emanation" to ("$emanation, seen: true" to emanation),
+            "the foes in an emanation, seen said false" to ("$emanation, seen: false" to emanation),
+            "the foes it sees in a cone" to ("$cone, seen: true" to cone),
+            "the foes in a cone, seen unwritten" to (cone to cone),
+        )
+        val expected = rows.mapValues { (_, row) -> aSpellAimed(row.second).let { it.spell to it.notPlayed } }
+
+        // When
+        val actual = rows.mapValues { (_, row) -> aSpellAimed(row.first).let { it.spell to it.notPlayed } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
