@@ -121,9 +121,9 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
     is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
 }
 
-/** The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]). */
+/** The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]), but itself where it must not. */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook)
+    inReach(caster, spell.range, side, rulebook).filter { !spell.notSelf || it.id != caster.id }
 
 /**
  * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes

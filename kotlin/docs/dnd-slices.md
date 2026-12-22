@@ -9725,8 +9725,8 @@ content-yaml, view, save or importer change.
   notSelf)`): the user is not offered. Before, `notSelf` was only read and told (#324), and Divine Spark's heal and
   Bardic Inspiration were offered on the user (stronger than printed). The key absent keeps the user among those
   reached, as the SRD's "a creature" includes it (spells: "Targeting Yourself"). `notSelf` on any other feature reach
-  (Bloodied allies, a foe) is told; on a stat block's attack it stays told (#324), and on a spell it stays told (see
-  Owed). srd52 data: `notSelf: true` written on Bardic Inspiration and Divine Spark's heal, the two srd52 feature
+  (Bloodied allies, a foe) is told; on a stat block's attack it stays told (#324), and on a spell's own side it plays (see
+  the spell path below). srd52 data: `notSelf: true` written on Bardic Inspiration and Divine Spark's heal, the two srd52 feature
   activations whose SRD text says "another creature". Compared and left as they are ("a creature", the user included):
   Cutting Words (a reaction, told), Lay On Hands and Restoring Touch ("which could be yourself"), Heightened Focus's Step
   of the Wind carry ("a willing creature", told by `maxSize`), Investment of the Chain Master's Resistance (the familiar,
@@ -9787,10 +9787,26 @@ content-yaml, view, save or importer change.
   Hit Points is a unit case, not in a pinned seed; no pinned party has a fighter caster).
 - Full check (`check --rerun-tasks --continue`) on f4671862 (both commits with origin/main merged): 11394 tests, 4
   skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5074, dnd-files 1098, dnd-view 310).
+- Another creature on the spell path (follow-up): `notSelf: true` on a spell's targeting of creatures of the caster's
+  side (dnd-files `AimFile.kt` `Aim.Creatures.notSelf`, carried by `SpellMaking.kt` to the plugin's `Spell.notSelf`,
+  defaulted) leaves the caster out of those it may strike (`Casting.kt` `inReachOf`, the one place a spell's targets
+  are chosen from); on foes it is told and the spell left out. srd52 `spells/core.yaml` Warding Bond
+  (`activation.targeting.notSelf: true`), the one srd52 spell whose SRD text says "another creature" for its target.
+  Warding Bond doesn't play yet (its resistances, the bond and the end when its caster is Incapacitated are told), so it
+  was never cast on its caster; the key is written and read for when it plays. Checked in SRD 5.2.1's spells for "another
+  creature", "other than you" and "other than yourself": the rest are an area that spares the caster (each creature
+  other than you in the area), a creature's belief, an ending condition, a spell's later turns targeting another
+  creature than the first (a foe-side choice), and none is a targeting of the caster's side. Tests: dnd-files
+  `SpellNotSelfReadTest` (4: read, absent, told on foes, the shipped Warding Bond's key read and not told;
+  `SharedKeysToldTest` still sees it told on a foe targeting); plugin `SpellNotSelfTest` (2): a cure made `notSelf` is
+  offered at the ally and not the cleric, Healing Word at both.
+  Mutation (`<scratchpad>/s345-impl/m2/`): 10 planted, each run alone with a control passing: the caster filter
+  dropped, inverted or always on; `notSelf` never read, not carried to the aim or to the spell; on foes not told, told
+  always, or still told when true; Warding Bond's key dropped. 10 killed.
+  `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged (no seed moves: no pinned party casts a spell made
+  `notSelf`). Full check (`check --rerun-tasks --continue`): 11400 tests, 4 skipped, 0 failed (fresh result files
+  only; reroll-plugins:dnd 5076, dnd-files 1102, dnd-view 310).
 - Owed:
-  - spells: `notSelf` on a spell's targeting is still told. srd52 Warding Bond ("You touch another creature") plays
-    and may be cast on the caster (stronger than printed); writing `notSelf` on it would leave it unplayed, so it waits
-    for `notSelf` on the spell path (`Casting.kt` `inReachOf`, after #335).
   - books (ids for the books session, by text heuristic, to check): `notSelf` candidates phb:feature/bard-bardic-
     inspiration, phb:feature/cleric-channel-divinity (Divine Spark's heal), phb:companion/celestial-spirit,
     phb:feature/feat-interception, phb:feature/feat-protection, phb:feature/fighter-psi-warrior-psionic-power,

@@ -17380,7 +17380,7 @@
   activation:
     cost: [action, slot]
     oneTarget: true
-    targeting: { creatures: 1, range: touch, side: ally }
+    targeting: { creatures: 1, range: touch, side: ally, notSelf: true }
     resolution:
       kind: automatic
       damage: []

@@ -14,7 +14,8 @@ import kotlin.jvm.JvmInline
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]).
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), and whether it must go to another creature
+ * than its caster ([notSelf]), as Warding Bond's.
  */
 class Spell(
     override val id: Id,
@@ -23,6 +24,7 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    val notSelf: Boolean = false,
 ) : ListedSpell {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }

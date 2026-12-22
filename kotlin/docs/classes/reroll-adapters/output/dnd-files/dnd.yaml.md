@@ -34,6 +34,7 @@ classDiagram
         +count: Int
         +feet: Int
         +kept: Spell.Resolution.Save.Together?
+        +notSelf: Boolean
         +side: Spell.Side
     }
     class `Aim.Cube` {

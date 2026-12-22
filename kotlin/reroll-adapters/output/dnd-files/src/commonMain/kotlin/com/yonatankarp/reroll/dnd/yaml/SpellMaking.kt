@@ -76,7 +76,8 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         is Aim.CubeAt -> aim.feet
         is Aim.ChosenInCube -> aim.feet
     }
-    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
+    val notSelf = (cast.aim as? Aim.Creatures)?.notSelf == true
+    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, notSelf) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {

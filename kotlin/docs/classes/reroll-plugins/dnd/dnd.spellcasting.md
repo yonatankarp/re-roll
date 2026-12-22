@@ -34,6 +34,7 @@ classDiagram
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
+        +notSelf: Boolean
         +range: Int
         +resolves: Spell.Resolution
         +upcasts: Boolean

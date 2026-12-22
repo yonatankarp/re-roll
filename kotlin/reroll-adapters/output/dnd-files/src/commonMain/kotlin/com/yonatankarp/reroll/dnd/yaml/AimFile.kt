@@ -15,8 +15,14 @@ internal sealed interface Aim {
     /** Its caster alone. */
     data object Itself : Aim
 
-    /** Up to [count] creatures of one [side] within [feet], [kept] together where they must be. */
-    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int, val kept: Spell.Resolution.Save.Together? = null) : Aim
+    /** Up to [count] creatures of one [side] within [feet], [kept] together where they must be, its caster left out when [notSelf]. */
+    data class Creatures(
+        val count: Int,
+        val side: Spell.Side,
+        val feet: Int,
+        val kept: Spell.Resolution.Save.Together? = null,
+        val notSelf: Boolean = false,
+    ) : Aim
 
     /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet]. */
     class Area(val radius: Int, val feet: Int) : Aim
@@ -73,16 +79,19 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val near = optional("within", Values.whole(least = TOUCH))
     val eachOther = optional("withinEachOther", Values.whole(least = TOUCH))
     val kept = near?.let(Spell.Resolution.Save.Together::NearTheFirst) ?: eachOther?.let(Spell.Resolution.Save.Together::WithinEachOther)
+    // Another creature than the caster, of its own side alone, as Warding Bond's.
+    val notSelf = optional("notSelf", Values.trueOrFalse) == true
     // One way of keeping them together, for foes alone.
     val apart = tells {
         if (near != null && side != Spell.Side.Foes) tellAt("within", "within")
         if (eachOther != null && (side != Spell.Side.Foes || near != null)) tellAt("withinEachOther", "withinEachOther")
+        if (notSelf && side != Spell.Side.Allies) tellAt("notSelf", "notSelf")
     }
     val other = tells {
         notPlayed(*KnownKeys.creatures.without("within", "withinEachOther"))
-        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
+        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("notSelf"))
     }
-    if (count != null && feet != null && side != null && !other && !apart) Aim.Creatures(count, side, feet, kept) else null
+    if (count != null && feet != null && side != null && !other && !apart) Aim.Creatures(count, side, feet, kept, notSelf) else null
 }
 
 private val AREA: Reads<Aim> = Keys.map {
