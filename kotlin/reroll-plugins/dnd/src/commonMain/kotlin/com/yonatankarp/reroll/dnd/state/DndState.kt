@@ -131,6 +131,7 @@ class DndState(
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
+        is DndEvent.LeftFight -> left(event)
         is DndEvent.TurnAdvanced -> combat?.let {
             if (it.round == Int.MAX_VALUE || it.calmRounds == Int.MAX_VALUE) {
                 throw Refusal("A fight can't go past ${Int.MAX_VALUE} rounds")
@@ -242,6 +243,15 @@ class DndState(
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
     // nothing lasts past it, Concentration included.
+    // Only a monster in a fight leaves it.
+    private fun left(event: DndEvent.LeftFight): DndState {
+        val leaving = actors[event.actor]
+        if (combat == null || leaving == null || leaving.side != Actor.Side.Enemy) {
+            throw Refusal("Only a monster in a fight leaves it")
+        }
+        return copy(actors = actors.values.filter { it.id != event.actor }, combat = combat.without(event.actor))
+    }
+
     private fun ended(): DndState = copy(
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(

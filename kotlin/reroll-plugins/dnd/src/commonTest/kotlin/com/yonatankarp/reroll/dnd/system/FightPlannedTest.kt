@@ -83,9 +83,9 @@ class FightPlannedTest {
         val encounter = encounterOf(
             "roadside", null,
             DndEncounter.Fielded(GOBLIN_CHIEF, 1, surrenders = Break.AtHp(5), endsFight = 1),
-            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(GOBLIN_CHIEF), surrenders = Break.Bloodied(group = true)),
+            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(listOf(GOBLIN_CHIEF)), surrenders = Break.Bloodied(group = true)),
         )
-        val fleeing = FightPlan.Breaks(Break.Falls(GOBLIN_CHIEF), Break.Bloodied(group = true))
+        val fleeing = FightPlan.Breaks(Break.Falls(listOf(GOBLIN_CHIEF)), Break.Bloodied(group = true))
         val expected = FightPlan(
             emptyList(),
             mapOf(
@@ -108,6 +108,19 @@ class FightPlannedTest {
         // Given
         val encounter = encounterOf("roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2, endsFight = 2))
         val expected = listOf(FightPlan.Ending(listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2), 2))
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).fighting(encounter, "start-0").combat?.plan?.endings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight won once one of a line of two falls asks for one`() {
+        // Given
+        val encounter = encounterOf("roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2, endsFight = 1))
+        val expected = listOf(FightPlan.Ending(listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2), 1))
 
         // When
         val actual = aRunAs(SRD_FIGHTER).fighting(encounter, "start-0").combat?.plan?.endings

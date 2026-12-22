@@ -9747,7 +9747,28 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
   A party all down still loses first. `endsFight` is no longer told.
   - Tests: `FightWonEarlyTest` (5): the boss falling wins with goblins standing, one of two falling does not, one gone
     counts with one down, one still to arrive does not, and the party down loses though the boss fell.
-  - Full check: FULL_CHECK_B.
+  - Full check: 11406 tests, 4 skipped, 0 failed (fresh result files only).
+- (c) `flees` and `surrenders` played. `system/Morale.kt`, `DndEvent.LeftFight` (`Fled`, `Surrendered`; its record
+  `leftFight`), `Combat.without`, `system/TurnSteps.kt` (`endTurn`, `combatEndChecked`), `system/MoveSteps.kt`
+  (`escapeMade`), `system/FightEnd.kt`; the log lines "<name> flees the fight." and "<name> surrenders.".
+  - A monster gives up once its break is met: Bloodied (half its Hit Point maximum or fewer), at N Hit Points or
+    fewer, or once `count` of each monster `falls` lists are down (`falls` takes one id or a list, asked of books for
+    a line that flees once two others both fall); with `group`, once any of its stat block in the fight meets it,
+    one down among them. Surrendering comes before fleeing, and one that cannot get away (held in place,
+    Incapacitated or with no speed) surrenders instead (a `shortcut:`, weaker than trying to). A monster down gives up
+    nothing.
+  - When: as a turn ends, first of all, each monster but the one whose turn it is: those surrendering go at once, then
+    one runner at a time after the Opportunity Attacks of the foes it is in the reach of (as the party's Flee), the
+    fight looked at after each. An Opportunity Attack that drops a runner keeps it down in the fight. One that gives
+    up spends its Reaction as the fight is looked at, so it makes none before it goes. Leaving ends its Concentration
+    and what it laid on others, then takes it out of the run, the order (the turn kept by whoever has it) and the map.
+  - The fight is won once every foe on the map left standing gives up; those giving up leave first, with no attacks.
+    Fled or surrendered creatures count toward `endsFight` but not toward `falls` (only down counts).
+  - Save: `Break.Falls` holds a list (`monsters`, not yet on main). The every-kind golden gains two `leftFight`
+    events at the end of the log's events, additions only; `LeftFight.Way` is a set written by name.
+  - Tests: `MoraleTest` (19, among them a monster written to flee at one below its maximum staying at full and
+    fleeing at one below), `EncounterPlansTest` (the list form), `FightLinesTest` (2 lines).
+  - Full check: FULL_CHECK_C.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

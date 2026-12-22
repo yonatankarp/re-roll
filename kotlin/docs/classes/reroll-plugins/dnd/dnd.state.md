@@ -216,6 +216,7 @@ classDiagram
         ~sharing(share: PartyShare?) Combat
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
+        ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
         <<data>>
@@ -383,6 +384,16 @@ classDiagram
         <<data>>
         +actor: ActorId
         +item: ContentId
+    }
+    class `DndEvent.LeftFight` {
+        <<data>>
+        +actor: ActorId
+        +way: DndEvent.LeftFight.Way
+    }
+    class `DndEvent.LeftFight.Way` {
+        <<enum>>
+        Fled
+        Surrendered
     }
     class `DndEvent.Moved` {
         <<data>>
@@ -772,6 +783,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
+    `DndEvent` <|.. `DndEvent.LeftFight`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
@@ -836,6 +848,7 @@ classDiagram
     `DndEvent.EffectExtended` ..> `ActiveEffect` : source
     `DndEvent.EffectNarrowed` --> `ActiveEffect` : effect
     `DndEvent.EffectRanOut` --> `ActiveEffect` : effect
+    `DndEvent.LeftFight` *-- `DndEvent.LeftFight.Way` : way
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -70,13 +71,16 @@ internal fun moveFinished(frame: DndFrame.FinishMove, state: DndState, rulebook:
 
 /**
  * [frame]'s runner gets away from the fight, after the Opportunity Attacks its run provoked: nothing outside a fight,
- * and its turn ends where one of them dropped it.
+ * and its turn ends where one of them dropped it. A monster fleeing leaves the fight alone, as the turn it flees at
+ * the end of goes on, and stays down in it where one of them dropped it.
  */
 internal fun escapeMade(frame: DndFrame.Escape, state: DndState, rulebook: Rulebook): Stepped {
     val combat = state.combat
     val runner = state.actors[frame.actor]
     return when {
         combat == null || runner == null -> SystemResult()
+        runner.side == Actor.Side.Enemy ->
+            if (runner.isDown) SystemResult() else SystemResult(events = state.leaving(runner, DndEvent.LeftFight.Way.Fled))
         runner.isDown -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
         else -> SystemResult(events = fled(state, rulebook))
     }

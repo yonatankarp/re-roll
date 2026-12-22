@@ -310,4 +310,28 @@ class FightLinesTest {
         // Then
         assertNull(actual)
     }
+
+    @Test
+    fun `a goblin fleeing the fight is told`() {
+        // Given
+        val expected = "Goblin Warrior 1 flees the fight."
+
+        // When
+        val actual = told(DndEvent.LeftFight(ROADSIDE_GOBLIN_1, DndEvent.LeftFight.Way.Fled))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin surrendering is told`() {
+        // Given
+        val expected = "Goblin Warrior 2 surrenders."
+
+        // When
+        val actual = told(DndEvent.LeftFight(ROADSIDE_GOBLIN_2, DndEvent.LeftFight.Way.Surrendered))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

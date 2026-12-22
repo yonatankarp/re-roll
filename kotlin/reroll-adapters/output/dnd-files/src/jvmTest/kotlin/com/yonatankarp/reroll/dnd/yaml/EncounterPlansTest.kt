@@ -45,7 +45,7 @@ class EncounterPlansTest {
         // Given
         val expected = listOf(
             DndEncounter.Fielded(GOBLIN_BOSS, 1),
-            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(GOBLIN_BOSS)),
+            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(listOf(GOBLIN_BOSS))),
         )
 
         // When
@@ -75,8 +75,8 @@ class EncounterPlansTest {
     fun `a line flees once so many of a monster fielded beside it fall`() {
         // Given
         val expected = listOf(
-            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(GOBLIN_WARRIOR, count = 2)),
-            DndEncounter.Fielded(GOBLIN_BOSS, 1, surrenders = Break.Falls(GOBLIN_WARRIOR, group = false)),
+            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(listOf(GOBLIN_WARRIOR), count = 2)),
+            DndEncounter.Fielded(GOBLIN_BOSS, 1, surrenders = Break.Falls(listOf(GOBLIN_WARRIOR), group = false)),
         )
 
         // When
@@ -84,6 +84,37 @@ class EncounterPlansTest {
             "{ id: e, monsters: [{ $WARRIORS, flees: { falls: 'srd52:monster/goblin-warrior', count: 2 } }, " +
                 "{ $BOSS, surrenders: { falls: 'srd52:monster/goblin-warrior', group: false } }] }",
         ).parts().encounters.map { it.seen().fielded }.single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a line flees once one of each of a list of monsters fielded beside it falls`() {
+        // Given
+        val expected = listOf(
+            DndEncounter.Fielded(GOBLIN_BOSS, 1),
+            DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Falls(listOf(GOBLIN_BOSS, GOBLIN_WARRIOR))),
+        )
+
+        // When
+        val actual = fighting(
+            "{ id: e, monsters: [{ $BOSS }, { $WARRIORS, flees: { falls: ['srd52:monster/goblin-boss', 'srd52:monster/goblin-warrior'] } }] }",
+        ).parts().encounters.map { it.seen().fielded }.single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a break waits on the fall of each monster listed only where the encounter fields it`() {
+        // Given
+        val expected = listOf("0.monsters: not written in any way allowed here", "0.monsters.0.flees.falls: must list at least 1 item")
+
+        // When
+        val actual = fighting(
+            "{ id: e, monsters: [{ $WARRIORS, flees: { falls: ['srd52:monster/goblin-warrior', 'srd52:monster/goblin-boss'] } }] }",
+        ).told() + fighting("{ id: e, monsters: [{ $WARRIORS, flees: { falls: [] } }] }").told()
 
         // Then
         assertEquals(expected, actual)
@@ -121,8 +152,6 @@ class EncounterPlansTest {
         // Given
         val expected = listOf(
             "encounters.yaml 0.monsters.0.arrives: arrives",
-            "encounters.yaml 0.monsters.0.flees: flees",
-            "encounters.yaml 0.monsters.0.surrenders: surrenders",
         )
 
         // When

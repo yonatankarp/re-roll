@@ -48,20 +48,22 @@ internal fun afterAction(frame: DndFrame.AfterAction, state: DndState, rulebook:
 
 /**
  * Grapples that no longer hold end first, as the fight is looked at, then what an Incapacitated creature can no longer
- * keep up.
+ * keep up, then, while the fight goes on, the Reaction of each monster that gives up.
  */
 internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
     val over = fightOver(state, rulebook)
     val ended = state.releasedGrapples() + state.droppedWhenIncapacitated()
-    return SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
+    val givenUp = if (over.events.isEmpty()) state.reactionsGivenUp(rulebook) else emptyList()
+    return SystemResult(events = (ended + givenUp).map { Occurrence.Own(it) } + over.events, next = over.next)
 }
 
 /**
- * The turn of whoever's turn it is ends: what the effects on it deal it then comes first, one source at a time with
- * a look at the fight after each, then the rest of the turn's end.
+ * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then what the
+ * effects on it deal it, one source at a time with a look at the fight after each, then the rest of the turn's end.
  */
 internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
+    state.givingUpAsTheTurnEnds(combat, rulebook)?.let { return it }
     val ticks = state.actors.getValue(combat.current).turnEndDamage()
     if (ticks.isEmpty()) return finishTurn(state, rulebook, dice)
     return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))

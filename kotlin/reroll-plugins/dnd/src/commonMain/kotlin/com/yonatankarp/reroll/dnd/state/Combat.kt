@@ -78,6 +78,27 @@ class Combat(
         moved = moved + (actor to moved(actor) + feet),
     )
 
+    /**
+     * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
+     * whoever has it; when it was [actor]'s, which happens only as the fight is won, it is the next one's, or the first's.
+     */
+    internal fun without(actor: ActorId): Combat {
+        val place = order.indexOf(actor)
+        val rest = order - actor
+        val turn = when {
+            place in 0 until index -> index - 1
+            index >= rest.size -> 0
+            else -> index
+        }
+        return copy(
+            order = rest,
+            index = turn,
+            placement = Placement(placement.grid, placement.positions - actor),
+            moved = moved - actor,
+            plan = FightPlan(plan.arrivals, plan.breaks - actor, plan.endings),
+        )
+    }
+
     /** The same fight with the party taking [share] of the damage it is dealt (null: the difficulty's own). */
     internal fun sharing(share: PartyShare?) = copy(partyShare = share)
 
@@ -110,6 +131,7 @@ class Combat(
         moved: Map<ActorId, Int> = this.moved,
         partyShare: PartyShare? = this.partyShare,
         dropped: List<Dropped> = this.dropped,
+        plan: FightPlan = this.plan,
     ) = Combat(
         encounter = encounter,
         order = order,

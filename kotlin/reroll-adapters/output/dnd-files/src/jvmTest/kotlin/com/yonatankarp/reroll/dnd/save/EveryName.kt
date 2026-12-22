@@ -47,6 +47,7 @@ val EVERY_SET_WRITTEN_BY_NAME: List<List<Enum<*>>> = listOf(
     CharacterBuild.Answer.Abilities.Cap.entries, Edge.entries, CharacterClass.HitDie.entries, Wounds.entries,
     Difficulty.entries, Rest.entries, Actor.Side.entries, Actor.Budget.Part.entries, ActiveEffect.Lasts.entries,
     TurnChoice.Spending.entries, TurnChoice.Shove.How.entries, ScoreMethod.entries, Sheet.Section.entries,
+    DndEvent.LeftFight.Way.entries,
 )
 
 private fun anEffectOf(what: ActiveEffect.What) =
@@ -54,7 +55,7 @@ private fun anEffectOf(what: ActiveEffect.What) =
 
 /**
  * Checks made with every skill, every condition ended, damage of every type, effects of every tactic taken and of a
- * bonus to every roll, and a level raising an ability score to every cap.
+ * bonus to every roll, a level raising an ability score to every cap, and a monster leaving a fight every way.
  */
 val EVERY_EVENT_OF_EVERY_NAME: List<DndEvent> =
     Skill.entries.map { skill ->
@@ -68,7 +69,8 @@ val EVERY_EVENT_OF_EVERY_NAME: List<DndEvent> =
         } +
         CharacterBuild.Answer.Abilities.Cap.entries.map { cap ->
             DndEvent.CharacterAdvanced(THE_ROGUE, level(ROGUE, increase(Ability.Dexterity to 2, cap = cap)), 27)
-        }
+        } +
+        DndEvent.LeftFight.Way.entries.map { way -> DndEvent.LeftFight(THE_GOBLIN, way) }
 
 /** A hit landed at every edge. */
 val EVERY_FRAME_OF_EVERY_NAME: List<DndFrame> =

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
@@ -48,7 +49,7 @@ private class Written(
 
 // shortcut: these keys are read and kept but the fight does not play them yet, so each is told where it is written;
 // each piece of #348 that plays one takes it off.
-private val NOT_PLAYED_YET = listOf("arrives", "flees", "surrenders")
+private val NOT_PLAYED_YET = listOf("arrives")
 
 /**
  * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later,
@@ -93,9 +94,9 @@ private val falling: Reads<Int> = Keys.map { required("falls", Values.whole(leas
 
 /**
  * When a monster gives up: `bloodied`, or a map of one of `bloodied: true`, `hp: N`, at N Hit Points or fewer, 1 or
- * more, and `falls: <monster id>` with a `count`, 1 unless written, once so many creatures of that monster are down,
- * each with `group: true` when any of its line meeting it gives up the whole line; the [unwritten] word, at no point
- * written, is told.
+ * more, and `falls: <monster id>`, or a list of them, with a `count`, 1 unless written, once so many creatures of
+ * each of them are down, each with `group: true` when any of its line meeting it gives up the whole line; the
+ * [unwritten] word, at no point written, is told.
  */
 private fun breaking(unwritten: String?): Reads<Break> = { value, at, found ->
     when (value) {
@@ -107,7 +108,7 @@ private fun breaking(unwritten: String?): Reads<Break> = { value, at, found ->
         is Yaml.Mapping -> Keys.map {
             val bloodied = optional(BLOODIED, Values.trueOrFalse)
             val hp = optional("hp", Values.whole(least = 1))
-            val falls = optional("falls", Values.contentId)
+            val falls = optional("falls", fallen)
             val count = optional("count", Values.whole(least = 1))
             val group = optional("group", Values.trueOrFalse) ?: false
             when {
@@ -126,6 +127,11 @@ private fun breaking(unwritten: String?): Reads<Break> = { value, at, found ->
 }
 
 private const val BLOODIED = "bloodied"
+
+// The monsters a break waits on the fall of: one id, or a list of one or more.
+private val fallen: Reads<List<ContentId>> = { value, at, found ->
+    if (value is Yaml.Sequence) Values.list(Values.contentId, atLeastOne = true)(value, at, found) else Values.contentId(value, at, found)?.let(::listOf)
+}
 
 // Fought in sunlight: written only as true, which is not played yet and is told.
 private val sunlight: Reads<Unit> = { value, at, found ->

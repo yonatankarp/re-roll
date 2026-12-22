@@ -137,7 +137,7 @@ private val Break.stored: Stored.Record
         return when (this) {
             is Break.Bloodied -> tagged("bloodied", group)
             is Break.AtHp -> tagged("hp", "hp" to hp.stored, group)
-            is Break.Falls -> tagged("falls", "monster" to monster.toString().stored, "count" to count.stored, group)
+            is Break.Falls -> tagged("falls", "monsters" to texts(monsters), "count" to count.stored, group)
         }
     }
 
@@ -146,5 +146,5 @@ private val Fields.group: Boolean get() = truthOrNull("group") ?: false
 private val BREAKS: Map<String, (Fields) -> Break> = mapOf(
     "bloodied" to { fields -> Break.Bloodied(fields.group) },
     "hp" to { fields -> Break.AtHp(fields.whole("hp"), fields.group) },
-    "falls" to { fields -> Break.Falls(fields.value("monster", ContentId::parse), fields.whole("count"), fields.group) },
+    "falls" to { fields -> Break.Falls(fields.list("monsters", Item.value(ContentId::parse)), fields.whole("count"), fields.group) },
 )

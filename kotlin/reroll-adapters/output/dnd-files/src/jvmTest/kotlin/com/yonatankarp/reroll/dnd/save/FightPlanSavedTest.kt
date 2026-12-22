@@ -38,8 +38,8 @@ private val EVERY_KIND_OF_PLAN = FightPlan(
     ARRIVALS,
     mapOf(
         THE_GOBLIN to FightPlan.Breaks(Break.Bloodied(), Break.AtHp(3, group = true)),
-        THE_CHIEF to FightPlan.Breaks(Break.Bloodied(group = true), Break.Falls(GOBLIN_WARRIOR, count = 2, group = true)),
-        THE_SECOND_GOBLIN to FightPlan.Breaks(Break.Falls(GOBLIN_WARRIOR), null),
+        THE_CHIEF to FightPlan.Breaks(Break.Bloodied(group = true), Break.Falls(listOf(GOBLIN_WARRIOR), count = 2, group = true)),
+        THE_SECOND_GOBLIN to FightPlan.Breaks(Break.Falls(listOf(GOBLIN_WARRIOR)), null),
     ),
     listOf(FightPlan.Ending(listOf(THE_GOBLIN), 1)),
 )

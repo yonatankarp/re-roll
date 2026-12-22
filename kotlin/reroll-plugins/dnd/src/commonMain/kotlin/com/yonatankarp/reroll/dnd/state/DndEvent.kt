@@ -417,6 +417,15 @@ sealed interface DndEvent : SystemEvent {
     data object CombatEnded : DndEvent
 
     /**
+     * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of
+     * the order, the turn staying with whoever has it.
+     */
+    data class LeftFight(val actor: ActorId, val way: Way) : DndEvent {
+        /** How a monster gives up a fight. */
+        enum class Way { Fled, Surrendered }
+    }
+
+    /**
      * The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round, and that
      * creature has its whole turn to spend. What runs out with it is logged after it ([EffectRanOut], [EffectNarrowed]).
      */

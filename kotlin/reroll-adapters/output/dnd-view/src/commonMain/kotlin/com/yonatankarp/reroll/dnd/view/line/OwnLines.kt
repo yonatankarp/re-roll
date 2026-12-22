@@ -45,6 +45,10 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        is DndEvent.LeftFight -> when (event.way) {
+            DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
+            DndEvent.LeftFight.Way.Surrendered -> "${name(event.actor)} surrenders."
+        }
         // Told by the line of the level gained after it.
         is DndEvent.CharacterAdvanced -> null
         // A Reaction taken on its own to cast a spell says which it was.

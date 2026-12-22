@@ -7969,6 +7969,16 @@
                     "hp": 27
                 },
                 {
+                    "kind": "dnd5.5e:leftFight",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "way": "Fled"
+                },
+                {
+                    "kind": "dnd5.5e:leftFight",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "way": "Surrendered"
+                },
+                {
                     "kind": "runStarted",
                     "state": {
                         "dice": {

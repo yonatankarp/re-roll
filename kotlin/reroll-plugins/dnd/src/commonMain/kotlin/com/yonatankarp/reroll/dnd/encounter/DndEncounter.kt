@@ -91,9 +91,9 @@ class DndEncounter private constructor(
                 fielded.groupBy { it.monster.name }.filterValues { it.size > 1 }.keys
                     .forEach { add(Finding.NameFieldedTwice(it)) }
                 if (starts != null && starts < count) add(Finding.TooFewStarts(starts, count))
-                val fieldedOf = fielded.associate { it.monster to it.count }
+                val fieldedOf = fielded.groupBy { it.monster }.mapValues { (_, lines) -> lines.sumOf { it.count } }
                 fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Falls>()
-                    .filter { it.count > (fieldedOf[it.monster] ?: 0) }.map { it.monster }.distinct()
+                    .flatMap { falls -> falls.monsters.filter { falls.count > (fieldedOf[it] ?: 0) } }.distinct()
                     .forEach { add(Finding.FallsBeyondFielded(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)

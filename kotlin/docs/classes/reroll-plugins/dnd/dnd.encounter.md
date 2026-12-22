@@ -20,10 +20,9 @@ classDiagram
         +group: Boolean
     }
     class `Break.Falls` {
-        <<data>>
         +count: Int
         +group: Boolean
-        +monster: ContentId
+        +monsters: List#lt;ContentId#gt;
     }
     class `DndEncounter` {
         +battlemap: Battlemap?
