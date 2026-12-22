@@ -10021,16 +10021,25 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   against the same gold; a spell attack that consumes its components is told, not played (none in srd52); components
   bought for each target are told (astral-projection, create-undead, neither played). No save field, event, frame or
   view word is new: `GoldSpent` and its line "The party pays …" exist.
-- Tests: `MaterialComponentTest` (11, dnd plugin: offered with the worth, not a copper short, kept components gated
+- Tests: `MaterialComponentTest` (12, dnd plugin: offered with the worth, not a copper short, kept components gated
   too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
-  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a monster paying nothing);
+  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a weapon needing none, a monster
+  paying nothing);
   `SpellMaterialReadTest` (12, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
   played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
   chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
   components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
   (`ARENA_PURSE`) so their offers stand; `LoadedFightReplayTest`'s rearguard policy run (fixtures against shipped
   content, both with no gold) agrees again once the fixtures carry the components.
-- Mutation: MUTATION_DETAIL
+- Mutation: 28 mutants and a control (control passes). 25 killed by the two new test classes, one more
+  (`hasMaterialFor` of an action that casts no spell answering false) killed once the weapon test was added. Two
+  survive, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging): no spell cast free of a slot
+  has a costly component in srd52, so nothing can show them; they keep the same rule as a slotted cast.
+- Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
+  her first turn at the roadside, nor Chromatic Orb (50 GP) on the wizard's: `ShownFightChoicesTest` re-pinned
+  without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+- Full check (`check --rerun-tasks --continue`) on main 63065f2b with claude/dnd-lane3 and this change: 11415 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5092, dnd-files 1117, dnd-view 310).
 - Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
   to 128, normal 131 to 127, hard 129 to 126). Traced with the gate switched off (all three pins pass as before, so the
   gate alone moves them) against on: on 26, 130 and 147 the cleric pregen's first turn chose Bless with no gold, now

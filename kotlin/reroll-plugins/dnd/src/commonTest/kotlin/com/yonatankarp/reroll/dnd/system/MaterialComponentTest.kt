@@ -177,6 +177,20 @@ class MaterialComponentTest {
     }
 
     @Test
+    fun `a weapon needs no components however poor the party`() {
+        // Given
+        val fight = theClericKnowing(CURING_DIAMOND, Coins.None)
+        val cleric = fight.actors.getValue(ActorId.PLAYER)
+        val weapons = cleric.knownActions(JUDGE_RULEBOOK).filterNot { it.id.isSpell }
+
+        // When
+        val actual = weapons.isNotEmpty() && weapons.all { fight.hasMaterialFor(cleric, it) }
+
+        // Then
+        assertEquals(true, actual)
+    }
+
+    @Test
     fun `a monster needs no components and pays for none`() {
         // Given
         val fight = theClericKnowing(CURING_DIAMOND, Coins.None)

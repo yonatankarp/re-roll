@@ -34,6 +34,7 @@ classDiagram
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
+        +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
         +seen: Boolean
@@ -44,6 +45,11 @@ classDiagram
         Action
         BonusAction
         Reaction
+    }
+    class `Spell.Material` {
+        <<data>>
+        +consumes: Coins
+        +worth: Coins
     }
     class `Spell.Resolution` {
         <<sealed interface>>
@@ -332,6 +338,7 @@ classDiagram
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
+    `Spell` *-- `Spell.Material` : material
     `Spell` *-- `Spell.Resolution` : resolves
     `StorySpell` ..> `Spell` : id, level
 ```
