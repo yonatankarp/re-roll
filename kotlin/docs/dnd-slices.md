@@ -9714,9 +9714,10 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
-**#345: a feature for another creature, and Action Surge's action not the Magic action (2026-12-22).** From #345 (queue #238), found by the PHB class review. dnd-files `ReachFile.kt`,
+**#345: a feature for another creature, Action Surge's action not the Magic action, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. dnd-files `ReachFile.kt`,
 `ActivationFile.kt`; the D&D plugin's `Feature.kt` (`Reach.Ally.notSelf`, `Activation.magic`, both defaulted),
-`FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`, `Reading.kt`; srd52
+`FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`, `Reading.kt`, `ClassSpells.kt` (a comment); srd52
 `features/bard.yaml`, `core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`, `ranger.yaml`. No engine, kernel,
 content-yaml, view, save or importer change.
 - Another creature (SRD 5.2.1 Bardic Inspiration "another creature within 60 feet", Divine Spark "another creature you
@@ -9745,6 +9746,14 @@ content-yaml, view, save or importer change.
   Points, Land's Aid, Nature's Sanctuary (its four variants) and Abjure Foes. `shortcut:` a book feature that is a Magic
   action but costs `action` stays usable with Action Surge's action (stronger than printed) until the books session
   writes `magic` on it; magic items used with the Magic action have no action of their own yet.
+- Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
+  Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
+  feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
+  spell learned at another class's level (multiclass, already in `InnateSorceryRollsTest`), a species' spell (now tested: the
+  infernal tiefling's Fire Bolt) and a feat's spell are not raised. Magic Initiate's spells are not learned by the rules
+  at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
+  restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
+  than printed), in `ClassSpells.kt`.
 - Tests: dnd-files `FeatureAnotherAndMagicTest` (4): `notSelf` read on one ally, absent or false keeps the user, told
   on Bloodied allies and a foe, `magic` read as the action marked. `FeatureActivationsTest`'s seen activations carry
   `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine Spark as the Magic action and its heal `notSelf`,
@@ -9755,21 +9764,22 @@ content-yaml, view, save or importer change.
   action spell nor spark; a wizard 1 / fighter 2 reads a Spell Scroll with its own action, not with Action Surge's.
   `FreeCastSurgedTest` (2, a made-up class): Magic Missile cast without a slot with the user's own action, not with
   Action Surge's.
-  Moved:
+  `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. Moved:
   `ChannelDivinityOfferTest`, `SparkOfferTest` (no spark on the cleric itself), `DivineSparkTest` (the full-health case
   on an ally), `DiscipleOfLifeTest` (Divine Spark on the hurt ally), `PartyChannelDivinityTest` ("hurt itself at 4"
   now sparks the goblin, as it can't spark itself).
-- Mutation (`<scratchpad>/s345-impl/mutants.py`, `run.py`, `mutants.log`): 29 planted (two more with Innate Sorcery), each run alone, kills counted in
+- Mutation (`<scratchpad>/s345-impl/mutants.py`, `run.py`, `mutants.log`): 31 planted, each run alone, kills counted in
   the slice's classes (`AllyReachNotSelfTest`, `ActionSurgeNoMagicTest`, `FreeCastSurgedTest`, `ChannelDivinityOfferTest`,
   `SparkOfferTest`, `PartyChannelDivinityTest`, `FeatureUseOfferedTest`, `FeatureAnotherAndMagicTest`, `FeaturesTest`,
-  `FeatureActivationsTest` and the rest named in `run.py`), a control passing in each
+  `FeatureActivationsTest`, `InnateSorceryOriginSpellsTest`, `InnateSorceryRollsTest` and the rest named in `run.py`), a control passing in each
   round: the `notSelf` filter dropped, inverted, always or only for the user; the Magic bar dropped, on every action
   feature, always, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action Surge twice a turn; the
   bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts, and put on Bonus Action
   spells; the reader's `notSelf` never read, dropped from the ally, never or always told elsewhere; `magic` never set,
   set only when every part is, the token not marked, `action` marked; srd52 Divine Spark's `notSelf` dropped, Divine
-  Spark's and Preserve Life's `magic` put back to `action`; Bardic Inspiration's `notSelf` dropped.
-  28 killed. Round 1 left the user always left out, the bar on every action feature and the free-cast bar: the
+  Spark's and Preserve Life's `magic` put back to `action`; Bardic Inspiration's `notSelf` dropped; Innate Sorcery's class spells made every spell, or the class's plus the species'.
+  30 killed. Round 1 left the user always left out, the bar on every action feature and the free-cast bar: the
   made-up heals of `AllyReachNotSelfTest` and `FreeCastSurgedTest` were added for them and kill them. One is
   equivalent today: Bardic Inspiration's `notSelf` dropped, as its effect (`inspired`) is not played, so its activation
   is told whole; the key is written for when it plays.

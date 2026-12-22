@@ -116,6 +116,22 @@ fun sorcererThenWizard() = buildOf(
     ),
 )
 
+/**
+ * The same sorcerer as a tiefling of the infernal legacy: Fire Bolt comes from its legacy, Ray of Frost and Magic
+ * Missile from its sorcerer level.
+ */
+fun infernalSorcerer() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, lineage(INFERNAL_LEGACY), skills(Arcana, Insight), spells(RAY_OF_FROST), spells(MAGIC_MISSILE))),
+    species = TIEFLING,
+)
+
+/** The wizard pregen's first level, then two Fighter levels, defending and mastering the dagger, the shortbow and the longsword. */
+fun wizardThenFighter() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(wizardFirstLevel, level(FIGHTER, feats(DEFENSE), weaponMastery("dagger", "shortbow", "longsword")), level(FIGHTER)),
+)
+
 /** The wizard pregen's first level, then a level taken in the Sorcerer, learning Fire Bolt as a sorcerer. */
 fun wizardThenSorcerer() = buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(SORCERER, spells(FIRE_BOLT))))
 
