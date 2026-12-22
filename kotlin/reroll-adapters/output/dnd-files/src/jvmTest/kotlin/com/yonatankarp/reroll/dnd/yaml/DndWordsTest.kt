@@ -201,9 +201,9 @@ class DndWordsTest {
     }
 
     @Test
-    fun `a stat block's size outside the sizes is refused with every size named, those the rules play first`() {
+    fun `a stat block's size outside the sizes is refused with every size named, smallest first`() {
         // Given
-        val expected = DndWords.sizes.slice(1..3) + DndWords.sizes.first() + DndWords.sizes.drop(4)
+        val expected = DndWords.sizes
 
         // When
         val actual = namedBy(toldOfAMonsterWith("size: colossal"))

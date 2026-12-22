@@ -1,0 +1,2 @@
+- { id: srd52:class/wizard, name: Wizard, hitDie: d6, primaryAbilities: [int], savingThrows: [int], weapons: [simple], armor: [], levels: [{ level: 1 }] }
+- { id: srd52:class/cleric, name: Cleric, hitDie: d8, primaryAbilities: [wis], savingThrows: [wis], weapons: [simple], armor: [], levels: [{ level: 1 }] }

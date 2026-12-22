@@ -62,7 +62,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * A check of a scene is made by the player's character, which must have been chosen; one against a dungeon feature
-     * is the check the feature asks.
+     * is the check the feature asks. A check made with a tool the character does not carry fails outright, with no roll
+     * and nothing for the story to make of the failure, since it could not even be tried: it only says the tool is missing.
      */
     override fun decideCheck(
         asked: DndCheck,
@@ -71,7 +72,11 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice)
+        val tool = rulebook.toolFor(asked)
+        if (tool != null && player.inventory.items.none { rulebook.sameTool(it, tool) }) {
+            return CheckResult(FAILURE, listOf(Occurrence.Own(DndEvent.ToolMissing(player.id, tool))))
+        }
+        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice, tool = tool)
         if (rolled.report.success) return CheckResult(SUCCESS, rolled.events)
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
@@ -211,7 +216,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
-     * hindered, and Initiative kept rather than swapped. After a find it puts on what
+     * hindered, and Initiative kept rather than swapped. An orb is cast of the type its target takes the most from
+     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -230,6 +236,8 @@ class DndSystem(private val rulebook: Rulebook) :
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
+            is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
+            is ChooseLeap -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -240,7 +248,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
-     * offered), a missed attack, swapping Initiative, the hero's sheet,
+     * offered), an orb's type and where it leaps, a missed attack, swapping Initiative, the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
      * pick first: those stay the player's.
@@ -252,7 +260,7 @@ class DndSystem(private val rulebook: Rulebook) :
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
         -> true
     }
 

@@ -42,7 +42,7 @@ internal class Feats(private val shelf: Shelf) {
             else -> return null
         }
         val choices = originChoices(entry.questions, shelf, this, entry.id) ?: return null
-        return Feat(Feat.Id(entry.id), grant, choices, entry.teachesSpells)
+        return Feat(Feat.Id(entry.id), grant, choices, entry.teachesSpells, entry.abilityIncrease, entry.requires)
     }
 
     // Two-Weapon Fighting's own feature, which the rules play from the feat's name.

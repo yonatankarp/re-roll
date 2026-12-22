@@ -13,6 +13,8 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Chromatic Orb in the wizard pregen's hands, as its only levelled spell: a ranged spell attack at +5 against a goblin
@@ -42,8 +44,20 @@ fun orbRolled(target: ActorId, natural: Int, critical: Boolean = false): Occurre
 fun orbDamaged(target: ActorId, amount: Int, critical: Boolean = false, type: DamageType = DamageType.Acid): Occurrence<DndEvent> =
     Occurrence.Own(DndEvent.Damaged(target, amount, critical = critical, massive = false, type = type))
 
-/** The attack rolls and damage of the player casting [cast] on dice showing [faces], in the order they came. */
-fun DndState.orbed(cast: DndFrame, vararg faces: Int): List<Occurrence<DndEvent>> =
-    played(cast, *faces).events.filter {
+/** The orb's type and leap answered as the policy answers them, and nothing else. */
+val BY_POLICY: (Decision<DndFrame, DndResume>, DndState) -> Option.Id? = { asked, state ->
+    if (asked.resume is ChooseOrbType || asked.resume is ChooseLeap) ARENA_RULES.policy(asked, state, noDice()) else null
+}
+
+/**
+ * The attack rolls and damage of the player casting [cast] on dice showing [faces], in the order they came, its type and
+ * leaps picked by [answering], by default as the policy picks them.
+ */
+fun DndState.orbed(
+    cast: DndFrame,
+    vararg faces: Int,
+    answering: (Decision<DndFrame, DndResume>, DndState) -> Option.Id? = BY_POLICY,
+): List<Occurrence<DndEvent>> =
+    played(cast, *faces, answering = answering).events.filter {
         it is Occurrence.Own && (it.event is DndEvent.RollReported || it.event is DndEvent.Damaged)
     }

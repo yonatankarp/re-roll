@@ -128,6 +128,10 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
 /** What its damage formulas read: its stat block's numbers, or its character's. */
 fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBlock(rulebook).stats()
 
+/** [this] creature's own spell save DC for [spell], a lineage's spell's with the ability chosen for it; for none, its [numbers]'. */
+internal fun Actor.ownSpellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int =
+    spell?.let { character(rulebook)?.spellSaveDcFor(it) } ?: numbers(rulebook).spellSaveDc
+
 /**
  * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
  * for it, or its Multiattack's count of it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the

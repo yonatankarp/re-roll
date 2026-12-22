@@ -49,11 +49,10 @@ class ImportCommandLineTest {
     fun `a command not ported yet is refused with exit 2`() {
         // Given
         val told = StringBuilder()
-        val expected = listOf(2, 2) to "world is not ported yet.\neval is not ported yet.\n"
+        val expected = 2 to "world is not ported yet.\n"
 
         // When
-        val commandLine = ImportCommandLine(StringBuilder(), told)
-        val actual = listOf("world", "eval").map { commandLine.run(listOf(it)) } to told.toString()
+        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("world")) to told.toString()
 
         // Then
         assertEquals(expected, actual)

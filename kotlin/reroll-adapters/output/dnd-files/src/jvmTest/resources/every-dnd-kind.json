@@ -3070,6 +3070,84 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:attackRoll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "slot": 1,
+                        "type": "Fire"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "None",
+                        "withoutModifier": false,
+                        "slot": 1,
+                        "type": "Fire"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:leap",
+                        "attacker": "player",
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
+                        },
+                        "from": "rearguard:goblin-warrior-1",
+                        "slot": 1,
+                        "leapt": [
+                            "ally"
+                        ],
+                        "type": "Fire"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "slot": 1,
+                        "type": "Fire"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyMiss",
+                        "attacker": "player",
+                        "action": {
+                            "is": "cast",
+                            "spell": "srd52:spell/guiding-bolt"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "slot": 1,
+                        "type": "Fire"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6254,6 +6332,111 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-44",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "slot": 1,
+                                "type": "Cold"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-45",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseOrbType",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "slot": 1,
+                                "types": [
+                                    "Acid",
+                                    "Bludgeoning",
+                                    "Cold",
+                                    "Fire",
+                                    "Force",
+                                    "Lightning",
+                                    "Necrotic",
+                                    "Piercing",
+                                    "Poison",
+                                    "Psychic",
+                                    "Radiant",
+                                    "Slashing",
+                                    "Thunder"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-46",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseLeap",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "slot": 1,
+                                "leapt": [
+                                    "rearguard:goblin-warrior-1"
+                                ],
+                                "type": "Poison",
+                                "candidates": [
+                                    "ally",
+                                    "player"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7409,6 +7592,11 @@
                     "kind": "dnd5.5e:optionGranted",
                     "actor": "player",
                     "option": "test:supernatural-gift/blessing-of-health"
+                },
+                {
+                    "kind": "dnd5.5e:toolMissing",
+                    "actor": "player",
+                    "tool": "srd52:item/thieves-tools"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

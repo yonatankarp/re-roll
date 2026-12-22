@@ -59,7 +59,7 @@ npm run format:check
 ```
 
 - `npm run check-pack` checks every plugin's content.
-- `npm run import` turns your saved book pages into plugins under `books/`. Its subcommands are `parse`, `library`, `extract`, `split`, `draft` and `approve`, and section 11 of the design doc explains them.
+- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"` from `kotlin/`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval` and `webp`. Section 11 of the design doc explains them and names the steps that still run in the TypeScript (`parse` of the kinds slice 20 ports, `npm run import:world`).
 - `npm run narrate -- <adventure>` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
 
 ### Making a store
