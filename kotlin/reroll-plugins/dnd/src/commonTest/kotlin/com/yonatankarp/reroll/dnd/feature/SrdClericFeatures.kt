@@ -71,7 +71,7 @@ val CHANNEL_DIVINITY = Feature(
         mapOf(Rest.Short to Feature.Uses.Recharge.One, Rest.Long to Feature.Uses.Recharge.All),
     ),
     listOf(
-        divineSpark(Feature.Activation.Effect.Heal(DIVINE_SPARK), "Divine Spark", Feature.Activation.Reach.Ally(30)),
+        divineSpark(Feature.Activation.Effect.Heal(DIVINE_SPARK), "Divine Spark", Feature.Activation.Reach.Ally(30, notSelf = true)),
         sparkAtAFoe(DamageType.Radiant, "Divine Spark, Radiant"),
         sparkAtAFoe(DamageType.Necrotic, "Divine Spark, Necrotic"),
     ),

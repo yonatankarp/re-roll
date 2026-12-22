@@ -68,7 +68,10 @@ private val ITSELF: Reads<Aim> = Keys.map {
 private val CREATURES: Reads<Aim> = Keys.map {
     val count = required("creatures", Values.whole(least = 1))
     val feet = required("range", SPELL_RANGE)
-    val side = required("side", Values.oneOf(SIDES, setOf("any")))
+    val sideWritten = required("side", Values.oneOf(SIDES, setOf("any")))
+    // "Another creature": the caster's own side without the caster.
+    val notSelf = optional("notSelf", Values.trueOrFalse) == true
+    val side = if (notSelf && sideWritten == Spell.Side.Allies) Spell.Side.OtherAllies else sideWritten
     // Kept near the first only foes the caster picks, as Chain Lightning's bolts; near each other, as Cause Fear's.
     val near = optional("within", Values.whole(least = TOUCH))
     val eachOther = optional("withinEachOther", Values.whole(least = TOUCH))

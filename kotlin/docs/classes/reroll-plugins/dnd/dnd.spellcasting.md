@@ -247,6 +247,7 @@ classDiagram
         <<enum>>
         Foes
         Allies
+        OtherAllies
         Itself
     }
     class `Spell.Targets` {
