@@ -24,10 +24,10 @@
     - name: Shortbow
       activation:
         cost: [action]
-        targeting: { creatures: 1, range: 80, side: enemy }
+        targeting: { creatures: 1, range: 320, side: enemy }
         resolution:
           kind: attack
-          attack: { type: weapon, flatBonus: 4 }
+          attack: { type: weapon, flatBonus: 4, normalRange: 80 }
           damage:
             [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: piercing }]
 - id: "srd52:monster/goblin-boss"
@@ -57,10 +57,10 @@
     - name: Shortbow
       activation:
         cost: [action]
-        targeting: { creatures: 1, range: 80, side: enemy }
+        targeting: { creatures: 1, range: 320, side: enemy }
         resolution:
           kind: attack
-          attack: { type: weapon, flatBonus: 4 }
+          attack: { type: weapon, flatBonus: 4, normalRange: 80 }
           damage:
             [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: piercing }]
     - name: Redirect Attack
@@ -117,10 +117,10 @@
     - name: Shortbow
       activation:
         cost: [action]
-        targeting: { creatures: 1, range: 80, side: enemy }
+        targeting: { creatures: 1, range: 320, side: enemy }
         resolution:
           kind: attack
-          attack: { type: weapon, flatBonus: 5 }
+          attack: { type: weapon, flatBonus: 5, normalRange: 80 }
           damage:
             [{ amount: { dice: 1d6, bonus: { base: 3 } }, type: piercing }]
 - id: "srd52:monster/zombie"
@@ -193,6 +193,8 @@
               - kind: applyCondition
                 condition: paralyzed
                 duration: { until: itsNextTurnEnd }
+  # The SRD 5.2.1 Multiattack sentence, so the Multiattack makes two Bites and the Claw is made alone.
+  text: "Actions Multiattack. The ghoul makes two Bite attacks."
 - id: "srd52:monster/awakened-tree"
   name: Awakened Tree
   size: huge

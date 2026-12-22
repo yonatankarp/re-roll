@@ -1,0 +1,20 @@
+sourceHash: 61da4bdf5d6b75899c361a0aabae6841
+status: textOnly
+notes:
+  - "mechanics rejected after 3 attempts: : The effect cure can't be encoded
+    yet."
+entry:
+  id: ember-spells:spell/glare-shot
+  name: Glare Shot
+  level: 1
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 60 feet
+  components: V, S
+  duration: instantaneous
+  text: Make a ranged spell attack, dealing 1d8 Radiant damage on a hit. On a
+    miss, the target is no longer Blinded.
+  automation: text

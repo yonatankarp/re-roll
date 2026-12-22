@@ -798,7 +798,7 @@ text: >-
   Traits
 
   Keen Ward (Wolf Form Only). Attack rolls against the ember wolf have
-  Disadvantage. If the ember wolf makes an attack roll, this trait is suppressed
+  Disadvantage. If the ember wolf makes an attack roll, the ward is suppressed
   until the end of its next turn.
 
   Actions
@@ -1229,7 +1229,7 @@ text: >-
 
   Song (1/Day). Wisdom Saving Throw: DC 12, each creature in a 30-foot Emanation
   originating from the ember satyr. Failure: The target is subjected to the
-  song's effect:
+  tune's effect:
 
   Charming. The target has the Charmed condition for 1 minute.
 

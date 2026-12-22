@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.plugin
 
+import com.yonatankarp.reroll.kernel.plugin.Distribution
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.kernel.plugin.SystemRequirement
@@ -9,12 +10,12 @@ import com.yonatankarp.reroll.kernel.version.Version
 private val SHARED_KEYS = listOf("id", "version", "sdk", "requires", "distribution", "edition", "attribution", "kind")
 private val SYSTEM_KEYS = SHARED_KEYS + listOf("system", "precedence")
 private val REQUIREMENT_KEYS = listOf("plugin", "version")
-private val DISTRIBUTIONS = listOf("shipped", "private")
+private val DISTRIBUTIONS = Distribution.entries.map { it.word }
 
 /**
  * Reads one manifest, keeping every flaw. The kind is read first, since it says which keys a manifest may have;
- * then each key in a fixed order, then the keys no manifest has. `distribution` and `edition` are checked and not kept:
- * nothing reads them yet. `attribution` is kept, for About, and null when it is not written. `precedence` is kept as
+ * then each key in a fixed order, then the keys no manifest has. `distribution` is kept. `edition` is checked and not
+ * kept: nothing reads it yet. `attribution` is kept, for About, and null when it is not written. `precedence` is kept as
  * written, in order and with any plugin named twice, and null when it is not written.
  */
 internal class ManifestReader {
@@ -29,7 +30,8 @@ internal class ManifestReader {
         val version = parsed("version", map["version"], Version::parse, Problem.NotVersion)
         val sdk = parsed("sdk", map["sdk"], CaretRange::parse, Problem.NotCaretRange)
         val requires = requirements(map["requires"])
-        if (map["distribution"]?.text() !in DISTRIBUTIONS) {
+        val distribution = Distribution.entries.firstOrNull { it.word == map["distribution"]?.text() }
+        if (distribution == null) {
             flaws += Flaw("distribution", Problem.NotOneOf(DISTRIBUTIONS))
         }
         map["edition"]?.let { text("edition", it) }
@@ -37,16 +39,19 @@ internal class ManifestReader {
         return when (kind) {
             Kind.World -> {
                 unknownKeys("", map, SHARED_KEYS)
-                if (id == null || version == null || sdk == null || flaws.isNotEmpty()) refused()
-                else ManifestRead.World(id)
+                if (id == null || version == null || sdk == null || distribution == null || flaws.isNotEmpty()) refused()
+                else ManifestRead.World(id, distribution)
             }
             Kind.Rules, Kind.Adventure -> {
                 val system = parsed("system", map["system"], SystemRequirement::parse, Problem.NotSystemRequirement)
                 val precedence = map["precedence"]?.let(::precedence)
                 unknownKeys("", map, SYSTEM_KEYS)
                 if (id == null || version == null || sdk == null || system == null) refused()
-                else if (flaws.isNotEmpty()) refused()
-                else ManifestRead.Written(kind, PluginManifest(id, version, sdk, system, requires), precedence, attribution)
+                else if (distribution == null || flaws.isNotEmpty()) refused()
+                else {
+                    val manifest = PluginManifest(id, version, sdk, system, requires, distribution)
+                    ManifestRead.Written(kind, manifest, precedence, attribution)
+                }
             }
         }
     }

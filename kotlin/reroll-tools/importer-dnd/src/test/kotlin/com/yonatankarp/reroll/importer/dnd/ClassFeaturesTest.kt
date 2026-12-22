@@ -180,6 +180,9 @@ class ClassFeaturesTest {
             "druid-circle-of-soot-soot-sight",
             "druid-circle-of-soot-soot-step",
             "druid-circle-of-soot-soot-storm",
+            "monk-way-of-cinders-cinder-step",
+            "monk-way-of-cinders-cinder-fist",
+            "monk-way-of-cinders-cinder-calm",
         )
         val expected = ClassesPage.expected("ember-options", "features", slugs)
 
@@ -260,7 +263,7 @@ class ClassFeaturesTest {
     }
 
     @Test
-    fun `each entry prints into its draft as the oracle's does, a list offered at several levels referred back to`() {
+    fun `each entry prints into its draft as recorded, a list offered at several levels referred back to`() {
         // Given
         val reads = ClassesPage.PAGES.flatMap { page -> ClassesPage.PARSERS.map { page to it } }
         val expected = reads.map { (page, parser) -> ClassesPage.expectedYaml(page, parser) }

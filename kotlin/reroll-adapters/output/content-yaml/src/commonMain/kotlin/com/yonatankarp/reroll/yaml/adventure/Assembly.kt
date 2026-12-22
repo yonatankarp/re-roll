@@ -266,8 +266,10 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             val thresholds = clock.thresholds.map { (value, effects) ->
                 Clock.Threshold(value, effects(effects, StoryFile.Factions))
             }
-            Clock(clock.id, maxOf(clock.max, thresholds.maxOfOrNull { it.value } ?: 0), thresholds)
+            Clock(clock.id, maxOf(clock.max, thresholds.maxOfOrNull { it.value } ?: 0), thresholds, clock.label)
         },
+        draft.name,
+        draft.goal,
     )
 
     private fun variant(draft: VariantDraft): Variant<E> = Variant(

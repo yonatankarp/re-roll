@@ -43,6 +43,10 @@ class HitConditionReadTest {
                 "{ kind: applyCondition, condition: poisoned, duration: { until: yourNextTurnEnd }, endsOnDamage: true }" to
                     listOf(NotPlayedYet("activation.resolution.onHit.0.endsOnDamage", "endsOnDamage"))
                 ),
+            "kept off by immunity to another condition it is told" to (
+                "{ kind: applyCondition, condition: unconscious, duration: { until: yourNextTurnEnd }, immuneWith: poisoned }" to
+                    listOf(NotPlayedYet("activation.resolution.onHit.0.immuneWith", "immuneWith"))
+                ),
         )
         val expected = rows.mapValues { (_, row) -> Triple(row.second, true, null) }
 

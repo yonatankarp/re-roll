@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
@@ -69,7 +70,7 @@ fun CreationStep(
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Heading(creation.heading, Modifier.weight(1f))
-            BookButton(UNDO, onUndo, look = ButtonLook.Text, enabled = undoable, description = UNDO_SAID, glyph = Glyph.Undo)
+            BookButton(UNDO, onUndo, look = ButtonLook.Text, enabled = undoable, description = UNDO_SAID, glyph = Glyph.Undo, command = FrameShortcut.Undo)
         }
         creation.intro?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         // A name typed and not yet given is given before the way on, so pressing it never loses the name.

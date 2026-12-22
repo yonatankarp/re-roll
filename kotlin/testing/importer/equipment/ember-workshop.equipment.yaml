@@ -1,0 +1,47 @@
+id: ember-workshop:item/glassblower-s-tools
+name: Glassblower’s Tools
+type: tool
+ability: wis
+text: |-
+  Ability: Wisdom and Intelligence.
+  Weight: 3/4 lb.
+  Glassblowing
+  Blow a bubble.
+weightLb: 0.75
+---
+id: ember-workshop:item/bellows-kit
+name: Bellows Kit
+type: tool
+text: Pump it.
+costCp: 300
+---
+id: ember-workshop:item/ember-skiff
+name: Ember Skiff
+type: gear
+category: vehicle
+costCp: 30000
+text: "Speed: 3 mph"
+---
+id: ember-workshop:item/coal-orb
+name: Coal Orb
+type: gear
+category: focus
+costCp: 1000
+---
+id: ember-workshop:item/ash-sprig
+name: Ash Sprig (held)
+type: gear
+category: focus
+costCp: 100
+---
+id: ember-workshop:item/ember-pack
+name: Ember Pack
+type: gear
+category: pack
+costCp: 200
+---
+id: ember-workshop:item/kiln-pack-small
+name: Kiln Pack, Small
+type: gear
+category: adventuring
+costCp: 300

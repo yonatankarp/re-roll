@@ -77,15 +77,15 @@
     }
   },
   {
-    "slug": "shadow-touched",
+    "slug": "soot-touched",
     "notes": [],
     "entry": {
-      "id": "ember-origins:feat/shadow-touched",
-      "name": "Shadow Touched",
+      "id": "ember-origins:feat/soot-touched",
+      "name": "Soot Touched",
       "category": "darkGift",
       "text": "Dark Gift Feat\nA gift from the dark.",
       "grants": [
-        "ember-origins:feature/feat-shadow-touched"
+        "ember-origins:feature/feat-soot-touched"
       ]
     }
   },

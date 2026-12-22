@@ -10,7 +10,7 @@ internal class BookFeature(
     val headingId: String,
     val name: String,
     val text: String,
-    val level: Int?,
+    val level: Double?,
     val subclass: String,
     val optionOf: String? = null,
 )
@@ -68,7 +68,7 @@ private fun chapterFeatures(html: String, name: String, headings: List<BookHeadi
             heading.id,
             featureName,
             blockText(bodyOf(html, headings, heading, isBoundary)),
-            level?.toInt(),
+            level?.toDouble(),
             subclass,
             options.takeIf { it.isNotEmpty() && section == "base" },
         )
@@ -96,6 +96,14 @@ private fun asHandbookHeadings(headings: List<BookHeading>, chapter: List<BookHe
 }
 
 private val leadingThe = JsRegex("^The ")
+private val spellLevelLabel = JsRegex("""Level \d $""")
+
+// "Level 1 Hexweaver Spells", or "Cantrips (Level 0 Hexweaver Spells)": the class's name read as text, whatever it holds.
+private fun isSpellCaption(caption: String, name: String): Boolean {
+    val label = caption.removeSuffix(")")
+    val spells = "$name Spells"
+    return label.endsWith(spells) && spellLevelLabel.test(label.dropLast(spells.length))
+}
 
 /** The classes a page prints as chapters, each with its core traits and level table. */
 internal fun classChapters(html: String): List<ClassChapter> {
@@ -112,13 +120,12 @@ internal fun classChapters(html: String): List<ClassChapter> {
         val traits = linkedMapOf<String, String>()
         rowsOf(core).forEach { row -> traits[plainText(row.getOrElse(0) { "" })] = plainText(row.getOrElse(1) { "" }) }
         // Only a class with a chapter of its own lists its spells: an earlier book's spells cannot name it.
-        val spellCaption = JsRegex("""Level \d $name Spells\)?$""")
         val chapter = chapterFeatures(html, name, page, headingsUnder(page, heading))
         ClassChapter(
             name,
             traits,
             levelTable,
-            if (own) tables.filter { spellCaption.test(captionOf(it)) } else emptyList(),
+            if (own) tables.filter { isSpellCaption(captionOf(it), name) } else emptyList(),
             chapter.features,
             chapter.subclassFeatures,
         )

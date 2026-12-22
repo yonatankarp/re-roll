@@ -121,20 +121,20 @@ internal fun refusal(build: () -> Unit): String? = try {
 
 internal fun clue(scene: String, text: String) = Clue(sceneId(scene), text)
 
-internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList(), null)
+internal fun npcAt(id: String, attitude: Int) = Npc(npcId(id), attitude, emptyList(), null, name = "Someone", pronouns = "they/them", motive = "To get by.")
 
-internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId), null)
+internal fun npc(id: String, vararg knows: String) = Npc(npcId(id), 0, knows.map(::secretId), null, name = "Someone", pronouns = "they/them", motive = "To get by.")
 
 /** A clock of three steps, with a threshold at each of the first steps for the effects given. */
 internal fun clock(id: String, vararg thresholds: Effects<Nothing>) =
-    Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> Clock.Threshold(index + 1, effects) })
+    Clock(clockId(id), 3, thresholds.mapIndexed { index, effects -> Clock.Threshold(index + 1, effects) }, label = "A count")
 
 internal fun <E : SystemEffect> faction(id: String, vararg clocks: Clock<E>) =
-    Faction(Faction.Id(slug(id)), clocks.toList())
+    Faction(Faction.Id(slug(id)), clocks.toList(), name = "A side", goal = "To have its way.")
 
 /** A secret with a clue in each of these scenes. */
 internal fun secret(id: String, vararg clueScenes: String) =
-    Secret(secretId(id), clueScenes.map { Clue(sceneId(it), "A clue to the $id") })
+    Secret(secretId(id), clueScenes.map { Clue(sceneId(it), "A clue to the $id") }, truth = "What is so.")
 
 internal fun variantId(text: String) = Variant.Id(slug(text))
 

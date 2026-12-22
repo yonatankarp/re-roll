@@ -174,4 +174,20 @@ class SpellAfflictionReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a condition kept off by immunity to another plays beside it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Poisoned, Condition.Unconscious), immuneWith = mapOf(Condition.Unconscious to Condition.Poisoned),
+        )
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", immuneWith: poisoned")}")
+            .let { it.notPlayed.drop(2) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

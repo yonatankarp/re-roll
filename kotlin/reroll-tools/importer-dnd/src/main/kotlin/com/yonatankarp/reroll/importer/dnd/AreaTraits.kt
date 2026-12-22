@@ -182,7 +182,7 @@ internal fun areaTrait(label: String, text: String, left: MutableList<String>): 
 
 private val speedStopped = JsRegex("""\bWhile [^.]+? in this way, its Speed is reduced to 0\b""")
 
-// "While the creature is Charmed in this way, its Speed is reduced to 0": no walking while the condition lasts.
+// A Speed of 0 while the condition lasts: no walking until it ends.
 private fun speedless(effects: List<Value>, text: String): List<Value> {
     if (!speedStopped.test(text)) return effects
     val held = effects.firstOrNull { it.kind == "applyCondition" } as? Value.Mapping ?: return effects
@@ -214,15 +214,15 @@ private val explosiveCore = JsRegex(
     """^When [^.]+? is subjected to (\w+) damage, each creature in an? (\d+)-foot Emanation originating from [^.]+? takes \d+ \((\d+d\d+)\) (\w+) damage\.$""",
 )
 private val violence = JsRegex(
-    """^At the end of each of [^.]+? turns, each creature( of [^.]+? choice)? in an? (\d+)-foot Emanation originating from [^.]+? suffers the following effect\.\s*(.*)$""",
+    """^At the end of each of [^.]+? turns, each creature( of [^.]+? choice)? in an? (\d+)-foot Emanation originating from [^.]+? suffers\b[^.]*?\beffect\.\s*(.*)$""",
     "s",
 )
 private val forcedAttack = JsRegex(
-    """\s*Failure: The target takes a Reaction to make a melee attack roll against a creature within reach\. If no creature is within reach, the target takes \d+ \((\d+d\d+)\) (\w+) damage\.$""",
+    """\s*Failure: [^.]+ takes a Reaction to make a melee attack\b[^.]*\. If no creature is within reach, [^.]+ takes \d+ \((\d+d\d+)\) (\w+) damage\.$""",
 )
 private val violenceSave = JsRegex("""^(\w+) Saving Throw: DC (\d+)\.""")
 private val misty = JsRegex(
-    """^While [^.]+? is in fog or mist, it has the (\w+) condition\. [^.]+? has the (\w+) condition while it is outside an area of fog or mist\.$""",
+    """^While [^.]+? is in fog or mist, it has the (\w+) condition\. [^.]+? has the (\w+) condition while it is outside\b[^.]*? fog or mist\.$""",
 )
 
 private fun conditionsOf(list: String): List<Value> =

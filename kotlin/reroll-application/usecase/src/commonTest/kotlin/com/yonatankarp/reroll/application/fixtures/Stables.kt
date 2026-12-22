@@ -32,7 +32,7 @@ internal const val THE_CRATES = "Crates hide under the straw."
 internal const val THE_BRIDLE = "A bridle hangs where no horse is."
 
 private fun secret(id: String, vararg clues: Pair<String, String>) =
-    Secret(Secret.Id(slug(id)), clues.map { (scene, text) -> Clue(sceneId(scene), text) })
+    Secret(Secret.Id(slug(id)), clues.map { (scene, text) -> Clue(sceneId(scene), text) }, truth = "What is so.")
 
 /** A way on from a scene, labelled [label], that brings about [effects] in their order. */
 private fun way(label: String, vararg effects: StoryEffect<Nothing>): Choice<Nothing, HasLuck, D6Check> =
@@ -45,6 +45,7 @@ private fun scene(id: String, text: String, vararg ways: Choice<Nothing, HasLuck
 private val stablehand = Npc(
     Npc.Id(slug("stablehand")), 0, listOf(Secret.Id(slug("smuggling")), Secret.Id(slug("missing-horse"))),
     requireNotNull(ContentId.parse("d6-base:foe/ghost")),
+    name = "Someone", pronouns = "they/them", motive = "To get by.",
 )
 
 /** The ledger and the loft's crates are clues of the smuggling, the empty stall and the bridle of the missing horse. */

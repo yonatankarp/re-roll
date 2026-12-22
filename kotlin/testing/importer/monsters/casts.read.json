@@ -202,13 +202,13 @@
   "a kind no creature type names": {
     "actions": [],
     "notes": [
-      "partial: Beast Bond: left out, limited to a kind no creature type names"
+      "partial: Kin Bond: left out, limited to a kind no creature type names"
     ]
   },
   "a self only limit is kept": {
     "actions": [
       {
-        "name": "Beast Bond",
+        "name": "Kin Bond",
         "activation": {
           "cost": [
             "action"

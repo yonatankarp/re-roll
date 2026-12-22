@@ -1,0 +1,20 @@
+sourceHash: 4524cfd33125f53c55002fad0701fa0f
+status: textOnly
+notes:
+  - "mechanics rejected after 3 attempts: : The con saving throw doesn't appear
+    in the spell's text."
+entry:
+  id: ember-spells:spell/wrong-save
+  name: Wrong Save
+  level: 2
+  school: evocation
+  classes:
+    - fixture:class/wizard
+  castingTime: Action
+  ritual: false
+  range: 90 feet
+  components: V, S
+  duration: instantaneous
+  text: A creature makes a Dexterity saving throw, taking 2d6 Fire damage on a
+    failed save.
+  automation: text

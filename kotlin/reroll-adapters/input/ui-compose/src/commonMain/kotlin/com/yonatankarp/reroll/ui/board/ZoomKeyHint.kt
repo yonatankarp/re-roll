@@ -12,12 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.yonatankarp.reroll.ui.look.Keycap
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /** The board's zoom keys on a slip of vellum under the board: "[[] []] zoom [F] fit", read out as one sentence. */
 @Composable
 fun ZoomKeyHint(modifier: Modifier = Modifier) {
+    if (LocalKeyNames.current == null) return
     Row(
         modifier.clearAndSetSemantics { contentDescription = ZOOM_KEYS }
             .background(Palette.vellum, MaterialTheme.shapes.small)

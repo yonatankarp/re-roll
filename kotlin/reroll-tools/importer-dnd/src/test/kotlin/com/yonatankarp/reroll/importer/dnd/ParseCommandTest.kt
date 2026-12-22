@@ -1,0 +1,493 @@
+package com.yonatankarp.reroll.importer.dnd
+
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readYamlValue
+import com.yonatankarp.reroll.importer.yaml.yamlText
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The parse command: a book's page read whole by code into drafts, beside the ids of the rules the book requires.
+class ParseCommandTest {
+    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+
+    // A folder holding the plugins and the books beside them, the rules plugin `fixture` among the plugins holding the
+    // invented classes, spells and feats the pages' recorded reads name, with [extra] files of its own, and the shelf
+    // holding the [others] files too, each by its path under the shelf.
+    private fun aShelf(extra: Map<String, String> = emptyMap(), others: Map<String, String> = emptyMap()): File {
+        val root = createTempDirectory("parse").toFile()
+        val files = mapOf(
+            "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+            "classes/core.yaml" to listOf("paladin", "druid").joinToString("") { slug ->
+                "- { id: fixture:class/$slug, name: N, hitDie: d10, primaryAbilities: [str], savingThrows: [wis], " +
+                    "weapons: [simple], armor: [], levels: [{ level: 1 }] }\n"
+            },
+            "spells/core.yaml" to listOf("fire-bolt", "hex-mark", "ember-hex").joinToString("") { slug ->
+                "- { id: fixture:spell/$slug, name: N, level: 0, school: evocation, classes: [], castingTime: Action, " +
+                    "range: Touch, components: V, duration: instantaneous, text: T, automation: text }\n"
+            },
+            "feats/core.yaml" to listOf("tough", "magic-initiate", "ember-adept").joinToString("") { slug ->
+                "- { id: fixture:feat/$slug, name: N, category: general, text: T }\n"
+            },
+        ) + extra
+        files.forEach { (path, text) -> root.resolve("plugins/rules/fixture/$path").apply { parentFile.mkdirs() }.writeText(text) }
+        others.forEach { (path, text) -> root.resolve(path).apply { parentFile.mkdirs() }.writeText(text) }
+        root.resolve("books").mkdirs()
+        return root
+    }
+
+    @Test
+    fun `a book's classes are drafted beside the classes and spells its rules hold`() {
+        // Given
+        val expected = drafted("classes", ClassesPage.expectedSlugs("ember-classes", "classes"), ClassesPage.expectedYaml("ember-classes", "classes"), ClassesPage.expectedNotes("ember-classes", "classes"))
+
+        // When
+        val actual = parsePage("ember-classes", "classes").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's subclasses are drafted naming the classes its rules hold`() {
+        // Given
+        val expected = drafted("subclasses", ClassesPage.expectedSlugs("ember-options", "subclasses"), ClassesPage.expectedYaml("ember-options", "subclasses"), ClassesPage.expectedNotes("ember-options", "subclasses"))
+
+        // When
+        val actual = parsePage("ember-options", "subclasses").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's features are drafted as their printed text`() {
+        // Given
+        val expected = drafted("features", ClassesPage.expectedSlugs("ember-handbook", "features"), ClassesPage.expectedYaml("ember-handbook", "features"), ClassesPage.expectedNotes("ember-handbook", "features"))
+
+        // When
+        val actual = parsePage("ember-handbook", "features").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's species are drafted`() {
+        // Given
+        val expected = drafted("species", OriginsPage.expectedSlugs("species"), OriginsPage.expectedYaml("species"), OriginsPage.expectedNotes("species"))
+
+        // When
+        val actual = parsePage("ember-origins", "species").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's backgrounds are drafted naming the feats its rules hold`() {
+        // Given
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parsePage("ember-origins", "backgrounds").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's feats are drafted`() {
+        // Given
+        val expected = drafted("feats", OriginsPage.expectedSlugs("feats"), OriginsPage.expectedYaml("feats"), OriginsPage.expectedNotes("feats"))
+
+        // When
+        val actual = parsePage("ember-origins", "feats").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's equipment is drafted`() {
+        // Given
+        val expected = drafted("equipment", EquipmentPage.expectedSlugs("ember-armoury", "equipment"), EquipmentPage.expectedYaml("ember-armoury", "equipment"), EquipmentPage.expectedNotes("ember-armoury", "equipment"))
+
+        // When
+        val actual = parsePage("ember-armoury", "equipment").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's magic items are drafted with its equipment`() {
+        // Given
+        val expected = drafted("equipment", EquipmentPage.expectedSlugs("ember-hoard", "magic-items"), EquipmentPage.expectedYaml("ember-hoard", "magic-items"), EquipmentPage.expectedNotes("ember-hoard", "magic-items"))
+
+        // When
+        val actual = parsePage("ember-hoard", "equipment").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's companions are drafted`() {
+        // Given
+        val expected = drafted("companions", CompanionsPage.expectedSlugs("ember-kennel", "companions"), CompanionsPage.expectedYaml("ember-kennel", "companions"), CompanionsPage.expectedNotes("ember-kennel", "companions"))
+
+        // When
+        val actual = parsePage("ember-kennel", "companions").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's monsters are drafted casting the spells its rules hold`() {
+        // Given
+        val shelf = aShelf(extra = mapOf("spells/core.yaml" to Bestiary.spellsFile))
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's monsters cast the spells of rules that require a world`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf(
+                "spells/core.yaml" to Bestiary.spellsFile,
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: realm, version: ^1 }\ndistribution: shipped\n",
+            ),
+            others = mapOf("plugins/worlds/realm/plugin.yaml" to "id: realm\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: shipped\n"),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The SRD ranks below every other book, so a spell both print is cast as the book's rules print it.
+    @Test
+    fun `a book's monsters cast a spell the rules and the srd they require both print as the rules print it`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf(
+                "spells/core.yaml" to Bestiary.spellsFile,
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n",
+            ),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/spells/core.yaml" to "- { id: srd52:spell/fire-bolt, name: Fire Bolt, level: 0, school: evocation, classes: [], " +
+                    "castingTime: Action, range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, " +
+                    "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                    "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d4 }, type: cold }] } } }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
+    @Test
+    fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n"),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rules a book requires that are not installed are told and exit 1`() {
+        // Given
+        val expected = 1 to "[absent] missing plugin \"absent\"\n"
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every plugin missing among the rules a book requires is told, each on a line of its own`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: absent, version: ^1 }\n  - { plugin: gone, version: ^1 }\ndistribution: shipped\n"),
+        )
+        val expected = 1 to "[fixture] missing plugin \"absent\"\n[fixture] missing plugin \"gone\"\n"
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The game tells it so too: a plugin whose manifest cannot be read is not missing.
+    @Test
+    fun `a required plugin whose manifest cannot be read is told by its manifest's issues`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: broken, version: ^1 }\ndistribution: shipped\n"),
+            others = mapOf("plugins/rules/broken/plugin.yaml" to "id: broken\nkind: rules\nversion: nope\n"),
+        )
+        val expected = 1 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.code to told.err.lines().any { it.startsWith("[broken] plugins/rules/broken/plugin.yaml: ") } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Only the plugin installed twice is told, not every plugin the scan found wrong.
+    @Test
+    fun `a required plugin installed twice is told where its copies are`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "books/rules/fixture/plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/unrelated/plugin.yaml" to "id: unrelated\nkind: rules\nversion: nope\n",
+            ),
+        )
+        val expected = 1 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.code to (told.err.isNotEmpty() && told.err.lines().filter { it.isNotEmpty() }.all { it.startsWith("[fixture] ") }) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a requires that names no plugin id is told how it is used and exits 2`() {
+        // Given
+        val expected = 2 to true
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "Not An Id", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err.startsWith("Usage: import") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rules a book requires are most often another book's, imported into the books folder, not a shipped plugin.
+    @Test
+    fun `rules installed in the books folder are read`() {
+        // Given
+        val shelf = aShelf()
+        shelf.resolve("plugins/rules/fixture").renameTo(shelf.resolve("books/rules/fixture").apply { parentFile.mkdirs() })
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A book whose id sorts after the SRD's still ranks above it, so the order is the rules' rank, not the ids'.
+    @Test
+    fun `a feat a book and the srd it requires both hold is named as the book holds it whatever their ids`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "plugins/rules/tome/plugin.yaml" to "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n",
+                "plugins/rules/tome/feats/core.yaml" to "- { id: tome:feat/tough, name: N, category: general, text: T }\n",
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = true to false
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--requires", "tome", "--input", pages.resolve("ember-origins.html").path)
+            .let { told -> told.drafts.values.any { "tome:feat/tough" in it } to told.drafts.values.any { "srd52:feat/tough" in it } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown weapon is drafted with the range its row prints`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = parsePage("ember-armoury", "equipment").drafts["equipment/coal-knife"].orEmpty().contains("range:\n  normal: 20\n  long: 60\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A library keeps the page's sections, not all of it, so it drafts some of the page's entries, each as the page does.
+    @Test
+    fun `a book's library is parsed as its page is`() {
+        // Given
+        val shelf = aShelf()
+        val books = shelf.resolve("books").path
+        ImportCommandLine(StringBuilder(), StringBuilder()).run(listOf("library", "--books", books, "--plugin", "ember-origins", "--input", pages.resolve("ember-origins.html").path))
+        val page = parsePage("ember-origins", "feats").drafts
+        val expected = 0 to true
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--library", "ember-origins")
+            .let { told -> told.code to (told.drafts.isNotEmpty() && told.drafts.all { (slug, text) -> page[slug] == text }) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a library that cannot be read is told and exits 1`() {
+        // Given
+        val shelf = aShelf()
+        val expected = 1 to "Can't read the library ${shelf.resolve("books/library/absent").path}\n"
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--library", "absent").let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rules a book requires that cannot be read are told and exit 1 writing nothing`() {
+        // Given
+        val shelf = aShelf(mapOf("feats/core.yaml" to "- { id: fixture:feat/tough, name: Tough }\n"))
+        val expected = Triple(
+            1,
+            "[fixture] plugins/rules/fixture/feats/core.yaml: 0.category: must be one of \"origin\", \"general\", \"fightingStyle\", " +
+                "\"epicBoon\", \"darkGift\", \"dragonmark\", \"racial\"\n" +
+                "[fixture] plugins/rules/fixture/feats/core.yaml: 0.text: missing, expected text\n",
+            emptyMap<String, String>(),
+        )
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--input", pages.resolve("ember-origins.html").path)
+            .let { Triple(it.code, it.err, it.drafts) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no plugin no folder kind a plugin id that names no file another system or no page are told how it is used and exit 2`() {
+        // Given
+        val input = pages.resolve("ember-origins.html").path
+        val expected = listOf(2, 2, 2, 2, 2)
+
+        // When
+        val actual = listOf(
+            listOf("--kind", "feats", "--input", input),
+            listOf("--plugin", "ember-origins", "--input", input),
+            listOf("--plugin", "../ember", "--kind", "feats", "--input", input),
+            listOf("--plugin", "ember-origins", "--kind", "feats", "--system", "d6", "--input", input),
+            listOf("--plugin", "ember-origins", "--kind", "feats"),
+        ).map { parse(aShelf(), *it.toTypedArray()).code }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a page that cannot be read is told and exits 1`() {
+        // Given
+        val missing = pages.resolve("absent.html").path
+        val expected = 1 to "Can't read $missing\n"
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--input", missing).let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // What a run of the command told, and the drafts it wrote, each draft's entry as its file prints it, by slug.
+    private class Parsed(val code: Int, val out: String, val err: String, val drafts: Map<String, String>)
+
+    private fun parse(root: File, vararg args: String): Parsed {
+        val out = StringBuilder()
+        val err = StringBuilder()
+        val books = root.resolve("books")
+        val code = ImportCommandLine(out, err).run(listOf("parse", "--books", books.path, "--requires", "fixture") + args)
+        val drafts = books.resolve("import").walkTopDown().filter { it.isFile }.associate { file ->
+            "${file.parentFile.name}/${file.name.removeSuffix(".yaml")}" to
+                yamlText(checkNotNull((readYamlValue(file.readText()) as? Value.Mapping)?.get("entry")))
+        }
+        return Parsed(code, out.toString(), err.toString(), drafts)
+    }
+
+    // [page] parsed into the content folder [kind], as the plugin named after the page.
+    private fun parsePage(page: String, kind: String): Parsed =
+        parse(aShelf(), "--plugin", page, "--kind", kind, "--input", pages.resolve("$page.html").path)
+
+    // What parsing a page into [kind] is to write, from what is recorded as read from it: each entry the rules read as
+    // one of [kind] and whose slug names a file, as its draft prints it, by its folder and slug, the first of a slug read
+    // twice; and the summary: the drafts written, the slugs left out as invalid, the count read twice and the notes
+    // of those written on what they do not play.
+    private fun drafted(kind: String, slugs: List<String>, yaml: List<String>, notes: List<Int>): Pair<Map<String, String>, List<String>> {
+        val entries = slugs.indices.map { Triple(slugs[it], yaml[it], notes[it]) }.distinctBy { it.first }
+        val (written, invalid) = entries.partition { (slug, text) ->
+            FILE_NAME.matches(slug) && rules.refusals(kind, checkNotNull(readYamlValue(text))).isEmpty()
+        }
+        val summary = listOf(
+            "Written: ${written.size}",
+            "Invalid: ${invalid.joinToString(", ") { it.first }.ifEmpty { "none" }}",
+            "Duplicates: ${slugs.size - entries.size}",
+            "Abilities not automated: ${written.sumOf { it.third }}",
+        )
+        return written.associate { (slug, text) -> "$kind/$slug" to text } to summary
+    }
+
+    private companion object {
+        // What D&D reads as an entry of each folder.
+        val rules = DndImportSystem(emptyList(), null)
+
+        // A slug a draft's file may be named by.
+        val FILE_NAME = Regex("[a-z0-9][a-z0-9.-]*")
+    }
+}

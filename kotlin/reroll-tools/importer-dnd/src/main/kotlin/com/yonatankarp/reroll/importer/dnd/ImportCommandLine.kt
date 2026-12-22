@@ -2,7 +2,21 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_BOOKS
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_KINDS
+import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_TERMS
+import com.yonatankarp.reroll.importer.glossary.GlossaryTerm
+import com.yonatankarp.reroll.importer.glossary.writeGlossary
+import com.yonatankarp.reroll.dnd.yaml.RulesRead
+import com.yonatankarp.reroll.importer.draft.SourceRequest
+import com.yonatankarp.reroll.importer.draft.importParsed
+import com.yonatankarp.reroll.importer.draft.importSource
+import com.yonatankarp.reroll.importer.draft.splitSource
 import com.yonatankarp.reroll.importer.draft.writeWhole
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.yaml.check.PackFinding
 import com.yonatankarp.reroll.importer.library.LibrarySection
@@ -13,7 +27,11 @@ import com.yonatankarp.reroll.importer.picture.PictureCodec
 import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
+import com.yonatankarp.reroll.importer.model.LlamaClient
+import com.yonatankarp.reroll.importer.model.ModelClient
+import com.yonatankarp.reroll.importer.model.ModelFailure
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
@@ -29,6 +47,7 @@ class ImportCommandLine(
     private val err: Appendable,
     private val codec: PictureCodec = CwebpCodec(),
     private val checkPack: (books: File) -> List<String> = ::dndIssues,
+    private val model: (server: String, allowRemote: Boolean) -> ModelClient = ::LlamaClient,
 ) {
     /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
     fun run(args: List<String>): Int {
@@ -39,17 +58,48 @@ class ImportCommandLine(
             ImportCommand.Webp -> webp(invocation)
             ImportCommand.Extract -> extract(invocation)
             ImportCommand.Parse -> parse(invocation)
-            ImportCommand.Split, ImportCommand.Draft, ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
-            -> notPorted(invocation.command)
+            ImportCommand.Split -> split(invocation)
+            ImportCommand.Draft -> draft(invocation)
+            ImportCommand.Glossary -> glossary(invocation)
+            ImportCommand.World, ImportCommand.Eval -> notPorted(invocation.command)
         }
     }
 
-    // The monster parser is ported, but a monster's spells are read from the run's content through a spell book that
-    // is not yet, so its drafts would lose every spellcaster's spells: refused until there is one.
+    // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires, and
+    // a monster's spells read from those rules.
     private fun parse(invocation: Invocation): Int {
-        if (invocation.options["kind"] != "monsters") return notPorted(invocation.command)
-        err.appendLine("parse monsters needs the run's spells, read through a spell book that is not ported yet.")
-        return 2
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
+        if (folder !in PARSED_FOLDERS) {
+            err.appendLine("System $DND can't parse \"$folder\" yet")
+            return 2
+        }
+        val rules = when (val read = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> read
+            is RulesRead.Unchosen -> return refused(read.issues)
+            is RulesRead.Refused -> return refused(read.issues)
+        }
+        val ids = rules.ids
+        val html = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, rules::written))
+        val summary = importParsed(invocation.books, system, plugin, folder, html)
+        out.appendLine("Written: ${summary.written}")
+        out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
+        out.appendLine("Duplicates: ${summary.duplicates.size}")
+        out.appendLine("Abilities not automated: ${summary.notAutomated}")
+        return 0
+    }
+
+    // Why the rules a book requires cannot be read, each reason on a line of its own.
+    private fun refused(reasons: List<Issue>): Int {
+        reasons.forEach { err.appendLine("$it") }
+        return 1
     }
 
     private fun notPorted(command: ImportCommand): Int {
@@ -149,6 +199,120 @@ class ImportCommandLine(
         return 0
     }
 
+    // A book's spell text cut into its spells, telling how many, how many could not be read, how many repeat a slug met
+    // before (left out), and their names.
+    private fun split(invocation: Invocation): Int {
+        val folder = invocation.options["kind"]
+        if (invocation.options["system"] != DND || folder == null) return usage()
+        if (folder != SPELLS) {
+            err.appendLine("System $DND can't import \"$folder\" yet")
+            return 2
+        }
+        val text = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val split = splitSource(SpellImportKind, text)
+        out.appendLine("Found ${split.sources.size} entries.")
+        out.appendLine("Unreadable: ${split.sources.count { it.problem != null }}. Duplicates: ${split.duplicates.size}.")
+        out.appendLine(split.sources.joinToString(", ") { it.name })
+        return 0
+    }
+
+    // A book's spell text drafted with the encodings written ahead of time, by slug, beside the rules the book
+    // requires, whose reviewed spells lend their mechanics to a spell with the same text, or with none the model at
+    // `--server` asked for each; or, under `--check`, those encodings checked as drafting reads them, writing nothing.
+    private fun draft(invocation: Invocation): Int {
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
+        val encodingsFile = options["encodings"]
+        if (encodingsFile == null && "check" in invocation.flags) return usage()
+        if (folder != SPELLS) {
+            err.appendLine("System $DND can't import \"$folder\" yet")
+            return 2
+        }
+        val encodings = when (val read = readEncodings(encodingsFile)) {
+            is Encodings.Read -> read.encodings
+            is Encodings.Refused -> return 1
+        }
+        if ("check" in invocation.flags) {
+            val text = when (val input = readInput(invocation)) {
+                is Input.Read -> input.html
+                is Input.Refused -> return input.code
+            }
+            val report = checkEncodings(plugin, checkNotNull(encodings), text, invocation.books.resolve("rules/$plugin/$SPELLS"), "show" in invocation.flags)
+            report.lines.forEach { out.appendLine(it) }
+            return if (report.problems == 0) 0 else 1
+        }
+        val rules = when (val read = readRules(invocation.books, requires)) {
+            is RulesRead.Read -> read
+            is RulesRead.Unchosen -> return refused(read.issues)
+            is RulesRead.Refused -> return refused(read.issues)
+        }
+        val ids = rules.ids
+        val client = try {
+            model(checkNotNull(options["server"]), "allow-remote" in invocation.flags)
+        } catch (refused: IllegalArgumentException) {
+            err.appendLine(refused.message)
+            return 1
+        }
+        val text = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        val request = SourceRequest(
+            invocation.books, DndImportSystem(emptyList(), null), plugin, folder, text, ids.map(ContentId::toString),
+            // A reviewed spell as the schema the first drafts were written against reads it, defaults filled.
+            contentOf = { id -> ContentId.parse(id)?.let(rules::written)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
+            encodings = encodings?.entries?.toMap(),
+            client = client,
+            onProgress = { done, total -> out.append("\rEntry $done of $total") },
+        )
+        val summary = try {
+            importSource(request)
+        } catch (failure: ModelFailure) {
+            out.appendLine()
+            err.appendLine(failure.message)
+            return 1
+        }
+        out.appendLine()
+        out.appendLine("With mechanics: ${summary.encoded}")
+        out.appendLine("Reused from reviewed entries: ${summary.reused}")
+        out.appendLine("Text only: ${summary.textOnly}")
+        out.appendLine("Already done: ${summary.skippedAlreadyDone}")
+        out.appendLine("Unreadable: ${summary.unparsed.size}")
+        out.appendLine("Invalid: ${summary.invalid.size}")
+        out.appendLine("Duplicates: ${summary.duplicates.size}")
+        out.appendLine("Report: ${invocation.books.path}/import/$plugin/$folder/report.md (keep this private, as it quotes your book)")
+        return 0
+    }
+
+    // The encodings written ahead of time in [file], by slug: none where no file is named, refused where it cannot be
+    // read, is not JSON or holds no map of slugs.
+    private fun readEncodings(file: String?): Encodings {
+        if (file == null) return Encodings.Read(null)
+        val encodings = try {
+            readJsonValue(File(file).readText()) as? Value.Mapping
+        } catch (_: java.io.IOException) {
+            err.appendLine("Can't read $file")
+            return Encodings.Refused
+        } catch (problem: IllegalArgumentException) {
+            err.appendLine("$file: ${problem.message}")
+            return Encodings.Refused
+        }
+        if (encodings == null) err.appendLine("$file holds no encodings by slug")
+        return encodings?.let(Encodings::Read) ?: Encodings.Refused
+    }
+
+    private sealed interface Encodings {
+        class Read(val encodings: Value.Mapping?) : Encodings
+
+        data object Refused : Encodings
+    }
+
     private sealed interface Input {
         class Read(val html: String) : Input
 
@@ -161,12 +325,17 @@ class ImportCommandLine(
         val book = invocation.options["library"]?.takeIf { PLUGIN_ID.matches(it) }
         if (book != null) {
             val root = invocation.books.resolve("library/$book")
-            val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
-            val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
-            val sections = entries.map { entry ->
-                LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+            return try {
+                val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
+                val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
+                val sections = entries.map { entry ->
+                    LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+                }
+                Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
+            } catch (_: java.io.IOException) {
+                err.appendLine("Can't read the library $root")
+                Input.Refused(1)
             }
-            return Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
         }
         val input = invocation.options["input"] ?: return Input.Refused(usage())
         return try {
@@ -178,6 +347,13 @@ class ImportCommandLine(
     }
 
     // The books' pictures as WebP, battle maps cropped to the part their fights use.
+    // Which book's entity explains each of D&D's rules terms, from the books' glossary entities.
+    private fun glossary(invocation: Invocation): Int {
+        val terms = GLOSSARY_TERMS.map { GlossaryTerm(it.id, it.entity, it.books) }
+        out.appendLine(writeGlossary(invocation.books, DND, terms, GLOSSARY_BOOKS, GLOSSARY_KINDS.keys))
+        return 0
+    }
+
     private fun webp(invocation: Invocation): Int {
         val report = convertBooks(invocation.books, codec) { out.appendLine(it) }
         out.appendLine()
@@ -203,13 +379,24 @@ private fun dndIssues(books: File): List<String> {
     return dndCheck(folder.parentFile.toPath(), listOf("plugins", folder.name))
         .findings.filterIsInstance<PackFinding.Broken>().map { "${it.issue}" }
 }
+
+// The rules the [books] folder's book requires, read from the plugins beside it and in it, with [plugin] and every
+// plugin it requires. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
+private fun readRules(books: File, plugin: PluginId): RulesRead {
+    val folder = books.absoluteFile
+    return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
+}
+
+// The content folders parse reads a page into.
+private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys
+
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 
 // The options each command may take, and the defaults of those that have one.
 private val OPTIONS = setOf(
     "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
 )
-private val FLAGS = setOf("all", "allow-remote", "dry-run")
+private val FLAGS = setOf("all", "allow-remote", "dry-run", "check", "show")
 private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
 
 private val USAGE = "Usage: import <command> [--books <folder>] …\n" +

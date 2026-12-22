@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
@@ -99,7 +100,12 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CastAt -> state.actors.getValue(frame.actor).castingCost(frame.spell).paidAround(
             frame.actor,
             state,
-            state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor),
+            if (state.actors.getValue(frame.actor).spellAttackOf(KnownAction.Id.Cast(frame.spell)) != null) {
+                // A spell attack's beams, each at the foe picked for it.
+                state.attacked(frame.actor, KnownAction.Id.Cast(frame.spell), frame.slot, frame.picked, rulebook)
+            } else {
+                state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor)
+            },
         )
         is DndFrame.ChooseReadTargets -> SystemResult(next = listOf(Next.Ask(state.readTargetsToPick(frame, rulebook))))
         is DndFrame.ReadAt -> rulebook.readingCost(frame.scroll).paidAround(

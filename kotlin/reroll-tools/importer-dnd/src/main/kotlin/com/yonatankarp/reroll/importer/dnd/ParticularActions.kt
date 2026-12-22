@@ -41,59 +41,59 @@ internal fun placesAMark(action: Value): Boolean =
     ((action as? Value.Mapping)?.get("activation") as? Value.Mapping)?.get("resolution")?.let { "\"mark\"" in jsonText(it) } ?: false
 
 private val possesses = JsRegex(
-    """\braises a [^.]*?corpse within \d+ feet of itself and possesses it\..*?\bgains (\d+) Temporary Hit Points, and its statistics are the same, except its Speed increases to (\d+) feet\b""",
+    """\braises a [^.]*?corpse within \d+ feet of itself\b[^.]*?\bpossesses it\..*?\bgains (\d+) Temporary Hit Points, [^.]*?\bits Speed increases to (\d+) feet\b""",
     "s",
 )
 private val direWound = JsRegex(
-    """^(.*?Hit: [^.]*?damage) and the target receives a [^.]*wound[^.]*\. While the target is wounded, its speed is reduced by (\d+) feet, and it loses (\d+ \((\d+d\d+)\)) Hit Points at the start of each of its turns\. The wound closes after (\d+) minutes?\b""",
+    """^(.*?Hit: [^.]*?damage) and [^.]*?\breceives a [^.]*wound[^.]*\. While [^.]+ wounded, [^.]*?\bspeed is reduced by (\d+) feet, and [^.]*?\bloses (\d+ \((\d+d\d+)\)) Hit Points at the start of each of its turns\.[^.]*?\bcloses after (\d+) minutes?\b""",
     "s",
 )
 private val bolsters = JsRegex(
-    """^[^.]+ chooses up to (\w+) allies within (\d+) feet\. Each target that can hear [^.]+ has [^.]+ choice of \(A\) Advantage on the next attack roll it makes before the end of its next turn or \(B\) Resistance to (.+?) damage until the end of its next turn\.?$""",
+    """^[^.]+ chooses up to (\w+) allies within (\d+) feet\. Each [^.]+ that can hear [^.]+ has [^.]+ choice of \(A\) Advantage on the next attack roll\b[^.]*? or \(B\) Resistance to (.+?) damage\b[^.]*?\bnext turn\.?$""",
 )
 private val rallies = JsRegex(
-    """^[^.]+ chooses up to (\w+) allies within (\d+) feet\. Each target that can hear [^.]+ can take a Reaction to move up to its Speed without provoking Opportunity Attacks\.?$""",
+    """^[^.]+ chooses up to (\w+) allies within (\d+) feet\. Each [^.]+ that can hear [^.]+ can take a Reaction\b[^.]*?\bmove\b[^.]*?\bwithout provoking Opportunity Attacks\.?$""",
 )
 private val chosenVulnerability = JsRegex(
-    """^[^.]+ chooses a damage type\. (.*?Failure: The target is cursed\.) Until the curse ends, the target has Vulnerability to the chosen damage type\.""",
+    """^[^.]+ chooses a damage type\b[^.]*\. (.*?Failure: The target is cursed\.) Until the curse ends, [^.]+ Vulnerability to the chosen damage type\.""",
     "s",
 )
 private val marks = JsRegex(
-    """^[^.]+ magically marks one creature it can see within (\d+) feet\. The mark lasts for (\d+) hours?\b.*?\bhas Advantage on attack rolls against the target\b""",
+    """^[^.]+ magically marks one creature\b[^.]*? within (\d+) feet\. [^.]*?\bmark lasts for (\d+) hours?\b.*?\bhas Advantage on attack rolls against the target\b""",
     "s",
 )
 private val antimagicWave = JsRegex(
-    """\bemits an antimagic wave in a (\d+)-foot Cone\. Until the start of [^.]+ next turn, that area acts as an Antimagic Field spell\b""",
+    """\bemits an antimagic wave in a (\d+)-foot Cone\.[^.]*?\b(?:U|u)ntil the start of [^.]+ next turn, [^.]+ an Antimagic Field spell\b""",
 )
 private val imprisons = JsRegex(
-    """^[^.]+ targets one creature of its size or smaller in its space\. The target must succeed on a DC (\d+) (\w+) saving throw or be imprisoned\b""",
+    """^[^.]+ targets one creature of its size or smaller\b[^.]*\. [^.]+ DC (\d+) (\w+) saving throw or be imprisoned\b""",
 )
 private val strandAttack = JsRegex(
     """^(?:Melee|Ranged) Weapon Attack: \+(\d+) to hit, (?:reach|range) (\d+) ft\.[^.]*\. Hit: The target is grappled \(escape DC \d+\)\.""",
 )
 private val swallowedFromAfar = JsRegex(
-    """^(\w+) Saving Throw: DC (\d+), each creature in a (\d+)-foot Cone\. Failure: The target is teleported inside [^.]+ space and swallowed\.""",
+    """^(\w+) Saving Throw: DC (\d+), each creature in a (\d+)-foot Cone\. Failure: [^.]*?\bteleported inside [^.]+ space and swallowed\.""",
 )
 private val engulfsAsItMoves = JsRegex(
-    """^[^.]+ moves up to its Speed and can move through the spaces of [^.]+\. (\w+) Saving Throw: DC (\d+), each creature or object whose space [^.]+\. Failure: The target is engulfed\..*?\btakes ($DICE) (\w+) damage at the start of each of its turns, is suffocating, has the Restrained condition, and repeats the save\b""",
+    """^[^.]+ moves up to its Speed\b[^.]*\bspaces of [^.]+\. (\w+) Saving Throw: DC (\d+), each creature or object [^.]*?\bspace [^.]+\. Failure: The target is engulfed\..*?\btakes ($DICE) (\w+) damage\b[^.]*?\bis suffocating\b[^.]*?\bRestrained condition\b[^.]*?\brepeats the save\b""",
     "s",
 )
 private val possessesTheBloodied = JsRegex(
-    """^(\w+) Saving Throw: DC (\d+), one Bloodied creature within (\d+) feet\. [^.]* automatically succeed on this save\. Failure: The target is possessed by\b""",
+    """^(\w+) Saving Throw: DC (\d+), one Bloodied creature within (\d+) feet\. [^.]* automatically succeed\b[^.]*\. Failure: [^.]*?\bpossessed by\b""",
 )
 private val whirlwind = JsRegex(
-    """^[^.]+ conjures a whirlwind at a point it can see within (\d+) feet\. The whirlwind fills a (\d+)-foot-radius\b.*?(\w+) Saving Throw: DC (\d+)\b[^.]*\. Failure: While in the whirlwind, the target has the Restrained condition\b""",
+    """^[^.]+ conjures a whirlwind at a point it can see within (\d+) feet\. The whirlwind fills a (\d+)-foot-radius\b.*?(\w+) Saving Throw: DC (\d+)\b[^.]*\. Failure: While in the whirlwind, [^.]+ Restrained condition\b""",
     "s",
 )
-private val pounding = JsRegex("""\bAt the start of each of its turns, the Restrained target takes ($DICE) (\w+) damage\b""")
+private val pounding = JsRegex("""\bAt the start of each of its turns, [^.]*?\bRestrained target takes ($DICE) (\w+) damage\b""")
 private val stench = JsRegex(
-    """^(\w+ Saving Throw: DC \d+, [^.]+?\.) Failure: The target is coated in [^,]+, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts\.""",
+    """^(\w+ Saving Throw: DC \d+, [^.]+?\.) Failure: [^.]*?\bcoated in [^,]+, exudes a stench\b[^.]*?\bPoisoned condition while the stench lasts\.""",
 )
 private val graft = JsRegex(
-    """^(\w+ Saving Throw: DC \d+), one Medium or Small creature ([^.]+?)\. Failure: The target is pulled into [^.]+ and becomes grafted to its body\..*?While grafted, the target has the Restrained condition and Disadvantage on (\w+) saving throws\.""",
+    """^(\w+ Saving Throw: DC \d+), one Medium or Small creature ([^.]+?)\. Failure: The target is pulled into [^.]+ and becomes grafted to its body\..*?While grafted, [^.]+ Restrained condition and Disadvantage on (\w+) saving throws\.""",
     "s",
 )
-private val drainsTheHeld = JsRegex("""^[^.]+ deals ($DICE) (\w+) damage to one creature it is physically attached to\b""", "i")
+private val drainsTheHeld = JsRegex("""^[^.]+ deals ($DICE) (\w+) damage to one creature\b[^.]*?\bphysically attached to\b""", "i")
 
 /** The actions [text] reads as, each without its cost; null where its wording is none of these. */
 internal fun particularAction(name: String, text: String, actions: List<Value>, readers: Readers, speed: Double): ParticularActions? {

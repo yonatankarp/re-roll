@@ -130,7 +130,7 @@ class OriginsTest {
             "steady",
             "blade-dance",
             "boon-of-ash",
-            "shadow-touched",
+            "soot-touched",
             "mark-of-flame",
             "bold-strike",
         )
@@ -165,7 +165,7 @@ class OriginsTest {
             "feat-steady",
             "feat-blade-dance",
             "feat-boon-of-ash",
-            "feat-shadow-touched",
+            "feat-soot-touched",
             "feat-mark-of-flame",
             "feat-bold-strike",
             "feat-eager",
@@ -206,7 +206,7 @@ class OriginsTest {
     }
 
     @Test
-    fun `each entry prints into its draft as the oracle's does, a value placed twice referred back to`() {
+    fun `each entry prints into its draft as recorded, a value placed twice referred back to`() {
         // Given
         val parsers = listOf("species", "species-traits", "backgrounds", "feats", "feat-features")
         val expected = parsers.map(OriginsPage::expectedYaml)

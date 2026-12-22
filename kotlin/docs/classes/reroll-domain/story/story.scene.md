@@ -56,6 +56,7 @@ classDiagram
         +advanced(value: Int, by: Int) Int
         +crossed(before: Int, after: Int) List#lt;StoryEffect#lt;E#gt;#gt;
         +id: Clock.Id
+        +label: String
         +max: Int
         +thresholds: List#lt;Clock.Threshold#lt;E#gt;#gt;
     }
@@ -118,7 +119,9 @@ classDiagram
     class `Faction`~out E : SystemEffect~ {
         value Id(slug: Slug)
         +clocks: List#lt;Clock#lt;E#gt;#gt;
+        +goal: String
         +id: Faction.Id
+        +name: String
     }
     class `FlagId` {
         <<value>>
@@ -128,6 +131,9 @@ classDiagram
         +attitude: Int
         +id: Npc.Id
         +knows: List#lt;Secret.Id#gt;
+        +motive: String
+        +name: String
+        +pronouns: String
         +statsId: ContentId?
     }
     class `ResourceId` {
@@ -165,6 +171,8 @@ classDiagram
         +clueIn(scene: Scene.Id?) Clue
         +clues: List#lt;Clue#gt;
         +id: Secret.Id
+        +spoilerTerms: List#lt;String#gt;
+        +truth: String
     }
     class `Slug` {
         <<value>>

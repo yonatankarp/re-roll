@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * Whom [caster] adds next to those its [spell] strikes, cast with the [chosen] slot or else the lowest that will do,
- * having [picked] those so far, as [nextTarget] picks.
+ * having [picked] those so far, as [nextTarget] picks; no one for a spell attack, whose beams it spreads to no one.
  */
 internal fun DndState.nextPick(
     caster: Actor,
@@ -21,6 +21,8 @@ internal fun DndState.nextPick(
     picked: List<ActorId>,
     rulebook: Rulebook,
 ): ActorId? {
+    // A spell attack's beams go all at one foe through the turn's choice; spread one by one they are the player's.
+    if (caster.spellAttackOf(KnownAction.Id.Cast(spell)) != null) return null
     val known = caster.picked(spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(spell), chosen)
     return nextTarget(caster, known, known.targetsAbove(slot?.let(known::levelsAbove) ?: 0), picked, rulebook)
@@ -31,7 +33,8 @@ internal fun DndState.nextPick(
  * far; null once it has as many as the spell strikes, or no one is left to add. Of those in reach (any again for darts,
  * otherwise each once and none the spell already holds, whoever cast it), the one still standing nearest to dropping
  * once the darts aimed at it strike (at a dart's average damage); once all would drop, the one dropped with the least
- * to spare. The first in the Initiative order of equals. A saving throw's foes are picked as a gift's creatures are.
+ * to spare. The first in the Initiative order of equals. A saving throw's foes are picked as a gift's creatures are,
+ * and foes kept together from those [keptPool] leaves.
  */
 internal fun DndState.nextTarget(
     caster: Actor,
@@ -53,11 +56,18 @@ internal fun DndState.nextTarget(
     }
     val source = ActiveEffect.Source.ofSpell(spell.id)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }
-    val free = inReachOf(caster, spell, spell.side, rulebook)
-        .filter { darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
+    val eligible = { it: Actor -> darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
+    val free = when (val together = (spell.resolves as? Spell.Resolution.Save)?.together) {
+        null -> inReachOf(caster, spell, spell.side, rulebook).filter(eligible)
+        else -> keptPool(caster, spell, together, picked, targets.count, eligible, rulebook)
+    }
     val standing = compareByDescending<Actor> { left(it) > 0 }
     return free.sortedWith(standing.thenBy { if (left(it) > 0) left(it) else -left(it) }).firstOrNull()?.id
 }
+
+/** Every creature [caster] picks for its [spell] cast with the [chosen] slot or else the lowest that will do, one by one ([nextPick]). */
+internal fun DndState.picksOf(caster: Actor, spell: Spell.Id, chosen: Spell.Level?, rulebook: Rulebook): List<ActorId> =
+    buildList { while (true) add(nextPick(caster, spell, chosen, this, rulebook) ?: break) }
 
 /**
  * The rules' answer to [asked] for the creature choosing: add whom [nextPick] picks for a spell, or [nextTarget] for a

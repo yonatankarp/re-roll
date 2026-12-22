@@ -69,9 +69,9 @@ class SharedKeysToldTest {
     }
 
     @Test
-    fun `each key of damage a stat block's attack deals is told`() {
+    fun `each key of damage a stat block's attack deals is told, besides the types its creature picks from`() {
         // Given
-        val rows = keys("types", "hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted")
+        val rows = keys("hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted")
         val expected = rows.toldOnAStatBlockAt("actions.0.activation.resolution.damage.0")
 
         // When
@@ -88,13 +88,16 @@ class SharedKeysToldTest {
         // Given
         val rows = keys(
             "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
-            "afflicted", "dead", "dust", "bloodied", "swimmers", "downed", "reach",
+            "afflicted", "dead", "dust", "bloodied", "swimmers", "downed", "reach", "notGrappledByUser", "inOwnSpace",
+            "notSelf",
         )
         val expected = rows.toldAt("activation.targeting")
 
         // When
         val actual = rows.eachRead { key ->
-            toldOfASpellCast("cost: [action], targeting: { creatures: 1, range: 120, side: enemy, $key: true }, $A_SPELL_ATTACK")
+            // A creature type is checked wherever it is written, so that key names one.
+            val value = if (key == "creatureTypes") "[undead]" else "true"
+            toldOfASpellCast("cost: [action], targeting: { creatures: 1, range: 120, side: enemy, $key: $value }, $A_SPELL_ATTACK")
         }
 
         // Then

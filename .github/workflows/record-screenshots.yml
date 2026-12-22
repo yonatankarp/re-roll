@@ -1,0 +1,74 @@
+name: Record UI screenshots
+
+# The UI's pictures are compared on Linux only (ci.yml's kotlin job), so a new or changed screen can only get its
+# picture here. This renders every screenshot test on Linux in record mode and commits the pictures that changed to the
+# branch, where the pull request's diff shows each one beside the old for review. It runs when a pull request gets the
+# record-screenshots label, when ci.yml starts it for an agent's branch whose pictures failed, or by hand.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to record the pictures on
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-screenshots-${{ github.head_ref || inputs.branch }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    # Only a branch of this repository: a fork's branch can't be pushed to, and its code doesn't get a write token.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'record-screenshots' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+    env:
+      BRANCH: ${{ github.head_ref || inputs.branch }}
+      GH_TOKEN: ${{ github.token }}
+      PICTURES: kotlin/reroll-adapters/input/ui-compose/src/jvmTest/screenshots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # Record mode writes each picture over its file in the screenshots folder. A test that fails for another reason
+      # doesn't stop the others; ci.yml's run after the commit reports it.
+      - name: Render the pictures
+        run: ./gradlew :reroll-adapters:input:ui-compose:jvmTest --continue -Proborazzi.test.record=true || echo "::warning::Some UI tests failed while recording; the CI run after this one shows which."
+        working-directory: kotlin
+      - name: Commit the pictures that changed
+        id: commit
+        run: |
+          git add -A "$PICTURES"
+          if git diff --cached --quiet; then
+            echo "No picture changed." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          { echo "Pictures recorded on Linux:"; git diff --cached --name-status | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "UI screenshots recorded on Linux"
+          git push -q origin "HEAD:$BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Take the label off
+        if: always() && github.event_name == 'pull_request'
+        run: gh pr edit "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --remove-label record-screenshots
+      # A push made with this run's token starts no workflow, so CI is started here to check the new pictures.
+      - name: Run CI on the new pictures
+        if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

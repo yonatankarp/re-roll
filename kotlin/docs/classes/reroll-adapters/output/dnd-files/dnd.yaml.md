@@ -11,6 +11,7 @@ classDiagram
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
+        +immuneWith: Condition?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
@@ -22,10 +23,17 @@ classDiagram
         +feet: Int
         +radius: Int
     }
+    class `Aim.ChosenInCube` {
+        <<data>>
+        +count: Int
+        +feet: Int
+        +side: Int
+    }
     class `Aim.Creatures` {
         <<data>>
         +count: Int
         +feet: Int
+        +kept: Spell.Resolution.Save.Together?
         +side: Spell.Side
     }
     class `Aim.Cube` {
@@ -43,6 +51,10 @@ classDiagram
         +flat(amount: Yaml?) Int?
         +formulaOfTermAlone(formula: Yaml?, kind: String) Boolean
         +termAlone(amount: Yaml?, kind: String) Boolean
+    }
+    class `AttackReach` {
+        +reach: Feature.Activation.Reach
+        +sparesItsGrappled: Boolean
     }
     class `BackgroundEntry` {
         +abilities: List#lt;Ability#gt;
@@ -252,10 +264,20 @@ classDiagram
     class `Given.Roll` {
         +bonus: RollBonus
     }
+    class `GlossaryTerm` {
+        <<data>>
+        +books: List#lt;String#gt;?
+        +entity: String
+        +id: String
+        +words: List#lt;String#gt;
+    }
     class `Gold` {
         <<object>>
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
         +whole(least: Int) Function3#lt;Yaml?, String, Found, Coins?#gt;
+    }
+    class `Growth` {
+        +of(activation: Yaml.Mapping) Yaml.Mapping
     }
     class `KnownKeys` {
         <<object>>
@@ -485,6 +507,22 @@ classDiagram
     class `RoughZone` {
         +radius: Int
     }
+    class `RulesRead` {
+        <<sealed interface>>
+        +of(storage: Folders, roots: List#lt;String#gt;, plugin: PluginId)$ RulesRead
+    }
+    class `RulesRead.Read` {
+        +entry(id: ContentId) DndEntry?
+        +ids: List#lt;ContentId#gt;
+        +written(id: ContentId) Yaml.Mapping?
+    }
+    class `RulesRead.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `RulesRead.Unchosen` {
+        +findings: List#lt;Selection.Finding#gt;
+        +issues: List#lt;Issue#gt;
+    }
     class `Shapes` {
         <<sealed interface>>
         +of(written: Yaml?)$ Shapes
@@ -638,6 +676,7 @@ classDiagram
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
     }
     `Aim` <|.. `Aim.Area`
+    `Aim` <|.. `Aim.ChosenInCube`
     `Aim` <|.. `Aim.Creatures`
     `Aim` <|.. `Aim.CubeAt`
     `Aim` <|.. `Aim.Cube`
@@ -714,6 +753,9 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `RulesRead` <|.. `RulesRead.Read`
+    `RulesRead` <|.. `RulesRead.Refused`
+    `RulesRead` <|.. `RulesRead.Unchosen`
     `Shapes` <|.. `Shapes.None`
     `Shapes` <|.. `Shapes.StartingIn`
     `SpellResolved` <|.. `SpellResolved.Attack`
@@ -745,6 +787,7 @@ classDiagram
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
     `Resolved.Effects` --> `Leaf` : leaves
+    `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives

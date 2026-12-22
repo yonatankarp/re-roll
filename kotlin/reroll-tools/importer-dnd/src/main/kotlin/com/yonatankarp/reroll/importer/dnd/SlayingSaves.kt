@@ -7,7 +7,7 @@ import com.yonatankarp.reroll.importer.value.Value
 internal class ReadSave(val targeting: Value, val resolution: Value.Mapping, val left: List<String>)
 
 private val stealsBody = JsRegex(
-    """^(\w+) Saving Throw: DC (\d+), one (\w+) or (\w+) creature within (\d+) feet that has the (\w+) condition, is an? (\w+) or (\w+), and has (\d+) Hit Points or fewer\. Failure: [^.]+ possesses the target\b""",
+    """^(\w+) Saving Throw: DC (\d+), one (\w+) or (\w+) creature within (\d+) feet\b[^.]*? the (\w+) condition, is an? (\w+) or (\w+), and has (\d+) Hit Points or fewer\. Failure: [^.]+ possesses the target\b""",
 )
 private val consumesLife = JsRegex(
     """^(\w+) Saving Throw: DC (\d+), one living creature [^.]*?within (\d+) feet that has 0 Hit Points\. Failure: The target dies, and [^.]+ regains\b""",

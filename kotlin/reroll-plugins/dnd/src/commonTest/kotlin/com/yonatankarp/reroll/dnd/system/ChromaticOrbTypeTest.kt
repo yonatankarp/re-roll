@@ -44,6 +44,19 @@ class ChromaticOrbTypeTest {
     }
 
     @Test
+    fun `a goblin resisting all six and vulnerable to fire takes the orb as fire, halved then doubled`() {
+        // Given
+        val fight = theOrbWizardAmong(aGoblin(hp = 20, statBlock = testMonster("orb-resistant-fire-vulnerable")) to Square(5, 1))
+        val expected = listOf(orbRolled(GOBLIN, 15), orbDamaged(GOBLIN, 6, type = DamageType.Fire))
+
+        // When
+        val actual = fight.orbed(castingTheOrbAt(GOBLIN), 15, 1, 2, 3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the leap picks its type afresh for the goblin it goes to`() {
         // Given
         val fight = theOrbWizardAmong(aGoblin(hp = 20) to Square(5, 1), aGoblin(GOBLIN_2, hp = 20, statBlock = ACID_IMMUNE) to Square(7, 1))

@@ -20,6 +20,16 @@ classDiagram
     class `Answered.Refused` {
         +reason: Step.Refused
     }
+    class `ChapterArt` {
+        <<data>>
+        +chapter: String
+        +picture: PicturePath
+    }
+    class `ChapterOpenings` {
+        <<interface>>
+        +markSeen(session: Session, chapter: String)* Unit
+        +unseen(session: Session)* ChapterArt?
+    }
     class `Loaded` {
         <<sealed interface>>
     }
@@ -137,6 +147,7 @@ classDiagram
         +answer(option: Option.Id)* Answered
         +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
+        +chapter: ChapterArt?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
@@ -167,8 +178,10 @@ classDiagram
         +suggested(dice: Dice)* Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +tried(option: Option.Id) Trial?
         +undoable: Boolean
         +undone() Undone
+        +unforgiving: Boolean
         +visited: Set#lt;Scene.Id#gt;
     }
     class `SuggestAnswer` {
@@ -180,6 +193,16 @@ classDiagram
         +load(text: SavedText)* Loaded
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
+    }
+    class `Trial` {
+        <<enum>>
+        Ends
+        GoesOn
+        Rejected
+    }
+    class `TryChoice` {
+        <<interface>>
+        +invoke(session: Session, option: Option.Id)* Trial?
     }
     class `UndoAnswer` {
         <<interface>>
@@ -231,6 +254,7 @@ classDiagram
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session
+    `Session` --> `ChapterArt` : chapter
     `Undone.Back` --> `Saved` : autosaved
     `Undone.Back` --> `Session` : session
     `Undone.Refused` --> `Undone.Reason` : reason

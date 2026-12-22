@@ -15,8 +15,8 @@ internal sealed interface Aim {
     /** Its caster alone. */
     data object Itself : Aim
 
-    /** Up to [count] creatures of one [side] within [feet]. */
-    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int) : Aim
+    /** Up to [count] creatures of one [side] within [feet], [kept] together where they must be. */
+    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int, val kept: Spell.Resolution.Save.Together? = null) : Aim
 
     /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet]. */
     class Area(val radius: Int, val feet: Int) : Aim
@@ -26,6 +26,9 @@ internal sealed interface Aim {
 
     /** Every creature but its caster in a cube [side] feet across round a point within [feet]. */
     class CubeAt(val side: Int, val feet: Int) : Aim
+
+    /** Up to [count] foes of its caster's choice inside one cube [side] feet across round a point within [feet]. */
+    data class ChosenInCube(val count: Int, val side: Int, val feet: Int) : Aim
 }
 
 /** The feet of a touch, and the least a spell reaches. */
@@ -38,9 +41,11 @@ private val SHAPES = setOf("cone", "cube", "line", "emanation", "wall", "ring")
 private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
 
 /**
- * A spell's targeting: itself, creatures of a side within a range, a sphere of foes of the caster's choice, or every
- * creature in a cube from the caster or round a point in range. Every other way of picking creatures, any other area,
- * a sphere that also catches the caster's own side and a cube of the caster's choice are told.
+ * A spell's targeting: itself, creatures of a side within a range (foes with `within` kept that near the first, or
+ * with `withinEachOther` every two that near each other), a
+ * sphere of foes of the caster's choice, every creature in a cube from the caster or round a point in range, or up to
+ * `creatures` foes of the caster's choice in a cube round a point in range. Every other way of picking creatures, any
+ * other area, a sphere that also catches the caster's own side and a cube of the caster's choice with no count are told.
  */
 internal val AIM: Reads<Aim> = { value, at, found ->
     val form = when (value) {
@@ -64,11 +69,20 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val count = required("creatures", Values.whole(least = 1))
     val feet = required("range", SPELL_RANGE)
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
+    // Kept near the first only foes the caster picks, as Chain Lightning's bolts; near each other, as Cause Fear's.
+    val near = optional("within", Values.whole(least = TOUCH))
+    val eachOther = optional("withinEachOther", Values.whole(least = TOUCH))
+    val kept = near?.let(Spell.Resolution.Save.Together::NearTheFirst) ?: eachOther?.let(Spell.Resolution.Save.Together::WithinEachOther)
+    // One way of keeping them together, for foes alone.
+    val apart = tells {
+        if (near != null && side != Spell.Side.Foes) tellAt("within", "within")
+        if (eachOther != null && (side != Spell.Side.Foes || near != null)) tellAt("withinEachOther", "withinEachOther")
+    }
     val other = tells {
-        notPlayed(*KnownKeys.creatures)
+        notPlayed(*KnownKeys.creatures.without("within", "withinEachOther"))
         notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
     }
-    if (count != null && feet != null && side != null && !other) Aim.Creatures(count, side, feet) else null
+    if (count != null && feet != null && side != null && !other && !apart) Aim.Creatures(count, side, feet, kept) else null
 }
 
 private val AREA: Reads<Aim> = Keys.map {
@@ -91,6 +105,9 @@ private fun Keys.cubeAt(): Aim? {
     val feet = required("range", SPELL_RANGE)
     val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
     val chosen = optional("choice", Values.trueOrFalse) == true
+    // A count caps the foes of the caster's choice in it, as Slow's six.
+    val count = optional("creatures", Values.whole(least = 1))
+    if (count != null && !chosen) tellAt("creatures", "creatures")
     val other = tells {
         notPlayed("creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")
@@ -99,6 +116,7 @@ private fun Keys.cubeAt(): Aim? {
     if (side != null && side % TOUCH != 0) tellAt("area.radius", "radius")
     return when {
         side == null || feet == null || foes == null || other || side % TOUCH != 0 -> null
+        count != null -> if (chosen) Aim.ChosenInCube(count, side, feet) else null
         chosen -> tellWhole("area")
         else -> Aim.CubeAt(side, feet)
     }
@@ -111,7 +129,7 @@ private fun Keys.sphere(): Aim? {
     val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
     val chosen = optional("choice", Values.trueOrFalse) == true
     val other = tells {
-        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayed("creatures", "creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")
     }
     return when {
@@ -129,7 +147,7 @@ private fun Keys.cubeFromItself(): Aim? {
     val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
     val chosen = optional("choice", Values.trueOrFalse) == true
     val other = tells {
-        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayed("creatures", "creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")
     }
     return when {

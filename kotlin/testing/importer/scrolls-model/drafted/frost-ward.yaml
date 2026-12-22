@@ -1,0 +1,9 @@
+sourceHash: 0f83909bcce376d458b0a20830f9b71b
+status: encoded
+notes: []
+entry:
+  id: tome:scroll/frost-ward
+  name: Frost Ward
+  text: A ward of ice.
+  automation: partial
+  power: 3

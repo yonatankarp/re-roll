@@ -1,0 +1,69 @@
+{
+  "instantaneous": "instantaneous",
+  "one round": {
+    "until": "yourNextTurnStart"
+  },
+  "one round spelled out": {
+    "until": "yourNextTurnStart"
+  },
+  "up to one round counts rounds": {
+    "minutes": 0.1
+  },
+  "special": {
+    "text": "Special"
+  },
+  "until dispelled": {
+    "text": "Until Dispelled or triggered"
+  },
+  "sends the reader below": {
+    "text": "Instantaneous or 1 hour (see below)"
+  },
+  "concentration with a comma": {
+    "concentration": true,
+    "minutes": 1
+  },
+  "concentration without a comma": {
+    "concentration": true,
+    "minutes": 10
+  },
+  "concentration spelled out": {
+    "concentration": true,
+    "minutes": 1
+  },
+  "up to hours": {
+    "minutes": 480
+  },
+  "a plain hour": {
+    "minutes": 60
+  },
+  "days": {
+    "minutes": 14400
+  },
+  "rounds in minutes": {
+    "minutes": 0.30000000000000004
+  },
+  "a singular unit after a number": {
+    "minutes": 120
+  },
+  "leading zeros": {
+    "minutes": 7
+  },
+  "a number too long for an integer": {
+    "minutes": 1.44e+23
+  },
+  "concentration with no up to": null,
+  "a unit the rules do not count": null,
+  "permanent": null,
+  "nothing": null,
+  "one inside a word": null,
+  "one before a longer word": null,
+  "only the first one spelled out": null,
+  "concentration that sends the reader below": {
+    "text": "Concentration, up to 1 minute (see below)"
+  },
+  "one right after a digit": null,
+  "see below before other words": null,
+  "see below in capitals": {
+    "text": "1 hour (See Below)"
+  }
+}

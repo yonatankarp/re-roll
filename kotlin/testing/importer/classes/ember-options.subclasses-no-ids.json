@@ -72,5 +72,35 @@
         }
       ]
     }
+  },
+  {
+    "slug": "monk-way-of-cinders",
+    "notes": [],
+    "entry": {
+      "id": "ember-options:subclass/monk-way-of-cinders",
+      "name": "Way of Cinders",
+      "class": "ember-options:class/monk",
+      "edition": "2014",
+      "levels": [
+        {
+          "level": 3,
+          "grants": [
+            "ember-options:feature/monk-way-of-cinders-cinder-step"
+          ]
+        },
+        {
+          "level": 6,
+          "grants": [
+            "ember-options:feature/monk-way-of-cinders-cinder-fist"
+          ]
+        },
+        {
+          "level": 11,
+          "grants": [
+            "ember-options:feature/monk-way-of-cinders-cinder-calm"
+          ]
+        }
+      ]
+    }
   }
 ]

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.content.RestartRun
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.play.ChapterOpenings
 import com.yonatankarp.reroll.application.port.input.play.UndoAnswer
 import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
@@ -24,4 +25,5 @@ class RunCases(
     val readPicture: ReadPicture,
     val readSound: ReadSound,
     val undoAnswer: UndoAnswer,
+    val chapters: ChapterOpenings? = null,
 )

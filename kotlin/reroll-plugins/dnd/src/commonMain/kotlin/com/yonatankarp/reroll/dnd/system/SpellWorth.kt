@@ -56,22 +56,29 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
  * besides ([saveRiderWorth]), all its darts at one creature, or spread as
  * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level, or of a use of the
  * feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
- * ([nextPick]).
+ * ([nextPick]), and for a spell attack's beams spread.
  */
 internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(cast.spell))) { "${actor.id.value} knows no spell ${cast.spell}" }
     val level = if (cast.free) null else actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
     val levels = level?.let(spell::levelsAbove) ?: 0
     val gained = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Attack -> error("${cast.spell} strikes with a spell attack")
+        // Its beams go all at one foe, as an attack at that foe is weighed; spread one by one they are left to the player.
+        is Spell.Resolution.Attack -> return null
         is Spell.Resolution.Save -> when (val aim = cast.aim) {
             is TurnChoice.Cast.Aim.At -> saveWorthOn(actor, state.actors.getValue(aim.target), spell, resolves, levels)
             TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell, levels)
             is TurnChoice.Cast.Aim.Choose -> {
                 state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
-                state.inReachOf(actor, spell, Spell.Side.Foes, rulebook)
-                    .map { saveWorthOn(actor, it, spell, resolves, levels) }
-                    .sortedDescending().take(resolves.targetsAbove(levels).count).sumOf { maxOf(0.0, it) }
+                if (resolves.together != null) {
+                    // Foes kept together are worth those the caster would pick, as it picks them.
+                    state.picksOf(actor, cast.spell, cast.slot, rulebook)
+                        .sumOf { maxOf(0.0, saveWorthOn(actor, state.actors.getValue(it), spell, resolves, levels)) }
+                } else {
+                    state.inReachOf(actor, spell, Spell.Side.Foes, rulebook)
+                        .map { saveWorthOn(actor, it, spell, resolves, levels) }
+                        .sortedDescending().take(resolves.targetsAbove(levels).count).sumOf { maxOf(0.0, it) }
+                }
             }
             TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes creatures chosen, not the weakest")
         }
@@ -191,7 +198,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
 
 /**
  * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
- * foe does not have yet and is not immune to, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
+ * foe is given ([givenOf]) and does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
  * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
  * foe must break free of it, else as many rounds as its saves likely take, at most four and at most the fight.
  */
@@ -201,7 +208,7 @@ private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnF
         afflicts.breaksFree != null -> horizon
         else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
     }
-    return afflicts.conditions.filterNot { foe.has(it) || foe.immuneTo(it, rulebook) }.sumOf { condition ->
+    return foe.givenOf(afflicts, rulebook).filterNot { foe.has(it) }.sumOf { condition ->
         hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
     }
 }

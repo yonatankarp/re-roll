@@ -84,8 +84,9 @@ val IRONCLAD = Monster(
 )
 
 /**
- * A goblin warrior made up with [response] for its defences, [hp] Hit Points, a Scimitar dealing [damage], its
- * [creatureType] and the saving throws it is proficient in ([saves]), under `test:monster/<name>`.
+ * A goblin warrior made up with [response] for its defences, [hp] Hit Points, a Scimitar dealing [damage] whose hit
+ * leaves a creature it drops to 0 Stable where it [stabilizes], its [creatureType] and the saving throws it is
+ * proficient in ([saves]), under `test:monster/<name>`.
  */
 private fun aGoblinWarriorWith(
     response: DamageResponse = DamageResponse.None,
@@ -93,9 +94,10 @@ private fun aGoblinWarriorWith(
     damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
     creatureType: Monster.CreatureType? = Monster.CreatureType.Fey,
     saves: Set<Ability> = emptySet(),
+    stabilizes: Boolean = false,
 ) = Monster(
     15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
-    listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)))),
+    listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)), stabilizes = stabilizes)),
     null,
     initiative = 2,
     speed = 30,
@@ -134,7 +136,34 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
+    "radiant-or-slashing" to aGoblinWarriorWith(
+        damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
+    ),
+    "radiant-or-slashing-and-poison" to aGoblinWarriorWith(
+        damage = listOf(
+            Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing)),
+            printed("1d4", null, DamageType.Poison),
+        ),
+    ),
+    "poison-and-radiant-or-slashing" to aGoblinWarriorWith(
+        damage = listOf(
+            printed("1d4", null, DamageType.Poison),
+            Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing)),
+        ),
+    ),
+    "radiant-immune-slash-resistant" to
+        aGoblinWarriorWith(damageResponse(resistances = SLASHING, immunities = setOf(DamageType.Radiant))),
+    "radiant-and-slash-resistant-slash-vulnerable" to
+        aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant, vulnerabilities = SLASHING)),
+    "orb-resistant-fire-vulnerable" to aGoblinWarriorWith(
+        damageResponse(
+            resistances = setOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
+            vulnerabilities = setOf(DamageType.Fire),
+        ),
+    ),
+    "radiant-and-slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant)),
     "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
+    "stabilizing" to aGoblinWarriorWith(stabilizes = true),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
 
 /** The rulebook of a run with the SRD's pregens, monsters and gear, the ironclad, the Avatar of Death and goblins made up with defences. */
@@ -143,7 +172,7 @@ val ARENA_RULEBOOK: Rulebook =
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
             items = emptyMap(),
@@ -227,6 +256,12 @@ fun DndState.withOutsider(actor: Actor, square: Square): DndState {
             combat.dropped,
         ),
     )
+}
+
+/** The same fight on [actor]'s turn. */
+fun DndState.onTurnOf(actor: ActorId): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(actors.values.toList(), gold, difficulty, combat.at(combat.order.indexOf(actor), combat.round))
 }
 
 /** The same fight with [actor] still in it and in the order, but with no square (the map had no room for it). */

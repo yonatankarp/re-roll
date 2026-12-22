@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.story.scene
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import kotlin.jvm.JvmInline
 
-class Clock<out E : SystemEffect>(val id: Id, val max: Int, thresholds: List<Threshold<E>>) {
+class Clock<out E : SystemEffect>(val id: Id, val max: Int, thresholds: List<Threshold<E>>, val label: String) {
     val thresholds: List<Threshold<E>> = thresholds.toList()
 
     init {

@@ -150,6 +150,10 @@ interface Session {
      */
     val endsEarly: Set<Option.Id>
 
+    /** What answering the scene's decision with [option] would come to, or none for any other decision. */
+    @PlaysTheRun
+    fun tried(option: Option.Id): Trial? = null
+
     /** The title of the ending the story came to, or none while it goes on or when it ended otherwise. */
     val ending: String?
 
@@ -165,6 +169,9 @@ interface Session {
      * one's attribution, then a line for each picture or sound it credits. None where the content asks none.
      */
     val credits: List<String> get() = emptyList()
+
+    /** The title page of the chapter the scene the story stands in opens, or none where it opens none. */
+    val chapter: ChapterArt? get() = null
 
     /** The painting of the scene the story stands in, or none when it shows none. */
     val picture: PicturePath?
@@ -193,6 +200,9 @@ interface Session {
      * that keeps no answers to go back over takes none back.
      */
     val undoable: Boolean get() = false
+
+    /** Whether the run's settings allow no choice to be taken back, so that nothing offers to but over steps gone back over. */
+    val unforgiving: Boolean get() = false
 
     /**
      * The run as it stood before the last answer, its dice as they were, so the same answer rolls the same again, and

@@ -6,6 +6,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 // A YAML document read back as a value, as approve reads drafts and rules files.
 class YamlReadingTest {
@@ -59,5 +60,30 @@ class YamlReadingTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a JSON document that gives one name twice keeps its first place and its last value`() {
+        // Given
+        val text = """{"a": 1, "b": {"c": 2, "c": 3}, "a": [4]}"""
+        val expected = "{\n  \"a\": [\n    4\n  ],\n  \"b\": {\n    \"c\": 3\n  }\n}"
+
+        // When
+        val actual = jsonText(readJsonValue(text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a JSON document that is not one is refused saying where`() {
+        // Given
+        val text = """{"a": [1, }"""
+
+        // When
+        val actual = runCatching { readJsonValue(text) }.exceptionOrNull()
+
+        // Then
+        assertTrue(actual is IllegalArgumentException && "line 1" in actual.message.orEmpty(), actual.toString())
     }
 }

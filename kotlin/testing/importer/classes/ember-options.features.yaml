@@ -55,6 +55,21 @@ name: Soot Storm
 text: At 10th level, you raise a storm of soot.
 automation: text
 ---
+id: ember-options:feature/monk-way-of-cinders-cinder-step
+name: Cinder Step
+text: At 3rd level, you step through cinders.
+automation: text
+---
+id: ember-options:feature/monk-way-of-cinders-cinder-fist
+name: Cinder Fist
+text: At 6th level, your fists glow like coals.
+automation: text
+---
+id: ember-options:feature/monk-way-of-cinders-cinder-calm
+name: Cinder Calm
+text: At 11th level, the cinders calm you.
+automation: text
+---
 id: ember-options:feature/warlock-ember-pact
 name: Ember Pact
 text: |-

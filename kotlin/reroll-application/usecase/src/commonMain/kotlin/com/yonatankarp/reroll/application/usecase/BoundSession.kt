@@ -2,10 +2,12 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.ChapterArt
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
+import com.yonatankarp.reroll.application.port.input.play.Trial
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -32,9 +34,9 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
-import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
 import com.yonatankarp.reroll.run.log.save
@@ -182,6 +184,15 @@ internal data class BoundSession<
         }
     }
 
+    // `step` gives a new state and leaves this one, its dice among it, as it was, so a trial leaves no trace.
+    override fun tried(option: Option.Id): Trial? = when (waiting) {
+        is Pending.OfStory -> when (val step = game.step(state, Input.Answer(waiting.decision.id, option))) {
+            is Step.Taken -> if (step.turn.state.story.ended == null) Trial.GoesOn else Trial.Ends
+            is Step.Refused -> Trial.Rejected
+        }
+        is Pending.OfSystem, null -> null
+    }
+
     override val ending: String?
         get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
 
@@ -201,6 +212,9 @@ internal data class BoundSession<
     }
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
+
+    override val chapter: ChapterArt?
+        get() = state.story.scene?.let { scene -> table.presentation.chapterPicture(scene)?.let { ChapterArt("$adventure:$scene", it) } }
 
     override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
 
@@ -223,6 +237,7 @@ internal data class BoundSession<
     }
 
     override val undoable: Boolean get() = log.size > 1 && (forgiven || goneBackOver)
+    override val unforgiving: Boolean get() = !forgiven
 
     /** Whether the run started with a forgiving option for one of the system's settings, its default where none was chosen. */
     private val forgiven: Boolean

@@ -29,6 +29,7 @@ internal fun PlayScreen.bar(
         party = page?.party?.isNotEmpty() == true,
         rests = page?.rests?.isNotEmpty() == true,
         undoable = page?.undoable == true,
+        undoForbidden = page?.unforgiving == true && !page.undoable,
         underWay = underWay,
         open = open.opened,
         intents = intents,
