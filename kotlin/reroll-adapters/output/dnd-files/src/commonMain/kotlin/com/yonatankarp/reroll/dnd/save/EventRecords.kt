@@ -111,6 +111,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "plan" to event.plan.stored,
             ).fields,
         )
+        is DndEvent.MonstersArrived -> Kinded(
+            "monstersArrived",
+            fieldsOf(
+                "monsters" to objects(event.monsters, actors::write),
+                "at" to objects(event.at.entries) { (actor, square) -> fieldsOf("actor" to actor.value.stored, "square" to square.stored) },
+            ).fields,
+        )
         is DndEvent.LeftFight ->
             Kinded("leftFight", fieldsOf("actor" to event.actor.value.stored, "way" to event.way.name.stored).fields)
         is DndEvent.SquaresSeen ->
@@ -252,6 +259,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
                 fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
+            )
+        },
+        "monstersArrived" to { fields ->
+            DndEvent.MonstersArrived(
+                fields.list("monsters", Item.record(actors::read)),
+                fields.list("at", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } }).toMap(),
             )
         },
         "leftFight" to { fields ->

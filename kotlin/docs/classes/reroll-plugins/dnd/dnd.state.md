@@ -200,6 +200,7 @@ classDiagram
         +encounter: Encounter.Id
         ~hurt() Combat
         +index: Int
+        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;) Combat
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
@@ -394,6 +395,11 @@ classDiagram
         <<enum>>
         Fled
         Surrendered
+    }
+    class `DndEvent.MonstersArrived` {
+        <<data>>
+        +at: Map#lt;ActorId, Square#gt;
+        +monsters: List#lt;Actor#gt;
     }
     class `DndEvent.Moved` {
         <<data>>
@@ -784,6 +790,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.LeftFight`
+    `DndEvent` <|.. `DndEvent.MonstersArrived`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
@@ -849,6 +856,7 @@ classDiagram
     `DndEvent.EffectNarrowed` --> `ActiveEffect` : effect
     `DndEvent.EffectRanOut` --> `ActiveEffect` : effect
     `DndEvent.LeftFight` *-- `DndEvent.LeftFight.Way` : way
+    `DndEvent.MonstersArrived` --> `Actor` : monsters
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource

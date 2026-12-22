@@ -132,6 +132,7 @@ class DndState(
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.LeftFight -> left(event)
+        is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.TurnAdvanced -> combat?.let {
             if (it.round == Int.MAX_VALUE || it.calmRounds == Int.MAX_VALUE) {
                 throw Refusal("A fight can't go past ${Int.MAX_VALUE} rounds")
@@ -243,6 +244,19 @@ class DndState(
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
     // nothing lasts past it, Concentration included.
+    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them.
+    private fun arrived(event: DndEvent.MonstersArrived): DndState {
+        val arriving = event.monsters.map { it.id }
+        val kept = combat?.plan?.arrivals?.map { it.actor }.orEmpty()
+        if (combat == null || arriving.isEmpty() || arriving.distinct() != arriving || !kept.containsAll(arriving) ||
+            arriving.any(actors::containsKey) || event.monsters.any { it.side != Actor.Side.Enemy } ||
+            !arriving.containsAll(event.at.keys)
+        ) {
+            throw Refusal("Only monsters a fight keeps for later arrive in it")
+        }
+        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at))
+    }
+
     // Only a monster in a fight leaves it.
     private fun left(event: DndEvent.LeftFight): DndState {
         val leaving = actors[event.actor]

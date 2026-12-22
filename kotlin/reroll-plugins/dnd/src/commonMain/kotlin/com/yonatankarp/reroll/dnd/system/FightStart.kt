@@ -102,7 +102,7 @@ private fun partyInitiative(actor: Actor): Int =
     actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
-private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
+internal fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
     id = id,
     side = Actor.Side.Enemy,
     hp = monster.stats().maxHp,

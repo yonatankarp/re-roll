@@ -417,6 +417,12 @@ sealed interface DndEvent : SystemEvent {
     data object CombatEnded : DndEvent
 
     /**
+     * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]
+     * (none where the map had no room), and last in the order.
+     */
+    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>) : DndEvent
+
+    /**
      * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of
      * the order, the turn staying with whoever has it.
      */

@@ -7979,6 +7979,45 @@
                     "way": "Surrendered"
                 },
                 {
+                    "kind": "dnd5.5e:monstersArrived",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "at": [
+                        {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "square": {
+                                "x": 4,
+                                "y": 1
+                            }
+                        }
+                    ]
+                },
+                {
                     "kind": "runStarted",
                     "state": {
                         "dice": {

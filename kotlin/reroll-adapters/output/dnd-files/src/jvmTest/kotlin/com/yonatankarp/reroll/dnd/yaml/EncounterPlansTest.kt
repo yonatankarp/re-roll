@@ -148,11 +148,9 @@ class EncounterPlansTest {
     }
 
     @Test
-    fun `each key the fight does not play yet is told where it is written`() {
+    fun `every key of how a fight goes on is played, so none is told`() {
         // Given
-        val expected = listOf(
-            "encounters.yaml 0.monsters.0.arrives: arrives",
-        )
+        val expected = emptyList<String>()
 
         // When
         val actual = fighting(

@@ -9768,7 +9768,20 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
     events at the end of the log's events, additions only; `LeftFight.Way` is a set written by name.
   - Tests: `MoraleTest` (19, among them a monster written to flee at one below its maximum staying at full and
     fleeing at one below), `EncounterPlansTest` (the list form), `FightLinesTest` (2 lines).
-  - Full check: FULL_CHECK_C.
+  - Full check: 11430 tests, 4 skipped, 0 failed (fresh result files only).
+- (d) `arrives` played. `system/Arriving.kt`, `DndEvent.MonstersArrived` (its record `monstersArrived`),
+  `Combat.joinedBy`, `system/TurnSteps.kt` (`finishTurn`), `system/FightEnd.kt`, `freshMonster` and `reweighed` made
+  internal; the log line "<name> arrives." (names joined when several arrive at once).
+  - As the turn passes into a new round, the monsters kept for it (or an earlier one) come in fresh at their stat
+    block's Hit Points, each on its kept square, or the open square nearest it when someone stands there (none when
+    the map has no room), and last in the order (a `shortcut:`: no Initiative roll, weaker). The fight's share of
+    damage is weighed again on the foes the party sees, kept only if lower.
+  - While any monster is still to arrive the fight is not won, though every foe on the map is down or gone (unless an
+    `endsFight` line is met), and the party takes its turns with no foe on the map; the party all down loses.
+  - The reader tells nothing any more (`NOT_PLAYED_YET` and its `shortcut:` gone).
+  - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
+  - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
+  - Full check: FULL_CHECK_D.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

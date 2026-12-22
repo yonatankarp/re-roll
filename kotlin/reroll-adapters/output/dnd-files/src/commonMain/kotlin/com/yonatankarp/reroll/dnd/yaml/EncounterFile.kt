@@ -47,10 +47,6 @@ private class Written(
     val loot: DndEncounter.Loot?,
 )
 
-// shortcut: these keys are read and kept but the fight does not play them yet, so each is told where it is written;
-// each piece of #348 that plays one takes it off.
-private val NOT_PLAYED_YET = listOf("arrives")
-
 /**
  * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later,
  * and with what makes it flee or surrender and how many of it falling wins the fight, 1 to all of them. One that
@@ -70,7 +66,6 @@ private val fielded: Reads<DndEncounter.Fielded> = Keys.map {
     val wellWritten = (arrives != null || !has("arrives")) && (flees != null || !has("flees")) &&
         (surrenders != null || !has("surrenders")) && (endsFight != null || !has("endsFight")) && !tooMany
     if (monster != null && count != null && wellWritten) {
-        NOT_PLAYED_YET.filter(::has).forEach { tellAt(it, it) }
         DndEncounter.Fielded(monster, count, arrives, flees, surrenders, endsFight)
     } else {
         null

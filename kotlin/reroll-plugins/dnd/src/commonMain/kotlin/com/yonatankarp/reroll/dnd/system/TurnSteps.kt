@@ -92,9 +92,11 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     if ((turned.combat?.calmRounds ?: 0) >= STAND_OFF_ROUNDS) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }
-    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(turned.combat)).map { Occurrence.Own(it) }
-    val after = ranOut.fold(turned) { folded, it -> folded.apply(it.event) }
+    val arrived = turned.arrivingAsTheRoundBegins(combat.round, rulebook).map { Occurrence.Own(it) }
+    val joined = arrived.fold(turned) { folded, it -> folded.apply(it.event) }
+    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(joined.combat)).map { Occurrence.Own(it) }
+    val after = ranOut.fold(joined) { folded, it -> folded.apply(it.event) }
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
     val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice)).map { Occurrence.Own(it) }
-    return SystemResult(saved + passed + ranOut + started)
+    return SystemResult(saved + passed + arrived + ranOut + started)
 }

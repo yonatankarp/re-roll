@@ -47,7 +47,7 @@ internal fun DndState.revealing(result: Stepped, rulebook: Rulebook): Stepped {
  * The fight's share of damage weighed again when the party in [after] sees a foe it did not see here: weighed at the
  * difficulty's own share on all the foes it sees then, and kept only if lower than the fight's.
  */
-private fun DndState.reweighed(after: DndState, rulebook: Rulebook): DndEvent.DamageShareLowered? {
+internal fun DndState.reweighed(after: DndState, rulebook: Rulebook): DndEvent.DamageShareLowered? {
     val combat = after.combat ?: return null
     val earlier = if (this.combat != null) partySight(rulebook).foes else emptySet()
     if (after.partySight(rulebook).foes.none { it !in earlier }) return null
@@ -80,7 +80,7 @@ private val DndEvent.startsAFight: Boolean
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed,
         is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
         is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
-        DndEvent.CombatEnded, is DndEvent.LeftFight, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
+        DndEvent.CombatEnded, is DndEvent.LeftFight, is DndEvent.MonstersArrived, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
         -> false
     }
 
@@ -98,7 +98,7 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded,
         is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
-        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded, is DndEvent.LeftFight,
+        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded, is DndEvent.LeftFight, is DndEvent.MonstersArrived,
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
         -> null
     }

@@ -78,6 +78,13 @@ class Combat(
         moved = moved + (actor to moved(actor) + feet),
     )
 
+    /** The same fight with [arriving] come into it, last in the order, each on its square of [at], kept for later no more. */
+    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>) = copy(
+        order = order + arriving,
+        placement = Placement(placement.grid, placement.positions + at),
+        plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
+    )
+
     /**
      * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
      * whoever has it; when it was [actor]'s, which happens only as the fight is won, it is the next one's, or the first's.
