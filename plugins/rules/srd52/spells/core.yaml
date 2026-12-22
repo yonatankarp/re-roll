@@ -4900,7 +4900,9 @@
     escape from nonmagical restraints, such as manacles or a creature imposing
     the Grappled condition on it. Using a Higher-Level Spell Slot. You can
     target one additional creature for each spell slot level above 4.
-  automation: full
+  automation: partial
+  # shortcut: magic-only-wards: the ward against Speed reduction and the Paralyzed and Restrained conditions is left out,
+  # as no field limits it to spells and magical effects, nor plays the 5-foot escape from nonmagical restraints (weaker).
   activation:
     cost: [action, slot]
     targeting: { creatures: 1, range: touch, side: ally }
@@ -4914,22 +4916,7 @@
           }
         - {
             kind: modifier,
-            modifier: { kind: steadySpeed },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
             modifier: { kind: movementMode, mode: swim },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
-            modifier: { kind: conditionImmunity, condition: paralyzed },
-            duration: { minutes: 60 },
-          }
-        - {
-            kind: modifier,
-            modifier: { kind: conditionImmunity, condition: restrained },
             duration: { minutes: 60 },
           }
   upcast:
