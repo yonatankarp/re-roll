@@ -9445,8 +9445,8 @@ Expected values come from that text and the fixtures' geometry; the old rules ha
     and Cacophony and Whelm are save actions, not read yet; it plays with entering a swarm's space. The swarm of
     stirges' case is a rider gated on the target's space, not the attack's targeting (the attack reaches 5 feet), so it
     needs a rider condition rather than this key.
-  - `notSelf`: the cases (unicorn's Blessing, pirate admiral's Rally) are a stat block's healing and Advantage, which
-    don't play; no spell or feature written for allies needs it yet.
+  - `notSelf`: now plays (#345, below). The unicorn's Blessing and the pirate admiral's Rally are still a stat block's
+    healing and Advantage, which don't play.
 
 **RQ6 (#304): a Multiattack's counts after a name, its replacements, and the older wording (2026-12-21).** From #304
 (queue #238) and the book cases on re-roll-books#31. `monster/MultiattackRoutines.kt` only; no engine, kernel,
@@ -10052,6 +10052,53 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Parity: no seed moves (tests only).
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
+
+**#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
+P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
+`Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
+properties); no engine, kernel, content-yaml, view or save change, nothing plays the new values.
+- Kept, each no longer told: an item's `weightLb` (`Item.weight`, any number from 0; words, infinity or below 0 are
+  refused at their place), a magic item's `attunementBy` words (`Item.attunementBy`; the structured `attuneBy` stays
+  told, #346's), a tool's `artisan` (`Item.artisan`); a stat block's fly, swim, climb and burrow
+  speeds (`Monster.speeds`, a map by `Monster.Movement`) and its size, all six (`Monster.size`, the new
+  `creature.Size`); a feat's `abilityIncrease` and `requires` (`FeatEntry`, `Feat`; `requires` is not among the
+  entries it names, so a missing id is not a flaw); a species' `creatureType`, Humanoid where none is written, and its
+  size (`Species.size`, `Species.creatureType`); a subclass's `edition: '2014'` (`Subclass.edition2014`). Item
+  category and rarity were already kept (owner ruling 2026-12-19).
+- Left told: a feat's `prerequisite` (#344, lane13, owns it), `spellAbility`, another setting's feat categories, a
+  subclass's `requires`. Spells' `components`, school, `ritual` and `castingTime` wait for #335 (SpellFile.kt).
+- Never stronger than printed: play is unchanged, but the tells were the record of three gaps that play stronger
+  than printed, so each is marked `shortcut:` in the reader and Owed here: every size plays as Medium (a Huge or
+  Gargantuan creature is pushed, shoved and dragged as a Medium one, D40); a Heavy weapon had no Disadvantage below
+  13 (#340 plays it); a feat's increase and `requires` are not applied or checked (D44). Other speeds
+  only make a creature weaker (it walks).
+- Probe (`:reroll-app:headless:checkPack` with books at 7f1283c8 copied in; `<scratchpad>/s295-impl/count.sh`):
+  pieces told 22719 before, 20595 after (main also moved srd52 between the two runs). The #295 keys went to 0:
+  weightLb 322, attunementBy 111, artisan 34, heavy 18; fly 408, swim 207, climb 203, burrow 82; monster sizes huge
+  137, tiny 98, gargantuan 58; abilityIncrease 153, requires 40; species creatureType 77, size medium 69 and small 12;
+  subclass edition 72. Still told: feat prerequisite 66 (#344) and the spell keys (#335).
+- Tests: `ItemKeptReadTest` (11), `MonsterSpeedsAndSizeReadTest` (8), `OriginsKeptReadTest` (11),
+  `rulebook/KeptOnTheModelTest` (4); the tells they replace in `EquipmentNotPlayedTest`, `MonsterNotPlayedTest`,
+  `SpeciesTest`, `FeatsTest`, `SubclassesTest`, `DndWordsTest` (a stat block's bad size now names the six sizes,
+  smallest first), `DerivedItemsTest` and `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan stat blocks keep their
+  size) moved with them.
+- Mutation (`<scratchpad>/s295-impl/mutants.py`, `mutants.log`): a control and 41 mutants across the five readers,
+  `Words`, the three rulebook builders and `Item.holding`, each alone, kills counted in the 15 classes above plus
+  `ItemDescriptionReadTest`, `ClassesNotPlayedTest` and `CreatureTypesTest`; the control passed in both rounds. Round 1
+  left three survivors and one timeout: a weight of infinity let through, `Item.holding` dropping the weight and a
+  Heavy that could be told, killed by the infinite-weight and scroll tests added and by dropping an equivalent `-
+  "heavy"`; the timed-out bad-speed mutant was killed on rerun. 41 of 41 killed.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, run in eight module batches to fit the 30-minute cap) on main 0ef974e9
+  with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
+  1125, dnd-view 310).
+- Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
+  spell metadata after #335.
+- Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
+  stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
+  use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
+  tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
+  `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
@@ -10732,6 +10779,28 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
   answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
   owner waived save compatibility, and only a hand-edited save holds one.
+
+## #345 notSelf plays
+
+`notSelf: true` on a targeting of creatures means the user is never a target: "another creature" as printed.
+
+- **Rule.** `Feature.Activation.Reach.Ally` and `BloodiedAllies` carry `notSelf` (default false). `alliesReached`
+  leaves the user out with it, so the offer, the pick (`FeaturePicking`) and the bot (`FeatureWorth`) never see the
+  user; with no one else in reach no choice is offered. Spells: `Spell.Side.OtherAllies` (the caster's side without the
+  caster) in `onSide`, which `AimFile` reads for `side: ally` with `notSelf: true`. With several targets only the user
+  is excluded.
+- **Readers.** `ReachFile` and `AimFile` read `notSelf` as true or false (anything else is refused, naming the key);
+  `notSelf` left `KnownKeys.creaturesWhenTrue`, so it is no longer told. Stat-block actions read it too, though a
+  stat block's healing (unicorn's Blessing, pirate admiral's Rally) still doesn't play.
+- **srd52 audited.** `notSelf: true` on Bardic Inspiration, Divine Spark's heal (Channel Divinity), Step of the Wind's
+  carrying activation (Heightened Focus) and Warding Bond. Lay on Hands, Restoring Touch, Preserve Life and Healing
+  Touch (companion) stay without it, their wording allowing the user.
+- **Tests.** `NotSelfReachTest`, `NotSelfReadTest`, `ShippedNotSelfTest`; `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` no longer offer or pick a cleric's spark on itself.
+- **Owed (books session):** private entries whose ally targeting is printed as "another creature" and need
+  `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
+  `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
+  `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
 ## Tools
 

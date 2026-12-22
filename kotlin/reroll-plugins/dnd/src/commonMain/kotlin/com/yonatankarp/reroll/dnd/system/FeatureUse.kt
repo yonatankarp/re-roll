@@ -30,7 +30,7 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
                 val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val reached = when (val reaches = activation.reaches) {
                     Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
-                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet)
+                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet, reaches.notSelf)
                     is Feature.Activation.Reach.Foe -> state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook)
                     is Feature.Activation.Reach.BloodiedAllies -> {
                         val bloodied = state.bloodiedReached(this, reaches, rulebook)
@@ -207,10 +207,10 @@ private fun Actor.healed(target: Actor, heal: Feature.Activation.Effect.Heal, ru
 
 /**
  * The creatures of [user]'s side a feature reaching [feet] can work on, in the Initiative order: itself and the dying
- * included, but not the dead, and none behind Total Cover.
+ * included, but not the dead, and none behind Total Cover. With [notSelf], [user] itself is left out.
  */
-private fun DndState.alliesReached(user: Actor, feet: Int): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
-    .filter { it.side == user.side && !it.isDead }
+internal fun DndState.alliesReached(user: Actor, feet: Int, notSelf: Boolean = false): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
+    .filter { it.side == user.side && !it.isDead && (!notSelf || it.id != user.id) }
     .filter { feetBetween(user, it) <= feet && coverAgainst(user, it) != Cover.Total }
 
 /**
@@ -218,7 +218,7 @@ private fun DndState.alliesReached(user: Actor, feet: Int): List<Actor> = combat
  * that are Bloodied, at half their Hit Point maximum or less, the dying included.
  */
 internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.Reach.BloodiedAllies, rulebook: Rulebook): List<Actor> =
-    alliesReached(user, reaches.feet).filter { it.hp * 2 <= it.maxHp(rulebook) }
+    alliesReached(user, reaches.feet, reaches.notSelf).filter { it.hp * 2 <= it.maxHp(rulebook) }
 
 /** Whether this creature has a use left of the feature it counts in [pool]; none when no feature of its counts it. */
 internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {

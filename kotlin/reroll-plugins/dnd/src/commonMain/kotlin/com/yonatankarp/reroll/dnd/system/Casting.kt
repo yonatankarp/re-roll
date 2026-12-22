@@ -150,6 +150,7 @@ internal fun DndState.onSide(caster: Actor, side: Spell.Side, rulebook: Rulebook
         when (side) {
             Spell.Side.Foes -> foe(it)
             Spell.Side.Allies -> it.side == caster.side && !it.isDead
+            Spell.Side.OtherAllies -> it.side == caster.side && !it.isDead && it.id != caster.id
             Spell.Side.Itself -> it.id == caster.id
         }
     }
