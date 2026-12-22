@@ -47,8 +47,8 @@ fun aPlugin(
 fun aTome(spells: String = GLOW, files: Map<String, String> = emptyMap()) =
     aPlugin("tome", files = files + ("spells/core.yaml" to spells))
 
-/** The lore as it is, requiring [requires]. */
-fun aLore(requires: String = "tome") = aPlugin("lore", listOf(requires), mapOf("spells/core.yaml" to WHISPER))
+/** The lore as it is, requiring [requires], its spells [spells]. */
+fun aLore(requires: String = "tome", spells: String = WHISPER) = aPlugin("lore", listOf(requires), mapOf("spells/core.yaml" to spells))
 
 /** An adventure that requires the tome and holds a spell of its own. */
 fun anAdventureOnTheTome() = aPlugin(

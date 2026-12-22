@@ -12,7 +12,7 @@ internal const val OLD = "old"
 
 /** The made-up books' entities: a handbook's (hb), a bestiary's (mm), and an older book's (old). */
 internal val HANDBOOK = listOf(
-    anEntity("hb:species/aasimar", "Aasimar"),
+    anEntity("hb:species/goliath", "Goliath"),
     anEntity("hb:class/bard", "Bard"),
     anEntity("hb:feature/barbarian-rage", "Rage"),
     anEntity("hb:item/acid", "Acid"),
@@ -20,8 +20,8 @@ internal val HANDBOOK = listOf(
     anEntity("hb:spell/bane", "Bane"),
     anEntity("hb:spell/gloom", "Gloom"),
     anEntity("hb:bastion/treasure", "Treasure"),
-    anEntity("mm:monster/yuan-ti-malison-type-1", "Yuan-ti Malison (Type 1)"),
-    anEntity("mm:monster/yuan-ti-malison", "Yuan-ti Malison"),
+    anEntity("mm:monster/ash-kin-stalker-type-1", "Ash-kin Stalker (Type 1)"),
+    anEntity("mm:monster/ash-kin-stalker", "Ash-kin Stalker"),
     anEntity("mm:monster/glimmerwing", "Glimmerwing"),
     anEntity("old:spell/rage", "Rage", OLD),
     anEntity("hb:deity/glimmer", "Glimmer"),

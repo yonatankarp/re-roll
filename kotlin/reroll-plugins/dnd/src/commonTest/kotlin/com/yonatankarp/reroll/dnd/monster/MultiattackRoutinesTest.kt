@@ -221,10 +221,10 @@ class MultiattackRoutinesTest {
 
     @Test
     fun `an alternative to one counted attack is made in its place`() {
-        // Given: the canoloth's shape
+        // Given
         val beast = aBeast(
-            2, "Bite", "Claw", "Tongue",
-            text = "Multiattack. The canoloth makes one Bite or Tongue attack and one Claw attack.",
+            2, "Fang", "Claw", "Barb",
+            text = "Multiattack. The beast makes one Fang or Barb attack and one Claw attack.",
         )
         val counted = listOf(place(0), place(1))
         val expected = mapOf(place(0) to counted, place(1) to counted, place(2) to listOf(place(2), place(1)))
@@ -240,8 +240,8 @@ class MultiattackRoutinesTest {
     fun `the counted attack is the one the count names even when its alternative is printed first`() {
         // Given
         val beast = aBeast(
-            2, "Tongue", "Claw", "Bite",
-            text = "Multiattack. The canoloth makes one Bite or Tongue attack and one Claw attack.",
+            2, "Barb", "Claw", "Fang",
+            text = "Multiattack. The beast makes one Fang or Barb attack and one Claw attack.",
         )
         val counted = listOf(place(1), place(2))
         val expected = mapOf(place(0) to listOf(place(1), place(0)), place(1) to counted, place(2) to counted)
@@ -255,10 +255,10 @@ class MultiattackRoutinesTest {
 
     @Test
     fun `an alternative to the last counted attack is made in its place after the others`() {
-        // Given: the drow house captain's shape
-        val drow = aBeast(
-            3, "Scimitar", "Whip", "Hand Crossbow",
-            text = "Multiattack. The drow makes two Scimitar attacks and one Whip or Hand Crossbow attack.",
+        // Given
+        val captain = aBeast(
+            3, "Sabre", "Lash", "Sling",
+            text = "Multiattack. The captain makes two Sabre attacks and one Lash or Sling attack.",
         )
         val counted = listOf(place(0), place(0), place(1))
         val expected = mapOf(
@@ -268,7 +268,7 @@ class MultiattackRoutinesTest {
         )
 
         // When
-        val actual = drow.stats().routines
+        val actual = captain.stats().routines
 
         // Then
         assertEquals(expected, actual)
@@ -293,9 +293,9 @@ class MultiattackRoutinesTest {
     @Test
     fun `each of a list of alternatives sharing the count is made as often as the count`() {
         // Given
-        val gnoll = aBeast(
-            2, "Bite", "Spear", "Longbow",
-            text = "Multiattack. The gnoll makes two Bite, Spear, or Longbow attacks.",
+        val hunter = aBeast(
+            2, "Fang", "Spear", "Sling",
+            text = "Multiattack. The hunter makes two Fang, Spear, or Sling attacks.",
         )
         val expected = mapOf(
             place(0) to listOf(place(0), place(0)),
@@ -304,7 +304,7 @@ class MultiattackRoutinesTest {
         )
 
         // When
-        val actual = gnoll.stats().routines
+        val actual = hunter.stats().routines
 
         // Then
         assertEquals(expected, actual)

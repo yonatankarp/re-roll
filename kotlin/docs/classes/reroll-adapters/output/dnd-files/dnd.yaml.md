@@ -507,12 +507,14 @@ classDiagram
     class `RulesRead.Read` {
         +entry(id: ContentId) DndEntry?
         +ids: List#lt;ContentId#gt;
+        +written(id: ContentId) Yaml.Mapping?
     }
     class `RulesRead.Refused` {
         +issues: List#lt;Issue#gt;
     }
     class `RulesRead.Unchosen` {
         +findings: List#lt;Selection.Finding#gt;
+        +issues: List#lt;Issue#gt;
     }
     class `Shapes` {
         <<sealed interface>>
@@ -778,7 +780,7 @@ classDiagram
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
     `Resolved.Effects` --> `Leaf` : leaves
-    `RulesRead.Read` --> `DndEntry` : library
+    `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
