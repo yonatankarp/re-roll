@@ -1,54 +1,54 @@
 # Report: Instructions from: Kotlin tools left from the TypeScript CLI: bot --avoid-ending
 
-As of 2026-12-22 08:38:24 UTC (in progress)
+As of 2026-12-22 11:08:51 UTC (in progress)
 
 ## Time in each status
 
 | Status | Time | Entries |
 |---|---|---|
 | Approve proposal | 9h 54m | 1 |
-| Ready to merge | 1s | 3 |
-| Shipping | 10s | 2 |
-| PR open | 45m | 2 |
-| Queued | 0s | 4 |
-| Running | 1m | 5 |
-| Answer needed | 11s | 3 |
-| Reviewing | 19s | 2 |
+| Ready to merge | 1s | 4 |
+| Shipping | 14s | 3 |
+| PR open | 1h 28m | 3 |
+| Queued | 0s | 6 |
+| Running | 2m | 10 |
+| Answer needed | 1h 48m | 7 |
+| Reviewing | 33s | 3 |
 
 ## Where the time went
 
 |  | Time | Share |
 |---|---|---|
-| Agent working | 1m | 0% |
-| Lab working | 10s | 0% |
-| Waiting for you | 9h 54m | 93% |
-| Waiting for CI | 45m | 7% |
+| Agent working | 2m | 0% |
+| Lab working | 14s | 0% |
+| Waiting for you | 11h 41m | 89% |
+| Waiting for CI | 1h 28m | 11% |
 | Queued | 0s | 0% |
-| Total | 10h 41m | 100% |
+| Total | 13h 11m | 100% |
 
 ## Asks
 
-Needed you 10 times: 6 tool asks, 4 gates.
+Needed you 15 times: 10 tool asks, 5 gates.
 
 ### Tool asks
 
 | Reason | Count |
 |---|---|
-| Not covered by the lab's rules | 3 |
+| Not covered by the lab's rules | 7 |
 | Sandboxed Bash the SDK flagged | 3 |
 
 ### Gates
 
 | Reason | Count |
 |---|---|
-| Ready to merge | 3 |
+| Ready to merge | 4 |
 | Approve proposal | 1 |
 
 ## Runs and cost per phase
 
 | Phase | Runs | Failed | Models | Cost |
 |---|---|---|---|---|
-| build | 2 | 0 | balanced (medium), sonnet | $0.17 |
-| review | 2 | 0 | strong (high), opus | $0.14 |
+| build | 3 | 0 | balanced (medium), sonnet | $0.30 |
+| review | 3 | 0 | strong (high), opus | $0.25 |
 
-Total: 4 runs, $0.30
+Total: 6 runs, $0.54
