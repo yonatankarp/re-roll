@@ -43,7 +43,7 @@ internal object Words {
         Weapon.Property.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
     /** The weapon properties the content knows of and the rules do not play yet. */
-    val unplayedWeaponProperties: Set<String> = setOf("heavy", "loading", "range")
+    val unplayedWeaponProperties: Set<String> = setOf("loading", "range")
 
     val masteries: Map<String, Weapon.Mastery> = Weapon.Mastery.entries.associateBy { it.name.lowercase() }
 
