@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
+ * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn), each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
  * fight keeps the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from,
@@ -37,6 +37,9 @@ internal fun startFight(
     val monsters = encounter.fielded.flatMap { fielded ->
         val id = Monster.Id(fielded.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
+        // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
+        // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
+        if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
         (1..fielded.count).map { number ->
             freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), id, monster) to monster
         }

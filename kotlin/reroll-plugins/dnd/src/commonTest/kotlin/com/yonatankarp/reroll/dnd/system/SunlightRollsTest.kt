@@ -150,6 +150,30 @@ class SunlightRollsTest {
     }
 
     @Test
+    fun `a sunlit fight does not field a goblin its sunlight would burn`() {
+        // Given: only the fighter rolls
+        val expected = listOf(PLAYER) to listOf(d20(15))
+
+        // When
+        val (state, rolled) = begun(aFightWithNoMap(sunlight = true, goblin = "sun-burnt"), 15, 12, 9)
+
+        // Then
+        assertEquals(expected, state.combat?.order to rolled)
+    }
+
+    @Test
+    fun `a fight under no sky fields a goblin sunlight would burn`() {
+        // Given: the goblin rolls 12 for 14
+        val expected = listOf(PLAYER, ActorId("glade:sun-burnt-1")) to listOf(d20(15), d20(12))
+
+        // When
+        val (state, rolled) = begun(aFightWithNoMap(sunlight = false, goblin = "sun-burnt"), 15, 12, 9)
+
+        // Then
+        assertEquals(expected, state.combat?.order to rolled)
+    }
+
+    @Test
     fun `a sun-shy goblin with no square in a sunlit fight makes its check with one d20`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), terrain = SUNLIT_GROUND)

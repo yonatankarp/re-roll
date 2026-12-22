@@ -20,8 +20,10 @@ private val ROLLS = mapOf(
 internal fun Keys.lightSensitivity(): LightSensitivity? {
     val light = required("light", Values.oneOf(HARMFUL))
     val rolls = optional("disadvantage", Values.list(Values.oneOf(ROLLS))).orEmpty()
-    // shortcut: the damage a creature takes starting its turn in sunlight is told and left out, so it plays stronger
-    // in sunlight by that much; play it when damage from where a creature starts its turn is built.
+    // shortcut: the damage a creature takes starting its turn in sunlight is told and left out, so it would play
+    // stronger in sunlight; a sunlit fight does not field it (startFight). Play it when damage from where a creature
+    // starts its turn is built.
+    val before = told
     notPlayed("damage")
-    return light?.let { LightSensitivity(it, rolls.toSet()) }
+    return light?.let { LightSensitivity(it, rolls.toSet(), burns = told > before) }
 }

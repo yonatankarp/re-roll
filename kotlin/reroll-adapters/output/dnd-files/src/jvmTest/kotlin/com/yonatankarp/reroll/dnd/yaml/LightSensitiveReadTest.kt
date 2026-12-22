@@ -37,9 +37,9 @@ class LightSensitiveReadTest {
     }
 
     @Test
-    fun `the damage sunlight deals a stat block is told and its disadvantage still plays`() {
+    fun `the damage sunlight deals a stat block is told, burns it, and its disadvantage still plays`() {
         // Given
-        val expected = LightSensitivity(Harmful.Sunlight, setOf(Roll.Attacks)) to
+        val expected = LightSensitivity(Harmful.Sunlight, setOf(Roll.Attacks), burns = true) to
             listOf(NotPlayedYet("passives.0.damage", "damage"))
 
         // When
