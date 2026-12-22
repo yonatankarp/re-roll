@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
@@ -25,7 +26,9 @@ import kotlin.jvm.JvmInline
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), the conditions
- * it is immune to ([conditionImmunities]), and whether it is immune to Exhaustion ([immuneToExhaustion]). Each printed action keeps its place, one the rules leave out ([Told]) as
+ * it is immune to ([conditionImmunities]), and whether it is immune to Exhaustion ([immuneToExhaustion]). Its other
+ * [speeds], in feet, and its [size], null where it prints none, are kept to be read, and play nothing yet. Each
+ * printed action keeps its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -45,7 +48,11 @@ class Monster(
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
     val immuneToExhaustion: Boolean = false,
+    speeds: Map<Movement, Int> = emptyMap(),
+    val size: Size? = null,
 ) {
+    val speeds: Map<Movement, Int> = speeds.toMap()
+
     private val printed: List<Printed> = printed.toList()
 
     /** The printed actions it plays, in the order printed. */
@@ -131,6 +138,9 @@ class Monster(
 
         override fun toString(): String = id.toString()
     }
+
+    /** A way a stat block moves besides walking, at a speed of its own. */
+    enum class Movement { Fly, Swim, Climb, Burrow }
 
     /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */
     sealed interface Printed {

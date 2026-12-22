@@ -113,6 +113,7 @@ val SACRED_FLAME = Spell(
         Ability.Dexterity,
         Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d8"), DamageType.Radiant, DiceExpression.of("1d8")),
     ),
+    seen = true,
 )
 
 /**
@@ -160,6 +161,7 @@ val HEALING_WORD = Spell(
         Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
     ),
     Spell.CastingTime.BonusAction,
+    seen = true,
 )
 
 /** Guiding Bolt made up with 1d8 more for each higher slot level, unlike its d6s. */
@@ -180,6 +182,7 @@ val MAGIC_MISSILE = Spell(
         Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
         moreTargets = 1,
     ),
+    seen = true,
 )
 
 /** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
@@ -227,6 +230,7 @@ val DISSONANT_WHISPERS = Spell(
             DiceExpression.of("1d6"), halved = true,
         ),
     ),
+    seen = true,
 )
 
 /**
@@ -289,6 +293,7 @@ val HIDEOUS_LAUGHTER = Spell(
         moreTargets = 1,
     ),
     concentration = 1,
+    seen = true,
 )
 
 /**
@@ -304,6 +309,7 @@ val COMMAND = Spell(
         ),
         moreTargets = 1,
     ),
+    seen = true,
 )
 
 /** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
@@ -370,6 +376,7 @@ val HUNTERS_MARK = Spell(
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,
+    seen = true,
 )
 
 /**
@@ -386,6 +393,7 @@ val HEX = Spell(
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,
+    seen = true,
 )
 
 /** Level 1, a Bonus Action, on its caster alone: its hits with weapons deal 1d4 Radiant more for a minute, with no Concentration. */

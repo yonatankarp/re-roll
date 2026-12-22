@@ -22,6 +22,7 @@ classDiagram
     class `Aim.Area` {
         +feet: Int
         +radius: Int
+        +seen: Boolean
     }
     class `Aim.ChosenInCube` {
         <<data>>
@@ -34,6 +35,7 @@ classDiagram
         +count: Int
         +feet: Int
         +kept: Spell.Resolution.Save.Together?
+        +seen: Boolean
         +side: Spell.Side
         +types: Set#lt;CreatureType#gt;
     }
@@ -169,6 +171,7 @@ classDiagram
         <<sealed interface>>
     }
     class `FeatEntry` {
+        +abilityIncrease: Set#lt;Ability#gt;
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
@@ -177,6 +180,7 @@ classDiagram
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
         +text: String
     }
@@ -638,6 +642,7 @@ classDiagram
     }
     class `SubclassEntry` {
         +characterClass: ContentId
+        +edition2014: Boolean
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
         +name: String
@@ -679,9 +684,11 @@ classDiagram
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizeOf: Map#lt;String, Size#gt;
         +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
         +spellSchools: List#lt;String#gt;
+        +unplayedSizes: Set#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;

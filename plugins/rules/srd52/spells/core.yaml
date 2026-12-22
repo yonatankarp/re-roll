@@ -80,6 +80,7 @@
       side: enemy
       creatureTypes:
         - beast
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -383,6 +384,7 @@
       side: enemy
       creatureTypes:
         - humanoid
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -945,6 +947,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -1142,6 +1145,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -1728,6 +1732,7 @@
       creatures: 1
       range: 60
       side: ally
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -1765,7 +1770,7 @@
   automation: full
   activation:
     cost: [bonusAction, slot]
-    targeting: { creatures: 1, range: 90, side: enemy }
+    targeting: { creatures: 1, range: 90, side: enemy, seen: true }
     resolution:
       kind: automatic
       damage: []
@@ -1817,7 +1822,7 @@
   lasting:
     cost: [bonusAction]
     remark: true
-    targeting: { creatures: 1, range: 90, side: enemy }
+    targeting: { creatures: 1, range: 90, side: enemy, seen: true }
     resolution:
       kind: automatic
       damage: []
@@ -1898,7 +1903,7 @@
   # its own Stealth.
   activation:
     cost: [bonusAction, slot]
-    targeting: { creatures: 1, range: 90, side: enemy }
+    targeting: { creatures: 1, range: 90, side: enemy, seen: true }
     resolution:
       kind: automatic
       damage: []
@@ -1914,7 +1919,7 @@
   lasting:
     cost: [bonusAction]
     remark: true
-    targeting: { creatures: 1, range: 90, side: enemy }
+    targeting: { creatures: 1, range: 90, side: enemy, seen: true }
     resolution:
       kind: automatic
       damage: []
@@ -2156,6 +2161,7 @@
       creatures: 6
       range: 60
       side: ally
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -2322,7 +2328,8 @@
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 1, "range": 60, "side": "enemy" },
+      "targeting":
+        { "creatures": 1, "range": 60, "side": "enemy", "seen": true },
       "resolution":
         {
           "kind": "save",
@@ -2411,6 +2418,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: automatic
       damage:
@@ -3332,6 +3340,7 @@
       creatures: 1
       range: 30
       side: any
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -3806,6 +3815,7 @@
       creatures: 1
       range: 150
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: int
@@ -3855,6 +3865,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -4115,7 +4126,13 @@
   # Healing Light goes on its caster's side and Searing Light on the rest.
   activation:
     cost: [action, slot]
-    targeting: { area: { shape: sphere, radius: 10 }, range: 90, side: enemy }
+    targeting:
+      {
+        area: { shape: sphere, radius: 10 },
+        range: 90,
+        side: enemy,
+        seen: true,
+      }
     resolution:
       kind: automatic
       damage: []
@@ -4426,6 +4443,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: dex
@@ -4523,6 +4541,7 @@
       side: enemy
       creatureTypes:
         - humanoid
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -4732,6 +4751,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -5113,7 +5133,7 @@
   # The metal is the target's armor or weapon, taken to be one it can't drop, so a failed save hampers it instead.
   activation:
     cost: [action, slot]
-    targeting: { creatures: 1, range: 60, side: enemy }
+    targeting: { creatures: 1, range: 60, side: enemy, seen: true }
     resolution:
       kind: save
       ability: con
@@ -5199,6 +5219,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -5340,7 +5361,7 @@
   # shortcut: whatever its form, the prisoner is sent away for good.
   activation:
     cost: [action, slot]
-    targeting: { creatures: 1, range: 30, side: enemy }
+    targeting: { creatures: 1, range: 30, side: enemy, seen: true }
     resolution:
       kind: save
       ability: wis
@@ -5385,6 +5406,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -5699,6 +5721,7 @@
       creatures: 12
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -5891,6 +5914,7 @@
       creatures: 1
       range: 120
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -6032,6 +6056,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -7066,7 +7091,8 @@
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 8, "range": 30, "side": "ally" },
+      "targeting":
+        { "creatures": 8, "range": 30, "side": "ally", "seen": true },
       "resolution":
         {
           "kind": "automatic",
@@ -7174,6 +7200,7 @@
       creatures: 3
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: cha
@@ -7348,6 +7375,7 @@
       creatures: 1
       range: 120
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -7564,6 +7592,7 @@
       range: self
       side: enemy
       choice: true
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -7969,6 +7998,7 @@
             range: 5,
             side: enemy,
             creatureTypes: [celestial, elemental, fey, fiend, undead],
+            seen: true,
           }
         resolution:
           {
@@ -8648,6 +8678,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -8735,6 +8766,7 @@
       creatures: 1
       range: 90
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -8955,6 +8987,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -9088,6 +9121,7 @@
           "range": 100,
           "side": "enemy",
           "creatureTypes": ["humanoid"],
+          "seen": true,
         },
       "resolution":
         {
@@ -9199,6 +9233,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -9613,6 +9648,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: dex
@@ -10586,6 +10622,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: cha
@@ -10745,6 +10782,7 @@
       range: 150
       side: enemy
       within: 30
+      seen: true
     resolution:
       kind: save
       ability: dex
@@ -10839,6 +10877,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -12125,6 +12164,7 @@
       creatures: 1
       range: 30
       side: ally
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -12240,6 +12280,7 @@
       side: enemy
       creatureTypes:
         - humanoid
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -12479,6 +12520,7 @@
       creatures: 1
       range: 120
       side: enemy
+      seen: true
     resolution:
       kind: automatic
       damage:
@@ -12618,6 +12660,7 @@
       creatures: 1
       range: 120
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -12777,7 +12820,7 @@
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 1, "range": 60, "side": "any" },
+      "targeting": { "creatures": 1, "range": 60, "side": "any", "seen": true },
       "resolution":
         {
           "kind": "save",
@@ -14322,6 +14365,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -14788,6 +14832,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -14847,6 +14892,7 @@
       side: enemy
       creatureTypes:
         - beast
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -14928,7 +14974,7 @@
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 1, "range": 30, "side": "any" },
+      "targeting": { "creatures": 1, "range": 30, "side": "any", "seen": true },
       "resolution":
         {
           "kind": "save",
@@ -15187,6 +15233,7 @@
       creatures: 1
       range: 60
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: con
@@ -15509,6 +15556,7 @@
       creatures: 1
       range: 60
       side: ally
+      seen: true
     resolution:
       kind: automatic
       effects:
@@ -15889,7 +15937,7 @@
   automation: full
   activation:
     cost: [action, slot]
-    targeting: { creatures: 20, range: 60, side: ally }
+    targeting: { creatures: 20, range: 60, side: ally, seen: true }
     resolution:
       kind: automatic
       effects:
@@ -16031,6 +16079,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -16161,6 +16210,7 @@
       creatures: 1
       range: 60
       side: ally
+      seen: true
     resolution:
       kind: automatic
       damage: []
@@ -16629,7 +16679,7 @@
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 8, "range": 30, "side": "any" },
+      "targeting": { "creatures": 8, "range": 30, "side": "any", "seen": true },
       "resolution":
         {
           "kind": "save",
@@ -16932,6 +16982,7 @@
       creatures: 1
       range: 30
       side: enemy
+      seen: true
     resolution:
       kind: save
       ability: wis
@@ -16990,7 +17041,7 @@
   # battle map is worth moving.
   activation:
     cost: [action, slot]
-    targeting: { creatures: 1, range: 60, side: enemy }
+    targeting: { creatures: 1, range: 60, side: enemy, seen: true }
     resolution:
       kind: save
       ability: str
@@ -17380,7 +17431,7 @@
   activation:
     cost: [action, slot]
     oneTarget: true
-    targeting: { creatures: 1, range: touch, side: ally }
+    targeting: { creatures: 1, range: touch, side: ally, notSelf: true }
     resolution:
       kind: automatic
       damage: []

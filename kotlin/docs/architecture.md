@@ -664,6 +664,7 @@ flowchart BT
             package_dnd_action --> package_dnd_spellcasting
             package_dnd_character --> package_dnd_ability
             package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_creature
             package_dnd_character --> package_dnd_creature_type
             package_dnd_character --> package_dnd_damage
             package_dnd_character --> package_dnd_dice
@@ -1583,8 +1584,8 @@ desktop -> application.port.input.update, application.port.output, application.u
            json.store, kernel.version, run.start, ui, ui.audio, ui.frame, ui.look, ui.preferences, ui.shelf, ui.table,
            ui.update, yaml.art, yaml.install, yaml.plugin, yaml.sound
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.creature.type, dnd.damage, dnd.dice, dnd.equipment, dnd.feature,
-                 dnd.formula, dnd.progression, dnd.spellcasting, kernel.content
+dnd.character -> dnd.ability, dnd.action, dnd.creature, dnd.creature.type, dnd.damage, dnd.dice, dnd.equipment,
+                 dnd.feature, dnd.formula, dnd.progression, dnd.spellcasting, kernel.content
 dnd.check -> dnd.ability, kernel.check, kernel.content
 dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content
 dnd.creature.type -> dnd.ability
@@ -1645,11 +1646,12 @@ dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.syste
                  kernel.content, kernel.decision, run.turn
 dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.equipment, dnd.fog, dnd.formula,
                   dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
-dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.type, dnd.damage, dnd.dice,
-            dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap,
-            dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure,
-            kernel.content, kernel.encounter, kernel.library, kernel.plugin, kernel.selection, kernel.system,
-            kernel.version, yaml.adventure, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
+dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.creature.type,
+            dnd.damage, dnd.dice, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula, dnd.grid,
+            dnd.grid.battlemap, dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state,
+            dnd.system, dnd.treasure, kernel.content, kernel.encounter, kernel.library, kernel.plugin, kernel.selection,
+            kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.library, yaml.plugin, yaml.run,
+            yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,

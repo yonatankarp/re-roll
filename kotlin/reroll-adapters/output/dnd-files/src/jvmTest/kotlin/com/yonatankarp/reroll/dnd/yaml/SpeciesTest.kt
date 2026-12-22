@@ -78,12 +78,26 @@ class SpeciesTest {
     }
 
     @Test
-    fun `a species' size is told`() {
+    fun `a species' creature type and size are kept and not told`() {
         // Given
-        val expected = listOf(NotPlayedYet("size", "small"))
+        val expected = Triple("small", CreatureType.Humanoid, emptyList<NotPlayedYet>())
 
         // When
-        val actual = shipped<SpeciesEntry>("srd52:species/gnome").notPlayed
+        val read = shipped<SpeciesEntry>("srd52:species/gnome")
+        val actual = Triple(read.size, read.creatureType, read.notPlayed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tiny species keeps its size and is told by it, as the rules play every size as medium`() {
+        // Given
+        val expected = "tiny" to listOf(NotPlayedYet("size", "tiny"))
+
+        // When
+        val read = readOf<SpeciesEntry>("species/s.yaml", "a:species/x", "{ id: 'a:species/x', name: X, text: T, size: tiny, speed: 25 }")
+        val actual = read.size to read.notPlayed
 
         // Then
         assertEquals(expected, actual)

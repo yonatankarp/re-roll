@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
+import com.yonatankarp.reroll.dnd.yaml.Words
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A background's increase goes to three abilities; one that names any is not played yet.
@@ -45,7 +46,7 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private fun speciesOf(entry: SpeciesEntry): Species? {
         val traits = entry.traits.map { shelf.feature(it, entry.id) ?: return null }
         val choices = originChoices(entry.questions, shelf, feats, entry.id) ?: return null
-        return Species(entry.id, entry.speed, traits, choices, entry.creatureType)
+        return Species(entry.id, entry.speed, traits, choices, Words.sizeOf[entry.size], entry.creatureType)
     }
 
     private fun backgroundOf(entry: BackgroundEntry): Background? {
