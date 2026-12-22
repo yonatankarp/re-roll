@@ -524,6 +524,11 @@ classDiagram
         <<sealed interface>>
         +actor: ActorId
     }
+    class `DndEvent.ToolMissing` {
+        <<data>>
+        +actor: ActorId
+        +tool: ContentId
+    }
     class `DndEvent.Traded` {
         <<data>>
         +actor: ActorId
@@ -779,6 +784,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.Rested`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
+    `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
     `DndEvent` <|.. `DndEvent.CombatEnded`

@@ -41,6 +41,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.InspirationGranted -> "${name(event.actor)} gains Heroic Inspiration."
         is DndEvent.TreasureFound -> found(event)
         is DndEvent.ItemUsed -> "${name(event.actor)} uses ${names.nameOf(event.item)}."
+        is DndEvent.ToolMissing -> "${name(event.actor)} has no ${names.nameOf(event.tool)} to do it with."
         is DndEvent.GoldSpent -> "The party pays ${coins(event.gold)}."
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."

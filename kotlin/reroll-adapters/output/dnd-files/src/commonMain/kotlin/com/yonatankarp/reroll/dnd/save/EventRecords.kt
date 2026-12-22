@@ -95,6 +95,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.XpAwarded -> Kinded("xpAwarded", fieldsOf("amount" to event.amount.stored).fields)
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
         is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
+        is DndEvent.ToolMissing -> kinded("toolMissing", event.actor, "tool" to event.tool.toString().stored)
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -246,6 +247,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "xpAwarded" to { fields -> DndEvent.XpAwarded(fields.whole("amount")) },
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
         "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
+        "toolMissing" to { fields -> DndEvent.ToolMissing(fields.actor(), fields.value("tool", ContentId::parse)) },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(

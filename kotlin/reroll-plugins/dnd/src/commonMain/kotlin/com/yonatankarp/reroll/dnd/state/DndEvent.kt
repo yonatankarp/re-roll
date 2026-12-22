@@ -320,6 +320,9 @@ sealed interface DndEvent : SystemEvent {
     /** The story granted the [actor] the character [option], as a supernatural gift. */
     data class OptionGranted(override val actor: ActorId, val option: ContentId) : ToActor
 
+    /** The [actor] could not even try a check made with [tool], as it carries no such tool. */
+    data class ToolMissing(override val actor: ActorId, val tool: ContentId) : ToActor
+
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor
 

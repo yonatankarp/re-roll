@@ -296,6 +296,8 @@ class DndState(
             is DndEvent.Damaged -> actor.damaged(event)
             is DndEvent.Healed -> actor.healed(event.amount)
             is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
+            // Told only: a check not even tried changes nothing.
+            is DndEvent.ToolMissing -> actor
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
