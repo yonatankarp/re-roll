@@ -9442,8 +9442,8 @@ change.
   Opportunity Attack whose mover an earlier one dropped went to it as well (stronger than printed). The old rules did
   the same, so this is a deliberate difference.
 - Paths it covers, all through `attackRoll`: a stat block's Multiattack routine and a weapon's Extra Attack
-  (`TurnChoice.Use`'s rolls at one target), a spell's several attack rolls (#306 part 1's spreads roll each ray through
-  `attackRoll` too, so they inherit this once they land), a thrown weapon's routine, the Opportunity Attacks of a move,
+  (`TurnChoice.Use`'s rolls at one target), a spell's several attack rolls (#306 part 1's spreads, each ray at its own foe
+  through `DndState.attacked`, roll through `attackRoll` too), a thrown weapon's routine, the Opportunity Attacks of a move,
   a flight and a forced flight. Cleave, a leaping attack, the Heroic Inspiration reroll and the off-hand attack pick a
   standing target as they are made, so they never retarget.
 - A lost attack is silent, as the attack not made at a creature its action spares (#324) and the one with no foe left
@@ -9469,7 +9469,11 @@ change.
   them. A 27th, the out-of-fight check removed, does not compile (`combat` is read past it) and is not counted. After
   the validator's finding (an Opportunity Attack on the attacker's own turn retargeted), the Reaction gate was added
   and two more planted (`mutants.round123.log` holds the first three rounds, `mutants.log` this one): the gate dropped
-  (killed by the forced-flight test only) and inverted (killed by four classes' tests); the control passed.
+  (killed by the forced-flight test only) and inverted (killed by four classes' tests); the control passed. After merging
+  #306 part 1 (main at a8240d89), `ScorchingRayRetargetTest` (4): a spread of three rays all aimed at a goblin the first
+  drops, the other two going to a goblin within 120 feet past one beyond it, and to one in the open past one behind
+  Total Cover, and lost with only the far or the covered goblin left. The reach filter's mutants (`foesOf` in place of
+  `foesInReach`, its range dropped, its Total Cover dropped) each fail it (`mutants.log`; the control passed).
 - Parity: `SmartPlayParityTest` gains and loses no seed, before and after merging main at b8fd73de (srd52's Tails back
   with `notGrappledByUser` and `multiattack: 2`); `DndBlackBoxPartsTest` and the censuses pass unchanged. No shipped
   fight in the pinned seeds retargets out of reach.
