@@ -450,6 +450,8 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +opportunity: Boolean
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
@@ -792,7 +794,9 @@ classDiagram
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
+        +opportunity: Boolean
         +options: List#lt;Option#gt;
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
