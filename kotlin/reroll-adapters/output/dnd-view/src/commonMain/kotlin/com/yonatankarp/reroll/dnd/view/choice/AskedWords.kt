@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -127,6 +129,14 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
 
     /** Each ability a mark may hinder by its name, as Strength. */
     fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
+
+    /** Each type an orb may be by its name, as Fire. */
+    fun of(resume: ChooseOrbType): Map<Option.Id, String> = worded(resume.offered) { it.name }
+
+    /** Each creature an orb may leap to, named, with its Hit Points: "Leap to Goblin Warrior 2 (7 HP)". */
+    fun of(resume: ChooseLeap): Map<Option.Id, String> = worded(resume.offered) { id ->
+        "Leap to ${names.of(id, state)} (${state.actors[id]?.hp ?: 0} HP)"
+    }
 
     /**
      * Each square by its name on the map, or for a cube from the caster by the way it lies from the caster, with whom
