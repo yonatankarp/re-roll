@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
@@ -22,8 +23,8 @@ private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
  * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
- * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, Multiattack, actions and
- * printed text. A shape-changer plays the actions of the first shape it prints, as it starts in that one and keeps it.
+ * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, its sensitivity to light,
+ * Multiattack, actions and printed text. A shape-changer plays the actions of the first shape it prints, as it starts in that one and keeps it.
  * Its other speeds, a size the rules do not play, its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
@@ -67,6 +68,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             creatureType = creatureType,
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
+            lightSensitivity = defences.lightSensitivity,
         )
         MonsterEntry(id, replaces, name, monster)
     } else {
@@ -104,6 +106,7 @@ private class Defences {
     val conditionImmunities = mutableSetOf<Condition>()
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
+    var lightSensitivity: LightSensitivity? = null
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -114,6 +117,7 @@ private class Defences {
             is MonsterTrait.ImmuneToCondition -> conditionImmunities += trait.condition
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
+            is MonsterTrait.LightSensitive -> lightSensitivity = trait.sensitivity
         }
     }
 

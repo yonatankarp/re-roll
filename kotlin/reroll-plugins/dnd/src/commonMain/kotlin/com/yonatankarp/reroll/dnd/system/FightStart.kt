@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -40,12 +41,6 @@ internal fun startFight(
             freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), id, monster) to monster
         }
     }
-    val fighters =
-        party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
-    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
-    val order = fighters.mapIndexed { place, (actor, initiative) ->
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, dice))
-    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val partyIds = party.map { it.id }
     val monsterIds = monsters.map { it.first.id }
     val placement = encounter.battlemap?.place(partyIds, monsterIds) ?: Placement.sides(partyIds, monsterIds)
@@ -53,7 +48,16 @@ internal fun startFight(
     val terrain = encounter.battlemap?.terrain?.opening(
         partyIds.mapNotNull { placement.positions[it] },
         monsterIds.mapNotNull { placement.positions[it] },
-    ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
+    )?.withSunlight(encounter.sunlight)
+        ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
+    val fighters =
+        party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
+    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
+    // Dexterity check, so the light that harms a creature where it starts hampers it.
+    val order = fighters.mapIndexed { place, (actor, initiative) ->
+        val inHarmfulLight = actor.hamperedByLight(LightSensitivity.Roll.Checks, terrain, placement.positions[actor.id], rulebook)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
+    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot, share,
         encounter.battlemap?.picture,
@@ -65,11 +69,12 @@ internal fun startFight(
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
- * as Remarkable Athlete, and Disadvantage while Incapacitated or on the side the story [caught] unaware.
+ * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or in the light
+ * that harms it ([inHarmfulLight]).
  */
-private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, inHarmfulLight: Boolean, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    val disadvantage = actor.isIncapacitated || actor.side == caught
+    val disadvantage = actor.isIncapacitated || actor.side == caught || inHarmfulLight
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 

@@ -17,6 +17,7 @@ classDiagram
         +damageResponse: DamageResponse
         +immuneTo(condition: Condition) Boolean
         +initiative: Int
+        +lightSensitivity: LightSensitivity?
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +speed: Int

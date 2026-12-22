@@ -47,6 +47,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         },
         "spellHealing" to { spellHealing() },
         "armorTraining" to { armorTraining() },
+        "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
     ),
     KnownKinds.passives,
 )

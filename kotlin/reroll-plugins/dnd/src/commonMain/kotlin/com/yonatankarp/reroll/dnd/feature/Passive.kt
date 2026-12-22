@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
@@ -81,6 +82,11 @@ sealed interface Passive {
 
     /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
     data object HitPointPerLevel : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Disadvantage on some rolls while in the light that harms it, as Sunlight Sensitivity gives. */
+    data class LightSensitive(val sensitivity: LightSensitivity) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 

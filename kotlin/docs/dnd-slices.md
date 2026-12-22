@@ -9714,6 +9714,64 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#349: Sunlight Sensitivity plays, from the encounter's sunlight and the light on each square (2026-12-22).** From
+#349 (queue #238), found by the book reviews: `lightSensitive` was known and never played, for monsters or
+characters, and an encounter's `sunlight: true` was told and dropped. Owner-approved save change (comment on #349):
+`Terrain.sunlit: Boolean = false`, written in `FightRecords` as an optional `"sunlight": true` only when true, so the
+goldens stay byte-identical; `DndEncounter.sunlight` and `Monster.lightSensitivity` ride with it. Nothing else in
+the save, view or kernel changes.
+- The rule (SRD 5.2, `sources/srd52/text/11-monsters-and-animals.txt`, the drider's, kobold warrior's, specter's,
+  wight's and wraith's Sunlight Sensitivity): while in sunlight, Disadvantage on ability checks and attack rolls. Each
+  entry's own `disadvantage` list decides which rolls (`attacks`, `checks`, and `saves` where written, as the srd52
+  shadow's D20 Tests); `light: bright` (the cloaker's) is any Bright Light.
+- Where sunlight is: a fight whose encounter is in sunlight (`DndEncounter.sunlight`, read by `EncounterFile`, and no
+  longer told) is fought on `Terrain.withSunlight(true)`; a square is in sunlight when the ground is sunlit and the
+  square is in Bright Light (`Terrain.inSunlight`), so the map's Dim Light and Darkness are shade. A fight with no map
+  has every square in Bright Light, so in a sunlit one everyone is in sunlight. Only in a fight and only on a square:
+  out of one, or with no square, nothing hampers.
+- Model: `grid/ground/LightSensitivity` (the light that harms, the rolls), on `Monster.lightSensitivity` (read by
+  `MonsterPassiveFile`, kept by `MonsterFile`) and as `Passive.LightSensitive` on a feature (read by `PassiveFile`),
+  read once in `LightSensitiveFile.kt`.
+- Played in `system/HarmfulLight.kt`: attack rolls by the new `EdgeRule.InHarmfulLight` (the judge sees it too, as it
+  sees the light on the attacker's own square), ability checks in `rollCheck` (Perception's search among them), saves
+  in `rollSave` (which now takes the state; every caller passes its own), and Initiative, a Dexterity check, in
+  `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
+  rolls no dice, so no seed's dice move).
+- Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
+  stat block's does (the census below has one, a 2014 species with no 2024 version).
+- Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. `shortcut:` in `LightSensitiveFile.kt`.
+  Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
+- Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
+  shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
+  (origin/main, rules/): 38 stat blocks (coord/349-sunlight-census.txt lists them) and one feature,
+  sword-coast-guide `duergar-sunlight-sensitivity` (species `duergar`). Encounters with `sunlight: true`: only
+  red-wizards-gambit `plaza-statues` (darkenbeast). The books session decides which other daytime encounters
+  fielding these need the key, and may now restore the darkenbeast's Multiattack.
+- Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
+  day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (11: Perception
+  in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
+  with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
+  sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
+  and the event that began it read back sunlit, a fight under no sky reads back so, sunlit ground written with
+  `sunlight`, unlit without), one more in `GroundSamenessTest` (ground apart only in its sunlight is not the same),
+  and `EncountersTest` (one more) and `StoryPartsNotPlayedTest` changed for sunlight now kept.
+- Mutation (`<scratchpad>/s349-impl/mut.py`, `mut.round1.out`, `mut.round2.out`): 38 and a control, each run alone,
+  kills counted in `SunlightAttackTest`, `SunlightRollsTest`, `GroundSamenessTest` (plugin) and
+  `LightSensitiveReadTest`, `SunlitGroundSavedTest`, `EncountersTest`, `StoryPartsNotPlayedTest` (dnd-files); the
+  control passed in both rounds. All 38 killed. Round 1 left five (Terrain's equals blind to sunlight, a missing key
+  read as sunlit, a map's ground not lit, Initiative hampered by an attacks-only sensitivity, a creature with no
+  square hampered), killed by the tests added for them; one ran out of time and one failed to compile, both rerun
+  and killed in round 2.
+- Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
+  and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
+  262 kinds of passive (`lightSensitive`).
+- Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
+- Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
+  zones that make sunlight on the squares they cover; a monster's preference for shade when it moves.
+
 **#337: three cases that played stronger than printed (2026-12-22).** From #337 (queue #238), found by the books
 session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plugins/rules/srd52/monsters/item-creatures.yaml`
 (with the `SrdMonsters.avatarOfDeath` fixture); no engine, kernel, content-yaml, view, save, importer or TypeScript change.
