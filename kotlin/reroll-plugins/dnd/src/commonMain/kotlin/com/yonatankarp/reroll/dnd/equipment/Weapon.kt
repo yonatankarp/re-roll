@@ -66,6 +66,15 @@ class Weapon(
         return if (Property.Ammunition in properties || finesse) Ability.Dexterity else Ability.Strength
     }
 
+    /**
+     * Whether a creature of [abilities] attacks with it at Disadvantage: a Heavy weapon in want of a Strength score of
+     * 13 (melee) or a Dexterity score of 13 (ranged, the one that fires ammunition).
+     */
+    fun tooHeavyFor(abilities: AbilityScores): Boolean {
+        val needs = if (Property.Ammunition in properties) Ability.Dexterity else Ability.Strength
+        return Property.Heavy in properties && abilities[needs].value < HEAVY_NEEDS
+    }
+
     enum class Category { Simple, Martial }
 
     /**
@@ -77,7 +86,7 @@ class Weapon(
     enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
 
     /** The properties the rules read so far; the others arrive with the rules that read them. */
-    enum class Property { Ammunition, Finesse, Light, Reach, Thrown, TwoHanded, Versatile }
+    enum class Property { Ammunition, Finesse, Heavy, Light, Reach, Thrown, TwoHanded, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {
@@ -131,6 +140,7 @@ class Weapon(
     companion object {
         private const val MELEE = 5
         private const val REACH = 10
+        private const val HEAVY_NEEDS = 13
         private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null, null)
 
         /** The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage. */

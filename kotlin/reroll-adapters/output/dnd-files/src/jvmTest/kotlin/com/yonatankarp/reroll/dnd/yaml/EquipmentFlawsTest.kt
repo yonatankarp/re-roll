@@ -97,8 +97,8 @@ class EquipmentFlawsTest {
     @Test
     fun `a property nobody knows is told wherever it is in the list`() {
         // Given
-        val told = "must be one of \"ammunition\", \"finesse\", \"light\", \"reach\", \"thrown\", \"twoHanded\", " +
-            "\"versatile\", \"heavy\", \"loading\", \"range\""
+        val told = "must be one of \"ammunition\", \"finesse\", \"heavy\", \"light\", \"reach\", \"thrown\", " +
+            "\"twoHanded\", \"versatile\", \"loading\", \"range\""
         val expected = listOf("0.properties.0: $told", "1.properties.1: $told", "2.properties.2: $told")
 
         // When
