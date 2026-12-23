@@ -11871,6 +11871,15 @@ attack roll against that creature, before the end of its next turn.
   killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
   check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
   written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
 
 ## Tools
 

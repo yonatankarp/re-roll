@@ -159,6 +159,40 @@ class NextAttackTest {
     }
 
     @Test
+    fun `an opportunity attack at the goblin the fighter vexed has advantage and spends the vex`() {
+        // Given
+        val fight = anArena(theFighter() to Square(5, 5), aGoblin(effects = listOf(vexing(PLAYER))) to Square(5, 4))
+        val dice = ScriptedDice(listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
+
+        // When
+        val result = ARENA_RULES.runFrame(
+            DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), fight, dice,
+        )
+        val actual = Attacked(result.events, listOf(3, 15).take(2 - dice.left.size))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at a downed goblin it vexed goes to another goblin and spends that one's opening, not the vex`() {
+        // Given
+        val fight = anArena(
+            theFighter() to Square(5, 5),
+            aGoblin(effects = listOf(vexing(PLAYER)), hp = 0) to Square(5, 4),
+            aGoblin(GOBLIN_2, effects = listOf(openedBy(ALLY))) to Square(6, 4),
+        )
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN_2, 15, A_HIT), ended(GOBLIN_2, "tactic:help", ALLY)), listOf(3, 15))
+
+        // When
+        val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `keeping a miss spends the fighter's vex`() {
         // Given
         val expected = listOf(ended(GOBLIN, "mastery:vex", PLAYER))

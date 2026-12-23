@@ -101,6 +101,18 @@ class MasteryHitTest {
     }
 
     @Test
+    fun `vex plays on a hit that dealt only 1 damage`() {
+        // Given
+        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, vexing(PLAYER))))
+
+        // When
+        val actual = theFighterAnd().mastering(SHORTBOW, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `vex needs damage dealt`() {
         // Given
         val expected = NOTHING
