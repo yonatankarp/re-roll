@@ -12,4 +12,14 @@ classDiagram
         Long
         +hours: Int
     }
+    class `RestStart` {
+        <<data>>
+        +members: Map#lt;ActorId, RestStart.Member#gt;
+    }
+    class `RestStart.Member` {
+        <<data>>
+        +hitDiceSpent: Int
+        +hp: Int
+    }
+    `RestStart` *-- `RestStart.Member` : members
 ```

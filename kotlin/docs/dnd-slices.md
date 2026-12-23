@@ -11893,6 +11893,96 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## A1b: what a rest gave each member
+
+UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, as "+6 HP, 1 Hit Die spent". Rules text
+(`sources/srd52/text/01-playing-the-game.txt`, Short Rest and Long Rest) is unchanged: this records outcomes only.
+
+- **Rule.** A rest's frames carry how it began, `RestStart` (each living member's Hit Points and Hit Dice spent), taken
+  once as the rest's effect runs: `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend` and
+  `FinishRest(rest, start)`, and the `ShortRestChoice` resume, so the player's dice spent over several answers and the
+  companions' in the closing one all count. `restFinished` puts the outcome on `Rested`: `healed` (Hit Points regained
+  over the whole rest; on a Long Rest up to the most, none when a disease keeps them) and `hitDiceSpent` (the dice spent
+  in it, none on a Long Rest). The fold doesn't read either. A member resting without a start is a broken run
+  (`checkNotNull`), never read as a rest of no gain.
+- **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
+  Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
+  The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+- **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
+  `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
+  `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
+  `every-dnd-kind.json`: 5 frames and 6 resumes gain `start`, 2 `rested` gain the two keys. **Approved exception: the
+  first golden save (`every-dnd-kind-as-first-saved.json`) is edited by hand**, as ddb84903 (#333) did: its 5 rest
+  frames and 2 `shortRestChoice` resumes gain `start`, and its `rested` gains `healed` 6 and `hitDiceSpent` 0.
+- **Tests.** `RestGainTest` (4, played frame by frame as the engine plays them: the player spending over several
+  answers with a gear change between, a companion spending in the closing answer beside the player, a rest spending
+  nothing after dice spent before it, a Long Rest); `FinishRestTest`, `HamperedRestTest` (a disease keeping Hit Points
+  heals 0); `RestedTest` (negative gains refused); `RestGainsTest` (dnd-view, 2); `DamagedDndSaveTest` (a member twice);
+  the rest frame tests now expect the start they carry.
+- **Mutation pass** (`<scratchpad>/lane35-impl/mut/`): 28 mutants and a control, run one at a time and counted by the
+  failing test class. The control was clean both times it ran. 27 were killed on the first run. The survivor was the
+  start lost on the path where the player's last die moves the rest on without asking. The test added for it
+  (`RestGainTest`, the last Hit Die) kills it.
+- **Seeds.** No dice draw moves: the start is read, never rolled.
+- **Checks** on the merge with main 4474d5f2 (origin/main ca89b519):
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 12020 tests, 0 failed, 8 skipped.
+  - `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged, and no seed moves.
+  - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+
+## #358 Vex counts only against the vexed creature
+
+Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
+attack roll against that creature, before the end of its next turn.
+
+- **Difference from print, fixed.** Vex used to give the attacker Advantage on its next attack against any creature
+  (`AdvantageOnItsNextAttack` on the attacker), which is stronger than printed. A Vex from a creature that went down
+  carried over to the next foe. D19 described the behaviour but never recorded it as a difference from print. The
+  same behaviour lived in the TypeScript engine, which the recorded runs and replays came from, so the Kotlin game now
+  differs from them on purpose.
+- **Rule.** `Modifier.Vexed` goes on the creature hit, from the attacker (`caster`), lasting until the end of the
+  attacker's next turn. `openingsFor(attacker)` counts a Vexed effect only for its caster, so `EdgeRule.Opened` gives
+  the Advantage (also in the judge's estimate), and that caster's next attack roll at that creature spends it, hit or
+  miss, through `openingsSpent`. Kept rolls and Heroic Inspiration rerolls are covered there too. Another attacker
+  gains nothing and spends nothing. The vexer attacking another creature gains nothing, and the Vex stays. A creature
+  takes no second Vex from the same attacker while that one is unused. Vexes from different attackers, or on
+  different creatures, are all kept, as printed. A target that dropped still takes it, as before. Steady Aim keeps
+  `AdvantageOnItsNextAttack`.
+- **Save (owner-approved through the coordinator).** Modifier tag `vexed`, with no fields. `every-dnd-kind.json`
+  gains one sample (additions only), and the first golden save is byte-identical. There is no reader for old untargeted
+  Vex records (no old saves).
+- **View (owner-approved).** `Vexed` has no mark, so it reads "affected by Vex" from its source. The Vex lines are
+  now told on the target ("Goblin Warrior 1 is affected by Vex.", "Vex ends on Goblin Warrior 1.").
+- **Tests.** `VexTargetTest` (3: an ally at the vexed goblin and the vexer at another goblin roll one d20 and spend
+  nothing; the vexer at the vexed goblin rolls two and spends it). `NextAttackTest` (Vex on the target, spent in the
+  openings' order). `MasteryHitTest` (marks the target; no second Vex from the same attacker; one from another
+  creature doesn't block it). `VexLastingTest` (on the goblin, running out on the fighter's turns).
+  `ThreatAttackerEdgeTest` (the judge counts only its own Vex). `EffectLinesTest`, `PartyTest`, `ShownFightTest`
+  (the fighter's roadside lines re-recorded) and `AskedBetweenFightsTest` (the heroic-miss run moved from `replay-2`,
+  which no longer misses, to `replay-1`).
+- **Replays re-pinned.** Each one first diverges where the player attacks a creature other than the one it last
+  vexed, and the old rule rolled that attack with Advantage:
+  - script replays: `FIGHTER_ROADSIDE_ON_NORMAL`, `_ON_STORY`, `FIGHTER_REARGUARD_ON_NORMAL`, `_ON_HARD`, and the four
+    `ROGUE_*`. For the rogue, Sneak Attack also no longer comes from that Advantage.
+  - policy replays: `FIGHTER_ROADSIDE_BY_POLICY_ON_NORMAL`, `_ON_HARD`, `FIGHTER_REARGUARD_BY_POLICY_ON_STORY`.
+  - `LoadedFightReplayTest` reads the same constants.
+- **Seeds.** SmartPlayParityTest Normal 124 to 123: `bot-151` lost. Its fighter vexed `rearguard:chief-1`, then on
+  its next turn shot `rearguard:goblin-warrior-1`, which the recorded run rolled with Advantage. Story and Hard are
+  unchanged. DndBlackBoxPartsTest passes unchanged.
+- **Mutation pass** (`<scratchpad>/s358/mut/`): 12 mutants and a control. The control survived and all 12 were
+  killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
+  check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
+  written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
+
 ## #278 S1: a stat block's spell attack plays
 
 The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
