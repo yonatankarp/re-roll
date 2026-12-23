@@ -3,12 +3,14 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
@@ -17,7 +19,8 @@ import kotlin.jvm.JvmInline
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, for one its caster
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
- * can see ([seen]), as one aimed at "a creature you can see" does.
+ * can see ([seen]), as one aimed at "a creature you can see" does, and the costly [material] components its caster
+ * must have, if any.
  */
 class Spell(
     override val id: Id,
@@ -28,6 +31,7 @@ class Spell(
     val concentration: Int? = null,
     creatureTypes: Set<CreatureType> = emptySet(),
     val seen: Boolean = false,
+    val material: Material? = null,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -108,6 +112,17 @@ class Spell(
     fun levelsAbove(slot: Level): Int {
         require(slot >= level) { "A spell of level ${level.value} is cast with a slot of its level or higher, not ${slot.value}" }
         return slot.value - level.value
+    }
+
+    /**
+     * A spell's costly Material components: what they are [worth] together, which its caster must have to cast it, and
+     * the part of that the spell [consumes], spent each time it is cast.
+     */
+    data class Material(val worth: Coins, val consumes: Coins = Coins.None) {
+        init {
+            require(worth > Coins.None) { "A costly component is worth something" }
+            require(consumes <= worth) { "A spell consumes at most what its components are worth, not $consumes of $worth" }
+        }
     }
 
     /**
@@ -300,8 +315,11 @@ class Spell(
                         /** Its next attack roll before the end of its own next turn has Disadvantage. */
                         data object DisadvantageOnItsNextAttack : Rider
 
-                        /** It is pushed [feet] straight away from the caster, as far as walls and other creatures let it. */
-                        data class PushedAway(val feet: Int) : Rider {
+                        /**
+                         * It is pushed [feet] straight away from the caster, as far as walls and other creatures let it,
+                         * only where it is no larger than the [largest] size the spell prints, if it prints one.
+                         */
+                        data class PushedAway(val feet: Int, val largest: Size? = null) : Rider {
                             init {
                                 require(feet >= TOUCH) { "A push moves a creature at least $TOUCH feet, not $feet" }
                             }
