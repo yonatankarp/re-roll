@@ -32,7 +32,7 @@ internal fun Actor.shakenAwake(): List<Occurrence<DndEvent>> =
 internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> =
     actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.flatMap { effect ->
         val repeated = checkNotNull(effect.repeats)
-        val thrown = actor.rollSave(repeated.ability, repeated.dc, rulebook, dice)
+        val thrown = actor.rollSave(repeated.ability, repeated.dc, this, rulebook, dice)
         val ended = DndEvent.EffectEnded(actor.id, effect.source, effect.caster)
         val worse = repeated.worse?.takeUnless { actor.immuneTo(it, rulebook) }?.let { condition ->
             ActiveEffect(
@@ -56,7 +56,7 @@ internal fun DndState.savedOnDamage(actor: Actor, rulebook: Rulebook, dice: Dice
     if (actor.isDead) return emptyList()
     return actor.effects.filter { it.savesOnDamage }.distinctBy { it.source to it.caster }.flatMap { effect ->
         val repeated = checkNotNull(effect.repeats)
-        val thrown = actor.rollSave(repeated.ability, repeated.dc, rulebook, dice, advantage = true)
+        val thrown = actor.rollSave(repeated.ability, repeated.dc, this, rulebook, dice, advantage = true)
         listOfNotNull(thrown.rolled, DndEvent.EffectEnded(actor.id, effect.source, effect.caster).takeIf { thrown.saved })
     }
 }

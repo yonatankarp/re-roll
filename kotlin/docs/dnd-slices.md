@@ -10008,6 +10008,71 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#349: Sunlight Sensitivity plays, from the encounter's sunlight and the light on each square (2026-12-22).** From
+#349 (queue #238), found by the book reviews: `lightSensitive` was known and never played, for monsters or
+characters, and an encounter's `sunlight: true` was told and dropped. Owner-approved save change (comment on #349):
+`Terrain.sunlit: Boolean = false`, written in `FightRecords` as an optional `"sunlight": true` only when true, so the
+goldens stay byte-identical; `DndEncounter.sunlight` and `Monster.lightSensitivity` ride with it. Nothing else in
+the save, view or kernel changes.
+- The rule (SRD 5.2, `sources/srd52/text/11-monsters-and-animals.txt`, the drider's, kobold warrior's, specter's,
+  wight's and wraith's Sunlight Sensitivity): while in sunlight, Disadvantage on ability checks and attack rolls. Each
+  entry's own `disadvantage` list decides which rolls (`attacks`, `checks`, and `saves` where written, as the srd52
+  shadow's D20 Tests); `light: bright` (the cloaker's) is any Bright Light.
+- Where sunlight is: a fight whose encounter is in sunlight (`DndEncounter.sunlight`, read by `EncounterFile`, and no
+  longer told) is fought on `Terrain.withSunlight(true)`; a square is in sunlight when the ground is sunlit and the
+  square is in Bright Light (`Terrain.inSunlight`), so the map's Dim Light and Darkness are shade. A fight with no map
+  has every square in Bright Light, so in a sunlit one everyone is in sunlight. Only in a fight and only on a square:
+  out of one, or with no square, nothing hampers.
+- Model: `grid/ground/LightSensitivity` (the light that harms, the rolls), on `Monster.lightSensitivity` (read by
+  `MonsterPassiveFile`, kept by `MonsterFile`) and as `Passive.LightSensitive` on a feature (read by `PassiveFile`),
+  read once in `LightSensitiveFile.kt`.
+- Played in `system/HarmfulLight.kt`: attack rolls by the new `EdgeRule.InHarmfulLight` (the judge sees it too, as it
+  sees the light on the attacker's own square), ability checks in `rollCheck` (Perception's search among them), saves
+  in `rollSave` (which now takes the state; every caller passes its own), and Initiative, a Dexterity check, in
+  `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
+  rolls no dice, so no seed's dice move).
+- Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
+  stat block's does (the census below has one, a 2014 species with no 2024 version). It also never hampered
+  Initiative in harmful light; here a creature rolls Initiative with Disadvantage in the light that harms it, where its
+  sensitivity hampers checks (`FightStart.kt` `rolledInitiative`), since Initiative is a Dexterity check (SRD 5.2).
+- Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. Left out, the burn would make such a creature
+  play stronger than printed in sunlight, so it is guarded: the reader marks the sensitivity as burning
+  (`LightSensitivity.burns`), and a sunlit fight does not field that stat block's line (`startFight`), which plays
+  weaker. `shortcut:` in `LightSensitiveFile.kt` and `FightStart.kt`. No sunlit encounter fields one today (srd52
+  vampire and vampire-spawn, and some book vampires, burn). The reader cannot tell the encounter itself, as no reader
+  sees both an encounter and the stat blocks it fields; the burn is told on the stat block.
+  Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
+- Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
+  shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
+  (origin/main, rules/): 38 stat blocks (coord/349-sunlight-census.txt lists them) and one feature,
+  sword-coast-guide `duergar-sunlight-sensitivity` (species `duergar`). Encounters with `sunlight: true`: only
+  red-wizards-gambit `plaza-statues` (darkenbeast). The books session decides which other daytime encounters
+  fielding these need the key, and may now restore the darkenbeast's Multiattack.
+- Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
+  day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (13: a goblin sunlight burns left out of a sunlit fight and fielded under no sky, Perception
+  in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
+  with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
+  sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
+  and the event that began it read back sunlit, a fight under no sky reads back so, sunlit ground written with
+  `sunlight`, unlit without), one more in `GroundSamenessTest` (ground apart only in its sunlight is not the same),
+  and `EncountersTest` (one more) and `StoryPartsNotPlayedTest` changed for sunlight now kept.
+- Mutation (`<scratchpad>/s349-impl/mut.py`, `mut.round1.out`, `mut.round2.out`): 38 and a control, each run alone,
+  kills counted in `SunlightAttackTest`, `SunlightRollsTest`, `GroundSamenessTest` (plugin) and
+  `LightSensitiveReadTest`, `SunlitGroundSavedTest`, `EncountersTest`, `StoryPartsNotPlayedTest` (dnd-files); the
+  control passed in both rounds. All 38 killed. Round 1 left five (Terrain's equals blind to sunlight, a missing key
+  read as sunlit, a map's ground not lit, Initiative hampered by an attacks-only sensitivity, a creature with no
+  square hampered), killed by the tests added for them; one ran out of time and one failed to compile, both rerun
+  and killed in round 2.
+- Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
+  and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
+  262 kinds of passive (`lightSensitive`), and to 21 with #307's `noExhaustion` and R9g's `toolProficiency` once merged with main.
+- Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
+- Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
+  zones that make sunlight on the squares they cover; a monster's preference for shade when it moves.
+
 **#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
 spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
 on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
@@ -11827,6 +11892,74 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
 - **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
+
+## #278 S1: a stat block's spell attack plays
+
+The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
+attack roll made as part of a spell (`08-rules-glossary.txt`, Spell Attack); a stat block casts it through its
+Spellcasting at its printed "+N to hit with spell attacks" (`11-monsters-and-animals.txt`, e.g. the adult silver
+dragon's Spellcasting and Multiattack, "Spellcasting to cast Ice Knife"). SRD 5.2.1 prints no "Melee or Ranged Spell
+Attack Roll" on any stat block (that 2014 wording is absent from `11-monsters-and-animals.txt`); a stat block's spell
+attack is a spell its Spellcasting casts, and the data marks it `attack.type: spell`. All 9 srd52 actions that now play
+are such casts (Acid Arrow, Guiding Bolt, Ice Knife, Ray of Sickness, each listed under its stat block's Spellcasting).
+Common practice: a spell cast through Spellcasting or a Multiattack swap is a cast like any other, so whatever stops
+casting stops it ([EN World](https://www.enworld.org/threads/monster-manual-2025-is-multiattack-order-prescriptive-now.712197/),
+[benholder.blog](https://benholder.blog/the-2024-monster-manuals-spellcasting-problem-a-simple-fix/)); an Opportunity
+Attack is one melee attack, and casting a spell in its place takes War Caster
+([arcaneeye](https://arcaneeye.com/mechanic-overview/opportunity-attack-5e/),
+[dndtoolkit](https://dndtoolkit.com/rules_clarification/opportunity-attacks-5e/)).
+
+- **Read** (`MonsterActionFile.ATTACK_ROLL`). `type: spell` with a printed `flatBonus` plays as a weapon attack does
+  (`AttackRoll.spell`, carried through `UnrangedAttack` and `ReadAttack` to `Monster.Action.spell`). One worked out from
+  `ability` stays told, as before. Its riders (`burst`, `missDamage`, `onHit` advantage, poisoned, lingering damage)
+  stay told and left off, weaker than printed; `projectiles`, bonus-action casts and legendary actions stay told.
+- **Played** (`SpellSlotsLeft.canAfford`, `castsAPrintedSpell`, `barredFrom`). A stat block's spell attack is not
+  offered, and not counted in its threat, while an effect bars the creature from spells (`Modifier.NoSpells`, as
+  Befuddlement's or Rage's), on both the `Action` and `ActionAndUse` branches. `Statistics.routineOf` drops a barred
+  spell step from a Multiattack routine and does not refill it. With no Multiattack sentence read, the fallback makes a
+  spell attack once, never `multiattack` times; a sentence that names it more is printed and kept. No Opportunity Attack
+  is made with a stat block's spell attack (`OpportunityAttacks`), and a Rampage naming one is not set off while barred
+  (`Rampaging`).
+- **Owner decisions 1 to 3 (still open, so the printed or weaker side is taken).** 1: `burst` does not block; it stays
+  told and left off (weaker). 2: "the silver dragons play as printed" is met as Ice Knife playing at its place (Rend at 0,
+  Ice Knife at 4, `MonsterSpellAttackReadTest`); their save and legendary actions stay told. 3: S1b is not in this
+  slice.
+- **Not changed.** No kernel, engine, save-record or view change. `KnownAction.Id.isSpell` stays false for a printed
+  action, so the view shows it as an attack, as the design says. A routine queued before an effect bars the monster
+  mid-turn keeps its spell step (nothing in play bars a monster mid-routine today).
+- **Unlocked, srd52 (9 actions on 9 stat blocks, each already playing in part):** adult and ancient black dragon
+  `Melf’s Acid Arrow`, bronze and gold dragon `Guiding Bolt`, silver dragon `Ice Knife`, `green-hag` `Ray of Sickness`.
+  The black dragons' Multiattack names "Acid Arrow", which the action's name doesn't match, so the swap step is skipped
+  (weaker; a books-session data note). MonstersTest's all/some counts stay 172/160.
+- **Tests.** `MonsterSpellAttackReadTest` (6: reads with bonus, range, damage and the flag; a weapon attack is none;
+  burst told; ability-only told; the srd52 list of 9; the silver dragons' places), `MonsterMultiattackReadTest` (a
+  routine naming a spell attack that plays), `MonsterSpellAttackTest` (12: offered, barred not offered, Ice Knife's
+  replacement routine, a barred routine drops the step unrefilled, the no-sentence fallback once, an unnamed spell
+  attack once, a hit dealing 1d10 Piercing and nothing else, no Opportunity Attack with a melee spell attack, a barred
+  monster's threat, a Rampage set off and not while barred). The tests that used a flat-bonus spell attack as the told
+  example now use an ability-only one; `ShippedRulebookTest` pins the green hag's Claw and Ray of Sickness at 0 and 2.
+- **Older spell attacks.** The books' 2014-style "Melee or Ranged Spell Attack" actions read as `type: spell` too. Some
+  are no cast (an attack the Multiattack makes, which common practice reads as no spell: it can't be countered;
+  [alphastream](https://alphastream.org/index.php/2022/02/18/how-wotc-already-found-the-future-of-spellcasting-monsters/),
+  [EN World](https://www.enworld.org/threads/apprentice-wizard-arcane-burst-power.702758/page-10)). Every `type: spell`
+  attack is gated as a cast (`shortcut:` on `castsAPrintedSpell`), which plays weaker than printed for those: barred
+  from spells, they are not made, and none makes an Opportunity Attack. A Multiattack that names one three times still
+  makes it three times, as printed.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1687 files) on the merge with main
+  8c116a8a: exit 0, 11945 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged:
+  no seed moves, as the shipped adventures field no stat block with a spell attack (`commoner`, `goblin-warrior`).
+  Mutation (`<scratchpad>/s278-impl/`): 26 mutants and a control; the control survived, 25 killed (by
+  `MonsterSpellAttackTest`, `MonsterSpellAttackReadTest`, `NoSpellsTest`, `MultiattackTurnTest`, the Opportunity Attack
+  tests, `RampageTest`, `MonsterActionsTest`, `MonsterMultiattackReadTest`, `ShippedRulebookTest`, `MonstersTest`); one
+  survivor is equivalent (an ability-only spell attack given a bonus anyway is still left out, as its told `ability`
+  fails `allPlayed`). `npm run test:books`: 580 passed, 0 failed.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 issues. Told lines 20395 to
+  20286: the 96 `attack.type: spell` lines are gone (14 srd52, 82 books), and 13 book stat blocks are no longer told
+  whole (23 to 10): monsters-of-the-multiverse `abjurer-wizard`, `alhoon`, `allip`, `apprentice-wizard`,
+  `conjurer-wizard`, `diviner-wizard`, `enchanter-wizard`, `evoker-wizard`, `illusionist-wizard`, `kraken-priest`,
+  `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
+  curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
+  with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
 ## Tools
 
