@@ -116,6 +116,22 @@ fun sorcererThenWizard() = buildOf(
     ),
 )
 
+/**
+ * The same sorcerer as a tiefling of the infernal legacy: Fire Bolt comes from its legacy, Ray of Frost and Magic
+ * Missile from its sorcerer level.
+ */
+fun infernalSorcerer() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, lineage(INFERNAL_LEGACY), skills(Arcana, Insight), spells(RAY_OF_FROST), spells(MAGIC_MISSILE))),
+    species = TIEFLING,
+)
+
+/** The wizard pregen's first level, then two Fighter levels, defending and mastering the dagger, the shortbow and the longsword. */
+fun wizardThenFighter() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(wizardFirstLevel, level(FIGHTER, feats(DEFENSE), weaponMastery("dagger", "shortbow", "longsword")), level(FIGHTER)),
+)
+
 /** The wizard pregen's first level, then a level taken in the Sorcerer, learning Fire Bolt as a sorcerer. */
 fun wizardThenSorcerer() = buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(SORCERER, spells(FIRE_BOLT))))
 
@@ -203,6 +219,15 @@ fun clericPregen(
             level(CLERIC),
         ),
     ),
+)
+
+/**
+ * The cleric pregen's first two levels, then two Fighter levels, defending and mastering the mace, the shortbow and the
+ * dagger: Channel Divinity's Divine Spark and the cleric's spells beside Action Surge.
+ */
+fun clericThenFighter() = buildOf(
+    abilityScores(13, 10, 14, 8, 15, 12), ACOLYTE, mapOf(Wisdom to 2, Charisma to 1),
+    clericPregen(2).built().levels + level(FIGHTER, feats(DEFENSE), weaponMastery("mace", "shortbow", "dagger")) + level(FIGHTER),
 )
 
 val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
