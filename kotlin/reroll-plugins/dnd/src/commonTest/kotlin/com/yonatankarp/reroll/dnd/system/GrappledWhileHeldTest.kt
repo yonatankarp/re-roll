@@ -116,6 +116,48 @@ class GrappledWhileHeldTest {
     }
 
     @Test
+    fun `the grappler dropped to 0 Hit Points ends the Restrained with the grapple`() {
+        // Given
+        val fight = anArena(
+            theConstrictor().copy(hp = 0) to Square(5, 4), thePlayer(SRD_FIGHTER, effects = HELD) to Square(5, 5), aGoblin() to Square(20, 20),
+        )
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = fight.lookedAtLeaving()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the grappler gone from the fight ends the Restrained with the grapple`() {
+        // Given
+        val fight = anArena(thePlayer(SRD_FIGHTER, effects = HELD) to Square(5, 5), aGoblin() to Square(20, 20))
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = fight.lookedAtLeaving()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at the creature held has Advantage from the tied Restrained, and at one only Grappled has none`() {
+        // Given
+        val expected = listOf(listOf(3, 15), listOf(3))
+
+        // When
+        val actual = listOf(HELD, listOf(crushing(Condition.Grappled))).map { effects ->
+            attacked(theConstrictorBeside(thePlayer(SRD_FIGHTER, effects = effects)), CONSTRICTOR, KnownAction.Id.Printed(0), PLAYER, 3, 15).rolls
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `moving out of the grapple's reach ends the Restrained with it, and within reach keeps both`() {
         // Given
         val expected = listOf(HELD, emptyList())

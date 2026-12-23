@@ -11365,6 +11365,12 @@ view, save-record, importer, books or TypeScript change.
   11 holding, with their DCs, sizes and tied conditions; the SRD roc fixture matches the shipped roc, grapples
   included). Fixtures: `CrocodileFixture.kt`'s made-up constrictor (Crush, any size; Squeeze, Medium or smaller), the
   SRD roc in `SrdMonsters`, a Restrained-immune goblin in `ConditionImmuneFixture`.
+- Integration tests (the validator's gaps): `GrappledWhileHeldTest` +3 (the grappler at 0 Hit Points, and gone from
+  the fight, ends the Restrained with the grapple, a second foe on the map; an attack at the held creature has
+  Advantage from the tied Restrained, at one only Grappled none), `ShippedSaveTiesTest` (no srd52 Swallow, a
+  save-resolved action that removes the Grappled, carries `endsWith: grappled`; the census reads all five Swallows).
+  The save-resolved Constricts, Engulf and Whelm keep their tie and wait on #277. Mutants (`<scratchpad>/int361/`):
+  4 planted, 4 killed (Restrained gives no Advantage; a downed or a gone grappler holds; the behir's Swallow tied).
 - Mutation (`<scratchpad>/s361-impl/mutants.py`, `run.py`, `mutants.log`; failing classes read from fresh result
   files): 30 planted, 28 killed, the control (a comment changed) passing. Killing classes: `GrappledWhileHeldTest`
   (immunity skipped, own source, tied dropped, size unchecked, with `SizeLimitTest`), `MonsterGrappleHeldReadTest`
