@@ -18,6 +18,8 @@ kotlin {
             implementation(project(":reroll-adapters:output:save-json"))
             // The game's releases on GitHub, which an installed game looks for an update in.
             implementation(project(":reroll-adapters:output:github-releases"))
+            // The player's stores on GitHub, their tokens in the system's keychain.
+            implementation(project(":reroll-adapters:output:github-store"))
             // The rule systems the game is installed with, D&D's among them; never the harness or its fixtures.
             implementation(project(":reroll-app:installed"))
             implementation(compose.desktop.currentOs)
@@ -84,14 +86,26 @@ val libraries = runtimeJars.map { jars ->
                 ?.let { pom.id to it.file }
         }.toMap()
     val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
-    val rows = ids.sortedBy { it.displayName }.map { id ->
-        val pom = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
-        // shortcut: a licence only a parent POM names fails here; follow <parent> when a library first needs it.
-        val licences = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
+    val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
+    // The licences a POM names, or where it names none, those of the parent it names, and so up (dbus-java's modules
+    // name theirs only in their parent's).
+    fun licencesOf(pom: org.w3c.dom.Document): List<Pair<String, String>> {
+        val own = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
             xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
                 xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
         }
+        val parent = listOf("groupId", "artifactId", "version").map { xpath.evaluate("/project/parent/$it", pom).trim() }
+        if (own.isNotEmpty() || parent.any(String::isEmpty)) return own
+        val (group, module, version) = parent
+        val file = dependencies.createArtifactResolutionQuery().forModule(group, module, version)
+            .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java).execute().resolvedComponents
+            .flatMap { it.getArtifacts(MavenPomArtifact::class.java) }.filterIsInstance<ResolvedArtifactResult>()
+            .singleOrNull()?.file ?: throw GradleException("notices: no POM for $group:$module:$version")
+        return licencesOf(read(file))
+    }
+    val rows = ids.sortedBy { it.displayName }.map { id ->
+        val pom = read(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
+        val licences = licencesOf(pom)
         if (licences.isEmpty() || licences.any { (name, _) -> name.isEmpty() }) {
             throw GradleException("notices: ${id.displayName}'s POM names no licence")
         }

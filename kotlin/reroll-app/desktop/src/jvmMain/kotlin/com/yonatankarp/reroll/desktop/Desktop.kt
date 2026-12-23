@@ -48,7 +48,8 @@ import kotlin.coroutines.CoroutineContext
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
  * release through [updates]. Nothing moves while the system asks
  * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
- * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it.
+ * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. The shelf
+ * leads to the Store, the player's stores kept beside the saves and their tokens in the system's keychain.
  */
 @Composable
 fun Desktop(
@@ -109,6 +110,7 @@ fun Desktop(
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
             },
+            store = remember(saves) { storeCases(saves.resolveSibling("stores")) },
             backTakesSteps = false,
         )
     }

@@ -138,6 +138,22 @@ classDiagram
         <<interface>>
         +read(path: SoundPath)* Sound
     }
+    class `StoreList` {
+        <<interface>>
+        +keep(repos: List#lt;StoreRepo#gt;)* Unit
+        +repos()* List#lt;StoreRepo#gt;
+    }
+    class `StoreShelves` {
+        <<interface>>
+        +offer(repo: StoreRepo, token: String?)* StoreOffer
+    }
+    class `StoreTokens` {
+        <<interface>>
+        +forget(repo: StoreRepo)* Unit
+        +keep(repo: StoreRepo, token: String)* TokenKept
+        +kept(repo: StoreRepo)* TokenKept
+        +token(repo: StoreRepo)* String?
+    }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>
         +card(pending: Pending#lt;F, R#gt;, state: S) Card?

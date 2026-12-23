@@ -22,6 +22,12 @@ enum class Glyph(
     /** A check: something done, such as the game saved. */
     Check(24f, 24f, 1.75f, listOf("M5 12.5l4.5 4.5L19 7.5"), emptyList()),
 
+    /** A padlock: a store's token kept. */
+    Lock(24f, 24f, 1.75f, listOf("M7.5 10.5V7.75a4.5 4.5 0 0 1 9 0v2.75M5.5 10.5h13v10h-13zM12 14.25v2.5"), emptyList()),
+
+    /** A ringed i: something to know, such as a store that couldn't be read. */
+    Info(24f, 24f, 1.75f, listOf("M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z", "M12 11v5.5M12 7.5v.25"), emptyList()),
+
     /** A bin: what deletes a save. */
     Trash(24f, 24f, 1.75f, listOf("M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.25 10.5v6.5M13.75 10.5v6.5"), emptyList()),
 

@@ -143,6 +143,8 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Lock
+        Info
         Trash
         Dying
         Back

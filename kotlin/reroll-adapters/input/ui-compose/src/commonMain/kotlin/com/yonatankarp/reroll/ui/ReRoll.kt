@@ -25,6 +25,8 @@ import com.yonatankarp.reroll.ui.saves.SavesRoute
 import com.yonatankarp.reroll.ui.shelf.SetupRoute
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.shelf.ShelfRoute
+import com.yonatankarp.reroll.ui.store.StoreCases
+import com.yonatankarp.reroll.ui.store.StoreRoute
 import com.yonatankarp.reroll.ui.table.Opening
 import com.yonatankarp.reroll.ui.table.PlayRoute
 import com.yonatankarp.reroll.ui.table.RunCases
@@ -46,7 +48,8 @@ import kotlin.time.Clock
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
  * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
  * through [updates], and opens its download page only when the player says so.
- * A game with a content folder offers it on the shelf through [content]: shown, and a zip installed in it. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
+ * A game with a content folder offers it on the shelf through [content]: shown, and a zip installed in it. A game with
+ * a Store offers it from the shelf through [store], its Back leading to the shelf. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
  * day otherwise, and with nothing moving where the system asks for less motion ([still]). The platform's back takes a
@@ -69,6 +72,7 @@ fun ReRoll(
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = { null },
     updates: UpdateCases? = null,
     content: ContentCases? = null,
+    store: StoreCases? = null,
     dark: Boolean = isSystemInDarkTheme(),
     still: Boolean = false,
     backTakesSteps: Boolean = true,
@@ -108,8 +112,12 @@ fun ReRoll(
                         navigation.navigate(Route.Saves) { launchSingleTop = true }
                     },
                     content = content,
+                    onStore = store?.let { { navigation.navigate(Route.Store) { launchSingleTop = true } } },
                 )
                 updates?.let { UpdateRoute(it, worker) }
+            }
+            store?.let { cases ->
+                composable<Route.Store> { StoreRoute(cases, worker, onBack = { navigation.navigateUp() }) }
             }
             composable<Route.Saves> {
                 SavesRoute(

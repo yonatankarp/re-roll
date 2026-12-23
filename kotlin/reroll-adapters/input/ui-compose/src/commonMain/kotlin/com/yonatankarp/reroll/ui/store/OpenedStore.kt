@@ -1,0 +1,121 @@
+package com.yonatankarp.reroll.ui.store
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.yonatankarp.reroll.application.port.input.store.ListedStore
+import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
+import com.yonatankarp.reroll.application.port.input.store.StoreOffer
+import com.yonatankarp.reroll.application.port.input.store.TokenKept
+import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.NoticeLine
+import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.Subheading
+
+/**
+ * A store's page: its name, how its token is kept, said of this [device] ("computer" or "device"), then what it offers,
+ * a package a row; or, where it couldn't be read, why, with a field for a new token and Use this token. A store with a
+ * token offers to forget it.
+ */
+@Composable
+internal fun ColumnScope.OpenedStore(screen: StoreScreen.Listed, store: ListedStore, device: String, intents: StoreIntents) {
+    Heading(store.repo.value)
+    tokenWords(store.token, device)?.let { words ->
+        Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+            Text(words, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
+    }
+    when (val offer = store.offer) {
+        is StoreOffer.Read -> Packages(offer.packages)
+        is StoreOffer.Unread -> {
+            NoticeLine(Notice(if (offer.tokenRefused) TOKEN_REFUSED else CANT_READ_STORE, listOf(offer.said)))
+            StoreField(
+                if (store.token == TokenKept.None) TOKEN else NEW_TOKEN,
+                screen.token,
+                intents.writeToken,
+                { intents.useToken(store.repo) },
+                hint = TOKEN_HINT,
+                help = keptIn(device),
+                refusal = screen.refusal,
+                secret = true,
+                enabled = !screen.busy,
+            )
+            Row(Modifier.fillMaxWidth()) {
+                Spacer(Modifier.weight(1f))
+                BookButton(USE_TOKEN, { intents.useToken(store.repo) }, look = ButtonLook.Filled, enabled = !screen.busy && screen.token.isNotBlank())
+            }
+        }
+    }
+}
+
+/** What the store offers, each package's title over what it brings and its size, between hairlines. */
+@Composable
+private fun Packages(packages: List<OfferedPackage>) {
+    Subheading(PACKAGES, Modifier.padding(top = Sizes.near))
+    if (packages.isEmpty()) Text("This store offers nothing yet.", style = MaterialTheme.typography.bodyLarge)
+    packages.forEach { offered ->
+        Column(Modifier.fillMaxWidth().padding(vertical = Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+            Text(offered.title, style = MaterialTheme.typography.bodyLarge)
+            Text(offered.words(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
+        HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
+    }
+}
+
+/** Forget its token, where the store has one, then Remove store, which asks first. */
+@Composable
+internal fun StoreFoot(store: ListedStore, busy: Boolean, intents: StoreIntents, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+        if (store.token != TokenKept.None) {
+            BookButton(FORGET_TOKEN, { intents.forgetToken(store.repo) }, look = ButtonLook.Text, enabled = !busy, description = "Forget the token of ${store.repo}")
+        }
+        Spacer(Modifier.weight(1f))
+        BookButton(
+            REMOVE_STORE, { intents.askToRemove(store.repo) },
+            look = ButtonLook.Destructive, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}",
+        )
+    }
+}
+
+private fun tokenWords(token: TokenKept, device: String): String? = when (token) {
+    TokenKept.None -> null
+    TokenKept.InKeychain -> "Private. Its token is kept in this $device's keychain."
+    TokenKept.UntilClosed -> "Private. Its token is kept only until the game closes: this $device has no keychain the game can use."
+}
+
+/** Where a token written is kept, under its field. */
+internal fun keptIn(device: String): String = "Kept in this $device's keychain, never in a save."
+
+/** The field a token is written in, its label for a store with none and for one with a token, and what it holds while empty. */
+internal const val TOKEN = "Token, for a private store"
+internal const val NEW_TOKEN = "New token"
+internal const val TOKEN_HINT = "Paste the token its owner gave you"
+
+/** What a store that couldn't be read is told as: its token refused, or any other reason. */
+internal const val TOKEN_REFUSED = "GitHub refused this store's token. Add a new one, or forget it."
+internal const val CANT_READ_STORE = "This store couldn't be read. Check the repository's name, and add a token if it's private."
+
+/** The buttons of a store's page. */
+internal const val USE_TOKEN = "Use this token"
+internal const val FORGET_TOKEN = "Forget its token"
+internal const val REMOVE_STORE = "Remove store"
+
+private const val PACKAGES = "Packages"
