@@ -12301,10 +12301,16 @@ with at least 1 (stronger than printed).
   `min: 1` from the bonus to the amount. A sweep of every srd52 amount with dice and a bonus-level `min` finds only these
   two. Neither plays end to end yet: Wholeness of Body's `dieSize: martialArtsDie` is told (so its heal is left out), and
   a feature's `tempHp` effect is told. The floor plays once they do.
-- Tests: `AmountLeastTest` (11: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
-  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`;
-  the averages floored and not; a negative least refused), `AmountLeastReadTest` (6: the total floored and not, a least
-  under the amount, the bonus-level least, `min: 0` read, a negative, text and a fraction refused).
+- Tests: `AmountLeastTest` (12: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
+  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`
+  with the amount's own bonus, at Wisdom 16; the averages floored and not, and `averageAt` floored with doubled dice; a
+  negative least refused), `AmountLeastReadTest` (9: the shipped srd52 Wholeness of Body and Tireless amounts, read
+  with `AMOUNT`, rolling 1 at Wisdom 8 come to 1, not 2; the total floored and not, a least under the amount, the
+  bonus-level least, a bonus-only amount floored to 1, `min: 0` read and keeping the average and the roll at 0, a
+  negative, text and a fraction refused).
+- TS: the frozen TypeScript `AmountSchema` rejects an amount-level `min`. While the TS tools (importer, `check-pack`)
+  still run, the books session must not write an amount-level `min` into book copies; they keep the weaker
+  `heal-floor` shortcut (the min dropped) until those tools go (#281, #282).
 - Not changed: `SavageDamage.estimate` and dnd-view's healing words (`Wares`, `SmallPrint`) read `diceFor`/`bonusFor`
   and do not show or weigh a total's least; no weapon damage or shipped potion has one.
 - Saves: none. An `Amount` is content, never saved.
@@ -12324,6 +12330,10 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
   (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
   cure is read, so nothing tells or plays it.
+- Validation (`<scratchpad>/val378/`): its mutants V01 (srd52 monk `min` moved back onto the bonus), V02 (ranger `min`
+  dropped), V04 (`averageAt` unfloored under doubled dice), V06 (`adding` drops the amount's own bonus), V07 (the reader
+  keeps a least only with dice) and V08 (the reader ignores `min: 0`) survived; the tests above were added for them and
+  each is now killed (`<scratchpad>/int378/`).
 - Checks, on the merge with main 97360a75: full `check --rerun-tasks --continue` exit 0, 1715 fresh result files,
   12182 tests, 0 failed, 7 skipped. `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged: no seed
   moves (no shipped hero has Wholeness of Body or Tireless at play, and no recorded seed casts Lesser Restoration at a

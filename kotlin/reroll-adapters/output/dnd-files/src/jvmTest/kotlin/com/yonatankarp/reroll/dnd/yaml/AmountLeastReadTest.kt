@@ -1,5 +1,12 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.readYaml
+import com.yonatankarp.reroll.yaml.system.Found
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,6 +18,63 @@ class AmountLeastReadTest {
     private fun healingOf(amount: String) = "{ id: 'a:item/x', name: X, type: gear, healing: $amount }"
 
     private fun healing(amount: String): Int? = readOf<EquipmentEntry>(file, "a:item/x", healingOf(amount)).item.healing?.doubledAverage(ACreature)
+
+    /** ACreature with Wisdom 8, a modifier of -1. */
+    private val wisdom8 = object : Numbers by ACreature {
+        override val abilities = AbilityScores(
+            Ability.Score.of(12), Ability.Score.of(16), Ability.Score.of(14), Ability.Score.of(8), Ability.Score.of(8), Ability.Score.of(10),
+        )
+    }
+
+    private fun amountOf(node: Yaml?) = requireNotNull(AMOUNT(node, "amount", Found())) { "No amount" }
+
+    private fun amountOf(text: String) = amountOf(readYaml(text))
+
+    /** The amount of the first effect of the first activation of the srd52 feature [id], in [file] of its features. */
+    private fun shippedAmount(file: String, id: String) = amountOf(
+        readYaml(SRD52.resolve("features/$file").readText()).items.single { it["id"].text == id }["activations"]
+            .items.first()["resolution"]["effects"].items.first()["amount"],
+    )
+
+    @Test
+    fun `srd52 wholeness of body and tireless rolling a 1 at wisdom 8 come to 1 not 2`() {
+        // Given
+        val expected = listOf(1, 1)
+
+        // When
+        val actual = listOf(
+            shippedAmount("monk.yaml", "srd52:feature/wholeness-of-body"),
+            shippedAmount("ranger.yaml", "srd52:feature/tireless"),
+        ).map { it.roll(wisdom8, LowestDice(), 1) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a least on a bonus-only amount floors its total`() {
+        // Given
+        val expected = 1
+
+        // When
+        val actual = amountOf("{ bonus: { base: -2 }, min: 1 }").roll(ACreature, LowestDice(), 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a least of 0 keeps the total from going below 0`() {
+        // Given
+        val expected = Triple(0, 0.0, 0)
+
+        // When
+        val amount = amountOf("{ dice: 1d4, bonus: { base: -10 }, min: 0 }")
+        val actual = Triple(amount.doubledAverage(ACreature), amount.averageAt(ACreature, 1), amount.roll(ACreature, LowestDice(), 1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 
     @Test
     fun `a least on the total floors dice and bonus together`() {

@@ -112,12 +112,13 @@ class AmountLeastTest {
     }
 
     @Test
-    fun `an amount with a least keeps it when a bonus is added`() {
+    fun `an amount with a least keeps it and its own bonus when a bonus is added`() {
         // Given
-        val expected = 1
+        val expected = listOf(1, 4)
 
         // When
-        val actual = wholenessOfBody.adding(Formula(-5, emptyList(), null)).withFaces(3, numbers = wisdomOf(10), times = 1).total
+        val added = wholenessOfBody.adding(Formula(-5, emptyList(), null))
+        val actual = listOf(1, 6).map { added.withFaces(it, numbers = wisdomOf(16), times = 1).total }
 
         // Then
         assertEquals(expected, actual)
@@ -144,6 +145,18 @@ class AmountLeastTest {
         // When
         val numbers = wisdomOf(16)
         val actual = wholenessOfBody.doubledAverage(numbers) to wholenessOfBody.averageAt(numbers, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an amount below its least on average with doubled dice is worth its least`() {
+        // Given
+        val expected = 1.0
+
+        // When
+        val actual = Amount(Amount.Rolled(DiceExpression.of("1d6"), null), Formula(-10, emptyList(), null), 1).averageAt(wisdomOf(10), 2)
 
         // Then
         assertEquals(expected, actual)
