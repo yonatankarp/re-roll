@@ -12159,6 +12159,14 @@ fill the grown book, and the prepared count follows the Prepared Spells column; 
     and the book waits on its second; `DndTallyTest` plays `smart-story-bot-0` with the book's second spell
     (Chromatic Orb) answered after the case's, and the ending counts as recorded.
 
+- **Mutation pass** (a control, then 17 mutants over `CharacterBuild`, `ClassChoices`, `Classes`, `wizard.yaml` and
+  `Sections.kt`, each run against the spellbook tests): the control survived and all 17 were killed (the prepared
+  count not capped, taken by character level, the book taking its size rather than its gain, cantrips or spells off
+  the list, a gain counted from level 0, the unprepared ignored, the book over every class, only the first class
+  unprepared, the choice counting prepared spells or the book everywhere or asking without a slot, the reader
+  preparing the whole book or keeping none, a book of 4 at level 1, the sheet showing or the build leaving out the
+  unprepared story spells).
+
 ## #312 D43 W2: the player chooses what its spellbook prepares
 
 The design is #312's "D43 design, update 1", section A, W2 and A4 (save, view and prompts approved by the owner). Rules
@@ -12197,6 +12205,8 @@ Rest; never from outside the book.
   class keeps a book. The spells to prepare are drawn as a level's spell cards under the heading "Spellbook"
   (`Creations`) and worded as a level's spells are (`AskedWords`); whether to change is plain choices. Nothing in the
   board, the cues, the rolls, the Rested or the level-up views changes, and no line tells `SpellsPrepared`.
+- **Board** (dnd-view, merged from #284 S0/S3): `Aims.kt`, `Spots.kt` and `TurnHead.kt` pass over `PrepareChoice` as
+  over a level's choice: it aims at nothing, marks no spot and heads no turn.
 - **Leaves told:** the Long Rest cantrip swap (`swaps.cantrips: longRest`) is D43b's (A4).
 - **Tests.** Plugin: `SpellbookTest` (4 more: a chosen list cast in learned order, the book's spells left out of it,
   the default's first four, the default named explicitly casting the same), `PrepareChoiceTest` (6: each answer's
@@ -12218,9 +12228,17 @@ Rest; never from outside the book.
     the book's fifth, which W1 prepared by default; `RestedOnDndTest`'s long rest answers `keep`. No die is drawn:
     the counts after move by one (`CAMP` 13 to 14, `FINISHED` 18 to 19, `SLEPT` 15 to 16), and u8a's rolls are
     compared without that answer's empty list.
+  - `RecordedMomentsTest`: the hero's sheets show the new "Spellbook" section, which the old game never showed; the
+    four hero-sheet comparisons leave that section out of the sheet shown (`withoutTheSpellbook`), once the recorded
+    sheets are checked to show none.
   - Black box: `DndTallyTest` plays `smart-story-bot-0` with the fill answered (Charm Person, the book's fifth, W1's
     default) after the book's second spell, and the ending counts as recorded.
 - **Seeds:** none moved (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die.
+- **Mutation pass** (a control, then 27 mutants over `Preparing.kt`, `PrepareChoice.kt`, `CharacterBuild`'s
+  `unpreparedWith`, `preparedWith` and `preparedCount`, `Levelling.kt`, the fold, `SpellSlotsLeft.kt`, the actor and
+  frame records and `Sections.kt`): the control survived and all 27 were killed, one of them ("the policy replaces"
+  after a Long Rest) by the run never ending, its test JVM out of heap. Two first tries did not compile and were
+  rewritten so they do (the chosen list ignored; a Long Rest that never asks), both then killed.
 
 ## Tools
 
