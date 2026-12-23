@@ -45,6 +45,9 @@ val THE_ROOM = listOf(
     "......#.....",
 )
 
+/** Another picture, of the road, in squares of 100 pixels. */
+val THE_ROAD = Picture.of("road.webp", Picture.Crop(0, 0, 1600, 1100), 16, 11)
+
 /** The room's picture cropped from 2 squares right and 1 down, in squares of 100 pixels. */
 val THE_ROOM_CROPPED = Picture.of("test.webp", Picture.Crop(200, 100, 1200, 700), 12, 7)
 
@@ -60,18 +63,20 @@ fun drawn(rows: List<String>, code: Char): Set<Square> =
 
 /**
  * A fight on [terrain] between the creatures [standing], each on its square, the first one's turn, drawn on [picture]
- * (none: no fog of war), of which the party has seen the cells [revealed].
+ * (none: no fog of war), of which the party has seen the cells [revealed], and the cells it has seen of other
+ * pictures ([elsewhere]).
  */
 fun aFightOn(
     terrain: Terrain,
     vararg standing: Pair<Actor, Square>,
     picture: Picture? = null,
     revealed: Set<Square> = emptySet(),
+    elsewhere: Map<Picture.Id, Set<Square>> = emptyMap(),
 ): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(), picture,
     )
-    return DndState(standing.map { it.first }, combat = combat, revealed = picture?.let { mapOf(it.id to revealed) }.orEmpty())
+    return DndState(standing.map { it.first }, combat = combat, revealed = elsewhere + picture?.let { mapOf(it.id to revealed) }.orEmpty())
 }

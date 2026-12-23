@@ -74,7 +74,7 @@ class GroundsTest {
     @Test
     fun `what the party has seen of the picture shows on the board where the map is cropped from it`() {
         // Given: the room cropped 2 squares right and 1 down, so the picture's cell 2,1 is the board's 0,0; the cells
-        // seen left of the crop and right of it are off the board
+        // seen left of the crop and right of it are off the board, and what was seen of the road is another picture's
         val revealed = drawn(
             listOf(
                 "ooo.............",
@@ -83,11 +83,27 @@ class GroundsTest {
             ),
             'o',
         )
-        val fight = aFightOn(groundOf(THE_ROOM), HOLLIS to Square(1, 2), picture = THE_ROOM_CROPPED, revealed = revealed)
+        val fight = aFightOn(
+            groundOf(THE_ROOM), HOLLIS to Square(1, 2), picture = THE_ROOM_CROPPED, revealed = revealed,
+            elsewhere = mapOf(THE_ROAD.id to setOf(Square(5, 3))),
+        )
         val expected = squares(0 to 0, 2 to 1).toSet()
 
         // When
         val actual = THE_VIEW.combat(fight)?.board?.fog?.revealed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every square the party has seen of the picture shows as seen now`() {
+        // Given
+        val fight = aFightOn(groundOf(THE_ROOM), HOLLIS to Square(1, 2), picture = THE_ROOM_CROPPED, revealed = setOf(Square(3, 2)))
+        val expected = squares(1 to 1).toSet()
+
+        // When
+        val actual = THE_VIEW.combat(fight)?.board?.fog?.seen
 
         // Then
         assertEquals(expected, actual)

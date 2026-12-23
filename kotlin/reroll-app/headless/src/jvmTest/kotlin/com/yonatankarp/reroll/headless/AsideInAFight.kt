@@ -23,8 +23,8 @@ internal val DECIDING = AsideInAFight(
 /** The tokens' pictures and the kinds of foe, which wait on the content's token pictures being read (#284 S5). */
 internal val TOKENS = AsideInAFight(fighter = setOf("picture", "kind"))
 
-/** What the rules keep to themselves yet: reach, cover, the walks that give Opportunity Attacks, what the party sees now (#284 R1). */
-internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"), fog = setOf("seen"))
+/** What the rules keep to themselves yet: reach, cover and the walks that give Opportunity Attacks (#284 R1). */
+internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"))
 
 /** The battle map's picture and crop, which the rules do not keep yet (#284 R2). */
 internal val MAP = AsideInAFight(board = setOf("map"))

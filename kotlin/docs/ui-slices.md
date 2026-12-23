@@ -3945,11 +3945,11 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   by where they came from), its share of hit points left, its conditions (two letters each, Invisible "Iv" apart from
   Incapacitated "In"), a foe's Armor Class, and whether it is dying; the board's size, walls and ground (difficult,
   half and three-quarters cover, Dim Light, Darkness, each in reading order), and on a map cropped from a picture the
-  squares of it the party has ever seen. A fight with no map is a bare grid. The sheet's `tags` are split so the board
+  squares of it the party has ever seen, each shown as seen now until the rules tell what is seen now (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
   reads `standing` alone; the sheets are unchanged.
 - **Left empty, each with a `shortcut:` comment naming what turns it on**: `picking`, `turn`, `endTurn`, `aimedAt`,
   `whyNot`, `chosen` and the board's `spots` (the decision, S0 and S3); `picture` and `kind` (token pictures, S5);
-  `reach`, `cover`, the cover in a foe's Armor Class, `risky` and `fog.seen` (the rules' reads, R1); `map` (R2).
+  `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2).
 - **Compared** from live sessions in `reroll-app/headless` (`RecordedFightTest`), field by field, the shares to four
   places: the board as the u8a fight began (`combat-begun`), on the hero's first turn (`combat-first-round`, and
   `combat-first-turn`, recorded before `dying` was), once the dagger struck (`combat-struck`) and on the second turn
@@ -3958,20 +3958,22 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   empty above, and the Armor Class of a foe recorded with cover, which the old game counted in ("Armor Class 17, with
   half cover" for the chief's 15).
 - **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), the
-  tokens' pictures and kinds (S5), reach, cover, Armor Class, risky squares and what is seen now (R1), and the map
+  tokens' pictures and kinds (S5), reach, cover, Armor Class and risky squares (R1), and the map
   (R2), each comparing only what it waits on.
 - **Not tried yet**: `combat-gained` (seed u8d) and `combat-dying` (bot-6) come with S4's cues; `combat-lit` waits on
   Light (D32).
-- **Tests**: `ThrownTest` (5), `FightsTest` (18) and `GroundsTest` (6) in `dnd-view`, over fights set up by hand
+- **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the old board's letters) and
+  `GroundsTest` (7) in `dnd-view`, over fights set up by hand
   (`board/Boards.kt`) and the roadside; `RollsTest` reads each roll as the journal's row alone, `mine` being `Thrown`'s.
-- **Mutation pass** (30 planted defects, with a control, counted by the slice's own `dnd-view` tests): every roll
+- **Mutation pass** (35 planted defects, with a control, counted by the slice's own `dnd-view` tests): every roll
   thrown as the hero's, or none, damage counted as a throw, a death save or an attack not; the order reversed, the
   first in the order always acting, unseen foes kept, every fighter an ally, a square's x and y swapped, a party member
   told by its wounds, health not capped at 1, a dead foe or a stable ally dying, a condition marked twice, Invisible
   marked "In", a condition's words in lower case, a party member's Armor Class shown, the round off by one, how a
   fighter stands cut short or left out, the sheet's effects by source on the board; difficult ground or Darkness lost,
   ground read down the columns, no walls, the picture's corner added, seen cells off the board kept, no fog, the board
-  turned on its side. All 30 killed; the first in the order always acting survived the first pass, until the test of
+  turned on its side; nothing seen now, every picture's cells read, only attacks thrown as the hero's, an ally's thrown
+  as the hero's, Paralyzed marked "Pr". All 35 killed; the first in the order always acting survived the first pass, until the test of
   the turn passed on.
 - **Goldens**: none move; every board picture is drawn from `testing/dnd-views`. In the window a fight now shows the
   board.

@@ -207,6 +207,34 @@ class FightsTest {
     }
 
     @Test
+    fun `each condition marks a token with its own two letters`() {
+        // Given: each condition, its mark and its words
+        val table = listOf(
+            Condition.Blinded to Combat.Condition("Bl", "Blinded"),
+            Condition.Charmed to Combat.Condition("Ch", "Charmed"),
+            Condition.Deafened to Combat.Condition("De", "Deafened"),
+            Condition.Frightened to Combat.Condition("Fr", "Frightened"),
+            Condition.Grappled to Combat.Condition("Gr", "Grappled"),
+            Condition.Incapacitated to Combat.Condition("In", "Incapacitated"),
+            Condition.Invisible to Combat.Condition("Iv", "Invisible"),
+            Condition.Paralyzed to Combat.Condition("Pa", "Paralyzed"),
+            Condition.Petrified to Combat.Condition("Pe", "Petrified"),
+            Condition.Poisoned to Combat.Condition("Po", "Poisoned"),
+            Condition.Prone to Combat.Condition("Pr", "Prone"),
+            Condition.Restrained to Combat.Condition("Re", "Restrained"),
+            Condition.Stunned to Combat.Condition("St", "Stunned"),
+            Condition.Unconscious to Combat.Condition("Un", "Unconscious"),
+        )
+        val expected = table.map { listOf(it.second) }
+
+        // When
+        val actual = table.map { (condition, _) -> theGoblinIn(aGoblinFirst(aGoblin(effects = listOf(conditioned(condition))))).conditions }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an invisible goblin is marked apart from an incapacitated one`() {
         // Given
         val expected = listOf(Combat.Condition("Iv", "Invisible"))
@@ -221,10 +249,10 @@ class FightsTest {
     @Test
     fun `a goblin dodging is told so but under no condition`() {
         // Given
+        val goblin = aGoblin(effects = listOf(anEffect("tactic:dodge", ActiveEffect.What.Took(Tactic.Dodge))))
         val expected = Pair(emptyList<Combat.Condition>(), listOf("Unhurt", "dodging"))
 
         // When
-        val goblin = aGoblin(effects = listOf(anEffect("tactic:dodge", ActiveEffect.What.Took(Tactic.Dodge))))
         val actual = theGoblinIn(aGoblinFirst(goblin)).let { Pair(it.conditions, it.details) }
 
         // Then
@@ -234,10 +262,10 @@ class FightsTest {
     @Test
     fun `a goblin knocked prone twice is marked prone once`() {
         // Given
+        val goblin = aGoblin(effects = listOf(conditioned(Condition.Prone), conditioned(Condition.Prone)))
         val expected = listOf(Combat.Condition("Pr", "Prone"))
 
         // When
-        val goblin = aGoblin(effects = listOf(conditioned(Condition.Prone), conditioned(Condition.Prone)))
         val actual = theGoblinIn(aGoblinFirst(goblin)).conditions
 
         // Then
@@ -247,10 +275,10 @@ class FightsTest {
     @Test
     fun `an effect the sheets tell by where it came from is left off the board`() {
         // Given
+        val goblin = aGoblin(effects = listOf(anEffect("srd52:spell/chill-touch", ActiveEffect.What.Changes(Modifier.NoHealing))))
         val expected = listOf("Unhurt")
 
         // When
-        val goblin = aGoblin(effects = listOf(anEffect("srd52:spell/chill-touch", ActiveEffect.What.Changes(Modifier.NoHealing))))
         val actual = theGoblinIn(aGoblinFirst(goblin)).details
 
         // Then

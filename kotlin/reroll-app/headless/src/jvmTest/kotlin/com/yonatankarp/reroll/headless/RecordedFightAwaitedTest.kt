@@ -34,9 +34,9 @@ class RecordedFightAwaitedTest {
     }
 
     @Ignore // Waits on the rules showing reach, cover with the Armor Class it gives, the walks that give Opportunity
-    // Attacks, and what the party sees now (#284 R1).
+    // Attacks (#284 R1).
     @Test
-    fun `the board on the hero's first turn shows reach, cover, risky squares and what is seen now as recorded`() {
+    fun `the board on the hero's first turn shows reach, cover and risky squares as recorded`() {
         // Given
         val recorded = recordedView("combat-first-round").at("combat")
 
