@@ -73,7 +73,15 @@ internal fun DndState.hit(
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
-    val dealt = (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) }
+    val parts = listOf(byType) + favors + marks
+    val struck = parts.fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false) }
+    // One hit sets off one fit of laughter at most, however many parts its damage is dealt in.
+    val laughed = if (struck.drop(events.size).damageTo(target) > 0) {
+        afterOwn(struck).laughed(target, parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet(), rulebook, dice)
+    } else {
+        emptyList()
+    }
+    val dealt = struck + laughed
     return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + rider, faces.distinct().size < faces.size)
 }
 
@@ -107,7 +115,8 @@ private class Noting(private val dice: Dice, private val faces: MutableList<Int>
 /**
  * [hits] of damage by type dealt to [target] one after another, each on the creature as the last left it: what its
  * defences make of each, a party member's share of what hurts it, and what that does; then, once they hurt it, the
- * saves damage gives it again ([savedOnDamage]).
+ * saves damage gives it again ([savedOnDamage]), and, unless it is a fit of laughter's own, the laughter it sets off
+ * ([laughed]).
  */
 internal fun DndState.dealt(
     target: ActorId,
@@ -115,6 +124,7 @@ internal fun DndState.dealt(
     critical: Boolean,
     rulebook: Rulebook,
     dice: Dice,
+    laughs: Boolean = true,
 ): List<Occurrence<DndEvent>> {
     var state = this
     val events = mutableListOf<Occurrence<DndEvent>>()
@@ -128,7 +138,8 @@ internal fun DndState.dealt(
         state = state.afterOwn(dealt)
     }
     if (events.damageTo(target) <= 0) return events
-    return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    val saved = events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
+    return if (laughs) saved + state.laughed(target, hits.filterValues { it > 0 }.keys, rulebook, dice) else saved
 }
 
 /** Damage absorbed heals instead, up to the maximum, and not at all while the creature can't heal. */
@@ -188,7 +199,7 @@ internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf {
 private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.Damaged -> if (actor == target) amount else 0
     is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
-    DndEvent.CombatEnded, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
+    DndEvent.CombatEnded, is DndEvent.LeftFight, is DndEvent.MonstersArrived, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
     is DndEvent.DamageShareLowered, is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded,
     is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged,
     is DndEvent.ExhaustedToDeath, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
@@ -196,9 +207,9 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
     is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested,
-    is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
+    is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
     is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered,
-    is DndEvent.OptionGranted, is DndEvent.ToolMissing,
+    is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
     -> 0
 }
 

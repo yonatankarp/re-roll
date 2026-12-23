@@ -136,7 +136,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
- * and a supernatural gift granted.
+ * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, and a Long
+ * Rest a disease hampered.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -149,6 +150,11 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.EnvironmentEntered(listOf(EXTREME_COLD, THIN_ICE)),
     DndEvent.OptionGranted(PLAYER, A_GIFT),
     DndEvent.ToolMissing(PLAYER, srdItem("thieves-tools")),
+    DndEvent.TimePassed(3),
+    DndEvent.DiseaseCaught(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 1)),
+    DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
+    DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
     DndEvent.RollReported(
         PLAYER, D20Face.of(11), 15,
         DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),

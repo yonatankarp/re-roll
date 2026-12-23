@@ -575,6 +575,35 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/blindness-deafness",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Blinded"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "lingers": {
+                                                "is": "hours",
+                                                "hours": 3
+                                            }
+                                        },
+                                        {
+                                            "source": "disease:test:disease/eye-rot",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Blinded"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "lingers": {
+                                                "is": "untilCured"
+                                            }
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -683,6 +712,15 @@
                                     "name": "Dara Wynn",
                                     "granted": [
                                         "test:supernatural-gift/blessing-of-health"
+                                    ],
+                                    "diseases": [
+                                        {
+                                            "disease": "test:disease/eye-rot",
+                                            "onset": 1,
+                                            "saved": 2,
+                                            "failed": 1,
+                                            "streak": 1
+                                        }
                                     ]
                                 },
                                 {
@@ -6673,6 +6711,36 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:contagion",
+                                "disease": "test:disease/eye-rot",
+                                "who": "Player"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:contagion",
+                                "disease": "test:disease/eye-rot",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Constitution",
+                                    "dc": 10
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -7599,6 +7667,46 @@
                     "tool": "srd52:item/thieves-tools"
                 },
                 {
+                    "kind": "dnd5.5e:timePassed",
+                    "hours": 3
+                },
+                {
+                    "kind": "dnd5.5e:diseaseCaught",
+                    "actor": "ally",
+                    "infection": {
+                        "disease": "test:disease/eye-rot",
+                        "onset": 1,
+                        "saved": 0,
+                        "failed": 0,
+                        "streak": 0
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:diseaseChanged",
+                    "actor": "ally",
+                    "infection": {
+                        "disease": "test:disease/eye-rot",
+                        "onset": 0,
+                        "saved": 2,
+                        "failed": 1,
+                        "streak": 1
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:diseaseCured",
+                    "actor": "player",
+                    "disease": "test:disease/eye-rot"
+                },
+                {
+                    "kind": "dnd5.5e:rested",
+                    "actor": "player",
+                    "rest": "Long",
+                    "maxHp": 10,
+                    "spent": {},
+                    "keepHp": true,
+                    "keepExhaustion": true
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 11,
@@ -8184,6 +8292,55 @@
                         ]
                     },
                     "hp": 27
+                },
+                {
+                    "kind": "dnd5.5e:leftFight",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "way": "Fled"
+                },
+                {
+                    "kind": "dnd5.5e:leftFight",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "way": "Surrendered"
+                },
+                {
+                    "kind": "dnd5.5e:monstersArrived",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "at": [
+                        {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "square": {
+                                "x": 4,
+                                "y": 1
+                            }
+                        }
+                    ]
                 },
                 {
                     "kind": "runStarted",
