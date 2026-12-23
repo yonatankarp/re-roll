@@ -11859,7 +11859,7 @@ its square through the reroll.
 - **Saves (approved shape, 2026-12-23).** `missedAttack` (ResumeRecords) and `reroll` (FrameRecords) write `kept` when
   set and `added` when not 0; absent means none. `every-dnd-kind.json` gains one `missedAttack` and one `reroll`
   sample with both (additions only); the first golden is byte-identical.
-- **Tests.** `InspirationRerollOneDieTest` (11: the kept higher die under each edge, one d20 rerolled under Advantage
+- **Tests.** `InspirationRerollOneDieTest` (13: the kept higher die under each edge, one d20 rerolled under Advantage
   and under Disadvantage with the kept die counting or not, a plain roll unchanged, a blessed miss keeping its d4 and
   its reroll rolling no d4, the answer carrying both to the reroll, no second question), `D20AgainTest` (4: every pair and fresh face under each edge equal to
   the best one-die reroll, never better, exactly one die drawn; a kept die unused with no edge), `D20TestRollTest` (6 new), `InspirationRerollTest`
@@ -11872,20 +11872,34 @@ its square through the reroll.
 - **Mutation** (`<scratchpad>/s359-impl/`): 29 mutants and a control, all killed, the control surviving both runs.
   First run: 26 killed, one failed to build (rewritten as a kept die dropped before the reroll, then killed), and two
   survived until tests were added for them (a kept die used with no edge; the answer dropping the kept die).
-- **Checks** on the merge with main 9f4db626:
-  - `:reroll-tools:architecture:generate`: `dnd.dice` and `dnd.system` class docs updated.
-  - Full check (`check --rerun-tasks --continue`, fresh result files only): 11997 tests, 16 failed, 8 skipped. Every
-    failure is in `reroll-app/headless`, in a recorded run whose fight rerolls a miss rolled with Advantage:
-    `DiceRolledOnDndTest` (4), `RecordedCuesTest` (4), `RecordedFightTest` (3) and `RecordedMomentsTest` (5), on
-    seeds u8a and bot-6. The recorded dice for u8a's reroll answer are two d20s and a d4 (`20:19 20:12 4:1`), the
-    reroll of both dice this fix ends. Now one d20 is drawn, so every later die, view and cue moves. These are
-    recordings of the old game's stronger reroll; re-pinning them is a reroll-app test change and a recorded-view
-    change, held for approval (Owed below).
-  - checkPack over a `cp -c -R` books copy at da95466a (= origin/main): 48 plugins, 0 issues.
-  - `npm run test:books`: 580 passed, 0 failed.
-- **Owed (needs approval):** re-pin the u8a and bot-6 recorded runs in `reroll-app/headless` (`DiceRolledOnDndTest`'s
-  recorded dice from the reroll answer on, and the recorded views and cues after the reroll) to the one-die reroll,
-  recorded as a deliberate difference from the old game.
+- **Deviation from the approved shape:** `added` is `Int`, 0 when nothing was added, not `Int?` (accepted
+  2026-12-23): on the resume and the frame a null would be a state the game never makes.
+- **Openings (Vex, Help).** The miss asked about spends nothing; the reroll, rolled in its step on the state before
+  the question's answer, spends the attacker's next-attack effects (Vex) and the target's openings (Help) once, and
+  the kept die rolled with their Advantage leaves neither behind. Keeping the miss spends them through `missKept`.
+  Two tests in `InspirationRerollOneDieTest` (13 now): a vexed attacker's reroll and a reroll at a helped goblin.
+- **Deliberate difference from the old game's recordings (u8a, bot-6).** The old game rerolled both d20s of a roll
+  with Advantage. Traced per answer against main 9f4db626, every die before the reroll is identical, and the first
+  divergence is the reroll answer itself: u8a's `20:19 20:12 4:1 / 4:1` becomes `20:19 / 4:0` (one d20, Bless's d4
+  kept), bot-6's `20:4 20:19` becomes `20:4`. Every later die moves. In u8a the rerolled 20 wins the fight in the
+  first round, so the shortbow shot at the chief is no longer offered and there is no second round.
+  - `testing/dnd-views` and every UI golden are untouched. The headless tests compare the old recordings only up to
+    the reroll: `RecordedFightTest`'s hero's own rolls and `RecordedMomentsTest`'s rolls take the first 7 answers'
+    rolls (`BEFORE_THE_REROLL`); bot-6's second-round cues take the first 2, the moves before the first die drawn after
+    the reroll (`BOT_6_BEFORE_THE_REROLLS_DICE`, replacing Tobin's cast at 15). Moments before the reroll compare
+    with the old files as before; those after it that still match the old files (the camp's choices, the hero's own
+    sheets, the stall, the level's picks, the spoils) still compare with them.
+  - Dropped from the old-recording tests: u8a's board and cues once the dagger struck, its second round's board and
+    cues (gone, u8a only), the fight won's cues, the count of rolls, and the companions' sheets at the camp, while the
+    gear is changed and after the rest (with their unplayed list), all now compared with this game's recording.
+  - New, read only by headless (`RecordedAfterTheReroll.kt`, `RecordedAfterTheRerollTest`, 8 tests), recorded by
+    running the game with a one-off recorder test (not kept): `reroll-app/headless/src/jvmTest/resources/kotlin-after-359/goblin-ambush/`
+    `combat-struck.json` (board and cues), `combat-won.json` (cues), `rolls.json`, `camp.json`,
+    `sheet-changing-gear.json`, `camp-after-the-rest.json` (the party's sheets) for u8a, and `combat-dying.json`
+    (bot-6's second-round cues).
+  - `DiceRolledOnDndTest` re-pinned from the reroll on: the new dice, the shortbow answer dropped, `CAMP` 12 to 11,
+    and the companions' level-2 fighting styles as the new dice draw them (Defense for the paladin, Archery for the
+    ranger).
 
 ## Tools
 

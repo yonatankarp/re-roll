@@ -181,4 +181,46 @@ class InspirationRerollOneDieTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a vexed miss spends nothing, and its reroll spends the vex once, the kept die rolled with the vex's advantage`() {
+        // Given: Advantage from the vex alone; the miss on 3 and 7 keeps the 7
+        val fight = aFight(fighterEffects = listOf(vexing(PLAYER)))
+        val missed = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 7)))
+        val reroll = DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(7))
+        val vexEnded = Occurrence.Own(DndEvent.EffectEnded(PLAYER, vexing(PLAYER).source, null))
+        val expected = Triple(emptyList<Occurrence<DndEvent>>(), listOf(vexEnded), emptyList<ActiveEffect>())
+
+        // When
+        val rerolled = ARENA_RULES.runFrame(reroll, fight.after(missed.events), ScriptedDice(listOf(4)))
+        val actual = Triple(
+            missed.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
+            rerolled.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
+            fight.after(missed.events + rerolled.events).actors.getValue(PLAYER).effects,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a miss at a helped goblin spends nothing, and its reroll spends the help once, the kept die rolled with its advantage`() {
+        // Given: Advantage from the ally's Help alone; the miss on 3 and 7 keeps the 7
+        val fight = aFight(goblinEffects = listOf(openedBy(ALLY)))
+        val missed = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 7)))
+        val reroll = DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(7))
+        val helpEnded = Occurrence.Own(DndEvent.EffectEnded(GOBLIN, openedBy(ALLY).source, ALLY))
+        val expected = Triple(emptyList<Occurrence<DndEvent>>(), listOf(helpEnded), emptyList<ActiveEffect>())
+
+        // When
+        val rerolled = ARENA_RULES.runFrame(reroll, fight.after(missed.events), ScriptedDice(listOf(4)))
+        val actual = Triple(
+            missed.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
+            rerolled.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
+            fight.after(missed.events + rerolled.events).actors.getValue(GOBLIN).effects,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

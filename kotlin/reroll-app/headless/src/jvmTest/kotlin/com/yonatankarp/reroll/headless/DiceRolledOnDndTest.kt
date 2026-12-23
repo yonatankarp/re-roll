@@ -41,12 +41,14 @@ class DiceRolledOnDndTest {
         "0" to "20:0 20:18 20:17 20:1 20:4 20:3",
         "decline" to "20:18 / 6:2 6:4 6:3 6:0 / 20:4 / 20:11",
         "throw:srd52:item/dagger|rearguard:chief-1" to "20:13 20:7 4:3",
-        "reroll" to "20:19 20:12 4:1 / 4:1",
-        "pass" to "20:0 4:0 / 20:13 4:0 / 8:5 8:0 / 20:9 / 20:3 20:10 / 20:3",
-        "weapon:srd52:item/shortbow|rearguard:chief-1" to "20:11 4:1 / 6:0",
+        // From the reroll on, the dice this game rolls: one d20 rerolled beside the one kept, Bless's d4 kept, so the
+        // recording's two d20s and d4 (20:19 20:12 4:1 / 4:1) and every die after it moved, and the fight ends in the
+        // first round, its shortbow shot at the chief no longer offered (dnd-slices.md, #359).
+        "reroll" to "20:19 / 4:0",
+        "pass" to "20:9 4:1 / 6:0 6:2 6:5 6:0 / 20:13 20:16 4:1 / 8:7 8:2",
         // A paladin's spell, its Fighting Style's variant and that variant's feat; a cleric's spell; a ranger's
         // Expertise, spell, variant and feat.
-        "done" to "10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2",
+        "done" to "10:3 1:0 4:1 10:4 5:4 10:7 1:0 4:0",
         "arcana" to "",
         "srd52:spell/burning-hands" to "",
         // The camp's short rest, at full health: the gear changed in it, the ring attuned, and the rest finished.
@@ -91,9 +93,10 @@ class DiceRolledOnDndTest {
     @Test
     fun `the paladin and ranger companions take the fighting style feat their variant asks for as they reach level 2`() {
         // Given
-        val style = "srd52:feat/great-weapon-fighting"
+        // The variants as this game's dice draw them after the reroll, one d20 rerolled where the recording rolled two
         val expected = listOf(
-            "companion-1" to listOf(style), "companion-2" to emptyList(), "companion-3" to listOf(style), "player" to emptyList(),
+            "companion-1" to listOf("srd52:feat/defense"), "companion-2" to emptyList(),
+            "companion-3" to listOf("srd52:feat/archery"), "player" to emptyList(),
         )
 
         // When
@@ -149,7 +152,7 @@ class DiceRolledOnDndTest {
 
     private companion object {
         /** How many answers are given before the camp's own decision is first waited on. */
-        const val CAMP = 12
+        const val CAMP = 11
 
         /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
         val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")

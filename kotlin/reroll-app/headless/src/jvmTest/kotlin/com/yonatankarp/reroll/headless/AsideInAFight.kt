@@ -109,11 +109,3 @@ internal fun comparableCues(recorded: Any?, shown: List<Map<String, Any?>>, kind
     }
     return expected to actual
 }
-
-/**
- * How many of bot-6's cues play as recorded: those up to Tobin's first cast, the 15th cue recorded. There bot-6 leaves
- * the old recording on purpose (D30l2, Command as built): the old game's Tobin cast Command on the Goblin Chief, whose
- * save drew a die, and this one prices only the command it would pick, so Tobin casts Bless, which draws none, and
- * every later draw moves back one. The whole is awaited in RecordedFightAwaitedTest.
- */
-internal const val TOBINS_CAST = 15
