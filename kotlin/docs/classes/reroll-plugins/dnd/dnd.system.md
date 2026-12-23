@@ -738,6 +738,17 @@ classDiagram
     class `EdgeRule.UnseenInvisible` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
+    class `FightReads` {
+        <<interface>>
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square)* Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor)* Cover
+        +feetLeft(state: DndState, actor: Actor)* Int
+        +meleeReach(actor: Actor)* Int?
+        +of(rulebook: Rulebook)$ FightReads
+        +provokedBy(state: DndState, mover: Actor, walk: Walk)* List#lt;ActorId#gt;
+        +seenNow(state: DndState)* Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor)* List#lt;Walk#gt;
+    }
     class `GearChoice` {
         ~CARRY_ON: Option$
         ~DONE: Option$
@@ -1102,6 +1113,15 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `RulesFightReads` {
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square) Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor) Cover
+        +feetLeft(state: DndState, actor: Actor) Int
+        +meleeReach(actor: Actor) Int?
+        +provokedBy(state: DndState, mover: Actor, walk: Walk) List#lt;ActorId#gt;
+        +seenNow(state: DndState) Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor) List#lt;Walk#gt;
     }
     class `SavageDamage` {
         <<object>>
@@ -1715,6 +1735,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
+    `FightReads` <|.. `RulesFightReads`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
@@ -1867,6 +1888,7 @@ classDiagram
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
     `Sheet` *-- `Sheet.Section` : at
