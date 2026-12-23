@@ -11255,7 +11255,16 @@ TypeScript change.
   `WatchesUnfielded` defects first run only against the plugin's tests (killed by `EncounterArrivalsTest`). One
   equivalent: a watched monster on a line left out and also on a kept one cannot happen (a monster is on one line,
   `NameFieldedTwice`), so the reader's extra check was dropped.
-- Gates: GATES_LINE
+- `DamagedFightSaveTest` takes the goblin's stat block out of its first place only: the every-kind state's plan now
+  names the same stat block for its arrivals.
+- Full check (`check --rerun-tasks --continue`, after merging main at 9f4db626): 12028 tests, 8 skipped, 0 failed
+  (fresh result files only). `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved (no srd52
+  encounter uses `arrives`, `flees` or `surrenders`).
+- checkPack (books da95466a, `cp -c -R` copy): as the books stand, 2 issues, both from deadfall's
+  `c5-mavericks-fight` (its `arrives: later` is now refused, so the encounter is, and the scene naming it), 18768
+  not played. With the two books keys below applied to the copy: 0 issues, 18823 not played; before this slice
+  18824 (the same less deadfall's "arrives later" tell; `rudolph-stand`'s line is told under `surrenders` now).
+- test:books: 580 passed, 0 failed.
 - Books keys (ids and keys only, for the books session, same batch): `deadfall` `c5-mavericks-fight`, the
   `monster-manual:monster/stone-golem` line: `arrives: later` becomes `arrives: { bloodied: "monster-manual:monster/archmage" }`,
   squares as written, `shortcut:` comment dropped. `lamordia-adventure` `rudolph-stand`, the
