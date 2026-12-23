@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -88,7 +89,7 @@ class FightWonEarlyTest {
             fighter(PLAYER), goblin(FIRST_GOBLIN, hp = 0), goblin(THE_BOSS),
             plan = endingWhen(
                 FightPlan.Ending(listOf(FIRST_GOBLIN, SECOND_GOBLIN), 2),
-                arrive = listOf(FightPlan.Arrival(3, SECOND_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null)),
+                arrive = listOf(FightPlan.Arrival(Arrives.Round(3), SECOND_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null)),
             ),
         )
         val expected = NOT_OVER

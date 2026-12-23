@@ -1,0 +1,163 @@
+{
+    "cues": [
+        {
+            "kind": "Turned",
+            "fighter": "rearguard:chief-1"
+        },
+        {
+            "kind": "Moved",
+            "fighter": "rearguard:chief-1",
+            "to": {
+                "x": 6,
+                "y": 3
+            },
+            "route": []
+        },
+        {
+            "kind": "Rolled",
+            "by": "rearguard:chief-1",
+            "at": "player",
+            "attack": {
+                "with": "Scimitar",
+                "style": "Melee"
+            },
+            "roll": {
+                "actor": "Goblin Chief",
+                "label": "Scimitar → Corin Vale",
+                "math": "20 + 4 = 24 vs AC 12, natural 20",
+                "outcome": "Hit",
+                "kept": {
+                    "sides": 20,
+                    "face": 20
+                },
+                "foe": true,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Hurt",
+            "fighter": "player",
+            "amount": 11,
+            "said": "Corin Vale takes 11 slashing damage from a critical hit.",
+            "dice": null,
+            "critical": true,
+            "health": 0.0
+        },
+        {
+            "kind": "Down",
+            "fighter": "player",
+            "said": "Corin Vale is down!"
+        },
+        {
+            "kind": "Turned",
+            "fighter": "rearguard:goblin-warrior-1"
+        },
+        {
+            "kind": "Rolled",
+            "by": "rearguard:goblin-warrior-1",
+            "at": "companion-3",
+            "attack": {
+                "with": "Shortbow",
+                "style": "Ranged"
+            },
+            "roll": {
+                "actor": "Goblin Warrior",
+                "label": "Shortbow → Lys",
+                "math": "16 + 4 = 20 vs AC 13",
+                "outcome": "Hit",
+                "kept": {
+                    "sides": 20,
+                    "face": 16
+                },
+                "foe": true,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Hurt",
+            "fighter": "companion-3",
+            "amount": 8,
+            "said": "Lys takes 8 piercing damage.",
+            "dice": null,
+            "critical": false,
+            "health": 0.0
+        },
+        {
+            "kind": "Down",
+            "fighter": "companion-3",
+            "said": "Lys is down!"
+        },
+        {
+            "kind": "Turned",
+            "fighter": "companion-2"
+        },
+        {
+            "kind": "Cast",
+            "fighter": "companion-2",
+            "said": "Bram spends a level 1 spell slot."
+        },
+        {
+            "kind": "Healed",
+            "fighter": "player",
+            "amount": 7,
+            "said": "Corin Vale regains 7 HP.",
+            "health": 0.875
+        },
+        {
+            "kind": "Rolled",
+            "by": "companion-2",
+            "at": "rearguard:goblin-warrior-1",
+            "attack": {
+                "with": "Light Crossbow",
+                "style": "Ranged"
+            },
+            "roll": {
+                "actor": "Bram",
+                "label": "Light Crossbow → Goblin Warrior",
+                "math": "4 + 3 = 7 vs AC 17",
+                "outcome": "Miss",
+                "kept": {
+                    "sides": 20,
+                    "face": 4
+                },
+                "foe": false,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Turned",
+            "fighter": "companion-1"
+        },
+        {
+            "kind": "Cast",
+            "fighter": "companion-1",
+            "said": "Tobin spends a level 1 spell slot."
+        },
+        {
+            "kind": "Turned",
+            "fighter": "companion-3"
+        },
+        {
+            "kind": "Rolled",
+            "by": "companion-3",
+            "at": null,
+            "attack": null,
+            "roll": {
+                "actor": "Lys",
+                "label": "Death save",
+                "math": "12 vs 10",
+                "outcome": "Success",
+                "kept": {
+                    "sides": 20,
+                    "face": 12
+                },
+                "foe": false,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Turned",
+            "fighter": "player"
+        }
+    ]
+}

@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -75,6 +78,23 @@ class StandOffTest {
         // Given: the goblin's turn ends round 9
         val fight = aFight(fighter(PLAYER), goblin(ActorId("goblin-1")), index = 1, round = 9, calmRounds = 8)
         val expected = listOf(PASSED)
+
+        // When
+        val actual = THE_RULES.runFrame(DndFrame.EndTurn, fight, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster kept until a goblin is bloodied does not hold off a stand-off while the goblin stays above half`() {
+        // Given: the goblin's turn ends round 10, the goblin one Hit Point above half, the chief still kept
+        val kept = FightPlan(
+            listOf(FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("chief-1"), Monster.Id(GOBLIN_CHIEF), null)),
+            emptyMap(), emptyList(),
+        )
+        val fight = aFight(fighter(PLAYER), goblin(ActorId("goblin-1"), hp = 6), index = 1, round = 10, calmRounds = 9, plan = kept)
+        val expected = listOf(PASSED, wonEnding(), ENDED)
 
         // When
         val actual = THE_RULES.runFrame(DndFrame.EndTurn, fight, noDice()).events

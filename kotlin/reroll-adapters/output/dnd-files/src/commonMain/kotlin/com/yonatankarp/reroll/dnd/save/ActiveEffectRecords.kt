@@ -91,6 +91,7 @@ private val Modifier.stored: Stored.Record
         Modifier.AdvantageOnChecks -> tagged("advantageOnChecks")
         Modifier.AdvantageOnItsNextAttack -> tagged("advantageOnItsNextAttack")
         Modifier.DisadvantageOnItsNextAttack -> tagged("disadvantageOnItsNextAttack")
+        Modifier.Vexed -> tagged("vexed")
         Modifier.Slowed -> tagged("slowed")
         Modifier.CannotMove -> tagged("cannotMove")
         Modifier.Halted -> tagged("halted")
@@ -120,6 +121,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "advantageOnChecks" to { _ -> Modifier.AdvantageOnChecks },
     "advantageOnItsNextAttack" to { _ -> Modifier.AdvantageOnItsNextAttack },
     "disadvantageOnItsNextAttack" to { _ -> Modifier.DisadvantageOnItsNextAttack },
+    "vexed" to { _ -> Modifier.Vexed },
     "slowed" to { _ -> Modifier.Slowed },
     "cannotMove" to { _ -> Modifier.CannotMove },
     "halted" to { _ -> Modifier.Halted },

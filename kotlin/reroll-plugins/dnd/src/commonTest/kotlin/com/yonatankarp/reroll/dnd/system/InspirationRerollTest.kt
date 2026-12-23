@@ -62,11 +62,11 @@ class InspirationRerollTest {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
         val asked = fight.swingAt(GOBLIN, 2).asked()
-        val expected = listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER))) to
-            listOf(Next.Run(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN)))
+        val expected = listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER)), reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to
+            listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
-        val result = ARENA_RULES.runFrame(asked.answered(REROLL.id), fight, noDice())
+        val result = ARENA_RULES.runFrame(asked.answered(REROLL.id), fight, ScriptedDice(listOf(3)))
         val actual = result.events to result.next
 
         // Then

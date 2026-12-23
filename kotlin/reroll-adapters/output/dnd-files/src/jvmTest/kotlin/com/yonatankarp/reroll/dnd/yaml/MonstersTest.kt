@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -20,11 +21,13 @@ class MonstersTest {
             "goblin-warrior" to SrdMonsters.goblinWarrior, "commoner" to SrdMonsters.commoner,
             "giant-fly" to SrdMonsters.giantFly, "apparatus-of-the-crab" to SrdMonsters.apparatusOfTheCrab,
             "avatar-of-death" to SrdMonsters.avatarOfDeath, "xorn" to SrdMonsters.xorn,
-            "guard-captain" to SrdMonsters.guardCaptain, "ape" to SrdMonsters.ape,
-        ).mapValues { (_, monster) -> seen(monster) }
+            "guard-captain" to SrdMonsters.guardCaptain, "ape" to SrdMonsters.ape, "roc" to SrdMonsters.roc,
+        ).mapValues { (_, monster) -> seen(monster) to monster.actions.map { it.grapple } }
 
         // When
-        val actual = expected.keys.associateWith { name -> shipped<MonsterEntry>("srd52:monster/$name").monster.let(::seen) }
+        val actual = expected.keys.associateWith { name ->
+            shipped<MonsterEntry>("srd52:monster/$name").monster.let { seen(it) to it.actions.map { action -> action.grapple } }
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -100,10 +103,25 @@ class MonstersTest {
 
     @Test
     fun `each action the srd ships whose hit only grapples plays at the escape DC and up to the size written beside it, the ones printed`() {
-        // Given: the actions with a rider besides the grapple (a restrained one, or a blinding one) play without it
+        // Given: the actions with any other rider besides the grapple play without it; those with conditions that end
+        // with the grapple play holding them too, the rug's Smother grappling in place of damage
         val large = Size.Large
         val medium = Size.Medium
-        val expected = mapOf(
+        val restrained = setOf(Condition.Restrained)
+        val holding = mapOf(
+            "animated-rug-of-smothering: Smother" to Monster.Action.Grapple(Dc.of(13), medium, setOf(Condition.Blinded, Condition.Restrained)),
+            "chain-devil: Chain" to Monster.Action.Grapple(Dc.of(14), large, restrained),
+            "crocodile: Bite" to Monster.Action.Grapple(Dc.of(12), medium, restrained),
+            "giant-crocodile: Bite" to Monster.Action.Grapple(Dc.of(15), large, restrained),
+            "giant-octopus: Tentacles" to Monster.Action.Grapple(Dc.of(13), medium, restrained),
+            "kraken: Tentacle" to Monster.Action.Grapple(Dc.of(20), null, restrained),
+            "purple-worm: Bite" to Monster.Action.Grapple(Dc.of(19), large, restrained),
+            "remorhaz: Bite" to Monster.Action.Grapple(Dc.of(17), large, restrained),
+            "roc: Talons" to Monster.Action.Grapple(Dc.of(19), Size.Huge, restrained),
+            "tarrasque: Bite" to Monster.Action.Grapple(Dc.of(20), null, restrained),
+            "tyrannosaurus-rex: Bite" to Monster.Action.Grapple(Dc.of(17), large, restrained),
+        )
+        val expected = holding + mapOf(
             "aboleth: Tentacle" to (14 to large), "ankheg: Bite" to (13 to large), "barbed-devil: Claws" to (13 to large),
             "bugbear-warrior: Grab" to (12 to medium), "chuul: Pincer" to (14 to large), "giant-crab: Claw" to (11 to medium),
             "giant-frog: Bite" to (11 to medium), "giant-scorpion: Claw" to (13 to large), "giant-toad: Bite" to (12 to medium),
@@ -119,11 +137,10 @@ class MonstersTest {
                     action.grapple?.let { "${entry.id.toString().substringAfter("/")}: ${action.name}" to it }
                 }
             }
-            .sortedBy { it.first }
             .toMap()
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected.toSortedMap(), actual.toSortedMap())
     }
 
     @Test

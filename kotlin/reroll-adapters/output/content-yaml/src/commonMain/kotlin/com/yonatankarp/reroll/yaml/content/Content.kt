@@ -26,7 +26,8 @@ sealed interface Content<
     /**
      * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
      * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture of each monster the art
-     * indexes of the run's plugins draw, by the monster's id: the first plugin to load that names it gives it.
+     * indexes of the run's plugins draw, by the monster's id: the last plugin to load that names it gives it, so an
+     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'.
      *
      * [entries] holds every entry that plays under its own id, so none another replaces: the entries of the plugin
      * that comes first in the run's precedence, then the next one's, and each plugin's by id, code unit by code unit.
