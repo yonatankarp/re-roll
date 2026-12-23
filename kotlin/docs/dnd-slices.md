@@ -10579,6 +10579,86 @@ view, save, data or importer change.
   failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
 - Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
 
+**#343: costly Material components, had to cast a spell and paid for when it consumes them (2026-12-22).** From #343
+(queue #238), asked by the books session. Rules text: SRD 5.2.1 Spellcasting, Components, Material (a component with a
+cost must be had, and no Component Pouch or Spellcasting Focus stands in for it; it is not consumed unless the spell
+says so), Spell Scroll (read, it needs no Material components), and each spell's components entry.
+- Census (srd52, 57 spells whose components name a price; consumed per the SRD wording): consumed: arcane-lock,
+  astral-projection (each target), awaken, clone (diamond consumed, vessel kept), continual-flame, divination,
+  find-familiar, forcecage, glyph-of-warding, greater-restoration, hallow, heroes-feast, illusory-script, legend-lore
+  (incense consumed, ivory strips kept), magic-circle, magic-mouth, nondetection, planar-binding,
+  protection-from-evil-and-good, raise-dead, reincarnate, resurrection, revivify, sequester, simulacrum, stoneskin,
+  symbol, teleportation-circle, true-resurrection, true-seeing; kept: arcane-sword, augury, bless, chromatic-orb,
+  circle-of-death, clairvoyance, contingency, create-undead (each corpse), find-the-path, forbiddance, gate,
+  guards-and-wards, holy-aura, identify, imprisonment, instant-summons, magic-jar, magnificent-mansion, plane-shift,
+  programmed-illusion, project-image, scrying, secret-chest, shapechange, summon-dragon, true-strike, warding-bond.
+  None recorded a cost before. Two of them play in Kotlin, both with a kept component and neither checking for it:
+  bless (5 GP) and chromatic-orb (50 GP); no consumed one plays (the 41 spells that play are unchanged). No srd52
+  spell's component costs more with a higher slot.
+- Rule as built: a spell's `material: { costGp, consumedGp, perTarget }` (Kotlin-only keys, gold pieces, parts allowed:
+  `costGp: 0.01` is 1 CP) is read onto `Spell.Material(worth, consumes)`. `costGp` is what all its costly components
+  are worth together, `consumedGp` (default 0) the part the spell consumes. A party member is offered a spell (cast
+  with a slot or freely, a spell attack or not) only while the party's gold covers `costGp` (`Materials.kt`
+  `hasMaterialFor`, gating `spellChoices`); casting it spends `consumedGp` of that gold with the existing
+  `GoldSpent` event, beside the slot (`paidFor`, `paidFreely`). Monsters' spells need none. The judge's threat counts
+  no spell or spell attack the party can't pay for. A spell whose `components` name a price (any case of GP, SP, CP,
+  PP, EP) with no `material` written does not play and is told (`components: material`), so no book spell plays free.
+  `perTarget: true` is told and the spell does not play. Refused: `costGp` of 0, `consumedGp` above `costGp`.
+- Deviations (each `shortcut:` in code): a component is had when the party's gold covers its worth, never carried as
+  an item (no srd52 item is a priced component: the Holy Symbol's own data costs 1 CP), and every caster's is weighed
+  against the same gold; a spell attack that consumes its components is told, not played (none in srd52); components
+  bought for each target are told (astral-projection, create-undead, neither played). No save field, event, frame or
+  view word is new: `GoldSpent` and its line "The party pays …" exist.
+- Tests: `MaterialComponentTest` (12, dnd plugin: offered with the worth, not a copper short, kept components gated
+  too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
+  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a weapon needing none, a monster
+  paying nothing);
+  `SpellMaterialReadTest` (11, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
+  played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
+  chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
+  components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
+  (`ARENA_PURSE`) so their offers stand; `LoadedFightReplayTest`'s rearguard policy run (fixtures against shipped
+  content, both with no gold) agrees again once the fixtures carry the components.
+- Mutation: 28 mutants and a control (control passes). 25 killed by the two new test classes, one more
+  (`hasMaterialFor` of an action that casts no spell answering false) killed once the weapon test was added. Two
+  survived, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging), as no srd52 spell cast free
+  of a slot has a costly component; `FreeCastMaterialTest` now kills both (the first by the offer at 9.99 GP, the
+  second by the payment).
+- Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
+  her first turn at the roadside (the wizard pregen doesn't know Chromatic Orb, so nothing else is lost):
+  `ShownFightChoicesTest` re-pinned without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+  `FreeCastMaterialTest` (3) pins the free cast: a Favored Enemy ranger's Hunter's Mark given 10 GP of consumed
+  components is not offered free at 9.99 GP, is at 10 GP, and pays once; it kills the two free-cast survivors.
+- The old `{ gold: N }` activation cost is dropped from clone, heroes-feast, protection-from-evil-and-good,
+  raise-dead, reincarnate, resurrection and revivify, so `material` alone charges. None starts playing: each is still
+  told for another piece (dead targets and `diedWithin`, `ordeal`, `clone`, `reincarnate`, `outOfCombat`, a ten-minute
+  cast's `cost`, the feast's area and modifiers, the ward's `attacksAgainst` and `conditionImmunity`).
+  `SpellCensusTest` stays 28 played whole, 13 in part, 298 not played; no seed moves. create-undead's Ghouls are
+  counted as the SRD's (slot level − 3: 3 at level 6, 4 at 7); it still does not play (`retain`, `perTarget`).
+- Full check (`check --rerun-tasks --continue`) on main 63065f2b with claude/dnd-lane3 and this change: 11415 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5092, dnd-files 1117, dnd-view 310).
+- Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
+  to 128, normal 131 to 127, hard 129 to 126). Traced with the gate switched off (all three pins pass as before, so the
+  gate alone moves them) against on: on 26, 130 and 147 the cleric pregen's first turn chose Bless with no gold, now
+  Guiding Bolt or the mace; on 7 (a ready cleric) and 184 (a ready druid) a turn the rules take inside a step chose
+  otherwise, so the dice after it differ (184 now plays as recorded). `DndBlackBoxPartsTest` unchanged.
+- Data for the books session (write beside `components`, numbers from the book's own components entry): `material:
+  { costGp: <worth of all priced components>, consumedGp: <the part consumed> }`; leave `consumedGp` out when nothing
+  is consumed; `perTarget: true` when bought for each target. Book ids to restore once written (cut by the books
+  session): phb stoneskin, symbol, glyph-of-warding, magic-circle, hallow, teleportation-circle, contingency, awaken,
+  divination, legend-lore; xanathars-guide ceremony; heroes-of-faerun death-armor; arcana-unleashed hindsight,
+  invulnerability, iron-body.
+- Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
+  target (`perTarget` stays told: create-undead's corpses are counted by its `retain` effect, which the rules don't
+  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell
+  attack that consumes its components; each caster's components counted apart. Printed limits the data doesn't hold,
+  so none of these may play until they are: Revivify can't return a creature that died of old age; Raise Dead's −4
+  penalty drops by 1 each Long Rest, and `ordeal` writes only `penalty: 4`, so the drop must be part of what
+  `ordeal` means when it plays (it has no rules code yet); Reincarnate lists 3 species where the SRD rolls 1d10 on its
+  table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
+  no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
+  caster wields, so it must count as had when the weapon is.
+
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
 importer, data or TypeScript change.

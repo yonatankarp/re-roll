@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
@@ -185,7 +186,10 @@ val MAGIC_MISSILE = Spell(
     seen = true,
 )
 
-/** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
+/**
+ * Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot.
+ * Its Holy Symbol is worth 5 GP.
+ */
 val BLESS = Spell(
     spellId("bless"), Spell.Level.of(1), 30,
     Automatic.Gives(
@@ -199,6 +203,7 @@ val BLESS = Spell(
         moreTargets = 1,
     ),
     concentration = 1,
+    material = Spell.Material(Coins.of(500)),
 )
 
 /**
@@ -419,7 +424,7 @@ val DIVINE_FAVOR = Spell(
 /**
  * Level 1, 90 feet: a spell attack of 3d8 of Acid, Cold, Fire, Lightning, Poison or Thunder, whichever the target takes
  * the most from, 1d8 more for each higher slot level; a hit whose dice show the same number twice leaps to another
- * creature within 30 feet of the one hit, as often as the slot's level.
+ * creature within 30 feet of the one hit, as often as the slot's level. Its diamond is worth 50 GP.
  */
 val CHROMATIC_ORB = Spell(
     spellId("chromatic-orb"), Spell.Level.of(1), 90,
@@ -428,4 +433,5 @@ val CHROMATIC_ORB = Spell(
         types = listOf(DamageType.Acid, DamageType.Cold, DamageType.Fire, DamageType.Lightning, DamageType.Poison, DamageType.Thunder),
         leap = Spell.Resolution.Attack.Leap(30),
     ),
+    material = Spell.Material(Coins.of(5_000)),
 )
