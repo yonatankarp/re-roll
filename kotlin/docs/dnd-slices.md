@@ -12151,6 +12151,9 @@ fails a saving throw, it can choose to succeed instead. The trait limits neither
   `MonstersTest`'s all/some counts stay 172/160: they count actions only.
 - **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves. The shipped adventures
   field no stat block with Legendary Resistance, and the save-by-save fold moved no recorded run.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1708 files) on the merge with main
+  35b8476c: exit 0, 12150 tests, 0 failed, 9 skipped. Check-pack over the books and `npm run test:books` were not run
+  here: this cloud machine has no `books/`.
 - **Mutation pass** (`<scratchpad>/s362-impl/mut/`): 39 mutants and a control, counted by the slice's own test
   classes. The control survived, and all 39 were killed. One survivor of the first run ("defences ignored":
   the fire-immune test dealt damage that dropped it on a success too) is killed since that test deals 10 on a failure
