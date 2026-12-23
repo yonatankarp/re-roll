@@ -156,9 +156,22 @@ class ThreatAttackerEdgeTest {
     }
 
     @Test
-    fun `a fighter vexing its foe is likely to swing with advantage`() {
+    fun `a fighter facing a foe another creature vexed is not likely to swing with advantage`() {
         // Given
-        val fight = theFighterFacing(aFarGoblin(), effects = listOf(vexing(PLAYER)))
+        val fight = theFighterFacing(aFarGoblin(vexing(ALLY)))
+        val expected = theFighterFacing(aFarGoblin()).threatOf()
+
+        // When
+        val actual = fight.threatOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter facing the foe it vexed is likely to swing with advantage`() {
+        // Given
+        val fight = theFighterFacing(aFarGoblin(vexing(PLAYER)))
         val expected = WITH_ADVANTAGE
 
         // When

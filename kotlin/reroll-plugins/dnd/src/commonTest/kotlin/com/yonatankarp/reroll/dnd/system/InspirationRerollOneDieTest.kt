@@ -185,10 +185,10 @@ class InspirationRerollOneDieTest {
     @Test
     fun `a vexed miss spends nothing, and its reroll spends the vex once, the kept die rolled with the vex's advantage`() {
         // Given: Advantage from the vex alone; the miss on 3 and 7 keeps the 7
-        val fight = aFight(fighterEffects = listOf(vexing(PLAYER)))
+        val fight = aFight(goblinEffects = listOf(vexing(PLAYER)))
         val missed = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 7)))
         val reroll = DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(7))
-        val vexEnded = Occurrence.Own(DndEvent.EffectEnded(PLAYER, vexing(PLAYER).source, null))
+        val vexEnded = Occurrence.Own(DndEvent.EffectEnded(GOBLIN, vexing(PLAYER).source, PLAYER))
         val expected = Triple(emptyList<Occurrence<DndEvent>>(), listOf(vexEnded), emptyList<ActiveEffect>())
 
         // When
@@ -196,7 +196,7 @@ class InspirationRerollOneDieTest {
         val actual = Triple(
             missed.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
             rerolled.events.filter { (it as? Occurrence.Own)?.event is DndEvent.EffectEnded },
-            fight.after(missed.events + rerolled.events).actors.getValue(PLAYER).effects,
+            fight.after(missed.events + rerolled.events).actors.getValue(GOBLIN).effects,
         )
 
         // Then

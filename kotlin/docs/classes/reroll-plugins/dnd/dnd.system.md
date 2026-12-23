@@ -374,7 +374,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.CompanionsSpend` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.ConcentrationSave` {
         <<data>>
@@ -415,6 +416,7 @@ classDiagram
     class `DndFrame.FinishRest` {
         <<data>>
         +rest: Rest
+        +start: RestStart
     }
     class `DndFrame.FinishTurn` {
         <<data object>>
@@ -434,7 +436,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.GearWhileResting` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.GiveCommand` {
         <<data>>
@@ -518,10 +521,12 @@ classDiagram
         +step: Int
     }
     class `DndFrame.ShortRestStep` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.SpendHitDie` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.StartSheet` {
         <<data>>
@@ -1217,6 +1222,7 @@ classDiagram
         +gear: Boolean
         +offered: List#lt;Offering#lt;ShortRestChoice.Next#gt;#gt;
         +options: List#lt;Option#gt;
+        +start: RestStart
     }
     class `ShortRestChoice.Next` {
         <<sealed interface>>

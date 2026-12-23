@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -360,19 +361,19 @@ sealed interface DndFrame : SystemFrame {
     data object LeaveShop : DndFrame
 
     /** The player's character rests an hour, spending Hit Dice to heal while it chooses to, or changing its gear. */
-    data object ShortRestStep : DndFrame
+    data class ShortRestStep(val start: RestStart) : DndFrame
 
     /** The player's character spends its next Hit Die to heal. */
-    data object SpendHitDie : DndFrame
+    data class SpendHitDie(val start: RestStart) : DndFrame
 
     /** The player's character changes its gear while resting, then goes on resting. */
-    data object GearWhileResting : DndFrame
+    data class GearWhileResting(val start: RestStart) : DndFrame
 
     /** The party's other members spend their Hit Dice until healed, and the Short Rest ends. */
-    data object CompanionsSpend : DndFrame
+    data class CompanionsSpend(val start: RestStart) : DndFrame
 
-    /** The party's [rest] ends, and gives back what it gives. */
-    data class FinishRest(val rest: Rest) : DndFrame
+    /** The party's [rest], begun as [start] has it, ends, and gives back what it gives. */
+    data class FinishRest(val rest: Rest, val start: RestStart) : DndFrame
 
     /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
     data object AdvanceParty : DndFrame

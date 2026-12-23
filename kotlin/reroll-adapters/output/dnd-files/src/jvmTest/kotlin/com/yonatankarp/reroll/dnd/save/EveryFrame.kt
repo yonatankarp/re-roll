@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
@@ -36,6 +37,9 @@ import com.yonatankarp.reroll.kernel.decision.Next
 // One of every step the D&D rules run themselves: it says nothing a run could play, only what a save can hold.
 
 private val PLAYER = ActorId.PLAYER
+
+/** A rest the player began hurt, with no Hit Die spent, and the rogue with one spent. */
+val A_REST_START = RestStart(mapOf(PLAYER to RestStart.Member(7, 0), THE_ROGUE to RestStart.Member(3, 1)))
 
 private val A_DAGGER = KnownAction.Id.Wielded(srdItem("dagger"))
 
@@ -114,11 +118,11 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.Buy(srdItem("dagger"), THE_SHOP_STEP),
     DndFrame.Sell(srdItem("mace"), THE_SHOP_STEP),
     DndFrame.LeaveShop,
-    DndFrame.ShortRestStep,
-    DndFrame.SpendHitDie,
-    DndFrame.GearWhileResting,
-    DndFrame.CompanionsSpend,
-    DndFrame.FinishRest(Rest.Long),
+    DndFrame.ShortRestStep(A_REST_START),
+    DndFrame.SpendHitDie(A_REST_START),
+    DndFrame.GearWhileResting(A_REST_START),
+    DndFrame.CompanionsSpend(A_REST_START),
+    DndFrame.FinishRest(Rest.Long, A_REST_START),
     DndFrame.AdvanceParty,
     DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)) + A_WOOD_ELF_THIEF.levels.flatMap { it.answers }),
 )
