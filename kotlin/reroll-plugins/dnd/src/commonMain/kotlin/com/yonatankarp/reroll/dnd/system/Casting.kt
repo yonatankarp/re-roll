@@ -450,7 +450,10 @@ private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, t
             targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward)) }
     }
 
-/** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
+/**
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. shortcut: the
+ * caster does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists.
+ */
 private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
     cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 

@@ -12096,6 +12096,50 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #378 A heal's least floors its total; #379 Lesser Restoration cures no disease
+
+**#378 (2026-12-23).** SRD 5.2.1 (03-classes.txt) gives Wholeness of Body "the number rolled plus your Wisdom
+modifier (minimum of 1 Hit Point regained)" and Tireless "1d8 plus your Wisdom modifier (minimum of 1)": the least
+floors the whole total. srd52 wrote `min: 1` on the `bonus`, so a Wisdom of 8 healed the die plus 1, not the die less 1
+with at least 1 (stronger than printed).
+- `Amount` takes `least` (defaulted null, 0 or more), the least its whole total comes to: after the dice (a critical's
+  doubled dice too) and the bonus are added (`roll`), and kept through `adding`. `doubledAverage` and `averageAt` floor
+  the average at it (`shortcut:` on `doubledAverage`: an average, not each roll, is floored, so such an amount is weighed
+  a little low; work it out roll by roll if a judge needs it exact). The bonus-level `min` (`Formula.min`) is unchanged:
+  Thaumaturge, Druid Magician and Aura of Protection floor the modifier alone, and Dark One's Blessing's `bonus` is its
+  whole total.
+- The reader (`AMOUNT`, dnd-files AmountFile.kt) reads `min` beside `dice`/`diceCount`/`bonus`, a whole number 0 or
+  more; a negative, text or a fraction is refused. `FLAT_AMOUNT` (a bonus alone) takes no `min` of its own: its bonus's
+  `min` is its total.
+- srd52: `feature/wholeness-of-body` (features/monk.yaml) and `feature/tireless` (features/ranger.yaml) move their
+  `min: 1` from the bonus to the amount. A sweep of every srd52 amount with dice and a bonus-level `min` finds only these
+  two. Neither plays end to end yet: Wholeness of Body's `dieSize: martialArtsDie` is told (so its heal is left out), and
+  a feature's `tempHp` effect is told. The floor plays once they do.
+- Tests: `AmountLeastTest` (11: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
+  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`;
+  the averages floored and not; a negative least refused), `AmountLeastReadTest` (6: the total floored and not, a least
+  under the amount, the bonus-level least, `min: 0` read, a negative, text and a fraction refused).
+- Not changed: `SavageDamage.estimate` and dnd-view's healing words (`Wares`, `SmallPrint`) read `diceFor`/`bonusFor`
+  and do not show or weigh a total's least; no weapon damage or shipped potion has one.
+- Saves: none. An `Amount` is content, never saved.
+
+**#379 (2026-12-23).** SRD 5.2.1 (07-spells.txt): Lesser Restoration ends one condition, Blinded, Deafened, Paralyzed
+or Poisoned, and no disease. srd52 `spell/lesser-restoration` and the Solar's Lesser Restoration (monsters/srd.yaml)
+carried `disease: true` on their `cure`; both drop it. The reader told the disease, so it never played; the spell now
+plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
+- A `cure` listing several conditions already ends one: `Automatic.Cure.worstOf` picks the worst the target has
+  (Paralyzed, Blinded, Poisoned, Deafened), every effect giving it. `shortcut:` on `curedOf` (Casting.kt): the caster
+  does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists. No new
+  frame, no save change.
+- Tests: `LesserRestorationTest` (+2: of Poisoned and Blinded the ally is left Poisoned; a poisoned ally with a disease
+  keeps the disease), `LesserRestorationReadTest` (the shipped spell tells no disease); `SpellsTest`'s row renamed.
+- Mutation (`<scratchpad>/impl378/`, both issues): 14 mutants and a control; the control survived, 13 killed (by
+  `AmountLeastTest`, `AmountLeastReadTest`, `LesserRestorationTest`, `LesserRestorationReadTest`). M03 (`adding` drops
+  the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
+  (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
+  cure is read, so nothing tells or plays it.
+- Checks: GATE
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

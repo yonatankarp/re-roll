@@ -25208,7 +25208,6 @@
                 - deafened
                 - paralyzed
                 - poisoned
-              disease: true
   legendaryResistance:
     perDay: 4
   legendary:
