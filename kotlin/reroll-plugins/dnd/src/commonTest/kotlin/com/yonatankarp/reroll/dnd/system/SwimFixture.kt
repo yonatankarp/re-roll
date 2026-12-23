@@ -35,6 +35,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /** The id of the hunter shark made up for these tests. */
 val HUNTER_SHARK: ContentId = requireNotNull(ContentId.parse("test:monster/hunter-shark"))
 
+/** The hunter shark's id in these fights. */
+val SHARK = ActorId("shark")
+
 private val HUNTER_SHARK_BLOCK = Monster(
     12, 45, abilityScores(18, 13, 15, 1, 10, 4), 2, 1,
     listOf(action("Bite", 6, 5, printed("2d8", 4, DamageType.Piercing))), null,
@@ -94,6 +97,3 @@ fun aStripFight(codes: String, mover: Actor, at: Int, moved: Int = 0): DndState 
 fun DndState.swimsOf(mover: ActorId): List<String> =
     actors.getValue(mover).squaresToMove(this, SWIM_RULEBOOK).map { it.reach }.sortedBy { it.square.x }
         .map { "${it.square.x}/${it.feet}" }
-
-/** The hunter shark's id in these fights. */
-val SHARK = ActorId("shark")
