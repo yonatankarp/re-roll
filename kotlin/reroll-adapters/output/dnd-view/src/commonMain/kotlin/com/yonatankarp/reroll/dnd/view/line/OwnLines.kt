@@ -58,10 +58,11 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         // A Reaction taken on its own to cast a spell says which it was.
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
-        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
+        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
+        // A condition left for the next fight has its own lines in the view, still to come.
         // An environment entered and an option granted are silent, as the story tells them; a disease nearer to its
         // symptoms or fought is told by its save and what the save did.
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,

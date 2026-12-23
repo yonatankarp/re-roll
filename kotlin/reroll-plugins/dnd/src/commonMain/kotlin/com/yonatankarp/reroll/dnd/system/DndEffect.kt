@@ -2,12 +2,16 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.system.SystemEffect
@@ -162,8 +166,53 @@ sealed interface DndEffect : SystemEffect {
     data class Contagion(val disease: ContentId, val who: Who, val save: Disease.Save? = null) : DndEffect {
         override val references: List<ContentId> get() = listOf(disease)
 
-        /** Whom an exposure reaches. */
-        enum class Who { Player, Party }
+        /** Whom an exposure reaches: the player's character, the rest of the party, or all of it. */
+        enum class Who {
+            Player,
+            Companions,
+            Party,
+            ;
+
+            /** Whether it reaches the party's character [id]. */
+            fun reaches(id: ActorId): Boolean = when (this) {
+                Player -> id == ActorId.PLAYER
+                Companions -> id != ActorId.PLAYER
+                Party -> true
+            }
+        }
+    }
+
+    /**
+     * The party's living members [who] names are left with [condition] for the party's next fight, each that is not
+     * immune to it and fails the [save], if there is one: given by the first creature of the stat block [of] there as
+     * it starts, for a condition that has a source, and lasting that whole fight, or [rounds] of it, with the [repeats]
+     * save at the end of each of its bearer's turns, if there is one. A condition the rules do not play from a story
+     * ([plays] false) is told and leaves nothing.
+     */
+    data class StoryCondition(
+        val condition: Condition,
+        val of: Monster.Id? = null,
+        val who: Contagion.Who = Contagion.Who.Player,
+        val save: Disease.Save? = null,
+        val rounds: Int? = null,
+        val repeats: ActiveEffect.RepeatedSave? = null,
+    ) : DndEffect {
+        init {
+            require((of != null) == (condition in SOURCED)) { "Only a fear or a charm, and each of them, has a source: $condition of $of" }
+            require(rounds == null || rounds >= 1) { "A condition lasts a round or more, not $rounds" }
+        }
+
+        override val references: List<ContentId> get() = listOfNotNull(of?.content)
+
+        /** Whether the rules play it from a story: not Grappled, Invisible or Deafened. */
+        val plays: Boolean get() = condition !in TOLD
+
+        private companion object {
+            val SOURCED = setOf(Condition.Frightened, Condition.Charmed)
+
+            // Grappled needs a grappler and its escape DC, Invisible would end on nothing, and nothing in a fight reads Deafened.
+            val TOLD = setOf(Condition.Grappled, Condition.Invisible, Condition.Deafened)
+        }
     }
 
     /** The player's character gains the character [option], as a supernatural gift. */

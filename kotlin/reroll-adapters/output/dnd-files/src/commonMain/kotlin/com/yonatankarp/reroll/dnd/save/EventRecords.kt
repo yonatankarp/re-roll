@@ -102,6 +102,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.DiseaseCaught -> kinded("diseaseCaught", event.actor, "infection" to event.infection.stored)
         is DndEvent.DiseaseChanged -> kinded("diseaseChanged", event.actor, "infection" to event.infection.stored)
         is DndEvent.DiseaseCured -> kinded("diseaseCured", event.actor, "disease" to event.disease.toString().stored)
+        is DndEvent.ConditionPending -> kinded("conditionPending", event.actor, "pending" to fieldsOf(*event.pending.written()))
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -261,6 +262,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "diseaseCaught" to { fields -> DndEvent.DiseaseCaught(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
         "diseaseChanged" to { fields -> DndEvent.DiseaseChanged(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
         "diseaseCured" to { fields -> DndEvent.DiseaseCured(fields.actor(), fields.value("disease", actors::disease)) },
+        "conditionPending" to { fields ->
+            DndEvent.ConditionPending(fields.record("pending") { it.pendingCondition(fields.actor(), actors::monster) })
+        },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(

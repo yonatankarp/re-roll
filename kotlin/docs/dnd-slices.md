@@ -12096,6 +12096,45 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #376 S1 and S2: a story condition that waits for the next fight
+
+- **Data.** `{kind: system, effect: "dnd5.5e:condition", args: {condition, of?, who?, save?, rounds?, repeats?}}`,
+  read by `StoryEffectFile` into `DndEffect.StoryCondition`. `who` is `player` (the default), `companions` (the party
+  less the player) or `party`; `save` and `repeats` are `{ability, dc}`; `rounds` is 1 or more. `of` names the stat
+  block the condition is of: required for `frightened` and `charmed`, refused on every other condition, and checked
+  against the content through `references`. `grappled`, `invisible` and `deafened` read and are told at
+  `condition` (`StoryCondition.plays` false), so they play nothing and refuse nothing.
+- **Play.** `DndState.leftWith`: each living party member `who` reaches, in the order they joined, is passed over when
+  immune to the condition (`immuneTo`, so only a party-side monster can be), makes the `save` when there is one, as
+  `contagion` does, and on a failure gets `DndEvent.ConditionPending`, held in `DndState.pending`. Neither a rest nor
+  time passing nor a story path with no fight clears it (owner Q1). `CombatStarted` clears `pending`, as it clears
+  `surprise`, and `startFight` then adds each pending condition whose bearer is alive and in the fight as an ordinary
+  `EffectAdded`: `Has(condition)`, `UntilEnded`, `lingers = null` (so it ends with that fight), source
+  `Source.ofStory(condition)` (`story:<condition>`, whose `origin` is `Unnamed`, as `ContentId.parse` reads no
+  plugin:kind/name in it), caster the first monster fielded at the start from `of`'s stat block (the bearer when there
+  is no `of`), `runsOut = RunsOut(bearer, 1 + rounds)` when `rounds` is written, and `repeats` as written. A bearer
+  with a pending condition that incapacitates it rolls Initiative with Disadvantage, as it would have it then.
+- **Dropped and told.** A fear or charm whose source is not fielded as the fight starts is dropped (`shortcut:` in
+  StoryCondition.kt), as is one whose bearer died. No event is added for it: the view tells it from the state before
+  `CombatStarted` (its `pending`) against the `EffectAdded` that follow, which S3 (the UI session) writes, with the
+  "next fight" chip and the log lines. The dnd-view change here is only `ConditionPending` in its event switches
+  (silent for now).
+- **Shortcuts.** A pending condition can't be cured before its fight (`shortcut:` in StoryCondition.kt). A source that
+  arrives mid-fight doesn't bind it (dropped, as above). Both play weaker than printed.
+- **Saves.** `StateRecords` `pending`: `[{actor, condition, of?, rounds?, repeats?}]`, absent when empty;
+  `EventRecords` `conditionPending`: `{actor, pending: {condition, of?, rounds?, repeats?}}` (the actor is written
+  once); `EffectRecords` `storyCondition`: `{condition, of?, who, save?, rounds?, repeats?}`. A repeated save is
+  written by one helper (`PendingRecords.kt`), shared with `ActiveEffectRecords`. Malformed data (a fear without its
+  source, rounds 0, a source no stat block names) is refused through the existing Malformed path. The golden save
+  `every-dnd-kind.json` gains three entries (one pending in the state, one effect, one event), following the approved
+  shape; `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Tests.** `StoryConditionTest` (18), `StoryConditionReadTest` (6), `StoryConditionSavedTest` (3), and the save
+  goldens. Mutation (`<scratchpad>/impl376/`): 24 mutants and a control; the control
+  survived, all 24 killed (by `StoryConditionTest`, `StoryConditionReadTest`, `DndSavedAsJsonTest` and
+  `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
+  mutant rerun killed.
+- **Checks.** CHECKS_LINE
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.dnd.state.PendingCondition
 
 // One of every D&D event, and of every alternative an event holds: it says nothing a run could play, only what a
 // save can hold.
@@ -139,8 +140,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
- * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, and a Long
- * Rest a disease hampered.
+ * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
+ * Rest a disease hampered, and a fear left for the next fight.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -158,6 +159,9 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
     DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
     DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, 0, 0, keepHp = true, keepExhaustion = true),
+    DndEvent.ConditionPending(
+        PendingCondition(THE_ROGUE, Condition.Frightened, GOBLIN_WARRIORS, rounds = 10, repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(13))),
+    ),
     DndEvent.RollReported(
         PLAYER, D20Face.of(11), 15,
         DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),

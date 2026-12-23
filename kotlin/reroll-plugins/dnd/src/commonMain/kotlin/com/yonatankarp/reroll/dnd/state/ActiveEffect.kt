@@ -145,12 +145,16 @@ data class ActiveEffect(
             /** What the symptoms of [disease] leave. */
             fun ofDisease(disease: ContentId): Source = of("$DISEASE$disease")
 
+            /** What the story leaves when it gives a creature [condition] for its next fight: it names no content. */
+            fun ofStory(condition: Condition): Source = of("$STORY${condition.name.lowercase()}")
+
             /** What a hit with a weapon's [mastery] leaves. */
             fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
 
             private const val SPELL = "spell:"
             private const val FEATURE = "feature:"
             private const val DISEASE = "disease:"
+            private const val STORY = "story:"
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"

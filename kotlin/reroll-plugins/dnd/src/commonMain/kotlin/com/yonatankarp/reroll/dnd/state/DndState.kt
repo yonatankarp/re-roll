@@ -35,8 +35,12 @@ class DndState(
     /** The Experience Points the player's character has earned. */
     val xp: Xp = Xp.of(0),
     ambient: List<ContentId> = emptyList(),
+    pending: List<PendingCondition> = emptyList(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** The conditions the story left on the party for its next fight, in the order left: neither a rest nor time ends them. */
+    val pending: List<PendingCondition> = pending.toList()
 
     /** The environmental effects the story last put the party in, which it stays in until the story says otherwise. */
     val ambient: List<ContentId> = ambient.toList()
@@ -96,8 +100,9 @@ class DndState(
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
-        // The surprise was for this fight, so it is spent as the fight begins.
+        // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
             if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
@@ -105,6 +110,7 @@ class DndState(
             }
             copy(
                 surprise = null,
+                pending = emptyList(),
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
                     encounter = event.encounter,
@@ -192,6 +198,7 @@ class DndState(
         revealed: Map<Picture.Id, Set<Square>> = this.revealed,
         xp: Xp = this.xp,
         ambient: List<ContentId> = this.ambient,
+        pending: List<PendingCondition> = this.pending,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -203,6 +210,7 @@ class DndState(
         revealed = revealed,
         xp = xp,
         ambient = ambient,
+        pending = pending,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -322,6 +330,8 @@ class DndState(
             is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
             // Told only: a check not even tried changes nothing.
             is DndEvent.ToolMissing -> actor
+            // Held by the state until the next fight, not by the actor.
+            is DndEvent.ConditionPending -> actor
             is DndEvent.DiseaseCaught -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseChanged -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseCured -> actor.copy(
@@ -415,14 +425,14 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp && other.ambient == ambient
+        other.xp == xp && other.ambient == ambient && other.pending == pending
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, pending).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, pending=$pending)"
 }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.

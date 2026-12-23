@@ -268,6 +268,11 @@ sealed interface DndEvent : SystemEvent {
     /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
 
+    /** The story left the [pending] condition on its bearer for the party's next fight. */
+    data class ConditionPending(val pending: PendingCondition) : ToActor {
+        override val actor: ActorId get() = pending.actor
+    }
+
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
 

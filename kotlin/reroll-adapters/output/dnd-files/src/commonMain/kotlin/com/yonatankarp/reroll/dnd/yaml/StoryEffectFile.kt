@@ -1,10 +1,14 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -43,6 +47,30 @@ private val contagion: Reads<DndEffect.Contagion> = Keys.map {
     if (disease != null && who != null && (save != null || !has("save"))) DndEffect.Contagion(disease, who, save) else null
 }
 
+// A condition left for the party's next fight: on the player's character unless written, given by the stat block it
+// is `of`, which a fear and a charm must name and no other condition may, with the save each one it reaches makes,
+// lasting the whole fight unless its rounds are written, with the save at the end of each turn that ends it, if written.
+// One the rules do not play from a story is told.
+private val storyCondition: Reads<DndEffect.StoryCondition> = Keys.map {
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    val sourced = condition == Condition.Frightened || condition == Condition.Charmed
+    val of = when {
+        sourced -> required("of", Values.contentId)
+        condition == null -> optional("of", Values.contentId)
+        has("of") -> optional("of", Values.contentId).let { refuse("of", Problem.InvalidInput) }
+        else -> null
+    }
+    val who = optional("who", Values.oneOf(WHO + ("companions" to DndEffect.Contagion.Who.Companions)))
+        ?: DndEffect.Contagion.Who.Player.takeUnless { has("who") }
+    val save = optional("save", DISEASE_SAVE)
+    val rounds = optional("rounds", Values.whole(least = 1))
+    val repeats = optional("repeats", DISEASE_SAVE)?.let { ActiveEffect.RepeatedSave(it.ability, it.dc) }
+    val wellWritten = (of != null || !sourced && !has("of")) && who != null && (save != null || !has("save")) &&
+        (rounds != null || !has("rounds")) && (repeats != null || !has("repeats"))
+    condition?.takeIf { wellWritten }?.let { DndEffect.StoryCondition(it, of?.let(Monster::Id), checkNotNull(who), save, rounds, repeats) }
+        ?.also { if (!it.plays) tellAt("condition", it.condition.name.lowercase()) }
+}
+
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
 
 /**
@@ -64,6 +92,7 @@ internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = wh
     "$DND:environment" -> storyPart(args, environment)
     "$DND:grantOption" -> storyPart(args, grant)
     "$DND:contagion" -> storyPart(args, contagion)
+    "$DND:condition" -> storyPart(args, storyCondition)
     in UNPLAYED -> notPlayedPart(name)
     else -> null
 }
