@@ -30,6 +30,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 // One of every D&D event, and of every alternative an event holds: it says nothing a run could play, only what a
 // save can hold.
 
+// The cleric's gear as the golden saves wrote it, before the pregen carried its Holy Symbol.
+private val CLERIC_GEAR_AS_SAVED = listOf("mace", "shortbow", "scale-mail", "shield").map(::srdItem)
+
 private val PLAYER = ActorId.PLAYER
 
 private val HOLD_PERSON = EVERY_EFFECT.first()
@@ -67,7 +70,7 @@ val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
     DndEvent.RestFinished(Rest.Short, 1),
     DndEvent.SurpriseSet(Actor.Side.Party),
     DndEvent.GoldSpent(Coins.of(5)),
-    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10),
+    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, CLERIC_GEAR_AS_SAVED, 10),
     DndEvent.CharacterAdvanced(THE_ROGUE, A_WOOD_ELF_THIEF.levels.last(), 27),
     DndEvent.XpAwarded(300),
     DndEvent.InspirationGranted(PLAYER),
@@ -108,7 +111,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.Damaged(PLAYER, 9, critical = true, massive = false, type = DamageType.Necrotic),
     DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction, SHIELD.id),
-    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id, "Dara Wynn"),
+    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, CLERIC_GEAR_AS_SAVED, 10, SRD_CLERIC.id, "Dara Wynn"),
     DndEvent.RollReported(
         PLAYER, D20Face.of(12), 15, DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithSkill(Skill.Perception)),
     ),

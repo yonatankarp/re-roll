@@ -6,11 +6,19 @@ import kotlin.test.assertFailsWith
 
 // The goblin ambush played from seed u8a, as its views were recorded, at each moment the run reaches as recorded: what
 // the live session shows there is what the recorded view shows, field by field.
+// The cleric pregen carries the Holy Symbol its class's and background's gear lists, as Bless's component; the recorded
+// run's cleric carried none.
+private fun withTheClericsHolySymbol(creation: Any?): Any? = relabelled(creation, "doors") { door ->
+    relabelled(door, "choices") { choice ->
+        if (choice.at("option").text() != "srd52:pregen/cleric") choice else relabelled(choice, "detail") { "${it.text()}, Holy Symbol" }
+    }
+}
+
 class RecordedMomentsTest {
     @Test
     fun `the ways in are shown as recorded before anything is chosen, each ready hero under its name`() {
         // Given
-        val expected = recordedView("creation-ways-in").at("creation")
+        val expected = withTheClericsHolySymbol(recordedView("creation-ways-in").at("creation"))
 
         // When
         val actual = u8a.sessions.first().creation.recorded()

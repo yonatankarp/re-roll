@@ -269,6 +269,11 @@
   components: V, S, M (a Holy Symbol worth 5+ GP)
   material:
     costGp: 5
+    items:
+      - srd52:item/holy-symbol
+      - srd52:item/amulet
+      - srd52:item/emblem
+      - srd52:item/reliquary
   duration:
     concentration: true
     minutes: 1

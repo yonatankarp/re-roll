@@ -112,6 +112,7 @@
       "srd52:item/shortbow",
       "srd52:item/scale-mail",
       "srd52:item/shield",
+      "srd52:item/holy-symbol",
     ]
 
 - id: "srd52:pregen/wizard"
