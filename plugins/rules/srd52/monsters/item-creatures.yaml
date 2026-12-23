@@ -86,7 +86,8 @@
     int: 16
     wis: 16
     cha: 16
-  proficiency: 3
+  # shortcut: summoned-stats: the weakest summoner's Proficiency Bonus; no field scales it by the summoner.
+  proficiency: 2
   saves: []
   initiative: 3
   # shortcut: summoned-count: Reaping Scythe once a turn, not half the summoner's Proficiency Bonus rounded up (weaker from Proficiency Bonus 3 on); no field counts attacks by the summoner's bonus.
@@ -123,7 +124,9 @@
           kind: attack
           attack:
             type: weapon
+            # shortcut: automatic hit played as +30 that can't crit; upgrade when automatic hits play.
             flatBonus: 30
+            noCritical: true
           damage:
             - amount:
                 dice: 1d8

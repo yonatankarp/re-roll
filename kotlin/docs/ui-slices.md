@@ -4007,7 +4007,8 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   the one whose turn it is after it, and a step is `Moved`. Nothing plays out of a fight. Nothing plays of a foe the
   party sees neither before nor after, but its attack on the party, as the old board had it.
 - **Left empty, each with a `shortcut:` comment**: legendary and lair actions and Legendary Resistance (not modelled,
-  Q2); a step's `route` (R4, `Moved.path`), so a token jumps; a blow's `dice`, which no event carries.
+  Q2); a step's `route` (R4, `Moved.path`), so a token jumps; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
+  `Cue` kind exists, so the board shows it once the moment's cues have played.
 - **Compared live** (`RecordedCuesTest` in `reroll-app/headless`): the cues of `combat-begun`, `combat-first-round`,
   `combat-struck`, `combat-round-two` and `combat-won` from seed u8a, whole; `combat-gained` from seed u8d, of the
   kinds first recorded (rolls, blows and conditions); `combat-dying` from seed bot-6 up to Lys's Death Saving Throw,

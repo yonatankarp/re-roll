@@ -21,7 +21,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * to spend it on a reroll.
  */
 internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
-    val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice, leapt = frame.leapt.isNotEmpty())
+    val rolled = state.attackRoll(
+        frame.attacker, frame.action, frame.target, rulebook, dice, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
+    )
         ?: return SystemResult()
     val report = rolled.report
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
@@ -53,7 +55,10 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
-    val missed = MissedAttack(frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type)
+    val missed = MissedAttack(
+        frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
+        frame.provokedFrom,
+    )
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
         attacker.id,
@@ -82,11 +87,16 @@ private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: A
     return halved + mastery
 }
 
-/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again. */
+/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */
 internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
     events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
     next = listOf(
-        Next.Run(DndFrame.AttackRoll(frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type)),
+        Next.Run(
+            DndFrame.AttackRoll(
+                frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
+                frame.opportunity, frame.provokedFrom,
+            ),
+        ),
     ),
 )
 
@@ -102,7 +112,8 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
 
 /**
  * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then the attack leaping
- * on where it does, keeping the damage type it dealt, then a look at the fight.
+ * on where it does, keeping the damage type it dealt, then the attacker's Rampage where the hit sets it off ([rampaged]),
+ * then a look at the fight.
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val struck = state.hit(
@@ -122,7 +133,8 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     // The orb leaps on with the type it dealt here.
     val type = frame.type ?: state.actors.getValue(frame.attacker).typeAgainst(frame.action, state.actors.getValue(frame.target), rulebook)
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt, type))) else emptyList()
-    return SystemResult(events = dealt, next = kept + mastery + leap + Next.Run(DndFrame.CheckCombatEnd))
+    val rampage = state.rampaged(frame.attacker, frame.target, dealt, rulebook)
+    return SystemResult(events = dealt + rampage.events, next = kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /**

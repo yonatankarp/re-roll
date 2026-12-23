@@ -52,7 +52,7 @@ sealed interface DndFrame : SystemFrame {
         override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
     }
 
-    /** [actor] has run from the fight: the party gets away unless it is down. */
+    /** [actor] has run from the fight: the party gets away unless it is down; a monster leaves it alone. */
     data class Escape(val actor: ActorId) : DndFrame
 
     /** [actor] chose not to move after all. */
@@ -63,7 +63,9 @@ sealed interface DndFrame : SystemFrame {
      * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
      * An attack that leapt to [target] has [leapt] from the creatures it struck before, the first first. A spell attack
      * whose caster picks its damage type deals the [type] picked as it was cast, or with none picked yet the one its
-     * target takes the most from.
+     * target takes the most from. An [opportunity] attack is an Opportunity Attack [target] provoked, standing on
+     * [provokedFrom] (none for a creature with no square), where it stood as it set out: the walk's Opportunity Attacks
+     * come before it moves.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -73,6 +75,8 @@ sealed interface DndFrame : SystemFrame {
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
         val type: DamageType? = null,
+        val opportunity: Boolean = false,
+        val provokedFrom: Square? = null,
     ) : DndFrame
 
     /**
@@ -111,7 +115,8 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
      * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
-     * damage [type] picked for it.
+     * damage [type] picked for it, an [opportunity] attack still the Opportunity Attack [target] provoked from
+     * [provokedFrom].
      */
     data class Reroll(
         val attacker: ActorId,
@@ -121,6 +126,8 @@ sealed interface DndFrame : SystemFrame {
         val slot: Spell.Level? = null,
         val leapt: List<ActorId> = emptyList(),
         val type: DamageType? = null,
+        val opportunity: Boolean = false,
+        val provokedFrom: Square? = null,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */

@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
@@ -40,7 +40,7 @@ internal object Words {
     /** Each size by the word written for it. */
     val sizeOf: Map<String, Size> = sizes.zip(Size.entries).toMap()
 
-    /** The sizes the rules do not play yet: push, shove and moving through treat them as Medium. */
+    /** The sizes the rules do not play whole yet: space, moving through and dragging treat them as Medium. */
     val unplayedSizes: Set<String> = setOf("tiny", "huge", "gargantuan")
 
     val creatureTypes: Map<String, CreatureType> = CreatureType.entries.associateBy { it.name.lowercase() }

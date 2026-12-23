@@ -90,7 +90,7 @@ class ShippedPluginsTest {
     fun `every YAML file of the shipped plugins and the test packs can be read`() {
         // Given
         val folders = listOf("plugins/rules", "plugins/adventures", "kotlin/testing/d6/rules", "kotlin/testing/d6/adventures")
-        val expected = 93 to emptyList<String>()
+        val expected = 94 to emptyList<String>()
 
         // When
         val files = folders.flatMap { folder ->

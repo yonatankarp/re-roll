@@ -97,7 +97,11 @@ internal class Cues(
             is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, DndEvent.CombatEnded,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,
+            is DndEvent.TimePassed, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
             -> null
+            // shortcut: a foe arriving or leaving plays nothing, as no Cue tells either, so the board shows it only once
+            // the moment's cues have played; add a cue for each if the board should play them (#348).
+            is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
         }
     }
 

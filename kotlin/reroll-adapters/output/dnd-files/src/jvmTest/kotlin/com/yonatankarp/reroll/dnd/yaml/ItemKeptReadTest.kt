@@ -1,11 +1,12 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An item's weight, who may attune to it and whether a tool is an artisan's are kept on the item to be read, as none
+// An item's weight, who may attune to it, whether a tool is an artisan's and a tool's ability are kept on the item to be read, as none
 // changes anything in play yet.
 class ItemKeptReadTest {
     private val file = "equipment/e.yaml"
@@ -114,6 +115,31 @@ class ItemKeptReadTest {
         // When
         val read = shipped<EquipmentEntry>("srd52:item/alchemist-s-supplies")
         val actual = read.item.artisan to read.notPlayed.filter { it.piece == "artisan" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tools ability is kept and tells nothing of it`() {
+        // Given
+        val expected = Ability.Dexterity to emptyList<NotPlayedYet>()
+
+        // When
+        val read = shipped<EquipmentEntry>("srd52:item/thieves-tools")
+        val actual = read.item.toolAbility to read.notPlayed.filter { it.piece == "ability" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tool with no ability written has none`() {
+        // Given
+        val expected: Ability? = null
+
+        // When
+        val actual = aTool("costCp: 5").item.toolAbility
 
         // Then
         assertEquals(expected, actual)

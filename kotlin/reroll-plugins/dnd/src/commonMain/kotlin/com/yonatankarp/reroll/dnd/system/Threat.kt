@@ -15,24 +15,25 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 /**
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
  * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
- * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
- * evenly over them, what a spell it can cast without an attack roll is likely to deal them ([castDamage]), and so the
- * spell of a Spell Scroll it can read ([scrollsToRead]) while nothing bars it from spells, or what a feature it has a
- * use left of is ([featureDamage]). A foe deals the party's share of it. None with no foe standing.
+ * for it, and a spell only with its costly components, [hasMaterialFor]), its routine's average damage on each of the
+ * first six foes still standing in the Initiative order, spread evenly over them, what a spell it can cast without an
+ * attack roll is likely to deal them ([castDamage]), and so the spell of a Spell Scroll it can read ([scrollsToRead])
+ * while nothing bars it from spells, or what a feature it has a use left of is ([featureDamage]). A foe deals the
+ * party's share of it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
     val foes = knownFoes(actor.side, rulebook).take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
-    val best = known.filter { actor.canAfford(it, rulebook) && reckoning.counts(it) }.fold(0.0) { most, action ->
+    val best = known.filter { actor.canAfford(it, rulebook) && hasMaterialFor(actor, it) && reckoning.counts(it) }.fold(0.0) { most, action ->
         val routine = actor.routineOf(action.id, rulebook).map { step -> known.single { it.id == step } }
         val each = foes.fold(0.0) { sum, foe ->
             sum + routine.fold(0.0) { total, step -> total + likelyDamage(actor, foe, step, rulebook, reckoning) }
         } / foes.size
         maxOf(most, each)
     }
-    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && reckoning.counts(it) }.fold(best) { most, spell ->
+    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && hasMaterialFor(actor, it) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.

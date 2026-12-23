@@ -47,20 +47,23 @@ internal fun afterAction(frame: DndFrame.AfterAction, state: DndState, rulebook:
 }
 
 /**
- * Grapples that no longer hold end first, as the fight is looked at, then what a creature can no longer keep up.
+ * Grapples that no longer hold end first, as the fight is looked at, then what a creature can no longer keep up, then,
+ * while the fight goes on, the Reaction of each monster that gives up.
  */
 internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
     val over = fightOver(state, rulebook)
-    val ended = state.releasedGrapples() + state.droppedUnkept(rulebook)
-    return SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
+    val ended = state.releasedGrapples(rulebook) + state.droppedUnkept(rulebook)
+    val givenUp = if (over.events.isEmpty()) state.reactionsGivenUp(rulebook) else emptyList()
+    return SystemResult(events = (ended + givenUp).map { Occurrence.Own(it) } + over.events, next = over.next)
 }
 
 /**
- * The turn of whoever's turn it is ends: what the effects on it deal it then comes first, one source at a time with
- * a look at the fight after each, then the rest of the turn's end.
+ * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then what the
+ * effects on it deal it, one source at a time with a look at the fight after each, then the rest of the turn's end.
  */
 internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
+    state.givingUpAsTheTurnEnds(combat, rulebook)?.let { return it }
     val ticks = state.actors.getValue(combat.current).turnEndDamage()
     if (ticks.isEmpty()) return finishTurn(state, rulebook, dice)
     return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
@@ -76,7 +79,8 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
  * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it, then
  * the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn passed
  * over ends, and last, as the next creature's turn starts, the recharges of its actions ([recharged]); a fight with
- * nothing done for long enough ends in a stand-off instead, which ends everything and starts no turn.
+ * nothing done for long enough, and no monster still to arrive, ends in a stand-off instead, which ends everything and
+ * starts no turn.
  */
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
@@ -86,12 +90,16 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     val turned = before.apply(passed.event)
-    if ((turned.combat?.calmRounds ?: 0) >= STAND_OFF_ROUNDS) {
+    // A fight with monsters still to arrive goes on, however calm, until they do.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && it.plan.arrivals.isEmpty() } ?: false
+    if (calm) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }
-    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(turned.combat)).map { Occurrence.Own(it) }
-    val after = ranOut.fold(turned) { folded, it -> folded.apply(it.event) }
+    val arrived = turned.arrivingAsTheRoundBegins(combat.round, rulebook).map { Occurrence.Own(it) }
+    val joined = arrived.fold(turned) { folded, it -> folded.apply(it.event) }
+    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(joined.combat)).map { Occurrence.Own(it) }
+    val after = ranOut.fold(joined) { folded, it -> folded.apply(it.event) }
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
     val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice)).map { Occurrence.Own(it) }
-    return SystemResult(saved + passed + ranOut + started)
+    return SystemResult(saved + passed + arrived + ranOut + started)
 }

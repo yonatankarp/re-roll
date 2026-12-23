@@ -55,14 +55,14 @@ internal fun DndState.savedAgainst(
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
     val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
-    val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target) } ?: SystemResult()
+    val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
     return SystemResult(events = damaged + left.events, next = left.next)
 }
 
 /**
  * What [caster]'s [spell] leaves on [target] when it fails its save, besides the damage it took: its [rider].
  * Disadvantage on its next attack lasts until the end of the target's next turn; a push moves it straight away
- * from the caster, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
+ * from the caster, if it is no larger than the spell pushes, as far as walls, the map's edge and other living creatures let it, whether or not the damage dropped
  * it. Fleeing is the target's own move with its Reaction, run next ([fledFrom]), so that it is chosen once the damage
  * is dealt and any creature that fled before it has moved. Nothing for a spell without one.
  */
@@ -71,6 +71,7 @@ private fun DndState.riderOnAFailure(
     spell: Spell.Id,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider?,
     target: ActorId,
+    rulebook: Rulebook,
 ): Stepped = when (rider) {
     Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> owned(
         listOf(
@@ -83,8 +84,10 @@ private fun DndState.riderOnAFailure(
         ),
         ),
     )
-    is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway ->
-        owned(listOfNotNull(pushedTo(squareOf(caster), actors.getValue(target), rider.feet)?.let { DndEvent.Moved(target, it, 0) }))
+    is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway -> {
+        val pushed = actors.getValue(target).takeIf { rider.largest == null || it.noLargerThan(rider.largest, rulebook) }
+        owned(listOfNotNull(pushed?.let { pushedTo(squareOf(caster), it, rider.feet) }?.let { DndEvent.Moved(target, it, 0) }))
+    }
     Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
     null -> SystemResult()
@@ -117,7 +120,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     ) ?: return SystemResult()
     return SystemResult(
         events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))) + attacks.map { reactionSpent(it) },
-        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, fleeing.id)) } +
+        next = attacks.map { Next.Run(rollOf(it, fleeing.id)) } +
             Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
     )
 }
