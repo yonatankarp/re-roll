@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -113,8 +114,18 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "loot" to event.loot?.stored,
                 "partyShare" to event.partyShare?.stored,
                 "picture" to event.picture?.stored,
+                "plan" to event.plan.stored,
             ).fields,
         )
+        is DndEvent.MonstersArrived -> Kinded(
+            "monstersArrived",
+            fieldsOf(
+                "monsters" to objects(event.monsters, actors::write),
+                "at" to objects(event.at.entries) { (actor, square) -> fieldsOf("actor" to actor.value.stored, "square" to square.stored) },
+            ).fields,
+        )
+        is DndEvent.LeftFight ->
+            Kinded("leftFight", fieldsOf("actor" to event.actor.value.stored, "way" to event.way.name.stored).fields)
         is DndEvent.SquaresSeen ->
             Kinded("squaresSeen", fieldsOf("picture" to event.picture.toString().stored, "cells" to squares(event.cells)).fields)
         is DndEvent.DamageShareLowered -> Kinded("damageShareLowered", fieldsOf("share" to event.share.stored).fields)
@@ -261,7 +272,17 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.recordOrNull("loot") { it.loot(actors::item) },
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
+                fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
             )
+        },
+        "monstersArrived" to { fields ->
+            DndEvent.MonstersArrived(
+                fields.list("monsters", Item.record(actors::read)),
+                fields.list("at", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } }).toMap(),
+            )
+        },
+        "leftFight" to { fields ->
+            DndEvent.LeftFight(fields.actor(), fields.value("way") { named(DndEvent.LeftFight.Way.entries, it) })
         },
         "squaresSeen" to { fields -> DndEvent.SquaresSeen(fields.value("picture", ::pictureId), fields.squares("cells").toSet()) },
         "damageShareLowered" to { fields ->

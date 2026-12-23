@@ -10667,6 +10667,89 @@ no engine, kernel, content-yaml, save, data, importer or TypeScript change.
   saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
   A1's check sentence as Help on a check's small print.
 
+**#348: morale and reinforcements (2026-12-22).** From #348 (queue #238); the owner approved the design (the issue's
+comment): `Combat.plan: FightPlan` on `Combat` and `DndEvent.CombatStarted`, saved as an optional `plan` record left out
+when empty, `MonstersArrived` and `LeftFight` with their event records, and three log lines. Built in four commits.
+- (a) What an encounter says of how its fight goes on, read and kept, played by (b) to (d). `encounter/Break.kt`,
+  `DndEncounter.Fielded` (`arrives`, `flees`, `surrenders`, `endsFight`, defaulted), `state/FightPlan.kt`, `Combat`,
+  `CombatStarted`, `DndState` (`plansOnlyItsMonsters`, refused otherwise), `system/FightStart.kt`; dnd-files
+  `yaml/EncounterFile.kt` and `save/FightRecords.kt`, `StateRecords.kt`, `EventRecords.kt`, `ActorRecords.monster`.
+  - The keys, on a `monsters` line, every one optional: `arrives: { round: N }` (N 2 or later); `flees:` and
+    `surrenders:` each `bloodied`, `{ bloodied: true }`, `{ hp: N }` (at N Hit Points or fewer, N 1 or more) or
+    `{ falls: <monster id>, count: N }` (once N, 1 unless written, of that monster in the fight are down; only down
+    counts: fleeing is not falling), each map with `group: true` when any of the line meeting it gives up the whole
+    line; `endsFight: { falls: N }` (1 to the line's count: the fight is won once N of the line are down or gone).
+    `arrives: later` and `flees: unnumbered` (print gives no round or point) are told and the line is not fielded,
+    since fielded it would play stronger than printed; an encounter left with no line is refused (no monsters). A
+    `falls` naming more of a monster than the encounter fields is refused at `monsters`.
+  - Fight start: a line that arrives rolls no Initiative and stands nowhere, but is set out with the rest (map starts
+    in fielded order, or the rows) so its square is kept in the plan; each creature of a line keeps the line's breaks;
+    each `endsFight` line is an ending over its creatures. A creature's line is its stat block (one line per monster,
+    `NameFieldedTwice`).
+  - Until each piece plays its key, the reader tells it as not played yet where it is written (`NOT_PLAYED_YET`, a
+    `shortcut:`); a line that arrives is held out of the fight meanwhile (weaker), and breaks and endings do nothing
+    (stronger, told).
+  - Save: the first golden and every-kind golden unchanged (an empty plan writes nothing). `FightPlanSavedTest` reads
+    back a fight and a fight's start under a plan of every kind, and refuses a plan with a monster arriving that is
+    already there, a party member giving up, or someone not in the fight giving up.
+  - Tests: `EncounterPlansTest` (15), `FightPlannedTest` (6), `FightPlanSavedTest` (5). Expected values from the rule as
+    written (new behaviour; no oracle), and fight-start rolls and squares from `FightStartTest`'s pinned roadside start.
+  - Full check (`check --rerun-tasks --continue`): 11401 tests, 4 skipped, 0 failed (fresh result files only).
+- (b) `endsFight` played. `system/FightEnd.kt` (`wonEarly`): a fight with a foe standing is won, loot and all, once
+  some ending has as many of its creatures down or gone from the fight as it asks; one still to arrive has not fallen.
+  A party all down still loses first. `endsFight` is no longer told.
+  - Tests: `FightWonEarlyTest` (5): the boss falling wins with goblins standing, one of two falling does not, one gone
+    counts with one down, one still to arrive does not, and the party down loses though the boss fell.
+  - Full check: 11406 tests, 4 skipped, 0 failed (fresh result files only).
+- (c) `flees` and `surrenders` played. `system/Morale.kt`, `DndEvent.LeftFight` (`Fled`, `Surrendered`; its record
+  `leftFight`), `Combat.without`, `system/TurnSteps.kt` (`endTurn`, `combatEndChecked`), `system/MoveSteps.kt`
+  (`escapeMade`), `system/FightEnd.kt`; the log lines "<name> flees the fight." and "<name> surrenders.".
+  - A monster gives up once its break is met: Bloodied (half its Hit Point maximum or fewer), at N Hit Points or
+    fewer, or once `count` of each monster `falls` lists are down (`falls` takes one id or a list, asked of books for
+    a line that flees once two others both fall); with `group`, once any of its stat block in the fight meets it,
+    one down among them. Surrendering comes before fleeing, and one that cannot get away (held in place,
+    Incapacitated or with no speed) surrenders instead (a `shortcut:`, weaker than trying to). A monster down gives up
+    nothing.
+  - When: as a turn ends, first of all, each monster but the one whose turn it is: those surrendering go at once, then
+    one runner at a time after the Opportunity Attacks of the foes it is in the reach of (as the party's Flee), the
+    fight looked at after each. An Opportunity Attack that drops a runner keeps it down in the fight. One that gives
+    up spends its Reaction as the fight is looked at, so it makes none before it goes. Leaving ends its Concentration
+    and what it laid on others, then takes it out of the run, the order (the turn kept by whoever has it) and the map.
+  - The fight is won once every foe on the map left standing gives up; those giving up leave first, with no attacks.
+    Fled or surrendered creatures count toward `endsFight` but not toward `falls` (only down counts).
+  - Save: `Break.Falls` holds a list (`monsters`, not yet on main). The every-kind golden gains two `leftFight`
+    events at the end of the log's events, additions only; `LeftFight.Way` is a set written by name.
+  - Tests: `MoraleTest` (19, among them a monster written to flee at one below its maximum staying at full and
+    fleeing at one below), `EncounterPlansTest` (the list form), `FightLinesTest` (2 lines).
+  - Full check: 11430 tests, 4 skipped, 0 failed (fresh result files only).
+- (d) `arrives` played. `system/Arriving.kt`, `DndEvent.MonstersArrived` (its record `monstersArrived`),
+  `Combat.joinedBy`, `system/TurnSteps.kt` (`finishTurn`), `system/FightEnd.kt`, `freshMonster` and `reweighed` made
+  internal; the log line "<name> arrives." (names joined when several arrive at once).
+  - As the turn passes into a new round, the monsters kept for it (or an earlier one) come in fresh at their stat
+    block's Hit Points, each on its kept square, or the open square nearest it when someone stands there (none when
+    the map has no room), and last in the order (a `shortcut:`: no Initiative roll, weaker). The fight's share of
+    damage is weighed again on the foes the party sees, kept only if lower.
+  - While any monster is still to arrive the fight is not won, though every foe on the map is down or gone (unless an
+    `endsFight` line is met), and the party takes its turns with no foe on the map; the party all down loses.
+  - The reader tells nothing any more (`NOT_PLAYED_YET` and its `shortcut:` gone).
+  - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
+  - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
+  - Full check: 11437 tests, 4 skipped, 0 failed (fresh result files only).
+- Review fixes. A line whose break waits on more of a monster falling than is fielded, as some of it is on a line left
+  out (`arrives: later`, `flees: unnumbered`), is itself told ("a break on a monster left out") and left out, and so
+  on until none is (weaker; the rest of the encounter plays); a `falls` naming a monster written nowhere is still
+  refused. A break map with none of `bloodied`, `hp` or `falls` (`{ group: true }`) is refused, tested. A saved plan
+  whose ending names a party member or someone not in the fight is refused, as breaks are. No stand-off while a
+  monster is still to arrive: the fight goes on, however calm, until it comes. Tests added: `EncounterPlansTest` (2),
+  `FightPlanSavedTest` (1), `ArrivalTest` (1, every foe down and a goblin kept for round 12), `FightWonEarlyTest` (1,
+  loot found on an early win), `MoraleTest` (1, Concentration ending as a monster leaves).
+  - Owed: `Grid.nearestOpen`, which places an arrival whose square is taken, ignores walls (it was there before
+    #348), so an arrival can be put beyond a wall from its kept square; it should look for the nearest open square
+    reachable from it. dnd-view's `Names.of` numbers a monster by its place among those of its stat block in the run,
+    so once one leaves the fight, the names the log gives the rest shift ("Goblin 3" is then told
+    as "Goblin 2"); a creature's number should stay as it was first told.
+  - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
