@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -116,6 +117,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "partyShare" to event.partyShare?.stored,
                 "picture" to event.picture?.stored,
                 "plan" to event.plan.stored,
+                "objects" to objects(event.objects) { it.stored },
             ).fields,
         )
         is DndEvent.MonstersArrived -> Kinded(
@@ -136,8 +138,21 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
         )
+        is DndEvent.AttackLost -> Kinded(
+            "attackLost",
+            fieldsOf(
+                "actor" to event.attacker.value.stored, "action" to event.action.stored, "target" to event.target.value.stored,
+                "why" to event.why.name.stored,
+            ).fields,
+        )
         is DndEvent.ItemPickedUp ->
             Kinded("itemPickedUp", fieldsOf("actor" to event.actor.value.stored, "place" to event.place.stored).fields)
+        is DndEvent.ObjectDamaged -> Kinded(
+            "objectDamaged",
+            fieldsOf("object" to event.thing.value.stored, "by" to event.by.value.stored, "amount" to event.amount.stored).fields,
+        )
+        is DndEvent.ObjectDestroyed ->
+            Kinded("objectDestroyed", fieldsOf("object" to event.thing.value.stored, "opened" to squares(event.opened)).fields)
         DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
         DndEvent.TurnAdvanced -> Kinded("turnAdvanced", fieldsOf().fields)
         is DndEvent.InitiativeSwapped ->
@@ -274,6 +289,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
                 fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
+                fields.list("objects", Item.record { it.mapObject() }),
             )
         },
         "monstersArrived" to { fields ->
@@ -295,7 +311,17 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "weaponThrown" to { fields ->
             DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", actors::item), fields.record("at") { it.square() })
         },
+        "attackLost" to { fields ->
+            DndEvent.AttackLost(
+                fields.actor(), fields.record("action") { it.knownAction() }, fields.value("target", ::storedActorId),
+                fields.value("why") { named(DndEvent.AttackLost.Why.entries, it) },
+            )
+        },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
+        "objectDamaged" to { fields ->
+            DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))
+        },
+        "objectDestroyed" to { fields -> DndEvent.ObjectDestroyed(fields.objectId(), fields.squares("opened").toSet()) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
         "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },
         "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::storedActorId)) },
@@ -324,13 +350,26 @@ private val DndEvent.RollReported.Against.stored: Stored.Record
             "attack",
             "target" to target.value.stored,
             "armorClass" to armorClass.stored,
-            "outcome" to when (val outcome = outcome) {
-                AttackOutcome.Miss -> tagged("miss")
-                is AttackOutcome.Hit -> tagged("hit", "critical" to outcome.critical.stored)
-            },
+            "outcome" to outcome.stored,
             "action" to action?.stored,
         )
+        is DndEvent.RollReported.Against.Object -> tagged(
+            "object",
+            "object" to thing.value.stored,
+            "armorClass" to armorClass.stored,
+            "outcome" to outcome.stored,
+            "action" to action.stored,
+        )
     }
+
+private val AttackOutcome.stored: Stored.Record
+    get() = when (this) {
+        AttackOutcome.Miss -> tagged("miss")
+        is AttackOutcome.Hit -> tagged("hit", "critical" to critical.stored)
+    }
+
+/** The id of the object on the fight's map an event or a roll names. */
+private fun Fields.objectId(): MapObject.Id = value("object") { it.takeIf(String::isNotBlank)?.let(MapObject::Id) }
 
 private val DndEvent.RollReported.Against.Check.Made.stored: Stored.Record
     get() = when (this) {
@@ -364,6 +403,14 @@ private val AGAINST: Map<String, (Fields) -> DndEvent.RollReported.Against> = ma
             fields.whole("armorClass"),
             fields.record("outcome") { it.oneOf(OUTCOMES) },
             fields.recordOrNull("action") { it.knownAction() },
+        )
+    },
+    "object" to { fields ->
+        DndEvent.RollReported.Against.Object(
+            fields.objectId(),
+            fields.whole("armorClass"),
+            fields.record("outcome") { it.oneOf(OUTCOMES) },
+            fields.record("action") { it.knownAction() },
         )
     },
 )

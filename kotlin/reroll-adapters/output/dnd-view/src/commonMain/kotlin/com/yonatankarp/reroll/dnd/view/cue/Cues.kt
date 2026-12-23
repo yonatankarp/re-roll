@@ -95,7 +95,8 @@ internal class Cues(
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
             is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
-            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, DndEvent.CombatEnded,
+            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.AttackLost,
+            is DndEvent.ItemPickedUp, DndEvent.CombatEnded,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,
             is DndEvent.TimePassed, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
@@ -103,6 +104,9 @@ internal class Cues(
             // shortcut: a foe arriving or leaving plays nothing, as no Cue tells either, so the board shows it only once
             // the moment's cues have played; add a cue for each if the board should play them (#348).
             is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
+            // shortcut: an object damaged or destroyed plays nothing, as the board draws no objects yet; add cues with
+            // the board's things (#356 S3e).
+            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
         }
     }
 
@@ -123,6 +127,8 @@ internal class Cues(
         } else {
             null
         }
+        // shortcut: an attack on an object plays no roll on the board, which draws no objects yet (#356 S3e).
+        is DndEvent.RollReported.Against.Object -> null
     }
 
     /** An attack by its name, made as a spell, as a throw or by how far the action reaches. */

@@ -10,9 +10,9 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What the off-hand attack offers: after an attack with a Light weapon, another Light melee weapon (or a second of the
-// same at hand) may attack a foe in reach, for the Bonus Action, or free once a turn with a weapon whose Nick the
-// character mastered. The rogue (or fighter) on 5,5, its action spent, and a goblin warrior beside it on 5,4.
+// What the off-hand attack offers: after an attack with a Light weapon, another Light weapon (or a second of the
+// same at hand) may attack a foe in reach, swung or, a thrown weapon, thrown, for the Bonus Action, or free once a turn
+// with a weapon whose Nick the character mastered. The rogue (or fighter) on 5,5, its action spent, and a goblin warrior beside it on 5,4.
 
 private val PLAYER = ActorId.PLAYER
 private val PASS = TurnChoice.Pass.option
@@ -22,6 +22,12 @@ private val MOVE_30_FEET = moveOption(30)
 private fun offHandOption(weapon: String, nick: Boolean = false) = Option(
     Option.Id("tactic:offhand|goblin|weapon:srd52:item/$weapon"),
     "Off-hand weapon:srd52:item/$weapon: goblin (unhurt)" + if (nick) ", with Nick" else "",
+)
+
+/** The off-hand throw of the srd52 [weapon] at the goblin, free with Nick when [nick]. */
+private fun offHandThrow(weapon: String, nick: Boolean = false) = Option(
+    Option.Id("tactic:offhand|goblin|throw:srd52:item/$weapon"),
+    "Off-hand throw:srd52:item/$weapon: goblin (unhurt)" + if (nick) ", with Nick" else "",
 )
 
 class OffHandOfferTest {
@@ -75,9 +81,9 @@ class OffHandOfferTest {
     }
 
     @Test
-    fun `after the shortsword the dagger may attack off-hand`() {
+    fun `after the shortsword the dagger may attack off-hand, swung or thrown`() {
         // Given
-        val expected = listOf(MOVE_30_FEET, offHandOption("dagger"), PASS)
+        val expected = listOf(MOVE_30_FEET, offHandOption("dagger"), offHandThrow("dagger"), PASS)
 
         // When
         val actual = theRogueAfter(listOf("shortsword", "dagger"), SHORTSWORD_SWUNG).offeredTurn()
@@ -102,7 +108,7 @@ class OffHandOfferTest {
     fun `after a thrown dagger either light weapon may attack off-hand`() {
         // Given
         val thrown = Actor.TurnMark.LightAttack(KnownAction.Id.Thrown(srdItem("dagger")))
-        val expected = listOf(MOVE_30_FEET, offHandOption("dagger"), offHandOption("shortsword"), PASS)
+        val expected = listOf(MOVE_30_FEET, offHandOption("dagger"), offHandThrow("dagger"), offHandOption("shortsword"), PASS)
 
         // When
         val actual = theRogueAfter(listOf("dagger", "shortsword"), thrown).offeredTurn()
@@ -154,7 +160,7 @@ class OffHandOfferTest {
     @Test
     fun `the fighter's second dagger attacks off-hand with nick`() {
         // Given
-        val expected = listOf(SECOND_WIND_OPTION, MOVE_30_FEET, offHandOption("dagger", nick = true), PASS)
+        val expected = listOf(SECOND_WIND_OPTION, MOVE_30_FEET, offHandOption("dagger", nick = true), offHandThrow("dagger", nick = true), PASS)
 
         // When
         val actual = theFighterAfter(listOf("dagger", "dagger"), DAGGER_SWUNG).offeredTurn()
@@ -166,7 +172,7 @@ class OffHandOfferTest {
     @Test
     fun `nick lets the fighter attack off-hand with its bonus action spent`() {
         // Given
-        val expected = listOf(MOVE_30_FEET, offHandOption("dagger", nick = true), PASS)
+        val expected = listOf(MOVE_30_FEET, offHandOption("dagger", nick = true), offHandThrow("dagger", nick = true), PASS)
 
         // When
         val actual = theFighterAfter(listOf("dagger", "dagger"), DAGGER_SWUNG, budget = ACTION_AND_BONUS_ACTION_SPENT).offeredTurn()
