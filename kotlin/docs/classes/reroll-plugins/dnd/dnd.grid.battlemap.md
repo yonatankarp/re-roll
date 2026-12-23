@@ -95,11 +95,14 @@ classDiagram
         +vulnerable: Set#lt;DamageType#gt;
     }
     class `Picture` {
-        <<data>>
         value Id(name: String)
+        +columns: Int
         +corner: Square
+        +crop: Picture.Crop
         +id: Picture.Id
+        +image: String
         +of(image: String, crop: Picture.Crop, columns: Int, rows: Int)$ Picture
+        +rows: Int
     }
     class `Picture.Crop` {
         <<data>>
@@ -138,4 +141,5 @@ classDiagram
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
     `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
+    `Picture` *-- `Picture.Crop` : crop
 ```
