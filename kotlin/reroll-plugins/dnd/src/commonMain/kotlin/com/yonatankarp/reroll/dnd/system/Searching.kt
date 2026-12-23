@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.fog.fogged
 import com.yonatankarp.reroll.dnd.fog.partySight
 import com.yonatankarp.reroll.dnd.grid.ground.Light
+import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.lightAt
 import com.yonatankarp.reroll.dnd.sight.squareOf
@@ -31,21 +32,29 @@ internal fun Actor.maySearch(state: DndState, rulebook: Rulebook): Boolean {
 
 /**
  * [searcher] searches with its action: one Wisdom (Perception) check against the lowest Stealth total among the foes
- * that hid, which finds each of them, in the order of the fight, whose total it reaches, ending its Hide's effects.
- * The check has Disadvantage when any of them stands where the searcher sees only Dim Light, a Lightly Obscured square,
- * or doesn't see at all: one roll looks for them all, so the worst square decides.
+ * that hid and that it may find, which finds each of them, in the order of the fight, whose total it reaches, ending
+ * its Hide's effects. A party searcher finds none on a square it doesn't see, or while Blinded to it: the check relies
+ * on sight. It rolls with Disadvantage when one it may find stands where it sees only Dim Light, a Lightly Obscured
+ * square. A monster searcher may find every hero that hid, and rolls with Disadvantage only when each of them stands
+ * where it sees only Dim Light, or doesn't see at all.
  */
 internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val actor = actors.getValue(searcher)
-    val hidden = actor.hiddenFoes(this)
-    val dc = hidden.minOf { it.second.value }
     val senses = rulebook.sensesOf(actor)
-    // shortcut: a foe on a square the searcher doesn't see is searched for as in Dim Light, with Disadvantage, though a
-    // check that needs sight fails there; upgrade when checks tell sight from hearing.
-    // shortcut: one roll hampers Bright-square foes too, upgrade when per-foe search rolls land.
-    val obscured = hidden.any { (foe, _) -> senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))) != Light.Bright }
+    val seenAs = actor.hiddenFoes(this).map { (foe, stealth) ->
+        Triple(foe, stealth, if (blindedTo(actor, foe, rulebook)) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
+    }
+    val party = actor.side == Actor.Side.Party
+    val sought = if (party) seenAs.filter { it.third != null } else seenAs
+    if (sought.isEmpty()) return emptyList()
+    // shortcut: for the party one roll hampers Bright-square foes too when any is in Dim Light, and for the monsters
+    // a hero in Bright Light lifts the hampering for all; upgrade when per-foe search rolls land.
+    // shortcut: a monster searches for a hero it doesn't see as in Dim Light, with Disadvantage, though a check that
+    // needs sight fails there; upgrade when checks tell sight from hearing.
+    val obscured = if (party) sought.any { it.third != Light.Bright } else sought.all { it.third != Light.Bright }
+    val dc = sought.minOf { it.second.value }
     val rolled = checkedInAFight(actor, DndCheck.OfSkill(Skill.Perception, Dc.of(dc)), rulebook, dice, obscured = obscured)
-    val found = hidden.filter { (_, stealth) -> rolled.total >= stealth.value }.map { (foe, _) ->
+    val found = sought.filter { rolled.total >= it.second.value }.map { (foe, _) ->
         Occurrence.Own(DndEvent.EffectEnded(foe.id, HIDE_SOURCE, null))
     }
     return rolled.events + found
