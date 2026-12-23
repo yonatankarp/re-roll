@@ -150,6 +150,18 @@ classDiagram
         +change: GearChoice.Change
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.Contagion` {
+        <<data>>
+        +disease: ContentId
+        +references: List#lt;ContentId#gt;
+        +save: Disease.Save?
+        +who: DndEffect.Contagion.Who
+    }
+    class `DndEffect.Contagion.Who` {
+        <<enum>>
+        Player
+        Party
+    }
     class `DndEffect.Drink` {
         <<data>>
         +potion: ContentId
@@ -573,6 +585,7 @@ classDiagram
         +rests(state: DndState) List#lt;RestOption#lt;DndEffect#gt;#gt;
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
+        +sceneEntered(state: DndState) List#lt;DndEvent#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
@@ -795,6 +808,11 @@ classDiagram
         ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
     }
+    class `Kept` {
+        <<data>>
+        +exhaustion: Boolean
+        +hp: Boolean
+    }
     class `LevelChoice` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
@@ -977,6 +995,7 @@ classDiagram
         +backgrounds: List#lt;Background#gt;
         +characterClass(id: CharacterClass.Id) CharacterClass?
         +classes: List#lt;CharacterClass#gt;
+        +disease(id: ContentId) Disease?
         ~environment(id: ContentId) Environment
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
@@ -986,7 +1005,7 @@ classDiagram
         ~listed(item: ContentId) Boolean
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;, diseases: Map#lt;ContentId, Disease#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         ~rolled(check: DndCheck) DndCheck.Rolled
         ~scrollSpell(spell: Spell.Id) Spell?
@@ -1502,6 +1521,7 @@ classDiagram
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.ChangeGear`
+    `DndEffect` <|.. `DndEffect.Contagion`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
@@ -1710,6 +1730,7 @@ classDiagram
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
+    `DndEffect.Contagion` *-- `DndEffect.Contagion.Who` : who
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom

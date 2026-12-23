@@ -25,7 +25,7 @@ class StoryPartsNotPlayedTest {
     fun `each effect the rules do not play yet is refused whole`() {
         // Given
         val names = listOf(
-            "castBetween", "changeGear", "coat", "contagion", "pickItemSkill", "replicate", "replicateMenu", "storeSpell",
+            "castBetween", "changeGear", "coat", "pickItemSkill", "replicate", "replicateMenu", "storeSpell",
             "study", "swap",
         )
         val expected = names.map { "dnd5.5e:$it: not written in any way allowed here" }
