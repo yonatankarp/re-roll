@@ -13,3 +13,4 @@
 {"text":"It cost £3.01 in all.","normalised":"It cost 3 pounds and 1 penny in all.","sentences":["It cost £3.01 in all."]}
 {"text":"He paused. ... Then he spoke.","normalised":"He paused. ... Then he spoke.","sentences":["He paused.","... Then he spoke."]}
 {"text":"She waited. … Nothing came.","normalised":"She waited. … Nothing came.","sentences":["She waited.","… Nothing came."]}
+{"text":"The bridge toll is $2.5 a head.","normalised":"The bridge toll is 2 dollars and 50 cents a head.","sentences":["The bridge toll is $2.5 a head."]}

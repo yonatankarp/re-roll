@@ -18,8 +18,8 @@ class KokoroTextTest {
         Case(case["text"] as String, case["normalised"] as String, (case["sentences"] as List<*>).map { s -> s as String })
     }
 
-    // The table's fifteen texts, so a file read short cannot pass.
-    private val casesInTheTable = 15
+    // The table's sixteen texts, so a file read short cannot pass.
+    private val casesInTheTable = 16
 
     @Test
     fun `sentences end where kokoro-js ends them`() {

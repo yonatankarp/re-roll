@@ -102,6 +102,22 @@ class ReadAloudTest {
     }
 
     @Test
+    fun `a sound that runs to the end of its piece still fades out`() {
+        // Given
+        val samples = FloatArray(500) + FloatArray(1000) { 0.5f }
+        val expectedSize = 1000
+        val expectedEnd = 0f
+
+        // When
+        val actual = evenOut(samples, SAMPLE_RATE, pause = 0.0)
+        val actualEnd = actual.last()
+
+        // Then
+        assertEquals(expectedSize, actual.size)
+        assertEquals(expectedEnd, actualEnd)
+    }
+
+    @Test
     fun `each piece goes to the voice port in turn, in the voice asked for, and comes back as one clip`() {
         // Given
         val text = "Dawn breaks over the hills.\n\nThe road is long."
