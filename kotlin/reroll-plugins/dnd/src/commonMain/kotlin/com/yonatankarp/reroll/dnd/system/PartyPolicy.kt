@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * - Offered flight (only the player is), it runs when the foes still standing have more than three times the Hit Points
  *   of its own side still standing.
  * - It picks up a weapon lying within reach, which is free.
- * - With its action left, it walks to a better attack when there is one (see [approach]).
+ * - With its action left, it walks to a better attack when there is one (see [approach]), unless it may revive a dead
+ *   ally where it stands.
  * - Then it takes what the judge weighs worth most among its attacks, spells, potions, scrolls and features, and the
  *   Dodge action: a choice that is free first; otherwise it plans its action and its Bonus Action together, as only one
  *   of them may spend a spell slot: the best action with the best Bonus Action spending none, or the best action
@@ -52,7 +53,9 @@ private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: R
     choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (outlasted(actor, rulebook)) return it }
     choices.firstOrNull { it.kind == ChoiceKind.PickUp }?.let { return it }
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
-    if (move != null && actor.budget.action && approach(actor, rulebook) != null) return move
+    // A dead ally offered a revival is in reach where the caster stands; a walk to a better attack could take it out.
+    val reviving = choices.any { actor.spellChosen(it)?.revival != null }
+    if (move != null && actor.budget.action && !reviving && approach(actor, rulebook) != null) return move
     weighedBest(actor, choices, rulebook)?.let { return it }
     if (move != null && actor.budget.action && stepToward(actor, rulebook) != null) return move
     return choices.last()

@@ -8048,7 +8048,7 @@
                 },
                 {
                     "kind": "dnd5.5e:ordealChanged",
-                    "actor": "player",
+                    "actor": "ally",
                     "penalty": 3
                 },
                 {

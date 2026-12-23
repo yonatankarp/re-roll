@@ -175,6 +175,21 @@ class CuesTest {
     }
 
     @Test
+    fun `hollis revived from the dead is healed to a share of hit points above none`() {
+        // Given
+        val maxHp = THE_ROADSIDE.actors.getValue(ActorId.PLAYER).hp
+        val dead = THE_ROADSIDE.apply(DndEvent.ExhaustedToDeath(ActorId.PLAYER))
+        val expected = true to Cue.Healed(ActorId.PLAYER, 1, "Hollis Brand is revived.", 1f / maxHp)
+
+        // When
+        val healed = cued(DndEvent.Revived(ActorId.PLAYER, 1), dead) as Cue.Healed
+        val actual = (dead.actors.getValue(ActorId.PLAYER).isDead && checkNotNull(healed.health) > 0f) to healed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin knocked prone gains the condition, a goblin dodging gains none`() {
         // Given
         val prone = anEffect("srd52:item/longsword", ActiveEffect.What.Has(Condition.Prone))

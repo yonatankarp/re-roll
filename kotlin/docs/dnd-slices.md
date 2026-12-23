@@ -11156,6 +11156,16 @@ TypeScript change.
   0 failures, 7 skipped (`reroll-plugins:dnd` 5451, dnd-files 1302, dnd-view 412, headless 213); `checkPack` over a
   copy of the books at `origin/main` (3952d158): 48 plugins, every manifest 0 not played, 0 missing, 0 unmapped;
   `test:books`: 580 passed, 0 failed.
+- Integration fixes (validator's FIX): the bot weighs a revival as permanent with a closing window (`SpellWorth.kt`):
+  the ally's round, an average foe's at least, times `1 + 4 / horizon`, twice over in a long fight and up to five
+  times as it may end now, instead of a dying ally's pick-up. A caster offered a revival no longer walks to a better
+  attack first (`PartyPolicy.kt` `chosen`), since the walk could take the dead ally out of reach. A saved fight
+  keeping two deaths for one member is refused as malformed (`StateRecords.kt`), not merged. New tests: the bot
+  revives rather than call down Sacred Flame (`RevivifyTest`, the setup above), an ally behind a wall not offered
+  (with a 30-foot revival, as no square within 5 feet can be behind Total Cover on the grid), a later event on the
+  dead keeping its round (`RevivifyTest`), the ordeal at Initiative (`OrdealTest`), a revived dead fighter's heal
+  cue above none (`CuesTest`), the duplicate death refused (`DamagedFightSaveTest`); `EveryEvent`'s `ordealChanged`
+  sample moved to the rogue (`every-dnd-kind.json` stays additions only). No parity seed moves.
 - Owed: B3 (Raise Dead, Resurrection, Reincarnate between fights) stays blocked, see the report on #312; a death's
   time after its fight (the minute running on); monsters reviving their own; the `ordeal` effect kind (with B3).
 

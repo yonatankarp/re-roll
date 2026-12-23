@@ -87,4 +87,18 @@ class OrdealTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an ordeal takes its penalty off Initiative on top of Exhaustion's`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER, exhaustion = 1).copy(ordeal = 4)
+        val build = checkNotNull(fighter.build)
+        val expected = build.initiative - 2 - 4
+
+        // When
+        val actual = fighter.initiativeBonus(build)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
@@ -12,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,8 +41,16 @@ private fun aDeadAlly(): Actor = anAlly(hp = 0, failures = 3)
  * The cleric's turn in round [now] beside [ally] (or with it on [at]), which died in round [diedIn] (null: it did not
  * die in this fight), the party holding [gold].
  */
-private fun theClericBeside(ally: Actor, diedIn: Int?, now: Int, gold: Coins = Coins.of(30_000), at: Square = Square(6, 5)): DndState {
-    val arena = anArena(aClericOnlyKnowing(REVIVIFY, 5, 30) to Square(5, 5), ally to at, aGoblin() to Square(5, 1))
+private fun theClericBeside(
+    ally: Actor,
+    diedIn: Int?,
+    now: Int,
+    gold: Coins = Coins.of(30_000),
+    at: Square = Square(6, 5),
+    terrain: Terrain = openGround(30, 30),
+    spell: Spell = REVIVIFY,
+): DndState {
+    val arena = anArena(aClericOnlyKnowing(spell, 5, 30) to Square(5, 5), ally to at, aGoblin() to Square(5, 1), terrain = terrain)
     val fight = checkNotNull(arena.combat).let { combat -> diedIn?.let { combat.at(0, it).deathOf(ally.id, true) } ?: combat }
     return DndState(arena.actors.values.toList(), gold, arena.difficulty, fight.at(0, now))
 }
@@ -188,6 +200,50 @@ class RevivifyTest {
 
         // When
         val actual = checkNotNull(fight.apply(DndEvent.ExhaustedToDeath(ALLY)).combat).died
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally behind a wall is not offered, even within the spell's range, one in the open is`() {
+        // Given
+        // No square within 5 feet can be behind Total Cover on this grid, so the spell reaches 30 feet here.
+        val farReaching = Spell(REVIVIFY.id, REVIVIFY.level, 30, REVIVIFY.resolves, material = REVIVIFY.material)
+        val wall = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(7, 4), Square(7, 5), Square(7, 6)))
+        val fights = listOf(wall, openGround(30, 30)).map {
+            theClericBeside(aDeadAlly(), diedIn = 1, now = 2, at = Square(8, 5), terrain = it, spell = farReaching)
+        }
+        val expected = listOf(emptyList(), listOf("$REVIVIFY_KEY|ally"))
+
+        // When
+        val actual = fights.map { fight -> fight.castingOffered(REVIVIFY_KEY).map { it.id.value } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the bot revives the ally dead last round rather than call down sacred flame on the goblin`() {
+        // Given
+        val fight = theClericBeside(aDeadAlly(), diedIn = 1, now = 2)
+        val expected = Option.Id("$REVIVIFY_KEY|ally")
+
+        // When
+        val actual = ARENA_RULES.policy(checkNotNull(ARENA_RULES.nextDecision(fight)), fight, noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead member of the party keeps the round it died in through what happens to it later`() {
+        // Given
+        val dead = theClericBeside(anAlly(hp = 0, failures = 2), diedIn = null, now = 3).apply(DndEvent.ExhaustedToDeath(ALLY))
+        val expected = mapOf(ALLY to 3)
+
+        // When
+        val actual = checkNotNull(dead.inRound(5).apply(DndEvent.ReactionRegained(ALLY)).combat).died
 
         // Then
         assertEquals(expected, actual)

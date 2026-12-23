@@ -136,7 +136,7 @@ internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, r
         .filter(choosableBy(caster, spell, rulebook))
 
 /** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
-private val Spell.revival: Automatic.Revival?
+internal val Spell.revival: Automatic.Revival?
     get() = ((resolves as? Automatic.Gives)?.gift as? Automatic.Revival)
 
 /**

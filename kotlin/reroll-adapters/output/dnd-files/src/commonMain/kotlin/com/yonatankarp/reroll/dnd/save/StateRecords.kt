@@ -101,5 +101,6 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     }),
     recordOrNull("picture") { it.picture() },
     recordOrNull("plan") { it.plan(monster) } ?: FightPlan.NONE,
-    listOrNull("died", Item.record { it.value("actor", ::storedActorId) to it.whole("round") }).orEmpty().toMap(),
+    listOrNull("died", Item.record { it.value("actor", ::storedActorId) to it.whole("round") }).orEmpty()
+        .let { died -> died.toMap().also { require(it.size == died.size) { "A fight keeps a death twice" } } },
 )
