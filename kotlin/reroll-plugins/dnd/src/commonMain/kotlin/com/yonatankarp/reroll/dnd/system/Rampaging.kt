@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * damage to a creature that was already Bloodied before it, on the monster's own turn, with its Bonus Action and a use
  * of its Rampage left, it spends both, moves up to half its Speed (provoking Opportunity Attacks as any walk does) and
  * makes one attack with the attack its Rampage names, at no further cost. Nothing for a character, a monster printing
- * no Rampage, damage that only now Bloodied the target, or a hit that dealt none.
+ * no Rampage, damage that only now Bloodied the target, a hit that dealt none, or a Rampage naming a spell attack while
+ * the monster is barred from spells ([barredFrom]).
  *
  * Where it moves and whom it attacks, by simple rules: of its foes still standing after the hit, the one with the
  * fewest Hit Points that the attack reaches from where it stands or from a square up to half its Speed away, from the
@@ -36,7 +37,7 @@ internal fun DndState.rampaged(
     val rampage = rampaging.takeIf { it.build == null }?.statBlock(rulebook)?.rampage ?: return SystemResult()
     val resource = Actor.Resource.of(rampage.uses.pool.name)
     val ready = combat?.current == attacker && rampaging.budget.bonusAction && !rampaging.isHalted &&
-        rampaging.spent[resource] < rampage.uses.most
+        rampaging.spent[resource] < rampage.uses.most && !rampaging.barredFrom(KnownAction.Id.Printed(rampage.attack), rulebook)
     val alreadyBloodied = struck.hp * 2 <= struck.maxHp(rulebook)
     if (!ready || !alreadyBloodied || dealt.damageTo(target) <= 0) return SystemResult()
     val after = afterOwn(dealt)

@@ -45,7 +45,7 @@ tasks.register<JavaExec>("bot") {
     workingDir = repository
 }
 
-// The bot over the D&D adventures as they ship: ./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests] [--check]".
+// The bot over the D&D adventures as they ship: ./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests] [--check] [--bands=<file>]".
 tasks.register<JavaExec>("dndBot") {
     description = "Plays the shipped D&D adventures with the bot and reports what it found."
     group = "application"

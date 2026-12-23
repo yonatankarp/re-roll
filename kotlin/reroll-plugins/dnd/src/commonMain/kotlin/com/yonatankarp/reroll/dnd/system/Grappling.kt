@@ -57,7 +57,8 @@ private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Mon
 /**
  * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
  * by it until it escapes or the grapple ends, unless the hit killed it, it is immune to being Grappled, it is larger than
- * the action holds, or the action holds it already. The action lets go of any other creature it holds first: one creature per grappling action.
+ * the action holds, or the action holds it already; with it, each condition the action holds it with, but one it is immune
+ * to, ended with the grapple. The action lets go of any other creature it holds first: one creature per grappling action.
  */
 internal fun DndState.grappledOnAHit(
     hitting: Actor,
@@ -78,7 +79,10 @@ internal fun DndState.grappledOnAHit(
     val others = actors.values.filter { other -> other.grapples().any { it.caster == hitting.id && it.source == source } }
     // shortcut: one creature per grappling action (SRD One Grapple per Hand), upgrade when parts are counted.
     val letGo = others.map { DndEvent.EffectEnded(it.id, source, hitting.id) }
-    return (letGo + DndEvent.EffectAdded(target, effect)).map { Occurrence.Own(it) }
+    // Each condition held with it shares the grapple's source, so whatever ends the grapple ends it too.
+    val tied = grapple.whileHeld.filterNot { held.immuneTo(it, rulebook) }
+        .map { DndEvent.EffectAdded(target, effect.copy(what = ActiveEffect.What.Has(it))) }
+    return (letGo + DndEvent.EffectAdded(target, effect) + tied).map { Occurrence.Own(it) }
 }
 
 /** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
@@ -125,7 +129,7 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
  */
 internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val target = actors.getValue(held)
-    val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
     val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
     val forced = listOfNotNull(save.rolled) + extendedBy(grappler, held)
     val holds = !save.saved && !target.immuneTo(Condition.Grappled, rulebook)
@@ -146,7 +150,7 @@ internal fun DndState.shoved(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val target = actors.getValue(shoved)
-    val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
     val forced = listOfNotNull(save.rolled) + extendedBy(shover, shoved)
     if (save.saved) return forced.map { Occurrence.Own(it) }
     val result = when (how) {

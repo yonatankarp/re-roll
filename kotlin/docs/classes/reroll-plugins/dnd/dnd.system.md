@@ -43,6 +43,7 @@ classDiagram
     }
     class `AttackRolled` {
         +edge: Edge
+        +held: D20Test.Again
         +report: DndEvent.RollReported
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
@@ -134,8 +135,15 @@ classDiagram
     }
     class `D20Test` {
         <<data>>
+        +added: Int
+        +kept: D20Face?
         +natural: D20Face
         +total: Int
+    }
+    class `D20Test.Again` {
+        <<data>>
+        +added: Int
+        +kept: D20Face?
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -366,7 +374,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.CompanionsSpend` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.ConcentrationSave` {
         <<data>>
@@ -407,6 +416,7 @@ classDiagram
     class `DndFrame.FinishRest` {
         <<data>>
         +rest: Rest
+        +start: RestStart
     }
     class `DndFrame.FinishTurn` {
         <<data object>>
@@ -426,7 +436,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.GearWhileResting` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.GiveCommand` {
         <<data>>
@@ -488,7 +499,9 @@ classDiagram
     class `DndFrame.Reroll` {
         <<data>>
         +action: KnownAction.Id
+        +added: Int
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +opportunity: Boolean
         +provokedFrom: Square?
@@ -508,10 +521,12 @@ classDiagram
         +step: Int
     }
     class `DndFrame.ShortRestStep` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.SpendHitDie` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.StartSheet` {
         <<data>>
@@ -620,6 +635,7 @@ classDiagram
         TooHeavy
         GrappledElsewhere
         Hampered
+        InHarmfulLight
         Frightened
         TargetInTheDark
         AttackerBlinded
@@ -655,6 +671,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.Hampered` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.InHarmfulLight` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.LongRange` {
@@ -841,8 +860,10 @@ classDiagram
         +KEEP: Option$
         +REROLL: Option$
         +action: KnownAction.Id
+        +added: Int
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
@@ -1201,6 +1222,7 @@ classDiagram
         +gear: Boolean
         +offered: List#lt;Offering#lt;ShortRestChoice.Next#gt;#gt;
         +options: List#lt;Option#gt;
+        +start: RestStart
     }
     class `ShortRestChoice.Next` {
         <<sealed interface>>
@@ -1627,6 +1649,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.Frightened`
     `EdgeRule` <|-- `EdgeRule.GrappledElsewhere`
     `EdgeRule` <|-- `EdgeRule.Hampered`
+    `EdgeRule` <|-- `EdgeRule.InHarmfulLight`
     `EdgeRule` <|-- `EdgeRule.LongRange`
     `EdgeRule` <|-- `EdgeRule.Opened`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
@@ -1731,6 +1754,7 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered

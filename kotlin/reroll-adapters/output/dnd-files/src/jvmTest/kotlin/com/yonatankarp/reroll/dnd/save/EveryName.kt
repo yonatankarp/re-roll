@@ -81,7 +81,7 @@ val EVERY_FRAME_OF_EVERY_NAME: List<DndFrame> =
 
 /** A Short Rest offering every hit die, and a turn offering to strike a foe looking every way it can be hurt. */
 val EVERY_RESUME_OF_EVERY_NAME: List<DndResume> =
-    CharacterClass.HitDie.entries.map { die -> ShortRestChoice(die, gear = false) } +
+    CharacterClass.HitDie.entries.map { die -> ShortRestChoice(die, gear = false, A_REST_START) } +
         TurnOf(
             ActorId.PLAYER,
             Wounds.entries.map { wounds ->

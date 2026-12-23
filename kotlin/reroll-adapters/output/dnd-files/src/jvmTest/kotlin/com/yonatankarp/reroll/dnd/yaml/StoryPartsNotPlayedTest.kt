@@ -19,7 +19,7 @@ private const val MAP = "{ image: assets/m.webp, imageWidth: 800, imageHeight: 6
 // A part of a story the rules know of and cannot play at all, or with a piece whose absence would change a roll, a
 // total or what is seen, is refused at the place of what is not played, so the adventure does not open until the rules
 // play it. A piece that only takes away something apart, as a lair's actions, or that changes a roll only through what
-// is told where it is written, as what a check acts on or a fight in sunlight, is told at its place, and it opens.
+// is told where it is written, as what a check acts on, is told at its place, and it opens. A fight in sunlight plays.
 class StoryPartsNotPlayedTest {
     @Test
     fun `each effect the rules do not play yet is refused whole`() {
@@ -143,9 +143,9 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in sunlight is told and opens`() {
+    fun `an encounter in sunlight tells nothing and opens`() {
         // Given
-        val expected = listOf("encounters.yaml 0.sunlight: sunlight")
+        val expected = emptyList<String>()
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").toldNotPlayed()
@@ -167,14 +167,14 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in sunlight fields its monsters with no map or loot`() {
+    fun `an encounter in sunlight fields its monsters in sunlight with no map or loot`() {
         // Given
         val goblinWarrior = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
-        val expected = listOf(listOf(Encounter.Id("e"), listOf(DndEncounter.Fielded(goblinWarrior, 1)), null, null))
+        val expected = listOf(listOf(Encounter.Id("e"), listOf(DndEncounter.Fielded(goblinWarrior, 1)), null, null, true))
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").parts().encounters
-            .map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
+            .map { listOf(it.id, it.fielded, it.battlemap, it.loot, it.sunlight) }
 
         // Then
         assertEquals(expected, actual)

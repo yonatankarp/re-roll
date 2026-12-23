@@ -66,7 +66,7 @@ val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
     DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("dagger"), Coins.of(200), bought = true, stowed = true),
     DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("mace"), Coins.of(250), bought = false, stowed = false),
     DndEvent.ItemUsed(PLAYER, srdItem("potion-of-healing")),
-    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent(mapOf(Actor.Resource.of("channel-divinity") to 1))),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent(mapOf(Actor.Resource.of("channel-divinity") to 1)), 6, 0),
     DndEvent.RestFinished(Rest.Short, 1),
     DndEvent.SurpriseSet(Actor.Side.Party),
     DndEvent.GoldSpent(Coins.of(5)),
@@ -140,7 +140,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
- * Rest a disease hampered, a fight begun among objects, attacks on them, and one damaged and destroyed.
+ * Rest a disease hampered, a fight begun under a plan keeping monsters out, a fight begun among objects, attacks on
+ * them, and one damaged and destroyed.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -157,13 +158,17 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.DiseaseCaught(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 1)),
     DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
     DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
-    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, 0, 0, keepHp = true, keepExhaustion = true),
     DndEvent.RollReported(
         PLAYER, D20Face.of(11), 15,
         DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),
     ),
     DndEvent.RollReported(
         PLAYER, D20Face.of(6), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.WithTool(srdItem("gaming-set"), null)),
+    ),
+    DndEvent.CombatStarted(
+        THE_REARGUARD, listOf(THE_GOBLIN_WARRIOR), listOf(THE_GOBLIN, PLAYER, THE_ROGUE), THE_PLACEMENT, THE_GROUND,
+        SOMEWHERE_TO_FLEE, THE_LOOT, PartyShare.of(1.5), THE_PICTURE, THE_PLAN,
     ),
     DndEvent.CombatStarted(
         THE_REARGUARD, emptyList(), listOf(PLAYER), THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE, null, null, null,

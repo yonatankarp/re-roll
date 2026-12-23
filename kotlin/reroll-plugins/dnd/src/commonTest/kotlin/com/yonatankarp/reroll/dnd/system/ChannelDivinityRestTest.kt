@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 /** What the level 2 cleric pregen still has spent once [rest] ends, having spent [spent] before it. */
 private fun spentAfter(rest: Rest, spent: Actor.Spent): Actor.Spent {
     val resting = aRunAs(SRD_CLERIC).withPlayer { it.copy(spent = spent, build = clericPregen(2).built()) }
-    return resting.running(DndFrame.FinishRest(rest)).events.filterIsInstance<Occurrence.Own<DndEvent>>()
+    return resting.running(DndFrame.FinishRest(rest, resting.restStart())).events.filterIsInstance<Occurrence.Own<DndEvent>>()
         .map { it.event }.filterIsInstance<DndEvent.Rested>().single().spent
 }
 

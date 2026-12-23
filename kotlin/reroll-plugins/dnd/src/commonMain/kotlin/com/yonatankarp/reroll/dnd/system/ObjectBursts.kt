@@ -25,7 +25,7 @@ internal fun DndState.burstOf(thing: MapObject, rulebook: Rulebook, dice: Dice):
     val rolled = burst.damage.roll(dice, times = 1)
     var now = this
     return caughtIn(thing, burst).flatMap { (creature, cover) ->
-        val thrown = now.actors.getValue(creature.id).rollSave(burst.save, burst.dc, rulebook, dice, cover)
+        val thrown = now.actors.getValue(creature.id).rollSave(burst.save, burst.dc, now, rulebook, dice, cover)
         val taken = when {
             !thrown.saved -> rolled
             burst.half -> halved(rolled)

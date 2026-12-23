@@ -57,7 +57,7 @@ class RestPreviewTest {
     fun `a long rest's preview is where the rest itself leaves the party`() {
         // Given
         val party = aHurtParty()
-        val expected = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).restPreview(Rest.Short, SRD_RULEBOOK)
+        val expected = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).restPreview(Rest.Short, SRD_RULEBOOK)
 
         // When
         val actual = party.restPreview(Rest.Long, SRD_RULEBOOK)

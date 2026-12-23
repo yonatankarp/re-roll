@@ -7,10 +7,12 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -116,7 +118,7 @@ sealed interface DndFrame : SystemFrame {
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
      * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
      * damage [type] picked for it, an [opportunity] attack still the Opportunity Attack [target] provoked from
-     * [provokedFrom].
+     * [provokedFrom], keeping the higher of its two d20s ([kept], null for one die) and what its effects' dice [added].
      */
     data class Reroll(
         val attacker: ActorId,
@@ -128,6 +130,8 @@ sealed interface DndFrame : SystemFrame {
         val type: DamageType? = null,
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
+        val kept: D20Face? = null,
+        val added: Int = 0,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */
@@ -357,19 +361,19 @@ sealed interface DndFrame : SystemFrame {
     data object LeaveShop : DndFrame
 
     /** The player's character rests an hour, spending Hit Dice to heal while it chooses to, or changing its gear. */
-    data object ShortRestStep : DndFrame
+    data class ShortRestStep(val start: RestStart) : DndFrame
 
     /** The player's character spends its next Hit Die to heal. */
-    data object SpendHitDie : DndFrame
+    data class SpendHitDie(val start: RestStart) : DndFrame
 
     /** The player's character changes its gear while resting, then goes on resting. */
-    data object GearWhileResting : DndFrame
+    data class GearWhileResting(val start: RestStart) : DndFrame
 
     /** The party's other members spend their Hit Dice until healed, and the Short Rest ends. */
-    data object CompanionsSpend : DndFrame
+    data class CompanionsSpend(val start: RestStart) : DndFrame
 
-    /** The party's [rest] ends, and gives back what it gives. */
-    data class FinishRest(val rest: Rest) : DndFrame
+    /** The party's [rest], begun as [start] has it, ends, and gives back what it gives. */
+    data class FinishRest(val rest: Rest, val start: RestStart) : DndFrame
 
     /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
     data object AdvanceParty : DndFrame

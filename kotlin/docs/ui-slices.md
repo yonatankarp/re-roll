@@ -3949,8 +3949,9 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, and S4, on `claude/ui-284c`. None adds or changes a `shown` type, `SystemView`
-or `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
+track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, and S0 and S3, on
+`claude/ui-284s`. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
+`Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
@@ -4026,6 +4027,86 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   attack on the party hidden, a foe stepping into sight hidden, a step's x and y swapped, a foe defeated not down, a
   death save or a check not rolled, an attack unnamed, a creature that hid gaining Invisible. All 24 killed.
 - **Goldens**: none move.
+- **S0, the seam** (owner-approved, Q1 A): `SystemView.combat(pending, state)` takes the place of `combat(state)`, so
+  the fight's view is given the decision waited on, as `card`, `shop` and `creation` are; none unless a system draws
+  it. `BoundSession.combat` asks it. No `shown` or `Session` member changes; d6 compiles unchanged. With one member
+  there is nothing for a view that delegates to another (`by`) to forget to override. `SessionDrawnTest` checks that a
+  view drawing the decision's first option on a square reaches `Session.combat` (`Pointing`).
+- **S3, acting on the board** (`board/Aims.kt`, `Spots.kt`, `TurnHead.kt`, `DndView.combat(pending, state)`): each
+  fighter's `aimedAt` is the options aimed at it, in the order offered, an exhaustive `when` over the turn's choices
+  (a spell or feature at one creature on it, at many or an area on the one asked, Help and Grapple on whom they name);
+  those aimed at no one in particular are on the hero's own token. Walking is answered on the board's squares, casting
+  or turning back from picking targets or aiming in the picking bar, so neither is on a token,
+  and Study stays in the list, as on the old board. A foe with nothing aimed at it says why (`whyNot`): out of reach
+  while the turn can strike at or study another foe, else "You have no attack left this turn."; a party member and a
+  fight with nothing asked say nothing. `endTurn` is the turn's Pass. While asked where to walk, each square is a spot
+  answering it, said as the list says it, costing its feet. While aiming an area the board has no spots, so a click on
+  a foe or a dropped token casts nothing: the board takes a square as aimed only with the squares the area lands on,
+  which wait on R1, so until then an area is aimed from the list.
+  Picking targets fills `picking` ("1 of 3 chosen", Cast once it can be cast, Back) and each fighter's `chosen`; an
+  area aimed shows "Choose where it lands" and Back. `turn.marks` (Action, Bonus action, Reaction, each spent or not)
+  shows while the hero is asked about its own turn: the turn, a walk, targets or an area. A scene's decision is
+  answered in its list alone. So, until R1, the hero attacks and casts at a creature from its token; after Move is
+  pressed in the list, a click, a second tap or dropping the hero's token on a square walks there. The turn itself
+  offers no squares and no Move on a token, and an area is aimed from the list.
+- **Left empty until R1, each with a `shortcut:` comment**: the turn's own squares (Move, then the square), a walk's
+  share of the turn's movement (`spends`) and the Opportunity Attack in its cost, the squares to aim an area at and
+  those it lands on (`area`), `turn.movement`, and, as before, reach, cover, `risky` and `fog.seen`. A covered foe shows its plain Armor
+  Class until then (Q3 A).
+- **Token art** (owner): an adventure's own art index draws a monster in place of a rules plugin's. content-yaml's
+  `tokens()` lets the last plugin to load name a monster, the adventure loading after the rules it requires; in one
+  index the first entry still keeps it.
+- **Compared live** (`RecordedFightTest`): the decision's fields are no longer set aside, so the five boards compared
+  before compare them too, and five more from seed u8a's first turn: asked where to move (`combat-moving`), walked to
+  7,4 (`combat-walked`), one and three Magic Missile darts at the chief (`combat-picking`, `combat-picked`), and Sleep
+  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`): `turn.movement`, a spot's `spends` and `area`, and
+  the spots of a decision not answered on squares, the turn's walks and an area's squares. A live check holds that
+  while Sleep is aimed nothing on the board answers but Back on the hero's token. `RecordedFightAwaitedTest`'s S0/S3
+  test runs.
+- **Tests**: `AimsTest` (12), `SpotsTest` (11) and `TurnHeadTest` (4) in `dnd-view`; `TokensTest`'s precedence row
+  flipped.
+- **Mutation pass** (27 planted defects, with a control, counted by the slice's own tests in `dnd-view`, the use cases,
+  content-yaml and `RecordedFightTest`): Study on a token, an attack, a spell at one or Help on the one taking it,
+  staying, taking a dart back or turning back from aiming on no token, a reaction's options on none, the turn ended by
+  its first choice, every foe out of reach, a party member or a fight with nothing asked saying why not, striking at the
+  party counted, a walk's cost without "ft", a square said by its answer, never ready to cast, darts counted once a
+  creature or a creature chosen once at most, an area costing feet, the first square to walk to left out, an action
+  spent shown unspent, no turn head while walking or one for a reaction, the session asking without the decision, the
+  new member not falling back on the old, the first plugin or an index's last entry drawing a token. All 27 killed.
+  After the validator's round the area's spots and `combat(state)` went, and with them the mutants of an area costing
+  feet and of the fallback; the one planted since, an area's squares answering on the board again, is killed.
+- **Goldens**: none move.
+
+### U10d in detail: Rested and Level up! (#284)
+
+The cards shown after a rest and after a level-up (owner's A1b, A2a, A3a, A4a; mocks `u-rested*`, `u-levelup*`). Each
+is the built `MomentCard`, above the choices, until the next answer.
+
+- **Seam, all additive**: `SystemView.moment(said, state)`, a card from what the last answer told, defaulting to
+  none; `Session.card` gives it where `SystemView.card` gives none (no new `Session` member). `Card` gains `aside` (the
+  rest's hours), `members` (`Card.Member`: name, heading, figure, gain, note, mark) and `fanfare`, made by `Card.of`;
+  `Card.Icon` gains `ShortRest` and `LongRest`. The old `Card(title, icon, lines, footer)` is unchanged.
+- **D&D** (`dnd-view` `card/Moments.kt`): a level gained wins over a rest in the same answer. "Level up!" (a fanfare
+  where the answer awarded the level) has a row per `CharacterAdvanced`: "Ash reaches level 2" (the class's level), then the class, the Hit Point maximum,
+  the features the level added (class and subclass alike, from the build before and after), what was picked
+  (companions' picks are the policy's, A3a), and each level of spell slot gained, with the class's mark. A rest's
+  card is "Short rest" or "Long rest" with its hours from `RestFinished`, a row per `Rested`: Hit Points now and of the
+  maximum, what a Long Rest healed as "+N" in the colour of success, a Short Rest's Hit Dice left, and what came back
+  (Hit Dice, spell slots, each feature's uses, by name). The player's row is first. `OwnLines` is not touched: the
+  card needs no journal line.
+- **Left out, with `shortcut:`**: a Short Rest's "+N HP, N Hit Die spent" (A1b) waits on `Rested` carrying each
+  member's Hit Points and Hit Dice spent at the rest's start (rules change); `Sting.LevelUp` plays the ending's CC0
+  jingle until a `level-up.ogg` is fetched with the owner's yes and credited. The level-up pick mock
+  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
+  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
+  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
+  heard once.
+- **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
+  heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
+  as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
+  whatever the motion setting; the coins now ring only for a card of money.
+- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
+  and its party.
 
 ### S10. What the UI owes for rests and the camp's gear
 
