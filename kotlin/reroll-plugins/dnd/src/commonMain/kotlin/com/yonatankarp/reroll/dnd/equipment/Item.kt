@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.equipment
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * [weight] in pounds, who may attune to it ([attunementBy]), as its file writes it, and whether a tool is one of the
  * Artisan's Tools ([artisan]) are kept to be read, and play nothing yet; each null or false where none is written.
  * One that needs attunement [attunedBy] some creatures only gives its benefits to them; null when anyone may attune.
+ * A tool's [toolAbility] is the ability a check made with it uses; null for anything else.
  */
 class Item(
     val name: String,
@@ -28,6 +30,7 @@ class Item(
     val attunementBy: String? = null,
     val artisan: Boolean = false,
     val attunedBy: AttunedBy? = null,
+    val toolAbility: Ability? = null,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
@@ -40,7 +43,7 @@ class Item(
 
     /** This item holding [spell], which reading it casts. */
     fun holding(spell: Spell): Item =
-        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy)
+        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility)
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
     fun bonusTo(to: Bonus.To): Int = bonuses.filter { it.to == to }.sumOf { it.amount }

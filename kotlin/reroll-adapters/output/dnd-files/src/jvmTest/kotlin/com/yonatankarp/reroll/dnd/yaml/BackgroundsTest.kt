@@ -4,11 +4,12 @@ import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.SAGE
 import com.yonatankarp.reroll.dnd.character.SOLDIER
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A background is read as the rules are tested with it: its abilities, skills and feat; its tool is kept by name.
+// A background is read as the rules are tested with it: its abilities, skills and feat; its tool is kept by id, and one written as a name, as a kind to choose, is told.
 class BackgroundsTest {
     private val file = "backgrounds/b.yaml"
 
@@ -28,12 +29,27 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a backgrounds tool is kept by its name`() {
+    fun `a backgrounds tool is kept by its id`() {
         // Given
-        val expected = "Gaming Set"
+        val expected = ContentId.parse("srd52:item/gaming-set")
 
         // When
         val actual = shipped<BackgroundEntry>("srd52:background/soldier").tool
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a backgrounds tool written as a kind to choose is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("tool", "tool"))
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], tool: Choose one kind of Gaming Set }",
+        ).notPlayed
 
         // Then
         assertEquals(expected, actual)
