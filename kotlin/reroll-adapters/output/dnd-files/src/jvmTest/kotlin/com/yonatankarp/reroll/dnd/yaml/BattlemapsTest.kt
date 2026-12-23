@@ -163,14 +163,18 @@ class BattlemapsTest {
     }
 
     @Test
-    fun `a light off the map, or one shedding less than no feet, is refused`() {
+    fun `a light off the map's columns or its rows, or one shedding less than no feet, is refused`() {
         // Given
-        val expected = listOf("0.battlemap.lights.1.dim: must be at least 0", "0.battlemap.lights.0: not written in any way allowed here")
+        val expected = listOf(
+            "0.battlemap.lights.1.dim: must be at least 0",
+            "0.battlemap.lights.0: not written in any way allowed here",
+            "0.battlemap.lights.1: not written in any way allowed here",
+        )
 
         // When
         val actual = listOf(
             onTheMap(aMap("lights" to "[{ at: [1, 1], bright: 5, dim: 5 }, { at: [1, 1], bright: 5, dim: -5 }]")),
-            onTheMap(aMap("lights" to "[{ at: [4, 0], bright: 5, dim: 5 }]")),
+            onTheMap(aMap("lights" to "[{ at: [4, 0], bright: 5, dim: 5 }, { at: [0, 3], bright: 5, dim: 5 }]")),
         ).flatMap { it.told() }
 
         // Then

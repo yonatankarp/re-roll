@@ -73,7 +73,7 @@ class FixedLightsTest {
         val expected = listOf("BDDDBBB")
 
         // When
-        val actual = aMapLitBy(map, '1' to (0 to 15), '2' to (10 to 0))
+        val actual = aMapLitBy(map, '1' to (0 to 20), '2' to (10 to 0))
 
         // Then
         assertEquals(expected, actual)
@@ -119,12 +119,14 @@ class FixedLightsTest {
     }
 
     @Test
-    fun `a light that sheds less than no feet of light is refused`() {
+    fun `a light that sheds less than no feet of bright light, or of dim light, is refused`() {
         // Given
-        val expected = "A light sheds no feet of light or more"
+        val expected = List(2) { "A light sheds no feet of light or more" }
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { LightSource(Square(0, 0), -5, 0) }.message
+        val actual = listOf(Square(0, 0) to (-5 to 0), Square(0, 0) to (0 to -5)).map { (at, feet) ->
+            assertFailsWith<IllegalArgumentException> { LightSource(at, feet.first, feet.second) }.message
+        }
 
         // Then
         assertEquals(expected, actual)
