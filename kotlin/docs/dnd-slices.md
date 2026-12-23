@@ -11932,6 +11932,26 @@ none). Common practice for when monsters target objects is in the report for the
   them; and a burst written wrong is a flaw that refuses the file, so keeping the object changes nothing played.
   Full check (`check --continue`): exit 0, 12081 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
 
+## #356 S3d: companions break the objects that matter
+
+- **Played.** A companion is offered `TurnChoice.Smash` as the player is, but only on the objects a foe still in the
+  fight and standing flees or surrenders once destroyed (`objectives`); the player is still offered every object. The
+  party's policy (companions, and the player's suggested answer) takes the first attack offered at an objective, after
+  standing up, flight and picking up a weapon, and before walking to a better attack, but only when it is offered no
+  attack at a foe, so none is within its reach or range. Nothing else changes in the policy; a plain object is never
+  picked.
+- **Shortcuts.** The first attack offered, not the one that would do most; a party member never walks to an objective
+  to attack it.
+- **Tests.** `PartyObjectivesTest` (a goblin beside the companion is attacked, not the crate; with no foe in reach the
+  crate the goblin surrenders over is, and one it flees over; a crate nothing gives up over never, the companion going
+  after the goblin; a fallen goblin's crate no longer; a companion offered only the objective crate),
+  `ObjectOfferedTest` (a companion offered no crate nothing gives up over).
+- **Checks.** Mutation: 11 mutants and a control (clean); all 11 killed, 1 after a test added for the survivor (the
+  player's suggested answer passing over a plain object listed first). Full check (`check --continue`): exit 0, 12088
+  tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves: `SmartPlayParityTest` passes unchanged,
+  and `dndBot --args="200 --check"` over the shipped plugins is ok in all six bands (goblin ambush 0.0%, 1.0% and 4.0%
+  defeats; haunted house 0.0% each).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
