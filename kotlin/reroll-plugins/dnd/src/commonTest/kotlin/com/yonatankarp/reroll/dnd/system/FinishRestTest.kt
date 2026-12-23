@@ -34,13 +34,13 @@ class FinishRestTest {
     fun `a short rest gives nothing back to the living and its hour passes`() {
         // Given
         val expected = listOf(
-            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Short, 12, SPENT)),
-            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Short, 12, hitDiceSpent(1))),
+            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Short, 12, SPENT, 0, 0)),
+            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Short, 12, hitDiceSpent(1), 0, 0)),
             Occurrence.Own(DndEvent.RestFinished(Rest.Short, 1)),
         )
 
         // When
-        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Short)).events
+        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Short, aWearyParty().restStart())).events
 
         // Then
         assertEquals(expected, actual)
@@ -50,15 +50,15 @@ class FinishRestTest {
     fun `a long rest gives back hit dice and slots, a human's heroic inspiration, and eight hours pass`() {
         // Given
         val expected = listOf(
-            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)))),
-            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Long, 12, Actor.Spent.Nothing)),
+            Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)), 9, 0)),
+            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Long, 12, Actor.Spent.Nothing, 12, 0)),
             Occurrence.Own(DndEvent.InspirationGranted(PLAYER)),
             Occurrence.Own(DndEvent.InspirationGranted(ALLY)),
             Occurrence.Own(DndEvent.RestFinished(Rest.Long, 8)),
         )
 
         // When
-        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Long)).events
+        val actual = aWearyParty().running(DndFrame.FinishRest(Rest.Long, aWearyParty().restStart())).events
 
         // Then
         assertEquals(expected, actual)
@@ -77,7 +77,7 @@ class FinishRestTest {
         val expected = listOf(player, ally, party.actors.getValue(ActorId("dead")), party.actors.getValue(GOBLIN))
 
         // When
-        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).actors.values.toList()
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).actors.values.toList()
 
         // Then
         assertEquals(expected, actual)
@@ -90,7 +90,7 @@ class FinishRestTest {
         val expected = Actor.Exhaustion.of(0)
 
         // When
-        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).player.exhaustion
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).player.exhaustion
 
         // Then
         assertEquals(expected, actual)
@@ -103,7 +103,7 @@ class FinishRestTest {
         val expected = 8
 
         // When
-        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).sinceLongRest
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).sinceLongRest
 
         // Then
         assertEquals(expected, actual)
