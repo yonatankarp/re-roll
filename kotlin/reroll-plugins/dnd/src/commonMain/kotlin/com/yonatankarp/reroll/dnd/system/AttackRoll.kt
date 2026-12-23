@@ -31,7 +31,7 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * d20, the attack's bonus, what effects on the attacker add to its attack rolls (rolled after the d20), and 2 less for
  * each level of Exhaustion; it hits at the target's Armor Class with its cover added. A natural 1 misses, and a d20 the
  * attacker lands Critical Hits on (a natural 20 for most) hits as one; so does any hit from within 5 feet on a target that is
- * Paralyzed or Unconscious.
+ * Paralyzed or Unconscious. An attack that can't crit lands none.
  */
 internal fun DndState.attackRoll(
     attacker: ActorId,
@@ -63,15 +63,15 @@ internal fun DndState.attackRoll(
     val edge = EdgeRule.exact(roll)
     val (natural, total) = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice)
     val armorClass = aimed.armorClass(rulebook) + coverAgainst(attacking, aimed).acBonus
-    val critical = natural >= attacking.criticalFrom
+    val critical = attack.canCrit && natural >= attacking.criticalFrom
     val hits = critical || (natural != D20Face.ONE && total >= armorClass)
     val outcome = if (hits) {
-        AttackOutcome.Hit(critical || CertainCritical.exact(roll))
+        AttackOutcome.Hit(critical || (attack.canCrit && CertainCritical.exact(roll)))
     } else {
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
-    val spent = attacking.nextAttackSpent() + aimed.openingsSpent() + attacking.givenAway()
+    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
     return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }
 

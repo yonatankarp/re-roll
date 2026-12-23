@@ -4,11 +4,13 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
 import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A tiefling fighter of the infernal legacy, Wisdom 16 and Charisma 12: the Fire Bolt its legacy gives, and the ability it
-// casts it with.
+// casts it with. A tiefling wizard, Intelligence 16 and Charisma 12, casts its legacy's spell with the Charisma chosen for
+// it and its wizard spells with Intelligence: save DC 11 against 13 at proficiency +2.
 class InfernalLegacyTest {
     private fun anInfernalFighter(vararg answers: CharacterBuild.Answer) = Character(
         buildOf(
@@ -53,6 +55,39 @@ class InfernalLegacyTest {
 
         // When
         val actual = tiefling.spellAbility
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun anInfernalWizard() = Character(
+        buildOf(
+            abilityScores(intelligence = 16, charisma = 12),
+            levels = listOf(level(WIZARD, lineage(INFERNAL_LEGACY), spellAbility(Charisma), spells(RAY_OF_FROST))),
+            species = TIEFLING,
+        ).built(),
+        emptyList(),
+    )
+
+    @Test
+    fun `a wizard's legacy spell has the save DC of the Charisma chosen for it, not its Intelligence`() {
+        // Given
+        val expected = 11
+
+        // When
+        val actual = anInfernalWizard().spellSaveDcFor(FIRE_BOLT.id)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard's own spell keeps the save DC of its Intelligence`() {
+        // Given
+        val expected = 13
+
+        // When
+        val actual = anInfernalWizard().spellSaveDcFor(RAY_OF_FROST.id)
 
         // Then
         assertEquals(expected, actual)

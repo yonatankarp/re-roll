@@ -229,12 +229,27 @@ sealed interface DndEvent : SystemEvent {
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /**
-     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp]
-     * and takes away its Temporary Hit Points, its Death Saving Throws and a level of Exhaustion.
+     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp],
+     * unless a disease has it [keepHp], and takes away its Temporary Hit Points, its Death Saving Throws and a level of
+     * Exhaustion, unless a disease has it [keepExhaustion].
      */
-    data class Rested(override val actor: ActorId, val rest: Rest, val maxHp: Int, val spent: Actor.Spent) : ToActor {
+    data class Rested(
+        override val actor: ActorId,
+        val rest: Rest,
+        val maxHp: Int,
+        val spent: Actor.Spent,
+        val keepHp: Boolean = false,
+        val keepExhaustion: Boolean = false,
+    ) : ToActor {
         init {
             require(maxHp >= 1) { "A creature has 1 or more Hit Points at most, not $maxHp" }
+        }
+    }
+
+    /** [hours] passed outside a fight, as the party went on to another scene: what lingers runs down by them. */
+    data class TimePassed(val hours: Int) : DndEvent {
+        init {
+            require(hours >= 1) { "Time passes an hour or more, not $hours" }
         }
     }
 
@@ -319,6 +334,18 @@ sealed interface DndEvent : SystemEvent {
 
     /** The story granted the [actor] the character [option], as a supernatural gift. */
     data class OptionGranted(override val actor: ActorId, val option: ContentId) : ToActor
+
+    /** The [actor] could not even try a check made with [tool], as it carries no such tool. */
+    data class ToolMissing(override val actor: ActorId, val tool: ContentId) : ToActor
+
+    /** The [actor] caught a disease, as [infection] has it. */
+    data class DiseaseCaught(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** A disease the [actor] has came a Long Rest nearer to its symptoms, or was fought, and is now as [infection] has it. */
+    data class DiseaseChanged(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** The [actor] is cured of [disease], and what its symptoms left on it ends. */
+    data class DiseaseCured(override val actor: ActorId, val disease: ContentId) : ToActor
 
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor

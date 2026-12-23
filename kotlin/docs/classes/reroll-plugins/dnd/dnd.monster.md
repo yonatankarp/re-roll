@@ -13,10 +13,12 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
-        +creatureType: Monster.CreatureType?
+        +creatureType: CreatureType?
         +damageResponse: DamageResponse
         +immuneTo(condition: Condition) Boolean
+        +immuneToExhaustion: Boolean
         +initiative: Int
+        +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +size: Size?
@@ -48,24 +50,6 @@ classDiagram
         +most: Int
         +pool: Pool
     }
-    class `Monster.CreatureType` {
-        <<enum>>
-        Aberration
-        Beast
-        Celestial
-        Construct
-        Dragon
-        Elemental
-        Fey
-        Fiend
-        Giant
-        Humanoid
-        Monstrosity
-        Ooze
-        Plant
-        Undead
-        +studiedWith: Skill
-    }
     class `Monster.Movement` {
         <<enum>>
         Fly
@@ -81,13 +65,19 @@ classDiagram
         +attackWithTheAction: Boolean
         +name: String
     }
+    class `Rampage` {
+        <<data>>
+        +attack: Int
+        +uses: Monster.Action.Uses.PerDay
+    }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
-    `Monster` *-- `Monster.CreatureType` : creatureType
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` --> `Rampage` : rampage
+    `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

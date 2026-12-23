@@ -5,8 +5,8 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block's condition immunities are read from its passives, one condition each; one held only while the monster
-// is Bloodied is told and left out.
+// A stat block's condition immunities are read from its passives, one condition each, and its immunity to Exhaustion;
+// one held only while the monster is Bloodied is told and left out.
 class MonsterConditionImmunityTest {
     @Test
     fun `each condition immunity a stat block prints is read and tells nothing`() {
@@ -47,6 +47,20 @@ class MonsterConditionImmunityTest {
 
         // When
         val actual = toldOfAMonsterWith("passives: [{ kind: conditionImmunity, condition: exhaustion }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `immunity to exhaustion is read and tells nothing while a stat block without it is not immune`() {
+        // Given
+        val expected = listOf(true to emptyList<NotPlayedYet>(), false to emptyList())
+
+        // When
+        val actual = listOf("passives: [{ kind: noExhaustion }]", "passives: []").map { passives ->
+            aMonsterWith(passives).let { it.monster.immuneToExhaustion to it.notPlayed }
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 /** Each folder of [UNPLAYED_FOLDERS] with the kind its entries' ids carry (`tables` holds `table`). */
 internal val UNPLAYED_KINDS: Map<String, String> = mapOf(
     "tables" to "table", "lookups" to "lookup", "bastions" to "bastion", "traps" to "trap", "hazards" to "hazard",
-    "curses" to "curse", "diseases" to "disease", "poisons" to "poison", "budgets" to "budget",
+    "curses" to "curse", "poisons" to "poison", "budgets" to "budget",
     "monster-families" to "monster-family", "lairs" to "lair", "downtime-activities" to "downtime-activity",
     "lifestyles" to "lifestyle",
     "services" to "service", "renown-tracks" to "renown-track", "group-patrons" to "group-patron",

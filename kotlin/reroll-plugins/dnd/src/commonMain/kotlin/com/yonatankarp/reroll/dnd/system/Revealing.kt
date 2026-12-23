@@ -78,9 +78,9 @@ private val DndEvent.startsAFight: Boolean
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.Moved, is DndEvent.SquaresSeen,
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed,
-        is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
+        is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
         is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
-        DndEvent.CombatEnded, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
+        DndEvent.CombatEnded, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
         -> false
     }
 
@@ -96,9 +96,9 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.CombatStarted,
         is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded,
-        is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
+        is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
         is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded,
-        is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
+        is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
         -> null
     }

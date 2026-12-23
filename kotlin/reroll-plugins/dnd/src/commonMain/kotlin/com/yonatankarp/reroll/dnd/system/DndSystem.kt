@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -62,7 +63,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * A check of a scene is made by the player's character, which must have been chosen; one against a dungeon feature
-     * is the check the feature asks.
+     * is the check the feature asks. A check made with a tool the character does not carry fails outright, with no roll
+     * and nothing for the story to make of the failure, since it could not even be tried: it only says the tool is missing.
      */
     override fun decideCheck(
         asked: DndCheck,
@@ -71,7 +73,11 @@ class DndSystem(private val rulebook: Rulebook) :
     ): CheckResult<DndEvent, DndFrame, DndResume> {
         val player = checkNotNull(state.actors[ActorId.PLAYER]) { "There is no player in the run" }
         checkNotNull(player.build) { "The player has no character yet" }
-        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice)
+        val tool = rulebook.toolFor(asked)
+        if (tool != null && player.inventory.items.none { rulebook.sameTool(it, tool) }) {
+            return CheckResult(FAILURE, listOf(Occurrence.Own(DndEvent.ToolMissing(player.id, tool))))
+        }
+        val rolled = player.rollCheck(rulebook.rolled(asked), state, rulebook, dice, tool = tool)
         if (rolled.report.success) return CheckResult(SUCCESS, rolled.events)
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
@@ -163,7 +169,7 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.GearWhileResting ->
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
         DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
+        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, state, rulebook, dice))
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -184,6 +190,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
+        is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
@@ -193,6 +200,14 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
+
+    // Going on to another scene takes about an hour, which runs down what lingers for hours.
+    override fun sceneEntered(state: DndState): List<DndEvent> =
+        if (state.actors.values.any { actor -> actor.effects.any { it.lingers is ActiveEffect.Lingers.Hours } }) {
+            listOf(DndEvent.TimePassed(1))
+        } else {
+            emptyList()
+        }
 
     /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
     override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)

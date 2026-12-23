@@ -36,6 +36,7 @@
   type: gear
   category: adventuring
   costCp: 5000
+  # shortcut: attack-replacement: it takes the whole action, not one attack of the Attack action (weaker).
   activation:
     cost:
       - action
@@ -56,17 +57,8 @@
         - amount:
             dice: 1d4
           type: fire
-      onFail:
-        - kind: modifier
-          duration:
-            minutes: 1
-          modifier:
-            kind: lingeringDamage
-            when: turnStart
-            damage:
-              - amount:
-                  dice: 1d4
-                type: fire
+      # shortcut: burning: the Burning hazard is left out, as nothing plays its action to put the fire out (weaker).
+      onFail: []
       onSuccess: []
   text: When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist’s Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see “Rules Glossary”).
 - id: srd52:item/alchemist-s-supplies

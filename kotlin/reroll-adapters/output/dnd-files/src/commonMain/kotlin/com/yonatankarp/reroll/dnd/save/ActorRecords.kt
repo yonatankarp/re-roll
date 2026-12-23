@@ -6,9 +6,9 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
 /**
@@ -42,6 +42,8 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "name" to actor.name?.stored,
         // Written only once a story granted it something, so a save from before granting played reads the same.
         "granted" to texts(actor.granted).takeIf { actor.granted.isNotEmpty() },
+        // Written only once it caught a disease, so a save from before diseases played reads the same.
+        "diseases" to objects(actor.diseases) { it.stored }.takeIf { actor.diseases.isNotEmpty() },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -64,6 +66,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("attuned", Item.value(::item)).orEmpty(),
         fields.valueOrNull("name", ::name),
         fields.listOrNull("granted", Item.value(ContentId::parse)).orEmpty(),
+        fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
     )
 
     /** A name [text] gives, which is never blank. */
@@ -72,12 +75,29 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     /** The item [text] names, which the rulebook must hold: the rules name each item a creature carries. */
     fun item(text: String): ContentId? = ContentId.parse(text)?.takeIf { rulebook.item(it) != null }
 
+    /** The disease [text] names, which the rulebook must hold: the rules name each disease a creature caught. */
+    fun disease(text: String): ContentId? = ContentId.parse(text)?.takeIf { rulebook.disease(it) != null }
+
     /** The pregen [text] names, which the rulebook must hold. */
     fun pregen(text: String): Pregen.Id? =
         ContentId.parse(text)?.let(Pregen::Id)?.takeIf { id -> rulebook.pregens.any { it.id == id } }
 }
 
 internal fun side(name: String): Actor.Side? = named(Actor.Side.entries, name)
+
+/** A disease caught, as a save holds it: the disease, the Long Rests to its onset and the saves made against it. */
+internal val Actor.Infection.stored: Stored.Record
+    get() = fieldsOf(
+        "disease" to disease.toString().stored,
+        "onset" to onset.stored,
+        "saved" to saved.stored,
+        "failed" to failed.stored,
+        "streak" to streak.stored,
+    )
+
+/** A disease caught, the disease it names read by [disease]. */
+internal fun Fields.infection(disease: (String) -> ContentId?): Actor.Infection =
+    Actor.Infection(value("disease", disease), whole("onset"), whole("saved"), whole("failed"), whole("streak"))
 
 /** What is spent is written as how many of each resource, under its name. */
 internal val Actor.Spent.stored: Stored.Record

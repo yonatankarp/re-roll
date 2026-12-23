@@ -1,7 +1,6 @@
-package com.yonatankarp.reroll.dnd.monster
+package com.yonatankarp.reroll.dnd.creature.type
 
 import com.yonatankarp.reroll.dnd.ability.Skill
-import com.yonatankarp.reroll.dnd.monster.Monster.CreatureType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

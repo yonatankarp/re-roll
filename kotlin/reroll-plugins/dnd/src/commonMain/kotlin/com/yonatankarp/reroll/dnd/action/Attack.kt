@@ -4,9 +4,10 @@ import com.yonatankarp.reroll.dnd.damage.Damage
 
 /**
  * An attack roll: its bonus to hit, the damage a hit deals, each part with its type, and how far it reaches. A stat
- * block prints all three; a character's comes from its weapon or spell.
+ * block prints all three; a character's comes from its weapon or spell. Unless it [canCrit], it never lands a Critical
+ * Hit, as a stat block's automatic hit played as a roll.
  */
-class Attack(val bonus: Int, damage: List<Damage>, val range: Range) {
+class Attack(val bonus: Int, damage: List<Damage>, val range: Range, val canCrit: Boolean = true) {
     val damage: List<Damage> = damage.toList()
 
     init {
@@ -14,7 +15,7 @@ class Attack(val bonus: Int, damage: List<Damage>, val range: Range) {
     }
 
     /** The same attack dealing [damage] in place of its own. */
-    fun dealing(damage: List<Damage>): Attack = Attack(bonus, damage, range)
+    fun dealing(damage: List<Damage>): Attack = Attack(bonus, damage, range, canCrit)
 
     /**
      * How far an attack reaches: out to [feet], and with a long range past [normal] feet, where it has Disadvantage.

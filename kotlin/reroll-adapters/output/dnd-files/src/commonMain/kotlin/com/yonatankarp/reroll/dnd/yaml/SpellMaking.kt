@@ -77,12 +77,16 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         is Aim.CubeAt -> aim.feet
         is Aim.ChosenInCube -> aim.feet
     }
+    val types = (cast.aim as? Aim.Creatures)?.types.orEmpty()
+    // A spell attack reaches the foes its attack does, whatever their type, so a limit to some types is told.
+    val typed = types.isEmpty() || resolves !is Spell.Resolution.Attack
+    if (!typed) tellAt("activation.targeting.creatureTypes", "creatureTypes")
     val seen = when (val aim = cast.aim) {
         is Aim.Creatures -> aim.seen
         is Aim.Area -> aim.seen
         Aim.Itself, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
     }
-    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held, seen) else null
+    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
