@@ -20,8 +20,9 @@ internal class AreaAim(val square: Square, caught: List<Actor>, val score: Int) 
 }
 
 /**
- * Where [caster] can aim [spell]'s [area], with whom it would catch there among those its side knows of, the best for
- * the caster first and the first of equals first; none for a caster with no square. A sphere is aimed at any square
+ * Where [caster] can aim [spell]'s [area], with whom it would catch there ([caughtBy], so never one behind Total Cover
+ * from the square aimed at) among those its side knows of, the best for the caster first and the first of equals
+ * first; none for a caster with no square. A sphere is aimed at any square
  * on the map within the spell's range (row by row), catching every creature in it, the caster too, scored as a cube
  * from the caster is; a sphere of the caster's choice catches foes alone (those the caster sees, for a spell of seen
  * creatures), each counting 1 (a foe caught is always one
@@ -35,25 +36,15 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
     val origin = combat.placement.positions[caster.id] ?: return emptyList()
     val known = knownBy(caster.side, rulebook)
     val grid = combat.placement.grid
-    val aims = when (area) {
-        is Spell.Resolution.Save.Sphere -> if (area.chosen) {
-            val foes = everyoneIn().filter { it.side != caster.side }.filter(known).filter(choosableBy(caster, spell, rulebook))
-            squaresWithin(spell.range, origin).map { square -> foes.filter { covers(area, square, it) }.let { AreaAim(square, it, it.size) } }
-        } else {
-            val everyone = everyoneIn().filter(known)
-            squaresWithin(spell.range, origin).map { square -> everyone.filter { covers(area, square, it) }.let { AreaAim(square, it, scoreOf(caster, it)) } }
-        }
-        is Spell.Resolution.Save.Cube -> {
-            val everyone = everyoneIn().filter(known)
-            Direction.entries.filter { origin.x + it.dx in 0 until grid.width && origin.y + it.dy in 0 until grid.height }
-                .map { Square(origin.x + it.dx, origin.y + it.dy) }
-                .map { square -> everyone.filter { covers(area, origin, square, it) }.let { AreaAim(square, it, scoreOf(caster, it)) } }
-        }
-        is Spell.Resolution.Save.RoughCube -> {
-            val others = everyoneIn().filter { it.id != caster.id }.filter(known)
-            squaresWithin(spell.range, origin)
-                .map { square -> others.filter { covers(area, square, it) }.let { AreaAim(square, it, scoreOf(caster, it)) } }
-        }
+    val squares = when (area) {
+        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.RoughCube -> squaresWithin(spell.range, origin)
+        is Spell.Resolution.Save.Cube -> Direction.entries.filter { origin.x + it.dx in 0 until grid.width && origin.y + it.dy in 0 until grid.height }
+            .map { Square(origin.x + it.dx, origin.y + it.dy) }
+    }
+    // Scored on whom the area would catch there ([caughtBy]), so the aim never weighs a creature the cast spares.
+    val aims = squares.map { square ->
+        val caught = caughtBy(caster, spell, area, square, rulebook).filter(known)
+        AreaAim(square, caught, if (area is Spell.Resolution.Save.Sphere && area.chosen) caught.size else scoreOf(caster, caught))
     }
     return aims.sortedByDescending { it.score }
 }

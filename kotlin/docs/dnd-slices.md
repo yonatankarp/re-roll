@@ -11377,7 +11377,10 @@ origin keeps a creature out
   (srd52 Sleep, "each creature of your choice") it stays the foes of the caster's choice, through data. A sphere of every
   creature limited by `seen` is told. `caughtBy` catches every living creature in a sphere of every creature, the caster
   too, and leaves out any creature behind Total Cover from the point aimed at, for both kinds of sphere. `aimsFor`
-  scores a sphere of every creature as a cube: each foe 1, each of the caster's side (the caster included) 2 against.
+  scores each square on exactly whom `caughtBy` would catch there (those its side knows of), so the aim never weighs a
+  creature walled off from the point; before, every shape's aim, cubes included, counted creatures behind Total Cover
+  that the cast then spared (validator's find: goblins behind a wall made a companion burst at itself). A sphere of
+  every creature is scored as a cube: each foe 1, each of the caster's side (the caster included) 2 against.
   The companions' and bot's aim (`aimPolicy`) takes only an aim that scores above 0, and the party policy
   (`aimedForNothing`) never takes an area spell whose best aim scores 0 or less; the player is still offered every
   square in range.
@@ -11388,14 +11391,18 @@ origin keeps a creature out
 - **Tests.** `FireballAreaTest` (a friend caught is hurt, the caster caught, a friend walled off spared, aim order,
   every square offered to the player, the rules turning back or catching a friend with three goblins, the party policy
   not casting it); `SpellCastTest` (a sphere without `choice`, shipped Fireball and Sleep, a line and an emanation told,
-  a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
+  a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared; a goblin in a wider made-up Sleep's sphere walled off from the
+  square aimed at is spared, as Sleep's own 5 feet leaves no room for a wall); `FireballAreaTest` (goblins walled off
+  from every point in range: the rules turn back). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
   `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
   through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
   sheet, since it plays now.
 - **Circle of Death's pearl.** Its 500 GP pearl is not consumed, and #343's gate (`hasMaterialFor`) asks for the
   worth of every costly component, kept or consumed: a party wizard is offered it only while the party's gold covers
   500 GP (`CircleOfDeathMaterialTest`; the shipped reading in `SpellCastTest`).
-- **Mutation pass.** 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
+- **Mutation pass.** After the validator's fix, 8 more on the shared catch and the aim (each shape's wall check,
+  the chosen and every-creature spheres apart, the known filter, the score, the squares) plus a control (clean): all 8
+  killed. Before it, 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
   `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
 - **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
   spell, and no area the party cast before (Sleep, Thunderwave, Entangle) is aimed or scored differently there.

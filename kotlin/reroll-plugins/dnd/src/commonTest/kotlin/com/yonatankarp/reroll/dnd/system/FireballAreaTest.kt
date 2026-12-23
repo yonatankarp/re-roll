@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.FIREBALL
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -43,6 +44,21 @@ private val fireballingBuild = buildOf(
         level(WIZARD, spells(ACID_ARROW)),
         level(WIZARD, increase(Strength to 2)),
         level(WIZARD, spells(FIREBALL)),
+    ),
+).built()
+
+/** Fireball made up with a range of 10 feet, so every point it can burst at lies north of a wall on row 8. */
+private val SHORT_FIREBALL = Spell(FIREBALL.id, FIREBALL.level, 10, FIREBALL.resolves)
+
+/** The wizard pregen's build at level 5, knowing the short Fireball from its fifth level. */
+private val shortFireballingBuild = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(
+        wizardFirstLevelKnowing(listOf(THUNDERWAVE)),
+        level(WIZARD, expertise(Arcana)),
+        level(WIZARD, spells(ACID_ARROW)),
+        level(WIZARD, increase(Strength to 2)),
+        level(WIZARD, spells(SHORT_FIREBALL)),
     ),
 ).built()
 
@@ -181,6 +197,25 @@ class FireballAreaTest {
         // Given
         val fight = theCompanionWizardAmong(aGoblin() to Square(6, 5))
         val expected = Option.Id("10,1")
+
+        // When
+        val actual = fight.aimedByTheRules()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `goblins walled off from every point in range never make the rules burn the wizard`() {
+        // Given: a wall the width of the map on row 8, five goblins behind it within 20 feet of points in range
+        val walls = List(30) { ".".repeat(30) }.marked('#', *Array(30) { Square(it, 8) })
+        val fight = theCompanionAmong(
+            aCompanion(pregen = SRD_WIZARD, build = shortFireballingBuild),
+            aGoblin(goblinNumbered(1)) to Square(4, 9), aGoblin(goblinNumbered(2)) to Square(5, 9), aGoblin(goblinNumbered(3)) to Square(6, 9),
+            aGoblin(goblinNumbered(4)) to Square(5, 10), aGoblin(goblinNumbered(5)) to Square(5, 11),
+            terrain = terrainOf(walls),
+        )
+        val expected = Option.Id("back")
 
         // When
         val actual = fight.aimedByTheRules()
