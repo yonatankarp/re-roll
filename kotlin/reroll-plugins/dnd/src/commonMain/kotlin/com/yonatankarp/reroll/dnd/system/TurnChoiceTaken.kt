@@ -25,7 +25,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
         events = state.actors.getValue(frame.actor).let {
-            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) + it.deathSaving(dice, rulebook, advantage = frame.luck == Luck.Spent)
+            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) + it.deathSaving(dice, rulebook, advantage = it.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
         },
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
@@ -65,7 +65,10 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     )
     is TurnChoice.BreakFree -> SystemResult(
         events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
-            state.brokeFree(frame.actor, frame.choice, rulebook, dice, lucky = frame.luck == Luck.Spent),
+            state.brokeFree(
+                frame.actor, frame.choice, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.Stabilise -> SystemResult(
@@ -84,7 +87,10 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     )
     is TurnChoice.Escape -> SystemResult(
         events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
-            state.escaped(frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice, lucky = frame.luck == Luck.Spent),
+            state.escaped(
+                frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.OffHand -> {

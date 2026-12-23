@@ -161,4 +161,32 @@ class LuckyChecksTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a point chosen to escape after the last was spent pays the action and rolls one d20`() {
+        // Given
+        val fight = theWizardHeld(aLuckyWizard(spent = 3))
+        val expected = listOf(THE_ACTION_SPENT) to listOf(3)
+
+        // When
+        val events = TACTIC_RULES.runFrame(escaping(PLAYER, Luck.Spent), fight, ScriptedDice(listOf(3))).events
+        val actual = events.filter { it == THE_ACTION_SPENT || it == luckSpentBy(PLAYER) } to naturalsOf(events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a point chosen to break free after the last was spent rolls one d20`() {
+        // Given
+        val fight = theWizardHeld(aLuckyWizard(spent = 3))
+        val breakingFree = DndFrame.TakeAction(PLAYER, TurnChoice.BreakFree(GOBLIN, ActiveEffect.Source.of("test:plants"), Skill.Athletics, Dc.of(13)))
+        val expected = listOf(3)
+
+        // When
+        val actual = naturalsOf(TACTIC_RULES.runFrame(breakingFree.lucked(Luck.Spent), fight, ScriptedDice(listOf(3))).events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

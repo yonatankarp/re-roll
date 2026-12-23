@@ -12544,7 +12544,8 @@ new roll standing even if better for the attacker, a crit rolled again included
   the `reroll` effect kind was told.
 - **Data.** `ActivationFile` reads an activation whose trigger is `rolled {rolls: [attack], by: foe, when: hit}` (with
   `seen` or not, nothing else), costing `[reaction, {resource: <pool>}]` and resolving to `[{kind: reroll}]`, as
-  `UsedFeature.RollsAgain(pool, seen)`; `FeatureFile` makes it `Passive.RollAgain(spends, seen)`. Any other cost is
+  `UsedFeature.RollsAgain(pool, seen)`, a trigger with no `seen` needing sight since the validation fixes (below);
+  `FeatureFile` makes it `Passive.RollAgain(spends, seen)`. Any other cost is
   told at `cost` (or at its own part), any other resolution at `resolution`; `reroll` with `advantage` or `straight`
   true, or `tempHp`, is told at that key.
 - **Rule as built.** `attackRolled`'s hit offers, after any Shield (`wardFor`), `rollAgainFor`: a foe's hit, not a
@@ -12628,6 +12629,34 @@ Saving Throw is a saving throw and so a D20 Test, and Lucky is spent on it while
   asked though it has Advantage already or its bearer is Incapacitated, the first target's choice carried to the next,
   a trigger not written `before`) were killed in round 2 by new tests, as were the two on breaking free added then.
 - **Parity.** No seed moved (nothing shipped has Lucky).
+
+## #310 validation fixes: reactions and luck checked when they play
+
+The validator's FIX on #375. A save is read before its state is known, so a step it holds may not fit the fight it is
+played in. Each case below now plays as weaker than it was written, never stronger, and never throws.
+
+- **The reactor is the one the trigger names.** A `React` at a hit plays only by the creature hit, and one at damage
+  only by the creature damaged. Otherwise the hit or the damage is let pass. Before this, an ally's Shield could turn a
+  hit on the player, and an undamaged ally could cast Hellish Rebuke.
+- **Damage is dealt.** A strike back is offered (`reactionOffered`) and cast (`reacted`) only for damage of 1 or more.
+  The frame reader refuses a `damaged` trigger whose `amount` is under 1, and a `savesAgainst` whose `rolled` holds a
+  negative amount, as `Malformed`.
+- **A Luck Point spent needs a point left.** `spendsLuck`: a step marked `Luck.Spent` spends a point and rolls with
+  Advantage only where its creature has a point left for that test. Otherwise it plays as `Declined`: one d20, nothing
+  spent. This covers a point chosen after the last was spent, a creature without Lucky (a goblin as a save spell's
+  first target), and a `LuckOffer` answered with Spend once no point is left. `luckSpent` no longer throws.
+- **Second Chance needs sight unless it says not.** A `rolled ... when: hit` trigger with no `seen` key reads as
+  needing sight, the weaker reading, until the books write the key; `seen: false` still lets an unseen foe be made to
+  roll again.
+- **Saves that no longer fit are let pass.** `savedInTurn`: a caster not in the fight, a spell it does not know, one
+  that makes no save, or one that deals no damage on a failed save makes no target save, and what an earlier failure
+  released still happens. A target not in the fight makes no save of its own, and the next one saves.
+- **Tests.** `ReactionTakenCheckedTest` (a row: Shield by an ally the hit is not on), `StrikeBackCheckedTest` (3),
+  `LuckLetPassTest` (4), `LuckyChecksTest` (+2: escaping and breaking free), `SavesAgainstLetPassTest` (5), `FeatureRollAgainTest` (11, one changed, one new),
+  `DamagedReactionSaveTest` (4).
+- **Mutation** (`m10`): 19 mutants, at least one for each fix, each run alone after a control. Round 1 killed all 17
+  planted. Two more, the check to escape and the check to break free going back to the bare mark, survived and were
+  killed by `LuckyChecksTest`'s two new tests.
 
 ## Tools
 
