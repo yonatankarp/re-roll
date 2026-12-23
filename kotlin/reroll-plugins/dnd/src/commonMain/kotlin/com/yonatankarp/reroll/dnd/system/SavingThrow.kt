@@ -62,7 +62,7 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     } else {
         statBlock(rulebook).saveModifier(ability)
     }
-    return bonus - exhaustion.d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
+    return bonus - d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }
 
 // Whether a passive of [this] creature's own gives Advantage on a save of [ability], as Danger Sense does Dexterity.

@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * it add to its saves, rolled after the d20. A third failure that does not revive it defeats it.
  */
 internal fun Actor.deathSaving(state: DndState, dice: Dice, rulebook: Rulebook): List<Occurrence<DndEvent>> {
-    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - exhaustion.d20Penalty + state.auraBonus(this, rulebook)
+    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - d20Penalty + state.auraBonus(this, rulebook)
     val (natural, total) = rollD20Test(Edge.None, bonus, RollBonus.Roll.SavingThrows, dice)
     val failures = when (val outcome = DeathSave.of(natural, total)) {
         DeathSave.Revived, DeathSave.Success -> 0

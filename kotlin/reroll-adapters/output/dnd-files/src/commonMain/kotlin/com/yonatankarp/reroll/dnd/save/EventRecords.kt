@@ -48,6 +48,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ConditionRemoved -> kinded("conditionRemoved", event.actor, "condition" to event.condition.name.stored)
         is DndEvent.ExhaustionChanged -> kinded("exhaustionChanged", event.actor, "levels" to event.levels.stored)
         is DndEvent.ExhaustedToDeath -> kinded("exhaustedToDeath", event.actor)
+        is DndEvent.OrdealChanged -> kinded("ordealChanged", event.actor, "penalty" to event.penalty.stored)
+        is DndEvent.Revived -> kinded("revived", event.actor, "hp" to event.hp.stored)
         is DndEvent.HitPointsLowered -> kinded("hitPointsLowered", event.actor, "hp" to event.hp.stored)
         is DndEvent.EffectRanOut -> kinded("effectRanOut", event.actor, "effect" to event.effect.stored)
         is DndEvent.EffectNarrowed -> kinded("effectNarrowed", event.actor, "effect" to event.effect.stored)
@@ -203,6 +205,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "exhaustionChanged" to { fields -> DndEvent.ExhaustionChanged(fields.actor(), fields.whole("levels")) },
         "exhaustedToDeath" to { fields -> DndEvent.ExhaustedToDeath(fields.actor()) },
+        "ordealChanged" to { fields -> DndEvent.OrdealChanged(fields.actor(), fields.whole("penalty")) },
+        "revived" to { fields -> DndEvent.Revived(fields.actor(), fields.whole("hp")) },
         "hitPointsLowered" to { fields -> DndEvent.HitPointsLowered(fields.actor(), fields.whole("hp")) },
         "effectRanOut" to { fields -> DndEvent.EffectRanOut(fields.actor(), fields.record("effect") { it.activeEffect() }) },
         "effectNarrowed" to { fields -> DndEvent.EffectNarrowed(fields.actor(), fields.record("effect") { it.activeEffect() }) },
