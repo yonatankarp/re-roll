@@ -12416,7 +12416,11 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
   survived, all 24 killed (by `StoryConditionTest`, `StoryConditionReadTest`, `DndSavedAsJsonTest` and
   `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
   mutant rerun killed.
-- **Checks.** CHECKS_LINE
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1719 files) on the merge with
+  main 703e42ce: exit 0, 12246 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass
+  unchanged: no seed moves, as no shipped adventure writes `dnd5.5e:condition`. `npm run test:books`: 580 passed,
+  0 failed. Check-pack over a `cp -c -R` copy of the books at e4673d53 (= origin/main): exit 0, 0 issues; no book
+  writes the effect yet (S4 is the books session's).
 
 ## Tools
 
