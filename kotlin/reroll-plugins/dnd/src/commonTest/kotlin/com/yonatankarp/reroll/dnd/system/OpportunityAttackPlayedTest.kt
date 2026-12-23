@@ -26,7 +26,7 @@ private fun reaction(of: ActorId) = DndEvent.BudgetSpent(of, Actor.Budget.Part.R
 private fun slashed(roll: Int, total: Int, hit: Boolean) =
     reported(GOBLIN, SCIMITAR, roll, total, PLAYER, 19, if (hit) A_HIT else A_MISS)
 
-private val THE_GOBLINS_ATTACK = DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER)
+private val THE_GOBLINS_ATTACK = DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5))
 private val ITS_HIT = DndFrame.ApplyHit(GOBLIN, SCIMITAR, PLAYER, critical = false, edge = Edge.None)
 private val FLED = DndFrame.TakeAction(PLAYER, TurnChoice.Flee(1))
 
@@ -166,7 +166,7 @@ class OpportunityAttackPlayedTest {
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
             ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
+            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
             ran(
                 DndFrame.ApplyHit(PLAYER, MACE, GOBLIN, critical = false, edge = Edge.None),
                 DndEvent.Damaged(GOBLIN, 4, critical = false, massive = false, type = DamageType.Bludgeoning),
@@ -190,7 +190,7 @@ class OpportunityAttackPlayedTest {
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
             ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
+            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
             FrameRun(
                 DndFrame.ApplyHit(PLAYER, MACE, GOBLIN, critical = false, edge = Edge.None),
                 listOf(
@@ -224,7 +224,7 @@ class OpportunityAttackPlayedTest {
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
             ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), listOf(reported(PLAYER, LONGSWORD, 2, 7, GOBLIN, 15, A_MISS))),
+            FrameRun(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, LONGSWORD, 2, 7, GOBLIN, 15, A_MISS))),
         ) to "dnd5.5e:inspiration:player"
 
         // When

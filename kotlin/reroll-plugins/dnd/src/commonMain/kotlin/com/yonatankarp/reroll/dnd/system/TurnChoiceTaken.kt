@@ -91,7 +91,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         val attacks = state.provokedByFleeing(state.actors.getValue(frame.actor), rulebook)
         SystemResult(
             events = attacks.map { reactionSpent(it) },
-            next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, frame.actor)) } +
+            next = attacks.map { Next.Run(state.rollOf(it, frame.actor)) } +
                 Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
         )
     }
