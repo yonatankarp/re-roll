@@ -50,6 +50,7 @@ classDiagram
     class `Spell.Material` {
         <<data>>
         +consumes: Coins
+        +items: Set#lt;ContentId#gt;
         +worth: Coins
     }
     class `Spell.Resolution` {

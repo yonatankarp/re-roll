@@ -10841,11 +10841,25 @@ components (a weapon the caster is proficient with, worth 1+ CP).
   symbol at 499 CP, amulet dropped from bless, the pregen's symbol dropped, bless at 50 GP). 24 killed at once; three
   survived (an unpriced named item counted at the worth, a spell with no material paying 1 CP, the first named item used
   up instead of the one carried) and are killed by the three tests added for them (rerun with a control).
-- Parity: PARITY_LINE
-- Recorded views: `RecordedMomentsTest`'s ways-in view now shows the cleric pregen's gear with ", Holy Symbol" after
-  it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having carried
-  none. The view and plugin test fixtures (`SRD_CLERIC`) are unchanged, so `ShownFightChoicesTest` and
-  `PickChoicesTest` don't move.
+- Parity: `SmartPlayParityTest` loses seed 186 on normal (125 to 124); story and hard don't move; 26, 130 and 147
+  (and 7, 184) don't come back. Traced against main before #343 (96ff3500) with a scratch copy of the test printing
+  each run's lines: on 26, 130 and 147 the cleric pregen casts Bless on its first turn again, at the same targets
+  and dice as recorded. What still differs is the pregen's gear itself: the treasure decision's id counts what the
+  hero carries (`dnd5.5e:found:$carried`, 7 now 8), and the merchant's sell list holds the Holy Symbol, so the bot's
+  draws there change (130). On 26 and 147 that id is the only line that differs. 186 (the cleric pregen on normal)
+  loses the same way: its `found` ids are one higher and its shop lists one more item. 7 is a ready cleric, who
+  carries no Holy Symbol (below), and 184 stays gained on hard. The recorded runs' cleric carried none, so no cleric
+  run that finds treasure can match them while the pregen carries the symbol the SRD's Cleric and Acolyte list.
+  `DndBlackBoxPartsTest` unchanged.
+- Fixtures and pins: the plugin test fixtures follow srd52, as #343 made them: `SRD_CLERIC` carries
+  `holy-symbol`, `SrdItems.catalogue` prices it at 5 GP, and the fixture `BLESS` names the four symbols. So Bless is
+  offered on the cleric's first turn at 0 GP again: `ShownFightChoicesTest` gets its Bless choice back and
+  `PickChoicesTest` drops the 5 GP #343 gave the party (both as before #343). `ShippedRulebookTest` and `PregensTest`
+  compare the shipped pregens with the fixtures, so they hold the symbol too. The golden saves are untouched:
+  `EveryEvent.kt` writes the cleric's `CharacterChosen` with the four items the goldens hold
+  (`CLERIC_GEAR_AS_SAVED`). `RecordedMomentsTest`'s ways-in view shows the cleric pregen's gear with ", Holy Symbol"
+  after it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having
+  carried none.
 - Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
   a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
   dnd-view or ui-compose code changes.

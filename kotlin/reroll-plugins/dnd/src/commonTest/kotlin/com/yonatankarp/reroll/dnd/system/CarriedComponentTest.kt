@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
@@ -22,7 +21,7 @@ import kotlin.test.assertEquals
 // Wounds stands in, given components of 5 GP that a symbol of 5 GP is (kept, as Bless's Holy Symbol) or a gem of 300 GP
 // (consumed). The cleric stands on 5,5, its ally of 4 Hit Points on 6,5, a goblin warrior on 5,4.
 
-private val SYMBOL = srdItem("holy-symbol")
+private val SYMBOL = requireNotNull(ContentId.parse("test:item/symbol"))
 private val GEM = requireNotNull(ContentId.parse("test:item/gem"))
 private val PAINTED = requireNotNull(ContentId.parse("test:item/painted-symbol"))
 private val TRINKET = requireNotNull(ContentId.parse("test:item/trinket"))

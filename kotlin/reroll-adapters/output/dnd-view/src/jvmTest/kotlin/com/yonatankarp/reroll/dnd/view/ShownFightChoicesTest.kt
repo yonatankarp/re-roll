@@ -87,6 +87,11 @@ class ShownFightChoicesTest {
                 "Level 1 spells",
                 listOf(
                     choice(
+                        "spell:srd52:spell/bless|pick",
+                        "Bless: choose up to 3 targets",
+                        "No roll needed.\n\nEach slot level above 1 adds 1 target.\n\n${text("srd52:spell/bless")}",
+                    ),
+                    choice(
                         "spell:srd52:spell/cure-wounds|player",
                         "Cure Wounds: Dara Wynn (10 HP)",
                         "No roll needed.\n\nEach slot level above 1 adds 2d8 healing.\n\n${text("srd52:spell/cure-wounds")}",
