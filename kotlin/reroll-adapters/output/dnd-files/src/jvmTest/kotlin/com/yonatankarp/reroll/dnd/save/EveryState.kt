@@ -117,7 +117,8 @@ val A_DISEASE = Disease(
  * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
- * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured.
+ * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
+ * player's hit left on the cleric, until the end of the player's next turn.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -171,6 +172,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.ofDisease(A_DISEASE.id), ActorId.PLAYER, ActiveEffect.What.Has(Condition.Blinded),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.UntilCured,
+) + ActiveEffect(
+    ActiveEffect.Source.of("mastery:vex"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Vexed),
+    ActiveEffect.Lasts.UntilCastersNextTurnEnds,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */

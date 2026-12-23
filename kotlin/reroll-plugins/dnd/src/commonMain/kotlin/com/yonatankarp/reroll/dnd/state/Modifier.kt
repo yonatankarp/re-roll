@@ -37,6 +37,14 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 
+    /**
+     * The next attack roll the effect's caster makes against it has Advantage, and ends the effect, as Vex leaves; other
+     * attackers gain nothing.
+     */
+    data object Vexed : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** Its next attack roll has Disadvantage, and ends the effect. */
     data object DisadvantageOnItsNextAttack : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING

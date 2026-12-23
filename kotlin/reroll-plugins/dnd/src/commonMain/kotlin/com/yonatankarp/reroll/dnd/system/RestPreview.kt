@@ -30,7 +30,7 @@ data class RestStanding(
 fun DndState.restPreview(rest: Rest, rulebook: Rulebook): List<RestStanding> {
     val rested = when (rest) {
         Rest.Short -> this
-        Rest.Long -> restFinished(rest, this, rulebook).fold(this) { state, occurrence ->
+        Rest.Long -> restFinished(rest, restStart(), this, rulebook).fold(this) { state, occurrence ->
             when (occurrence) {
                 is Occurrence.Own -> state.apply(occurrence.event)
                 is Occurrence.Told -> state
