@@ -11232,8 +11232,9 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
 - **Tests.** `ToolBonusTest` (6: not proficient, tool only, tool without the skill, skill without the tool, both at
   Advantage with the bonus once, a tool with no ability), `ToolCheckTest` (reports now `WithTool`), `BackgroundToolsTest`
   (by id, a name gives none, an item that is no tool), `BackgroundsTest` (by id, a kind told), `ItemKeptReadTest` (2),
-  `FeaturePassiveKindsTest` (one row), `PlayedKindsTest` (19 of 262 passive kinds), `RolledLinesTest` (2), `RollsTest`
+  `FeaturePassiveKindsTest` (one row), `PlayedKindsTest` (20 of 262 passive kinds, with #307's noExhaustion), `RolledLinesTest` (2), `RollsTest`
   (2).
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on the merge with main b8a869e0: exit 0, 11753 tests, 0 failed, 4 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pin the same seeds (no shipped check is made with a tool). Mutation (`<scratchpad>/r9g/mut/`): 28 mutants and a control; all killed, the control survived; one (a feature's second tool) survived the first run and was killed by the test added for it.
 - **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.

@@ -57,6 +57,7 @@ classDiagram
         +rarity: Item.Rarity?
         +resale: Coins?
         +spell: Spell?
+        +toolAbility: Ability?
         +weight: Double?
     }
     class `Item.AttunedBy` {
