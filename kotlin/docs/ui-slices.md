@@ -4061,7 +4061,14 @@ is untouched: it already draws every field from the `shown` types.
   the spots of a decision not answered on squares, the turn's walks. `RecordedFightAwaitedTest`'s S0/S3 test runs.
 - **Tests**: `AimsTest` (12), `SpotsTest` (11) and `TurnHeadTest` (4) in `dnd-view`; `TokensTest`'s precedence row
   flipped.
-- **Mutation pass**: MUTANTS.
+- **Mutation pass** (27 planted defects, with a control, counted by the slice's own tests in `dnd-view`, the use cases,
+  content-yaml and `RecordedFightTest`): Study on a token, an attack, a spell at one or Help on the one taking it,
+  staying, taking a dart back or turning back from aiming on no token, a reaction's options on none, the turn ended by
+  its first choice, every foe out of reach, a party member or a fight with nothing asked saying why not, striking at the
+  party counted, a walk's cost without "ft", a square said by its answer, never ready to cast, darts counted once a
+  creature or a creature chosen once at most, an area costing feet, the first square to walk to left out, an action
+  spent shown unspent, no turn head while walking or one for a reaction, the session asking without the decision, the
+  new member not falling back on the old, the first plugin or an index's last entry drawing a token. All 27 killed.
 - **Goldens**: none move.
 
 ### S10. What the UI owes for rests and the camp's gear
