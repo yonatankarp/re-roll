@@ -322,6 +322,10 @@ fun reported(
     ),
 )
 
+/** The mark [attacker]'s attack with the Light weapon of [action] leaves on its turn as the roll is made. */
+fun lightAttack(attacker: ActorId, action: KnownAction.Id): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, Actor.TurnMark.LightAttack(action)))
+
 val A_HIT = AttackOutcome.Hit(critical = false)
 val A_CRITICAL_HIT = AttackOutcome.Hit(critical = true)
 val A_MISS = AttackOutcome.Miss

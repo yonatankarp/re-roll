@@ -14,7 +14,6 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // The extra attack with a Light weapon in the other hand, after an attack with a Light weapon.
 
-
 private val OFF_HAND_USED = Actor.TurnMark.of("offhand")
 
 private val NICK_USED = Actor.TurnMark.of("mastery:nick")
@@ -41,8 +40,6 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
         emptyList()
     }
 
-// shortcut: a Light weapon whose throw this turn was lost is still in hand and counts as another (stronger than printed),
-// which no turn reaches yet: an Attack action makes one attack, never lost. Upgrade when Extra Attack plays.
 /**
  * The off-hand attacks [this] creature may make: once it attacked with a Light weapon this turn and has made no off-hand
  * attack, an attack with each Light weapon it knows, swung in melee at each foe in its reach it may attack ([foesOf]),

@@ -128,6 +128,19 @@ class RetargetChoiceTest {
     }
 
     @Test
+    fun `an off-hand attack sent to another goblin still leaves out the ability modifier`() {
+        // Given
+        val offHand = ChooseRetarget(ActorId.PLAYER, SHORTSWORD, null, null, true, listOf(GOBLIN, GOBLIN_3))
+        val expected = DndFrame.AttackRoll(ActorId.PLAYER, SHORTSWORD, GOBLIN_3, withoutModifier = true)
+
+        // When
+        val actual = offHand.answered(Option.Id(GOBLIN_3.value))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the policy sends it to the first offered`() {
         // Given
         val fight = threeGoblins()

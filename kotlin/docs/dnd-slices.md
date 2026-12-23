@@ -11829,6 +11829,9 @@ kernel or content-yaml change. B0 (Vex against that creature) is #358, not here 
     (`foesInReach`), as well as swung in melee. "A different Light weapon" is judged by the item: another item, or a
     copy at hand beyond each the creature swung this turn (one thrown has left its hand), so the one dagger stabbed
     with is not thrown off-hand. Nick makes it free as before.
+  - **A Light weapon's attack marks the turn as it is made** (the validator's fix): `attackRolled`, not
+    `TurnChoiceTaken.attacked`, marks `LightAttack` on the attacker's own turn, once, so a lost Light attack opens no
+    off-hand attack (it would play stronger than printed) and a reroll marks nothing more (`LostLightAttackTest`).
   - **An Opportunity Attack spends its Reaction when it is made** (B5): not when it is queued (walks, flights, a
     forced flight, a flight as a turn ends). A lost one keeps it; a reroll finds it spent and spends nothing more.
 - Kept as `shortcut:`s:
@@ -11837,8 +11840,6 @@ kernel or content-yaml change. B0 (Vex against that creature) is #358, not here 
   - a kept miss of a levelled spell deals its half as cast with its own level and of the type it deals the target the
     most of (weaker than printed for a higher slot): `KeepTheMiss` carries no slot or type; upgrade with both on the
     frame, a save change (`AttackSteps.kt`, above `missKept`);
-  - a Light weapon whose throw this turn was lost is still in hand and counts as another (stronger than printed), which
-    no turn reaches: an Attack action makes one attack, never lost; upgrade when Extra Attack plays (`OffHand.kt`).
 - Save changes (approved shape, under the owner's no-old-saves rule of 2026-12-23): event `attackLost` (`actor`,
   `action`, `target`, `why`); resume `chooseRetarget` (`attacker`, `action`, `slot` and `type` when set,
   `withoutModifier`, `candidates`; the design's `target` is left out, as nothing reads it); frame `keepTheMiss` gains a

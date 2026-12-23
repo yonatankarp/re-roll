@@ -167,8 +167,7 @@ internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: S
     } else {
         routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
     }
-    val marked = attacker.lightAttackMarks(action, rulebook).map { Occurrence.Own(it) }
-    return SystemResult(events = paid + marked, next = rolls + doneActing(actor))
+    return SystemResult(events = paid, next = rolls + doneActing(actor))
 }
 
 /** What [this] did, then what follows [actor] doing what it chose with its action ([doneActing]). */

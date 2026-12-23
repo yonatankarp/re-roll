@@ -96,6 +96,19 @@ class AttackLostTest {
     }
 
     @Test
+    fun `an opportunity attack at a player whose walk set out from outside the goblin's reach is made, not lost`() {
+        // Given: the player set out from 5,7, 15 feet off, and its walk comes into the goblin's reach and leaves it
+        val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 7), anAlly() to Square(9, 9)).onTurnOf(ALLY)
+        val expected = listOf(GOBLINS_REACTION, reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT))
+
+        // When
+        val actual = fight.rolling(anOpportunityAttackAtThePlayer(Square(5, 7)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an opportunity attack rolled again with the reaction already spent spends nothing more`() {
         // Given
         val spent = aGoblin().copy(budget = Actor.Budget(action = true, bonusAction = true, reaction = false))

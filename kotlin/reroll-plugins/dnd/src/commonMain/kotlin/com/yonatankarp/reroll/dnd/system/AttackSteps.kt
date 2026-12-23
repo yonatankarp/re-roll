@@ -50,8 +50,12 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     val reaction = listOfNotNull(
         DndEvent.BudgetSpent(frame.attacker, Actor.Budget.Part.Reaction).takeIf { frame.opportunity && attacker.budget.reaction },
     )
+    // A Light weapon's attack marks the turn as it is made, so a lost one opens no off-hand attack; a reroll marks nothing more.
+    val light = !frame.opportunity && state.combat?.current == frame.attacker &&
+        Actor.TurnMark.LightAttack(frame.action) !in attacker.usedThisTurn
+    val marked = if (light) attacker.lightAttackMarks(frame.action, rulebook) else emptyList()
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
-    val reported = (reaction + report + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val reported = (reaction + marked + report + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->

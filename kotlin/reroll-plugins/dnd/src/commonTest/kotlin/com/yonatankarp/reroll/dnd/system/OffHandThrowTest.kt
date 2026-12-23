@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -107,5 +109,32 @@ class OffHandThrowTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin 65 feet off, past the dagger's long range of 60, gets no off-hand throw`() {
+        // When
+        val actual = aPlayerAfterItsAttack(thePlayer(SRD_ROGUE), listOf("shortsword", "dagger"), SHORTSWORD_SWUNG, goblinAt = Square(5, 18))
+            .offeredTurn()
+
+        // Then
+        assertEquals(listOf(MOVE_30_FEET, PASS), actual)
+    }
+
+    @Test
+    fun `a goblin behind total cover gets no off-hand throw`() {
+        // Given: a wall across row 3, between the rogue and the goblin
+        val wall = List(30) { ".".repeat(30) }.marked('#', *(0..29).map { Square(it, 3) }.toTypedArray())
+        val rogue = thePlayer(SRD_ROGUE).copy(
+            inventory = Actor.Inventory(listOf(srdItem("shortsword"), srdItem("dagger")), emptyList()),
+            budget = ACTION_SPENT, usedThisTurn = listOf(SHORTSWORD_SWUNG),
+        )
+        val fight = anArena(rogue to Square(5, 5), aGoblin() to FAR, terrain = terrainOf(wall))
+
+        // When
+        val actual = fight.offeredTurn().any { it.id.value.startsWith("tactic:offhand") }
+
+        // Then
+        assertEquals(false, actual)
     }
 }
