@@ -12369,9 +12369,12 @@ The #380 triage found three entries that played stronger than printed. Rules tex
   the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
   companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
   (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`.
-- **Owed (books session).** Book copies of Agonizing Blast and Eldritch Spear write no `list`, so they are now told
-  until they gain `list: phb:class/warlock`; book feature copies printed "a creature you can see" (Channel Divinity,
-  Vow of Enmity and others) can carry `seen: true` again.
+- **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
+  `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
+  issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
+  riders; the riders still told for `onHit`, `range` or `selfEffects` are told by those keys). **Owed (books
+  session):** feature copies printed "a creature you can see" (Channel Divinity, Vow of Enmity and others) can carry
+  `seen: true` again; Bardic Inspiration needs none.
 - **Merge conditions (#380):**
   - the slice that plays `dieSize` lands #378's total floor first (Wholeness of Body's `min`), or drops the `min` with a
     `shortcut:` note;
