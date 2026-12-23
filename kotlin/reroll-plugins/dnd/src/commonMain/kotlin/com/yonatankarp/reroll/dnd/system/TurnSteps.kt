@@ -94,8 +94,8 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     val turned = before.apply(passed.event)
-    // A fight with monsters still to arrive goes on, however calm, until they do.
-    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && it.plan.arrivals.isEmpty() } ?: false
+    // A fight with monsters still to arrive in a round goes on, however calm, until they do.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !it.plan.roundArrivals } ?: false
     if (calm) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }

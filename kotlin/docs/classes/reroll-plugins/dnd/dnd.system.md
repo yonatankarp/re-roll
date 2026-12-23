@@ -43,6 +43,7 @@ classDiagram
     }
     class `AttackRolled` {
         +edge: Edge
+        +held: D20Test.Again
         +report: DndEvent.RollReported
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
@@ -134,8 +135,15 @@ classDiagram
     }
     class `D20Test` {
         <<data>>
+        +added: Int
+        +kept: D20Face?
         +natural: D20Face
         +total: Int
+    }
+    class `D20Test.Again` {
+        <<data>>
+        +added: Int
+        +kept: D20Face?
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -366,7 +374,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.CompanionsSpend` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.ConcentrationSave` {
         <<data>>
@@ -407,6 +416,7 @@ classDiagram
     class `DndFrame.FinishRest` {
         <<data>>
         +rest: Rest
+        +start: RestStart
     }
     class `DndFrame.FinishTurn` {
         <<data object>>
@@ -426,7 +436,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.GearWhileResting` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.GiveCommand` {
         <<data>>
@@ -488,7 +499,9 @@ classDiagram
     class `DndFrame.Reroll` {
         <<data>>
         +action: KnownAction.Id
+        +added: Int
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +opportunity: Boolean
         +provokedFrom: Square?
@@ -508,10 +521,12 @@ classDiagram
         +step: Int
     }
     class `DndFrame.ShortRestStep` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.SpendHitDie` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.StartSheet` {
         <<data>>
@@ -716,6 +731,17 @@ classDiagram
     class `EdgeRule.UnseenInvisible` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
+    class `FightReads` {
+        <<interface>>
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square)* Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor)* Cover
+        +feetLeft(state: DndState, actor: Actor)* Int
+        +meleeReach(actor: Actor)* Int?
+        +of(rulebook: Rulebook)$ FightReads
+        +provokedBy(state: DndState, mover: Actor, walk: Walk)* List#lt;ActorId#gt;
+        +seenNow(state: DndState)* Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor)* List#lt;Walk#gt;
+    }
     class `GearChoice` {
         ~CARRY_ON: Option$
         ~DONE: Option$
@@ -849,8 +875,10 @@ classDiagram
         +KEEP: Option$
         +REROLL: Option$
         +action: KnownAction.Id
+        +added: Int
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
@@ -1047,6 +1075,15 @@ classDiagram
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
     }
+    class `RulesFightReads` {
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square) Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor) Cover
+        +feetLeft(state: DndState, actor: Actor) Int
+        +meleeReach(actor: Actor) Int?
+        +provokedBy(state: DndState, mover: Actor, walk: Walk) List#lt;ActorId#gt;
+        +seenNow(state: DndState) Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor) List#lt;Walk#gt;
+    }
     class `SavageDamage` {
         <<object>>
         +estimate(amount: Amount, numbers: Numbers, times: Int) Double
@@ -1209,6 +1246,7 @@ classDiagram
         +gear: Boolean
         +offered: List#lt;Offering#lt;ShortRestChoice.Next#gt;#gt;
         +options: List#lt;Option#gt;
+        +start: RestStart
     }
     class `ShortRestChoice.Next` {
         <<sealed interface>>
@@ -1650,6 +1688,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
+    `FightReads` <|.. `RulesFightReads`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
@@ -1741,6 +1780,7 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
@@ -1789,6 +1829,7 @@ classDiagram
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
     `Sheet` *-- `Sheet.Section` : at

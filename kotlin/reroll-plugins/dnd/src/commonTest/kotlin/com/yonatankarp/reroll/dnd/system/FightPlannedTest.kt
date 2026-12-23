@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -30,7 +31,7 @@ private val ROADSIDE_WITH_THE_CHIEF_ARRIVING = encounterOf(
     "roadside",
     battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
-    DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = 2),
+    DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Round(2)),
 )
 
 class FightPlannedTest {
@@ -40,7 +41,7 @@ class FightPlannedTest {
         val fighter = aRunAs(SRD_FIGHTER)
         val goblins = listOf(aFreshGoblin(ROADSIDE_GOBLIN_1), aFreshGoblin(ROADSIDE_GOBLIN_2))
         val plan = FightPlan(
-            listOf(FightPlan.Arrival(2, ROADSIDE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(10, 5))), emptyMap(), emptyList(),
+            listOf(FightPlan.Arrival(Arrives.Round(2), ROADSIDE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(10, 5))), emptyMap(), emptyList(),
         )
         val expected = Begun(
             aStart(
@@ -61,13 +62,32 @@ class FightPlannedTest {
     }
 
     @Test
+    fun `a monster kept until a goblin is bloodied is out of the order, kept in the plan with its trigger`() {
+        // Given
+        val encounter = encounterOf(
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
+            DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Bloodied(GOBLIN_WARRIOR)),
+        )
+        val expected = listOf(PLAYER, ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2).toSet() to listOf(
+            FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ROADSIDE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(6, 1)),
+        )
+
+        // When
+        val combat = aRunAs(SRD_FIGHTER).fighting(encounter, "start-0").combat
+        val actual = combat?.order?.toSet() to combat?.plan?.arrivals
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with no map a monster still to arrive is set out in the rows with the rest`() {
         // Given
         val encounter = encounterOf(
-            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = 3),
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Round(3)),
         )
         val expected = FightPlan(
-            listOf(FightPlan.Arrival(3, ROADSIDE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(6, 1))), emptyMap(), emptyList(),
+            listOf(FightPlan.Arrival(Arrives.Round(3), ROADSIDE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(6, 1))), emptyMap(), emptyList(),
         )
 
         // When
@@ -147,7 +167,7 @@ class FightPlannedTest {
     fun `a fight whose plan has a monster arrive that is already in it is refused`() {
         // Given
         val plan = FightPlan(
-            listOf(FightPlan.Arrival(2, ROADSIDE_GOBLIN_1, Monster.Id(GOBLIN_WARRIOR), null)), emptyMap(), emptyList(),
+            listOf(FightPlan.Arrival(Arrives.Round(2), ROADSIDE_GOBLIN_1, Monster.Id(GOBLIN_WARRIOR), null)), emptyMap(), emptyList(),
         )
         val started = startedUnder(plan)
         val expected = "A fight's plan names someone not among its monsters"

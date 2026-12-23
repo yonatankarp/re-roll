@@ -307,6 +307,7 @@ classDiagram
         +control: Dp
         +cover: Dp
         +drawer: Dp
+        +fanfareRule: Dp
         +fingertip: Dp
         +fleuronHeight: Dp
         +fleuronWidth: Dp

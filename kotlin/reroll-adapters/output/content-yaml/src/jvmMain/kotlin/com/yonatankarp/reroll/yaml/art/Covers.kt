@@ -40,10 +40,11 @@ internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<Stri
     return found
 }
 
-// The token picture of each monster the art indexes of [plugins] give one, by the monster's id; the first to name it gives it.
+// The token picture of each monster the art indexes of [plugins] give one, by the monster's id: the last plugin to name it
+// gives it, as the more specific (an adventure loads after the rules it requires), and in one index the first entry.
 internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> {
     val found = linkedMapOf<ContentId, PicturePath>()
-    for (plugin in plugins.filter { ART_INDEX in it.files }) {
+    for (plugin in plugins.filter { ART_INDEX in it.files }.asReversed()) {
         for (entry in entriesOf(yamlAt(storage, "${plugin.root}/$ART_INDEX")).orEmpty()) {
             val monster = entry["monster"]?.text()?.let(ContentId::parse) ?: continue
             val picture = entry["file"]?.text()?.let { PicturePath.parse("${plugin.root}/assets/$it") } ?: continue

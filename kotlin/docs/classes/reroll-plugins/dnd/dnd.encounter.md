@@ -6,6 +6,17 @@ The classes of `com.yonatankarp.reroll.dnd.encounter`, in `reroll-plugins/dnd`. 
 
 ```mermaid
 classDiagram
+    class `Arrives` {
+        <<sealed interface>>
+    }
+    class `Arrives.Bloodied` {
+        <<data>>
+        +monster: ContentId
+    }
+    class `Arrives.Round` {
+        <<data>>
+        +round: Int
+    }
     class `Break` {
         <<sealed interface>>
         +group: Boolean
@@ -36,7 +47,7 @@ classDiagram
     }
     class `DndEncounter.Fielded` {
         <<data>>
-        +arrives: Int?
+        +arrives: Arrives?
         +count: Int
         +endsFight: Int?
         +flees: Break?
@@ -62,6 +73,10 @@ classDiagram
         +monsters: Long
         +starts: Int
     }
+    class `DndEncounter.Finding.WatchesUnfielded` {
+        <<data>>
+        +monster: ContentId
+    }
     class `DndEncounter.Loot` {
         +gold: Coins
         +items: List#lt;ContentId#gt;
@@ -75,6 +90,8 @@ classDiagram
     class `DndEncounter.Result.Refused` {
         +findings: List#lt;DndEncounter.Finding#gt;
     }
+    `Arrives` <|.. `Arrives.Bloodied`
+    `Arrives` <|.. `Arrives.Round`
     `Break` <|.. `Break.AtHp`
     `Break` <|.. `Break.Bloodied`
     `Break` <|.. `Break.Falls`
@@ -82,9 +99,11 @@ classDiagram
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.TooFewStarts`
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.WatchesUnfielded`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Built`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Refused`
     `Encounter` <|.. `DndEncounter`
+    `DndEncounter.Fielded` --> `Arrives` : arrives
     `DndEncounter.Fielded` --> `Break` : flees, surrenders
     `DndEncounter.Result.Built` --> `DndEncounter` : encounter
     `DndEncounter.Result.Refused` --> `DndEncounter.Finding` : findings

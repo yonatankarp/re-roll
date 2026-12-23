@@ -9,12 +9,12 @@ import com.yonatankarp.reroll.dnd.state.Combat as Fight
 
 /**
  * The board a fight is fought on: its squares, its walls, the ground that is not plain open ground, each kind in
- * reading order, and, on a map cropped from a picture, the squares of it the party has ever seen, each as seen now.
+ * reading order, the squares that answer the decision asked, and, on a map cropped from a picture, the squares of it the party has ever seen, each as seen now.
  */
 internal object Grounds {
-    // shortcut: no battle map, risky squares or spots: the map's picture and crop are not kept (#284 R2), the walks'
-    // Opportunity Attacks are the rules' own (#284 R1), and the spots answer a decision the view is not given (#284 S0, S3).
-    fun of(fight: Fight, state: DndState): Combat.Board {
+    // shortcut: no battle map or risky squares: the map's picture and crop are not kept (#284 R2), and the walks'
+    // Opportunity Attacks are the rules' own (#284 R1).
+    fun of(fight: Fight, state: DndState, spots: List<Combat.Board.Spot>): Combat.Board {
         val terrain = fight.terrain
         val ground = listOf(
             GroundKind.Difficult to terrain.difficult,
@@ -32,6 +32,7 @@ internal object Grounds {
             walls = terrain.walls.squares.inReadingOrder().map { it.shown }.toSet(),
             ground = ground,
             risky = emptySet(),
+            spots = spots,
             fog = fight.picture?.let { fogOf(it, fight, state) },
         )
     }

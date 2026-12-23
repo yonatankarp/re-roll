@@ -133,7 +133,7 @@
                 kind: controlled
               duration:
                 minutes: 1
-              immuneWith: charmed
+              endsWith: charmed
           onSuccess: []
   legendaryResistance:
     perDay: 3
@@ -531,14 +531,8 @@
           attack:
             type: weapon
             flatBonus: 5
-          damage:
-            - amount:
-                dice: 2d6
-                bonus:
-                  base: 3
-                  add: []
-              type: bludgeoning
-          # shortcut: one creature at a time (oneTarget: smothering another ends the first grapple); the hit deals its damage as well as grappling, and the rug keeps attacking the held creature (Advantage) in place of the automatic damage at the start of each of its turns; suffocation and the shared damage (the rug halving what it takes and the victim taking as much) are left out, which outweighs the grab's extra damage (weaker)
+          damage: []
+          # shortcut: the hit grapples a Medium or smaller target in place of its damage, as printed, and deals none to a larger one (weaker; no hero is larger); one creature at a time (oneTarget: smothering another ends the first grapple, where the printed rug can't take the action while it grapples); the damage at the start of each of the held creature's turns, suffocation and the shared damage (the rug halving what it takes and the victim taking as much) are left out (weaker); upgrade when a tied damage at the start of a turn plays (#361 owed)
           onHit:
             - kind: applyCondition
               condition: grappled
@@ -550,7 +544,7 @@
               maxSize: medium
             - kind: applyCondition
               condition: blinded
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -558,7 +552,7 @@
               maxSize: medium
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -1644,7 +1638,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
-              immuneWith: poisoned
+              endsWith: poisoned
           onMiss: []
     # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Infernal Glaive
@@ -1768,6 +1762,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -3567,7 +3562,7 @@
                 kind: noHealing
               duration:
                 until: yourNextTurnStart
-              immuneWith: poisoned
+              endsWith: poisoned
           onMiss: []
   text: |-
     Large Fiend (Devil), Lawful Evil
@@ -5509,6 +5504,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               maxSize: large
               duration:
                 minutes: 1
@@ -5824,7 +5820,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: paralyzed
-              immuneWith: poisoned
+              endsWith: poisoned
               duration:
                 minutes: 1
               repeatSave: true
@@ -7174,6 +7170,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -8137,7 +8134,7 @@
                 concentration: true
                 minutes: 1
               repeatSave: true
-              immuneWith: restrained
+              endsWith: restrained
           onSuccess: []
   text: |-
     Large Elemental (Genie), Neutral
@@ -8503,7 +8500,7 @@
                 noReactions: true
               duration:
                 until: itsNextTurnEnd
-              immuneWith: poisoned
+              endsWith: poisoned
           onSuccess: []
   text: |-
     Small Fiend (Demon), Chaotic Evil
@@ -13142,7 +13139,7 @@
               endsOnSpell: true
             - kind: applyCondition
               condition: incapacitated
-              immuneWith: charmed
+              endsWith: charmed
               duration:
                 concentration: true
                 minutes: 1
@@ -15397,7 +15394,7 @@
               shake: true
             - kind: applyCondition
               condition: incapacitated
-              immuneWith: charmed
+              endsWith: charmed
               duration:
                 concentration: true
                 minutes: 1
@@ -15408,7 +15405,7 @@
               modifier:
                 kind: actionLimit
                 speed: none
-              immuneWith: charmed
+              endsWith: charmed
               duration:
                 concentration: true
                 minutes: 1
@@ -16000,6 +15997,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -17521,6 +17519,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -20808,13 +20807,13 @@
                   once: false
                 duration:
                   minutes: 1
-                immuneWith: poisoned
+                endsWith: poisoned
               - kind: modifier
                 modifier:
                   kind: noHealing
                 duration:
                   minutes: 1
-                immuneWith: poisoned
+                endsWith: poisoned
             onSuccess: []
     - name: Devilish Claw
       activation:
@@ -21517,7 +21516,7 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: fail-by-margin: Sting's Unconscious while Poisoned (immuneWith: poisoned) is left out (weaker): the SRD
+    # shortcut: fail-by-margin: Sting's Unconscious while Poisoned (endsWith: poisoned) is left out (weaker): the SRD
     # gives it only on a failure by 5 or more, and no field reads the margin, so it would land on every failure.
     - name: Sting
       activation:
@@ -21622,6 +21621,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               maxSize: large
               duration:
                 minutes: 1
@@ -22946,6 +22946,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               maxSize: large
               duration:
                 minutes: 1
@@ -23108,6 +23109,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               maxSize: huge
               duration:
                 minutes: 1
@@ -23462,6 +23464,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -23962,7 +23965,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: blinded
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               casterIncapacitated: true
@@ -23970,7 +23973,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               casterIncapacitated: true
@@ -23988,7 +23991,7 @@
               duration:
                 minutes: 1
               casterIncapacitated: true
-              immuneWith: grappled
+              endsWith: grappled
           onSuccess: []
   text: |-
     Large Plant, Unaligned
@@ -26833,7 +26836,7 @@
             base: 15
             add: []
           # As the SRD's Dominate Person plays it at level 8 (up to 8 hours): Advantage on the save while fighting the
-          # caster, a save on each damage, and the target controlled (immuneWith: never one immune to Charmed).
+          # caster, a save on each damage, and the target controlled (endsWith: charmed, so never one immune to Charmed).
           advantage: true
           damage: []
           onSuccessDamage: none
@@ -26852,7 +26855,7 @@
               duration:
                 concentration: true
                 minutes: 480
-              immuneWith: charmed
+              endsWith: charmed
           onSuccess: []
     # Only a creature its own Charm holds (afflicted). shortcut: the Hit Point maximum loss after a successful save
     # (equal to the half damage) is left out; drainMaxHp follows a failed save only (weaker).
@@ -27032,7 +27035,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -28566,7 +28569,7 @@
                 once: false
               duration:
                 minutes: 1
-              immuneWith: poisoned
+              endsWith: poisoned
           onSuccess: []
     - name: Stunning Screech
       perDay: 1
@@ -28926,7 +28929,7 @@
               maxSize: large
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               duration:
                 minutes: 1
               repeatSave: false
@@ -32357,7 +32360,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               maxSize: medium
               duration:
                 minutes: 1
@@ -33396,7 +33399,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               maxSize: large
               duration:
                 minutes: 1
@@ -33964,7 +33967,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               maxSize: medium
               duration:
                 minutes: 1
@@ -37185,7 +37188,7 @@
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
-              immuneWith: grappled
+              endsWith: grappled
               maxSize: large
               duration:
                 minutes: 1

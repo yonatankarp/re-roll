@@ -28,7 +28,7 @@ import kotlin.test.assertEquals
 private fun aGoblinFirst(goblin: Actor = aGoblin(), ally: Actor = anAlly()): DndState =
     aFightOn(openGround(10, 10), goblin to Square(5, 4), HOLLIS to Square(5, 5), ally to Square(6, 5))
 
-private fun fightersOf(state: DndState): List<Combat.Fighter> = THE_VIEW.combat(state)?.fighters.orEmpty()
+private fun fightersOf(state: DndState): List<Combat.Fighter> = theFightAt(state)?.fighters.orEmpty()
 
 private fun theGoblinIn(state: DndState): Combat.Fighter = fightersOf(state).first { it.id == GOBLIN }
 
@@ -41,7 +41,7 @@ class FightsTest {
         val expected = null
 
         // When
-        val actual = THE_VIEW.combat(HOLLIS_CHOSEN)
+        val actual = theFightAt(HOLLIS_CHOSEN)
 
         // Then
         assertEquals(expected, actual)
@@ -53,7 +53,7 @@ class FightsTest {
         val expected = "Initiative, round 1"
 
         // When
-        val actual = THE_VIEW.combat(THE_ROADSIDE)?.title
+        val actual = theFightAt(THE_ROADSIDE)?.title
 
         // Then
         assertEquals(expected, actual)
