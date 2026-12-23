@@ -4,10 +4,14 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Reads
 
 /** The words the content writes for the rules' closed sets, each set in the order the content lists it. */
 internal object Words {
@@ -33,7 +37,13 @@ internal object Words {
     /** The sizes of a creature, smallest first. */
     val sizes: List<String> = listOf("tiny", "small", "medium", "large", "huge", "gargantuan")
 
-    val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
+    /** Each size by the word written for it. */
+    val sizeOf: Map<String, Size> = sizes.zip(Size.entries).toMap()
+
+    /** The sizes the rules do not play yet: push, shove and moving through treat them as Medium. */
+    val unplayedSizes: Set<String> = setOf("tiny", "huge", "gargantuan")
+
+    val creatureTypes: Map<String, CreatureType> = CreatureType.entries.associateBy { it.name.lowercase() }
 
     val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
 
@@ -48,4 +58,9 @@ internal object Words {
     val masteries: Map<String, Weapon.Mastery> = Weapon.Mastery.entries.associateBy { it.name.lowercase() }
 
     val armorTypes: Map<String, Armor.Type> = Armor.Type.entries.associateBy { it.name.lowercase() }
+}
+
+/** This read, keeping what it reads, besides telling a value written as one of [words] as not played yet. */
+internal fun <T> Reads<T>.toldFor(words: Set<String>): Reads<T> = { value, at, found ->
+    this(value, at, found)?.also { if (value is Yaml.Text && value.text in words) found.notPlayed += NotPlayedYet(at, value.text) }
 }

@@ -28,18 +28,18 @@ internal val GLOSSARY_AUTOMATION = listOf("full", "partial", "text").associateWi
 /**
  * A dungeon feature's check: with its skill, or of its ability where it names no skill. A skill named beside another
  * ability than its own is told, and the check is that ability's plain one, as the rules make it without the variant
- * rule that pairs them. The tool it is made with and what it acts on are told, and it plays without them.
+ * rule that pairs them. The tool it is made with is kept; what it acts on is told, and it plays without it.
  */
 private val CHECK: Reads<FeatureCheck> = Keys.map {
     val skill = optional("skill", Values.oneOf(Words.skills))
     val ability = required("ability", Values.oneOf(Words.abilities))
-    optional("tool", Values.contentId)?.let { tellAt("tool", "tool") }
+    val tool = optional("tool", Values.contentId)
     about()
     val paired = skill != null && ability != null && skill.ability != ability
     if (paired) tellAt("skill", "skill")
     when {
         ability == null -> null
-        skill != null && !paired -> FeatureCheck.WithSkill(skill)
-        else -> FeatureCheck.OfAbility(ability)
+        skill != null && !paired -> FeatureCheck.WithSkill(skill, tool)
+        else -> FeatureCheck.OfAbility(ability, tool)
     }
 }

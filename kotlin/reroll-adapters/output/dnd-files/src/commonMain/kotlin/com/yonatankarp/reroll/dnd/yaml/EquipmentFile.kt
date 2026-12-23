@@ -8,7 +8,9 @@ import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -28,17 +30,16 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
- * item is kept to be read. Its weight is kept to be read, and so are gear's sort and a magic item's sort and rarity,
- * which change nothing in play. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
- * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
+ * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort and rarity, the
+ * words saying who may attune to it, and a tool's being one of the Artisan's Tools, which change nothing in play yet. A
+ * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
+ * throws, play; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val cost = optional("costCp", Values.whole(least = 0))?.let(Coins::of)
-    // Its weight is told as not played, and kept as written to be read.
-    val weight = writtenNumber("weightLb")
-    notPlayed("weightLb")
+    val weight = optional("weightLb", POUNDS)
     val type = required("type", Values.oneOf(TYPES))
     val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
     val (gear, described) = when (type) {
@@ -52,9 +53,14 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     }
     val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
     val spell = if (type == Type.MagicItem) scrollSpell() else null
+    val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
+    val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        val item = Item(name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity)
+        val item = Item(
+            name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
+            weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
+        )
         EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
         null
@@ -172,7 +178,7 @@ private fun Keys.gear(): Described {
 
 private fun Keys.tool(): String? {
     val text = required("text", Values.words)
-    notPlayed("ability", "handles", "artisan")
+    notPlayed("ability", "handles")
     return text
 }
 
@@ -182,7 +188,7 @@ private fun Keys.magicItem(): Described {
     val category = required("category", Values.oneOf(MAGIC_CATEGORIES))
     val rarity = required("rarity", Values.oneOf(RARITIES))
     notPlayed(
-        "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
+        "table", "properties", "curse", "attuneSave",
         "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
         "untilLongRest", "unknownSpell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
@@ -204,16 +210,38 @@ private fun Keys.scrollSpell(): ContentId? {
     return optional("spell", Values.contentId)?.also { tellAt("spell", "spell") }
 }
 
+// An item's weight in pounds, any number from 0.
+private val POUNDS: Reads<Double> = { value, at, found ->
+    when {
+        value !is Yaml.Number || value.shape != Shape.Number -> null.also { found.flaws += Flaw(at, Problem.WrongShape(Shape.Number, value?.shape ?: Shape.Absent)) }
+        value.value < 0 -> null.also { found.flaws += Flaw(at, Problem.TooSmall(0)) }
+        else -> value.value
+    }
+}
+
 /** An item's +N, as a shield's +2 to Armor Class or a magic item's +1: a whole number, at least 1. */
 private val PLUS_N: Reads<Int> = Values.whole(least = 1)
 
-// What a magic item's magic does that plays: whether it needs attunement, and its bonuses.
-private data class Magic(val attunement: Boolean, val bonuses: List<Item.Bonus>)
+// What a magic item's magic does that plays: whether it needs attunement, who may attune, and its bonuses.
+private data class Magic(val attunement: Boolean, val bonuses: List<Item.Bonus>, val attunedBy: Item.AttunedBy? = null)
 
+// Who may attune is read from `attuneBy`; an item whose `attunementBy` words have no `attuneBy` beside them asks what
+// the rules cannot check, so no one may.
 private fun Keys.magic(): Magic = Magic(
     attunement = optional("attunement", Values.trueOrFalse) ?: false,
     bonuses = optional("bonuses", Values.list(BONUS, atLeastOne = true)).orEmpty(),
+    attunedBy = optional("attuneBy", ATTUNED_BY) ?: Item.AttunedBy.NoOne.takeIf { has("attunementBy") },
 )
+
+// Who may attune: by class, by species, or by being attuned to another item; a creature type is told as not played,
+// and so met by no one.
+private val ATTUNED_BY: Reads<Item.AttunedBy> = Keys.map {
+    val classes = optional("classes", Values.list(Values.words, atLeastOne = true)).orEmpty()
+    val species = optional("species", Values.list(Values.words, atLeastOne = true)).orEmpty()
+    val attunedTo = optional("attunedTo", Values.list(Values.contentId, atLeastOne = true)).orEmpty()
+    notPlayed("creatureTypes")
+    Item.AttunedBy(classes.toSet(), species.toSet(), attunedTo.toSet())
+}
 
 // A magic item's bonus: to Armor Class or saving throws plays; one to anything else is told as not played and left out.
 private val BONUS: Reads<Item.Bonus> = Keys.map {

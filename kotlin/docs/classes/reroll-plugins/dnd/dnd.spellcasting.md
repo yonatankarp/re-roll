@@ -30,6 +30,7 @@ classDiagram
         +beamsAt(tier: CantripTier, levelsAbove: Int) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
+        +creatureTypes: Set#lt;CreatureType#gt;
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
@@ -196,6 +197,9 @@ classDiagram
         +immuneWith: Map#lt;Condition, Condition#gt;
         +savesOnDamage: Boolean
         +shaken: Boolean
+        +sparedPeoples: Set#lt;String#gt;
+        +sparedTypes: Set#lt;CreatureType#gt;
+        +sparesExhaustionImmune: Boolean
         +worse: Condition?
     }
     class `Spell.Resolution.Save.OnFail.Commanded` {

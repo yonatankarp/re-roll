@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 
 /** The edition a D&D book plays when its manifest names none: the 2024 rules. */
@@ -46,7 +46,7 @@ val dndCoverage: CoverageSystem = CoverageSystem(
     played = listOf(
         "condition" to Condition.entries.map(::nameOf) + WRITTEN_CONDITIONS,
         "skill" to Skill.entries.map(::nameOf),
-        "creature-type" to Monster.CreatureType.entries.map(::nameOf),
+        "creature-type" to CreatureType.entries.map(::nameOf),
         "weapon-property" to (Weapon.Property.entries.map(::nameOf) + WRITTEN_PROPERTIES).sorted(),
         "weapon-mastery" to Weapon.Mastery.entries.map(::nameOf),
     ),

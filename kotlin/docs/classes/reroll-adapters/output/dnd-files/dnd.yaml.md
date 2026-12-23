@@ -37,6 +37,7 @@ classDiagram
         +kept: Spell.Resolution.Save.Together?
         +seen: Boolean
         +side: Spell.Side
+        +types: Set#lt;CreatureType#gt;
     }
     class `Aim.Cube` {
         +side: Int
@@ -171,6 +172,7 @@ classDiagram
         <<sealed interface>>
     }
     class `FeatEntry` {
+        +abilityIncrease: Set#lt;Ability#gt;
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
@@ -179,6 +181,7 @@ classDiagram
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
         +text: String
     }
@@ -409,6 +412,9 @@ classDiagram
         <<data>>
         +condition: Condition
     }
+    class `MonsterTrait.ImmuneToExhaustion` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -539,7 +545,13 @@ classDiagram
     class `Shapes.StartingIn` {
         +reach(printedFor: List#lt;String#gt;) Boolean
     }
+    class `Spared` {
+        +exhaustionImmune: Boolean
+        +peoples: Set#lt;String#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `SpeciesEntry` {
+        +creatureType: CreatureType
         +id: ContentId
         +name: String
         +questions: List#lt;OriginQuestion#gt;
@@ -631,6 +643,7 @@ classDiagram
     }
     class `SubclassEntry` {
         +characterClass: ContentId
+        +edition2014: Boolean
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
         +name: String
@@ -668,13 +681,15 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
-        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
+        +creatureTypes: Map#lt;String, CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizeOf: Map#lt;String, Size#gt;
         +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
         +spellSchools: List#lt;String#gt;
+        +unplayedSizes: Set#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
@@ -739,6 +754,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`

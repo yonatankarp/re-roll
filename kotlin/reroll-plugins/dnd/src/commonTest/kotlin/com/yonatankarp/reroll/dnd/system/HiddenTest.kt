@@ -78,7 +78,7 @@ class HiddenTest {
         )
         val expected = listOf(
             reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT),
-            Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:help"), null)),
+            Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:help"), ALLY)),
             GIVEN_AWAY,
         )
 

@@ -50,7 +50,7 @@ private fun hitAtAGoblinWith(effects: List<ActiveEffect>) = attacked(
 private val HIT_AT_AN_OPENED_GOBLIN = Attacked(
     listOf(
         reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT),
-        Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:help"), null)),
+        Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:help"), ALLY)),
     ),
     listOf(3, 15),
 )

@@ -155,9 +155,19 @@ private val ROGUE_LEVEL_1 = level(
     feats(SAVAGE_ATTACKER),
 )
 
+/** The rogue pregen at level 1 with the Soldier's background, raising Dexterity and Constitution. */
+fun roguePregenAsSoldier() = buildOf(
+    abilityScores(8, 15, 13, 12, 14, 10), SOLDIER, mapOf(Dexterity to 2, Constitution to 1), listOf(ROGUE_LEVEL_1),
+)
+
 fun roguePregen(count: Int) = buildOf(
     abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
     upTo(count, listOf(ROGUE_LEVEL_1, level(ROGUE), level(ROGUE))),
+)
+
+/** The fighter pregen at level 1 with the Criminal's background, raising Dexterity and Constitution. */
+fun fighterPregenAsCriminal() = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1), listOf(FIGHTER_LEVEL_1),
 )
 
 /** The fighter pregen's first level, then three Rogue levels, answering the Thief at the third. */

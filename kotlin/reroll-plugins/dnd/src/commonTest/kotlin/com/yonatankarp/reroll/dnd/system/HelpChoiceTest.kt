@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Whom a turn offers to help. The player alone Helps: with an ally still standing, a foe within 5 feet for the next
-// attack against it, then an ally within 5 feet with its next check. Anyone with its action may make a dying ally
+// attack an ally makes against it. Help with a check is not offered until it names a skill. Anyone with its action may make a dying ally
 // within 5 feet Stable, offered after Dodge. The fighter on 5,5 and a goblin warrior on 5,4, the first creature's
 // turn.
 
@@ -20,10 +20,10 @@ private val AT_THE_GOBLIN =
 
 class HelpChoiceTest {
     @Test
-    fun `the fighter beside a goblin and an ally may help against the goblin or help the ally, after its other tactics`() {
+    fun `the fighter beside a goblin and an ally may help against the goblin, after its other tactics, but not help the ally with a check`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 6), aGoblin() to Square(5, 4))
-        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + helpAttackOption(GOBLIN) + helpCheckOption(ALLY) +
+        val expected = AT_THE_GOBLIN + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + helpAttackOption(GOBLIN) +
             grapplingAndShoving(GOBLIN) + PASS
 
         // When
@@ -48,7 +48,7 @@ class HelpChoiceTest {
     }
 
     @Test
-    fun `the fighter beside two goblins and two allies may help against each goblin, then help each ally`() {
+    fun `the fighter beside two goblins and two allies may help against each goblin`() {
         // Given
         val fight = anArena(
             thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 6), anAlly(ALLY_2) to Square(4, 6),
@@ -57,7 +57,7 @@ class HelpChoiceTest {
         fun atBoth(key: String) = listOf(GOBLIN, GOBLIN_2).map { attackOption(key, it, "unhurt") }
         val attacks = atBoth("weapon:srd52:item/longsword") + atBoth("weapon:srd52:item/shortbow") + SECOND_WIND_OPTION +
             atBoth("unarmed-strike")
-        val helps = listOf(helpAttackOption(GOBLIN), helpAttackOption(GOBLIN_2), helpCheckOption(ALLY), helpCheckOption(ALLY_2))
+        val helps = listOf(helpAttackOption(GOBLIN), helpAttackOption(GOBLIN_2))
         val expected = attacks + MOVE + THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + helps +
             grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
 
@@ -76,7 +76,7 @@ class HelpChoiceTest {
             aGoblin(GOBLIN_2) to Square(9, 9),
         )
         val expected = listOf(attackOption("weapon:srd52:item/shortbow", GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, MOVE) +
-            THE_PLAYERS_TACTICS + studyOption(GOBLIN_2) + helpCheckOption(ALLY) + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offeredTurn()
