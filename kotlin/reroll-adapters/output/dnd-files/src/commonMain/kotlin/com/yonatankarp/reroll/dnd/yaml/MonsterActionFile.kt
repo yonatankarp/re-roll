@@ -138,7 +138,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple?.let(Monster.Action::Grapple),
+            attack.grapple,
         )
     } else {
         null
@@ -156,7 +156,7 @@ private class UnrangedAttack(
     val unbloodied: List<Damage>?,
     val stabilizes: Boolean,
     private val canCrit: Boolean,
-    val grapple: Dc?,
+    val grapple: Monster.Action.Grapple?,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
 }
@@ -212,34 +212,32 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
 
-// A hit's effect that grapples its target, written as [grapplesAlone] says, each other piece checked there: its escape DC.
-private val GRAPPLED: Reads<Dc> = Keys.map {
+// A hit's effect that grapples its target, written as [grapplesAlone] says, each other piece checked there: its escape DC
+// and the largest size it holds, if written.
+private val GRAPPLED: Reads<Monster.Action.Grapple> = Keys.map {
     required("kind", Values.oneOf(mapOf("applyCondition" to Unit)))
     required("condition", Values.oneOf(mapOf("grappled" to Unit)))
     val escape = required("escapeDc", Values.whole(least = 1))
+    val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
     leaveTheRest()
-    escape?.let(Dc::of)
+    escape?.let { Monster.Action.Grapple(Dc.of(it), largest) }
 }
 
 // Whether a hit's effect only grapples its target, until it escapes or the grapple ends: the Grappled condition with
-// its escape DC (`escapeDc`, a number; without it the grapple is a rider, told) and no other piece but a size limit of Medium or larger, a time written in minutes, no repeated save, not ended by damage,
-// and ended when its grappler is Incapacitated, which every grapple is. A grapple ends when it is escaped, so a time
-// written beside it is not kept.
-// shortcut: a size limit is not checked, as the party is Small or Medium; one below Medium is told, until sizes play.
+// its escape DC (`escapeDc`, a number; without it the grapple is a rider, told) and no other piece but a size limit, a
+// time written in minutes, no repeated save, not ended by damage, and ended when its grappler is Incapacitated, which
+// every grapple is. A grapple ends when it is escaped, so a time written beside it is not kept.
 private fun grapplesAlone(effect: Yaml): Boolean {
     if (effect !is Yaml.Mapping || kindOf(effect) != "applyCondition" || !effect["condition"].says("grappled")) return false
-    val maxSize = effect["maxSize"]
     val duration = effect["duration"]
     return effect["escapeDc"] is Yaml.Number && effect.entries.all { (key, _) -> key in GRAPPLE_PIECES } &&
-        (maxSize == null || BIG_ENOUGH.any { maxSize.says(it) }) &&
+        effect["maxSize"].let { size -> size == null || Words.sizes.any { size.says(it) } } &&
         (duration == null || duration is Yaml.Mapping && duration.entries.map { it.first } == listOf("minutes")) &&
         effect["repeatSave"].let { it == null || it == Yaml.TrueOrFalse(false) } &&
         effect["endsOnDamage"].let { it == null || it == Yaml.TrueOrFalse(false) }
 }
 
 private val GRAPPLE_PIECES = setOf("kind", "condition", "escapeDc", "maxSize", "duration", "repeatSave", "endsOnDamage", "casterIncapacitated")
-
-private val BIG_ENOUGH = listOf("medium", "large", "huge", "gargantuan")
 
 private fun stabilizes(effect: Yaml): Boolean = effect is Yaml.Mapping && effect.entries.size == 1 && kindOf(effect) == "stabilize"
 

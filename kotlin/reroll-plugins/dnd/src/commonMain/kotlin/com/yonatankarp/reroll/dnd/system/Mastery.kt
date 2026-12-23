@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -43,7 +44,7 @@ private val NOTHING = MasteryPlayed(emptyList(), emptyList())
  *   attacker's next turn.
  * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone,
  *   unless it is immune to being Prone.
- * - Push pushes a target still up 10 feet straight away from the attacker.
+ * - Push pushes a target still up and Large or smaller 10 feet straight away from the attacker.
  * - Cleave, with a melee weapon and once a turn, makes an attack without the ability modifier's damage at the foe it may
  *   attack ([foesOf]) with the fewest Hit Points (the first in the order among equals) that is within 5 feet of the
  *   target and in the weapon's reach.
@@ -98,7 +99,8 @@ internal fun DndState.masteryHit(
             NOTHING
         }
         Weapon.Mastery.Push -> {
-            val to = if (hit.isDown) null else pushedTo(combat.placement.positions[attacker], hit, PUSH)
+            val pushable = !hit.isDown && hit.noLargerThan(Size.Large, rulebook)
+            val to = if (pushable) pushedTo(combat.placement.positions[attacker], hit, PUSH) else null
             if (to == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, to, 0)), emptyList())
         }
         Weapon.Mastery.Cleave -> cleaving(hitting, action, hit, rulebook)
