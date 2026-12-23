@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
@@ -156,6 +158,13 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
+        is LuckOffer -> kinded(
+            "luckOffer",
+            "bearer" to resume.bearer.stored,
+            "test" to resume.test.name.stored,
+            "roll" to frames.lucked(resume.roll),
+            "left" to resume.left.stored,
+        )
         is ReactionOffer -> kinded(
             "reactionOffer",
             "reactor" to resume.reactor.stored,
@@ -287,6 +296,14 @@ internal class ResumeRecords(
                     fields.actor("reactor"),
                     fields.record("trigger") { it.trigger() },
                     fields.list("reactions", Item.record { it.reaction() }),
+                )
+            }
+        },
+        "luckOffer" to { fields ->
+            with(frames) {
+                LuckOffer(
+                    fields.actor("bearer"), fields.value("test") { named(Passive.Lucky.Test.entries, it) },
+                    fields.record("roll") { it.lucked() }, fields.whole("left"),
                 )
             }
         },

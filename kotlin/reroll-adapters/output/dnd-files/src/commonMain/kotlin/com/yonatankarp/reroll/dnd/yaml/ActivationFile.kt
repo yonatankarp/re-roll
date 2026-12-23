@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -19,6 +20,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     if (written("trigger").isAFoesHit()) return@map rollingAgain()
+    written("trigger").ownRollsBefore()?.let { rolls -> return@map lucky(rolls) }
     val atInitiative = written("trigger").isAtInitiative()
     if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
     val cost = required("cost", Values.list(COST_PART))
@@ -56,7 +58,44 @@ internal sealed interface UsedFeature {
     data object SwapsInitiative : UsedFeature
 
     data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+
+    /** Spending a use of [spends] for Advantage before its user rolls one of [tests], as Lucky's Luck Points. */
+    data class Lucky(val spends: Pool, val tests: Set<Passive.Lucky.Test>) : UsedFeature
 }
+
+// Before the one using it rolls one of the rolls the trigger names, at the cost of a use of one pool and nothing else,
+// on itself, with no effect written: Advantage on that roll. A save or a check plays; an attack roll is told at the
+// trigger, and the rest still plays. Any other cost, reach or effect is told.
+private fun Keys.lucky(rolls: Set<String>): UsedFeature? {
+    required("trigger", ANYTHING)
+    val cost = required("cost", Values.list(COST_PART))
+    val reaches = required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.singleOrNull()?.pool
+    if (cost != null && pool == null) notPlayed("cost")
+    if (reaches != null && reaches != Feature.Activation.Reach.Itself) notPlayed("targeting")
+    if (resolved != null && !(resolved is Resolved.Effects && resolved.leaves.isEmpty())) notPlayed("resolution")
+    val tests = rolls.mapNotNull(LUCKY_TESTS::get).toSet()
+    val lucky = pool?.let { UsedFeature.Lucky(it, tests) }?.takeIf { allPlayed && tests.isNotEmpty() }
+    if ("attack" in rolls) tellAt("trigger", "attack")
+    return lucky
+}
+
+private val LUCKY_TESTS = mapOf("save" to Passive.Lucky.Test.Save, "check" to Passive.Lucky.Test.Check)
+
+// The rolls a trigger names when it is the one using it about to roll them (`before`), and nothing else: attacks,
+// saves and checks. Null for any other trigger.
+private fun Yaml?.ownRollsBefore(): Set<String>? {
+    val trigger = this as? Yaml.Mapping ?: return null
+    if (trigger.entries.map { it.first }.toSet() != setOf("rolled", "before") || trigger["before"] != Yaml.TrueOrFalse(true)) return null
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return null
+    if (rolled.entries.map { it.first }.toSet() != setOf("rolls", "by") || rolled["by"] != Yaml.Text("self")) return null
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items?.map { (it as? Yaml.Text)?.text } ?: return null
+    return rolls.filterNotNull().toSet().takeIf { it.isNotEmpty() && rolls.size == it.size && it.all { roll -> roll in OWN_ROLLS } }
+}
+
+private val OWN_ROLLS = setOf("attack", "save", "check")
 
 // When a foe's attack roll hits the one using it, a creature it sees where `seen` asks: with its Reaction and a use
 // of one pool, the foe rolls again, the new roll standing. Any other cost or effect then is told; whom it targets is

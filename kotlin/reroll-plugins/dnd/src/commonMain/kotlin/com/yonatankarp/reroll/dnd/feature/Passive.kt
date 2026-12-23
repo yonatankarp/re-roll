@@ -105,6 +105,17 @@ sealed interface Passive {
     }
 
     /**
+     * Before it rolls a D20 Test of one of [tests], it may spend a use of [spends] for Advantage on it, as Lucky's Luck
+     * Points.
+     */
+    data class Lucky(val spends: Pool, val tests: Set<Test>) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /** A D20 Test a Luck Point is spent on. */
+        enum class Test { Save, Check }
+    }
+
+    /**
      * When a foe's attack roll hits it, it may make the foe roll again with its Reaction, spending a use of [spends],
      * where [seen] only a foe it can see, as Second Chance.
      */

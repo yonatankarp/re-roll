@@ -16,11 +16,17 @@ internal fun Actor.breakingFree(): List<TurnChoice.BreakFree> = effects.mapNotNu
 }
 
 /**
- * [actor]'s check to [breakFree] of what holds it: a check with the skill against the DC, a success ending every effect
- * of that source and caster on it.
+ * [actor]'s check to [breakFree] of what holds it: a check with the skill against the DC, with Advantage where a Luck
+ * Point was spent on it ([lucky]), a success ending every effect of that source and caster on it.
  */
-internal fun DndState.brokeFree(actor: ActorId, breakFree: TurnChoice.BreakFree, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
-    val rolled = checkedInAFight(actors.getValue(actor), DndCheck.OfSkill(breakFree.skill, breakFree.dc), rulebook, dice)
+internal fun DndState.brokeFree(
+    actor: ActorId,
+    breakFree: TurnChoice.BreakFree,
+    rulebook: Rulebook,
+    dice: Dice,
+    lucky: Boolean = false,
+): List<Occurrence<DndEvent>> {
+    val rolled = checkedInAFight(actors.getValue(actor), DndCheck.OfSkill(breakFree.skill, breakFree.dc), rulebook, dice, lucky = lucky)
     val freed = Occurrence.Own(DndEvent.EffectEnded(actor, breakFree.source, breakFree.caster))
     return if (rolled.success) rolled.events + freed else rolled.events
 }

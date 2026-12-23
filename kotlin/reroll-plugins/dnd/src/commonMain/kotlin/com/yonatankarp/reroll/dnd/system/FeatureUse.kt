@@ -222,9 +222,12 @@ internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.R
     alliesReached(user, reaches.feet, reaches.notSelf).filter { it.hp * 2 <= it.maxHp(rulebook) }
 
 /** Whether this creature has a use left of the feature it counts in [pool]; none when no feature of its counts it. */
-internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {
-    val uses = build?.features.orEmpty().firstNotNullOfOrNull { feature -> feature.uses?.takeIf { it.pool == pool } }
-    return uses != null && spent[Actor.Resource.of(pool.name)] < uses.most(numbers(rulebook))
+internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean = usesLeft(pool, rulebook) > 0
+
+/** How many uses of [pool] [this] creature has left: none where no feature of its fills it. */
+internal fun Actor.usesLeft(pool: Pool, rulebook: Rulebook): Int {
+    val uses = build?.features.orEmpty().firstNotNullOfOrNull { feature -> feature.uses?.takeIf { it.pool == pool } } ?: return 0
+    return uses.most(numbers(rulebook)) - spent[Actor.Resource.of(pool.name)]
 }
 
 private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebook: Rulebook): Boolean {

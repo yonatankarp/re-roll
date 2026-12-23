@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.SheetChange
@@ -189,6 +190,17 @@ private val SAVES_LEFT: DndFrame = DndFrame.SavesAgainst(
     listOf(DndFrame.FleeFrom(THE_GOBLIN, PLAYER), DndFrame.CheckCombatEnd),
 )
 
+/** The three steps a Luck Point is asked before, each as asked and with what was chosen, since L2. */
+internal val ESCAPING_LUCKY = DndFrame.TakeAction(
+    PLAYER, TurnChoice.Escape(THE_GOBLIN, ActiveEffect.Source.of("grapple"), Dc.of(11), present = true),
+)
+internal val CONCENTRATING_LUCKY = DndFrame.ConcentrationSave(PLAYER, Dc.of(12))
+internal val SAVING_LUCKY = DndFrame.SavesAgainst(PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7), listOf(THE_GOBLIN), emptyList())
+
+private val LUCKED: List<DndFrame> = listOf(
+    ESCAPING_LUCKY.lucked(Luck.Spent), CONCENTRATING_LUCKY.lucked(Luck.Declined), SAVING_LUCKY.lucked(Luck.Spent),
+)
+
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
 
@@ -207,6 +219,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED)
+        REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED
 
 

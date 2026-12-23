@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
@@ -43,6 +44,7 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -253,7 +255,9 @@ val EVERY_RESUME: List<DndResume> =
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
         MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST)) + ReactionOffer(PLAYER, A_DAMAGE_OFFERED, listOf(REBUKE_CAST)) +
-        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN))
+        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN)) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Check, ESCAPING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Save, CONCENTRATING_LUCKY, 2) +
+        LuckOffer(THE_ROGUE, Passive.Lucky.Test.Save, SAVING_LUCKY, 1)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

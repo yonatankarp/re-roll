@@ -3383,6 +3383,46 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:takeAction",
+                        "actor": "player",
+                        "choice": {
+                            "is": "escape",
+                            "grappler": "rearguard:goblin-warrior-1",
+                            "source": "grapple",
+                            "dc": 11,
+                            "present": true
+                        },
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:concentrationSave",
+                        "actor": "player",
+                        "dc": 12,
+                        "luck": "Declined"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:savesAgainst",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "rolled": {
+                            "Fire": 7
+                        },
+                        "targets": [
+                            "rearguard:goblin-warrior-1"
+                        ],
+                        "released": [],
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6823,6 +6863,103 @@
                                         "feature": "test:feature/second-chance"
                                     }
                                 ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Check",
+                                "roll": {
+                                    "is": "takeAction",
+                                    "actor": "player",
+                                    "choice": {
+                                        "is": "escape",
+                                        "grappler": "rearguard:goblin-warrior-1",
+                                        "source": "grapple",
+                                        "dc": 11,
+                                        "present": true
+                                    }
+                                },
+                                "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-52",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "concentrationSave",
+                                    "actor": "player",
+                                    "dc": 12
+                                },
+                                "left": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-53",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "ally",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "savesAgainst",
+                                    "caster": "player",
+                                    "spell": "srd52:spell/magic-missile",
+                                    "rolled": {
+                                        "Fire": 7
+                                    },
+                                    "targets": [
+                                        "rearguard:goblin-warrior-1"
+                                    ],
+                                    "released": []
+                                },
+                                "left": 1
                             }
                         }
                     }

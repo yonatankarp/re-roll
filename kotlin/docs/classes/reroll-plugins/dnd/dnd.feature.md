@@ -230,6 +230,17 @@ classDiagram
         +sensitivity: LightSensitivity
         +summary: PassiveSummary
     }
+    class `Passive.Lucky` {
+        <<data>>
+        +spends: Pool
+        +summary: PassiveSummary
+        +tests: Set#lt;Passive.Lucky.Test#gt;
+    }
+    class `Passive.Lucky.Test` {
+        <<enum>>
+        Save
+        Check
+    }
     class `Passive.MartialTraining` {
         <<data object>>
         +summary: PassiveSummary
@@ -356,6 +367,7 @@ classDiagram
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
+    `Passive` <|.. `Passive.Lucky`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
@@ -404,6 +416,9 @@ classDiagram
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
     `Passive.JumpsByDexterity` --> `PassiveSummary` : summary
     `Passive.LightSensitive` --> `PassiveSummary` : summary
+    `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
+    `Passive.Lucky` --> `PassiveSummary` : summary
+    `Passive.Lucky` --> `Pool` : spends
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary

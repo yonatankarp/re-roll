@@ -12074,6 +12074,58 @@ new roll standing even if better for the attacker, a crit rolled again included
   a foe's other roll) were killed in round 2 by new tests.
 - **Parity.** No seed moved (nothing shipped has the feature).
 
+## #310 L2: Lucky on the player's saves and checks
+
+From #310's design (§3 L2, §4's luck row, §5, Q11, Q12: asked before each eligible roll). Lucky is not in SRD 5.2.1
+(books-only, `phb:feature/feat-lucky`): Luck Points at the Proficiency Bonus, regained on a Long Rest, each spent for
+Advantage on the bearer's own D20 Test. Decided before the roll (D13, the weaker reading). Common practice: a Death
+Saving Throw is a saving throw and so a D20 Test, and Lucky is spent on it while dying
+([dnddiceroller.org](https://dnddiceroller.org/feats/lucky),
+[Black Citadel](https://blackcitadelrpg.com/lucky-feat-5e/),
+[Arcane Eye](https://arcaneeye.com/dnd-feat-guides/lucky-5e/)).
+
+- **Before.** Lucky's activations were told; no roll was ever asked about.
+- **Data.** `ActivationFile` reads `{cost: [{resource: <pool>}], trigger: {rolled: {rolls: [...], by: self}, before:
+  true}, targeting: {self: true}, resolution: {kind: automatic, effects: []}}` as `UsedFeature.Lucky(pool, tests)`;
+  `FeatureFile` makes it `Passive.Lucky(spends, tests)`, `tests` of `Save` and `Check`. An `attack` among the rolls is
+  told at `trigger` (`attack`, L1's) and the save and check part still plays; any other cost, reach or effect is told
+  at its key; any other trigger goes the usual way (told). The `attacked: true` activation stays told (L1).
+- **Rule as built.** `DndFrame.Lucked` (`luck: Luck?`, null until asked; `lucked(luck)`) is a step that rolls a D20
+  Test a point may go on: `ConcentrationSave`, `SavesAgainst` (D31c2's per-target save, the mark for its first
+  target) and `TakeAction` (a Death Saving Throw and the check to escape a grapple or break free). Before the roll,
+  `beforeTheRoll`: where the bearer has a point for that test and the roll matters (no Advantage of its own already,
+  made at all, the bearer not Incapacitated but on a Death Saving Throw), the player is asked
+  `Decision("dnd5.5e:luck:player:save|check", "Spend a Luck Point for Advantage on this saving throw|ability check? <k>
+  left.")`, options `luck` "Spend a Luck Point" and `decline` "Roll as it is"; a companion spends one at once on a save
+  and never on a check; a monster has none. Answering runs the same step with the mark (`LuckOffer.answered`); a
+  `TakeAction` asks before anything is paid. Spending is `ResourceSpent(<pool>, 1)` before the roll, which then has
+  Advantage. An unasked roll draws the same dice in the same order as before.
+- **Seam.** `LuckOffer(bearer, test, roll, left)` (a `DndResume`), `Luck { Spent, Declined }`,
+  `Passive.Lucky`. `rollSave`'s Advantage of its own is `savesWithAdvantage`, its roll-less failure `failsUnrolled`;
+  `rollCheck`'s is `checksWithAdvantage`; `usesLeft` beside `hasUseLeft`; `escapeSkill`.
+- **Policy.** `decidePolicy` and `tactical`: spend on a save, never on a check; the random bot draws.
+- **Saves.** Resume `luckOffer {bearer, test, roll, left}`, `roll` a nested step (`is: <kind>`); `takeAction`,
+  `concentrationSave` and `savesAgainst` gain an optional `luck` (`Spent`/`Declined`), left out when null, so the
+  first golden is byte-identical. `EveryFrame` gains each marked, `EveryResume` three offers; `every-dnd-kind.json`
+  +137 lines, additions only. **Needs owner approval** beside Q11: `test` on the resume, and `luck` on `takeAction` and
+  `savesAgainst` (the design named `attackRoll`, `reroll`, `concentrationSave`, `missedAttack`).
+- **View (additions only).** `Choices` lists a `LuckOffer`'s options in one plain list under the rules' own words;
+  `Cards`, `Stalls` and `Creations` add it to their no-card, no-stall, no-creation branches.
+- **Deviations.** A dying creature is asked though Unconscious (the design's "not Incapacitated" would forbid the Death
+  Saving Throws it lists). `shortcut:` only these rolls are asked: a spell's save that deals no damage, a weapon
+  mastery's save, a grappled or shoved creature's save, disease, poison and exposure saves, scene damage saves, and
+  every other check (hiding, searching, studying, a scene's checks) are rolled as they are, weaker than print.
+- **Owed.** L1 (Lucky on attack rolls, and Disadvantage on an attack against the bearer), blocked on #359. The other
+  saves and checks above, with a census.
+- **Tests.** `LuckySavesTest` (17), `LuckyChecksTest` (9), `FeatureLuckyTest` (9), `LuckChoicesTest` (1),
+  `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`m7`, `m8`): 40 mutants, each run alone after a control. Round 1 killed 33 of the first 38. Two
+  survivors were equivalent and their code was removed: uses left never going below none (only shown with one left),
+  and a Luck Point's cost refusing a part of the turn (no cost part holds both). The other three (a concentration save
+  asked though it has Advantage already or its bearer is Incapacitated, the first target's choice carried to the next,
+  a trigger not written `before`) were killed in round 2 by new tests, as were the two on breaking free added then.
+- **Parity.** No seed moved (nothing shipped has Lucky).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

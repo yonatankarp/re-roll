@@ -699,6 +699,11 @@ classDiagram
     class `UsedFeature` {
         <<sealed interface>>
     }
+    class `UsedFeature.Lucky` {
+        <<data>>
+        +spends: Pool
+        +tests: Set#lt;Passive.Lucky.Test#gt;
+    }
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
     }
@@ -834,6 +839,7 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`

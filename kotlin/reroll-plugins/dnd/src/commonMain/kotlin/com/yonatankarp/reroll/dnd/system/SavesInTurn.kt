@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -19,8 +20,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * leaves of it ([savedAgainst]); what each failure leaves to happen next (a flight) is [released] once the last has
  * saved, after any that saved earlier. Each target saves in the state the targets before it left. A target that may
  * strike back at the caster is offered it right after its own damage: the saves then stop there and the targets left
- * save in [DndFrame.SavesAgainst] once the offer is answered. With no such target the saves are made here alone, as one
- * step.
+ * save in [DndFrame.SavesAgainst] once the offer is answered. A target that may spend a Luck Point on its save is asked
+ * before it (the first target's [luck] already chosen), the saves going on from it once answered. With neither the saves
+ * are made here alone, as one step.
  */
 internal fun DndState.savedInTurn(
     caster: ActorId,
@@ -30,6 +32,7 @@ internal fun DndState.savedInTurn(
     rulebook: Rulebook,
     dice: Dice,
     released: List<DndFrame> = emptyList(),
+    luck: Luck? = null,
 ): Stepped {
     val casting = actors.getValue(caster)
     val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
@@ -40,7 +43,16 @@ internal fun DndState.savedInTurn(
     val left = released.toMutableList()
     var now = this
     targets.forEachIndexed { index, target ->
-        val struck = now.savedAgainst(casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider)
+        val saving = now.actors.getValue(target)
+        // The first target's Luck Point was chosen before these saves began; each other's is asked as its turn comes.
+        val chosen = if (index == 0) luck else null
+        val lucked = DndFrame.SavesAgainst(caster, spell, rolled, targets.drop(index), left, chosen)
+        val matters = !saving.isIncapacitated && !saving.failsUnrolled(save.ability) && !saving.savesWithAdvantage(save.ability, rulebook)
+        saving.beforeTheRoll(lucked, Passive.Lucky.Test.Save, matters, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
+        events += saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
+        val struck = now.savedAgainst(
+            casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = chosen == Luck.Spent,
+        )
         events += struck.events
         left += struck.next.map { next ->
             when (next) {
