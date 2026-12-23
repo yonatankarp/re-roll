@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
@@ -284,6 +286,21 @@ class DamagedDndSaveTest {
 
         // When
         val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace(""""name":"Dara Wynn"""", """"name":"  """")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest begun by the same member twice is malformed at its frame`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame"))
+        val start = RestStart(mapOf(ActorId.PLAYER to RestStart.Member(7, 0)))
+        val resting = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.FinishRest(Rest.Short, start))))
+        val member = """{"actor":"player","hp":7,"hitDiceSpent":0}"""
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(resting.replace(member, "$member,$member")))
 
         // Then
         assertEquals(expected, actual)
