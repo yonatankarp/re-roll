@@ -220,4 +220,17 @@ class SaveAdvantageAndAuraTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an aura of protection still reaches an ally past a goblin standing between, half cover alone`() {
+        // Given: the goblin on 5,6 between the owner on 5,5 and the ally on 5,7
+        val expected = 10
+
+        // When
+        val actual = anArena(aHero(AURA_OF_PROTECTION) to Square(5, 5), aGoblin() to Square(5, 6), aPlainAlly() to Square(5, 7))
+            .wisdomTotalOf(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

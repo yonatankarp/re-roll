@@ -21332,7 +21332,6 @@
           onHit: []
           onMiss: []
     - name: Spirit Guardians
-      spell: true
       perDay: 1
       activation:
         cost:

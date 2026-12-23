@@ -251,4 +251,35 @@ class MonsterSaveActionSpellReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `beside a lash spell only the lash is left out, and a spark after it plays`() {
+        // Given
+        val expected = null to false
+
+        // When
+        val read = aMonsterWith("actions: [$A_CLAW, ${aLash()}, ${aLash().replaceFirst("name: Lash", "name: Spark")}]")
+        val beside = read.playedBeside(listOf(A_LASH_SPELL))
+        val actual = beside.saveAction(1)?.spell to beside.saveAction(2)?.spell
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a typeset apostrophe in a save action's name matches a plain one in a spell's`() {
+        // Given
+        val expected = null
+
+        // When
+        val kiss = readOf<SpellEntry>(
+            "spells/s.yaml", "a:spell/kiss",
+            "{ id: 'a:spell/kiss', name: \"Lash's Kiss\", school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+                "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }",
+        )
+        val actual = readWith(aLash().replaceFirst("name: Lash", "name: \"Lash\u2019s Kiss\"")).playedBeside(listOf(kiss)).saveAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
