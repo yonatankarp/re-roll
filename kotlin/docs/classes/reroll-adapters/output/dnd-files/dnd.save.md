@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.save`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `ActorRecords` {
+        +disease(text: String) ContentId?
         +item(text: String) ContentId?
         +monster(text: String) Monster.Id?
         +name(text: String) String?

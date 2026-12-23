@@ -83,11 +83,13 @@ class DndState(
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
-        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by.
+        // Rests are all that passes time, so they are the clock a Long Rest a day is counted by; what lingers runs down
+        // by the rest's hours.
         is DndEvent.RestFinished -> when (event.rest) {
-            Rest.Long -> copy(sinceLongRest = event.hours)
-            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
+            Rest.Long -> copy(sinceLongRest = event.hours, actors = lingeredLess(event.hours))
+            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours), actors = lingeredLess(event.hours))
         }
+        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours))
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
             if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")
@@ -243,8 +245,6 @@ class DndState(
         )
     }
 
-    // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
-    // nothing lasts past it, Concentration included.
     // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them.
     private fun arrived(event: DndEvent.MonstersArrived): DndState {
         val arriving = event.monsters.map { it.id }
@@ -267,12 +267,14 @@ class DndState(
         return copy(actors = actors.values.filter { it.id != event.actor }, combat = combat.without(event.actor))
     }
 
+    // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
+    // nothing lasts past it, Concentration included, but what lingers.
     private fun ended(): DndState = copy(
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
-                effects = emptyList(),
+                effects = it.effects.filter { effect -> outlasts(effect, it) },
                 concentratingOn = null,
                 budget = Actor.Budget.Whole,
                 usedThisTurn = emptyList(),
@@ -280,6 +282,28 @@ class DndState(
         },
         combat = null,
     )
+
+    // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
+    // lingers until cured always does.
+    private fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
+        null -> false
+        is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
+        ActiveEffect.Lingers.UntilCured -> true
+    }
+
+    // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
+    private fun lingeredLess(hours: Int): List<Actor> = actors.values.map { actor ->
+        if (actor.effects.none { it.lingers is ActiveEffect.Lingers.Hours }) return@map actor
+        actor.copy(
+            effects = actor.effects.mapNotNull { effect ->
+                when (val lingers = effect.lingers) {
+                    null, ActiveEffect.Lingers.UntilCured -> effect
+                    is ActiveEffect.Lingers.Hours ->
+                        if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
+                }
+            },
+        )
+    }
 
     // Each weapon lying where it landed goes back to whoever threw it, while it is still in the run.
     private fun gatheredUp(): List<Actor> = actors.values.map { actor ->
@@ -298,6 +322,12 @@ class DndState(
             is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
             // Told only: a check not even tried changes nothing.
             is DndEvent.ToolMissing -> actor
+            is DndEvent.DiseaseCaught -> actor.copy(diseases = actor.diseases.with(event.infection))
+            is DndEvent.DiseaseChanged -> actor.copy(diseases = actor.diseases.with(event.infection))
+            is DndEvent.DiseaseCured -> actor.copy(
+                diseases = actor.diseases.without(event.disease),
+                effects = actor.effects.filterNot { it.source == ActiveEffect.Source.ofDisease(event.disease) },
+            )
             is DndEvent.TempHpGained -> actor.copy(tempHp = maxOf(actor.tempHp, event.amount))
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
@@ -418,10 +448,10 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
     Rest.Short -> copy(spent = event.spent)
     Rest.Long -> copy(
         spent = event.spent,
-        hp = event.maxHp,
+        hp = if (event.keepHp) hp else event.maxHp,
         tempHp = 0,
         deathSaves = Actor.DeathSaves.None,
-        exhaustion = exhaustion + -1,
+        exhaustion = if (event.keepExhaustion) exhaustion else exhaustion + -1,
     )
 }
 
@@ -432,6 +462,13 @@ private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if
 } else {
     Actor.Inventory(items.lessOne(event.item), stowed.lessOne(event.item))
 }
+
+// The diseases caught but [disease].
+private fun List<Actor.Infection>.without(disease: ContentId): List<Actor.Infection> = filterNot { it.disease == disease }
+
+// The diseases caught with [infection] in its disease's place, or last when it is a new one.
+private fun List<Actor.Infection>.with(infection: Actor.Infection): List<Actor.Infection> =
+    if (any { it.disease == infection.disease }) map { if (it.disease == infection.disease) infection else it } else this + infection
 
 /** The list with the first copy of [item] taken out, so two daggers become one. */
 internal fun List<ContentId>.lessOne(item: ContentId): List<ContentId> {

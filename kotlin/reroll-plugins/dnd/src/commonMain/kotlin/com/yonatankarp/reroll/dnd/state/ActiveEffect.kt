@@ -20,8 +20,8 @@ import kotlin.jvm.JvmInline
  * One its
  * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
  * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
- * when the caster is Incapacitated or down, or wears Heavy armour. A source may leave several effects, and two casters may leave effects from
- * the same source; they end together by their source.
+ * when the caster is Incapacitated or down, or wears Heavy armour. A source may leave several effects, and two casters
+ * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight.
  */
 data class ActiveEffect(
     val source: Source,
@@ -35,6 +35,7 @@ data class ActiveEffect(
     val extendable: Boolean = false,
     val savesOnDamage: Boolean = false,
     val escape: Escape? = null,
+    val lingers: Lingers? = null,
 ) {
     init {
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
@@ -45,6 +46,22 @@ data class ActiveEffect(
      * success ends the source's effects on it.
      */
     data class Escape(val skill: Skill, val dc: Dc)
+
+    /** How long an effect outlasts the fight it began in: null for one that ends with it. */
+    sealed interface Lingers {
+        /**
+         * For [hours] more, counted down by the time that passes; one a foe left on the creature, as a curse, and one
+         * left by a friend ends with the fight.
+         */
+        data class Hours(val hours: Int) : Lingers {
+            init {
+                require(hours >= 1) { "An effect lingers an hour or more, not $hours" }
+            }
+        }
+
+        /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
+        data object UntilCured : Lingers
+    }
 
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?
@@ -76,8 +93,8 @@ data class ActiveEffect(
         override fun toString(): String = name
 
         /**
-         * What it came from, read from how its name is written: a tactic or a weapon's mastery by its word, a spell or a
-         * feature by its content (without the use or the free cast its name adds), or nothing the content names.
+         * What it came from, read from how its name is written: a tactic or a weapon's mastery by its word, a spell, a
+         * feature or a disease by its content (without the use or the free cast its name adds), or nothing the content names.
          */
         val origin: Origin
             get() {
@@ -119,15 +136,19 @@ data class ActiveEffect(
             /** What taking the tactic [word] names leaves, as "help" or "bonus-dash". */
             fun ofTactic(word: String): Source = of("$TACTIC$word")
 
+            /** What the symptoms of [disease] leave. */
+            fun ofDisease(disease: ContentId): Source = of("$DISEASE$disease")
+
             /** What a hit with a weapon's [mastery] leaves. */
             fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
 
             private const val SPELL = "spell:"
             private const val FEATURE = "feature:"
+            private const val DISEASE = "disease:"
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
-            private val KIND = Regex("^($SPELL|$FEATURE)")
+            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE)")
             private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }

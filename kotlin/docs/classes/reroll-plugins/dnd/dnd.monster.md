@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +size: Size?
@@ -64,6 +65,11 @@ classDiagram
         +attackWithTheAction: Boolean
         +name: String
     }
+    class `Rampage` {
+        <<data>>
+        +attack: Int
+        +uses: Monster.Action.Uses.PerDay
+    }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
@@ -72,4 +78,6 @@ classDiagram
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` --> `Rampage` : rampage
+    `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

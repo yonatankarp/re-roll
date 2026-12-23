@@ -12,6 +12,7 @@ class ShippedContentTest {
             "classes" to 12,
             "companions" to 4,
             "conditions" to 15,
+            "diseases" to 3,
             "equipment" to 205,
             "feats" to 20,
             "features" to 294,

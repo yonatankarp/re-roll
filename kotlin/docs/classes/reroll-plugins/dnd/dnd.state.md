@@ -14,6 +14,7 @@ classDiagram
         +escape: ActiveEffect.Escape?
         +extendable: Boolean
         +lasts: ActiveEffect.Lasts
+        +lingers: ActiveEffect.Lingers?
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
         +runsOut: ActiveEffect.RunsOut?
@@ -34,6 +35,16 @@ classDiagram
         UntilCastersTurnEnds
         UntilEnded
         WhileConcentrating
+    }
+    class `ActiveEffect.Lingers` {
+        <<sealed interface>>
+    }
+    class `ActiveEffect.Lingers.Hours` {
+        <<data>>
+        +hours: Int
+    }
+    class `ActiveEffect.Lingers.UntilCured` {
+        <<data object>>
     }
     class `ActiveEffect.RepeatedSave` {
         <<data>>
@@ -92,6 +103,7 @@ classDiagram
         +cannotHeal: Boolean
         +concentratingOn: ActiveEffect.Source?
         +deathSaves: Actor.DeathSaves
+        +diseases: List#lt;Actor.Infection#gt;
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
         +granted: List#lt;ContentId#gt;
@@ -140,6 +152,14 @@ classDiagram
         +failures: Int
         ~plus(successes: Int, failures: Int) Actor.DeathSaves
         +successes: Int
+    }
+    class `Actor.Infection` {
+        <<data>>
+        +disease: ContentId
+        +failed: Int
+        +onset: Int
+        +saved: Int
+        +streak: Int
     }
     class `Actor.Inventory` {
         +items: List#lt;ContentId#gt;
@@ -300,6 +320,21 @@ classDiagram
         +counts: D20Face
         +total: Int
     }
+    class `DndEvent.DiseaseCaught` {
+        <<data>>
+        +actor: ActorId
+        +infection: Actor.Infection
+    }
+    class `DndEvent.DiseaseChanged` {
+        <<data>>
+        +actor: ActorId
+        +infection: Actor.Infection
+    }
+    class `DndEvent.DiseaseCured` {
+        <<data>>
+        +actor: ActorId
+        +disease: ContentId
+    }
     class `DndEvent.EffectAdded` {
         <<data>>
         +actor: ActorId
@@ -451,6 +486,8 @@ classDiagram
     class `DndEvent.Rested` {
         <<data>>
         +actor: ActorId
+        +keepExhaustion: Boolean
+        +keepHp: Boolean
         +maxHp: Int
         +rest: Rest
         +spent: Actor.Spent
@@ -519,6 +556,10 @@ classDiagram
         <<data>>
         +actor: ActorId
         +amount: Int
+    }
+    class `DndEvent.TimePassed` {
+        <<data>>
+        +hours: Int
     }
     class `DndEvent.ToActor` {
         <<sealed interface>>
@@ -731,6 +772,8 @@ classDiagram
         +resists: DamageType?
         +rolls: RollBonus?
     }
+    `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
+    `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Tactic`
@@ -762,6 +805,9 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
+    `DndEvent.ToActor` <|.. `DndEvent.DiseaseCaught`
+    `DndEvent.ToActor` <|.. `DndEvent.DiseaseChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.DiseaseCured`
     `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectExtended`
@@ -802,6 +848,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
+    `DndEvent` <|.. `DndEvent.TimePassed`
     `DndEvent` <|.. `DndEvent.ToActor`
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
@@ -836,6 +883,7 @@ classDiagram
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
     `ActiveEffect` *-- `ActiveEffect.Escape` : escape
     `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
+    `ActiveEffect` *-- `ActiveEffect.Lingers` : lingers
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
@@ -843,6 +891,7 @@ classDiagram
     `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
     `Actor` *-- `Actor.DeathSaves` : deathSaves
+    `Actor` *-- `Actor.Infection` : diseases
     `Actor` *-- `Actor.Inventory` : inventory
     `Actor` *-- `Actor.Side` : side
     `Actor` *-- `Actor.Spent` : spent
@@ -856,6 +905,8 @@ classDiagram
     `DndEvent.CombatStarted` --> `FightPlan` : plan
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
+    `DndEvent.DiseaseCaught` --> `Actor.Infection` : infection
+    `DndEvent.DiseaseChanged` --> `Actor.Infection` : infection
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.EffectExtended` ..> `ActiveEffect` : source

@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 // The effects a story may ask of D&D that the rules do not play yet.
 private val UNPLAYED = setOf(
-    "castBetween", "changeGear", "coat", "contagion", "pickItemSkill", "replicate", "replicateMenu", "storeSpell",
+    "castBetween", "changeGear", "coat", "pickItemSkill", "replicate", "replicateMenu", "storeSpell",
     "study", "swap",
 ).map { "$DND:$it" }.toSet()
 
@@ -30,6 +30,17 @@ private val environment: Reads<DndEffect.Environment> = Keys.map {
 private val grant: Reads<DndEffect.GrantOption> = Keys.map {
     refusingNotPlayed("from", "party")
     required("option", Values.contentId)?.let(DndEffect::GrantOption)
+}
+
+private val WHO = mapOf("party" to DndEffect.Contagion.Who.Party, "player" to DndEffect.Contagion.Who.Player)
+
+// The disease the party is exposed to, reaching its living characters, or the player's alone, the party unless written,
+// with the save its source gives, or the disease's own unless written.
+private val contagion: Reads<DndEffect.Contagion> = Keys.map {
+    val disease = required("disease", Values.contentId)
+    val who = optional("who", Values.oneOf(WHO)) ?: DndEffect.Contagion.Who.Party.takeUnless { has("who") }
+    val save = optional("save", DISEASE_SAVE)
+    if (disease != null && who != null && (save != null || !has("save"))) DndEffect.Contagion(disease, who, save) else null
 }
 
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
@@ -52,6 +63,7 @@ internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = wh
     "$DND:sceneDamage" -> storyPart(args, sceneDamage)
     "$DND:environment" -> storyPart(args, environment)
     "$DND:grantOption" -> storyPart(args, grant)
+    "$DND:contagion" -> storyPart(args, contagion)
     in UNPLAYED -> notPlayedPart(name)
     else -> null
 }
