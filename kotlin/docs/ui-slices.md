@@ -3949,7 +3949,7 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1 and S2, on `claude/ui-284a`, and S4, on `claude/ui-284c`. Neither adds or changes a `shown` type, `SystemView`
+track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, and S4, on `claude/ui-284c`. None adds or changes a `shown` type, `SystemView`
 or `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
@@ -3966,7 +3966,7 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   squares of it the party has ever seen, each shown as seen now until the rules tell what is seen now (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
   reads `standing` alone; the sheets are unchanged.
 - **Left empty, each with a `shortcut:` comment naming what turns it on**: `picking`, `turn`, `endTurn`, `aimedAt`,
-  `whyNot`, `chosen` and the board's `spots` (the decision, S0 and S3); `picture` and `kind` (token pictures, S5);
+  `whyNot`, `chosen` and the board's `spots` (the decision, S0 and S3);
   `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2).
 - **Compared** from live sessions in `reroll-app/headless` (`RecordedFightTest`), field by field, the shares to four
   places: the board as the u8a fight began (`combat-begun`), on the hero's first turn (`combat-first-round`, and
@@ -3975,9 +3975,8 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   rolls `rolls.json` gives to Corin Vale but damage taken. Set aside by name (`AsideInAFight`): the fields left
   empty above, and the Armor Class of a foe recorded with cover, which the old game counted in ("Armor Class 17, with
   half cover" for the chief's 15).
-- **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), the
-  tokens' pictures and kinds (S5), reach, cover, Armor Class and risky squares (R1), and the map
-  (R2), each comparing only what it waits on.
+- **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), reach, cover,
+  Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on.
 - **Not tried yet**: `combat-gained` (seed u8d) and `combat-dying` (bot-6) come with S4's cues; `combat-lit` waits on
   Light (D32).
 - **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the old board's letters) and

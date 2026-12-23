@@ -42,7 +42,7 @@ private val A_SLEEP_SPARING_CONSTRUCTS_AND_UNDEAD = Spell(
             listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
             sparedTypes = setOf(CreatureType.Construct, CreatureType.Undead),
         ),
-        Spell.Resolution.Save.Sphere(5),
+        Spell.Resolution.Save.Sphere(5, chosen = true),
     ),
     concentration = 1,
 )
