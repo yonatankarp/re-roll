@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -13,9 +14,9 @@ import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
-import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -137,6 +138,8 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "opportunity" to resume.opportunity.takeIf { it }?.stored,
             "provokedFrom" to resume.provokedFrom?.stored,
+            "kept" to resume.kept?.value?.stored,
+            "added" to resume.added.takeIf { it != 0 }?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -253,6 +256,8 @@ internal class ResumeRecords(
                 fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false,
                 fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of),
+                fields.wholeOrNull("added") ?: 0,
             )
         },
         "chooseOrbType" to { fields ->

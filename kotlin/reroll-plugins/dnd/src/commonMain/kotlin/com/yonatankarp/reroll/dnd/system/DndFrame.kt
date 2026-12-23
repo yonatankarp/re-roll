@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -117,7 +118,7 @@ sealed interface DndFrame : SystemFrame {
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
      * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
      * damage [type] picked for it, an [opportunity] attack still the Opportunity Attack [target] provoked from
-     * [provokedFrom].
+     * [provokedFrom], keeping the higher of its two d20s ([kept], null for one die) and what its effects' dice [added].
      */
     data class Reroll(
         val attacker: ActorId,
@@ -129,6 +130,8 @@ sealed interface DndFrame : SystemFrame {
         val type: DamageType? = null,
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
+        val kept: D20Face? = null,
+        val added: Int = 0,
     ) : DndFrame
 
     /** [attacker] keeps its miss at [target]. */

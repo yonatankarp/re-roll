@@ -135,16 +135,25 @@ internal fun Actor.ownSpellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int =
 /**
  * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
  * for it, or its Multiattack's count of it, a spell attack's once, as a Multiattack repeats a spell only where it names
- * it so, each spell attack left out while the creature is barred from spells and not made up ([barredFrom]); a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
+ * it so, an action made alone with each of its projectiles, each spell attack left out while the creature is barred from spells and not made up ([barredFrom]); a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
  * one target, those a higher [slot] adds among them.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: Spell.Level? = null): List<KnownAction.Id> {
     if (build != null) return List(beamsOf(action, slot)) { action }
-    limitedRoutineOf(action, rulebook)?.let { return it }
+    limitedRoutineOf(action, rulebook)?.let { return made(it, action, rulebook) }
     val stats = statBlock(rulebook).stats()
     val routine = stats.routines?.get(action) ?: List(if (castsAPrintedSpell(action, rulebook)) 1 else stats.multiattack) { action }
-    return routine.filterNot { barredFrom(it, rulebook) }
+    return made(routine, action, rulebook).filterNot { barredFrom(it, rulebook) }
 }
+
+// shortcut: a stat block's spell attack that throws projectiles throws them all only when it is made alone, each at the
+// one target; as one step of a Multiattack beside others it throws one, weaker than printed; upgrade when a routine's
+// step makes a whole action.
+// shortcut: Scorching Ray is never offered as a cast on its own, without the Rends, weaker than printed; upgrade when
+// monster spellcasting offers single casts.
+// A [routine] of [action] alone makes each of its projectiles, every one its own attack roll.
+private fun Actor.made(routine: List<KnownAction.Id>, action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> =
+    if (routine == listOf(action)) List(projectilesOf(action, rulebook)) { action } else routine
 
 /**
  * How many beams a character's [action] makes: a spell attack's at the character's tier, and those a [slot] above the
@@ -153,6 +162,10 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: S
 internal fun Actor.beamsOf(action: KnownAction.Id, slot: Spell.Level? = null): Int = build?.let { built ->
     spellOf(action)?.let { spell -> spell.beamsAt(CantripTier.at(built.level), slot?.let(spell::levelsAbove) ?: 0) }
 } ?: 1
+
+/** How many projectiles a stat block's [action] throws, each its own attack roll: its printed count, else one. */
+private fun Actor.projectilesOf(action: KnownAction.Id, rulebook: Rulebook): Int =
+    (action as? KnownAction.Id.Printed)?.let { statBlock(rulebook).action(it.index)?.projectiles } ?: 1
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
 fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
