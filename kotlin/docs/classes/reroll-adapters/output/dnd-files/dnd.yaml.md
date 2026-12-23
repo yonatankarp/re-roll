@@ -606,6 +606,7 @@ classDiagram
         +acts: Boolean
         +castingTime: String
         +classes: List#lt;ContentId#gt;
+        +components: String
         +id: ContentId
         +level: Spell.Level
         +name: String

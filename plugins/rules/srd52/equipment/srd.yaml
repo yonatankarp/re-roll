@@ -687,7 +687,7 @@
   name: Holy Symbol
   type: gear
   category: adventuring
-  costCp: 1
+  costCp: 500
   weightLb: 1
   text: A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus. The table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.
 - id: srd52:item/holy-water

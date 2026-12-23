@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
  */
 private fun aHitLeaving(onHit: String): Triple<List<NotPlayedYet>, Boolean, Any?> =
     aSpellCast("cost: [action, slot], $ONE_FOE, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }], onHit: [$onHit] }")
-        .let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) }
+        .let { Triple(it.notPlayed.drop(1), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) }
 
 class HitRiderReadTest {
     @Test
