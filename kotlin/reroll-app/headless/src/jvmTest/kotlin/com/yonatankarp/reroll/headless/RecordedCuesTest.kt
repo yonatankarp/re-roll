@@ -38,8 +38,8 @@ class RecordedCuesTest {
     }
 
     @Test
-    fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded, up to tobin's first cast`() {
-        assertPlayedAsRecorded("combat-dying", bot6.waitingOn("dnd5.5e:turn:player:2"), upTo = TOBINS_CAST)
+    fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded, up to tobin's first turn`() {
+        assertPlayedAsRecorded("combat-dying", bot6.waitingOn("dnd5.5e:turn:player:2"), upTo = TOBINS_TURN)
     }
 
     /** The cues of [session] are those recorded at [name], of the [kinds] recorded when given, the first [upTo] when given. */

@@ -42,11 +42,13 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     fun of(actor: Actor, build: CharacterBuild, state: DndState): List<Sheet.Section> {
         val print = SmallPrint(rulebook, words, actor)
         val cast = actor.spells(rulebook)
-        // Every spell learned, in the order learned, those for the story only too, then those its features keep prepared.
+        // Every spell learned and prepared, in the order learned, those for the story only too, then those its features
+        // keep prepared.
+        val unprepared = build.unprepared
         val spells = build.learnedSpells.filter { learned ->
             when (learned) {
                 is Spell -> learned in cast
-                is StorySpell -> true
+                is StorySpell -> learned.id !in unprepared
             }
         } + cast.filter { spell -> build.learnedSpells.none { it.id == spell.id } }
         return listOf(

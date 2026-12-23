@@ -91,7 +91,7 @@ class RecordedFightTest {
         }
 
         // When
-        val actual = u8a.last.rolls.recordedMine()
+        val actual = u8aRollsAsRecorded().recordedMine()
 
         // Then
         assertEquals(expected, actual)

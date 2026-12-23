@@ -40,14 +40,14 @@ class LevelPolicyTest {
     }
 
     @Test
-    fun `a companion's spell is drawn after its expertise among the spells offered`() {
+    fun `a companion's two spells are drawn after its expertise among the spells offered`() {
         // Given
         val seeds = listOf("a", "b", "c", "d")
         val expected = listOf(
-            level(WIZARD, expertise(Skill.Investigation), spells(MAGE_ARMOR)),
-            level(WIZARD, expertise(Skill.Investigation), spells(MAGIC_MISSILE)),
-            level(WIZARD, expertise(Skill.History), spells(SHIELD)),
-            level(WIZARD, expertise(Skill.History), spells(SLEEP)),
+            level(WIZARD, expertise(Skill.Investigation), spells(MAGE_ARMOR), spells(MAGIC_MISSILE)),
+            level(WIZARD, expertise(Skill.Investigation), spells(MAGIC_MISSILE), spells(SHIELD)),
+            level(WIZARD, expertise(Skill.History), spells(SHIELD), spells(MAGIC_MISSILE)),
+            level(WIZARD, expertise(Skill.History), spells(SLEEP), spells(MAGIC_MISSILE)),
         )
 
         // When

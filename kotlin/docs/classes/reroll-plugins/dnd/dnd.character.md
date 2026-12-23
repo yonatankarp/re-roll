@@ -64,6 +64,7 @@ classDiagram
         +background: Background
         +backgroundIncrease: Map#lt;Ability, Int#gt;
         +base: AbilityScores
+        +bookOf(characterClass: CharacterClass) List#lt;ListedSpell#gt;
         +classGranting(feature: Feature.Id) CharacterClass.Id?
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
@@ -93,6 +94,7 @@ classDiagram
         +spells: List#lt;Spell#gt;
         +spellsAnsweredAt(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
         ~then(entry: CharacterBuild.LevelEntry) CharacterBuild.Result
+        +unprepared: Set#lt;Spell.Id#gt;
         +untrainedIn(armour: List#lt;Armor#gt;) Boolean
     }
     class `CharacterBuild.Answer` {
@@ -206,6 +208,7 @@ classDiagram
         +savingThrows: Set#lt;Ability#gt;
         +scalingAt(level: Level) Map#lt;ScalingKey, Int#gt;
         +spellList: List#lt;ListedSpell#gt;
+        +spellbook: Map#lt;Level, CharacterClass.Spellbook#gt;
         +spellcastingAbility: Ability?
         +subclasses: List#lt;Subclass#gt;
         +tools: List#lt;ContentId#gt;
@@ -272,6 +275,11 @@ classDiagram
         D12
         +die: Die
         +fixedValue: Int
+    }
+    class `CharacterClass.Spellbook` {
+        <<data>>
+        +prepared: Int
+        +size: Int
     }
     class `Invocation` {
         +asks: List#lt;CharacterClass.Choice#gt;
@@ -460,6 +468,7 @@ classDiagram
     `CharacterClass.Choice.Variant` --> `CharacterClass.Choice` : asks
     `CharacterClass` *-- `CharacterClass.Choice` : choices
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
+    `CharacterClass` *-- `CharacterClass.Spellbook` : spellbook
     `CharacterClass` --> `Subclass` : subclasses
     `Character` --> `CharacterBuild` : build
     `Invocation.Prerequisite` *-- `Invocation.Prerequisite.Cantrip` : cantrip

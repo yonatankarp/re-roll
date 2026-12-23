@@ -263,14 +263,51 @@ class CharacterBuild private constructor(
     val spells: List<Spell>
         get() = (answeredSpells + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
 
-    /** Every spell answered that the rules cast, in the order answered: not those its features keep prepared. */
+    /**
+     * Every spell answered that the rules cast and that is prepared, in the order answered: not those its features keep
+     * prepared, nor those a class's spellbook holds past the ones it prepares.
+     */
     internal val answeredSpells: List<Spell>
-        get() = learnedSpells.mapNotNull { spell ->
-            when (spell) {
-                is Spell -> spell
-                is StorySpell -> null
+        get() {
+            val notPrepared = unprepared
+            return learnedSpells.filter { it.id !in notPrepared }.mapNotNull { spell ->
+                when (spell) {
+                    is Spell -> spell
+                    is StorySpell -> null
+                }
             }
         }
+
+    /** The spells its classes' spellbooks hold that are not prepared, those learned for the story too. */
+    val unprepared: Set<Spell.Id> get() = classes.flatMap { unpreparedOf(it) }.map { it.id }.toSet()
+
+    /**
+     * The spells [characterClass]'s spellbook holds, in the order learned: at each level taken in the class, the first
+     * levelled spells of its list answered there, as many as the book grows by at that level. Empty for a class that
+     * keeps no spellbook.
+     */
+    fun bookOf(characterClass: CharacterClass): List<ListedSpell> {
+        val listed = characterClass.spellList.map { it.id }.toSet()
+        var taken = 0
+        var size = 0
+        return levels.filter { it.characterClass == characterClass }.flatMap { entry ->
+            taken++
+            val book = characterClass.spellbook[Level.of(taken)] ?: return@flatMap emptyList()
+            val grows = maxOf(0, book.size - size)
+            size = book.size
+            entry.answers.flatMap { it.summary.spells }.filter { !it.level.isCantrip && it.id in listed }.take(grows)
+        }
+    }
+
+    /**
+     * The spells [characterClass]'s spellbook holds that are not prepared: those past the first so many the class's
+     * table prepares at the level the character has in it.
+     */
+    private fun unpreparedOf(characterClass: CharacterClass): List<ListedSpell> {
+        // shortcut: prepared spells are the book's first N in learned order, upgrade with W2's choice.
+        val prepared = characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: return emptyList()
+        return bookOf(characterClass).drop(prepared)
+    }
 
     /** Every spell answered, in the order answered, those learned for the story too. */
     val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.spells } }

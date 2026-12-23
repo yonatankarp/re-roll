@@ -181,7 +181,7 @@ class RecordedMomentsTest {
         val expected = recordedView("rolls").at("rolls").items().size
 
         // When
-        val actual = u8a.last.rolls.size
+        val actual = u8aRollsAsRecorded().size
 
         // Then
         assertEquals(expected, actual)
@@ -284,7 +284,7 @@ class RecordedMomentsTest {
         val expected = recordedView("rolls").at("rolls").items()
 
         // When
-        val actual = u8a.last.rolls.recordedRolls()
+        val actual = u8aRollsAsRecorded().recordedRolls()
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))

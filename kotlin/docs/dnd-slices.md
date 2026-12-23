@@ -11893,6 +11893,68 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
+
+The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
+A4 the cantrip swap stays with D43b). Rules text: `sources/srd52/text/03-classes.txt` (Wizard: Spellcasting, the
+Spellbook, Preparing spells). Common practice (EN World on prepared spells, a 2024 wizard guide): the picks at a level
+fill the grown book, and the prepared count follows the Prepared Spells column; nothing plays stronger than the text.
+
+- **Data.** srd52 `classes/wizard.yaml`: each level's `scaling` gains `spellbook: 4 + 2 × level` (6 at level 1, 44 at
+  20). A class whose levels carry `spellbook` keeps a book. Keys only; the books' wizard files take the same key from
+  their own tables in the books session.
+- **Read** (dnd-files `ClassChoices.kt`, `Classes.kt`). For a class keeping a book, a level's `spells` choice counts the
+  book's gain, not the Prepared Spells column's (6 at level 1, then 2), still only once the level has a slot, under the
+  same id `spells`, so decision ids stay. The class carries `CharacterClass.spellbook`, a `Spellbook(size, prepared)` at
+  each level, `prepared` from that level's `preparedSpells`.
+- **Played** (plugin `CharacterBuild`). `bookOf(class)`: at each level taken in the class, the first levelled spells of
+  the class's own list answered there, as many as the book grows by; a cantrip, a spell of another list, or one past
+  the gain (an origin pick at level 1) stays outside the book and is cast as before. `answeredSpells`, which `spells`
+  and so the character casts from, leaves out the book's spells past the first `prepared` at the character's level in
+  that class (its own table, never another class's or the character level). A spell learned for the story only takes
+  its place among the first N like any other (weaker or equal). `unprepared` names those left out, story spells too.
+  Features' always-prepared spells come on top, as before. Every other class is unchanged.
+- **The sheet** (dnd-view `Sections.kt`). "Spells" already lists only the learned spells cast; a spell learned for the
+  story only that the book holds past N is now left off too, so the sheet lists the prepared spells. W2 adds the
+  "Spellbook" section for the rest.
+- **Shortcut:** prepared spells are the book's first N in learned order (`CharacterBuild.unpreparedOf`), weaker than
+  printed (no re-preparing); W2's choice upgrades it for the player, and companions keep it.
+- **Weaker, not stronger:** a book spell past N is no longer cast. Old builds and the pregen hold 4 at level 1, all
+  inside N = 4, so they cast as before; a wizard pregen taken to level 2 learns 2 and casts 5 of its 6.
+- **Tests.** `SpellbookTest` (13, plugin): the book's six, the first four cast, 5 of 8 at level 2, a seventh at level
+  1 cast, a third at level 2 outside the book, a cantrip and an off-list spell cast and outside the book, an old build
+  of four, wizard then cleric (N by the wizard level), cleric then wizard, a class with no book, a story spell among
+  the first four taking a cast spell's place, a story spell past the four unprepared. `SpellbookRowsTest` (dnd-view):
+  the sheet's Spells lists the four prepared, not the story spell past them. `ClassChoicesTest`
+  (4 more: 6 at level 1, the gain at level 2, no slot no ask, a book written only later). `ShippedClassesTest` (2 more:
+  the wizard's book read as the fixture's, the cleric none). `ScalingKeyTest` (the `spellbook` key).
+  `WizardSpellbookGuardTest` unchanged and green: levels ask exactly 6 then 2, its bound, and a Long Rest asks nothing.
+- **Fixture moves (the srd52 wizard as it is now written):** `Srd.kt` `WIZARD` asks 6, 2, 2 spells at levels 1 to 3 and
+  keeps `WIZARD_SPELLBOOK`. `LevelPolicyTest` (a companion now draws two spells at level 2: the first as before, the
+  second the next draw) and `WizardLevelUpTest` (the offer read at `spells-0`; the second pick the first left).
+- **Seeds** (`SmartPlayParityTest`, lost only, none gained; each run's first difference found by dumping the run's
+  steps before and after): story 125 to 117, normal 124 to 116, hard 126 to 115. Every lost seed has a wizard, which
+  now draws two more spell picks: a wizard companion made at the start learns 6 spells, not 4 (20, 69, 83, 117, 149,
+  162, 172, 184); the player's ready-made wizard learns 6 (173, 197); the wizard pregen's level 2 asks 2 spells, not 1
+  (0, 141). A seed lost at only some difficulties isn't pinned at the others.
+- **Headless moves** (each from the same two picks; no recorded view or case file is edited):
+  - The recorded runs (`RecordedRuns.kt` u8a, `DiceRolledOnDndTest`, `RestedOnDndTest`) answer the wizard pregen's
+    second level 2 spell, Charm Person, after Burning Hands. It draws no die, so every die and event stays as recorded;
+    the session counts after it move by one (`CAMP` 12 to 13, `FINISHED` 17 to 18, `SLEPT` 14 to 15), and u8a's rolls
+    are compared without that answer's empty list (`u8aRollsAsRecorded`). Charm Person, a story spell, is the book's
+    sixth at level 2, past N = 5, so the hero's sheet shows it nowhere, as recorded.
+  - `RecordedPromptsTest`: the level's spell asks "Choose a spell (1 of 2).", the first of the two, where the old game
+    asked "Choose a spell.".
+  - `RecordedHeroBuiltTest` and `ReadyHeroesTest`: the wizard's sheet asks "Choose 6." and recommends Burning Hands and
+    Chromatic Orb after the four, the next in the newcomer's order, in the strengths, the review and each spell chip's
+    answer (`withTheBookOfSix`).
+  - `RecordedCuesTest` bot-6: Lys is a wizard companion, whose two more picks draw two more dice as the party is made,
+    so the turns after Bram's are rolled otherwise; the cues compared stop before Tobin's turn (`TOBINS_TURN` 13, was
+    `TOBINS_CAST` 15).
+  - Black box: `smart-hard-bot-0`'s party pin moves from none to step 13, where the case answers one level 2 spell
+    and the book waits on its second; `DndTallyTest` plays `smart-story-bot-0` with the book's second spell
+    (Chromatic Orb) answered after the case's, and the ending counts as recorded.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

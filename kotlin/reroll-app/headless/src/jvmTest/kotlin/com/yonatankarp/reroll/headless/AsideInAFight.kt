@@ -111,9 +111,11 @@ internal fun comparableCues(recorded: Any?, shown: List<Map<String, Any?>>, kind
 }
 
 /**
- * How many of bot-6's cues play as recorded: those up to Tobin's first cast, the 15th cue recorded. There bot-6 leaves
- * the old recording on purpose (D30l2, Command as built): the old game's Tobin cast Command on the Goblin Chief, whose
- * save drew a die, and this one prices only the command it would pick, so Tobin casts Bless, which draws none, and
- * every later draw moves back one. The whole is awaited in RecordedFightAwaitedTest.
+ * How many of bot-6's cues play as recorded: those before Tobin's first turn, the 14th cue recorded. There bot-6 leaves
+ * the old recording: Lys, a wizard companion, writes six level 1 spells in her spellbook where the old game's learned
+ * four, and her two more picks draw two more dice as the party is made, so the turns after Bram's are rolled otherwise
+ * (#312 W1). It left it a cue later already on purpose (D30l2, Command as built): the old game's Tobin cast Command on
+ * the Goblin Chief, whose save drew a die, and this one prices only the command it would pick, so Tobin casts Bless,
+ * which draws none, and every later draw moves back one. The whole is awaited in RecordedFightAwaitedTest.
  */
-internal const val TOBINS_CAST = 15
+internal const val TOBINS_TURN = 13

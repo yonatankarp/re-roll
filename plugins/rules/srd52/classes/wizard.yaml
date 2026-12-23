@@ -37,6 +37,7 @@
       scaling:
         cantrips: 3
         preparedSpells: 4
+        spellbook: 6
     - level: 2
       grants:
         - srd52:feature/scholar
@@ -45,6 +46,7 @@
       scaling:
         cantrips: 3
         preparedSpells: 5
+        spellbook: 8
       choices:
         - kind: skills
           id: scholar
@@ -66,6 +68,7 @@
       scaling:
         cantrips: 3
         preparedSpells: 6
+        spellbook: 10
     - level: 4
       grants:
         - srd52:feature/ability-score-improvement
@@ -75,6 +78,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 7
+        spellbook: 12
     - level: 5
       grants:
         - srd52:feature/memorize-spell
@@ -85,6 +89,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 9
+        spellbook: 14
     - level: 6
       grants: []
       slots:
@@ -94,6 +99,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 10
+        spellbook: 16
     - level: 7
       grants: []
       slots:
@@ -104,6 +110,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 11
+        spellbook: 18
     - level: 8
       grants:
         - srd52:feature/ability-score-improvement
@@ -115,6 +122,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 12
+        spellbook: 20
     - level: 9
       grants: []
       slots:
@@ -126,6 +134,7 @@
       scaling:
         cantrips: 4
         preparedSpells: 14
+        spellbook: 22
     - level: 10
       grants: []
       slots:
@@ -137,6 +146,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 15
+        spellbook: 24
     - level: 11
       grants: []
       slots:
@@ -149,6 +159,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 16
+        spellbook: 26
     - level: 12
       grants:
         - srd52:feature/ability-score-improvement
@@ -162,6 +173,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 16
+        spellbook: 28
     - level: 13
       grants: []
       slots:
@@ -175,6 +187,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 17
+        spellbook: 30
     - level: 14
       grants: []
       slots:
@@ -188,6 +201,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 18
+        spellbook: 32
     - level: 15
       grants: []
       slots:
@@ -202,6 +216,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 19
+        spellbook: 34
     - level: 16
       grants:
         - srd52:feature/ability-score-improvement
@@ -217,6 +232,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 21
+        spellbook: 36
     - level: 17
       grants: []
       slots:
@@ -232,6 +248,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 22
+        spellbook: 38
     - level: 18
       grants:
         - srd52:feature/spell-mastery
@@ -263,6 +280,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 23
+        spellbook: 40
     - level: 19
       grants:
         - srd52:feature/epic-boon
@@ -279,6 +297,7 @@
       scaling:
         cantrips: 5
         preparedSpells: 24
+        spellbook: 42
     - level: 20
       grants:
         - srd52:feature/signature-spells
@@ -303,3 +322,4 @@
       scaling:
         cantrips: 5
         preparedSpells: 25
+        spellbook: 44
