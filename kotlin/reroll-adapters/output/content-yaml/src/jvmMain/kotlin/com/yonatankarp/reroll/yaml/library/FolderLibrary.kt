@@ -1,0 +1,91 @@
+package com.yonatankarp.reroll.yaml.library
+
+import com.yonatankarp.reroll.application.port.input.library.LibraryBook
+import com.yonatankarp.reroll.application.port.input.library.ShelvedBook
+import com.yonatankarp.reroll.application.port.output.LibrarySource
+import com.yonatankarp.reroll.yaml.plugin.FileText
+import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.YamlDocument
+import com.yonatankarp.reroll.yaml.plugin.fileText
+import com.yonatankarp.reroll.yaml.plugin.mapping
+import com.yonatankarp.reroll.yaml.plugin.sequence
+import com.yonatankarp.reroll.yaml.plugin.text
+import java.nio.file.Path
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
+
+/**
+ * The library's books under the [roots] of [storage], root by root: first the library each rules plugin ships in its
+ * own folder (`rules/<plugin>/library`), known by the plugin's id and given under the licence its index names, then
+ * each book of the root's `library` folder, the player's own, known by its folder's name; each in the order of its
+ * name, and a book of a name already met left out. A book is its `index.json`, its title and its sections, each a
+ * Markdown file beside it; a section of a name that would leave the book's folder is no section. Nothing is read
+ * outside the folder a root is placed in.
+ */
+class FolderLibrary(private val storage: Folders, private val roots: List<String>) : LibrarySource {
+    /** Each book's folder by its id, in the order the books are kept. */
+    fun folders(): Map<String, Path> = kept().mapValues { (_, kept) -> storage.locate(kept.at).file }
+
+    override fun books(): List<ShelvedBook> = kept().map { (id, kept) -> opened(id, kept) }
+
+    override suspend fun section(book: String, file: String): String? {
+        val kept = kept()[book] ?: return null
+        if (!PLAIN_NAME.matches(file)) return null
+        return when (val read = fileText(storage, "${kept.at}/$file")) {
+            is FileText.Read -> read.text
+            FileText.Missing, is FileText.Failed -> null
+        }
+    }
+
+    // A book's folder, a path of the storage, and whether a rules plugin ships it.
+    private class Kept(val at: String, val shipped: Boolean)
+
+    private fun kept(): Map<String, Kept> {
+        val found = linkedMapOf<String, Kept>()
+        for (root in roots) {
+            for (plugin in foldersIn("$root/rules")) found.putIfAbsent(plugin, Kept("$root/rules/$plugin/library", shipped = true))
+            for (book in foldersIn("$root/library")) found.putIfAbsent(book, Kept("$root/library/$book", shipped = false))
+        }
+        // A rules plugin with no library of its own ships no book.
+        return found.filter { (_, kept) -> !kept.shipped || storage.locate(kept.at).file.isDirectory() }
+    }
+
+    // The names of the folders in [path], inside the folder its root is placed in, in the order of their names.
+    private fun foldersIn(path: String): List<String> {
+        val (folder, inside) = storage.locate(path)
+        if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
+        return folder.listDirectoryEntries().filter { it.isDirectory() }.map { it.name }.sorted()
+    }
+
+    private fun opened(id: String, kept: Kept): ShelvedBook {
+        val index = when (val read = fileText(storage, "${kept.at}/$INDEX")) {
+            FileText.Missing -> return ShelvedBook.Unopened(id, "It has no $INDEX.")
+            is FileText.Failed -> return ShelvedBook.Unopened(id, "Its $INDEX can't be read: ${read.reason}.")
+            is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
+                is YamlDocument.Unreadable -> return ShelvedBook.Unopened(id, "Its $INDEX can't be read: ${document.reason}")
+                is YamlDocument.Read -> document.yaml.mapping()
+            }
+        }
+        val title = index?.get("title")?.text()
+        val entries = index?.get("entries")?.sequence()
+        if (title == null || entries == null) return ShelvedBook.Unopened(id, "Its $INDEX has no title or no entries.")
+        val licence = index["licence"]?.text()?.takeIf { kept.shipped }
+        return ShelvedBook.Opened(LibraryBook(id, bookTitle(title), licence, entries.mapNotNull(::section)))
+    }
+
+    // An entry of the index as a section, or null where it names no heading or no file of the book.
+    private fun section(entry: Yaml): LibraryBook.Section? {
+        val fields = entry.mapping() ?: return null
+        val path = fields["path"]?.sequence()?.map { it.text() ?: return null }?.takeIf { it.isNotEmpty() } ?: return null
+        val file = fields["file"]?.text()?.takeIf { PLAIN_NAME.matches(it) } ?: return null
+        return LibraryBook.Section(path, file)
+    }
+}
+
+/** The file a book's library is listed in. */
+private const val INDEX = "index.json"
+
+// A file's name alone, in the book's own folder: no folder in it, not hidden, and nothing a file system reads apart.
+private val PLAIN_NAME = Regex("""[^/\\:\u0000.][^/\\:\u0000]*""")

@@ -10,12 +10,15 @@ import com.yonatankarp.reroll.application.usecase.ChapterOpeningService
 import com.yonatankarp.reroll.application.usecase.DeleteSaveService
 import com.yonatankarp.reroll.application.usecase.InstallZipService
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
+import com.yonatankarp.reroll.application.usecase.ListBooksService
 import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.OpenContentFolderService
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
+import com.yonatankarp.reroll.application.usecase.ReadSectionService
 import com.yonatankarp.reroll.application.usecase.ReadSoundService
 import com.yonatankarp.reroll.application.usecase.RestartRunService
+import com.yonatankarp.reroll.application.usecase.RulingsService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -26,6 +29,7 @@ import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.openSpeaker
+import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.look.KeyNames
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.preferences.Preferences
@@ -34,6 +38,8 @@ import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
 import com.yonatankarp.reroll.yaml.install.ZipInstaller
+import com.yonatankarp.reroll.yaml.library.FolderLibrary
+import com.yonatankarp.reroll.yaml.library.FolderRulingsSource
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.sound.FileSoundSource
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +54,8 @@ import kotlin.coroutines.CoroutineContext
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
  * release through [updates]. Nothing moves while the system asks
  * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
- * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it.
+ * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. The book
+ * library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each.
  */
 @Composable
 fun Desktop(
@@ -108,6 +115,10 @@ fun Desktop(
                     val folder = DesktopFolder(it)
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
+            },
+            library = remember(folders) {
+                val library = FolderLibrary(folders, CONTENT_ROOTS)
+                LibraryCases(ListBooksService(library), ReadSectionService(library), RulingsService(FolderRulingsSource(library::folders)))
             },
             backTakesSteps = false,
         )

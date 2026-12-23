@@ -16,7 +16,7 @@ class RulingsTextTest {
     fun `only paired emphasis marks leave the book's text`() = inADesktopWindow {
         val ref = RulingRef("sage", "a.md", "Is Hush loud?")
         setContent { BookTheme { RulingsDrawer(listOf(ref), { RulingText.Readable("**No**, _never_: 5 * 3 * 2 and a_b_c.") }) } }
-        onNodeWithContentDescription("Rulings (1)").performClick()
+        onNodeWithContentDescription("$RULINGS (1)").performClick()
         onNodeWithContentDescription(ref.heading).performClick()
         onNodeWithText("No, never: 5 * 3 * 2 and a_b_c.").assertExists()
     }

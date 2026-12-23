@@ -93,6 +93,9 @@ classDiagram
         +invoke() List#lt;AdventureCard#gt;
         +rootsOutside() List#lt;String#gt;
     }
+    class `ListBooksService` {
+        +list() List#lt;ShelvedBook#gt;
+    }
     class `ListSavesService` {
         +invoke(playing: Session?) List#lt;ListedSave#gt;
     }
@@ -104,6 +107,9 @@ classDiagram
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
+    }
+    class `ReadSectionService` {
+        +read(book: String, file: String) SectionText
     }
     class `ReadSoundService` {
         +invoke(path: SoundPath) Sound
@@ -147,10 +153,12 @@ classDiagram
     `InstallUpdate` <|.. `InstallUpdateService`
     `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
+    `ListBooks` <|.. `ListBooksService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
     `OpenContentFolder` <|.. `OpenContentFolderService`
     `ReadPicture` <|.. `ReadPictureService`
+    `ReadSection` <|.. `ReadSectionService`
     `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`
     `RestartRun` <|.. `RestartRunService`

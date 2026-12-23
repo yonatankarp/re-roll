@@ -3,3 +3,5 @@ docs/
 tests/fixtures/saves/
 THIRD_PARTY_NOTICES.md
 kotlin/
+# The SRD 5.2.1 book library, generated data in the layout the importer writes for a book.
+plugins/rules/srd52/library/

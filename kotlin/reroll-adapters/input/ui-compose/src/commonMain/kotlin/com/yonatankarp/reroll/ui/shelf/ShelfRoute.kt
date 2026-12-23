@@ -22,7 +22,7 @@ import kotlin.time.Clock
  * afresh each time the shelf is shown, the one to continue told by when it was kept as [clock] and [zone] have it,
  * its work done on [worker], drawn at the frame's width class, sending up the adventure picked ([onPick]), the save to continue ([onContinue]) and
  * the way to the saved games ([onSaves]). Where the game has a content folder, its [content] cases are offered on the
- * shelf. Whether the window is the player's is told to the holder, which lists the adventures again when it comes back.
+ * shelf, and where it has a book library, the way to it ([onLibrary]). Whether the window is the player's is told to the holder, which lists the adventures again when it comes back.
  */
 @Composable
 fun ShelfRoute(
@@ -36,6 +36,7 @@ fun ShelfRoute(
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
     content: ContentCases? = null,
+    onLibrary: (() -> Unit)? = null,
 ) {
     val scope = holderScope()
     val holder = viewModel { ShelfHolder(listAdventures, pictures, listSaves, scope(), worker, clock, zone, content) }
@@ -43,5 +44,5 @@ fun ShelfRoute(
     val focused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(holder) { holder.showSaves() }
     LaunchedEffect(holder, focused) { holder.windowFocused(focused) }
-    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves, holder::retry, holder::openFolder, holder::installZip)
+    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves, holder::retry, holder::openFolder, holder::installZip, onLibrary)
 }

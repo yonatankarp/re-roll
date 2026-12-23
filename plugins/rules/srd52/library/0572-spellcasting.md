@@ -1,0 +1,45 @@
+### Spellcasting
+
+Most settlements contain individuals who are willing to cast spells in exchange for payment. If a spell has expensive components, add the cost of those components to the cost listed in the Spellcasting Services table. The higher the level of a desired spell, the harder it is to find someone to cast it.
+
+Spellcasting Services
+
+Availability
+
+Cost
+
+Cantrip
+
+Village, town, or city
+
+30 GP
+
+Village, town, or city
+
+50 GP
+
+Village, town, or city
+
+200 GP
+
+Town or city only
+
+300 GP
+
+4–5
+
+Town or city only
+
+2,000 GP
+
+6–8
+
+City only
+
+20,000 GP
+
+City only
+
+100,000 GP
+
+Spell Level

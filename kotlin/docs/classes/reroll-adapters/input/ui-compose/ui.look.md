@@ -166,6 +166,8 @@ classDiagram
         Story
         Map
         Close
+        Search
+        Page
         Quiet
         Loud
         Ambience

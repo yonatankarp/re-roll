@@ -34,6 +34,11 @@ classDiagram
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
     }
+    class `LibrarySource` {
+        <<interface>>
+        +books()* List#lt;ShelvedBook#gt;
+        +section(book: String, file: String)* String?
+    }
     class `Opened` {
         <<sealed interface>>
     }

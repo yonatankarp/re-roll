@@ -93,6 +93,12 @@ enum class Glyph(
     /** A cross: what puts a folio away, and a roll that failed. */
     Close(24f, 24f, 1.75f, listOf("M6.5 6.5l11 11M17.5 6.5l-11 11"), emptyList()),
 
+    /** A magnifying glass: what searches. */
+    Search(24f, 24f, 1.75f, listOf("M4.5 10.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z", "M15 15l4.5 4.5"), emptyList()),
+
+    /** A page with its corner turned and lines on it: a ruling written elsewhere. */
+    Page(24f, 24f, 1.75f, listOf("M6.5 3.5h7.5l4 4v13h-11.5zM14 3.5v4h4M9.5 12h5M9.5 15h5M9.5 18h3"), emptyList()),
+
     /** A speaker, quiet: the low end of the volume. */
     Quiet(24f, 24f, 1.75f, listOf("M4 9.25h3.5L12 5v14l-4.5-4.25H4zM15.5 9a4.25 4.25 0 0 1 0 6"), emptyList()),
 

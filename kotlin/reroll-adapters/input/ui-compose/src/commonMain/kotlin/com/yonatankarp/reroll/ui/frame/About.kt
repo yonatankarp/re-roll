@@ -20,7 +20,8 @@ import com.yonatankarp.reroll.ui.look.resources.Res
 
 /**
  * What the game is made with, and the credit the [content] of the run being played asks to be given, its plugins'
- * attributions and the credits of their pictures and sounds, none off a run; then the credit the book's fonts, the game's own sounds, the code it decodes them with and
+ * attributions and the credits of their pictures and sounds, none off a run; then the credit the book library's SRD
+ * 5.2.1, the book's fonts, the game's own sounds, the code it decodes them with and
  * the native code it draws with ask for. Each licence text the native code asks to be carried is folded under its
  * name, so the list stays short on a phone.
  */
@@ -32,6 +33,8 @@ fun About(content: List<String>) {
             Text(CONTENT, style = MaterialTheme.typography.labelMedium)
             content.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
+        Text(LIBRARY, style = MaterialTheme.typography.labelMedium)
+        Text(SRD_CREDIT, style = MaterialTheme.typography.bodyMedium)
         Text("Fonts", style = MaterialTheme.typography.labelMedium)
         Text(
             "Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's " +
@@ -162,3 +165,12 @@ private val SOUND_CREDITS = listOf(
     "Sounds from https://kenney.nl/assets/interface-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
 )
+
+/** The heading of the book library's credit, and the credit its SRD 5.2.1 asks to be given, with what was changed. */
+internal const val LIBRARY = "Book library"
+internal const val SRD_CREDIT =
+    "This work includes material from the System Reference Document 5.2.1 (\u201cSRD 5.2.1\u201d) by Wizards of the " +
+        "Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons " +
+        "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. " +
+        "The book library's copy was extracted from the PDF as text and cut into one section a heading; its layout, " +
+        "tables and art are lost."

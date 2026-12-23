@@ -4256,6 +4256,46 @@ the Store and printing are U11's remainder.
   reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
   printing.
 
+### U11b in detail
+
+The book library, U11's second part (the owner's B1a, B2a and B3a): a library of the SRD 5.2.1 shipped with the game,
+the player's books beside it, the library its own two-page screen, and the rulings other books make on a section
+placed beside it. Glossary links in story text (U11c), the Store (#365) and printing are U11's remainder.
+
+- **The shipped library.** `plugins/rules/srd52/library`: an `index.json` (`plugin`, `title`, `licence`, `entries`,
+  each with its `path` of headings and its `file`) and one Markdown file a heading, `### Heading` first, the layout the
+  importer's `writeLibrary` writes for a book. It was made once from `sources/srd52/text`, the SRD 5.2.1's text as
+  `pdftotext` gave it, by a script outside the repository: each chapter cut at its headings (spells, magic items and
+  monsters by the line that follows an entry's name), run-in headings marked `***Name.***`, a spell's labels bold, a
+  stat block's parts under `####` and its ability rows set as lines. 1,851 sections, 1.7 MB. Where two columns ran
+  together on the page they still do, and tables are lines of words; the text is the SRD's, nothing added. Its credit
+  is in About (a Book library heading) and `THIRD_PARTY_NOTICES.md`. A rules plugin's `library` folder is not read for
+  content (`yaml.content`), so the run and `checkPack` pass it over; library coverage reads only a root's own
+  `library`, so the SRD is not held to it.
+- **Reading the books.** `FolderLibrary` (`yaml.library`), the application's `LibrarySource`: for each root, every
+  rules plugin's `library` folder, shipped, its licence told, then every `library/<book>` folder, the player's, whose
+  `licence` is not believed; the names sorted, the first of an id kept. A book whose `index.json` is missing, cannot
+  be read, or has no title or entries is told unopened with why; an entry whose path is not all words or whose file is
+  not a plain name in its folder is left out. A title written as a folder name (`Project_Lamordia`, `fixture tome`)
+  is set as words (`bookTitle`). `ListBooksService` lists the shipped books first, then the player's by title, then
+  those that cannot be opened; `ReadSectionService` reads a section, unreadable where it is not there. The rulings are
+  `FolderRulingsSource` over the same folders (`FolderLibrary.folders`).
+- **The screen.** `Route.Library`, opened by the shelf's Book library, on a row of its own above the content folder's
+  two (the Store's goes beside it on that row), Back returning to the shelf. On a desktop the open book: the books on
+  the left page, each a folding row with its subtitle ("Rules, CC BY 4.0" or "Your book"), the open one's headings
+  under a search of them, grouped by chapter, the match underlined and the count above; the section on the right page,
+  its book and chapter in small caps, its heading in the display face, its text with its run-ins bold italic, and the
+  rulings drawer below, "Rulings on this section (n)", "From your other books", each ruling a row that unfolds its
+  text, read when first opened. Back sits at the right page's foot with its Esc keycap, named only through
+  `LocalKeyNames`. On a tablet or a phone two steps: the books and headings, then the section, Headings and the
+  platform's back going back to them, Back pinned at the foot leaving the library. Esc in the search puts it down
+  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,851 do not all compose at once.
+- **Differences from the old game, recorded.** The shipped books come before the player's (the old listed by title
+  alone), as the mock draws. The way out reads Back, not Back to the game, since only the shelf opens the library
+  until U11c's term marks do. The search is of headings, as the mock counts them.
+- **Owed.** U11c's term marks in story text and the glossary, which open a section from a run (the Back then returns to
+  the run). The library's phone forms are drawn, but a phone has no `books` root yet (4.4).
+
 ### U12. Parity sweep and the gate
 
 - **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
@@ -4377,8 +4417,8 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
-| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
+| The book library, a book's search and its sections (`library.e2e.ts`) | `Library`, `Headings`, `FolderLibrary`, the SRD 5.2.1's library shipped | U11b | `library-desktop`, `library-phone`, `library-section-phone`, `library-failed-desktop`, `library-failed-phone`, `shelf-library-desktop`, `shelf-library-phone` | at parity, with the differences in "U11b in detail" |
+| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource`, under the section | U11b | `library-desktop`, `rulings-drawer-desktop`, `rulings-drawer-phone` | at parity |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |

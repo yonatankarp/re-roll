@@ -81,6 +81,11 @@ classDiagram
         +edition: String
         +kinds: List#lt;String#gt;?
     }
+    class `FolderLibrary` {
+        +books() List#lt;ShelvedBook#gt;
+        +folders() Map#lt;String, Path#gt;
+        +section(book: String, file: String) String?
+    }
     class `FolderRulingsSource` {
         +rulingMaps() List#lt;Map#lt;String, List#lt;RulingRef#gt;#gt;#gt;
         +section(book: String, file: String) String?
@@ -200,6 +205,7 @@ classDiagram
     `ItemVerdict` <|.. `ItemVerdict.NotPlayed`
     `ItemVerdict` <|.. `ItemVerdict.Structural`
     `ItemVerdict` <|.. `ItemVerdict.Unmapped`
+    `LibrarySource` <|.. `FolderLibrary`
     `RulingsSource` <|.. `FolderRulingsSource`
     `Verdict` <|.. `Verdict.Linked`
     `Verdict` <|.. `Verdict.Missing`
