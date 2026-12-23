@@ -403,6 +403,7 @@ classDiagram
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +unmarked: Set#lt;Int#gt;
     }
     class `MonsterTrait` {
         <<sealed interface>>
@@ -527,6 +528,7 @@ classDiagram
     class `PrintedRead` {
         +printed: Monster.Printed
         +rampage: ReadRampage?
+        +unmarked: Boolean
     }
     class `RampageActivation` {
         +makes: String
@@ -653,11 +655,6 @@ classDiagram
         +damage: DiceDamage
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
-    }
-    class `Spellcasting` {
-        +NONE: Spellcasting$
-        +casts(name: String) Boolean
-        +of(text: String?)$ Spellcasting
     }
     class `Step` {
         <<sealed interface>>
