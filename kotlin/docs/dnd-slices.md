@@ -10396,7 +10396,18 @@ TypeScript change. Built on #305 (claude/dnd-lane7, not yet on main when this wa
   each then killed. Killing classes: `SizeLimitTest` for every plugin mutant, with `PushTest`,
   `OpportunityAttackPushTest`, `GrappleChoiceTest`, `MonsterGrappleTest` and `ThunderwavePushTest` beside it on some;
   `MonsterGrappleReadTest`, `MonstersTest` and `ThunderwaveReadTest` for the reader's.
-PARITY_AND_CHECK
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass with no seed moved and no pin changed: the
+  shipped fights put no creature beyond a limit in reach of a push, shove or sized grapple on those seeds.
+- Full check (`check --rerun-tasks --continue`, on 9c5a5f45: #305's branch and origin/main b45227f0 merged): 11564
+  tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5171, dnd-files 1163, dnd-view 315).
+  `:reroll-tools:architecture:generate` adds the `dnd.creature.size` package to the generated docs.
+- checkPack over a `cp -c -R` books copy (books origin/main ae0b75d1), against the same run without this slice: the
+  not-played report is unchanged, 20711 lines both. No book grapple prints a limit below Medium in a form that plays,
+  and the two SRD spells whose push prints a limit stay told for their other parts.
+- Owed: a push limited by the caster's size (`largerBy`); the size limits written on targeting (`targeting.maxSize`,
+  told in srd52 features and books); a Large or larger creature's space, moving through and dragging (D40); a
+  heroes'-side creature growing (Enlarge, Goliath Large Form, Wild Shape: D38), which these limits now read correctly
+  once its size changes.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
