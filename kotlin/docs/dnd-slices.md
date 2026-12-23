@@ -10008,6 +10008,83 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
+on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
+notSelf plays" below); #345 was rebuilt on it and keeps only what #355 does not do. dnd-files `ActivationFile.kt`; the
+D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`,
+`Reading.kt`, `ClassSpells.kt` (a comment); srd52 `features/core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`,
+`ranger.yaml`, `warlock.yaml`. No engine, kernel, content-yaml, view, save or importer change.
+- Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
+  before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
+  Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
+  and only with the action spent), no spell with a casting time of an action is cast (`canCastNow`, the spell attacks'
+  `canAfford`, free casts, Spell Scrolls read), and no feature activation marked as the Magic action is used. Bonus
+  Action spells and every other action (Attack, Dash and the rest) stay. Once a turn was already played (`SURGED`,
+  `FeatureUseOfferedTest`'s "a fighter that surged this turn is not offered action surge again", with a use left), so
+  the level 17 half of the issue needed no change.
+- The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
+  the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
+  Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell).
+  `shortcut:` a book feature that is a Magic action but costs `action` stays usable with Action Surge's action (stronger
+  than printed) until the books session writes `magic` on it; magic items used with the Magic action have no action of
+  their own yet.
+- Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
+  Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
+  feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
+  spell learned at another class's level (multiclass, already in `InnateSorceryRollsTest`), a species' spell (now tested: the
+  infernal tiefling's Fire Bolt) and a feat's spell are not raised. Magic Initiate's spells are not learned by the rules
+  at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
+  restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
+  than printed), in `ClassSpells.kt`.
+- Warding Bond (#355 writes its `notSelf`): it doesn't play yet (its resistances, the bond and the end when its caster
+  is Incapacitated are told). Merge condition: the slice that makes Warding Bond play must read and play the bond's end
+  when the two are more than 60 feet apart, or keep the spell told.
+- #355's srd52 `notSelf` checked against SRD 5.2.1 (`sources/srd52/text`): Bardic Inspiration (`features/bard.yaml:25`;
+  `03-classes.txt:820` "another creature"), Divine Spark's heal (`features/core.yaml:451`; `03-classes.txt:2893`
+  "another creature you can see") and Warding Bond (`spells/core.yaml:17434`; `07-spells.txt:8771` "another creature
+  that is willing") are printed so. Step of the Wind's carry under Heightened Focus (`features/monk.yaml:429`,
+  srd52:feature/heightened-focus) is printed "a willing creature within 5 feet of yourself" (`03-classes.txt:6624`),
+  not "another creature"; it is kept, as moving "the creature with you" can't be the monk itself, so it plays no
+  weaker than printed, and the activation is told whole anyway (`maxSize`, `carry`). `BloodiedAllies.notSelf` is
+  written by no srd52 entry: Preserve Life, its one user, is printed "which can include you" (`03-classes.txt:3788`).
+- Tests: dnd-files `FeatureMagicCostTest` (1): `magic` read as the action marked, `action` not.
+  `FeatureActivationsTest`'s seen activations carry `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine
+  Spark and Preserve Life as the Magic action. Plugin: `MagicFeatureSurgedTest` (2, a made-up class): with Action
+  Surge's action a heal that isn't the Magic action is offered and one that is isn't, though it is with the user's own
+  action. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or strike with its own action, may surge
+  with it spent, and surged may strike or cast Healing Word but neither cast an action spell nor spark; a wizard 1 /
+  fighter 2 reads a Spell Scroll with its own action, not with Action Surge's. `FreeCastSurgedTest` (2, a made-up
+  class): Magic Missile cast without a slot with the user's own action, not with Action Surge's.
+  `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. `SpellNotSelfTest` (2,
+  adapted to #355's model): a Cure Wounds on `OtherAllies` is offered at the ally and not the cleric, Healing Word on
+  `Allies` at both (the turn's offer end to end, which #355's tests reach only below the offer). `DivineSparkTest`
+  (the full-health case on an ally) and `DiscipleOfLifeTest` (Divine Spark on the hurt ally) no longer spark the cleric
+  itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
+  the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
+- Mutation (`<scratchpad>/s345-impl/m3/`, `mutants3.py`, `run3.py`, `run3.out`), rerun on the rebuilt slice: 22 planted
+  plus a control, each run alone, kills counted in the slice's classes; the control passed. The Magic bar dropped, put
+  on every action feature, always on, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action
+  Surge twice a turn; the bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts,
+  and put on Bonus Action spells; `magic` never set, set only when every part is, the token not marked, `action`
+  marked; srd52 Divine Spark's and Preserve Life's `magic` put back to `action`; Innate Sorcery's class spells made
+  every spell, or the class's plus the species'. 21 killed. One is equivalent today: Fiendish Vigor's `magic` put back
+  to `action`, as its activation is told whole (a shipped-entry test read no activation), like Land's Aid's and Abjure
+  Foes'.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged; no seed moves.
+- Full check (`check --rerun-tasks --continue`) on the rebuilt slice with origin/main at 5a107418 merged: 11471 tests,
+  4 skipped, 0 failed (1631 fresh result files only; reroll-plugins:dnd 5128, dnd-files 1116, dnd-view 312).
+- Owed:
+  - seven features' `magic` marks have no test yet: Turn Undead, Divine Intervention, Tireless, Land's Aid,
+    Nature's Sanctuary, Abjure Foes and Fiendish Vigor (the validator put eight marks, two of Nature's Sanctuary's
+    variants among them, back to `action` at once and no test failed). Their activations don't play yet (told whole);
+    a test comes with the slice that plays each.
+  - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
+    srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
+
 **#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
 asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
 `AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader
@@ -10799,6 +10876,79 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
   no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
   caster wields, so it must count as had when the weapon is.
+
+**#343 follow-up: a carried component counts (2026-12-23).** From #343's close comment (Owed: components as items
+in the party's gear), the owner's option (a). Rules text: SRD 5.2.1 Spellcasting, Components, Material
+(`sources/srd52/text/07-spells.txt` 287-305: a costly component must be had and no Component Pouch or focus stands in
+for it; a Spellcasting Focus must be held), Bless's components (a Holy Symbol worth 5+ GP), Holy Symbol and the Holy
+Symbols table (`06-equipment.txt` 2073-2102: Amulet, Emblem and Reliquary, 5 GP each; the gear table's "Varies" is
+that table), the Cleric's starting equipment A and the Acolyte's equipment A (each lists a Holy Symbol), True Strike's
+components (a weapon the caster is proficient with, worth 1+ CP).
+- Common practice (searched, dndbeyond.com left out): Bless's Holy Symbol is the component itself and is kept, so a
+  cleric carrying one casts it, a focus standing in only for components without a price (rollfortwo.com/spells/bless,
+  tokenmaker.one/blog/dnd-bless); True Strike's 1 CP price is there so a focus can't stand in, the weapon wielded being
+  the component (enworld.org/threads/abusing-true-strike-2024.707163, pocketdm.com.br/spells/true-strike). Nothing
+  plays stronger than printed.
+- Rule as built: a spell's `material` may name `items` (Kotlin-only key, content ids), the items that are its costly
+  component. A party member has the component while one of them is at hand (carried and not stowed: the materials
+  need a hand free), priced at `costGp` or more (`Materials.kt` `componentCarried`); else, as #343 built it, while the
+  party's gold covers it. A component the spell consumes whole is used up from the item at hand (the existing
+  `ItemUsed`, its line "… uses …"), else paid from the gold (#343's `GoldSpent`), following #343's Owed ("a consumed
+  one removed"). `items` beside a material consumed only in part is told (`material.items`) and the spell does not
+  play (which item is used up is not read); the model refuses that pairing too. No save field, event, frame or view
+  word is new.
+- srd52 data (ids and numbers only): bless `items: [holy-symbol, amulet, emblem, reliquary]`; holy-symbol `costCp` 1 to
+  500 (every Holy Symbol the table prints costs 5 GP); the cleric pregen's equipment gains `srd52:item/holy-symbol`.
+  No other srd52 spell's priced component is an srd52 item (no gem or diamond is one), so none else names `items`.
+- Weapon components (True Strike; scag Booming Blade and Green-Flame Blade): the rule is that a wielded weapon the
+  caster is proficient with, priced at the component's worth or more, is the component, never the party's gold. Not
+  built: none plays, each told at its `weaponAttack` effect. `SpellMaterialItemsReadTest` pins srd52 True Strike as
+  still told and not played, so no path reaches a gold gate for it; whichever slice plays `weaponAttack` builds the
+  weapon rule. No seed loses True Strike (none cast it before or after).
+- Tests: `CarriedComponentTest` (12, dnd plugin: the symbol offers the spell at 0 GP, a copper under the price does
+  not, an item the spell doesn't name does not, nor one with no price, a stowed one does not, a kept one costs nothing, a carried gem
+  consumed is used up and the gold kept, the one used up is the one carried, without it the gold pays, a spell with
+  no costly components uses up and pays nothing, the judge weighs a carried component as paid for, the
+  model refuses an item for a part-consumed material); `SpellMaterialItemsReadTest` (8, dnd-files: `items` read for kept
+  and whole-consumed components, told beside a part-consumed one, a part-consumed one without `items` still plays,
+  shipped bless's four symbols each 5 GP, the shipped cleric pregen carries one, shipped True Strike told).
+  `MaterialComponentTest` and `SpellMaterialReadTest` adjusted to the new parameter and field only.
+- Mutation: 27 mutants and a control (control passes; data mutants run with `--rerun`, as the plugin files aren't
+  test inputs): Materials.kt 14, Spell.kt 2, Casting.kt and Threat.kt 1 each, SpellFile.kt 5, srd52 data 4 (holy
+  symbol at 499 CP, amulet dropped from bless, the pregen's symbol dropped, bless at 50 GP). 24 killed at once; three
+  survived (an unpriced named item counted at the worth, a spell with no material paying 1 CP, the first named item used
+  up instead of the one carried) and are killed by the three tests added for them (rerun with a control).
+- Parity: `SmartPlayParityTest` loses seed 186 on normal (125 to 124); story and hard don't move; 26 and 147 (and 7,
+  184) don't come back. Traced against main before #343 (96ff3500) with a scratch copy of the test printing each
+  run's lines: on 26, 147 and 186 the cleric pregen casts Bless on its first turn again, at the same targets and dice
+  as recorded, and only the treasure decision's ids move, by one, as the hero carries the symbol
+  (`dnd5.5e:found:$carried`, 7 now 8); on 186 the merchant's sell lists after them hold the Holy Symbol too. On 26
+  and 147 that id is the only line that differs. The recorded runs' cleric carried none, so no cleric run that finds
+  treasure can match them while the pregen carries the symbol the SRD's Cleric and Acolyte list. 130 is not this
+  slice's: it was already missing from all three pins on main at 96ff3500, before #343, lost to an earlier change (the
+  validator rebuilt this branch without the component, the symbol or the price, and 130 still did not play as
+  recorded). 7 is a ready cleric, who carries no Holy Symbol (below), and 184 stays gained on hard.
+  `DndBlackBoxPartsTest` unchanged.
+- Fixtures and pins: the plugin test fixtures follow srd52, as #343 made them: `SRD_CLERIC` carries
+  `holy-symbol`, `SrdItems.catalogue` prices it at 5 GP, and the fixture `BLESS` names the four symbols. So Bless is
+  offered on the cleric's first turn at 0 GP again: `ShownFightChoicesTest` gets its Bless choice back and
+  `PickChoicesTest` drops the 5 GP #343 gave the party (both as before #343). `ShippedRulebookTest` and `PregensTest`
+  compare the shipped pregens with the fixtures, so they hold the symbol too. The golden saves are untouched:
+  `EveryEvent.kt` writes the cleric's `CharacterChosen` with the four items the goldens hold
+  (`CLERIC_GEAR_AS_SAVED`). `RecordedMomentsTest`'s ways-in view shows the cleric pregen's gear with ", Holy Symbol"
+  after it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having
+  carried none. The relabel is test-only and follows the gear, as the RecordedHeroBuiltTest changes of R4 and #360
+  did; approved by the coordinator on validation.
+- Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
+  a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
+  dnd-view or ui-compose code changes.
+- Checks, on 9fa9d447 (origin/main 2c628375 merged): full `check --rerun-tasks --continue`, fresh result files only,
+  11912 tests, 7 skipped, 0 failed (reroll-plugins:dnd 5351, dnd-files 1266, dnd-view 363, headless 195);
+  `:reroll-app:headless:checkPack` against a `cp -c -R` copy of books 799c9a50 (equal to its origin/main): passed;
+  `npm run test:books`: 580 passed, 0 failed.
+- Owed: a ready Cleric or Paladin carries no Holy Symbol (the class's and background's equipment tables are not
+  played, `StartingGear.kt`), so with no gold it still has no Bless; a focus held in hand, rather than carried at hand,
+  isn't checked; the weapon component above; which item a part-consumed spell uses up.
 
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,

@@ -362,7 +362,7 @@
       addDice: 1d6
   activations:
     - cost:
-        - action
+        - magic
         - resource: wild-shape
       targeting:
         area:
@@ -466,7 +466,7 @@
       activations:
         - label: Nature's Sanctuary
           cost:
-            - action
+            - magic
             - resource: wild-shape
           targeting:
             area:
@@ -496,7 +496,7 @@
       activations:
         - label: Nature's Sanctuary
           cost:
-            - action
+            - magic
             - resource: wild-shape
           targeting:
             area:
@@ -526,7 +526,7 @@
       activations:
         - label: Nature's Sanctuary
           cost:
-            - action
+            - magic
             - resource: wild-shape
           targeting:
             area:
@@ -556,7 +556,7 @@
       activations:
         - label: Nature's Sanctuary
           cost:
-            - action
+            - magic
             - resource: wild-shape
           targeting:
             area:

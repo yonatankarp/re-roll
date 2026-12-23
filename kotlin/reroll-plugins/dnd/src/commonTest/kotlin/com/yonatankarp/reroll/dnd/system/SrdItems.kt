@@ -23,6 +23,7 @@ object SrdItems {
     val shield = srdItem("shield")
     val chainMail = srdItem("chain-mail")
     val scaleMail = srdItem("scale-mail")
+    val holySymbol = srdItem("holy-symbol")
     val leatherArmor = srdItem("leather-armor")
     val thievesTools = srdItem("thieves-tools")
     val potionOfHealing = srdItem("potion-of-healing")
@@ -46,6 +47,7 @@ object SrdItems {
         shield to Item("Shield", Coins.of(1000), null),
         chainMail to Item("Chain Mail", Coins.of(7500), null),
         scaleMail to Item("Scale Mail", Coins.of(5000), null),
+        holySymbol to Item("Holy Symbol", Coins.of(500), null),
         leatherArmor to Item("Leather Armor", Coins.of(1000), null),
         thievesTools to Item("Thieves' Tools", Coins.of(2500), null),
         potionOfHealing to Item("Potion of Healing", Coins.of(5000), potionHealing),

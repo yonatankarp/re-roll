@@ -24,5 +24,5 @@ val SRD_FIGHTER =
 val SRD_ROGUE =
     pregen("rogue", "Human Rogue", roguePregen(1).built(), "shortsword", "shortbow", "leather-armor", "thieves-tools", hero = "Nell Tanner")
 val SRD_CLERIC =
-    pregen("cleric", "Human Cleric", clericPregen(1).built(), "mace", "shortbow", "scale-mail", "shield", hero = "Dara Wynn")
+    pregen("cleric", "Human Cleric", clericPregen(1).built(), "mace", "shortbow", "scale-mail", "shield", "holy-symbol", hero = "Dara Wynn")
 val SRD_WIZARD = pregen("wizard", "Human Wizard", wizardPregen(1).built(), "dagger", "shortbow", hero = "Corin Vale")

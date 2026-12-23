@@ -140,10 +140,10 @@ class SpellMaterialReadTest {
     @Test
     fun `bless's holy symbol of 5 GP and chromatic orb's diamond of 50 GP are kept`() {
         // Given
-        val expected = listOf(Spell.Material(Coins.of(500)), Spell.Material(Coins.of(5_000)))
+        val expected = listOf(Coins.of(500) to Coins.None, Coins.of(5_000) to Coins.None)
 
         // When
-        val actual = listOf("bless", "chromatic-orb").map { shipped<SpellEntry>("srd52:spell/$it").spell?.material }
+        val actual = listOf("bless", "chromatic-orb").map { shipped<SpellEntry>("srd52:spell/$it").spell?.material?.let { m -> m.worth to m.consumes } }
 
         // Then
         assertEquals(expected, actual)
