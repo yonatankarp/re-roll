@@ -64,7 +64,7 @@ class MomentsTest {
     @Test
     fun `a long rest shows its eight hours, the hit points each comes back to and what it healed, and what came back`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, healed = 7, hitDiceSpent = 0)
         val hollis = Card.Member("Hollis Brand", "Hollis Brand", "12 of 12 HP", 7, "1 Hit Die back, 1 of 1 · Second Wind back, 2 of 2 uses", null)
         val expected = Card.of("Long rest", Card.Icon.LongRest, "8 hours", listOf(hollis))
 
@@ -78,7 +78,7 @@ class MomentsTest {
     @Test
     fun `a short rest shows its hour, the hit points and hit dice left and what came back, but no healing`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(Actor.Resource.HitDice to 1)))
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(Actor.Resource.HitDice to 1)), 0, 0)
         val hollis = Card.Member("Hollis Brand", "Hollis Brand", "9 of 12 HP", null, "0 of 1 Hit Dice left (d10) · Second Wind back, 2 of 2 uses", null)
         val expected = Card.of("Short rest", Card.Icon.ShortRest, "1 hour", listOf(hollis))
 
@@ -93,7 +93,7 @@ class MomentsTest {
     fun `a long rest gives back a spell slot spent`() {
         // Given
         val corin = aRunAs(SRD_WIZARD).apply(DndEvent.ResourceSpent(ActorId.PLAYER, Actor.Resource.SpellSlot(1), 1))
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 8, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 8, Actor.Spent.Nothing, 0, 0)
         val expected = listOf("1 spell slot back, 2 of 2")
 
         // When
@@ -106,7 +106,7 @@ class MomentsTest {
     @Test
     fun `a rest that lasted longer says how long it took`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)
         val expected = "24 hours"
 
         // When
@@ -119,7 +119,7 @@ class MomentsTest {
     @Test
     fun `a member who rested whole with nothing spent has nothing under their name`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)
         val expected = listOf(Card.Member("Hollis Brand", "Hollis Brand", "12 of 12 HP", null, null, null))
 
         // When
@@ -133,7 +133,7 @@ class MomentsTest {
     fun `the player's row comes first though a companion rested before them`() {
         // Given
         val party = DndState(listOf(fighter(ALLY), aRunAs(SRD_WIZARD).player))
-        val rests = listOf(ALLY, ActorId.PLAYER).map { DndEvent.Rested(it, Rest.Short, 12, Actor.Spent.Nothing) }
+        val rests = listOf(ALLY, ActorId.PLAYER).map { DndEvent.Rested(it, Rest.Short, 12, Actor.Spent.Nothing, 0, 0) }
         val expected = listOf("Corin Vale", "Hollis Brand")
 
         // When
@@ -189,7 +189,7 @@ class MomentsTest {
     @Test
     fun `a rest told without how long it took takes its own hours`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)
         val expected = "8 hours"
 
         // When
@@ -203,7 +203,7 @@ class MomentsTest {
     fun `a feature's uses only partly back say how many are left`() {
         // Given
         val both = HOLLIS_CHOSEN.withHollis(hp = 12).apply(DndEvent.ResourceSpent(ActorId.PLAYER, SECOND_WIND, 2))
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(SECOND_WIND to 1)))
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(SECOND_WIND to 1)), 0, 0)
         val expected = listOf("1 of 1 Hit Dice left (d10) · Second Wind back, 1 of 2 uses")
 
         // When
@@ -230,7 +230,7 @@ class MomentsTest {
     @Test
     fun `a level gained is shown before a rest taken in the same answer`() {
         // Given
-        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)
         val advanced = DndEvent.CharacterAdvanced(ActorId.PLAYER, CharacterBuild.LevelEntry(FIGHTER, emptyList()), 20)
         val expected = "Level up!"
 
