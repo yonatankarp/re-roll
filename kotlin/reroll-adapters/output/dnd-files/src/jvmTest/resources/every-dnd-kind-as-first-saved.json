@@ -613,7 +613,8 @@
                                     },
                                     "columns": 12,
                                     "rows": 9
-                                }
+                                },
+                                "objects": []
                             },
                             "shopBought": [
                                 {
@@ -5326,7 +5327,8 @@
                         },
                         "columns": 12,
                         "rows": 9
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
@@ -5420,7 +5422,8 @@
                         "canFlee": true,
                         "standOffWins": true,
                         "defeatContinues": false
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:squaresSeen",

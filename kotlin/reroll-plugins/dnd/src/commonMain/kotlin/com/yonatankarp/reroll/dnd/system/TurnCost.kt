@@ -62,7 +62,7 @@ internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when 
     is TurnChoice.Dodge -> TurnCost.Part(spending.part)
     is TurnChoice.Hide -> TurnCost.Part(spending.part)
     TurnChoice.Search, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
-    is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.Use,
+    is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.Use, is TurnChoice.Smash,
     -> TurnCost.Part(Actor.Budget.Part.Action)
     // Nick makes the off-hand attack part of the Attack action; its once-a-turn use is the attack's own mark.
     is TurnChoice.OffHand -> if (nick) TurnCost.Free else TurnCost.Part(Actor.Budget.Part.BonusAction)
