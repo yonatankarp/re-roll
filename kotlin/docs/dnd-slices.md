@@ -11926,8 +11926,12 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
   `MonsterRayAttackTest` (5: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
   throws all three; offered beside the Rend and not while barred; each ray rolls its own attack, a miss between two
   hits). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
-  folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it, every step throwing all rays, no barred filter,
-  limited use throwing one), all killed.
+  folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it,
+  every step throwing all rays, no barred filter, limited use throwing one), all killed.
+- **Checks.** In a cloud session on the merge with main 9f4db626: `check --continue -x
+  :reroll-adapters:input:ui-compose:compileAndroidMain` (as CI's macOS and Windows jobs run it; no Android SDK there,
+  and nothing here touches the UI): exit 0, 1693 result files, 12005 tests, 0 failed, 10 skipped. Book-gated checks
+  (`checkPack` over `books/`, `npm run test:books`) are left to the integrator.
 
 ## Tools
 
