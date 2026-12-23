@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -126,7 +127,7 @@ val A_FIGHT = Encounter.Id("test")
 
 /**
  * A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round], [calmRounds]
- * since anyone was hurt, with no way out and no loot unless the test says otherwise.
+ * since anyone was hurt, with no way out, no loot and nothing planned by its encounter unless the test says otherwise.
  */
 fun aFight(
     vararg actors: Actor,
@@ -135,12 +136,13 @@ fun aFight(
     options: Encounter.Options = NO_WAY_OUT,
     loot: DndEncounter.Loot? = null,
     calmRounds: Int = 0,
+    plan: FightPlan = FightPlan.NONE,
 ) = DndState(
     actors.toList(),
     combat = Combat(
         A_FIGHT, actors.map { it.id }, index, round, placed(10, 10), openGround(10, 10), options, loot, calmRounds,
         emptyMap(), null,
-        emptyList(),
+        emptyList(), plan = plan,
     ),
 )
 
@@ -149,8 +151,8 @@ data class Begun(val events: List<Occurrence<DndEvent>>, val rolls: List<Dice.Ro
 
 /**
  * What a fight's start gives: the encounter begun, then the fight with its [monsters], [order] and [placement], at the
- * party's [share] of damage it was weighed at, null for the difficulty's own, on its map's picture, and the cells of
- * the picture the party [saw] for the first time, if any.
+ * party's [share] of damage it was weighed at, null for the difficulty's own, on its map's picture, under the [plan] its
+ * encounter set out, and the cells of the picture the party [saw] for the first time, if any.
  */
 fun aStart(
     encounter: DndEncounter,
@@ -159,6 +161,7 @@ fun aStart(
     placement: Placement,
     share: PartyShare? = null,
     saw: Set<Square> = emptySet(),
+    plan: FightPlan = FightPlan.NONE,
 ): List<Occurrence<DndEvent>> {
     val picture = encounter.battlemap?.picture
     val started = listOf(
@@ -167,7 +170,7 @@ fun aStart(
             DndEvent.CombatStarted(
                 encounter.id, monsters, order, placement,
                 encounter.battlemap?.terrain ?: openGround(placement.grid.width, placement.grid.height),
-                NO_WAY_OUT, encounter.loot, share, picture,
+                NO_WAY_OUT, encounter.loot, share, picture, plan,
             ),
         ),
     )

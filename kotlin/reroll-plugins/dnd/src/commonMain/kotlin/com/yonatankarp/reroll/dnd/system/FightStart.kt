@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -21,9 +22,11 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
- * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. The
- * fight keeps the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from,
- * and the share of damage the party takes, weighed as it starts.
+ * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
+ * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
+ * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
+ * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
+ * wins it early.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -33,35 +36,56 @@ internal fun startFight(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
-    val monsters = encounter.fielded.flatMap { fielded ->
-        val id = Monster.Id(fielded.monster)
+    val fielded = encounter.fielded.flatMap { line ->
+        val id = Monster.Id(line.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
-        (1..fielded.count).map { number ->
-            freshMonster(ActorId("${encounter.id}:${fielded.monster.name}-$number"), id, monster) to monster
+        (1..line.count).map { number ->
+            Fielded(line, freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster), monster)
         }
     }
+    val monsters = fielded.filter { it.line.arrives == null }
     val fighters =
-        party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
+        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
     val order = fighters.mapIndexed { place, (actor, initiative) ->
         Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, dice))
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val partyIds = party.map { it.id }
-    val monsterIds = monsters.map { it.first.id }
-    val placement = encounter.battlemap?.place(partyIds, monsterIds) ?: Placement.sides(partyIds, monsterIds)
+    // Those still to arrive are set out with the rest, so each has its start square kept for it.
+    val everyMonster = fielded.map { it.actor.id }
+    val setOut = encounter.battlemap?.place(partyIds, everyMonster) ?: Placement.sides(partyIds, everyMonster)
+    val arriving = fielded.filter { it.line.arrives != null }.map { it.actor.id }.toSet()
+    val placement = Placement(setOut.grid, setOut.positions - arriving)
     // The map's walls with the corners opened that keep the party from being shut in where it starts.
     val terrain = encounter.battlemap?.terrain?.opening(
         partyIds.mapNotNull { placement.positions[it] },
-        monsterIds.mapNotNull { placement.positions[it] },
+        monsters.mapNotNull { placement.positions[it.actor.id] },
     ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
-        encounter.id, monsters.map { it.first }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture,
+        encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
+        encounter.battlemap?.picture, planOf(fielded, setOut),
     )
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
     return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share)))
 }
+
+// One creature an encounter fields, with the line it is fielded on and its stat block.
+private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val monster: Monster)
+
+// What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut].
+private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = FightPlan(
+    arrivals = fielded.mapNotNull { each ->
+        each.line.arrives?.let { round ->
+            FightPlan.Arrival(round, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
+        }
+    },
+    breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }
+        .associate { it.actor.id to FightPlan.Breaks(it.line.flees, it.line.surrenders) },
+    endings = fielded.groupBy { it.line }.mapNotNull { (line, each) ->
+        line.endsFight?.let { FightPlan.Ending(each.map { it.actor.id }, it) }
+    },
+)
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
@@ -78,7 +102,7 @@ private fun partyInitiative(actor: Actor): Int =
     actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
-private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
+internal fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
     id = id,
     side = Actor.Side.Enemy,
     hp = monster.stats().maxHp,
