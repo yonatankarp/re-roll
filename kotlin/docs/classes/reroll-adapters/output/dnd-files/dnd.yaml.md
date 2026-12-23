@@ -654,6 +654,11 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `Spellcasting` {
+        +NONE: Spellcasting$
+        +casts(name: String) Boolean
+        +of(text: String?)$ Spellcasting
+    }
     class `Step` {
         <<sealed interface>>
         +word: String

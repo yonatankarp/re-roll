@@ -177,3 +177,20 @@ class MonsterSaveActionReadTest {
         assertEquals(expected, actual)
     }
 }
+
+class MonsterSaveActionSpellReadTest {
+    @Test
+    fun `a save action its spellcasting names is a spell, and one it does not name is none`() {
+        // Given: made-up wording
+        val text = "text: \"Claw. A swipe.\\nSpellcasting. The creature casts one of the following spells: At Will: Lash\""
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(text, "text: \"Claw. A swipe.\\nLash. A whip of thought.\"").map { written ->
+            aMonsterWith("actions: [$A_CLAW, ${aLash()}], $written").monster.saveActions.getValue(1).spell
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

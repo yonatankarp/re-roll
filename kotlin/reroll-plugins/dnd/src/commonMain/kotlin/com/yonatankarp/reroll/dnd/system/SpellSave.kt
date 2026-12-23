@@ -36,7 +36,9 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
  * [target]'s saving throw of [ability] against [dc], [caster]'s spell save DC unless a stat block prints another (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
  * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
  * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
- * with what is still to happen of it to run next. The save forced on a foe extends what the caster keeps up turn by turn.
+ * with what is still to happen of it to run next: first the save to keep Concentration where the damage hurt a creature
+ * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save forced
+ * on a foe extends what the caster keeps up turn by turn.
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -53,10 +55,15 @@ internal fun DndState.savedAgainst(
     val saving = actors.getValue(target)
     val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
-    val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
+    val halved = onSuccess == SavedDamage.Half
+    val taken = rolled.mapValues { (_, amount) ->
+        saving.evaded(ability, halved, thrown.saved, amount) ?: if (thrown.saved) onSuccess.kept(amount) else amount
+    }
     val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
     val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
-    return SystemResult(events = damaged + left.events, next = left.next)
+    // Keeping Concentration through the damage comes before what the spell leaves on a failure.
+    val kept = listOfNotNull(concentrationTested(target, damaged.damageTo(target))).map { Next.Run(it) }
+    return SystemResult(events = damaged + left.events, next = kept + left.next)
 }
 
 /**

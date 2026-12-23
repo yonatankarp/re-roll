@@ -41,7 +41,7 @@ private const val LOWEST_RECHARGE = 2
  * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
+internal fun printedAction(shapes: Shapes, spellcasting: Spellcasting = Spellcasting.NONE): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
@@ -67,7 +67,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val uses = usesOf(save?.pool, recharge, perDay)
         val plays = save?.takeIf { told == toldBefore }
         return@map name?.let {
-            PrintedRead(plays?.let { Monster.SaveAction(name, it.feet, it.save, uses) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
+            PrintedRead(plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spellcasting.casts(name)) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
         }
     }
     val attack = required("activation", ATTACK_ACTIVATION)
@@ -383,4 +383,25 @@ private fun Yaml?.says(word: String): Boolean = when (this) {
 internal fun partsOf(written: Yaml?): Int = when (written) {
     is Yaml.Sequence -> written.items.size
     null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> 0
+}
+
+/**
+ * The spells a stat block's Spellcasting casts, as its printed text names them on each line that begins
+ * "Spellcasting", so a save action of the same name is known as a spell (the data marks none).
+ */
+internal class Spellcasting(lines: List<String>) {
+    private val lines: List<String> = lines.toList()
+
+    /** Whether a spell named [name] is among them, as a whole name, whatever its case. */
+    fun casts(name: String): Boolean {
+        val named = Regex("\\b${Regex.escape(name)}\\b", RegexOption.IGNORE_CASE)
+        return lines.any { named.containsMatchIn(it) }
+    }
+
+    companion object {
+        val NONE = Spellcasting(emptyList())
+
+        /** The Spellcasting lines of a stat block's printed [text], none where it prints none. */
+        fun of(text: String?): Spellcasting = Spellcasting(text.orEmpty().lines().map(String::trim).filter { it.startsWith("Spellcasting") })
+    }
 }

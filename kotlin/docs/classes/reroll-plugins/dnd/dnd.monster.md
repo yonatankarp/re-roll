@@ -83,6 +83,7 @@ classDiagram
         +feet: Int
         +name: String
         +save: Monster.Save
+        +spell: Boolean
         +uses: Monster.Action.Uses?
     }
     class `Monster.Told` {

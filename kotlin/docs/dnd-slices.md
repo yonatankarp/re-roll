@@ -12003,15 +12003,49 @@ No reader path here exists to keep old files readable.
   attack, so a Multiattack of two or more still wins at the same foe. `shortcut:` an attack of limited use still ranks
   by its routine, below a Multiattack, though the same SRD rule puts it first; upgrade with a policy slice that measures
   the change (it changes today's play).
-- **Weaker than printed, never stronger.** `shortcut:` only a monster of the enemies forces a printed save; a party-side
-  stat block plays its attacks alone (the party's judge does not weigh a save action yet). The log names the save and
-  the damage, not the action (a view source name is S2's optional approval). Among the 9 srd52 actions that now play:
-  the Solar's Slaying Bow kills a target of 100 Hit Points or fewer on a failure as printed (10387-10389), and the data
-  writes its damage alone, so it plays as that damage; the horned devil's Infernal Tail leaves an infernal wound
-  (6607-6611) its data does not write (`onFail: []`), so it plays without it; the dragons' Mind Spike and the lich's
-  Finger of Death, spells in their stat blocks, play as the damaging save their data writes (no Concentration, no
-  undead rising). Each is weaker than printed. A stat block whose every played action is a save is still told whole
-  (`MonsterFile`), as before.
+- **Weaker than printed, never stronger.** Each simplification is marked in the code where it is decided:
+  - `shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
+    upgrade when the party's judge weighs a save action` (`MonsterSaves.kt` `saveActions`; tested by
+    `MonsterSaveRulesTest`).
+  - `shortcut: Slaying Bow without its kill at 100 HP or fewer, upgrade when the data writes the kill and #277 S4
+    plays it`: the Solar's Slaying Bow kills a target of 100 Hit Points or fewer on a failure (10387-10389), and the
+    srd52 data writes its damage alone, so it plays as that damage (`MonsterSaves.kt` `forcedSave`).
+  - `shortcut: Infernal Tail without its wound, upgrade when the data writes the wound and #277 S2 plays it`: the horned
+    devil's Infernal Tail leaves an infernal wound (6607-6611) its data does not write (`onFail: []`).
+  - `shortcut: Mind Spike and Finger of Death played as plain saves, not as spells, upgrade when a stat block's spells
+    play as spells`: the dragons' Mind Spike and the lich's Finger of Death play as the damaging save their data
+    writes (no Concentration, no undead rising). They are marked spells all the same, so `NoSpells` bars them (below).
+  - `shortcut: the log names the save, not the action, upgrade with S2's view source name (an optional approval)`.
+  - A stat block whose every played action is a save is still told whole (`MonsterFile`), as before.
+- **Validator fixes (2026-12-23).**
+  - *Heroes' save features play.* Before S1 no monster forced a damaging save on the party, and the reader told the
+    three passives that change a hero's saves, so a save action played stronger than printed against a Barbarian,
+    Rogue, Monk or Paladin. They now play on every save a hero makes (`SavingThrow.kt` `rollSave`, `evaded`,
+    `auraBonus`; `SpellSave.kt` `savedAgainst`; `SceneDamage.kt`), read by the new `SavePassiveFile.kt`:
+    - Danger Sense (`03-classes.txt` 379-384): Advantage on Dexterity saves unless Incapacitated, read from
+      `saveAdvantage` with `abilities` and `notWhile: incapacitated` (`Passive.SaveAdvantage`). A `saveAdvantage` with
+      `abilities` alone plays too, as Gnomish Cunning's; one with `conditions`, `from`, `shapeChange`, `bloodied`,
+      `while`, another `notWhile`, or no ability stays told.
+    - Evasion (9202-9208; Monk 6596-6603): a Dexterity save of damage halved on a success takes none on a success and
+      half, rounded down, on a failure, not while Incapacitated (`Passive.Evasion`), in `savedAgainst` (monster save
+      actions, spells, features' saves) and in scene damage (traps). `anySave: true` stays told.
+    - Aura of Protection (7374-7380): the owner's Charisma modifier (at least +1) to its own saves and its side's
+      within 10 feet (30 from Paladin level 18, `wider`), while the owner is not Incapacitated (`awake`), the best one
+      only where several reach (`Passive.SaveAura`). Out of a fight, with no squares, only the owner's own counts.
+      Only an aura whose area is `side: ally, self: true, awake: true` with one `bonus` to `saves` plays; every other
+      aura stays told whole as before, and a save aura with `while`, `whileAspect`, `without` or `dim` is told by
+      that key. "Incapacitated" includes a creature at 0 Hit Points.
+    No other code applied any of the three, so nothing double-applies; the threat and worth estimates
+    (`saveChance`) still leave them out (judgement only, not the rules).
+  - *Concentration.* A save's damage to a concentrating creature now raises `DndFrame.ConcentrationSave` (half the
+    damage, at least DC 10) before what the spell leaves on a failure, in `savedAgainst`, so it holds for monster save
+    actions, single-target and area spells alike. `shortcut: a feature's save damage (FeatureUse) drops what runs next,
+    so its concentrating target keeps Concentration, weaker than printed, upgrade when a feature's use returns what
+    runs next.`
+  - *NoSpells.* `Monster.SaveAction.spell` marks a save action the stat block's Spellcasting casts: the reader reads
+    the printed text's lines that begin "Spellcasting" and marks an action of a name they hold (the data marks none).
+    `castsAPrintedSpell` counts it as #278 S1's spell attacks, so a monster barred from spells is offered none of it.
+    srd52's four Mind Spikes and the lich's Finger of Death are marked.
 - **srd52.** 9 save actions play (the issue's S1 list): adult-copper-dragon#2, ancient-copper-dragon#2,
   adult-green-dragon#2, ancient-green-dragon#2, horned-devil#2, kraken#2, lich#8, satyr#1, solar#2. Of srd52's 208 save
   actions in `actions`, 199 stay told. `MonstersTest` all/some 172/160 to 174/158 (the satyr and the horned devil now play
@@ -12029,6 +12063,17 @@ No reader path here exists to keep old files readable.
   condition and its immunity; a damage-only gaze told by its immunity alone and left out), `MonstersTest`, and
   `MonsterActionsTest`, `MonsterGrappleReadTest` and `MonsterLimitedUsesReadTest` re-pinned to the new told pieces.
   Fixture: `SaverFixture.kt`, a made-up stat block (Claw, Lash, Spark).
+  Validator fixes: `SaveAdvantageAndAuraTest` (11: Danger Sense on Dexterity, not while Incapacitated, not on Wisdom;
+  advantage with no limit holds while Incapacitated; the aura's +1 at least to its owner, to an ally within 10 feet and
+  not beyond, nothing from an Incapacitated owner, nothing to a foe, the best of two, widening at its class level and not
+  before, the owner's own alone outside a fight), `EvasionTest` (7: none on a success, half rounded down on a failure,
+  the same saves without it, nothing while Incapacitated, nothing where a success leaves no damage, nothing on another
+  ability, half of a trap's damage on a failure), `MonsterSaveRulesTest` (6: a failed Lash makes a concentrating hero
+  save, none where no damage is dealt, a spell's save damage raises the Concentration save first, a spell save action
+  not offered while barred from spells, a plain one still offered, a party-side stat block offered none),
+  `SavePassivesReadTest` (6) and `MonsterSaveActionSpellReadTest` (1); fixtures `SaveFeatureFixture.kt` and
+  `SaverFixture.kt`'s `A_SPELL_SAVER`. `PlayedKindsTest` 21 to 23 played kinds of 262, `FeaturePassiveKindsTest`'s
+  unplayed example moved from `evasion` to `spellTurning`, and the test GNOME gains Gnomish Cunning as the data has it.
 - **Mutation** (`<scratchpad>/s277s1-impl/mutate.py`, `mutants.log`): 35 planted and a control (a comment changed),
   which survived. 33 killed on the first run; one (a save aimed at an ally read as at a foe) survived and is killed by the
   ally-targeting row added to `MonsterSaveActionReadTest`; one first form did not compile (`-Werror`) and was re-planted
@@ -12037,17 +12082,29 @@ No reader path here exists to keep old files readable.
   the take, the policy's limited-first, rank and limited test, recharges and uses of save actions, the offer) are killed
   by `MonsterSaveActionTest` and `MonsterSavePolicyTest`; reader mutants by `MonsterSaveActionReadTest`, `MonstersTest`,
   `MonsterImmuneAfterSaveTest`, `MonsterLimitedUsesReadTest` and the other `Monster*` reader tests.
-- **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed: no shipped
-  adventure fields any of the 9 stat blocks.
-- **Checks:** full check (`check --rerun-tasks --continue`, merged with origin/main bd73d355): exit 0, 11975 tests, 7
-  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5399, dnd-files 1281, dnd-view 363).
-  `:reroll-tools:architecture:generate` adds `Monster.SaveAction`, `Monster.Save` and the reader's save pieces to the
-  generated docs. checkPack over a `cp -c -R` books copy at da95466a (= origin/main): 0 issues both; not played 18887
-  before (origin/main 19edc250) and 20567 after. The rise is the save actions told piece by piece (each `onFail` and
-  `onSuccess` effect by its kind, and each key) in place of one `save` line: `resolution: save` lines 1351 to 81 (the
-  81 left are features' and spells' saves). 60 stat block actions now play (srd52 9, books 51: monster-manual 14,
-  ravenloft-horrors-within 9, monsters-of-the-multiverse 8 and 11 others), and no action place is newly told.
-  test:books: 580 passed, 0 failed.
+  Validator fixes (`<scratchpad>/s277fix/mutate.py`, `batch.py`, `mutants.log`): 26 planted and a control, which
+  survived. All 26 killed: the passive advantage, its Incapacitated limit, the aura's bonus, side, owner's Incapacitated,
+  feet (exclusive), best-of-several, widening level and no-square reach (`SaveAdvantageAndAuraTest`); Evasion on a
+  success, on a failure, while Incapacitated, without a halving success, on any ability and in traps (`EvasionTest`);
+  the Concentration save, the spell bar, the spell mark and the party-side guard (`MonsterSaveRulesTest`); the reader's
+  `notWhile`, conditions, `anySave`, `whileAspect`, side of an aura, spell mark and Spellcasting lines
+  (`SavePassivesReadTest`, `MonsterSaveActionSpellReadTest`). The aura's side mutant first survived (the test's enemy
+  aura also lacked `self` and `awake`); the row now differs by side alone, and kills it.
+- **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed, before and
+  after the validator fixes: no shipped adventure fields any of the 9 stat blocks, and the heroes' save features
+  change no outcome in those runs.
+- **Checks:** full check (`check --rerun-tasks --continue`, merged with origin/main fb11e9b5, #278 S1): exit 0, 12090
+  tests, 8 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5458, dnd-files 1310).
+  `:reroll-tools:architecture:generate` adds `Monster.SaveAction` (with `spell`), `Monster.Save`, the three save
+  passives and the reader's save pieces to the generated docs. checkPack, both trees over the same `cp -c -R` books copy
+  at 3952d158 (= origin/main): 0 issues both; not played 18657 on origin/main fb11e9b5 and 18984 on this branch. Of the
+  1351 `resolution: save` lines, 1270 go (the 81 left are features' and spells' saves): 60 stat block actions now play
+  (srd52 9, books 51: monster-manual 14, ravenloft-horrors-within 9, monsters-of-the-multiverse 8 and 11 others) and
+  the other 1210 are told piece by piece, 1588 lines in all (`applyCondition` 686, `actionLimit` 108, `advantage` 79,
+  `zone` 77 and others). 12 feature passives now play (Danger Sense and 5 other `saveAdvantage`s of abilities alone,
+  4 Evasions, 2 Auras of Protection; College of Dance's Leading Evasion plays as its bard's Evasion alone, as its data
+  writes), and 21 `saveAdvantage`s against conditions gain a `conditions` line beside their whole one. No action place
+  is newly told. test:books: 580 passed, 0 failed.
 - **Merge conditions:** sized grapples (#305, #351) are untouched, since S1 plays no grapple or size limit; Polymorph
   forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
   `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,

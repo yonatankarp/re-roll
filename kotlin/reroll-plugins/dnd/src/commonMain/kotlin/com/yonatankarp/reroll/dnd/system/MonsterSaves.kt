@@ -18,17 +18,17 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
- * action it still has (and of one of limited use, a use left), at each foe in the Initiative order it may harm
+ * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
  * ([foesOf]), within the action's feet, not behind Total Cover, and one it sees; action by action in the order printed,
  * foe by foe.
  */
 internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
-    // shortcut: only a monster of the enemies forces a printed save; one on the party's side plays its attacks alone,
-    // weaker than printed. Upgrade when the party's judge weighs a save action.
+    // shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
+    // upgrade when the party's judge weighs a save action.
     if (!budget.action || build != null || side != Actor.Side.Enemy) return emptyList()
     return statBlock(rulebook).saveActions.flatMap { (place, action) ->
         val id = KnownAction.Id.Printed(place)
-        if (!hasUseOf(id, rulebook)) return@flatMap emptyList()
+        if (!hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
         state.foesOf(this, rulebook)
             .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
             .filter { state.seesCreature(this, it, rulebook) }
@@ -54,6 +54,14 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
     val numbers = monster.numbers(rulebook)
     val rolled = save.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
     val onSuccess = if (save.halved) SavedDamage.Half else SavedDamage.None
+    // A save action plays the damage its data writes and nothing else:
+    // shortcut: Slaying Bow without its kill at 100 HP or fewer (srd52 writes its damage alone), upgrade when the data
+    // writes the kill and #277 S4 plays it.
+    // shortcut: Infernal Tail without its wound (srd52 writes `onFail: []`), upgrade when the data writes the wound and
+    // #277 S2 plays it.
+    // shortcut: Mind Spike and Finger of Death played as plain saves, not as spells (no Concentration, no undead
+    // rising; barred from spells all the same), upgrade when a stat block's spells play as spells.
+    // shortcut: the log names the save, not the action, upgrade with #277 S2's view source name.
     val struck = savedAgainst(monster, save.ability, rolled, onSuccess, choice.target, rulebook, dice, dc = save.dc)
     return SystemResult(events = paid + struck.events, next = struck.next + doneActing(actor))
 }

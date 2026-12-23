@@ -186,9 +186,16 @@ class Monster(
 
     /**
      * One of its printed actions that plays by forcing a saving throw on one foe it sees within [feet]: what it is
-     * called, the [save] it forces, and how often it can be used where that is limited ([uses]; null for every turn).
+     * called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every turn), and
+     * whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
      */
-    class SaveAction(override val name: String, val feet: Int, val save: Save, val uses: Action.Uses? = null) : Printed {
+    class SaveAction(
+        override val name: String,
+        val feet: Int,
+        val save: Save,
+        val uses: Action.Uses? = null,
+        val spell: Boolean = false,
+    ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }

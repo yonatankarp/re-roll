@@ -49,7 +49,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes")), Spellcasting.of(writtenText("text"))))).orEmpty()
     val actions = printed.map { it.printed }
     val rampage = rampageOf(printed)
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }

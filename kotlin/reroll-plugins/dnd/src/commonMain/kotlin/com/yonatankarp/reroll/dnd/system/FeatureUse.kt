@@ -81,6 +81,8 @@ internal fun featureUsed(
         }
         is Feature.Activation.Effect.SaveDamage -> {
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
+            // shortcut: what runs next of the save (the target's save to keep Concentration) is dropped, so a
+            // concentrating target keeps it, weaker than printed; upgrade when a feature's use returns what runs next.
             state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice).events
         }
         is Feature.Activation.Effect.SharedHeal -> error("${use.feature} is shared among creatures chosen one by one")
