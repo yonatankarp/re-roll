@@ -12573,6 +12573,39 @@ No reader path here exists to keep old files readable.
   forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
   `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,
   `ATTACK` and `Statistics.kt` are untouched.
+- **Re-validator fixes (2026-12-23, round 2).**
+  - *Aura of Protection* no longer reaches through Total Cover from its owner (`coverAgainst(owner, saving)`, as
+    `MonsterSaves` aims); half cover from a creature between does not stop it. It adds to Death Saving Throws as well
+    (`deathSaving` takes the state). Sage Advice rules that an effect on all saving throws covers death saves, as a
+    death save is a saving throw (https://www.sageadvice.eu/if-an-effect-gives-disadvantage-to-all-saving-throws-would-this-include-death-saves/),
+    and tables give the aura to a dying ally within reach. An owner at 0 Hit Points gives no aura, and Evasion does nothing at 0 Hit Points (both by
+    "Incapacitated", now tested). `shortcut: outside a fight only the owner gets its aura, weaker than printed, upgrade
+    when scenes place the party.`
+  - *Spell save actions are a data field.* `printedAction` reads `spell: true` (or `false`) beside a save action's
+    name; `spell` beside an attack is told and leaves it out. The prose read of "Spellcasting" lines
+    (`Spellcasting.of`/`casts`) is gone. srd52 marks 62 save actions `spell: true`: the 52 the prose read found (it also
+    misread the gold dragons' Weakening Breath, which a folded paragraph ran into the Spellcasting line; that breath is
+    no spell and stays unmarked) and the trait casts it missed: Hellfire Spellcasting's Fireball (pit fiend), the dust
+    mephit's Sleep, the stone golem's Slow, the succubus's Dominate Person, the ice devil's Wall of Ice, Counterspell
+    (lich, mage, archmage), the drider's Faerie Fire and Web, and the vampire's Charm Person. Two own actions named
+    like spells are `spell: false` (the half-dragon's breath, the giant spider's Web). Of the 9 save actions that play,
+    the marks are what the prose read gave (Mind Spike x4 and Finger of Death spells, the other four not).
+  - *Guard, until book data has the key.* At assembly (`MonsterEntry.playedBeside`), a save action that plays and has
+    no `spell` key (`MonsterEntry.unmarked`) whose name is a spell's in the content (any case, a typeset apostrophe as
+    a plain one) is left out, told by `Monster.leavingOut`, so it never plays as a plain save that slips past NoSpells.
+    `shortcut: a save action named like a spell without spell: true stays told, upgrade once every book marks its cast
+    save actions.` It leaves out nothing in srd52, and 12 book save actions in the runs checkPack binds (books
+    13d6b8c3). checkPack's not-played count does not show them, since they are left out where the run is put together,
+    not as the file is read. The books session's list of the book save actions named like spells is kept privately.
+  - Tests: `SaveAdvantageAndAuraTest` (+4: walls on row 6 from 3 to 7 stop the aura and an open field does not; an
+    owner at 0 HP gives none, its own included; a dying ally's death save gets it within 10 feet and not at 20; a
+    goblin between, half cover alone, does not stop it), `EvasionTest` (+1: none at 0 HP, the save failed),
+    `ConcentrationSaveTest` (+2: 40 damage asks DC 20; the Concentration save runs before Dissonant Whispers' flight),
+    `MonsterSaveActionSpellReadTest` (7, replacing the prose test: `spell: true`/`false`/none; only an unmarked save that
+    plays is unmarked; `spell` beside an attack told; the guard by name in any case, keeping a marked one; a spark
+    beside the lash kept; a typeset apostrophe matched). `AttunementTest` and `BlessedRollTest` pass the state.
+  - MUTATION_PLACEHOLDER
+  - Checks: CHECKS_PLACEHOLDER
 - **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
   riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
   party-side stat block's save actions; the action's name in the log.
