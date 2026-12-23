@@ -66,7 +66,7 @@ val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
     DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("dagger"), Coins.of(200), bought = true, stowed = true),
     DndEvent.Traded(PLAYER, Merchant.of("Elmar Barthen"), srdItem("mace"), Coins.of(250), bought = false, stowed = false),
     DndEvent.ItemUsed(PLAYER, srdItem("potion-of-healing")),
-    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent(mapOf(Actor.Resource.of("channel-divinity") to 1))),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent(mapOf(Actor.Resource.of("channel-divinity") to 1)), 6, 0),
     DndEvent.RestFinished(Rest.Short, 1),
     DndEvent.SurpriseSet(Actor.Side.Party),
     DndEvent.GoldSpent(Coins.of(5)),
@@ -157,7 +157,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.DiseaseCaught(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 1)),
     DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
     DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
-    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
+    DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, 0, 0, keepHp = true, keepExhaustion = true),
     DndEvent.RollReported(
         PLAYER, D20Face.of(11), 15,
         DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),
