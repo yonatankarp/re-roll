@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Camp in the Pines: rested</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="u-moment.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:56% 72%}
+.page--right .running{color:var(--label);margin-bottom:var(--s3)}
+.page--right .moment{margin-top:var(--s5)}
+.page--right .choices{margin-top:var(--s4)}
+</style>
+<!--
+  Variants, by the query string: ?v=short (default, with the amounts), ?v=bare (only what Rested and the state before
+  it give), ?v=long. Rendered as u-rested-short, u-rested-short-bare and u-rested-long.
+  What each line is drawn from:
+    "20 of 20 HP"            Rested's actor HP once rested (the state before Rested for a short rest; Rested.maxHp for a long one)
+    "+6" (HP regained)       long rest: maxHp minus the HP before Rested; short rest: NOT in Rested (needs the HP at the rest's start)
+    "1 Hit Die spent"       short rest: NOT in Rested (needs the Hit Dice spent at the rest's start)
+    "1 of 2 left (d10)"     the build's Hit Dice less Rested.spent[HitDice]
+    "Second Wind back"      the state before's spent pools and slots less Rested.spent
+    "1 hour" / "8 hours"    RestFinished.hours
+-->
+</head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 20 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:100%"><i></i></span>
+      <span>20 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire throws sparks under the pines beside a lean-to shelter."></figure>
+    <ul class="party" aria-label="Party">
+      <li class="party__who" aria-label="Ash, 20 of 20 Hit Points"><span class="medallion medallion--party" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">20 / 20</span></span></li>
+      <li class="party__who" aria-label="Wren, 15 of 15 Hit Points"><span class="medallion medallion--party" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">15 / 15</span></span></li>
+    </ul>
+  </section>
+
+  <section class="page page--right" aria-label="Story">
+    <p class="t-event running">Camp in the Pines</p>
+    <p class="t-story drop">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler&#8217;s mule is tethered by the fire.</p>
+
+    <section class="moment" aria-live="polite" aria-labelledby="rested-title">
+      <div class="moment__head">
+        <svg class="icon" id="rest-icon"><use href="icons.svg#short-rest"/></svg>
+        <h2 class="t-heading" id="rested-title">Short rest</h2>
+        <span class="t-meta moment__when" id="rest-hours">1 hour</span>
+      </div>
+      <ul class="moment__who">
+        <li><span class="medallion medallion--party" aria-hidden="true">A</span>
+          <span class="who__text">
+            <span class="who__line"><span class="t-event">Ash</span><span class="t-meta who__hp">20 of 20 HP<span class="gain" data-v="short long">6</span></span></span>
+            <span class="t-meta who__back" data-v="short">1 Hit Die spent (d10), 1 of 2 left &middot; Second Wind back</span>
+            <span class="t-meta who__back" data-v="bare">1 of 2 Hit Dice left (d10) &middot; Second Wind back</span>
+            <span class="t-meta who__back" data-v="long">Second Wind back, 2 of 2 uses</span>
+          </span></li>
+        <li><span class="medallion medallion--party" aria-hidden="true">W</span>
+          <span class="who__text">
+            <span class="who__line"><span class="t-event">Wren</span><span class="t-meta who__hp">15 of 15 HP<span class="gain" data-v="short long">4</span></span></span>
+            <span class="t-meta who__back" data-v="short">2 Hit Dice spent (d8), none left</span>
+            <span class="t-meta who__back" data-v="bare">0 of 2 Hit Dice left (d8)</span>
+            <span class="t-meta who__back" data-v="long">1 spell slot back, 3 of 3</span>
+          </span></li>
+      </ul>
+    </section>
+
+    <div class="choices" role="group" aria-label="What next">
+      <button class="choice is-focus"><span class="seal">1</span><span class="choice__text">Take an hour&#8217;s rest and move on</span></button>
+      <button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button>
+      <button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button>
+      <button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button>
+    </div>
+  </section>
+</main>
+<script src="u-variant.js"></script>
+</body></html>
