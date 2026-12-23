@@ -181,20 +181,6 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `a map in dim light or in darkness all over is not played yet`() {
-        // Given
-        val expected = listOf("0.battlemap.light: not written in any way allowed here", "0.battlemap.light: not written in any way allowed here")
-
-        // When
-        val actual = listOf("dim", "dark").flatMap { light ->
-            fighting("{ id: e, monsters: [$WARRIOR], battlemap: ${MAP.dropLast(2)}, light: $light } }").told()
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an encounter in a lair is told and opens, its lair's actions left off`() {
         // Given
         val expected = listOf("encounters.yaml 0.lair: lair")

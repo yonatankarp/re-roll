@@ -462,7 +462,8 @@ Deviations (D4b as built; oracle `oracle-dnd-d4b.ts`/`.out`, generator `gen-dnd-
   side with no start, the row count, each row's length, each start off the map or in a wall, the monsters out of the
   party's reach. Not carried over: the image, its size and crop (the picture is the UI's and the adapter's), and
   `light`. The codes `d`, `x` and `w` were read as open ground and not kept then: dim light and darkness came with
-  the sight slices, and `w` and `W` (shallow and deep water) with #363 W1. "Fewer monster starts than monsters" is the encounter's check (D14).
+  the sight slices, `w` and `W` (shallow and deep water) with #363 W1, and the map's own `light` and the code `b`
+  (a Bright square under it) with #363 L2. "Fewer monster starts than monsters" is the encounter's check (D14).
 - A `Battlemap` holds its `Terrain` and the two sides' starts, and is built only by `of`. The walls' corners are
   opened when a fight starts (`Walls.opening`, D14 composes it with the positions `place` gives).
 - Kept as TS: cover is counted with no walls "near" as no wall cover at all, even from or into a wall square; a
@@ -12104,6 +12105,25 @@ turn, lost once the creature can breathe).
   `UnderwaterStartTest` (8), `SuffocationTest` (9), `BreathingAgainTest` (4), `MonsterBreathReadTest` (7), and rows in
   `EncountersTest`, `FeaturePassivesTest`, `PlayedKindsTest`, `UnderwaterSavedTest`, the golden saves and `FightsTest`.
 - **Seeds.** No shipped adventure writes `underwater`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** see below.
+
+## #363 L2: a map's own light
+
+The design is the #363 comment of 2026-12-23 (section 5, L2), with the owner's decisions. Rules text:
+`01-playing-the-game.txt` Light (Bright Light, Dim Light, Darkness).
+
+- **Reader.** `battlemap.light: bright|dim|dark`, refused until now, and a new row code `b`, a Bright square under a dim
+  or dark map (`MapRows`). Under a dim map every square but a `b` or an `x` is Dim; under a dark one every square but a
+  `b` or a `d` is Dark. A map in bright light, or with none written, reads `b` as open ground in Bright Light.
+- **Model.** Nothing new: the light folds into the `dim` and `dark` sets `Terrain` already has, so sight, Hide, the fog,
+  spells needing a seen target and `HarmfulLight` read it as they read `d` and `x`. Walls take the map's light too,
+  which changes nothing in play.
+- **Sunlight.** `inSunlight` stays `sunlit` and Bright, so on a dim map under the sky only its `b` squares are in
+  sunlight.
+- **Save, view.** Nothing new: `FightRecords` writes the two sets, and `Grounds` draws them as Dim and Dark.
+- **Tests.** `BattlemapsTest` (a dim map, a dark map, `b` under no light, an unknown light refused, sunlight on a dim
+  map's `b` squares alone); the not-played test of a lit map is gone, since it plays.
+- **Seeds.** No shipped map writes `light` or `b`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
 - **Mutation pass:** see below.
 
 ## Tools

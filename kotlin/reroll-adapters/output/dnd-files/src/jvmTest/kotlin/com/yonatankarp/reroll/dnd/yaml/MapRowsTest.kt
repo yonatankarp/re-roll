@@ -32,7 +32,7 @@ class MapRowsTest {
         // Given
         val written = listOf(
             "A..",
-            ".b.",
+            ".q.",
             "...",
         )
         val expected = listOf<Finding>(

@@ -377,7 +377,7 @@ classDiagram
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
-        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int, light: Light)$ MapRows
     }
     class `MapRows.Finding` {
         <<sealed interface>>

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -12,14 +13,12 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * The map a fight is fought on: the part of its `image` it shows, cropped (`crop`) from a picture `imageWidth` by
  * `imageHeight` pixels; `columns` by `rows` squares; one row of codes for each row of squares (`walls`); and the squares
- * the party and the monsters start on. Its own `light` everywhere its codes do not darken, dim or dark, is not played
- * yet and keeps the fight from playing, since a lit map changes what is seen; bright, as it is without one, writes
- * nothing. Once its keys read well, the map as a whole is checked: first what is wrong with a key's value, then
- * a crop past the picture's edge, then how the rows, the squares and the starts fit together.
+ * the party and the monsters start on. Its own `light`, bright as it is without one, dim or dark, lights every square
+ * its codes do not ([MapRows]). Once its keys read well, the map as a whole is checked: first what is wrong with a
+ * key's value, then a crop past the picture's edge, then how the rows, the squares and the starts fit together.
  */
-// The light a map may be lit by everywhere its codes do not darken.
-private const val BRIGHT = "bright"
-private val LIGHTS = listOf(BRIGHT, "dim", "dark").associateWith { it }
+// The light a map may be lit by everywhere its codes do not light otherwise.
+private val LIGHTS = mapOf("bright" to Light.Bright, "dim" to Light.Dim, "dark" to Light.Dark)
 
 internal val battlemap: Reads<Battlemap> = Keys.map {
     val image = required("image", Values.words)
@@ -29,7 +28,7 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     val columns = required("columns", Values.whole())
     val rows = required("rows", Values.whole())
     val codes = required("walls", Values.list(Values.text))
-    optional("light", Values.oneOf(LIGHTS))?.takeIf { it != BRIGHT }?.let { refuseAt("light", it) }
+    val light = optional("light", Values.oneOf(LIGHTS)) ?: Light.Bright
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&
@@ -37,7 +36,7 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     ) {
         val picture = if (columns >= 1 && rows >= 1) Picture.of(image, crop, columns, rows) else null
         val pastTheEdge = crop.x.toLong() + crop.width > width || crop.y.toLong() + crop.height > height
-        val written = MapRows.of(codes, columns, rows)
+        val written = MapRows.of(codes, columns, rows, light)
         val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture)) {
             is Battlemap.Result.Built -> result.battlemap to emptyList()
             is Battlemap.Result.Refused -> null to result.findings

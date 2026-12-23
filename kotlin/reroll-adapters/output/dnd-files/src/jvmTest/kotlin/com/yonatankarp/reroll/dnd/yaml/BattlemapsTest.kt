@@ -71,6 +71,72 @@ class BattlemapsTest {
     }
 
     @Test
+    fun `a dim map is dim on every square but its bright and dark ones, and dark on its dark ones`() {
+        // Given
+        val expected = listOf(squares(0 to 0, 1 to 0, 2 to 0, 0 to 1, 1 to 1, 2 to 1, 1 to 2, 2 to 2, 3 to 2) to squares(3 to 1))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dim", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.dim to ground.dark } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dark map is dark on every square but its bright and dim ones, and dim on its dim ones`() {
+        // Given
+        val expected = listOf(squares(2 to 1) to squares(0 to 0, 1 to 0, 2 to 0, 0 to 1, 1 to 1, 3 to 1, 1 to 2, 2 to 2, 3 to 2))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dark", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.dim to ground.dark } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map with no light of its own is bright on its b squares as on its open ones`() {
+        // Given
+        val expected = onTheMap(aMap("walls" to "['#...', 't.dx', '....']")).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
+
+        // When
+        val actual = onTheMap(aMap("walls" to "['#.b.', 't.dx', 'b...']")).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light the rules do not know is refused`() {
+        // Given
+        val expected = listOf("0.battlemap.light: must be one of \"bright\", \"dim\", \"dark\"")
+
+        // When
+        val actual = onTheMap(aMap("light" to "moonlit")).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `under the sky in daylight a dim map is in sunlight on its bright squares alone`() {
+        // Given
+        val expected = listOf(squares(3 to 0, 0 to 2))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dim", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters.map { encounter ->
+            encounter.battlemap?.terrain?.withSunlight(true)?.let { ground ->
+                (0 until 4).flatMap { x -> (0 until 3).map { y -> Square(x, y) } }.filter(ground::inSunlight).toSet()
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a map is 2 to 60 squares each way, of rows of known codes, with a start for each side, and a row for each`() {
         // Given
         val expected = listOf(
