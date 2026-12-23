@@ -20,8 +20,9 @@ private const val UNARMOURED = 10
  * Chain Mail's price (an item with no price costs nothing): the melee weapon it is proficient with that hits hardest on average, counting
  * twice the modifier it attacks with (a Two-Handed one only without a shield), the hardest hitting ranged weapon it is
  * proficient with, the armour of a type it is trained with that gives the highest Armor Class, if that beats 10 plus
- * its Dexterity modifier, and the first shield, if it is trained with shields. On a tie, the first in the content's
- * order.
+ * its Dexterity modifier, and the first shield, if it is trained with shields. A Heavy weapon its Strength (melee) or
+ * Dexterity (ranged) score is under 13 for, which it would attack with at Disadvantage, is passed over while another is
+ * left to pick from. On a tie, the first in the content's order.
  */
 internal fun Rulebook.startingGear(characterClass: CharacterClass, abilities: AbilityScores): List<ContentId> {
     val dexterity = abilities[Ability.Dexterity].modifier
@@ -35,14 +36,20 @@ internal fun Rulebook.startingGear(characterClass: CharacterClass, abilities: Ab
     val melee = proficient
         .filter { (_, weapon) -> Weapon.Property.Ammunition !in weapon.properties }
         .filter { (_, weapon) -> shield == null || Weapon.Property.TwoHanded !in weapon.properties }
+        .wieldable(abilities)
         .maxByOrNull { (_, weapon) ->
             val modifier = if (Weapon.Property.Finesse in weapon.properties) maxOf(dexterity, strength) else strength
             weapon.averageDamage + 2 * modifier
         }
     val ranged = proficient.filter { (_, weapon) -> Weapon.Property.Ammunition in weapon.properties }
+        .wieldable(abilities)
         .maxByOrNull { (_, weapon) -> weapon.averageDamage }
     return listOfNotNull(melee?.key, ranged?.key, armourWorn?.key, shield)
 }
+
+/** [this] weapons without those too heavy for [abilities], or all of them where every one is. */
+private fun Map<ContentId, Weapon>.wieldable(abilities: AbilityScores): Map<ContentId, Weapon> =
+    filterValues { !it.tooHeavyFor(abilities) }.ifEmpty { this }
 
 /**
  * The tools a character of [characterClass] with [background] starts with: the class's that the content has, then the

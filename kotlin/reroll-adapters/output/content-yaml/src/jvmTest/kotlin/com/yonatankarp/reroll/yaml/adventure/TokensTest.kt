@@ -7,8 +7,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The token pictures a run draws its monsters with: each art index entry of the run's plugins that names a monster
-// gives it the entry's file, under the plugin's assets; the first entry to name a monster keeps it. An index damaged
-// anywhere gives no token, and a plugin not in the run gives none.
+// gives it the entry's file, under the plugin's assets; in one index the first entry to name a monster keeps it, and of
+// two plugins the one that loads last, as an adventure loads after the rules it requires. An index damaged anywhere
+// gives no token, and a plugin not in the run gives none.
 class TokensTest {
     private fun tokensOf(index: String, write: Storage.() -> Unit = {}): Map<String, String> =
         when (val content = anAdventure(mapOf("assets/index.json" to index), write).read()) {
@@ -81,7 +82,7 @@ class TokensTest {
     }
 
     @Test
-    fun `of two plugins in the run that draw one monster, the one that loads first draws it`() {
+    fun `of two plugins in the run that draw one monster, the one that loads last draws it`() {
         // Given
         val storage = aStorage {
             plugin("plugins/adventures/b", kind = "adventure", system = "d6")
@@ -93,7 +94,7 @@ class TokensTest {
             file("$A/scenes.yaml", "- { id: start, text: S }\n")
             file("$A/assets/index.json", """[{"file": "a.png", "monster": "a:monster/goblin"}]""")
         }
-        val expected = mapOf("a:monster/goblin" to "plugins/adventures/b/assets/b.png")
+        val expected = mapOf("a:monster/goblin" to "$A/assets/a.png")
 
         // When
         val actual = when (val content = storage.read()) {

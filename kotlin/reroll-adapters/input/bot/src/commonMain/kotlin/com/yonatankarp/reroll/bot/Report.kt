@@ -24,6 +24,13 @@ class Report internal constructor(val runs: List<BotRun>, private val scenes: Li
     /** How many runs ended in the party's defeat. */
     val defeats: Int get() = played.count { it is Outcome.Ended && it.reason == EndReason.Defeat }
 
+    /**
+     * How many runs ended in the party's defeat in each scene, none for those defeated before the story came to one, in
+     * the order a run was first defeated there. Like [defeats], a defeat counts whether or not it played the same again.
+     */
+    val defeatsByScene: Map<Scene.Id?, Int>
+        get() = played.filter { it is Outcome.Ended && it.reason == EndReason.Defeat }.groupingBy { it.scene }.eachCount()
+
     /** The scenes no run entered, in the order the adventure lists them. A run that broke counts for none. */
     val unvisited: List<Scene.Id>
         get() {

@@ -18,6 +18,9 @@ import kotlin.test.assertEquals
 // The best gear a new character can use and afford among every SRD weapon and armour: a melee weapon, a ranged one,
 // armour that beats going without, and a shield.
 class StartingGearTest {
+    private val unarmouredMartial =
+        characterClass("test:class/unarmoured", weapons = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null))
+
     private val strong = abilityScores(17, 14, 15, 8, 12, 10)
     private val nimble = abilityScores(8, 17, 14, 10, 13, 12)
     private val veryNimble = abilityScores(8, 20, 10, 10, 10, 10)
@@ -113,7 +116,7 @@ class StartingGearTest {
         val expected = listOf("greatsword", "heavy-crossbow").map(::srdItem)
 
         // When
-        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(unarmoured, abilityScores(strength = 17))
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(unarmoured, abilityScores(strength = 17, dexterity = 13))
 
         // Then
         assertEquals(expected, actual)
@@ -154,6 +157,69 @@ class StartingGearTest {
 
         // When
         val actual = rulebook.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter whose Dexterity is under 13 passes over the heavy crossbow and the longbow for a light crossbow`() {
+        // Given
+        val expected = listOf("battleaxe", "light-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(FIGHTER, abilityScores(strength = 15, dexterity = 12))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a martial class with no shield whose Strength is under 13 passes over every heavy weapon for a battleaxe`() {
+        // Given
+        val expected = listOf("battleaxe", "heavy-crossbow").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(unarmouredMartial, abilityScores(strength = 12, dexterity = 13))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a martial class with no shield whose Strength is 13 keeps the greatsword`() {
+        // Given
+        val expected = listOf("greatsword", "light-crossbow").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(unarmouredMartial, abilityScores(strength = 13, dexterity = 12))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character too weak and clumsy for every weapon it may take still takes the heavy ones`() {
+        // Given
+        val heavyOnly = EVERY_SRD_WEAPON.filterValues { Weapon.Property.Heavy in it.properties }
+        val rulebook = when (
+            val result = Rulebook.of(
+                listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
+                EVERY_SRD_ARMOUR,
+                heavyOnly,
+                SRD_SHIELDS,
+                SRD_MONSTERS,
+                SRD_PRICES,
+                classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
+            )
+        ) {
+            is Rulebook.Result.Built -> result.rulebook
+            is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+        }
+        val expected = listOf("greatsword", "heavy-crossbow").map(::srdItem)
+
+        // When
+        val actual = rulebook.startingGear(unarmouredMartial, abilityScores(strength = 8, dexterity = 8))
 
         // Then
         assertEquals(expected, actual)
