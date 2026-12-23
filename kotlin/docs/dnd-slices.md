@@ -10625,12 +10625,46 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
   1125, dnd-view 310).
 - Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
-  spell metadata after #335.
+  spell metadata after #335 (done in "#295 spells" below).
 - Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
   stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
   use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
   tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
   `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
+
+**#295 spells: the spell reader keeps its metadata (2026-12-23).** The spell part of #295, after #335. dnd-files
+`SpellFile` and `SpellEntry` only (a new defaulted `SpellEntry.components`); no engine, kernel, content-yaml, view, save
+or data change, nothing plays the values.
+- Kept, no longer told: a spell's school, one of the eight (`SpellEntry.school`, read through `Words.spellSchools`, a
+  school outside them still refused with the eight named), and its Ritual tag (`SpellEntry.ritual`, already kept and
+  used by ritual picks). Casting a spell as a ritual (no slot, ten minutes more) is not offered, which only plays
+  weaker than printed; owed with ritual casting.
+- Kept and still told (unplayed content stays a typed finding): a spell's `components` as written
+  (`SpellEntry.components`). No caster needs a voice or a free hand yet, so a caster in Silence or with both hands full
+  casts as if it had them, stronger than printed; told until verbal and somatic components play. `material` (costly
+  components) is #343's.
+- Left told: `outOfCombat: castingTime` (79). It is the record that the spell's use between fights does not play, and
+  such a spell is read with no spell, so it is not cast in a fight either. `castingTime` itself was already kept.
+- Probe (`:reroll-app:headless:checkPack` with books at 78c63783 copied in, on main 8a6995c5): pieces told 20716
+  before, 19354 after (-1362), 0 issues: school 1272 (evocation 242, transmutation 230, conjuration 209, abjuration
+  167, enchantment 119, necromancy 114, divination 99, illusion 92) and ritual 90 went to 0; components 1272 and
+  `outOfCombat: castingTime` 79 unchanged; no other line moved.
+- Tests: `SpellEntryTest` (each school kept and not told; components kept and told; the ritual tests now expect no
+  tell). Every spell test that dropped the two always-told pieces (`notPlayed.drop(2)`) now drops one (components);
+  a test added on another lane with `drop(2)` needs the same change. `SpellCensusTest` sets only components aside; its
+  counts did not move (no shipped spell that plays told only its ritual).
+- Mutation (`<scratchpad>/s295s-impl/mutants.py`, `mutants2.py`, `mutants3.py`, `mutants.log`): a control and 26
+  mutants in `SpellFile`, `SpellEntry` and `Words`, each alone, kills counted in twelve spell test classes; the control
+  passed in all three rounds. Round 1: three patterns missed and one mutant did not compile; rewritten in round 2.
+  One equivalent: the schools written as both read and told (`oneOf(SCHOOLS, schools)`) never tells, as a read option
+  wins. One survivor, `components` read as optional, was killed by the test added (`a spell with no components is
+  refused`). 25 of 25 non-equivalent mutants killed.
+- Parity: no seed moves (reader only; no spell plays differently).
+- Full check (`check --rerun-tasks --continue` in eight module batches, then `verifyTestCounts`, all exit 0) on main
+  8a6995c5 with this change: 11490 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5113,
+  dnd-files 1150, dnd-view 312). The dnd-files floor is raised to 1150.
+- Owed: ritual casting; verbal and somatic components (then `components` stops being told); casting between fights
+  (`outOfCombat`).
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
