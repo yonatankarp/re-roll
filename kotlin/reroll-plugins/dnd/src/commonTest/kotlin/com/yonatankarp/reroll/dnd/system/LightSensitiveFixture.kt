@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.character.srdSpecies
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -38,7 +39,7 @@ private fun aGoblinWarriorHamperedBy(sensitivity: LightSensitivity) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
     lightSensitivity = sensitivity,
 )
 
