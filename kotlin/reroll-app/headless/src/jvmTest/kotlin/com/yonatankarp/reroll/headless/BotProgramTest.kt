@@ -29,7 +29,7 @@ class BotProgramTest {
         // Given
         val expected = Ran(
             listOf(
-                "goblin-ambush: 10 runs", "  Final scenes: {\"safe-road\":6,\"village\":4}", "  Party defeats: 0",
+                "goblin-ambush: 10 runs", "  Final scenes: {\"safe-road\":6,\"village\":4}", "  Party defeats: 0", "  Defeats by scene: {}",
                 "  Unvisited scenes: none", "  Failures: 0",
             ),
             emptyList(),

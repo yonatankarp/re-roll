@@ -12,9 +12,9 @@ class ReadyHeroesTest {
             .filterNot { it.label in SET_ASIDE }.map { "${it.label}=${it.value}" }
 
     @Test
-    fun `each class's ready hero is reviewed with the species, background, spells and picks the old game recommended`() {
+    fun `each class's ready hero is reviewed with the species, background, spells and picks the old game recommended but for the paladin's crossbow`() {
         // Given
-        val expected = OLD_GAME
+        val expected = OLD_GAME + REGEARED
 
         // When
         val actual = OLD_GAME.keys.associateWith(::reviewOf)
@@ -52,6 +52,16 @@ class ReadyHeroesTest {
     private companion object {
         val SET_ASIDE = setOf("Name", "Abilities", "Skills")
         const val PICKS = "Spells & picks="
+
+        /**
+         * The ready paladin's review here: its Dexterity is under 13, so it passes over the Heavy crossbow the old game
+         * gave it, which it would shoot at Disadvantage, and its mastery follows the light crossbow it takes instead.
+         */
+        val REGEARED = mapOf(
+            "paladin" to listOf(
+                "Species=Human", "Class=Paladin", "Background=Soldier", "${PICKS}Battleaxe, Light Crossbow, Cure Wounds, Bless, Alert",
+            ),
+        )
 
         /** The old game's review of each class's ready hero, but for the rows set aside. */
         val OLD_GAME = mapOf(

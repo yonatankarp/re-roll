@@ -55,7 +55,7 @@ internal class ResumeRecords(
             "step" to frames.choosingGear(resume.step),
             "changes" to objects(resume.changes) { it.stored },
         )
-        is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored)
+        is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored, "start" to resume.start.stored)
         is ChooseCharacter -> kinded(
             "chooseCharacter",
             "pregens" to texts(resume.pregens.map { it.id }),
@@ -188,7 +188,7 @@ internal class ResumeRecords(
             )
         },
         "shortRestChoice" to { fields ->
-            ShortRestChoice(fields.valueOrNull("die") { named(CharacterClass.HitDie.entries, it) }, fields.truth("gear"))
+            ShortRestChoice(fields.valueOrNull("die") { named(CharacterClass.HitDie.entries, it) }, fields.truth("gear"), fields.restStart())
         },
         "chooseCharacter" to { fields ->
             ChooseCharacter(

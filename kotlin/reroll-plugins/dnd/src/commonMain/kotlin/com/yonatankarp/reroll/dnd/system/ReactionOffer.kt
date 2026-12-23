@@ -6,10 +6,14 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
- * Whether [reactor] takes one of the [reactions] it may take to what [trigger] tells of, or lets it pass. Nothing of the
- * Reaction is spent until it is answered.
+ * Whether [reactor] takes one of the [reactions] it may take (at least one) to what [trigger] tells of, or lets it
+ * pass. Nothing of the Reaction is spent until it is answered.
  */
 data class ReactionOffer(val reactor: ActorId, val trigger: Trigger, val reactions: List<Reaction>) : DndResume {
+    init {
+        require(reactions.isNotEmpty()) { "A Reaction offer offers at least one Reaction" }
+    }
+
     /** Each Reaction in turn, labelled here by its ids (the view words them by name), then letting it pass. */
     val offered: List<Offering<Answer>>
         get() = reactions.map { Offering(Answer.Take(it), Option(Option.Id(it.key), it.label)) } +

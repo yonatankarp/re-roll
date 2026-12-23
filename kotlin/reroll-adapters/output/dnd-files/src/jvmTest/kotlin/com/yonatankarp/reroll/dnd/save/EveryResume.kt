@@ -166,8 +166,8 @@ private val RESUMES_FIRST_SAVED: List<DndResume> = listOf(
         listOf(GearChoice.Change.Equip(srdItem("shortbow"), "Shortbow"), GearChoice.Change.Stow(srdItem("shield"), "Shield")),
     ),
     GearChoice(DndFrame.GearAtRest(2), emptyList()),
-    ShortRestChoice(CharacterClass.HitDie.D8, gear = true),
-    ShortRestChoice(null, gear = false),
+    ShortRestChoice(CharacterClass.HitDie.D8, gear = true, A_REST_START),
+    ShortRestChoice(null, gear = false, A_REST_START),
     ChooseCharacter(listOf(SRD_CLERIC, SRD_FIGHTER), listOf(CLERIC, FIGHTER)),
 ) + EVERY_CLASS_CHOICE.mapIndexed { nth, choice ->
     LevelChoice(PLAYER, listOf(skills(Skill.Insight)), Level.of(3), choice, EVERY_PICK, nth)

@@ -120,22 +120,50 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
 
 /**
  * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a
- * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell
- * cast at the creature that dealt the damage strikes back at it ([struckBack]). The Reaction is spent only now.
+ * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell cast at the creature that dealt the
+ * damage strikes back at it ([struckBack]). The Reaction is spent only now. Taken only while it is still one the rules
+ * would offer at that trigger; otherwise the trigger is let pass, and nothing happens when a hit's attacker or target
+ * is gone.
+ * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
+ * kernel gains a state-aware resume check (owner decision).
  */
 internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
-    is Trigger.Hit -> when (val reaction = frame.reaction) {
-        is Reaction.Cast -> SystemResult(
-            events = state.actors.getValue(frame.reactor).wardCast(reaction, rulebook).map { Occurrence.Own(it) },
-            next = missFollowUps(state.actors.getValue(trigger.hit.attacker), trigger.hit, rulebook),
-        )
-        is Reaction.Feature -> state.rolledAgain(state.actors.getValue(frame.reactor), reaction, trigger.hit)
+    is Trigger.Hit -> {
+        val attacker = state.actors[trigger.hit.attacker]
+        val reactor = state.actors[frame.reactor]
+        when {
+            attacker == null || trigger.hit.target !in state.actors -> SystemResult()
+            reactor == null || frame.reaction !in reactor.reactionsAt(trigger, attacker, state, rulebook) ->
+                letPass(DndFrame.LetPass(frame.reactor, trigger))
+            else -> when (val reaction = frame.reaction) {
+                is Reaction.Cast -> SystemResult(
+                    events = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, trigger.hit, rulebook),
+                )
+                is Reaction.Feature -> state.rolledAgain(reactor, reaction, trigger.hit)
+            }
+        }
     }
-    is Trigger.Damaged -> when (val reaction = frame.reaction) {
-        is Reaction.Cast -> state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice)
-        is Reaction.Feature -> error("No feature strikes back at damage yet: ${reaction.feature}")
+    is Trigger.Damaged -> {
+        val reactor = state.actors[frame.reactor]
+        val strike = reactor?.let { state.strikeBackFor(it, trigger.source, rulebook) }
+        when (val reaction = frame.reaction) {
+            is Reaction.Cast ->
+                if (strike == reaction) state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice) else letPass(DndFrame.LetPass(frame.reactor, trigger))
+            is Reaction.Feature -> letPass(DndFrame.LetPass(frame.reactor, trigger))
+        }
     }
 }
+
+/**
+ * The Reactions [this] creature may take at [trigger]'s hit by [attacker], in the order offered: a ward ([wardFor]),
+ * then a feature that makes the attacker roll again ([rollAgainFor]), the roll taken as having spent nothing, since one
+ * that did is never offered.
+ */
+private fun Actor.reactionsAt(trigger: Trigger.Hit, attacker: Actor, state: DndState, rulebook: Rulebook): List<Reaction> = listOfNotNull(
+    wardFor(trigger.total, trigger.armorClass, trigger.hit.critical, rulebook),
+    rollAgainFor(attacker, trigger.hit.critical, spentAnything = false, state, rulebook),
+)
 
 /** [frame]'s trigger let pass: a hit is dealt; damage taken is taken. */
 internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {

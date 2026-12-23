@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -12,6 +13,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -337,6 +339,49 @@ class StrikeBackTest {
 
         // When
         val actual = ARENA_RULES.runFrame(DndFrame.OfferReaction(trigger), fight, noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rebuking with no slot left, as a damaged save may offer, lets the damage pass`() {
+        // Given
+        val fight = theGoblinBeside(aRebukingWizard().copy(spent = slotsSpent(1 to 2)))
+        val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, rebuking(), SIX_FROM_THE_GOBLIN), fight, noDice())
+        val actual = result.events to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rebuking with a slot other than the one the rules offer lets the damage pass`() {
+        // Given
+        val fight = theGoblinBeside(aRebukingWizard(level = 3))
+        val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, rebuking(slot = 2), SIX_FROM_THE_GOBLIN), fight, noDice())
+        val actual = result.events to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feature used to strike back, which no feature does, lets the damage pass`() {
+        // Given
+        val fight = theGoblinBeside()
+        val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val feature = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
+        val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, feature, SIX_FROM_THE_GOBLIN), fight, noDice())
+        val actual = result.events to result.next
 
         // Then
         assertEquals(expected, actual)

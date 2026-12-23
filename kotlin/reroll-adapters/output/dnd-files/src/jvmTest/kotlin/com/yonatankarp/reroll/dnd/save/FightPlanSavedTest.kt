@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -13,6 +14,7 @@ import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -24,10 +26,13 @@ private const val THE_STATE = "save.log.0.events.0.state.system"
 private val THE_CHIEF = ActorId("rearguard:chief-1")
 private val THE_SECOND_GOBLIN = ActorId("rearguard:goblin-warrior-2")
 
-/** The chief arriving on a square kept for it, a second goblin with no room left for it, each in round 2 or 3. */
+/**
+ * The chief arriving in round 2 on a square kept for it, a second goblin with no room left for it once a goblin warrior
+ * is Bloodied.
+ */
 private val ARRIVALS = listOf(
-    FightPlan.Arrival(2, THE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
-    FightPlan.Arrival(3, THE_SECOND_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null),
+    FightPlan.Arrival(Arrives.Round(2), THE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
+    FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), THE_SECOND_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null),
 )
 
 /**
@@ -88,7 +93,7 @@ class FightPlanSavedTest {
     @Test
     fun `a plan that has a monster arrive which is already in the fight is malformed at the state`() {
         // Given
-        val plan = FightPlan(listOf(FightPlan.Arrival(2, THE_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null)), emptyMap(), emptyList())
+        val plan = FightPlan(listOf(FightPlan.Arrival(Arrives.Round(2), THE_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null)), emptyMap(), emptyList())
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
 
         // When
@@ -132,6 +137,37 @@ class FightPlanSavedTest {
 
         // When
         val actual = plans.map { dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = theFightUnder(it)))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an arrival whose trigger is of no kind known, or once bloodied without its monster, is malformed`() {
+        // Given
+        val written = dndJsonSaves.write(aSaveHolding(state = theFightUnder(EVERY_KIND_OF_PLAN))).text
+        val bloodied = """{"is":"bloodied","monster":"srd52:monster/goblin-warrior"}"""
+        val damaged = listOf("""{"is":"sighted","monster":"srd52:monster/goblin-warrior"}""", """{"is":"bloodied"}""")
+            .map { SavedText(written.replace(bloodied, it)) }
+        val expected = List(2) { SaveFormat.Read.Unreadable::class } to true
+
+        // When
+        val actual = damaged.map { dndJsonSaves.read(it)::class } to (bloodied in written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an arrival in a round with no round, or in round 1, is malformed`() {
+        // Given
+        val written = dndJsonSaves.write(aSaveHolding(state = theFightUnder(EVERY_KIND_OF_PLAN))).text
+        val inRoundTwo = """{"is":"round","round":2}"""
+        val damaged = listOf("""{"is":"round"}""", """{"is":"round","round":1}""").map { SavedText(written.replace(inRoundTwo, it)) }
+        val expected = List(2) { SaveFormat.Read.Unreadable::class } to true
+
+        // When
+        val actual = damaged.map { dndJsonSaves.read(it)::class } to (inRoundTwo in written)
 
         // Then
         assertEquals(expected, actual)

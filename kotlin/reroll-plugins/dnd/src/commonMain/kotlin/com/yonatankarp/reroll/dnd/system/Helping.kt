@@ -60,11 +60,16 @@ internal fun DndState.stabilised(
 
 /**
  * The effects opening [this] creature to the next attack roll [attacker] makes at it: each one but Help [attacker] gave
- * itself, since Help gives Advantage only to the helper's allies.
+ * itself, since Help gives Advantage only to the helper's allies, and the Vex [attacker] left on it, since Vex gives
+ * Advantage only to the one who vexed it.
  */
-internal fun Actor.openingsFor(attacker: ActorId): List<ActiveEffect> =
-    effects.filter { it.what == ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) }
-        .filterNot { it.source == HELP_SOURCE && it.caster == attacker }
+internal fun Actor.openingsFor(attacker: ActorId): List<ActiveEffect> = effects.filter {
+    when (it.what) {
+        ActiveEffect.What.Changes(Modifier.OpenToTheNextAttack) -> !(it.source == HELP_SOURCE && it.caster == attacker)
+        ActiveEffect.What.Changes(Modifier.Vexed) -> it.caster == attacker
+        else -> false
+    }
+}
 
 /**
  * What the next attack roll [attacker] makes at [this] creature spends: each effect opening it to that attack, by its

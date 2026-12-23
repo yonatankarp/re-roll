@@ -323,4 +323,33 @@ class RollAgainTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `making it roll again once no use is left lets the hit through, as a damaged save's offer would`() {
+        // Given
+        val fight = theGoblinBeside(aWizardWithASecondChance(spent = NO_USE_LEFT))
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf<Next<DndFrame, DndResume>>(Next.Run(THE_HIT))
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, ROLLING_AGAIN, Trigger.Hit(THE_HIT, 14, 12)), fight, noDice())
+        val actual = result.events to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `making a critical hit roll again lets it through`() {
+        // Given
+        val fight = theGoblinBeside()
+        val critical = THE_HIT.copy(critical = true)
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf<Next<DndFrame, DndResume>>(Next.Run(critical))
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, ROLLING_AGAIN, Trigger.Hit(critical, 14, 12)), fight, noDice())
+        val actual = result.events to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
