@@ -35,6 +35,7 @@ import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
@@ -228,7 +229,7 @@ val THE_GOBLIN_WARRIOR = Actor(
 
 val THE_REARGUARD = Encounter.Id("rearguard")
 
-val THE_PICTURE = Picture(Picture.Id("maps/rearguard.png@70x70"), Square(2, 1))
+val THE_PICTURE = Picture.of("maps/rearguard.png", Picture.Crop(140, 70, 840, 630), 12, 9)
 
 val THE_GROUND = Terrain(
     GridSize(12, 9),
@@ -248,12 +249,24 @@ val THE_LOOT = DndEncounter.Loot(Coins.of(1500), listOf(srdItem("shortbow")))
 
 val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, defeatContinues = false)
 
-/** The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan]. */
-private fun theFight(plan: FightPlan = FightPlan.NONE) = Combat(
+/**
+ * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan],
+ * with the [objects] on its map.
+ */
+private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList()) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
     THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
-    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan,
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects,
 )
+
+/** A barricade on the rearguard's map, with all an object can be written with. */
+val A_BARRICADE = MapObject(
+    MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
+    setOf(DamageType.Thunder), 5, fills = true,
+)
+
+/** A crate on the rearguard's map, with nothing written of its defences. */
+val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
 
 /** The rearguard fight, as a fight under no plan. */
 val THE_FIGHT = theFight()
@@ -287,7 +300,8 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD), theFight(THE_PLAN),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD),
+    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0))),
 )
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */

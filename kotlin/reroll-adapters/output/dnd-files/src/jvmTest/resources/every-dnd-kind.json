@@ -983,11 +983,15 @@
                                     }
                                 ],
                                 "picture": {
-                                    "id": "maps/rearguard.png@70x70",
-                                    "corner": {
-                                        "x": 2,
-                                        "y": 1
-                                    }
+                                    "image": "maps/rearguard.png",
+                                    "crop": {
+                                        "x": 140,
+                                        "y": 70,
+                                        "width": 840,
+                                        "height": 630
+                                    },
+                                    "columns": 12,
+                                    "rows": 9
                                 },
                                 "plan": {
                                     "arrivals": [
@@ -1014,7 +1018,52 @@
                                     ],
                                     "breaks": [],
                                     "endings": []
-                                }
+                                },
+                                "objects": [
+                                    {
+                                        "id": "barricade",
+                                        "at": [
+                                            {
+                                                "x": 6,
+                                                "y": 4
+                                            },
+                                            {
+                                                "x": 6,
+                                                "y": 5
+                                            }
+                                        ],
+                                        "ac": 15,
+                                        "hp": 13,
+                                        "maxHp": 27,
+                                        "immune": [
+                                            "Fire"
+                                        ],
+                                        "resists": [
+                                            "Piercing"
+                                        ],
+                                        "vulnerable": [
+                                            "Thunder"
+                                        ],
+                                        "threshold": 5,
+                                        "fills": true
+                                    },
+                                    {
+                                        "id": "crate",
+                                        "at": [
+                                            {
+                                                "x": 8,
+                                                "y": 8
+                                            }
+                                        ],
+                                        "ac": 13,
+                                        "hp": 0,
+                                        "maxHp": 5,
+                                        "immune": [],
+                                        "resists": [],
+                                        "vulnerable": [],
+                                        "fills": false
+                                    }
+                                ]
                             },
                             "shopBought": [
                                 {
@@ -6772,6 +6821,40 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-49",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "smash",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "object": "crate"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7460,12 +7543,17 @@
                     },
                     "partyShare": "1.5",
                     "picture": {
-                        "id": "maps/rearguard.png@70x70",
-                        "corner": {
-                            "x": 2,
-                            "y": 1
-                        }
-                    }
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
@@ -7559,7 +7647,8 @@
                         "canFlee": true,
                         "standOffWins": true,
                         "defeatContinues": false
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:squaresSeen",
@@ -8165,11 +8254,15 @@
                     },
                     "partyShare": "1.5",
                     "picture": {
-                        "id": "maps/rearguard.png@70x70",
-                        "corner": {
-                            "x": 2,
-                            "y": 1
-                        }
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
                     },
                     "plan": {
                         "arrivals": [
@@ -8196,7 +8289,201 @@
                         ],
                         "breaks": [],
                         "endings": []
+                    },
+                    "objects": []
+                },
+                {
+                    "kind": "dnd5.5e:combatStarted",
+                    "encounter": "rearguard",
+                    "monsters": [],
+                    "order": [
+                        "player"
+                    ],
+                    "placement": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "positions": [
+                            {
+                                "actor": "player",
+                                "square": {
+                                    "x": 2,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "ally",
+                                "square": {
+                                    "x": 3,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "square": {
+                                    "x": 9,
+                                    "y": 1
+                                }
+                            }
+                        ]
+                    },
+                    "terrain": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "walls": [
+                            {
+                                "x": 0,
+                                "y": 0
+                            },
+                            {
+                                "x": 1,
+                                "y": 0
+                            }
+                        ],
+                        "openCorners": [
+                            {
+                                "x": 3,
+                                "y": 3
+                            }
+                        ],
+                        "difficult": [
+                            {
+                                "x": 4,
+                                "y": 4
+                            }
+                        ],
+                        "half": [
+                            {
+                                "x": 5,
+                                "y": 5
+                            }
+                        ],
+                        "threeQuarters": [
+                            {
+                                "x": 6,
+                                "y": 6
+                            }
+                        ],
+                        "dim": [
+                            {
+                                "x": 7,
+                                "y": 7
+                            }
+                        ],
+                        "dark": [
+                            {
+                                "x": 8,
+                                "y": 8
+                            }
+                        ]
+                    },
+                    "options": {
+                        "canFlee": true,
+                        "standOffWins": true,
+                        "defeatContinues": false
+                    },
+                    "objects": [
+                        {
+                            "id": "barricade",
+                            "at": [
+                                {
+                                    "x": 6,
+                                    "y": 4
+                                },
+                                {
+                                    "x": 6,
+                                    "y": 5
+                                }
+                            ],
+                            "ac": 15,
+                            "maxHp": 27,
+                            "immune": [
+                                "Fire"
+                            ],
+                            "resists": [
+                                "Piercing"
+                            ],
+                            "vulnerable": [
+                                "Thunder"
+                            ],
+                            "threshold": 5,
+                            "fills": true
+                        },
+                        {
+                            "id": "crate",
+                            "at": [
+                                {
+                                    "x": 8,
+                                    "y": 8
+                                }
+                            ],
+                            "ac": 13,
+                            "maxHp": 5,
+                            "immune": [],
+                            "resists": [],
+                            "vulnerable": [],
+                            "fills": false
+                        }
+                    ]
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 20,
+                    "total": 25,
+                    "against": {
+                        "is": "object",
+                        "object": "crate",
+                        "armorClass": 13,
+                        "outcome": {
+                            "is": "hit",
+                            "critical": true
+                        },
+                        "action": {
+                            "is": "unarmedStrike"
+                        }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 4,
+                    "total": 9,
+                    "against": {
+                        "is": "object",
+                        "object": "barricade",
+                        "armorClass": 15,
+                        "outcome": {
+                            "is": "miss"
+                        },
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/longsword"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:objectDamaged",
+                    "object": "barricade",
+                    "by": "player",
+                    "amount": 14
+                },
+                {
+                    "kind": "dnd5.5e:objectDestroyed",
+                    "object": "barricade",
+                    "opened": [
+                        {
+                            "x": 6,
+                            "y": 4
+                        },
+                        {
+                            "x": 6,
+                            "y": 5
+                        }
+                    ]
                 },
                 {
                     "kind": "dnd5.5e:rollReported",
