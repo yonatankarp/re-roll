@@ -10659,6 +10659,60 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
   caster wields, so it must count as had when the weapon is.
 
+**#343 follow-up: a carried component counts (2026-12-23).** From #343's close comment (Owed: components as items
+in the party's gear), the owner's option (a). Rules text: SRD 5.2.1 Spellcasting, Components, Material
+(`sources/srd52/text/07-spells.txt` 287-305: a costly component must be had and no Component Pouch or focus stands in
+for it; a Spellcasting Focus must be held), Bless's components (a Holy Symbol worth 5+ GP), Holy Symbol and the Holy
+Symbols table (`06-equipment.txt` 2073-2102: Amulet, Emblem and Reliquary, 5 GP each; the gear table's "Varies" is
+that table), the Cleric's starting equipment A and the Acolyte's equipment A (each lists a Holy Symbol), True Strike's
+components (a weapon the caster is proficient with, worth 1+ CP).
+- Common practice (searched, dndbeyond.com left out): Bless's Holy Symbol is the component itself and is kept, so a
+  cleric carrying one casts it, a focus standing in only for components without a price (rollfortwo.com/spells/bless,
+  tokenmaker.one/blog/dnd-bless); True Strike's 1 CP price is there so a focus can't stand in, the weapon wielded being
+  the component (enworld.org/threads/abusing-true-strike-2024.707163, pocketdm.com.br/spells/true-strike). Nothing
+  plays stronger than printed.
+- Rule as built: a spell's `material` may name `items` (Kotlin-only key, content ids), the items that are its costly
+  component. A party member has the component while one of them is at hand (carried and not stowed: the materials
+  need a hand free), priced at `costGp` or more (`Materials.kt` `componentCarried`); else, as #343 built it, while the
+  party's gold covers it. A component the spell consumes whole is used up from the item at hand (the existing
+  `ItemUsed`, its line "… uses …"), else paid from the gold (#343's `GoldSpent`), following #343's Owed ("a consumed
+  one removed"). `items` beside a material consumed only in part is told (`material.items`) and the spell does not
+  play (which item is used up is not read); the model refuses that pairing too. No save field, event, frame or view
+  word is new.
+- srd52 data (ids and numbers only): bless `items: [holy-symbol, amulet, emblem, reliquary]`; holy-symbol `costCp` 1 to
+  500 (every Holy Symbol the table prints costs 5 GP); the cleric pregen's equipment gains `srd52:item/holy-symbol`.
+  No other srd52 spell's priced component is an srd52 item (no gem or diamond is one), so none else names `items`.
+- Weapon components (True Strike; scag Booming Blade and Green-Flame Blade): the rule is that a wielded weapon the
+  caster is proficient with, priced at the component's worth or more, is the component, never the party's gold. Not
+  built: none plays, each told at its `weaponAttack` effect. `SpellMaterialItemsReadTest` pins srd52 True Strike as
+  still told and not played, so no path reaches a gold gate for it; whichever slice plays `weaponAttack` builds the
+  weapon rule. No seed loses True Strike (none cast it before or after).
+- Tests: `CarriedComponentTest` (12, dnd plugin: the symbol offers the spell at 0 GP, a copper under the price does
+  not, an item the spell doesn't name does not, nor one with no price, a stowed one does not, a kept one costs nothing, a carried gem
+  consumed is used up and the gold kept, the one used up is the one carried, without it the gold pays, a spell with
+  no costly components uses up and pays nothing, the judge weighs a carried component as paid for, the
+  model refuses an item for a part-consumed material); `SpellMaterialItemsReadTest` (8, dnd-files: `items` read for kept
+  and whole-consumed components, told beside a part-consumed one, a part-consumed one without `items` still plays,
+  shipped bless's four symbols each 5 GP, the shipped cleric pregen carries one, shipped True Strike told).
+  `MaterialComponentTest` and `SpellMaterialReadTest` adjusted to the new parameter and field only.
+- Mutation: 27 mutants and a control (control passes; data mutants run with `--rerun`, as the plugin files aren't
+  test inputs): Materials.kt 14, Spell.kt 2, Casting.kt and Threat.kt 1 each, SpellFile.kt 5, srd52 data 4 (holy
+  symbol at 499 CP, amulet dropped from bless, the pregen's symbol dropped, bless at 50 GP). 24 killed at once; three
+  survived (an unpriced named item counted at the worth, a spell with no material paying 1 CP, the first named item used
+  up instead of the one carried) and are killed by the three tests added for them (rerun with a control).
+- Parity: PARITY_LINE
+- Recorded views: `RecordedMomentsTest`'s ways-in view now shows the cleric pregen's gear with ", Holy Symbol" after
+  it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having carried
+  none. The view and plugin test fixtures (`SRD_CLERIC`) are unchanged, so `ShownFightChoicesTest` and
+  `PickChoicesTest` don't move.
+- Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
+  a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
+  dnd-view or ui-compose code changes.
+- Full check: FULL_LINE
+- Owed: a ready Cleric or Paladin carries no Holy Symbol (the class's and background's equipment tables are not
+  played, `StartingGear.kt`), so with no gold it still has no Bless; a focus held in hand, rather than carried at hand,
+  isn't checked; the weapon component above; which item a part-consumed spell uses up.
+
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
 importer, data or TypeScript change.
