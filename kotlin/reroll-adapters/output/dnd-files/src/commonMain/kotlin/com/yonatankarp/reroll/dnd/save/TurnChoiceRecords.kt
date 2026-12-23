@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.TurnChoice
@@ -29,6 +30,7 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         )
         is TurnChoice.Stabilise -> tagged("stabilise", "ally" to choice.ally.stored)
         is TurnChoice.PickUp -> tagged("pickUp", "place" to choice.place.stored, "item" to choice.item.toString().stored)
+        is TurnChoice.Smash -> tagged("smash", "action" to choice.action.stored, "object" to choice.thing.value.stored)
         is TurnChoice.Grapple -> tagged("grapple", "foe" to choice.foe.stored, "dc" to choice.dc.value.stored)
         is TurnChoice.Shove ->
             tagged("shove", "foe" to choice.foe.stored, "how" to choice.how.name.stored, "dc" to choice.dc.value.stored)
@@ -105,6 +107,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         },
         "stabilise" to { fields -> TurnChoice.Stabilise(fields.actor("ally")) },
         "pickUp" to { fields -> TurnChoice.PickUp(fields.whole("place"), fields.value("item", item)) },
+        "smash" to { fields ->
+            TurnChoice.Smash(fields.record("action") { it.knownAction() }, fields.value("object") { it.takeIf(String::isNotBlank)?.let(MapObject::Id) })
+        },
         "grapple" to { fields -> TurnChoice.Grapple(fields.actor("foe"), fields.dc("dc")) },
         "shove" to { fields ->
             TurnChoice.Shove(fields.actor("foe"), fields.value("how") { named(TurnChoice.Shove.How.entries, it) }, fields.dc("dc"))

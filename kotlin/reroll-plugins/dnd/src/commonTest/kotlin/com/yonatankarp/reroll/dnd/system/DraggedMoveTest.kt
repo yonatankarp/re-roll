@@ -57,7 +57,7 @@ class DraggedMoveTest {
     fun `the fighter walking off letting go of the goblin is slashed at by it`() {
         // Given
         val fight = theFighterHolding()
-        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Reaction))) to listOf(
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf(
             Next.Run(DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5))),
             Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 9), 20)),
             Next.Run(DndFrame.CheckCombatEnd),
@@ -74,7 +74,7 @@ class DraggedMoveTest {
     fun `a goblin beside the walk that isn't dragged still makes its opportunity attack`() {
         // Given
         val fight = theFighterHolding(aGoblin(GOBLIN_2) to Square(6, 5))
-        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(GOBLIN_2, Actor.Budget.Part.Reaction))) to listOf(
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf(
             Next.Run(DndFrame.AttackRoll(GOBLIN_2, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5))),
             Next.Run(DndFrame.FinishMove(PLAYER, TO, 20, listOf(draggedTo(GOBLIN, 4, 6)))),
             Next.Run(DndFrame.CheckCombatEnd),

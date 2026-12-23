@@ -19,9 +19,9 @@ internal data class D20Test(val natural: D20Face, val total: Int, val kept: D20F
 
 /**
  * [this] creature's D20 Test, the one order every attack roll, saving throw, ability check and Initiative roll is made
- * in: the d20 with [edge] first, then its [bonus], which already takes off what its Exhaustion does
- * ([Actor.Exhaustion.d20Penalty]), then what the effects on it add to rolls of the kind [adds], their dice rolled after
- * the d20. A roll of no such kind rolls nothing after the d20.
+ * in: the d20 with [edge] first, then its [bonus], which already takes off what its Exhaustion and an ordeal do
+ * ([Actor.d20Penalty]), then what the effects on it add to rolls of the kind [adds], their dice rolled after the d20.
+ * A roll of no such kind rolls nothing after the d20.
  *
  * A test rolled [again] rerolls one die only: the lower d20 beside the one it [D20Test.Again.kept] ([d20Again]), its
  * effects' dice not rolled again but [D20Test.Again.added] as they were.
