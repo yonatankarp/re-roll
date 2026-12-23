@@ -4095,8 +4095,9 @@ is the built `MomentCard`, above the choices, until the next answer.
   (Hit Dice, spell slots, each feature's uses, by name). The player's row is first. `OwnLines` is not touched: the
   card needs no journal line.
 - **Left out, with `shortcut:`**: a Short Rest's "+N HP, N Hit Die spent" (A1b) waits on `Rested` carrying each
-  member's Hit Points and Hit Dice spent at the rest's start (rules change); `Sting.LevelUp` plays the ending's CC0
-  jingle until a `level-up.ogg` is fetched with the owner's yes and credited. The level-up pick mock
+  member's Hit Points and Hit Dice spent at the rest's start (rules change). `Sting.LevelUp` played the ending's CC0
+  jingle at first; it now plays its own, `level-up.ogg`, cut from Kenney's Music Jingles (jingles_PIZZI02, CC0) with
+  the owner's yes and credited in `credits.json`. The level-up pick mock
   (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
   card shows the companions already levelled above the picks, and the player's row comes with their last pick,
   shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
