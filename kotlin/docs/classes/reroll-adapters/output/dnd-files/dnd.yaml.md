@@ -504,6 +504,18 @@ classDiagram
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
     }
+    class `PrintedRead` {
+        +printed: Monster.Printed
+        +rampage: ReadRampage?
+    }
+    class `RampageActivation` {
+        +makes: String
+        +pool: Pool
+    }
+    class `ReadRampage` {
+        +makes: String
+        +uses: Monster.Action.Uses.PerDay
+    }
     class `Resolved` {
         <<sealed interface>>
     }
@@ -805,6 +817,7 @@ classDiagram
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
+    `PrintedRead` --> `ReadRampage` : rampage
     `Resolved.Effects` --> `Leaf` : leaves
     `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions

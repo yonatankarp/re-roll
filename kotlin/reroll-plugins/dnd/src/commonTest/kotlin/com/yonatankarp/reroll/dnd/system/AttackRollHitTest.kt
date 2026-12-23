@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -225,6 +226,34 @@ class AttackRollHitTest {
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 20)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the avatar's scythe, an automatic hit, lands no critical hit on a natural 20`() {
+        // Given
+        val fight = anArena(theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 20, 50, PLAYER, 19, A_HIT)), listOf(20))
+
+        // When
+        val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 20)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the avatar's scythe lands no critical hit on a paralyzed fighter beside it`() {
+        // Given: Advantage on the Paralyzed fighter, both d20s showing 2
+        val fight = anArena(
+            theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Paralyzed, by = GOBLIN))) to Square(5, 5),
+        )
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT)), listOf(2, 2))
+
+        // When
+        val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 2, 2)
 
         // Then
         assertEquals(expected, actual)
