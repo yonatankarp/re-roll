@@ -11862,10 +11862,25 @@ No reader path here exists to keep old files readable.
   condition and its immunity; a damage-only gaze told by its immunity alone and left out), `MonstersTest`, and
   `MonsterActionsTest`, `MonsterGrappleReadTest` and `MonsterLimitedUsesReadTest` re-pinned to the new told pieces.
   Fixture: `SaverFixture.kt`, a made-up stat block (Claw, Lash, Spark).
-- **Mutation:** MUTATION_LINE
+- **Mutation** (`<scratchpad>/s277s1-impl/mutate.py`, `mutants.log`): 35 planted and a control (a comment changed),
+  which survived. 33 killed on the first run; one (a save aimed at an ally read as at a foe) survived and is killed by the
+  ally-targeting row added to `MonsterSaveActionReadTest`; one first form did not compile (`-Werror`) and was re-planted
+  in a compiling form, then killed. Plugin mutants (the half, the success branch swapped or always half, the seen filter,
+  the feet, Total Cover, the use check, the use spent, the printed DC, the damage parts, the action done, the budget,
+  the take, the policy's limited-first, rank and limited test, recharges and uses of save actions, the offer) are killed
+  by `MonsterSaveActionTest` and `MonsterSavePolicyTest`; reader mutants by `MonsterSaveActionReadTest`, `MonstersTest`,
+  `MonsterImmuneAfterSaveTest`, `MonsterLimitedUsesReadTest` and the other `Monster*` reader tests.
 - **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed: no shipped
   adventure fields any of the 9 stat blocks.
-- **Checks:** CHECKS_LINE
+- **Checks:** full check (`check --rerun-tasks --continue`, merged with origin/main bd73d355): exit 0, 11975 tests, 7
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5399, dnd-files 1281, dnd-view 363).
+  `:reroll-tools:architecture:generate` adds `Monster.SaveAction`, `Monster.Save` and the reader's save pieces to the
+  generated docs. checkPack over a `cp -c -R` books copy at da95466a (= origin/main): 0 issues both; not played 18887
+  before (origin/main 19edc250) and 20567 after. The rise is the save actions told piece by piece (each `onFail` and
+  `onSuccess` effect by its kind, and each key) in place of one `save` line: `resolution: save` lines 1351 to 81 (the
+  81 left are features' and spells' saves). 60 stat block actions now play (srd52 9, books 51: monster-manual 14,
+  ravenloft-horrors-within 9, monsters-of-the-multiverse 8 and 11 others), and no action place is newly told.
+  test:books: 580 passed, 0 failed.
 - **Merge conditions:** sized grapples (#305, #351) are untouched, since S1 plays no grapple or size limit; Polymorph
   forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
   `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,
