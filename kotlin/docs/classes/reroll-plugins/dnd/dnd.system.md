@@ -1500,6 +1500,12 @@ classDiagram
         +id: String
         +words: String
     }
+    class `TurnChoice.Smash` {
+        <<data>>
+        +action: KnownAction.Id
+        +option: Option
+        +thing: MapObject.Id
+    }
     class `TurnChoice.Spending` {
         <<enum>>
         Action
@@ -1817,6 +1823,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
+    `TurnChoice` <|.. `TurnChoice.Smash`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Study`

@@ -103,7 +103,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         if (turn.choices.none(Heading::isAction)) return null
         val levels = actor.spells(rulebook).associate { it.id to it.level }
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
-        val print = SmallPrint(rulebook, words, actor)
+        val print = SmallPrint(rulebook, words, actor, state.combat)
         val details = turn.choices.associate { it.option.id to print.of(it) }
         return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
             ChoiceGroup(heading.title, chosen.map { (id, label) -> ChoiceGroup.Choice(id, label, details.getValue(id)) })

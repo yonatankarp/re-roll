@@ -12461,6 +12461,63 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
   issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
   commit.
 
+## #356 S3a: objects on the map, and the player attacks them
+
+Rules text: `sources/srd52/text` (Breaking Objects: Armor Class and Hit Points by material and size, Immunity to Poison and
+Psychic damage, destroyed at 0 Hit Points, and a damage threshold: damage equal to or above it is taken in full, below it
+none). Common practice for when monsters target objects is in the report for the coordinator; S3a lets no monster do so.
+
+- **Content.** A battle map's `objects`: each an `id`, the squares it stands on (`at`, at most a 2 by 2 block), `ac`,
+  `hp`, `immune`, `resists`, `vulnerable` (damage types), `threshold` and `fills` (a barricade: its squares are walls
+  until it is destroyed). An object that `bursts` is told and left off the map until bursts play (S3c). `Battlemap.of`
+  refuses, as a whole: an id twice, an object on a wall or off the map, one bigger than a 2 by 2 block, objects that
+  overlap, and a filled square a side starts on. The walk from the party to the monsters ignores objects, as a
+  barricade can be broken.
+- **State and saves (owner-approved).** `Combat.objects` (`Combat.Thing`: the object and its Hit Points left);
+  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening exactly the
+  squares it filled, none for an object that fills none), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
+  `combatStarted` always write `"objects"`; the first golden gains only empty `objects` lists.
+- **Played.** The player's turn offers `TurnChoice.Smash` with each wielded weapon it can afford and with Unarmed Strike
+  (Q2), on its action, against each object not destroyed that the party has seen (no fog, or a square of it revealed)
+  and that is in reach or range at a square without Total cover; the square aimed at is the one with least cover, then
+  nearest. The attack roll uses the attacker's own edge (next-attack Advantage or Disadvantage, a ranged attack with a
+  foe beside, long range, an unseen square, Heavy too heavy, Blinded, Grappled, Frightened in sight, hampered), its
+  attack bonus and roll bonuses; AC is the object's plus the cover it has. A natural 1 misses, a critical doubles the dice.
+  Damage goes through the object's defences, then the threshold (`>=`, Q5); at 0 Hit Points it is destroyed and a
+  barricade's squares open. Choice words: "Attack the x with W" under Attacks, the small print "AC n" and its wounds
+  (Q3, wound words, no Hit Points).
+- **Shortcuts** (`shortcut:` in code): the player only (companions and monsters never target objects); one attack a
+  choice (no Extra Attack against objects); no thrown weapons, spells or features against objects; no riders (Heroic
+  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors, the Light off-hand
+  follow-up); Blinded ignores Blindsight. Object
+  names come from their id (`Names.objectOf`): the view reads no encounter content, so a `name` key is not read yet.
+- **Deviations from the design.** No SmashRoll or SmashHit frames: the smash resolves in one step, so no frame records.
+  No burst (S3c). The roll comes from the attacker's state as listed, with the cover bonus to AC.
+- **Owed.** Rolls.kt (UI session) words `Against.Object` (now no roll shown). Monsters attacking objects when the
+  encounter gives them a reason: a later slice, its trigger rule to the coordinator first. S3e `Board.things` last.
+- **Tests.** `ObjectAttackTest` (hit, miss, a natural 1, a critical, effects' damage bonus, immunity, resistance,
+  vulnerability, the threshold either side, destroyed at 0 and not above, a barricade opening its squares),
+  `ObjectOfferedTest` (weapons and Unarmed Strike offered, reach and range, a large object's nearest square, Total cover,
+  destroyed, action spent, a goblin and a companion never, fog unseen and seen, prone and a foe beside give
+  Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
+  barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
+  `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
+  goldens. After validation: `ObjectFogTest` (a crate seen by its cells on a cropped picture; a destroyed barricade
+  shows the party what lay beyond it), `TerrainClearedTest`, and in `ObjectOfferedTest` a dead creature gives no cover
+  and a barricade's own squares cover none of its squares; in `ObjectBrokenTest` a refused `opened` on an object that
+  fills nothing and a destroyed object at 0 Hit Points.
+- **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
+  the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
+  once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
+  added for them. Validator: 5 of 26 run, all killed. Integrated on main 9e2f1dd3 (after #356 S1+S2): `Terrain.cleared`
+  keeps `sunlit`; `Aims.targetOf` (#284's board) names no creature for `Smash`, so the option list offers it until S3e;
+  full check exit 0, 12256 tests, 0 failed, 7 skipped; check-pack over a `cp -c -R` books copy at e4673d53 (= origin/main)
+  exit 0, 0 refused; `test:books` 580 passed, 0 failed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
+  files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
+  (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
+  refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
+
 ## #310 D31a: the player asked before casting Shield
 
 From #310's design (issuecomment-7973325744, §3 D31a), the owner's Q1 (`Next.Ask` with split frames, no kernel change),
@@ -12492,7 +12549,7 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
   `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
   `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
-  question as `asked-49` after #359's reroll), additions only; the first golden is byte-identical.
+  question as `asked-50` after #359's reroll and #356's smash), additions only; the first golden is byte-identical.
 - **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
   `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
   `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
@@ -12503,7 +12560,7 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
   the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
   #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
-  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-49`).
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-50` with #356 S3a's question too).
 - **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
   a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
   (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the

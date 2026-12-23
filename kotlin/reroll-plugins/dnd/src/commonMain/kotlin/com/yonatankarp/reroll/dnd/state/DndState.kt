@@ -121,6 +121,7 @@ class DndState(
                     dropped = emptyList(),
                     picture = event.picture,
                     plan = event.plan,
+                    objects = event.objects.map { Combat.Thing(it, it.maxHp) },
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
@@ -160,6 +161,17 @@ class DndState(
             combat = combat?.landed(event.item, event.at, event.by),
         )
         is DndEvent.ItemPickedUp -> pickedUp(event)
+        is DndEvent.ObjectDamaged -> {
+            if (combat?.thing(event.thing) == null) throw Refusal("Only an object on the fight's map takes damage")
+            copy(combat = combat.damaged(event.thing, event.amount))
+        }
+        is DndEvent.ObjectDestroyed -> {
+            val thing = combat?.thing(event.thing)
+            if (thing == null || event.opened != (if (thing.of.fills) thing.of.at else emptySet())) {
+                throw Refusal("Only an object on the fight's map is destroyed, opening only the squares it filled")
+            }
+            copy(combat = combat.destroyed(event.thing, event.opened))
+        }
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = earned(event.gold))
         is DndEvent.Traded -> if (event.bought) {
             copy(

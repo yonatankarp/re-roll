@@ -41,7 +41,7 @@ internal fun attackRolled(
     val reported = (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
-        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
+        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save, is DndEvent.RollReported.Against.Object ->
             error("An attack roll is reported against its target")
     }
     val spent = reported + rolled.spent.map { Occurrence.Own(it) }
