@@ -192,7 +192,7 @@ class AttunementTest {
 
         // When
         val dying = aWizardWithTheRing().withPlayer { it.copy(hp = 0) }
-        val actual = listOf(dying.attunedTo(RING), dying).flatMap { it.player.deathSaving(ScriptedDice(listOf(9)), SRD_RULEBOOK) }
+        val actual = listOf(dying.attunedTo(RING), dying).flatMap { it.player.deathSaving(it, ScriptedDice(listOf(9)), SRD_RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)

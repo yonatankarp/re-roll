@@ -7,10 +7,14 @@ import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.ALLY
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -168,6 +172,50 @@ class SaveAdvantageAndAuraTest {
         // When
         val state = DndState(listOf(aHero(AURA_OF_PROTECTION), aPlainAlly()))
         val actual = listOf(state.wisdomTotalOf(PLAYER), state.wisdomTotalOf(ALLY))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an aura of protection adds nothing to an ally behind total cover from its owner`() {
+        // Given: walls on row 6 from column 3 to 7, between the owner on 5,5 and the ally on 5,7
+        val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(3, 6), Square(4, 6), Square(5, 6), Square(6, 6), Square(7, 6)))
+        val expected = listOf(9, 10)
+
+        // When
+        val actual = listOf(walls, terrainOf(List(30) { ".".repeat(30) })).map { terrain ->
+            anArena(aHero(AURA_OF_PROTECTION) to Square(5, 5), aPlainAlly() to Square(5, 7), terrain = terrain).wisdomTotalOf(ALLY)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an owner down at 0 hit points gives its aura to no one, itself included`() {
+        // Given
+        val expected = listOf(9, 9)
+
+        // When
+        val state = anArena(aHero(AURA_OF_PROTECTION).copy(hp = 0) to Square(5, 5), aPlainAlly() to Square(5, 6))
+        val actual = listOf(state.wisdomTotalOf(ALLY), state.wisdomTotalOf(PLAYER))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an aura of protection adds to a dying ally's death saving throw`() {
+        // Given: 9 on the d20 and the aura's 1
+        val expected = listOf(10, 9)
+
+        // When
+        val actual = listOf(Square(5, 6), Square(5, 9)).map { square ->
+            val state = anArena(aHero(AURA_OF_PROTECTION) to Square(5, 5), aPlainAlly().copy(hp = 0) to square)
+            val rolled = state.actors.getValue(ALLY).deathSaving(state, ScriptedDice(listOf(9)), ARENA_RULEBOOK).first()
+            ((rolled as Occurrence.Own).event as DndEvent.DeathSaveRolled).total
+        }
 
         // Then
         assertEquals(expected, actual)

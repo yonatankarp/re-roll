@@ -122,6 +122,14 @@ class Monster(
         )
     }
 
+    /** This stat block with its save actions at [places] left out, each told by its name; itself where none is. */
+    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions }) this else Monster(
+        armorClass, hp, abilities, proficiency, multiattack,
+        printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
+        text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
+        lightSensitivity, rampage, immuneToExhaustion, speeds, size,
+    )
+
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
 

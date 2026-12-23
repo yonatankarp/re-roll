@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -70,13 +71,16 @@ private fun Actor.passivelyFavours(ability: Ability): Boolean = build?.passives.
 
 /**
  * What the auras of saves [saving] stands in add to its saving throws: the best of those of its side's creatures, its
- * own included, that are not Incapacitated and stand within their aura's feet of it. Only its own counts
- * where either has no square, as outside a fight.
+ * own included, that are not Incapacitated and stand within their aura's feet of it, not behind Total Cover from it.
+ * Only its own counts where either has no square, as outside a fight. shortcut: outside a fight only the owner gets its
+ * aura, weaker than printed, upgrade when scenes place the party.
  */
 internal fun DndState.auraBonus(saving: Actor, rulebook: Rulebook): Int = actors.values
     .filter { it.side == saving.side && !it.incapacitated }
     .flatMap { owner -> owner.build?.passives.orEmpty().filterIsInstance<Passive.SaveAura>().map { owner to it } }
-    .filter { (owner, aura) -> owner.id == saving.id || withinFeet(owner, saving, aura.feetOf(owner)) }
+    .filter { (owner, aura) ->
+        owner.id == saving.id || withinFeet(owner, saving, aura.feetOf(owner)) && coverAgainst(owner, saving) != Cover.Total
+    }
     .maxOfOrNull { (owner, aura) -> aura.bonus.evaluate(owner.numbers(rulebook)) } ?: 0
 
 // Whether [one] and [other] both have squares, [feet] or fewer apart.

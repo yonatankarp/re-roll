@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rulebook.playedBeside
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -178,17 +179,74 @@ class MonsterSaveActionReadTest {
     }
 }
 
+// A spell Lash the content holds, beside a stat block's save action of the same name.
+private val A_LASH_SPELL: SpellEntry = readOf(
+    "spells/s.yaml", "a:spell/lash",
+    "{ id: 'a:spell/lash', name: lash, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+        "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }",
+)
+
 class MonsterSaveActionSpellReadTest {
     @Test
-    fun `a save action its spellcasting names is a spell, and one it does not name is none`() {
-        // Given: made-up wording
-        val text = "text: \"Claw. A swipe.\\nSpellcasting. The creature casts one of the following spells: At Will: Lash\""
-        val expected = listOf(true, false)
+    fun `a save action marked spell true is a spell, and one marked false or not marked is none`() {
+        // Given
+        val expected = listOf(true, false, false)
 
         // When
-        val actual = listOf(text, "text: \"Claw. A swipe.\\nLash. A whip of thought.\"").map { written ->
-            aMonsterWith("actions: [$A_CLAW, ${aLash()}], $written").monster.saveActions.getValue(1).spell
-        }
+        val actual = listOf("spell: true,", "spell: false,", "").map { keys -> readWith(aLash(keys = keys)).monster.saveActions.getValue(1).spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `only a save action that plays with no spell key written is unmarked`() {
+        // Given
+        val expected = listOf(setOf(1), emptySet(), emptySet(), emptySet())
+
+        // When
+        val actual = listOf(aLash(), aLash(keys = "spell: true,"), aLash(keys = "spell: false,"), aLash(cost = "[bonusAction]"))
+            .map { readWith(it).unmarked }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `spell written beside an attack is told and leaves the attack out`() {
+        // Given
+        val expected = true to null
+
+        // When
+        val read = aMonsterWith("actions: [${A_CLAW.replaceFirst("{ name: Claw,", "{ name: Claw, spell: true,")}]")
+        val actual = read.notPlayed.any { it.at == "actions.0.spell" } to read.monster.action(0)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an unmarked save action named as a spell the content holds is left out, whatever the case`() {
+        // Given
+        val expected = listOf(null, true, false)
+
+        // When
+        val actual = listOf(aLash(), aLash(keys = "spell: true,"), aLash(keys = "spell: false,"))
+            .map { readWith(it).playedBeside(listOf(A_LASH_SPELL)).saveAction(1)?.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an unmarked save action named as no spell plays, and so does its stat block's attack beside a lash spell`() {
+        // Given
+        val expected: Pair<Boolean?, Boolean> = false to true
+
+        // When
+        val beside = readWith(aLash()).playedBeside(listOf(aSpellWith("level: 1, duration: instantaneous")))
+        val lashed = readWith(aLash()).playedBeside(listOf(A_LASH_SPELL))
+        val actual = beside.saveAction(1)?.spell to (lashed.action(0) != null)
 
         // Then
         assertEquals(expected, actual)

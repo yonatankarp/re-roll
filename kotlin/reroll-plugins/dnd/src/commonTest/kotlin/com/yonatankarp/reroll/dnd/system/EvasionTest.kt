@@ -123,4 +123,16 @@ class EvasionTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `evasion does nothing for a bearer down at 0 hit points, which fails the save`() {
+        // Given
+        val expected = 11
+
+        // When
+        val actual = damageTaken(thePlayerPlaying(aFighterWith(Passive.Evasion), hp = 0), 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -12042,10 +12042,12 @@ No reader path here exists to keep old files readable.
     actions, single-target and area spells alike. `shortcut: a feature's save damage (FeatureUse) drops what runs next,
     so its concentrating target keeps Concentration, weaker than printed, upgrade when a feature's use returns what
     runs next.`
-  - *NoSpells.* `Monster.SaveAction.spell` marks a save action the stat block's Spellcasting casts: the reader reads
-    the printed text's lines that begin "Spellcasting" and marks an action of a name they hold (the data marks none).
-    `castsAPrintedSpell` counts it as #278 S1's spell attacks, so a monster barred from spells is offered none of it.
-    srd52's four Mind Spikes and the lich's Finger of Death are marked.
+  - *NoSpells.* `Monster.SaveAction.spell` marks a save action that casts a spell, read from the data field
+    `spell: true` beside the action's name (`printedAction`), as #278 S1 marks spell attacks with `type: spell`; `spell`
+    beside an attack is told and leaves it out. (The first build read the printed text's "Spellcasting" lines; the
+    re-validator's fixes replaced that prose read with the field.) `castsAPrintedSpell` counts it as #278 S1's spell
+    attacks, so a monster barred from spells is offered none of it. srd52's four Mind Spikes and the lich's Finger of
+    Death are marked.
 - **srd52.** 9 save actions play (the issue's S1 list): adult-copper-dragon#2, ancient-copper-dragon#2,
   adult-green-dragon#2, ancient-green-dragon#2, horned-devil#2, kraken#2, lich#8, satyr#1, solar#2. Of srd52's 208 save
   actions in `actions`, 199 stay told. `MonstersTest` all/some 172/160 to 174/158 (the satyr and the horned devil now play

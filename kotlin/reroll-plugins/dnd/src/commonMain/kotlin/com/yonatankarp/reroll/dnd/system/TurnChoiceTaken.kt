@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (frame.choice) {
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
-        events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
+        events = state.actors.getValue(frame.actor).deathSaving(state, dice, rulebook),
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
     is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor, rulebook))))
