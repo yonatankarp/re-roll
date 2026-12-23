@@ -157,4 +157,19 @@ class FightPlanSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an arrival in a round with no round, or in round 1, is malformed`() {
+        // Given
+        val written = dndJsonSaves.write(aSaveHolding(state = theFightUnder(EVERY_KIND_OF_PLAN))).text
+        val inRoundTwo = """{"is":"round","round":2}"""
+        val damaged = listOf("""{"is":"round"}""", """{"is":"round","round":1}""").map { SavedText(written.replace(inRoundTwo, it)) }
+        val expected = List(2) { SaveFormat.Read.Unreadable::class } to true
+
+        // When
+        val actual = damaged.map { dndJsonSaves.read(it)::class } to (inRoundTwo in written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
