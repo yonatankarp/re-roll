@@ -1,0 +1,32 @@
+/* The moment card above the choices (MomentCard, U8d), with a member's rows: the "Rested" summary and "Level up!".
+   Tokens from base.css only. */
+
+.moment{background:linear-gradient(var(--vellum),var(--panel));border:var(--b-hair) solid var(--border);
+  border-top:var(--b-selected) solid var(--accent);border-radius:var(--r-s);box-shadow:var(--e1);
+  padding:var(--s3) var(--s4) var(--s2)}
+.moment__head{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s1)}
+.moment__head .icon{color:var(--accent)}
+.moment__head .t-heading{margin:0;flex:1}
+.moment__when{color:var(--muted)}
+.moment__who{list-style:none;margin:0;padding:0}
+.moment__who > li{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-top:var(--b-hair) solid var(--card-edge)}
+.who__text{flex:1;min-width:0;display:flex;flex-direction:column}
+.who__line{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.who__line .t-event{color:var(--ink)}
+.who__hp{font-variant-numeric:tabular-nums;white-space:nowrap}
+.who__back{color:var(--muted)}
+.gain{color:var(--success);margin-left:var(--s2)}
+.gain::before{content:"+"}
+
+/* Level up!: the same card, set apart: a 4dp rule along its top, a centred Title, and each member's class mark. */
+.moment--level{border-top:var(--b-accent-rule) solid var(--accent);padding-top:var(--s4)}
+.moment--level .moment__head{justify-content:center;margin-bottom:var(--s2)}
+.moment--level .moment__head .t-title{margin:0}
+.moment__who .class-mark{color:var(--accent)}
+.moment__who > li.is-current{background:var(--band);margin:0 calc(var(--s4) * -1);padding-left:var(--s4);padding-right:var(--s4)}
+.moment__who > li.is-current .who__back{color:var(--accent)}
+.moment__who .done{color:var(--success)}
+
+/* phone: the name over the numbers, so nothing collides at 360 */
+.phone .who__line{flex-direction:column;align-items:flex-start;gap:0}
+.phone .moment{padding:var(--s3) var(--s4) var(--s2)}
