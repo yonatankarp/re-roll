@@ -532,6 +532,11 @@ classDiagram
         +makes: String
         +uses: Monster.Action.Uses.PerDay
     }
+    class `ReadSave` {
+        +feet: Int
+        +pool: Pool?
+        +save: Monster.Save
+    }
     class `Resolved` {
         <<sealed interface>>
     }
