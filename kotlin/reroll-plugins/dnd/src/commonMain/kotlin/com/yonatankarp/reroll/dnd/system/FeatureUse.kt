@@ -19,9 +19,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
  * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
- * action only once its own is spent and not already this turn, for a steady aim only before it has moved this turn,
- * and for a Rage only out of Heavy armour. One used on itself is offered once; one that reaches a creature of its side,
- * or a foe, at each in reach.
+ * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
+ * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, and for a Rage only out
+ * of Heavy armour. One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
+ * reach.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
     build?.features.orEmpty().flatMap { feature ->
@@ -230,7 +231,7 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
     val pool = activation.spends
     if (pool != null && !hasUseLeft(pool, rulebook)) return false
     val turnAllows = when (activation.cost) {
-        Feature.Activation.Cost.Action -> budget.action
+        Feature.Activation.Cost.Action -> budget.action && !(activation.magic && onSurgedAction)
         Feature.Activation.Cost.BonusAction -> budget.bonusAction
         Feature.Activation.Cost.Free -> true
     }
@@ -245,3 +246,9 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
 
 /** The mark of the one more action Action Surge gives, taken once a turn. */
 private val SURGED = Actor.TurnMark.of("surged")
+
+/**
+ * Whether the action [this] creature has left is the one more Action Surge gave, which can't be the Magic action: it
+ * surges only with its own action spent, and nothing else gives an action back.
+ */
+internal val Actor.onSurgedAction: Boolean get() = budget.action && SURGED in usedThisTurn

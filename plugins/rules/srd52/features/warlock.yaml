@@ -465,7 +465,7 @@
   automation: full
   activations:
     - cost:
-        - action
+        - magic
       targeting:
         self: true
       resolution:

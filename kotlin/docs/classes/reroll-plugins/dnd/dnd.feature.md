@@ -29,6 +29,7 @@ classDiagram
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
         +label: String?
+        +magic: Boolean
         +reaches: Feature.Activation.Reach
         +spends: Pool?
     }
