@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Level up: a pick to make</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="u-moment.css">
+<style>
+/* page-local composition only */
+.phone-bar .vitals{flex:1;min-width:0;gap:var(--s2);padding-right:var(--s3)}
+.phone-bar .hpbar{flex:1;min-width:0}
+.phone-page .plate{aspect-ratio:16/9;height:auto}
+.phone-page .plate img{object-position:42% 62%}
+.phone-page .scene{padding-top:var(--s5)}
+.phone-page .t-display{text-box:trim-start cap alphabetic}
+.phone-page .moment{margin-top:var(--s5)}
+.phone-page .prompt{color:var(--label);margin-top:var(--s5)}
+.phone-page .scene > .t-title{margin:var(--s2) 0 var(--s4)}
+.phone-page .tiles{grid-template-columns:1fr}
+.tile__text{display:flex;flex-direction:column}
+.phone-page{overflow:auto;scrollbar-width:none}
+</style>
+<!-- "Level up!" over a level's pick on a phone: the card under the plate, the built level-up step under it (u-levelup-pick.html says more). -->
+</head>
+<body class="phone">
+
+<div class="statusbar" aria-hidden="true">
+  <span>9:41</span>
+  <span class="statusbar__island"></span>
+  <span class="statusbar__glyphs">
+    <svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg viewBox="0 0 16 12" width="16"><path d="M8 2.4c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.7 10.7 0 0 0 8 .6 10.7 10.7 0 0 0 .5 3.6l1.3 1.3A8.8 8.8 0 0 1 8 2.4zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6.2A7 7 0 0 0 8 4.2a7 7 0 0 0-5 2l1.3 1.3C5.3 6.5 6.6 6 8 6zm0 3.6c-.5 0-1 .2-1.3.5L8 11.4l1.3-1.3c-.3-.3-.8-.5-1.3-.5z"/></svg>
+    <svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4z" fill-opacity=".4"/></svg>
+  </span>
+</div>
+
+<header class="phone-bar" aria-label="Game">
+  <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14/20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+</header>
+
+<main class="phone-page">
+  <div class="phone-page__scroll">
+    <figure class="plate"><img src="assets/fight.webp" alt="Riders and a cart caught in an ambush on a wooded road."></figure>
+    <div class="scene">
+    <h1 class="t-display">Ambush</h1>
+    <p class="t-story drop">Arrows hiss out of the pines as more goblins rush the road.</p>
+    <section class="moment moment--level" aria-live="polite" aria-labelledby="level-title">
+      <div class="moment__head"><h2 class="t-title" id="level-title">Level up!</h2></div>
+      <ul class="moment__who">
+        <li><span class="medallion medallion--party" aria-hidden="true">A</span>
+          <span class="who__text">
+            <span class="t-event">Ash reaches level 2</span>
+            <span class="t-meta who__back">Fighter &middot; 20 Hit Points &middot; Action Surge, Tactical Mind</span>
+          </span><svg class="icon done" aria-label="done"><use href="icons.svg#check"/></svg></li>
+        <li class="is-current" aria-current="step"><span class="medallion medallion--party" aria-hidden="true">W</span>
+          <span class="who__text">
+            <span class="t-event">Wren reaches level 2</span>
+            <span class="t-meta who__back">Cleric &middot; choosing a spell</span>
+          </span><svg class="icon class-mark" aria-hidden="true"><use href="icons.svg#class-cleric"/></svg></li>
+      </ul>
+    </section>
+    <p class="t-event prompt">Choose a spell.</p>
+    <h1 class="t-title">Level 2</h1>
+    <div class="tiles tiles--2" role="radiogroup" aria-label="Choose a spell">
+      <button class="tile is-focus" role="radio" aria-checked="false"><span class="seal seal--s">1</span><span class="tile__text"><span class="tile__name">Command</span><span class="tile__meta">Enchantment, Action, 60 feet</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">2</span><span class="tile__text"><span class="tile__name">Detect Magic</span><span class="tile__meta">Divination, Action or Ritual, Self</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">3</span><span class="tile__text"><span class="tile__name">Inflict Wounds</span><span class="tile__meta">Necromancy, Action, Touch</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">4</span><span class="tile__text"><span class="tile__name">Protection from Evil and Good</span><span class="tile__meta">Abjuration, Action, Touch</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">5</span><span class="tile__text"><span class="tile__name">Sanctuary</span><span class="tile__meta">Abjuration, Bonus Action, 30 feet</span></span></button>
+      <button class="tile" role="radio" aria-label="Shield of Faith, suggested. Abjuration, Bonus Action, 60 feet" aria-checked="false"><span class="seal seal--s">6</span><span class="tile__text"><span class="tile__name">Shield of Faith<svg class="icon icon--star star"><use href="icons.svg#star"/></svg></span><span class="tile__meta">Abjuration, Bonus Action, 60 feet</span></span></button>
+    </div>
+    </div>
+  </div>
+</main>
+
+<nav class="bottombar" aria-label="Sections">
+  <button class="tab" aria-current="page"><svg class="icon"><use href="icons.svg#story"/></svg>Story</button>
+  <button class="tab"><svg class="icon"><use href="icons.svg#party"/></svg>Party</button>
+  <button class="tab"><svg class="icon"><use href="icons.svg#journal"/></svg>Journal</button>
+  <button class="tab"><svg class="icon"><use href="icons.svg#more"/></svg>More</button>
+</nav>
+<div class="home-indicator" aria-hidden="true"></div>
+</body></html>
