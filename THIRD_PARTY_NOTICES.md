@@ -57,6 +57,7 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/rest.ogg | jingles_PIZZI13 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/shop.ogg | handleCoins2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/level-up.ogg | jingles_PIZZI02 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | silence trimmed from its ends, peak-normalised, re-encoded to mono Opus |
 
 ## Licence texts
 

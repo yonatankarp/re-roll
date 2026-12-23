@@ -154,6 +154,12 @@ classDiagram
         +moves: Boolean
         +type: DamageType
     }
+    class `Spell.Resolution.Automatic.Revival` {
+        <<data>>
+        +hp: Int
+        +lingers: Boolean
+        +withinRounds: Int
+    }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
         +lingers: Boolean
@@ -311,6 +317,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
