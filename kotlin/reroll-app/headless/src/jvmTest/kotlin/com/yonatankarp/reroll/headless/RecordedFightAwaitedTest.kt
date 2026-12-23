@@ -20,7 +20,6 @@ class RecordedFightAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
-    @Ignore // Waits on the content's token pictures being read (#284 S5).
     @Test
     fun `the foes on the hero's first turn show their pictures and kinds as recorded`() {
         // Given
