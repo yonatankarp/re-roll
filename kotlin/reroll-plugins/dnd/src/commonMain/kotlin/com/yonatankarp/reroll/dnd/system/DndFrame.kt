@@ -147,8 +147,8 @@ sealed interface DndFrame : SystemFrame {
         val added: Int = 0,
     ) : DndFrame
 
-    /** [attacker] keeps its miss at [target]. */
-    data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+    /** [attacker] keeps its miss with [action] at [target]. */
+    data class KeepTheMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
     /** [actor] swaps Initiative with [ally], right after Initiative is rolled. */
     data class SwapInitiative(val actor: ActorId, val ally: ActorId) : DndFrame

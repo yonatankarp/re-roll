@@ -65,11 +65,11 @@ private fun aThrowAtAGoblinBy(scores: AbilityScores): DndState =
     anArena(aFighterOf(scores, HEAVY_HURLING_AXE) to Square(5, 5), aGoblin() to Square(5, 2))
 
 /** The edge of [attacker]'s attack roll with [action] at [target]. */
-private fun DndState.edgeOf(attacker: ActorId, action: KnownAction.Id, target: ActorId): Edge? =
-    attackRoll(attacker, action, target, HEAVY_RULEBOOK, ScriptedDice(listOf(10, 10)))?.edge
+private fun DndState.edgeOf(attacker: ActorId, action: KnownAction.Id, target: ActorId): Edge =
+    attackRoll(attacker, action, target, HEAVY_RULEBOOK, ScriptedDice(listOf(10, 10))).edge
 
 /** The edge of the fighter's attack roll with [item] at the goblin. */
-private fun DndState.edgeOfTheAttackWith(item: String): Edge? = edgeOf(ActorId.PLAYER, swinging(item), GOBLIN)
+private fun DndState.edgeOfTheAttackWith(item: String): Edge = edgeOf(ActorId.PLAYER, swinging(item), GOBLIN)
 
 /** The edge a judge of the fight gives the fighter's attack with [item] at the goblin before anyone moves. */
 private fun DndState.likelyEdgeOfTheAttackWith(item: String): Edge {

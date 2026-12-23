@@ -82,7 +82,7 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, null,
                 -> false
             }
         }
@@ -508,7 +508,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark] or a [Favor].
+             * [Toughness], a [Cure], a [Mark], a [Favor] or a [Revival].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -620,6 +620,19 @@ class Spell(
                 /** The worst of its conditions among those a creature [has], or null when it has none of them. */
                 fun worstOf(has: (Condition) -> Boolean): Condition? =
                     Condition.worstFirst.firstOrNull { it in conditions && has(it) }
+            }
+
+            /**
+             * A member of its caster's side that died in this fight fewer than [withinRounds] rounds ago, as a minute is
+             * ten, returns to life with [hp] Hit Points. Nothing in play dies of old age, so none is kept from it for that.
+             */
+            data class Revival(val hp: Int, val withinRounds: Int) : Gift {
+                init {
+                    require(hp >= 1) { "A creature revives with 1 or more Hit Points, not $hp" }
+                    require(withinRounds >= 1) { "A revival reaches back a round or more, not $withinRounds" }
+                }
+
+                override val lingers: Boolean get() = false
             }
 
             /**

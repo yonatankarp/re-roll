@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -174,6 +175,15 @@ internal class ResumeRecords(
             "trigger" to frames.trigger(resume.trigger),
             "reactions" to objects(resume.reactions, frames::reaction),
         )
+        is ChooseRetarget -> kinded(
+            "chooseRetarget",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "type" to resume.type?.name?.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
             "actor" to resume.actor.stored,
@@ -311,6 +321,16 @@ internal class ResumeRecords(
                     fields.record("roll") { it.lucked() }, fields.whole("left"),
                 )
             }
+        },
+        "chooseRetarget" to { fields ->
+            ChooseRetarget(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.damageType(),
+                fields.truth("withoutModifier"),
+                fields.list("candidates", Item.value(::storedActorId)),
+            )
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
     )

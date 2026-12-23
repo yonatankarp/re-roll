@@ -41,7 +41,7 @@ private fun DndState.walkingTo(to: Square) = ARENA_RULES.runFrame(DndFrame.Move(
 /** What a walk to 5,7, 10 feet, gives once the goblin's Opportunity Attacks, [slashing] or not, are provoked. */
 private fun walkingOff(slashing: Boolean): Pair<List<Occurrence<DndEvent>>, List<Next<DndFrame, DndResume>>> {
     val provoked = if (slashing) listOf(GOBLIN to SCIMITAR) else emptyList<Pair<ActorId, KnownAction.Id>>()
-    return provoked.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
+    return emptyList<Occurrence<DndEvent>>() to
         provoked.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, PLAYER, opportunity = true, provokedFrom = Square(5, 5))) } +
         Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10)) + Next.Run(DndFrame.CheckCombatEnd)
 }
