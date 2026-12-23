@@ -4,7 +4,9 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -63,10 +65,11 @@ class AttackRollCoverTest {
     }
 
     @Test
-    fun `a goblin behind total cover is not shot at`() {
+    fun `a goblin behind total cover is not shot at, the shot lost as out of reach`() {
         // Given
         val wall = FIELD.marked('#', Square(3, 0), Square(3, 1), Square(3, 2), Square(3, 3), Square(3, 4))
-        val expected = Attacked(emptyList(), emptyList())
+        val lost = DndEvent.AttackLost(PLAYER, SHORTBOW, GOBLIN, DndEvent.AttackLost.Why.OutOfReach)
+        val expected = Attacked(listOf(Occurrence.Own(lost)), emptyList())
 
         // When
         val actual = theShot(wall, faces = listOf(10))

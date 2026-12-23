@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 // Where a battle map lies on the picture it is cropped from, as the fog of war counts what the party saw: the
 // picture's name and cell size, and the cell its 0, 0 falls on.
@@ -85,5 +86,41 @@ class PictureTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map of cells twice as tall as they are wide counts its corner down in its own cells`() {
+        // Given
+        val expected = Square(2, 1)
+
+        // When
+        val actual = Picture.of("test.webp", Picture.Crop(100, 100, 600, 700), 12, 7).corner
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `maps cropped from two places of one picture are not the same picture`() {
+        // Given
+        val expected = Picture.of("test.webp", Picture.Crop(0, 0, 1200, 700), 12, 7)
+
+        // When
+        val actual = Picture.of("test.webp", Picture.Crop(100, 0, 1200, 700), 12, 7)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `maps cropped alike from two pictures are not the same picture`() {
+        // Given
+        val expected = Picture.of("test.webp", Picture.Crop(0, 0, 1200, 700), 12, 7)
+
+        // When
+        val actual = Picture.of("other.webp", Picture.Crop(0, 0, 1200, 700), 12, 7)
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

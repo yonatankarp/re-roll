@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.roguePregenFightingWithTwoWeapons
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -29,20 +30,16 @@ private fun offHandAttack(weapon: String, withoutModifier: Boolean = true) = lis
 
 class OffHandAttackTest {
     @Test
-    fun `a rogue's shortsword attack marks the turn for the off-hand`() {
+    fun `a rogue's shortsword attack marks the turn for the off-hand as it is rolled`() {
         // Given
         val fight = theRogueAfter(listOf("shortsword", "shortsword"), budget = Actor.Budget.Whole)
-        val choice = TurnChoice.Use(SHORTSWORD, GOBLIN, UNHURT)
-        val expected = listOf(
-            Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)),
-            Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, SHORTSWORD_SWUNG)),
-        )
+        val expected = Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, SHORTSWORD_SWUNG))
 
         // When
-        val actual = fight.taking(PLAYER, choice).first
+        val actual = TACTIC_RULES.runFrame(DndFrame.AttackRoll(PLAYER, SHORTSWORD, GOBLIN), fight, ScriptedDice(listOf(2))).events
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected, actual.first())
     }
 
     @Test

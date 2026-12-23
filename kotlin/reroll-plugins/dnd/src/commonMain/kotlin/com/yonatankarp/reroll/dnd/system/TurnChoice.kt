@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -276,6 +277,11 @@ sealed interface TurnChoice {
                 override val text get() = wounds.name.lowercase()
             }
         }
+    }
+
+    /** Attack the object [thing] on the fight's map with [action]. */
+    data class Smash(val action: KnownAction.Id, val thing: MapObject.Id) : TurnChoice {
+        override val option get() = Option(Option.Id("smash:${action.key}|$thing"), "Smash $thing with ${action.key}")
     }
 
     /**

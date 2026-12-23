@@ -2821,6 +2821,7 @@
         dead: true,
         diedWithin: 0,
         diedWithinRounds: 10,
+        notDiedOf: [oldAge],
       }
     resolution:
       {
