@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -151,6 +152,18 @@ class SpellCastTest {
 
         // When
         val actual = shipped<SpellEntry>("srd52:spell/fireball").let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[2] } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped circle of death needs its pearl's 500 gp worth, consuming none`() {
+        // Given
+        val expected = Spell.Material(Coins.of(50_000))
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/circle-of-death").spell?.material
 
         // Then
         assertEquals(expected, actual)

@@ -11392,9 +11392,9 @@ origin keeps a creature out
   `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
   through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
   sheet, since it plays now.
-- **Owed.** Circle of Death's 500 GP pearl is not consumed, so #343 does not charge it, and no spell's components gate a
-  cast: it plays without the pearl. Party levels do not reach 6 yet.
-  shortcut: a material component with a cost that is not consumed is not required, until #343 or a follow-up reads it.
+- **Circle of Death's pearl.** Its 500 GP pearl is not consumed, and #343's gate (`hasMaterialFor`) asks for the
+  worth of every costly component, kept or consumed: a party wizard is offered it only while the party's gold covers
+  500 GP (`CircleOfDeathMaterialTest`; the shipped reading in `SpellCastTest`).
 - **Mutation pass.** 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
   `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
 - **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
