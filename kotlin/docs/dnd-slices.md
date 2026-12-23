@@ -12427,7 +12427,10 @@ none). Common practice for when monsters target objects is in the report for the
 - **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
   the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
   once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
-  added for them. Validator: 5 of 26 run, all killed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  added for them. Validator: 5 of 26 run, all killed. Integrated on main 9e2f1dd3 (after #356 S1+S2): `Terrain.cleared`
+  keeps `sunlit`; `Aims.targetOf` (#284's board) names no creature for `Smash`, so the option list offers it until S3e;
+  full check exit 0, 12256 tests, 0 failed, 7 skipped; check-pack over a `cp -c -R` books copy at e4673d53 (= origin/main)
+  exit 0, 0 refused; `test:books` 580 passed, 0 failed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
   survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
   files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
