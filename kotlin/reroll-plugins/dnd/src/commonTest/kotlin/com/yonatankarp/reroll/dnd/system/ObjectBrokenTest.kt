@@ -58,6 +58,19 @@ class ObjectBrokenTest {
     }
 
     @Test
+    fun `a destroyed object is at 0 hit points whatever it had left`() {
+        // Given
+        val expected = listOf(Combat.Thing(THE_BARRICADE, 0))
+
+        // When
+        val actual = behindTheBarricade()
+            .after(listOf(Occurrence.Own(DndEvent.ObjectDestroyed(THE_CRATE, setOf(Square(5, 3)))))).combat?.objects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an object the map does not hold is not damaged`() {
         // Given
         val expected = "Only an object on the fight's map takes damage"
@@ -74,11 +87,27 @@ class ObjectBrokenTest {
     @Test
     fun `a destroyed object opens no square it did not stand on`() {
         // Given
-        val expected = "Only an object on the fight's map is destroyed, opening only its own squares"
+        val expected = "Only an object on the fight's map is destroyed, opening only the squares it filled"
 
         // When
         val actual = assertFailsWith<Refusal> {
             behindTheBarricade().after(listOf(Occurrence.Own(DndEvent.ObjectDestroyed(THE_CRATE, setOf(Square(6, 3))))))
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a destroyed object that fills no square opens none`() {
+        // Given
+        val crate = aCrate(Square(5, 3), fills = false)
+        val expected = "Only an object on the fight's map is destroyed, opening only the squares it filled"
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            theFighterBeside(crate, terrain = THE_WALL)
+                .after(listOf(Occurrence.Own(DndEvent.ObjectDestroyed(THE_CRATE, setOf(Square(5, 3))))))
         }.message
 
         // Then

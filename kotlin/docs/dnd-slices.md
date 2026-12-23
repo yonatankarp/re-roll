@@ -11841,8 +11841,8 @@ none). Common practice for when monsters target objects is in the report for the
   overlap, and a filled square a side starts on. The walk from the party to the monsters ignores objects, as a
   barricade can be broken.
 - **State and saves (owner-approved).** `Combat.objects` (`Combat.Thing`: the object and its Hit Points left);
-  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening only its own
-  squares), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
+  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening exactly the
+  squares it filled, none for an object that fills none), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
   `combatStarted` always write `"objects"`; the first golden gains only empty `objects` lists.
 - **Played.** The player's turn offers `TurnChoice.Smash` with each wielded weapon it can afford and with Unarmed Strike
   (Q2), on its action, against each object not destroyed that the party has seen (no fog, or a square of it revealed)
@@ -11855,7 +11855,8 @@ none). Common practice for when monsters target objects is in the report for the
   (Q3, wound words, no Hit Points).
 - **Shortcuts** (`shortcut:` in code): the player only (companions and monsters never target objects); one attack a
   choice (no Extra Attack against objects); no thrown weapons, spells or features against objects; no riders (Heroic
-  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack); Blinded ignores Blindsight. Object
+  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors, the Light off-hand
+  follow-up); Blinded ignores Blindsight. Object
   names come from their id (`Names.objectOf`): the view reads no encounter content, so a `name` key is not read yet.
 - **Deviations from the design.** No SmashRoll or SmashHit frames: the smash resolves in one step, so no frame records.
   No burst (S3c). The roll comes from the attacker's state as listed, with the cover bonus to AC.
@@ -11868,8 +11869,14 @@ none). Common practice for when monsters target objects is in the report for the
   Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
   barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
   `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
-  goldens.
-- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  goldens. After validation: `ObjectFogTest` (a crate seen by its cells on a cropped picture; a destroyed barricade
+  shows the party what lay beyond it), `TerrainClearedTest`, and in `ObjectOfferedTest` a dead creature gives no cover
+  and a barricade's own squares cover none of its squares; in `ObjectBrokenTest` a refused `opened` on an object that
+  fills nothing and a destroyed object at 0 Hit Points.
+- **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
+  the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
+  once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
+  added for them. Validator: 5 of 26 run, all killed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
   survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
   files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
