@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
+import com.yonatankarp.reroll.dnd.system.aFreshGoblin
 import com.yonatankarp.reroll.dnd.view.told
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -309,5 +310,42 @@ class FightLinesTest {
 
         // Then
         assertNull(actual)
+    }
+
+    @Test
+    fun `a goblin fleeing the fight is told`() {
+        // Given
+        val expected = "Goblin Warrior 1 flees the fight."
+
+        // When
+        val actual = told(DndEvent.LeftFight(ROADSIDE_GOBLIN_1, DndEvent.LeftFight.Way.Fled))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin surrendering is told`() {
+        // Given
+        val expected = "Goblin Warrior 2 surrenders."
+
+        // When
+        val actual = told(DndEvent.LeftFight(ROADSIDE_GOBLIN_2, DndEvent.LeftFight.Way.Surrendered))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin arriving is told by the number it takes among its kind`() {
+        // Given
+        val arriving = aFreshGoblin(ActorId("roadside:goblin-warrior-3"))
+        val expected = "Goblin Warrior 3 arrives."
+
+        // When
+        val actual = told(DndEvent.MonstersArrived(listOf(arriving), emptyMap()))
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

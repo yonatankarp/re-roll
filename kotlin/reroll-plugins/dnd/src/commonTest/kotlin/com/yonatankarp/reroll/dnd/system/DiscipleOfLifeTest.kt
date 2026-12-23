@@ -20,7 +20,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 
 private fun theClericAtOne(domain: Subclass? = LIFE_DOMAIN) =
-    anArena(theClericAt(3, domain, hp = 1) to Square(5, 5), anAlly() to Square(6, 5), aGoblin() to Square(5, 3))
+    anArena(theClericAt(3, domain, hp = 1) to Square(5, 5), anAlly(hp = 3) to Square(6, 5), aGoblin() to Square(5, 3))
 
 /** What [frame] heals, by whom and how much. */
 private fun DndState.healedBy(frame: DndFrame, vararg faces: Int) =
@@ -79,10 +79,10 @@ class DiscipleOfLifeTest {
     @Test
     fun `divine spark gets nothing from it`() {
         // Given
-        val expected = listOf(DndEvent.Healed(PLAYER, 8))
+        val expected = listOf(DndEvent.Healed(ALLY, 8))
 
         // When
-        val actual = theClericAtOne().healedBy(usingDivineSpark(PLAYER), 5)
+        val actual = theClericAtOne().healedBy(usingDivineSpark(ALLY), 5)
 
         // Then
         assertEquals(expected, actual)

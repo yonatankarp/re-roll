@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * What a feature does, as far as a creature can tell: its name, what each passive gives, its uses, each activation's
@@ -45,6 +46,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
     is Passive.FreeCasts -> "free casts" to (passive.pool to passive.spells.map { it.toString() }.toSet())
     is Passive.ArmorTraining -> passive.types
+    is Passive.ToolProficiency -> passive.tools.map(ContentId::toString)
     is Passive.CantripRider -> "cantrip rider" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
     is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
@@ -55,11 +57,12 @@ fun seen(passive: Passive): Any = when (passive) {
 
 private fun seen(uses: Feature.Uses): Any = Triple(uses.pool, uses.most(ACreature), uses.recharges)
 
-/** What an activation costs, spends, is labelled, reaches and does. */
-data class ActivationSeen(val cost: Any, val spends: Any?, val label: String?, val reaches: Any, val effect: Any)
+/** What an activation costs, spends, is labelled, reaches and does, and whether its action is the Magic action. */
+data class ActivationSeen(val cost: Any, val spends: Any?, val label: String?, val reaches: Any, val effect: Any, val magic: Boolean)
 
-private fun seen(activation: Feature.Activation): ActivationSeen =
-    ActivationSeen(activation.cost, activation.spends, activation.label, activation.reaches, seen(activation.effect))
+private fun seen(activation: Feature.Activation): ActivationSeen = ActivationSeen(
+    activation.cost, activation.spends, activation.label, activation.reaches, seen(activation.effect), activation.magic,
+)
 
 private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.Heal -> "heal" to effect.amount.doubledAverage(ACreature)

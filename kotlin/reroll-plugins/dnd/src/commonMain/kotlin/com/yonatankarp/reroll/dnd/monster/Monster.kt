@@ -2,13 +2,15 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
-import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -24,8 +26,11 @@ import kotlin.jvm.JvmInline
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
- * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
- * it is immune to ([conditionImmunities]). Each printed action keeps its place, one the rules leave out ([Told]) as
+ * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), the conditions
+ * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), and the [rampage]
+ * its Bonus Action makes after it damages a creature already Bloodied, where it prints one. Its [size], null where it
+ * prints none, limits what pushes, shoves and grapples it; its other [speeds], in feet, are kept to be read, and play
+ * nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -44,7 +49,13 @@ class Monster(
     val creatureType: CreatureType?,
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
+    val rampage: Rampage? = null,
+    val immuneToExhaustion: Boolean = false,
+    speeds: Map<Movement, Int> = emptyMap(),
+    val size: Size? = null,
 ) {
+    val speeds: Map<Movement, Int> = speeds.toMap()
+
     private val printed: List<Printed> = printed.toList()
 
     /** The printed actions it plays, in the order printed. */
@@ -59,6 +70,9 @@ class Monster(
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
+        require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
+            "A Rampage makes an attack the stat block plays every turn"
+        }
     }
 
     /**
@@ -131,26 +145,8 @@ class Monster(
         override fun toString(): String = id.toString()
     }
 
-    /**
-     * The kind of creature a stat block is, with the skill a Study of it checks: Arcana for the magical and the
-     * unnatural, Nature for beasts, oozes and plants, Religion for the divine and the dead, and History for the rest.
-     */
-    enum class CreatureType(val studiedWith: Skill) {
-        Aberration(Skill.Arcana),
-        Beast(Skill.Nature),
-        Celestial(Skill.Religion),
-        Construct(Skill.Arcana),
-        Dragon(Skill.Arcana),
-        Elemental(Skill.Arcana),
-        Fey(Skill.Arcana),
-        Fiend(Skill.Religion),
-        Giant(Skill.History),
-        Humanoid(Skill.History),
-        Monstrosity(Skill.Arcana),
-        Ooze(Skill.Nature),
-        Plant(Skill.Nature),
-        Undead(Skill.Religion),
-    }
+    /** A way a stat block moves besides walking, at a speed of its own. */
+    enum class Movement { Fly, Swim, Climb, Burrow }
 
     /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */
     sealed interface Printed {
@@ -174,7 +170,8 @@ class Monster(
      * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
      * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
-     * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds.
+     * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
+     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing).
      */
     class Action(
         override val name: String,
@@ -183,6 +180,7 @@ class Monster(
         unbloodiedDamage: List<Damage>? = null,
         val stabilizes: Boolean = false,
         val sparesItsGrappled: Boolean = false,
+        val grapple: Grapple? = null,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -192,6 +190,13 @@ class Monster(
                 "An attack deals at least one kind of damage while its monster is not Bloodied"
             }
         }
+
+        /**
+         * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
+         * prints, only where the target is no larger than the [largest] size it prints, if it prints one. Each grappling
+         * action holds one creature, letting go of the one before as it grapples another.
+         */
+        data class Grapple(val escape: Dc, val largest: Size? = null)
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {

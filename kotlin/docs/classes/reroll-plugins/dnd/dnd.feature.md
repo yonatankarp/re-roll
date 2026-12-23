@@ -8,9 +8,11 @@ The classes of `com.yonatankarp.reroll.dnd.feature`, in `reroll-plugins/dnd`. Ge
 classDiagram
     class `Feat` {
         value Id(id: ContentId)
+        +abilityIncrease: Set#lt;Ability#gt;
         +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
+        +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
     }
     class `Feature` {
@@ -27,6 +29,7 @@ classDiagram
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
         +label: String?
+        +magic: Boolean
         +reaches: Feature.Activation.Reach
         +spends: Pool?
     }
@@ -95,11 +98,13 @@ classDiagram
     class `Feature.Activation.Reach.Ally` {
         <<data>>
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
         +count: Int
         +feet: Int
+        +notSelf: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>
@@ -269,6 +274,10 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.ToolProficiency` {
+        +summary: PassiveSummary
+        +tools: Set#lt;ContentId#gt;
+    }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
         +summary: PassiveSummary
@@ -346,6 +355,7 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
     `Feat` --> `Feature` : grant
@@ -393,6 +403,7 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
     `Passive` --> `PassiveSummary` : summary

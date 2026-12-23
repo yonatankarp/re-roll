@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -27,6 +28,7 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -81,7 +83,7 @@ val IRONCLAD = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 /**
@@ -93,9 +95,10 @@ private fun aGoblinWarriorWith(
     response: DamageResponse = DamageResponse.None,
     hp: Int = 10,
     damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
-    creatureType: Monster.CreatureType? = Monster.CreatureType.Fey,
+    creatureType: CreatureType? = CreatureType.Fey,
     saves: Set<Ability> = emptySet(),
     stabilizes: Boolean = false,
+    immuneToExhaustion: Boolean = false,
 ) = Monster(
     15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)), stabilizes = stabilizes)),
@@ -107,13 +110,14 @@ private fun aGoblinWarriorWith(
     bonusTactics = emptySet(),
     creatureType = creatureType,
     saves = saves,
+    immuneToExhaustion = immuneToExhaustion,
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
 
 private val SLASHING = setOf(DamageType.Slashing)
 
-/** Goblin warriors made up with defences, other damage or no creature type, under their test ids. */
+/** Goblin warriors made up with defences, other damage, no creature type or immunity to Exhaustion, under their test ids. */
 val MADE_UP_GOBLINS = mapOf(
     "two-part" to aGoblinWarriorWith(
         damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Poison)),
@@ -137,6 +141,8 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
+    "undead" to aGoblinWarriorWith(creatureType = CreatureType.Undead),
+    "tireless" to aGoblinWarriorWith(immuneToExhaustion = true),
     "radiant-or-slashing" to aGoblinWarriorWith(
         damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
     ),
@@ -175,7 +181,7 @@ val ARENA_RULEBOOK: Rulebook =
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
-                (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly),
+                (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS,
             items = emptyMap(),
         )
     ) {
@@ -228,19 +234,22 @@ fun given(condition: Condition, by: ActorId) =
 val ARENA_PURSE: Coins = Coins.of(100_000)
 
 /**
- * A fight between the creatures [standing], each on its square, the first one's turn, on [terrain] (open ground of 30
- * by 30 unless the test draws some), with no way out unless [options] give one, the party holding [ARENA_PURSE].
+ * A fight between the creatures [standing], each on its square, the first one's turn unless [index] says whose, on
+ * [terrain] (open ground of 30 by 30 unless the test draws some), with no way out unless [options] give one, under the
+ * [plan] its encounter set out, the party holding [ARENA_PURSE].
  */
 fun anArena(
     vararg standing: Pair<Actor, Square>,
     terrain: Terrain = openGround(30, 30),
     options: Encounter.Options = NO_WAY_OUT,
+    index: Int = 0,
+    plan: FightPlan = FightPlan.NONE,
 ): DndState {
     val combat = Combat(
-        A_FIGHT, standing.map { it.first.id }, 0, 1,
+        A_FIGHT, standing.map { it.first.id }, index, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, options, null, 0, emptyMap(), null,
-        emptyList(),
+        emptyList(), plan = plan,
     )
     return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }

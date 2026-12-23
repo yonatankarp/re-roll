@@ -41,25 +41,42 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.InspirationGranted -> "${name(event.actor)} gains Heroic Inspiration."
         is DndEvent.TreasureFound -> found(event)
         is DndEvent.ItemUsed -> "${name(event.actor)} uses ${names.nameOf(event.item)}."
+        is DndEvent.ToolMissing -> "${name(event.actor)} has no ${names.nameOf(event.tool)} to do it with."
+        is DndEvent.DiseaseCaught -> "${name(event.actor)} catches ${names.nameOf(event.infection.disease)}."
+        is DndEvent.DiseaseCured -> "${name(event.actor)} is cured of ${names.nameOf(event.disease)}."
         is DndEvent.GoldSpent -> "The party pays ${coins(event.gold)}."
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        is DndEvent.MonstersArrived -> arrived(event)
+        is DndEvent.LeftFight -> when (event.way) {
+            DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
+            DndEvent.LeftFight.Way.Surrendered -> "${name(event.actor)} surrenders."
+        }
         // Told by the line of the level gained after it.
         is DndEvent.CharacterAdvanced -> null
         // A Reaction taken on its own to cast a spell says which it was.
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
-        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
+        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
-        // An environment entered and an option granted are silent, as the story tells them.
-        is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
+        // An environment entered and an option granted are silent, as the story tells them; a disease nearer to its
+        // symptoms or fought is told by its save and what the save did.
+        is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
         -> null
     }
 
     private fun name(id: ActorId): String = names.of(id, before)
+
+    // Each numbered among its kind as the run knows them once they are in it.
+    private fun arrived(event: DndEvent.MonstersArrived): String {
+        val after = DndState(before.actors.values + event.monsters)
+        val each = event.monsters.map { names.of(it.id, after) }
+        val all = if (each.size == 1) each.single() else each.dropLast(1).joinToString(", ") + " and " + each.last()
+        return "$all ${if (each.size == 1) "arrives" else "arrive"}."
+    }
 
     /**
      * A character named for what it is reads "the Human Fighter"; one with its own name says what it is. Its name is
@@ -97,6 +114,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     private fun checked(made: DndEvent.RollReported.Against.Check.Made, success: Boolean): String = when (made) {
         is DndEvent.RollReported.Against.Check.Made.WithSkill -> "${made.skill.words} check"
         is DndEvent.RollReported.Against.Check.Made.OfAbility -> "${made.ability.words} check"
+        is DndEvent.RollReported.Against.Check.Made.WithTool ->
+            "${names.nameOf(made.tool)}${made.skill?.let { " (${it.words})" }.orEmpty()} check"
         is DndEvent.RollReported.Against.Check.Made.ToEscape -> "Escape (${made.skill.words}) check"
         is DndEvent.RollReported.Against.Check.Made.ToStudy -> if (success) {
             "${made.skill.words} (${name(made.foe)}: ${lore(made.foe)}) check"

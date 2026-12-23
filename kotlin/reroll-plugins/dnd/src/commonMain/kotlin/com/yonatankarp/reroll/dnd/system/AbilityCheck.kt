@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
@@ -23,8 +24,10 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
 
 /**
  * The [check] made by this creature: one d20, plus its bonus for the check, a character's from its build and a
- * monster's from its stat block. It rolls two and keeps the higher when an effect gives its checks Advantage, or those of
- * the check's ability, as Rage does Strength's, or a feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when an effect
+ * monster's from its stat block, made with the [tool] it names, if any, with the tool's ability where the tool has one,
+ * and whose proficiency adds the proficiency bonus as the skill's would, once for both. It rolls two and keeps the higher when an effect gives its checks Advantage, or those of
+ * the check's ability, as Rage does Strength's, or a feature does with its skill, or it is proficient with both the
+ * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when an effect
  * gives its checks of the check's ability Disadvantage, as Hex does, when
  * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
  * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
@@ -34,23 +37,28 @@ internal fun Actor.rollCheck(
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
-    made: DndEvent.RollReported.Against.Check.Made = check.made,
+    tool: ContentId? = null,
+    made: DndEvent.RollReported.Against.Check.Made = tool?.let { check.madeWith(it) } ?: check.made,
 ): RolledCheck {
-    val (ability, skill) = when (check) {
+    val (written, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
         is DndCheck.OfAbility -> check.ability to null
     }
+    val ability = tool?.let { rulebook.item(it)?.toolAbility } ?: written
     val armour = armourWorn(rulebook)
     val build = build
+    val toolProficient = tool != null && build != null && build.proficientWith(tool, rulebook)
+    val skilled = skill != null && build != null && skill in build.skills
     val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
     val passives = build?.passives.orEmpty()
     val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
-        (skill != null && Passive.AdvantageOnChecks(skill) in passives)
+        (skill != null && Passive.AdvantageOnChecks(skill) in passives) ||
+        (toolProficient && skilled)
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) }
-    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook), null, dice)
+    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
     val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
     return RolledCheck(rescue.spent, report)
@@ -86,7 +94,7 @@ internal fun DndState.checkedInAFight(
     dice: Dice,
     made: DndEvent.RollReported.Against.Check.Made = check.made,
 ): CheckInAFight {
-    val rolled = actor.rollCheck(check, this, rulebook, dice, made)
+    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made)
     val helped = actor.effects.any {
         it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
     }
@@ -96,25 +104,30 @@ internal fun DndState.checkedInAFight(
 
 /**
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
- * a skill it has (twice it with expertise) and its features' bonuses, a monster's ability modifier, and 2 less for each
- * level of Exhaustion.
+ * a skill it has (twice it with expertise) or with the tool it makes the check with, once, and its features' bonuses, a
+ * monster's ability modifier, and 2 less for each level of Exhaustion.
  */
-fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
+fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean = false): Int {
     val build = build
-    val bonus = if (build != null) checkBonus(build, ability, skill, rulebook) else statBlock(rulebook).stats().abilities[ability].modifier
+    val bonus = if (build != null) {
+        checkBonus(build, ability, skill, rulebook, toolProficient)
+    } else {
+        statBlock(rulebook).stats().abilities[ability].modifier
+    }
     return bonus - exhaustion.d20Penalty
 }
 
 /**
- * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise), and what its
- * features add to checks with the skill, as Thaumaturge's Wisdom modifier to Arcana.
+ * The ability's modifier, the proficiency bonus with a skill the character has (twice it with expertise) or with the
+ * tool the check is made with, and what its features add to checks with the skill, as Thaumaturge's Wisdom modifier to
+ * Arcana.
  */
-private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
-    val proficient = skill != null && skill in build.skills
+private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Skill?, rulebook: Rulebook, toolProficient: Boolean): Int {
+    val skilled = skill != null && skill in build.skills
     val proficiency = when {
-        !proficient -> 0
-        skill in build.expertise -> 2 * build.proficiency
-        else -> build.proficiency
+        skilled && skill in build.expertise -> 2 * build.proficiency
+        skilled || toolProficient -> build.proficiency
+        else -> 0
     }
     val added = build.passives.filterIsInstance<Passive.CheckBonus>()
         .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
@@ -122,6 +135,10 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
 }
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
+
+/** A check made with [tool], as its report tells it: the tool, and the skill beside it, if any. */
+private fun DndCheck.Rolled.madeWith(tool: ContentId): DndEvent.RollReported.Against.Check.Made =
+    DndEvent.RollReported.Against.Check.Made.WithTool(tool, (this as? DndCheck.OfSkill)?.skill)
 
 /** What a check is made with, as its report tells it when nothing more is told. */
 private val DndCheck.Rolled.made: DndEvent.RollReported.Against.Check.Made

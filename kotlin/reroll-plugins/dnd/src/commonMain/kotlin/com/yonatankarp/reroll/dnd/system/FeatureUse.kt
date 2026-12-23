@@ -19,9 +19,10 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
  * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
- * action only once its own is spent and not already this turn, for a steady aim only before it has moved this turn,
- * and for a Rage only out of Heavy armour. One used on itself is offered once; one that reaches a creature of its side,
- * or a foe, at each in reach.
+ * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
+ * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, and for a Rage only out
+ * of Heavy armour. One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
+ * reach.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
     build?.features.orEmpty().flatMap { feature ->
@@ -30,7 +31,7 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
                 val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val reached = when (val reaches = activation.reaches) {
                     Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
-                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet)
+                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet, reaches.notSelf)
                     is Feature.Activation.Reach.Foe -> state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook)
                     is Feature.Activation.Reach.BloodiedAllies -> {
                         val bloodied = state.bloodiedReached(this, reaches, rulebook)
@@ -207,10 +208,10 @@ private fun Actor.healed(target: Actor, heal: Feature.Activation.Effect.Heal, ru
 
 /**
  * The creatures of [user]'s side a feature reaching [feet] can work on, in the Initiative order: itself and the dying
- * included, but not the dead, and none behind Total Cover.
+ * included, but not the dead, and none behind Total Cover. With [notSelf], [user] itself is left out.
  */
-private fun DndState.alliesReached(user: Actor, feet: Int): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
-    .filter { it.side == user.side && !it.isDead }
+internal fun DndState.alliesReached(user: Actor, feet: Int, notSelf: Boolean = false): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
+    .filter { it.side == user.side && !it.isDead && (!notSelf || it.id != user.id) }
     .filter { feetBetween(user, it) <= feet && coverAgainst(user, it) != Cover.Total }
 
 /**
@@ -218,7 +219,7 @@ private fun DndState.alliesReached(user: Actor, feet: Int): List<Actor> = combat
  * that are Bloodied, at half their Hit Point maximum or less, the dying included.
  */
 internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.Reach.BloodiedAllies, rulebook: Rulebook): List<Actor> =
-    alliesReached(user, reaches.feet).filter { it.hp * 2 <= it.maxHp(rulebook) }
+    alliesReached(user, reaches.feet, reaches.notSelf).filter { it.hp * 2 <= it.maxHp(rulebook) }
 
 /** Whether this creature has a use left of the feature it counts in [pool]; none when no feature of its counts it. */
 internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean {
@@ -230,7 +231,7 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
     val pool = activation.spends
     if (pool != null && !hasUseLeft(pool, rulebook)) return false
     val turnAllows = when (activation.cost) {
-        Feature.Activation.Cost.Action -> budget.action
+        Feature.Activation.Cost.Action -> budget.action && !(activation.magic && onSurgedAction)
         Feature.Activation.Cost.BonusAction -> budget.bonusAction
         Feature.Activation.Cost.Free -> true
     }
@@ -245,3 +246,9 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
 
 /** The mark of the one more action Action Surge gives, taken once a turn. */
 private val SURGED = Actor.TurnMark.of("surged")
+
+/**
+ * Whether the action [this] creature has left is the one more Action Surge gave, which can't be the Magic action: it
+ * surges only with its own action spent, and nothing else gives an action back.
+ */
+internal val Actor.onSurgedAction: Boolean get() = budget.action && SURGED in usedThisTurn

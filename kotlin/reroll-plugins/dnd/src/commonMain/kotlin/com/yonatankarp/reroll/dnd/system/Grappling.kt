@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -40,12 +42,43 @@ internal fun Actor.spares(action: KnownAction.Id, target: Actor, rulebook: Ruleb
 }
 
 /**
- * The DC to escape [grapple] in [state]: 8, the grappler's Strength modifier and its proficiency bonus, or 10 when the
- * grappler is gone.
+ * The DC to escape [grapple] in [state]: the one its grappler's stat block prints for the action that grappled, or else
+ * 8, the grappler's Strength modifier and its proficiency bonus, as an Unarmed Strike's; 10 when the grappler is gone.
  */
 internal fun DndState.escapeDc(grapple: ActiveEffect, rulebook: Rulebook): Dc {
     val grappler = actors[grapple.caster] ?: return Dc.of(GRAPPLER_GONE)
-    return grappler.unarmedDc(rulebook)
+    return grappler.printedGrapple(grapple, rulebook)?.grapple?.escape ?: grappler.unarmedDc(rulebook)
+}
+
+/** The stat block action of [this] grappler whose hit left [grapple]; null for a grapple no printed action made. */
+private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Monster.Action? =
+    grapple.source.printedPlace?.let { place -> monster?.let { rulebook.monster(it) }?.action(place) }
+
+/**
+ * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
+ * by it until it escapes or the grapple ends, unless the hit killed it, it is immune to being Grappled, it is larger than
+ * the action holds, or the action holds it already. The action lets go of any other creature it holds first: one creature per grappling action.
+ */
+internal fun DndState.grappledOnAHit(
+    hitting: Actor,
+    action: KnownAction.Id,
+    target: ActorId,
+    dealt: List<Occurrence<DndEvent>>,
+    rulebook: Rulebook,
+): List<Occurrence<DndEvent>> {
+    val place = (action as? KnownAction.Id.Printed)?.index ?: return emptyList()
+    val grapple = hitting.monster?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
+    val source = ActiveEffect.Source.ofPrintedGrapple(place)
+    val held = afterOwn(dealt).actors.getValue(target)
+    val holds = !held.isDead && !held.immuneTo(Condition.Grappled, rulebook) &&
+        (grapple.largest == null || held.noLargerThan(grapple.largest, rulebook)) &&
+        held.grapples().none { it.caster == hitting.id && it.source == source }
+    if (!holds) return emptyList()
+    val effect = ActiveEffect(source, hitting.id, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
+    val others = actors.values.filter { other -> other.grapples().any { it.caster == hitting.id && it.source == source } }
+    // shortcut: one creature per grappling action (SRD One Grapple per Hand), upgrade when parts are counted.
+    val letGo = others.map { DndEvent.EffectEnded(it.id, source, hitting.id) }
+    return (letGo + DndEvent.EffectAdded(target, effect)).map { Occurrence.Own(it) }
 }
 
 /** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
@@ -64,16 +97,17 @@ internal fun Actor.escaping(state: DndState, rulebook: Rulebook): List<TurnChoic
     grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook), it.caster in state.actors) }
 
 /**
- * What [this] creature may grapple or shove, each an Unarmed Strike: each foe it may attack ([foesOf]) within 5 feet,
- * in the order, grappled unless it holds it already, shoved Prone unless it is Prone, and shoved away where it can be
- * pushed.
+ * What [this] creature may grapple or shove, each an Unarmed Strike: each foe it may attack ([foesOf]) within 5 feet and
+ * no more than one size larger than it, in the order, grappled unless it holds it already, shoved Prone unless it is
+ * Prone, and shoved away where it can be pushed.
  */
 internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
+    val largest = oneSizeUp(rulebook) ?: return emptyList()
     val dc = unarmedDc(rulebook)
     val from = combat.placement.positions[id]
     return state.foesOf(this, rulebook)
-        .filter { state.feetBetween(this, it) <= BESIDE }
+        .filter { state.feetBetween(this, it) <= BESIDE && it.noLargerThan(largest, rulebook) }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
             val pushable = state.pushedTo(from, foe, SHOVE) != null
@@ -155,13 +189,14 @@ internal fun DndState.escaped(
 
 /**
  * The grapples that end as the fight is looked at: each holding a creature in the order whose grappler is gone, down or
- * Incapacitated, or farther than 5 feet from it.
+ * Incapacitated, or farther from it than the grapple holds: as far as the printed action that grappled reaches, and 5
+ * feet for any other.
  */
-internal fun DndState.releasedGrapples(): List<DndEvent> = combat?.order.orEmpty().mapNotNull(actors::get).flatMap { held ->
+internal fun DndState.releasedGrapples(rulebook: Rulebook): List<DndEvent> = combat?.order.orEmpty().mapNotNull(actors::get).flatMap { held ->
     held.grapples().mapNotNull { grapple ->
         val grappler = actors[grapple.caster]
         val holds = grappler != null && !grappler.isDown && !grappler.isIncapacitated &&
-            feetBetween(grappler, held) <= BESIDE
+            feetBetween(grappler, held) <= maxOf(BESIDE, grappler.printedGrapple(grapple, rulebook)?.attack?.range?.feet ?: 0)
         if (holds) null else DndEvent.EffectEnded(held.id, grapple.source, grapple.caster)
     }
 }
@@ -169,6 +204,18 @@ internal fun DndState.releasedGrapples(): List<DndEvent> = combat?.order.orEmpty
 /** The better of [this] creature's Strength and Dexterity saves: Strength unless Dexterity's is higher. */
 private fun Actor.betterSave(rulebook: Rulebook): Ability =
     if (saveBonus(Ability.Dexterity, rulebook) > saveBonus(Ability.Strength, rulebook)) Ability.Dexterity else Ability.Strength
+
+/** Its size: its species' for a character, its stat block's for a monster; null where neither is written. */
+internal fun Actor.size(rulebook: Rulebook): Size? = build?.species?.size ?: monster?.let { rulebook.monster(it) }?.size
+
+/**
+ * Whether [this] creature is no larger than [largest]: never where its size is unknown, so a size limit never moves or
+ * holds a creature it might not (weaker than printed).
+ */
+internal fun Actor.noLargerThan(largest: Size, rulebook: Rulebook): Boolean = size(rulebook)?.let { it <= largest } == true
+
+/** One size larger than [this] creature, the largest it may grapple or shove: null where its size is unknown. */
+private fun Actor.oneSizeUp(rulebook: Rulebook): Size? = size(rulebook)?.let { Size.entries.getOrElse(it.ordinal + 1) { _ -> it } }
 
 /** Where [target] ends up pushed [feet] straight away from [from]: null when it can't move, or either has no square. */
 internal fun DndState.pushedTo(from: Square?, target: Actor, feet: Int): Square? {

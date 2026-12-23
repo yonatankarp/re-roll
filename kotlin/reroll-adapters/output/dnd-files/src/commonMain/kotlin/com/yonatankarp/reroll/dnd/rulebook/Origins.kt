@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
+import com.yonatankarp.reroll.dnd.yaml.Words
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A background's increase goes to three abilities; one that names any is not played yet.
@@ -11,7 +12,7 @@ private const val INCREASED = 3
 
 /**
  * The species and backgrounds the rules play, each made once, by id: a species with its traits and what it asks, a
- * background with its feat and the tool it names, found among the content's tools by name.
+ * background with its feat and the tool it names, when that is one of the content's tools.
  */
 internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private val madeSpecies = Made<Species>()
@@ -45,22 +46,13 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private fun speciesOf(entry: SpeciesEntry): Species? {
         val traits = entry.traits.map { shelf.feature(it, entry.id) ?: return null }
         val choices = originChoices(entry.questions, shelf, feats, entry.id) ?: return null
-        return Species(entry.id, entry.speed, traits, choices)
+        return Species(entry.id, entry.speed, traits, choices, Words.sizeOf[entry.size], entry.creatureType)
     }
 
     private fun backgroundOf(entry: BackgroundEntry): Background? {
         if (entry.abilities.size != INCREASED) return null
         val feat = entry.feat?.let { feats.feat(it, entry.id) ?: return null }
-        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.let(::toolNamed))
+        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.takeIf { shelf.equipment[it]?.tool == true })
     }
 
-    // The first tool by the content's order whose name is [name], in any case, with no apostrophe, and with no words
-    // in brackets after it, as "Gaming Set" names "Gaming Set (Dice)".
-    private fun toolNamed(name: String): ContentId? =
-        shelf.equipment.values.firstOrNull { it.tool && keyOf(it.item.name) == keyOf(name) }?.id
-
-    private fun keyOf(name: String): String = name.lowercase().replace(QUOTES, "").replace(BRACKETED, "").trim()
 }
-
-private val QUOTES = Regex("[’']")
-private val BRACKETED = Regex("""\s*\(.*\)\s*$""")

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.feature.Pool
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +31,7 @@ class MonsterLimitedUseTest {
             12, 19, SrdMonsters.ape.stats().abilities, 2, 2, SrdMonsters.ape.actions,
             "Actions Multiattack. The ape makes one Fist attack and one Rock attack. Fist. x",
             initiative = 2, speed = 30, damageResponse = SrdMonsters.ape.damageResponse, advantageDamage = null,
-            bonusTactics = emptySet(), creatureType = Monster.CreatureType.Beast,
+            bonusTactics = emptySet(), creatureType = CreatureType.Beast,
         )
         val expected = mapOf(place(0) to listOf(place(0)))
 

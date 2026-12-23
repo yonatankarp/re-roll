@@ -108,6 +108,30 @@ classDiagram
         +source: ActiveEffect.Source
         +target: ActorId
     }
+    class `ChooseLeap` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +candidates: List#lt;ActorId#gt;
+        ~leapingTo(target: ActorId) DndFrame.AttackRoll
+        +leapt: List#lt;ActorId#gt;
+        +offered: List#lt;Offering#lt;ActorId#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +type: DamageType?
+    }
+    class `ChooseOrbType` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +offered: List#lt;Offering#lt;DamageType#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +target: ActorId
+        +types: List#lt;DamageType#gt;
+    }
     class `D20Test` {
         <<data>>
         +natural: D20Face
@@ -125,6 +149,18 @@ classDiagram
         <<data>>
         +change: GearChoice.Change
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.Contagion` {
+        <<data>>
+        +disease: ContentId
+        +references: List#lt;ContentId#gt;
+        +save: Disease.Save?
+        +who: DndEffect.Contagion.Who
+    }
+    class `DndEffect.Contagion.Who` {
+        <<enum>>
+        Player
+        Party
     }
     class `DndEffect.Drink` {
         <<data>>
@@ -240,6 +276,7 @@ classDiagram
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.ApplyMiss` {
@@ -248,14 +285,18 @@ classDiagram
         +attacker: ActorId
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
     }
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +opportunity: Boolean
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.Attune` {
@@ -416,6 +457,7 @@ classDiagram
         +from: ActorId
         +leapt: List#lt;ActorId#gt;
         +slot: Spell.Level?
+        +type: DamageType?
     }
     class `DndFrame.LeaveShop` {
         <<data object>>
@@ -448,8 +490,11 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +opportunity: Boolean
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `DndFrame.Sell` {
@@ -544,6 +589,7 @@ classDiagram
         +rests(state: DndState) List#lt;RestOption#lt;DndEffect#gt;#gt;
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
+        +sceneEntered(state: DndState) List#lt;DndEvent#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
@@ -571,6 +617,7 @@ classDiagram
         Crowded
         LongRange
         ProneAway
+        TooHeavy
         GrappledElsewhere
         Hampered
         Frightened
@@ -649,6 +696,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TooHeavy` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -758,6 +808,11 @@ classDiagram
         ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
     }
+    class `Kept` {
+        <<data>>
+        +exhaustion: Boolean
+        +hp: Boolean
+    }
     class `LevelChoice` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
@@ -790,9 +845,12 @@ classDiagram
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
+        +opportunity: Boolean
         +options: List#lt;Option#gt;
+        +provokedFrom: Square?
         +slot: Spell.Level?
         +target: ActorId
+        +type: DamageType?
         +withoutModifier: Boolean
     }
     class `MissedAttack.Answer` {
@@ -939,6 +997,7 @@ classDiagram
         +backgrounds: List#lt;Background#gt;
         +characterClass(id: CharacterClass.Id) CharacterClass?
         +classes: List#lt;CharacterClass#gt;
+        +disease(id: ContentId) Disease?
         ~environment(id: ContentId) Environment
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
@@ -948,7 +1007,7 @@ classDiagram
         ~listed(item: ContentId) Boolean
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;, featureChecks: Map#lt;ContentId, FeatureCheck#gt;, unlisted: Set#lt;ContentId#gt;, environments: Map#lt;ContentId, Environment#gt;, diseases: Map#lt;ContentId, Disease#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         ~rolled(check: DndCheck) DndCheck.Rolled
         ~scrollSpell(spell: Spell.Id) Spell?
@@ -957,6 +1016,7 @@ classDiagram
         ~shields: Map#lt;ContentId, Shield#gt;
         +species(id: ContentId) Species?
         +species: List#lt;Species#gt;
+        ~toolFor(check: DndCheck) ContentId?
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
     }
@@ -1463,6 +1523,7 @@ classDiagram
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.ChangeGear`
+    `DndEffect` <|.. `DndEffect.Contagion`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
@@ -1540,6 +1601,8 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseHindrance`
+    `DndResume` <|.. `ChooseLeap`
+    `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1567,6 +1630,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
@@ -1664,7 +1728,10 @@ classDiagram
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
+    `ChooseLeap` --> `Offering` : offered
+    `ChooseOrbType` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
+    `DndEffect.Contagion` *-- `DndEffect.Contagion.Who` : who
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom

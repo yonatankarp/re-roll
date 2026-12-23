@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -57,9 +58,6 @@ fun studyOption(foe: ActorId, skill: String = "Arcana") = Option(Option.Id("tact
 /** Distract [foe] for the next attack against it. */
 fun helpAttackOption(foe: ActorId) = Option(Option.Id("tactic:help|${foe.value}"), "Help an ally attack ${foe.value}")
 
-/** Help [ally] with its next check. */
-fun helpCheckOption(ally: ActorId) = Option(Option.Id("tactic:help|${ally.value}"), "Help ${ally.value} with a check")
-
 /** Make the dying [ally] Stable. */
 fun stabiliseOption(ally: ActorId) =
     Option(Option.Id("tactic:help|${ally.value}"), "Stabilize ${ally.value} (Medicine, DC 10)")
@@ -106,7 +104,7 @@ private fun aGoblinWarriorWho(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = bonusTactics,
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 private val SCIMITAR_AND_SHORTBOW = listOf(
@@ -127,7 +125,7 @@ private fun aBiter(spit: Int = 5) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 /** Goblin warriors made up to take other tactics, move slower, or fight otherwise, under their test ids. */

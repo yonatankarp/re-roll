@@ -20,6 +20,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Aim.Area` {
+        +chosen: Boolean
         +feet: Int
         +radius: Int
         +seen: Boolean
@@ -37,6 +38,7 @@ classDiagram
         +kept: Spell.Resolution.Save.Together?
         +seen: Boolean
         +side: Spell.Side
+        +types: Set#lt;CreatureType#gt;
     }
     class `Aim.Cube` {
         +side: Int
@@ -66,7 +68,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
-        +tool: String?
+        +tool: ContentId?
     }
     class `Cast` {
         +aim: Aim
@@ -100,6 +102,7 @@ classDiagram
         +stated: List#lt;String#gt;
     }
     class `CostPart` {
+        +magic: Boolean
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }
@@ -107,6 +110,13 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
         +types: List#lt;DamageType#gt;
+    }
+    class `DiseaseEntry` {
+        +disease: Disease
+        +id: ContentId
+        +name: String
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
     }
     class `DndEntry` {
         <<sealed interface>>
@@ -170,6 +180,7 @@ classDiagram
         <<sealed interface>>
     }
     class `FeatEntry` {
+        +abilityIncrease: Set#lt;Ability#gt;
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
@@ -178,6 +189,7 @@ classDiagram
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
         +text: String
     }
@@ -355,6 +367,13 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `Line.Fielded` {
+        +at: String
+        +fielded: DndEncounter.Fielded
+    }
+    class `Line.LeftOut` {
+        +monster: ContentId
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -407,6 +426,9 @@ classDiagram
     class `MonsterTrait.ImmuneToCondition` {
         <<data>>
         +condition: Condition
+    }
+    class `MonsterTrait.ImmuneToExhaustion` {
+        <<data object>>
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -498,6 +520,18 @@ classDiagram
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
     }
+    class `PrintedRead` {
+        +printed: Monster.Printed
+        +rampage: ReadRampage?
+    }
+    class `RampageActivation` {
+        +makes: String
+        +pool: Pool
+    }
+    class `ReadRampage` {
+        +makes: String
+        +uses: Monster.Action.Uses.PerDay
+    }
     class `Resolved` {
         <<sealed interface>>
     }
@@ -538,7 +572,13 @@ classDiagram
     class `Shapes.StartingIn` {
         +reach(printedFor: List#lt;String#gt;) Boolean
     }
+    class `Spared` {
+        +exhaustionImmune: Boolean
+        +peoples: Set#lt;String#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `SpeciesEntry` {
+        +creatureType: CreatureType
         +id: ContentId
         +name: String
         +questions: List#lt;OriginQuestion#gt;
@@ -630,6 +670,7 @@ classDiagram
     }
     class `SubclassEntry` {
         +characterClass: ContentId
+        +edition2014: Boolean
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
         +name: String
@@ -667,13 +708,15 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
-        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
+        +creatureTypes: Map#lt;String, CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizeOf: Map#lt;String, Size#gt;
         +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
         +spellSchools: List#lt;String#gt;
+        +unplayedSizes: Set#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
@@ -687,6 +730,7 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DiseaseEntry`
     `DndEntry` <|.. `DungeonFeatureEntry`
     `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
@@ -731,6 +775,8 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `Line` <|.. `Line.Fielded`
+    `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`
@@ -738,6 +784,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
@@ -789,6 +836,7 @@ classDiagram
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
+    `PrintedRead` --> `ReadRampage` : rampage
     `Resolved.Effects` --> `Leaf` : leaves
     `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions

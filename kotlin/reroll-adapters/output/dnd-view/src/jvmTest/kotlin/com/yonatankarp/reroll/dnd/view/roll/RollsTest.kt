@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.roll
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
@@ -28,7 +29,8 @@ private const val D20 = 20
 
 private fun face(value: Int) = requireNotNull(D20Face.parse(value))
 
-private fun rolled(event: DndEvent) = THE_VIEW.roll(event, THE_ROADSIDE)
+// Whose roll it is to throw on the table is ThrownTest's; here each is the journal's row alone.
+private fun rolled(event: DndEvent) = THE_VIEW.roll(event, THE_ROADSIDE)?.copy(mine = false)
 
 class RollsTest {
     @Test
@@ -40,6 +42,32 @@ class RollsTest {
         val actual = rolled(
             DndEvent.RollReported(ActorId.PLAYER, face(11), 14, Against.Check(Dc.of(12), Against.Check.Made.WithSkill(Skill.Perception))),
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check made with a tool is named for the tool and the skill beside it`() {
+        // Given
+        val expected = Roll(HOLLIS, "Thieves' Tools (Sleight of Hand) check", "11 + 4 = 15 vs DC 15", Roll.Outcome.Success, Roll.Kept(D20, 11))
+
+        // When
+        val made = Against.Check.Made.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)
+        val actual = rolled(DndEvent.RollReported(ActorId.PLAYER, face(11), 15, Against.Check(Dc.of(15), made)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check made with a tool alone is named for the tool`() {
+        // Given
+        val expected = Roll(HOLLIS, "Thieves' Tools check", "6 + 2 = 8 vs DC 10", Roll.Outcome.Failure, Roll.Kept(D20, 6))
+
+        // When
+        val made = Against.Check.Made.WithTool(srdItem("thieves-tools"), null)
+        val actual = rolled(DndEvent.RollReported(ActorId.PLAYER, face(6), 8, Against.Check(Dc.of(10), made)))
 
         // Then
         assertEquals(expected, actual)

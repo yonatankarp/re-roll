@@ -229,12 +229,27 @@ sealed interface DndEvent : SystemEvent {
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /**
-     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp]
-     * and takes away its Temporary Hit Points, its Death Saving Throws and a level of Exhaustion.
+     * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp],
+     * unless a disease has it [keepHp], and takes away its Temporary Hit Points, its Death Saving Throws and a level of
+     * Exhaustion, unless a disease has it [keepExhaustion].
      */
-    data class Rested(override val actor: ActorId, val rest: Rest, val maxHp: Int, val spent: Actor.Spent) : ToActor {
+    data class Rested(
+        override val actor: ActorId,
+        val rest: Rest,
+        val maxHp: Int,
+        val spent: Actor.Spent,
+        val keepHp: Boolean = false,
+        val keepExhaustion: Boolean = false,
+    ) : ToActor {
         init {
             require(maxHp >= 1) { "A creature has 1 or more Hit Points at most, not $maxHp" }
+        }
+    }
+
+    /** [hours] passed outside a fight, as the party went on to another scene: what lingers runs down by them. */
+    data class TimePassed(val hours: Int) : DndEvent {
+        init {
+            require(hours >= 1) { "Time passes an hour or more, not $hours" }
         }
     }
 
@@ -320,6 +335,18 @@ sealed interface DndEvent : SystemEvent {
     /** The story granted the [actor] the character [option], as a supernatural gift. */
     data class OptionGranted(override val actor: ActorId, val option: ContentId) : ToActor
 
+    /** The [actor] could not even try a check made with [tool], as it carries no such tool. */
+    data class ToolMissing(override val actor: ActorId, val tool: ContentId) : ToActor
+
+    /** The [actor] caught a disease, as [infection] has it. */
+    data class DiseaseCaught(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** A disease the [actor] has came a Long Rest nearer to its symptoms, or was fought, and is now as [infection] has it. */
+    data class DiseaseChanged(override val actor: ActorId, val infection: Actor.Infection) : ToActor
+
+    /** The [actor] is cured of [disease], and what its symptoms left on it ends. */
+    data class DiseaseCured(override val actor: ActorId, val disease: ContentId) : ToActor
+
     /** The [actor] spent its Heroic Inspiration. */
     data class InspirationSpent(override val actor: ActorId) : ToActor
 
@@ -327,7 +354,8 @@ sealed interface DndEvent : SystemEvent {
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
      * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for
      * how it may end, [loot] what the party finds if it wins, and [picture] the picture its map is cropped from, which
-     * hides from the party what it has not seen (null: nothing is hidden).
+     * hides from the party what it has not seen (null: nothing is hidden), and [plan] what the encounter said of how
+     * it goes on.
      */
     class CombatStarted(
         val encounter: Encounter.Id,
@@ -340,6 +368,7 @@ sealed interface DndEvent : SystemEvent {
         /** The share of damage the party takes in this fight, as it was weighed at the start: null for the difficulty's. */
         val partyShare: PartyShare?,
         val picture: Picture? = null,
+        val plan: FightPlan = FightPlan.NONE,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
@@ -352,15 +381,16 @@ sealed interface DndEvent : SystemEvent {
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
-            other.picture == picture
+            other.picture == picture && other.plan == plan
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
+            plan,
         ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
             "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "partyShare=$partyShare, picture=$picture)"
+            "partyShare=$partyShare, picture=$picture, plan=$plan)"
     }
 
     /** The party saw the [cells] of [picture]'s grid for the first time. */
@@ -414,6 +444,21 @@ sealed interface DndEvent : SystemEvent {
     data object CombatEnded : DndEvent
 
     /**
+     * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]
+     * (none where the map had no room), and last in the order.
+     */
+    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>) : DndEvent
+
+    /**
+     * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of
+     * the order, the turn staying with whoever has it.
+     */
+    data class LeftFight(val actor: ActorId, val way: Way) : DndEvent {
+        /** How a monster gives up a fight. */
+        enum class Way { Fled, Surrendered }
+    }
+
+    /**
      * The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round, and that
      * creature has its whole turn to spend. What runs out with it is logged after it ([EffectRanOut], [EffectNarrowed]).
      */
@@ -451,6 +496,9 @@ sealed interface DndEvent : SystemEvent {
 
                     /** A plain check of [ability]. */
                     data class OfAbility(val ability: Ability) : Made
+
+                    /** A check made with [tool], beside [skill] where it names one. */
+                    data class WithTool(val tool: ContentId, val skill: Skill?) : Made
 
                     /** A check with [skill] to escape a grapple. */
                     data class ToEscape(val skill: Skill) : Made

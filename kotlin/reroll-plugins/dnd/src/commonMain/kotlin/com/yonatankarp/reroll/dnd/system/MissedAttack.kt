@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -9,7 +11,8 @@ import com.yonatankarp.reroll.kernel.system.Refusal
 /**
  * A missed attack, and whether [attacker] spends its Heroic Inspiration to roll again its attack with [action] at
  * [target] that missed, a levelled spell's with the [slot] it was cast with, one that [leapt] to it from the creatures
- * it struck before.
+ * it struck before, of the damage [type] picked for it, an [opportunity] attack the Opportunity Attack [target]
+ * provoked from [provokedFrom].
  */
 data class MissedAttack(
     val attacker: ActorId,
@@ -18,6 +21,9 @@ data class MissedAttack(
     val withoutModifier: Boolean = false,
     val slot: Spell.Level? = null,
     val leapt: List<ActorId> = emptyList(),
+    val type: DamageType? = null,
+    val opportunity: Boolean = false,
+    val provokedFrom: Square? = null,
 ) : DndResume {
     /** Rerolling first, then keeping the miss. */
     val offered: List<Offering<Answer>> get() = listOf(Offering(Answer.Reroll, REROLL), Offering(Answer.Keep, KEEP))
@@ -26,7 +32,7 @@ data class MissedAttack(
 
     override fun answered(answer: Option.Id): DndFrame =
         when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not an answer to a reroll: $answer")) {
-            Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot, leapt)
+            Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot, leapt, type, opportunity, provokedFrom)
             Answer.Keep -> DndFrame.KeepTheMiss(attacker, target)
         }
 

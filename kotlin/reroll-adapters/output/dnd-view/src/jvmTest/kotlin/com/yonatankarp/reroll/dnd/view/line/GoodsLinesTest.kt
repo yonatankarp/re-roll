@@ -11,11 +11,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-// What the player is told of treasure, gold, trades and gear.
+// What the player is told of treasure, gold, trades and gear, and of a tool it lacks.
 
 private val POTION = srdItem("potion-of-healing")
 private val SCALE_MAIL = srdItem("scale-mail")
 private val SHORTBOW = srdItem("shortbow")
+private val THIEVES_TOOLS = srdItem("thieves-tools")
 private val A_MERCHANT = Merchant.of("peddler")
 
 class GoodsLinesTest {
@@ -78,6 +79,19 @@ class GoodsLinesTest {
 
         // When
         val actual = told(used, HOLLIS_CHOSEN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check not tried for want of a tool is told by the tool's name`() {
+        // Given
+        val missing = DndEvent.ToolMissing(ActorId.PLAYER, THIEVES_TOOLS)
+        val expected = "Hollis Brand has no Thieves' Tools to do it with."
+
+        // When
+        val actual = told(missing, HOLLIS_CHOSEN)
 
         // Then
         assertEquals(expected, actual)

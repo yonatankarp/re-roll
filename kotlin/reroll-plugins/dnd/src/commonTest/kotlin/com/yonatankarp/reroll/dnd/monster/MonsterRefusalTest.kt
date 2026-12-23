@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import kotlin.test.Test
@@ -13,7 +14,7 @@ class MonsterRefusalTest {
             12, hp, abilityScores(), 2, multiattack, emptyList(), null, initiative = 0, speed = 30,
             damageResponse = DamageResponse.None, advantageDamage = null,
             bonusTactics = emptySet(),
-            creatureType = Monster.CreatureType.Humanoid,
+            creatureType = CreatureType.Humanoid,
         )
 
     @Test

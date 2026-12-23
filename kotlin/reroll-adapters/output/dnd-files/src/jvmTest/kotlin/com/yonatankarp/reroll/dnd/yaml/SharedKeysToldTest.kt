@@ -89,15 +89,16 @@ class SharedKeysToldTest {
         val rows = keys(
             "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
             "afflicted", "dead", "dust", "bloodied", "swimmers", "downed", "reach", "notGrappledByUser", "inOwnSpace",
-            "notSelf",
         )
         val expected = rows.toldAt("activation.targeting")
 
         // When
         val actual = rows.eachRead { key ->
-            // A creature type is checked wherever it is written, so that key names one.
+            // A creature type is checked wherever it is written, so that key names one; a spell attack limited to it
+            // is read as far as the spell, so it spends its slot, as a levelled spell does.
             val value = if (key == "creatureTypes") "[undead]" else "true"
-            toldOfASpellCast("cost: [action], targeting: { creatures: 1, range: 120, side: enemy, $key: $value }, $A_SPELL_ATTACK")
+            val cost = if (key == "creatureTypes") "[action, slot]" else "[action]"
+            toldOfASpellCast("cost: $cost, targeting: { creatures: 1, range: 120, side: enemy, $key: $value }, $A_SPELL_ATTACK")
         }
 
         // Then

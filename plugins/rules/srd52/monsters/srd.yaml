@@ -70,6 +70,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -270,6 +271,8 @@
               type: thunder
           onHit: []
           onMiss: []
+    # shortcut: in-own-space: Whirlwind takes only a creature in the elemental's own space (inOwnSpace), not any
+    # creature within 5 feet; read, not played yet, so the action is left out (weaker).
     - name: Whirlwind
       recharge: 4
       activation:
@@ -281,6 +284,7 @@
           range: 5
           side: enemy
           maxSize: medium
+          inOwnSpace: true
         resolution:
           kind: save
           ability: str
@@ -537,6 +541,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -625,6 +630,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -1411,6 +1417,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -1753,6 +1760,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 16
               duration:
                 minutes: 1
               repeatSave: false
@@ -5060,6 +5068,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -5125,6 +5134,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -5482,6 +5492,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -5768,6 +5779,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -7145,6 +7157,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -11072,6 +11085,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 15
               maxSize: medium
               duration:
                 minutes: 1
@@ -11204,6 +11218,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
   text: |-
     Large Fiend (Demon), Chaotic Evil
     AC 17 Initiative +6
@@ -11413,9 +11428,20 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage (a Rend after damaging an already Bloodied creature and a half-Speed
-    # move) is left out (weaker): no field sets it off by damage, and a Rend at any Bloodied creature after the
-    # action would play when the action missed or only now Bloodied its target (stronger).
+    - name: Rampage
+      perDay: 1
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:rampage
+        trigger:
+          afterDamage: alreadyBloodied
+        targeting:
+          self: true
+        resolution:
+          kind: rampage
+          move: halfSpeed
+          makes: Rend
   passives: []
   text: |-
     Medium Fiend, Chaotic Evil
@@ -13391,6 +13417,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -13457,6 +13484,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: medium
               duration:
                 minutes: 1
@@ -15530,6 +15558,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               duration:
                 minutes: 1
               repeatSave: false
@@ -15941,6 +15970,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 20
               duration:
                 minutes: 1
               repeatSave: false
@@ -16560,6 +16590,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
     - name: Counterspell
       activation:
         cost:
@@ -17460,6 +17491,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -18495,6 +18527,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -20160,6 +20193,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -21360,6 +21394,7 @@
           effects:
             - kind: dispel
               maxLevel: 3
+              check: true
     - name: Lesser Restoration
       perDay: 3
       activation:
@@ -21554,6 +21589,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 19
               maxSize: large
               duration:
                 minutes: 1
@@ -22877,6 +22913,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 17
               maxSize: large
               duration:
                 minutes: 1
@@ -23038,6 +23075,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 19
               maxSize: huge
               duration:
                 minutes: 1
@@ -23392,6 +23430,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -23889,6 +23928,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               casterIncapacitated: true
@@ -26958,6 +26998,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 20
               duration:
                 minutes: 1
               repeatSave: false
@@ -28013,6 +28054,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -28142,6 +28184,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               maxSize: large
               duration:
                 minutes: 1
@@ -28848,6 +28891,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -32157,6 +32201,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               duration:
                 minutes: 1
               repeatSave: false
@@ -32274,6 +32319,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -33180,6 +33226,7 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 14
               duration:
                 minutes: 1
               repeatSave: false
@@ -33244,6 +33291,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 11
               maxSize: medium
               duration:
                 minutes: 1
@@ -33307,6 +33355,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 15
               maxSize: large
               duration:
                 minutes: 1
@@ -33618,6 +33667,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 11
               maxSize: medium
               duration:
                 minutes: 1
@@ -33738,9 +33788,20 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: rampage: Rampage (a Bite after damaging an already Bloodied creature and a half-Speed
-    # move) is left out (weaker): no field sets it off by damage, and a Bite at any Bloodied creature after the
-    # action would play when the action missed or only now Bloodied its target (stronger).
+    - name: Rampage
+      perDay: 1
+      activation:
+        cost:
+          - bonusAction
+          - resource: day:rampage
+        trigger:
+          afterDamage: alreadyBloodied
+        targeting:
+          self: true
+        resolution:
+          kind: rampage
+          move: halfSpeed
+          makes: Bite
   passives: []
   text: |-
     Large Beast, Unaligned
@@ -33859,6 +33920,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: medium
               duration:
                 minutes: 1
@@ -34061,6 +34123,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 13
               maxSize: large
               duration:
                 minutes: 1
@@ -34379,6 +34442,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 12
               maxSize: medium
               duration:
                 minutes: 1
@@ -37066,6 +37130,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              escapeDc: 17
               maxSize: large
               duration:
                 minutes: 1

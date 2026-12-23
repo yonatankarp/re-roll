@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -78,9 +79,14 @@ data class Played(val events: List<Occurrence<DndEvent>>, val state: DndState, v
 
 /**
  * [first] run in this state by [rules] on dice showing [faces] in turn, then every frame it gives, depth first, until
- * nothing is left to run or a decision is asked.
+ * nothing is left to run or a decision is asked that [answering] gives no answer to.
  */
-fun DndState.played(first: DndFrame, vararg faces: Int, rules: DndSystem = ARENA_RULES): Played {
+fun DndState.played(
+    first: DndFrame,
+    vararg faces: Int,
+    rules: DndSystem = ARENA_RULES,
+    answering: (Decision<DndFrame, DndResume>, DndState) -> Option.Id? = { _, _ -> null },
+): Played {
     val dice = ScriptedDice(faces.toList())
     val events = mutableListOf<Occurrence<DndEvent>>()
     var state = this
@@ -94,7 +100,7 @@ fun DndState.played(first: DndFrame, vararg faces: Int, rules: DndSystem = ARENA
         val frames = result.next.map {
             when (it) {
                 is Next.Run -> it.frame
-                is Next.Ask -> return Played(events, state, it.decision.resume)
+                is Next.Ask -> it.decision.let { asked -> answering(asked, state)?.let(asked::answered) ?: return Played(events, state, asked.resume) }
             }
         }
         frames.asReversed().forEach(stack::addFirst)

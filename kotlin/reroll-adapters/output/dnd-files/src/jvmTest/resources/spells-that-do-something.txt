@@ -77,7 +77,7 @@ dominate-person: true
 eldritch-blast: true
 entangle: true
 fabricate: true
-feather-fall: false
+feather-fall: true
 finger-of-death: true
 flame-blade: true
 fly: true
@@ -87,7 +87,6 @@ goodberry: true
 heat-metal: true
 hideous-laughter: true
 hypnotic-pattern: true
-imprisonment: true
 irresistible-dance: true
 lesser-restoration: true
 locate-creature: true

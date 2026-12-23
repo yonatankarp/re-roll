@@ -13,22 +13,32 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
-        +creatureType: Monster.CreatureType?
+        +creatureType: CreatureType?
         +damageResponse: DamageResponse
         +immuneTo(condition: Condition) Boolean
+        +immuneToExhaustion: Boolean
         +initiative: Int
+        +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
+        +size: Size?
         +speed: Int
+        +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
     }
     class `Monster.Action` {
         +attack: Attack
+        +grapple: Monster.Action.Grapple?
         +name: String
         +sparesItsGrappled: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Grapple` {
+        <<data>>
+        +escape: Dc
+        +largest: Size?
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -46,23 +56,12 @@ classDiagram
         +most: Int
         +pool: Pool
     }
-    class `Monster.CreatureType` {
+    class `Monster.Movement` {
         <<enum>>
-        Aberration
-        Beast
-        Celestial
-        Construct
-        Dragon
-        Elemental
-        Fey
-        Fiend
-        Giant
-        Humanoid
-        Monstrosity
-        Ooze
-        Plant
-        Undead
-        +studiedWith: Skill
+        Fly
+        Swim
+        Climb
+        Burrow
     }
     class `Monster.Printed` {
         <<sealed interface>>
@@ -72,12 +71,20 @@ classDiagram
         +attackWithTheAction: Boolean
         +name: String
     }
+    class `Rampage` {
+        <<data>>
+        +attack: Int
+        +uses: Monster.Action.Uses.PerDay
+    }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
-    `Monster` *-- `Monster.CreatureType` : creatureType
+    `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` --> `Rampage` : rampage
+    `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

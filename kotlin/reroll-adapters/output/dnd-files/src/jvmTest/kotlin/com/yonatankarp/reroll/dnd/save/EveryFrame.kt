@@ -30,6 +30,7 @@ import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.dnd.damage.DamageType
 
 // One of every step the D&D rules run themselves: it says nothing a run could play, only what a save can hold.
 
@@ -135,6 +136,25 @@ private val LEAPING_FRAMES: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, leapt = listOf(THE_ROGUE)),
 )
 
+/** A spell attack's steps of the damage type its caster picked, since the first golden save. */
+private val TYPED_FRAMES: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Fire),
+    DndFrame.ApplyHit(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, false, Edge.None, slot = FIRST_LEVEL, type = DamageType.Fire),
+    DndFrame.Leap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, listOf(THE_ROGUE), DamageType.Fire),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Fire),
+    DndFrame.ApplyMiss(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.Fire),
+)
+
+/**
+ * An Opportunity Attack at a player provoked from its square, and one at a player with no square, since #331 and #334;
+ * then the player's reroll of one, since slice A's fix.
+ */
+private val OPPORTUNITY_ATTACKS: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true, provokedFrom = Square(3, 6)),
+    DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -149,6 +169,6 @@ val EVERY_FRAME: List<DndFrame> =
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
-        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS
 
 

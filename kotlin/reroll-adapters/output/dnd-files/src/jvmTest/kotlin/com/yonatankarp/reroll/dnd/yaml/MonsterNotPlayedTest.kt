@@ -8,43 +8,6 @@ import kotlin.test.assertEquals
 // place, and the stat block plays without it; it names no other content.
 class MonsterNotPlayedTest {
     @Test
-    fun `a tiny stat block is told by its size and still plays`() {
-        // Given
-        val expected = listOf(NotPlayedYet("size", "tiny")) to 1
-
-        // When
-        val read = aMonsterWith("size: tiny, actions: [$A_CLAW]")
-        val actual = read.notPlayed to read.monster.actions.size
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a small medium or large stat block tells nothing of its size`() {
-        // Given
-        val expected = listOf(emptyList<NotPlayedYet>(), emptyList(), emptyList())
-
-        // When
-        val actual = listOf("small", "medium", "large").map { aMonsterWith("size: $it").notPlayed }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `each speed besides walking is told at its place`() {
-        // Given
-        val expected = listOf(NotPlayedYet("speeds.fly", "fly"), NotPlayedYet("speeds.swim", "swim"))
-
-        // When
-        val actual = aMonsterWith("speeds: { walk: 30, fly: 60, swim: 20 }").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `features are told and saving throws are not`() {
         // Given
         val expected = listOf(NotPlayedYet("features", "features"))

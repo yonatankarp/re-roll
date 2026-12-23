@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.WARLOCK
+import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -44,8 +45,8 @@ class ShippedSpellListsTest {
     fun `the spells of a list the rules cast are those they play`() {
         // Given
         val expected = listOf(
-            "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/eldritch-blast", "srd52:spell/hex",
-            "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/poison-spray",
+            "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/circle-of-death", "srd52:spell/eldritch-blast", "srd52:spell/hex",
+            "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/hold-person", "srd52:spell/poison-spray",
         )
 
         // When
@@ -55,6 +56,19 @@ class ShippedSpellListsTest {
                 is StorySpell -> null
             }
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `Feather Fall slows a fall, yet with its falling trigger told it is never cast, so its spell entry doesn't act`() {
+        // Given
+        val expected = story("srd52:spell/feather-fall", 1, acts = false)
+        val wizard = requireNotNull(goblinAmbushRulebook.characterClass(WIZARD.id))
+
+        // When
+        val actual = wizard.spellList.single { it.id == expected.id }
 
         // Then
         assertEquals(expected, actual)

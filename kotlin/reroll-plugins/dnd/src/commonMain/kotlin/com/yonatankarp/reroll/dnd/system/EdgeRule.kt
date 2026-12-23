@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * otherwise.
  */
 internal enum class EdgeRule(val gives: Edge) {
-    /** Help opened the target to the next attack. */
+    /** Help, given by another than the attacker, or a spell opened the target to the next attack. */
     Opened(Edge.Advantage) {
-        override fun exact(roll: Roll): Boolean = roll.target.nextAttackHas(Modifier.OpenToTheNextAttack)
+        override fun exact(roll: Roll): Boolean = roll.target.openingsFor(roll.attacker.id).isNotEmpty()
     },
 
     /** An effect gives the attacker's next attack Advantage, as Vex does. */
@@ -89,6 +89,19 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun exact(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.beside
 
         override fun estimate(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.likelyBeside
+    },
+
+    /** The attacker's weapon is Heavy, and its Strength (melee) or Dexterity (ranged) score is under 13. */
+    TooHeavy(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean {
+            val abilities = roll.attacker.build?.abilities ?: return false
+            val weapon = when (val id = roll.action.id) {
+                is KnownAction.Id.Wielded -> roll.rulebook.weapon(id.weapon)
+                is KnownAction.Id.Thrown -> roll.rulebook.weapon(id.weapon)
+                is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
+            }
+            return weapon?.tooHeavyFor(abilities) == true
+        }
     },
 
     /** The attacker is Grappled, and not by the target. */

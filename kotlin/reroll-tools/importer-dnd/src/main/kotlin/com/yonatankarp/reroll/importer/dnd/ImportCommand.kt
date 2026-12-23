@@ -10,6 +10,6 @@ enum class ImportCommand(val word: String, val arguments: String) {
     Approve("approve", "--plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]"),
     Glossary("glossary", ""),
     World("world", ""),
-    Eval("eval", "[--allow-remote]"),
+    Eval("eval", "[--input <file>] [--output <folder>] [--sample <n> | --all] [--requires <id>] [--server <url> [--allow-remote]]"),
     Webp("webp", ""),
 }

@@ -25,7 +25,7 @@ private const val CHROMATIC_ORB_KEY = "spell:srd52:spell/chromatic-orb"
 private val CONSUMED = Spell.Material(Coins.of(30_000), Coins.of(30_000))
 private val KEPT = Spell.Material(Coins.of(5_000))
 
-private fun Spell.withMaterial(material: Spell.Material) = Spell(id, level, range, resolves, castingTime, concentration, seen, material)
+private fun Spell.withMaterial(material: Spell.Material) = Spell(id, level, range, resolves, castingTime, concentration, creatureTypes, seen, material)
 
 private val CURING_DIAMOND = CURE_WOUNDS.withMaterial(CONSUMED)
 private val CURING_KEPT = CURE_WOUNDS.withMaterial(KEPT)
@@ -184,7 +184,7 @@ class MaterialComponentTest {
         val weapons = cleric.knownActions(JUDGE_RULEBOOK).filterNot { it.id.isSpell }
 
         // When
-        val actual = weapons.isNotEmpty() && weapons.all { fight.hasMaterialFor(cleric, it) }
+        val actual = weapons.isNotEmpty() && weapons.all { fight.hasMaterialFor(cleric, it, JUDGE_RULEBOOK) }
 
         // Then
         assertEquals(true, actual)
@@ -197,7 +197,7 @@ class MaterialComponentTest {
         val goblin = fight.actors.getValue(GOBLIN)
 
         // When
-        val actual = fight.hasMaterialFor(goblin, CURING_DIAMOND) to goblin.materialSpent(CURING_DIAMOND)
+        val actual = fight.hasMaterialFor(goblin, CURING_DIAMOND, JUDGE_RULEBOOK) to goblin.materialSpent(CURING_DIAMOND, JUDGE_RULEBOOK)
 
         // Then
         assertEquals(true to emptyList(), actual)

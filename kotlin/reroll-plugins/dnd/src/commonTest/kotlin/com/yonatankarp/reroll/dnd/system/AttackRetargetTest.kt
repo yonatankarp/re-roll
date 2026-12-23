@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
@@ -16,7 +17,7 @@ import kotlin.test.assertEquals
 
 // An attack whose target is already down goes, on the attacker's own turn, to the first foe in the Initiative order
 // its action reaches: within the action's reach or range, not behind Total Cover, and not one it spares. With none, or
-// off the attacker's turn or once its Reaction is spent (an Opportunity Attack), the attack is lost. The goblin
+// for an Opportunity Attack, on the attacker's turn or off it, or any other attack off its turn, the attack is lost. The goblin
 // warrior on 5,4 with its Scimitar (5 feet) and its Shortbow (80 feet, 320 long), the downed player beside it on 5,5,
 // the goblin's turn unless the test says otherwise.
 
@@ -165,7 +166,7 @@ class AttackRetargetTest {
     }
 
     @Test
-    fun `off the goblin's turn an attack at the downed player is lost, as an opportunity attack goes only to the creature that provoked it`() {
+    fun `off the goblin's turn an attack at the downed player is lost`() {
         // Given: the ally beside the goblin, its turn
         val fight = theGoblinBesideTheDownedPlayer(anAlly() to Square(5, 3)).onTurnOf(ALLY)
 
@@ -174,6 +175,34 @@ class AttackRetargetTest {
 
         // Then
         assertEquals(NOTHING, actual)
+    }
+
+    @Test
+    fun `on the goblin's own turn its opportunity attack at the downed player is lost, as it goes only to the creature that provoked it`() {
+        // Given: the ally beside the goblin
+        val fight = theGoblinBesideTheDownedPlayer(anAlly() to Square(5, 3))
+
+        // When
+        val actual = ARENA_RULES.runFrame(
+            DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5)), fight, ScriptedDice(listOf(15)),
+        ).events
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `on the goblin's own turn with its reaction spent its attack at the downed player still goes to the ally in reach`() {
+        // Given: the goblin's Reaction spent earlier in its turn, the ally beside it
+        val spent = aGoblin().copy(budget = Actor.Budget(action = true, bonusAction = true, reaction = false))
+        val fight = anArena(spent to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), anAlly() to Square(5, 3))
+        val expected = ALLY
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15).target()
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

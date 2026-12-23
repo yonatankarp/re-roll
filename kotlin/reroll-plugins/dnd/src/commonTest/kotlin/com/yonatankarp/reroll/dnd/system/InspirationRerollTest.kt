@@ -118,6 +118,22 @@ class InspirationRerollTest {
     }
 
     @Test
+    fun `the reroll of an opportunity attack is still the opportunity attack, provoked from the same square`() {
+        // Given: the goblin's turn, the fighter's Opportunity Attack at it as it sets out from 5,4
+        val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4)).onTurnOf(GOBLIN)
+        val missed = ARENA_RULES.runFrame(
+            DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), fight, ScriptedDice(listOf(2)),
+        )
+        val expected = DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4))
+
+        // When
+        val actual = missed.asked().answered(REROLL.id)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an inspired player who hits is asked nothing, and the hit is dealt`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
