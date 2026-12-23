@@ -3,16 +3,12 @@ package com.yonatankarp.reroll.dnd.action
 import com.yonatankarp.reroll.dnd.damage.Damage
 
 /**
- * An attack roll: its bonus to hit, the damage a hit deals, each part with its type, and how far it reaches. A stat
- * block prints all three; a character's comes from its weapon or spell. Unless it [canCrit], it never lands a Critical
+ * An attack roll: its bonus to hit, the damage a hit deals, each part with its type (none only for a stat block's
+ * attack whose hit grapples in place of damage), and how far it reaches. A stat block prints all three; a character's comes from its weapon or spell. Unless it [canCrit], it never lands a Critical
  * Hit, as a stat block's automatic hit played as a roll.
  */
 class Attack(val bonus: Int, damage: List<Damage>, val range: Range, val canCrit: Boolean = true) {
     val damage: List<Damage> = damage.toList()
-
-    init {
-        require(this.damage.isNotEmpty()) { "An attack deals at least one kind of damage" }
-    }
 
     /** The same attack dealing [damage] in place of its own. */
     fun dealing(damage: List<Damage>): Attack = Attack(bonus, damage, range, canCrit)

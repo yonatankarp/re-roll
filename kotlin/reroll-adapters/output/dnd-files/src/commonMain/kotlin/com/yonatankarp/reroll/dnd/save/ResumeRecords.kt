@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -11,11 +12,12 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
-import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -52,7 +54,7 @@ internal class ResumeRecords(
             "step" to frames.choosingGear(resume.step),
             "changes" to objects(resume.changes) { it.stored },
         )
-        is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored)
+        is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored, "start" to resume.start.stored)
         is ChooseCharacter -> kinded(
             "chooseCharacter",
             "pregens" to texts(resume.pregens.map { it.id }),
@@ -137,6 +139,8 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "opportunity" to resume.opportunity.takeIf { it }?.stored,
             "provokedFrom" to resume.provokedFrom?.stored,
+            "kept" to resume.kept?.value?.stored,
+            "added" to resume.added.takeIf { it != 0 }?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -153,6 +157,15 @@ internal class ResumeRecords(
             "slot" to resume.slot?.stored,
             "leapt" to texts(resume.leapt.map(ActorId::value)),
             "type" to resume.type?.name?.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
+        is ChooseRetarget -> kinded(
+            "chooseRetarget",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "type" to resume.type?.name?.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
         is InitiativeSwap -> kinded(
@@ -172,7 +185,7 @@ internal class ResumeRecords(
             )
         },
         "shortRestChoice" to { fields ->
-            ShortRestChoice(fields.valueOrNull("die") { named(CharacterClass.HitDie.entries, it) }, fields.truth("gear"))
+            ShortRestChoice(fields.valueOrNull("die") { named(CharacterClass.HitDie.entries, it) }, fields.truth("gear"), fields.restStart())
         },
         "chooseCharacter" to { fields ->
             ChooseCharacter(
@@ -253,6 +266,8 @@ internal class ResumeRecords(
                 fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false,
                 fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of),
+                fields.wholeOrNull("added") ?: 0,
             )
         },
         "chooseOrbType" to { fields ->
@@ -271,6 +286,16 @@ internal class ResumeRecords(
                 fields.slot(),
                 fields.list("leapt", Item.value(::storedActorId)),
                 fields.damageType(),
+                fields.list("candidates", Item.value(::storedActorId)),
+            )
+        },
+        "chooseRetarget" to { fields ->
+            ChooseRetarget(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.damageType(),
+                fields.truth("withoutModifier"),
                 fields.list("candidates", Item.value(::storedActorId)),
             )
         },

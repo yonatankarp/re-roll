@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -15,7 +17,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal const val STAND_OFF_ROUNDS = 10
 
 /**
- * Whether the fight in [state] is over, and how. The player's character dead, or the whole party down with a foe
+ * Whether the fight in [state] is over, and how, once those kept until some creature is Bloodied have come in when it
+ * is ([arrivingOnceBloodied]), the fight looked at again after. The player's character dead, or the whole party down with a foe
  * standing or still to arrive, defeats the party; the adventure may carry on from the second as a lost fight if the player is alive. A
  * party with no foe standing but those giving up ([givingUp]) and none still to arrive, or that has felled as many of a line as its encounter
  * says win the fight ([wonEarly]), wins, each foe giving up leaving first, and finds the loot, then chooses what of it
@@ -23,11 +26,13 @@ internal const val STAND_OFF_ROUNDS = 10
  */
 internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val combat = state.combat ?: return SystemResult()
+    val arrived = state.arrivingOnceBloodied(rulebook)
+    if (arrived.isNotEmpty()) return SystemResult(arrived.map { Occurrence.Own(it) }, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
     val fighters = combat.order.map { state.actors.getValue(it) }
     val enemyUp = fighters.filter { it.side == Actor.Side.Enemy && !it.isDown }
     val partyStanding = fighters.any { it.side == Actor.Side.Party && !it.isDown }
     val playerDead = state.actors.getValue(ActorId.PLAYER).isDead
-    val toArrive = combat.plan.arrivals.isNotEmpty()
+    val toArrive = combat.plan.roundArrivals
     if (playerDead || (!partyStanding && (enemyUp.isNotEmpty() || toArrive))) {
         if (!playerDead && combat.options.defeatContinues) return SystemResult(state.ended(rulebook, Encounter.Outcome.Defeat))
         return SystemResult(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))
@@ -65,6 +70,12 @@ internal fun standOff(state: DndState, rulebook: Rulebook): List<Occurrence<DndE
     val withdraws = options.canFlee && !options.standOffWins
     return state.ended(rulebook, if (withdraws) Encounter.Outcome.Flee else Encounter.Outcome.Victory)
 }
+
+/**
+ * Whether some monster is still to arrive in a round: one kept until a creature is Bloodied may never come, as that
+ * creature may leave the fight or fall unbloodied, so it holds no fight open.
+ */
+internal val FightPlan.roundArrivals: Boolean get() = arrivals.any { it.arrives is Arrives.Round }
 
 /** The fight in [state] ending as the party runs from it. */
 internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
@@ -12,12 +13,12 @@ private const val BOSS = "monster: 'srd52:monster/goblin-boss'"
 private val GOBLIN_BOSS = requireNotNull(ContentId.parse("srd52:monster/goblin-boss"))
 
 // A monster an encounter fields may arrive in a later round, flee or surrender once its break is met, and win the
-// fight early by falling, each as written on its line; one written to arrive or flee at no point given is left out.
+// fight early by falling, each as written on its line; one written to flee at no point given is left out.
 class EncounterPlansTest {
     @Test
     fun `a line reads the round it arrives in and how many of it falling wins the fight`() {
         // Given
-        val expected = listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 2, arrives = 3, endsFight = 1))
+        val expected = listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 2, arrives = Arrives.Round(3), endsFight = 1))
 
         // When
         val actual = fighting("{ id: e, monsters: [{ $WARRIORS, arrives: { round: 3 }, endsFight: { falls: 1 } }] }")
@@ -163,29 +164,24 @@ class EncounterPlansTest {
     }
 
     @Test
-    fun `a line that arrives later or flees unnumbered is told and left out of the fight`() {
+    fun `a line that flees unnumbered is told and left out of the fight`() {
         // Given
-        val expected = listOf(
-            "encounters.yaml 0.monsters.1.arrives: arrives later",
-            "encounters.yaml 0.monsters.2.flees: flees unnumbered",
-        )
+        val expected = listOf("encounters.yaml 0.monsters.1.flees: flees unnumbered")
 
         // When
-        val actual = fighting(
-            "{ id: e, monsters: [{ $BOSS }, { $WARRIORS, arrives: later }, { monster: 'srd52:monster/goblin-warrior', flees: unnumbered }] }",
-        ).toldNotPlayed()
+        val actual = fighting("{ id: e, monsters: [{ $BOSS }, { $WARRIORS, flees: unnumbered }] }").toldNotPlayed()
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a line left out for arriving later leaves only the lines written to fight`() {
+    fun `a line left out for fleeing unnumbered leaves only the lines written to fight`() {
         // Given
         val expected = listOf(DndEncounter.Fielded(GOBLIN_BOSS, 1))
 
         // When
-        val actual = fighting("{ id: e, monsters: [{ $BOSS }, { $WARRIORS, arrives: later }] }")
+        val actual = fighting("{ id: e, monsters: [{ $BOSS }, { $WARRIORS, flees: unnumbered }] }")
             .parts().encounters.map { it.seen().fielded }.single()
 
         // Then
@@ -235,13 +231,13 @@ class EncounterPlansTest {
             "0.monsters.0.flees: must be one of \"bloodied\", \"unnumbered\"",
             "0.monsters.0.surrenders: not written in any way allowed here",
             "0.monsters.1.flees.hp: must be at least 1",
-            "0.monsters.1.surrenders: must be \"bloodied\"",
+            "0.monsters.1.surrenders: must be one of \"bloodied\", \"unnumbered\"",
         )
 
         // When
         val actual = fighting(
             "{ id: e, monsters: [{ $WARRIORS, flees: frightened, surrenders: { hp: 3, falls: 'srd52:monster/goblin-boss' } }, " +
-                "{ $BOSS, flees: { hp: 0 }, surrenders: unnumbered }] }",
+                "{ $BOSS, flees: { hp: 0 }, surrenders: cornered }] }",
         ).told()
 
         // Then
@@ -264,14 +260,14 @@ class EncounterPlansTest {
     fun `a line breaking on the fall of a monster left out is told and left out, keeping the rest of the encounter`() {
         // Given
         val expected = listOf(
-            "encounters.yaml 0.monsters.0.arrives: arrives later",
+            "encounters.yaml 0.monsters.0.flees: flees unnumbered",
             "encounters.yaml 0.monsters.1: a break on a monster left out",
             "encounters.yaml 0.monsters.2: a break on a monster left out",
         ) to listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 1))
 
         // When
         val read = fighting(
-            "{ id: e, monsters: [{ $BOSS, arrives: later }, { $WARRIORS, flees: { falls: 'srd52:monster/goblin-boss' } }, " +
+            "{ id: e, monsters: [{ $BOSS, flees: unnumbered }, { $WARRIORS, flees: { falls: 'srd52:monster/goblin-boss' } }, " +
                 "{ monster: 'srd52:monster/bugbear-warrior', surrenders: { falls: 'srd52:monster/goblin-warrior', count: 2 } }, " +
                 "{ monster: 'srd52:monster/goblin-warrior' }] }",
         )

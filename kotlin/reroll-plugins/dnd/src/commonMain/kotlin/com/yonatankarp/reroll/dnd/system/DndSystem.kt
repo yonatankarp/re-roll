@@ -138,8 +138,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.Stay -> SystemResult()
         is DndFrame.ThrowWeapon -> weaponThrown(frame, state)
         is DndFrame.AttackRoll -> attackRolled(state, frame, rulebook, dice)
-        is DndFrame.Reroll -> rerolled(frame)
-        is DndFrame.KeepTheMiss -> missKept(frame, state)
+        is DndFrame.Reroll -> rerolled(frame, state, rulebook, dice)
+        is DndFrame.KeepTheMiss -> missKept(frame, state, rulebook)
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
         DndFrame.KeepPlace -> SystemResult()
@@ -164,12 +164,12 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.Buy -> bought(frame, state, rulebook)
         is DndFrame.Sell -> sold(frame, state, rulebook)
         DndFrame.LeaveShop -> SystemResult()
-        DndFrame.ShortRestStep -> shortRestStep(state, rulebook)
-        DndFrame.SpendHitDie -> hitDieSpent(state, rulebook, dice)
-        DndFrame.GearWhileResting ->
-            SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
-        DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, state, rulebook, dice))
+        is DndFrame.ShortRestStep -> shortRestStep(frame.start, state, rulebook)
+        is DndFrame.SpendHitDie -> hitDieSpent(frame.start, state, rulebook, dice)
+        is DndFrame.GearWhileResting ->
+            SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep(frame.start))))
+        is DndFrame.CompanionsSpend -> companionsSpent(frame.start, state, rulebook, dice)
+        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, frame.start, state, rulebook, dice))
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -192,8 +192,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
-        DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
-        DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
+        DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
+        DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
         is DndEffect.AwardXp -> state.xpAwarded(effect.amount)
         DndEffect.LevelUp -> state.levelledUp()
@@ -227,7 +227,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
      * hindered, and Initiative kept rather than swapped. An orb is cast of the type its target takes the most from
-     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. After a find it puts on what
+     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
+     * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -248,6 +249,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ChooseHindrance -> asked.offered.first().option.id
             is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
             is ChooseLeap -> asked.offered.first().option.id
+            is ChooseRetarget -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -270,7 +272,7 @@ class DndSystem(private val rulebook: Rulebook) :
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
         -> true
     }
 

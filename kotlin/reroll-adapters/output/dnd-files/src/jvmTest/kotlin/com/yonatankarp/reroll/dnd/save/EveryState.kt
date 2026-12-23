@@ -32,8 +32,10 @@ import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
@@ -47,7 +49,9 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -114,7 +118,8 @@ val A_DISEASE = Disease(
  * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
- * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured.
+ * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
+ * player's hit left on the cleric, until the end of the player's next turn.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -168,6 +173,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.ofDisease(A_DISEASE.id), ActorId.PLAYER, ActiveEffect.What.Has(Condition.Blinded),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.UntilCured,
+) + ActiveEffect(
+    ActiveEffect.Source.of("mastery:vex"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Vexed),
+    ActiveEffect.Lasts.UntilCastersNextTurnEnds,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -221,7 +229,7 @@ val THE_GOBLIN_WARRIOR = Actor(
 
 val THE_REARGUARD = Encounter.Id("rearguard")
 
-val THE_PICTURE = Picture(Picture.Id("maps/rearguard.png@70x70"), Square(2, 1))
+val THE_PICTURE = Picture.of("maps/rearguard.png", Picture.Crop(140, 70, 840, 630), 12, 9)
 
 val THE_GROUND = Terrain(
     GridSize(12, 9),
@@ -241,19 +249,47 @@ val THE_LOOT = DndEncounter.Loot(Coins.of(1500), listOf(srdItem("shortbow")))
 
 val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, defeatContinues = false)
 
-/** The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party. */
-val THE_FIGHT = Combat(
+/**
+ * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan],
+ * with the [objects] on its map.
+ */
+private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList()) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
     THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
-    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects,
 )
 
-/** A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient]. */
-private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList()) = DndState(
+/** A barricade on the rearguard's map, with all an object can be written with. */
+val A_BARRICADE = MapObject(
+    MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
+    setOf(DamageType.Thunder), 5, fills = true,
+)
+
+/** A crate on the rearguard's map, with nothing written of its defences. */
+val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
+
+/** The rearguard fight, as a fight under no plan. */
+val THE_FIGHT = theFight()
+
+/** Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied. */
+val THE_PLAN = FightPlan(
+    listOf(
+        FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
+        FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
+    ),
+    emptyMap(),
+    emptyList(),
+)
+
+/**
+ * A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient], in
+ * [fight].
+ */
+private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList(), fight: Combat = THE_FIGHT) = DndState(
     actors,
     Coins.of(12345),
     Difficulty.Hard,
-    THE_FIGHT,
+    fight,
     mapOf(Merchant.of("Elmar Barthen") to listOf(srdItem("dagger"), srdItem("dagger"))),
     sinceLongRest = 9,
     surprise = Actor.Side.Enemy,
@@ -263,7 +299,10 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 )
 
 /** A state holding something of every kind it keeps. */
-val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD))
+val EVERY_STATE = aStateOfEveryKind(
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD),
+    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0))),
+)
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

@@ -1,14 +1,18 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.save.record.Fields
@@ -70,10 +74,55 @@ internal fun Fields.terrain(): Terrain = Terrain(
     truthOrNull("sunlight") ?: false,
 )
 
-internal val Picture.stored: Stored.Record get() = fieldsOf("id" to id.toString().stored, "corner" to corner.stored)
+/** An object on a fight's map as it began the fight: what it is, with no Hit Points lost. */
+internal val MapObject.stored: Stored.Record get() = storedWith(hp = null)
 
-internal fun Fields.picture(): Picture =
-    Picture(value("id") { it.takeIf(String::isNotBlank)?.let(Picture::Id) }, record("corner") { it.square() })
+/** An object on a fight's map going on, with the Hit Points it has left. */
+internal val Combat.Thing.stored: Stored.Record get() = of.storedWith(hp)
+
+private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
+    "id" to id.value.stored,
+    "at" to squares(at),
+    "ac" to ac.stored,
+    "hp" to hp?.stored,
+    "maxHp" to maxHp.stored,
+    "immune" to texts(immune.map { it.name }),
+    "resists" to texts(resists.map { it.name }),
+    "vulnerable" to texts(vulnerable.map { it.name }),
+    "threshold" to threshold?.stored,
+    "fills" to fills.stored,
+)
+
+internal fun Fields.mapObject(): MapObject = MapObject(
+    value("id") { it.takeIf(String::isNotBlank)?.let(MapObject::Id) },
+    squares("at").toSet(),
+    whole("ac"),
+    whole("maxHp"),
+    damageTypes("immune"),
+    damageTypes("resists"),
+    damageTypes("vulnerable"),
+    wholeOrNull("threshold"),
+    truth("fills"),
+)
+
+internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))
+
+private fun Fields.damageTypes(key: String): Set<DamageType> = list(key, Item.value { named(DamageType.entries, it) }).toSet()
+
+internal val Picture.stored: Stored.Record
+    get() = fieldsOf(
+        "image" to image.stored,
+        "crop" to fieldsOf("x" to crop.x.stored, "y" to crop.y.stored, "width" to crop.width.stored, "height" to crop.height.stored),
+        "columns" to columns.stored,
+        "rows" to rows.stored,
+    )
+
+internal fun Fields.picture(): Picture = Picture.of(
+    text("image"),
+    record("crop") { Picture.Crop(it.whole("x"), it.whole("y"), it.whole("width"), it.whole("height")) },
+    whole("columns"),
+    whole("rows"),
+)
 
 internal val Encounter.Options.stored: Stored.Record
     get() = fieldsOf(
@@ -111,7 +160,7 @@ internal val FightPlan.stored: Stored.Record?
         fieldsOf(
             "arrivals" to objects(arrivals) {
                 fieldsOf(
-                    "round" to it.round.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
+                    "arrives" to it.arrives.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
                     "at" to it.at?.stored,
                 )
             },
@@ -125,12 +174,24 @@ internal val FightPlan.stored: Stored.Record?
 /** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
 internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
     list("arrivals", Item.record {
-        FightPlan.Arrival(it.whole("round"), it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
+        FightPlan.Arrival(it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
     }),
     list("breaks", Item.record {
         it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
     }).toMap(),
     list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
+)
+
+// An arrival in a round writes the round; one once a creature is Bloodied, that creature's monster.
+private val Arrives.stored: Stored.Record
+    get() = when (this) {
+        is Arrives.Round -> tagged("round", "round" to round.stored)
+        is Arrives.Bloodied -> tagged("bloodied", "monster" to monster.toString().stored)
+    }
+
+private val ARRIVES: Map<String, (Fields) -> Arrives> = mapOf(
+    "round" to { fields -> Arrives.Round(fields.whole("round")) },
+    "bloodied" to { fields -> Arrives.Bloodied(fields.value("monster", ContentId::parse)) },
 )
 
 // A break kept for a whole line writes so; one kept for each monster alone writes nothing of it.

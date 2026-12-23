@@ -70,7 +70,7 @@ internal fun startFight(
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture, planOf(fielded, setOut),
+        encounter.battlemap?.picture, planOf(fielded, setOut), encounter.battlemap?.objects.orEmpty(),
     )
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
@@ -83,8 +83,8 @@ private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val mons
 // What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut].
 private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
-        each.line.arrives?.let { round ->
-            FightPlan.Arrival(round, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
+        each.line.arrives?.let { arrives ->
+            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
         }
     },
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }

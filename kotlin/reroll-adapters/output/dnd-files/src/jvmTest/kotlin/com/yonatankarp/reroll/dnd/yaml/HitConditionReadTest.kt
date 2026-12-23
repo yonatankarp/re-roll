@@ -47,6 +47,10 @@ class HitConditionReadTest {
                 "{ kind: applyCondition, condition: unconscious, duration: { until: yourNextTurnEnd }, immuneWith: poisoned }" to
                     listOf(NotPlayedYet("activation.resolution.onHit.0.immuneWith", "immuneWith"))
                 ),
+            "ending with another condition it is told" to (
+                "{ kind: applyCondition, condition: unconscious, duration: { until: yourNextTurnEnd }, endsWith: poisoned }" to
+                    listOf(NotPlayedYet("activation.resolution.onHit.0.endsWith", "endsWith"))
+                ),
             "a grapple with its escape DC written is told at the escape DC" to (
                 "{ kind: applyCondition, condition: grappled, duration: { until: yourNextTurnEnd }, escapeDc: 13 }" to
                     listOf(NotPlayedYet("activation.resolution.onHit.0.escapeDc", "escapeDc"))

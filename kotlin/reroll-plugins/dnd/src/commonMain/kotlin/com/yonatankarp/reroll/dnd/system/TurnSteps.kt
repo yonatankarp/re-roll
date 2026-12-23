@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * What [this] creature, up, can choose on its turn in [combat] besides ending it, in the order offered: its attacks,
- * potions and features, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
+ * potions and features, its attacks on the map's objects, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
  * somewhere to go, standing up and the tactics, and running from a fight the story lets the party run from (the
  * player alone). An Incapacitated or halted creature can choose none of it.
  */
@@ -28,7 +28,7 @@ internal fun Actor.turnChoices(state: DndState, combat: Combat, rulebook: Rulebo
         emptyList()
     }
     val attacks = attacks(state, rulebook)
-    return withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + extensions() +
+    return withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + smashes(state, rulebook) + extensions() +
         spellChoices(attacks, state, rulebook) + pickingUp(state) + moving + tactics(state, rulebook) + fleeing
 }
 
@@ -90,8 +90,8 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
     val turned = before.apply(passed.event)
-    // A fight with monsters still to arrive goes on, however calm, until they do.
-    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && it.plan.arrivals.isEmpty() } ?: false
+    // A fight with monsters still to arrive in a round goes on, however calm, until they do.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !it.plan.roundArrivals } ?: false
     if (calm) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }

@@ -58,7 +58,7 @@ internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<
  * only on a mover it sees: not while the foe is Blinded beyond its Blindsight, the mover is Invisible to it or stands
  * where it is too dark for it; nor while the foe is down or Incapacitated, nor while an effect bars it from them, nor
  * while the mover has it Charmed, nor when it has no square. It attacks with the first action it knows that is not a
- * spell and reaches 10 feet or less, of those whose reach the mover leaves; not with a bare Unarmed Strike when it keeps
+ * spell, a stat block's spell attack among them, and reaches 10 feet or less, of those whose reach the mover leaves; not with a bare Unarmed Strike when it keeps
  * its Reaction for a spell, as Shield.
  */
 private fun DndState.provoked(
@@ -78,12 +78,19 @@ private fun DndState.provoked(
         ) {
             return@mapNotNull null
         }
-        val spared = foe.keepsItsReaction(rulebook)
-        foe.knownActions(rulebook)
-            .firstOrNull {
-                !it.id.isSpell && it.attack.range.isMelee && !(spared && it.id == KnownAction.Id.UnarmedStrike) &&
-                    leaves(it.attack.range.feet, at)
-            }
-            ?.let { OpportunityAttack(foe, it.id) }
+        foe.opportunityActions(rulebook).firstOrNull { leaves(it.attack.range.feet, at) }?.let { OpportunityAttack(foe, it.id) }
+    }
+}
+
+/**
+ * The actions this creature may make an Opportunity Attack with, in the order it knows them: those that are not a spell,
+ * cast or printed in its stat block, and reach 10 feet or less, but not a bare Unarmed Strike when it keeps its
+ * Reaction for a spell, as Shield.
+ */
+internal fun Actor.opportunityActions(rulebook: Rulebook): List<KnownAction> {
+    val spared = keepsItsReaction(rulebook)
+    return knownActions(rulebook).filter {
+        !it.id.isSpell && !castsAPrintedSpell(it.id, rulebook) && it.attack.range.isMelee &&
+            !(spared && it.id == KnownAction.Id.UnarmedStrike)
     }
 }
