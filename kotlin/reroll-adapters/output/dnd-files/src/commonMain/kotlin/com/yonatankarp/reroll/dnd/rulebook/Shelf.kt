@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.environment.Environment
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
+import com.yonatankarp.reroll.dnd.yaml.DiseaseEntry
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
 import com.yonatankarp.reroll.dnd.yaml.DungeonFeatureEntry
 import com.yonatankarp.reroll.dnd.yaml.EnvironmentalEffectEntry
@@ -19,8 +21,8 @@ import com.yonatankarp.reroll.dnd.yaml.MonsterEntry
 import com.yonatankarp.reroll.dnd.yaml.PregenEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
 import com.yonatankarp.reroll.dnd.yaml.SpellEntry
-import com.yonatankarp.reroll.dnd.yaml.SupernaturalGiftEntry
 import com.yonatankarp.reroll.dnd.yaml.SubclassEntry
+import com.yonatankarp.reroll.dnd.yaml.SupernaturalGiftEntry
 import com.yonatankarp.reroll.dnd.yaml.UnplayedEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -47,6 +49,9 @@ internal class Shelf(entries: List<DndEntry>) {
     /** What each environmental effect does, by its id. */
     val environments = LinkedHashMap<ContentId, Environment>()
 
+    /** Each disease, by its id. */
+    val diseases = LinkedHashMap<ContentId, Disease>()
+
     /** The entries of the kinds the rules do not play at all. */
     val unplayed = mutableSetOf<ContentId>()
 
@@ -70,6 +75,7 @@ internal class Shelf(entries: List<DndEntry>) {
                 is PregenEntry -> pregens[entry.id] = entry
                 is DungeonFeatureEntry -> entry.check?.let { featureChecks[entry.id] = it }
                 is EnvironmentalEffectEntry -> environments[entry.id] = entry.environment
+                is DiseaseEntry -> diseases[entry.id] = entry.disease
                 is SupernaturalGiftEntry -> Unit
                 is UnplayedEntry -> unplayed += entry.id
             }

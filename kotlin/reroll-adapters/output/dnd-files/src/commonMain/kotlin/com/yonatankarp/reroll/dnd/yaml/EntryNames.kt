@@ -12,6 +12,7 @@ val DndEntry.name: String?
         is PregenEntry -> name
         is SpeciesEntry -> name
         is SpellEntry -> name
+        is DiseaseEntry -> name
         is SubclassEntry -> name
         is DungeonFeatureEntry, is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry -> null
     }

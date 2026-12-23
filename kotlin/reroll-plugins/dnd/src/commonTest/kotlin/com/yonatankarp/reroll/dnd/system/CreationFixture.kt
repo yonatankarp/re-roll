@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.srdBackground
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdSpecies
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -177,6 +178,7 @@ fun aRulebookWithCompanions(
     species: List<Species> = listOf(HALFLING, ORC),
     backgrounds: List<Background> = listOf(ACOLYTE, CRIMINAL, SAGE, SOLDIER),
     items: Map<ContentId, Item> = SRD_PRICES,
+    diseases: List<Disease> = emptyList(),
 ): Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
@@ -188,6 +190,7 @@ fun aRulebookWithCompanions(
         classes = classes,
         species = species,
         backgrounds = backgrounds,
+        diseases = diseases.associateBy { it.id },
     )
 ) {
     is Rulebook.Result.Built -> result.rulebook

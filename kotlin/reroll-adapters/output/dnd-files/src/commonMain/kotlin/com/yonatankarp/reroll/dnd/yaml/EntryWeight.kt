@@ -6,6 +6,6 @@ val DndEntry.weight: Double?
         is EquipmentEntry -> weight
         is BackgroundEntry, is ClassEntry, is FeatEntry, is FeatureEntry, is MonsterEntry, is PregenEntry,
         is SpeciesEntry, is SpellEntry, is SubclassEntry, is DungeonFeatureEntry,
-        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
+        is EnvironmentalEffectEntry, is DiseaseEntry, is SupernaturalGiftEntry, is UnplayedEntry,
         -> null
     }
