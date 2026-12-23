@@ -270,6 +270,8 @@
               type: thunder
           onHit: []
           onMiss: []
+    # shortcut: in-own-space: Whirlwind takes only a creature in the elemental's own space (inOwnSpace), not any
+    # creature within 5 feet; read, not played yet, so the action is left out (weaker).
     - name: Whirlwind
       recharge: 4
       activation:
@@ -281,6 +283,7 @@
           range: 5
           side: enemy
           maxSize: medium
+          inOwnSpace: true
         resolution:
           kind: save
           ability: str
