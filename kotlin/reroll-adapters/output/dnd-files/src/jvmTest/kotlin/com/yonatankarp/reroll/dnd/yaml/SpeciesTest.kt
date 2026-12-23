@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.DRAGONBORN
 import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.INFERNAL_LEGACY
 import com.yonatankarp.reroll.dnd.character.TIEFLING
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A shipped species is read as the rules are tested with it: its speed, what its traits do and what it asks.
+// A shipped species is read as the rules are tested with it: its speed, its creature type, what its traits do and what
+// it asks.
 class SpeciesTest {
     @Test
     fun `each species walks at the speed the rules are tested with`() {
@@ -76,12 +78,52 @@ class SpeciesTest {
     }
 
     @Test
-    fun `a species' creature type and size are told`() {
+    fun `a species' creature type and size are kept and not told`() {
         // Given
-        val expected = listOf(NotPlayedYet("creatureType", "creatureType"), NotPlayedYet("size", "small"))
+        val expected = Triple("small", CreatureType.Humanoid, emptyList<NotPlayedYet>())
 
         // When
-        val actual = shipped<SpeciesEntry>("srd52:species/gnome").notPlayed
+        val read = shipped<SpeciesEntry>("srd52:species/gnome")
+        val actual = Triple(read.size, read.creatureType, read.notPlayed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tiny species keeps its size and is told by it, as the rules play every size as medium`() {
+        // Given
+        val expected = "tiny" to listOf(NotPlayedYet("size", "tiny"))
+
+        // When
+        val read = readOf<SpeciesEntry>("species/s.yaml", "a:species/x", "{ id: 'a:species/x', name: X, text: T, size: tiny, speed: 25 }")
+        val actual = read.size to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each species is of the creature type the rules are tested with`() {
+        // Given
+        val expected = EVERY_SRD_SPECIES.map { it.id.toString() to it.creatureType }
+
+        // When
+        val actual = EVERY_SRD_SPECIES.map { it.id.toString() }.map { it to shipped<SpeciesEntry>(it).creatureType }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a species is of the creature type it writes in any case and humanoid where it writes none`() {
+        // Given
+        val expected = listOf(CreatureType.Construct, CreatureType.Humanoid)
+
+        // When
+        val actual = listOf("creatureType: Construct, ", "").map { type ->
+            readOf<SpeciesEntry>("species/s.yaml", "a:species/x", "{ id: 'a:species/x', name: X, text: T, size: medium, ${type}speed: 30 }").creatureType
+        }
 
         // Then
         assertEquals(expected, actual)

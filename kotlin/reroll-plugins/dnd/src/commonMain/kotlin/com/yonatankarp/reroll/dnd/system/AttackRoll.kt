@@ -70,7 +70,7 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
-    val spent = attacking.nextAttackSpent() + aimed.openingsSpent() + attacking.givenAway()
+    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
     return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }
 

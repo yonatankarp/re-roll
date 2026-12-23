@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
@@ -19,8 +20,8 @@ import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
 import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.view.DndView
-import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.ShippedWords
+import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -37,7 +38,7 @@ private val A_WERERAT = Monster(
     listOf(Monster.Told("Bite", attackWithTheAction = true), action("Scratch", 4, 5, printed("1d4", 2, DamageType.Slashing))),
     null,
     initiative = 2, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null,
-    bonusTactics = emptySet(), creatureType = Monster.CreatureType.Monstrosity,
+    bonusTactics = emptySet(), creatureType = CreatureType.Monstrosity,
 )
 
 private val RULEBOOK = when (

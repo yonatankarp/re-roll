@@ -997,6 +997,7 @@ classDiagram
         ~shields: Map#lt;ContentId, Shield#gt;
         +species(id: ContentId) Species?
         +species: List#lt;Species#gt;
+        ~toolFor(check: DndCheck) ContentId?
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
     }

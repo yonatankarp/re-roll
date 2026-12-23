@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -23,7 +24,7 @@ data class MonsterSeen(
     val proficiency: Int,
     val initiative: Int,
     val speed: Int,
-    val creatureType: Monster.CreatureType?,
+    val creatureType: CreatureType?,
     val saves: Map<Ability, Int>,
     val conditionImmunities: Set<Condition>,
     val multiattack: Int,
