@@ -228,7 +228,7 @@ val THE_GOBLIN_WARRIOR = Actor(
 
 val THE_REARGUARD = Encounter.Id("rearguard")
 
-val THE_PICTURE = Picture(Picture.Id("maps/rearguard.png@70x70"), Square(2, 1))
+val THE_PICTURE = Picture.of("maps/rearguard.png", Picture.Crop(140, 70, 840, 630), 12, 9)
 
 val THE_GROUND = Terrain(
     GridSize(12, 9),

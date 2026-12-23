@@ -983,11 +983,15 @@
                                     }
                                 ],
                                 "picture": {
-                                    "id": "maps/rearguard.png@70x70",
-                                    "corner": {
-                                        "x": 2,
-                                        "y": 1
-                                    }
+                                    "image": "maps/rearguard.png",
+                                    "crop": {
+                                        "x": 140,
+                                        "y": 70,
+                                        "width": 840,
+                                        "height": 630
+                                    },
+                                    "columns": 12,
+                                    "rows": 9
                                 },
                                 "plan": {
                                     "arrivals": [
@@ -7496,11 +7500,15 @@
                     },
                     "partyShare": "1.5",
                     "picture": {
-                        "id": "maps/rearguard.png@70x70",
-                        "corner": {
-                            "x": 2,
-                            "y": 1
-                        }
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
                     }
                 },
                 {
@@ -8201,11 +8209,15 @@
                     },
                     "partyShare": "1.5",
                     "picture": {
-                        "id": "maps/rearguard.png@70x70",
-                        "corner": {
-                            "x": 2,
-                            "y": 1
-                        }
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
                     },
                     "plan": {
                         "arrivals": [
