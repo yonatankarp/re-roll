@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.rulebook
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.FIGHTER
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.progression.Level
 import kotlin.test.Test

@@ -10885,6 +10885,67 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
     as "Goblin 2"); a creature's number should stay as it was first told.
   - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
+**#351: Push, Shove, grapples and spell pushes check the creature's size (2026-12-22).** From #351 (queue #238), the
+merge condition #305 left. Plugin `system/Grappling.kt` (`Actor.size`, `noLargerThan`, the Unarmed Strike's offers and
+`grappledOnAHit`), `Mastery.kt` (Push), `SpellSave.kt` (the push rider), `monster/Monster.kt` (`Grapple.largest`),
+`spellcasting/Spell.kt` (`PushedAway.largest`); dnd-files `MonsterActionFile.kt`, `SaveRiderFile.kt` and comments in
+`MonsterFile.kt`, `SpeciesFile.kt`, `Words.kt`. No engine, kernel, content-yaml, view, save-record, importer, data or
+TypeScript change. Built on #305 (claude/dnd-lane7, not yet on main when this was cut).
+- #295's `Size` moves from `dnd.creature` to its own package, `dnd.creature.size`: the spell's push reading it would
+  otherwise close a package cycle (`dnd.action` to `dnd.creature` to `dnd.spellcasting`), which the architecture test refuses.
+- A creature's size: its species' for a character (`Species.size`), its stat block's for a monster (`Monster.size`),
+  both as #295 reads them; none where neither is written. Sizes above Large (and Tiny) stay told as #295 tells them:
+  their space, moving through and dragging still play as Medium (D40); only the size limits below read the size.
+- Push mastery (SRD 5.2.1 `06-equipment.txt` 205-207): only a target Large or smaller is pushed.
+- Unarmed Strike's Grapple and Shove (`08-rules-glossary.txt` 2080-2088): offered only at a foe no more than one size
+  larger than the striker, both shoves and the grapple. A Gargantuan striker may take any size.
+- A spell's push rider (`forcedMove` on a damaging save's failure): `maxSize` is now read and checked (`PushedAway.largest`);
+  `largerBy` (a limit by the caster's size), `option` and `fromObject` stay told. The SRD's pushing spells: Thunderwave
+  (`07-spells.txt` 8236-8240) and Gust of Wind (4357-4360) print no size limit and push any size, as before; Arcane
+  Hand's Forceful Hand (831-832, Huge or smaller) and Telekinesis (8003-8004, Huge or smaller) carry a limit, read
+  now, but both spells stay told for their other parts (a zone, a Restrained rider), so nothing new plays from them.
+- A stat block's grapple (`11-monsters-and-animals.txt`, e.g. 921 "a Large or smaller creature"): `maxSize`, any of
+  the six sizes, is kept (`Grapple.largest`) and checked against the target; none written holds any size. #305's
+  `shortcut:` (a limit of Medium or larger not checked) and its told case (a limit below Medium) are gone; a `maxSize`
+  that is no size is still told. The SRD's Grappling entry (`08-rules-glossary.txt` 1052-1076) prints no grappler-size
+  rule for a stat block's grapple, and the one-size rule belongs to the Unarmed Strike only, so a stat block's grapple
+  checks only its own printed limit. Common practice agrees: a monster's grapple carries its own size text
+  (https://dd2024.fr/rules/lutte, https://www.awesomedice.com/blogs/news/5e-grapple-rules); Thunderwave pushes any
+  size (https://play5e.net/spells/thunderwave, https://dungeonmister.com/guides/rules/push-dnd-2024/).
+- `shortcut:` none new. A creature of no known size is never moved, shoved, grappled by the Unarmed Strike or held by
+  a size-limited grapple, and a striker of no known size grapples and shoves nothing: weaker than printed. Every srd52
+  and shipped-adventure stat block and species writes a size; at books origin/main 78c63783, 4 of 2733 monster files
+  write none (a derived entry and a swarm's file among them).
+- Merge condition (IMPL-COMMON, #305): met by the real check, not by a guard. A heroes'-side creature that is Large or
+  larger is now checked like any other, so a sized grapple against it plays as printed (a Large character is not held by
+  a "Medium or smaller" grapple). The reader keeps accepting a Large species. Pinned by `SizeLimitTest`'s grapple test
+  with a character of a Large (and Huge, Gargantuan) species. No srd52 or book species is Large today.
+- Tests: `SizeLimitTest` (10: Push at every size and none; a Medium character's offers at every size; a Small
+  character's at Medium and Large; a Small stat block's at a Medium and a Large character; a striker of no size; a
+  Gargantuan striker at every size; a spell's Huge limit and no limit at every size; a stat block's Medium limit and no
+  limit at every size), `SizeFixture.kt` (goblin warriors made up at each size and none, a Large grappler with a Medium
+  limit and none), `MonsterGrappleReadTest` (each of the six sizes kept, none where none is written; a limit that is no
+  size told), `ThunderwaveReadTest` (a Huge limit plays with it; `largerBy` told), and `MonstersTest`'s census of the 16
+  srd52 grapples that play, now with their printed limits (7 Large, 9 Medium). Fixtures: `SrdMonsters` and the srd52
+  species fixtures carry their srd52 sizes.
+- Mutation (`<scratchpad>/s351-impl/mutate.py`, `mutants.log`): 29 planted, all killed; the control (a comment changed)
+  passed. Five first planted forms did not compile (`-Werror`) and were re-planted in a compiling form (the `v2` rows),
+  each then killed. Killing classes: `SizeLimitTest` for every plugin mutant, with `PushTest`,
+  `OpportunityAttackPushTest`, `GrappleChoiceTest`, `MonsterGrappleTest` and `ThunderwavePushTest` beside it on some;
+  `MonsterGrappleReadTest`, `MonstersTest` and `ThunderwaveReadTest` for the reader's.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass with no seed moved and no pin changed: the
+  shipped fights put no creature beyond a limit in reach of a push, shove or sized grapple on those seeds.
+- Full check (`check --rerun-tasks --continue`, on 9c5a5f45: #305's branch and origin/main b45227f0 merged): 11564
+  tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5171, dnd-files 1163, dnd-view 315).
+  `:reroll-tools:architecture:generate` adds the `dnd.creature.size` package to the generated docs.
+- checkPack over a `cp -c -R` books copy (books origin/main ae0b75d1), against the same run without this slice: the
+  not-played report is unchanged, 20711 lines both. No book grapple prints a limit below Medium in a form that plays,
+  and the two SRD spells whose push prints a limit stay told for their other parts.
+- Owed: a push limited by the caster's size (`largerBy`); the size limits written on targeting (`targeting.maxSize`,
+  told in srd52 features and books); a Large or larger creature's space, moving through and dragging (D40); a
+  heroes'-side creature growing (Enlarge, Goliath Large Form, Wild Shape: D38), which these limits now read correctly
+  once its size changes.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

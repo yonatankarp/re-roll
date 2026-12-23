@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
@@ -30,9 +30,10 @@ import kotlin.jvm.JvmInline
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), the conditions
  * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), the light that
  * hampers its rolls ([lightSensitivity]), if any, and the [rampage] its Bonus Action makes after it damages a creature
- * already Bloodied, where it prints one. Its other [speeds], in feet, and its [size], null where it prints none, are
- * kept to be read, and play nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as well
- * as one that plays, so an action is known by its printed place whatever is left out before it.
+ * already Bloodied, where it prints one. Its [size], null where it prints none, limits what pushes, shoves and grapples
+ * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
+ * the rules leave out ([Told]) as well as one that plays, so an action is known by its printed place whatever is left
+ * out before it.
  */
 class Monster(
     private val armorClass: Int,
@@ -195,9 +196,10 @@ class Monster(
 
         /**
          * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
-         * prints. Each grappling action holds one creature, letting go of the one before as it grapples another.
+         * prints, only where the target is no larger than the [largest] size it prints, if it prints one. Each grappling
+         * action holds one creature, letting go of the one before as it grapples another.
          */
-        data class Grapple(val escape: Dc)
+        data class Grapple(val escape: Dc, val largest: Size? = null)
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {
