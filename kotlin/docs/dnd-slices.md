@@ -12051,6 +12051,31 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #372 and #373: a rest needs 1 Hit Point to start
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` lines 1371-1372 (Long Rest: "To start a Long Rest, you must have
+at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
+
+- **Rule (#372).** `restStart()` takes only the living members of the party at 1 Hit Point or more; a member at 0 Hit
+  Points, dying or Stable, begins no rest. Every step of the rest reads that start: the player at 0 is asked nothing in
+  a Short Rest (no Hit Die, no gear) and the rest goes to the companions; a companion at 0 spends no Hit Dice;
+  `restFinished` gives `Rested` and Heroic Inspiration only to members in the start, so a member at 0 gets no Hit
+  Points, Hit Dice, slots or uses back, keeps its Exhaustion and death saves, and has no line or card entry for the
+  rest. After a Long Rest a disease's onset still counts down for every living member (its days pass), but only a
+  member who began the rest makes the save that fights it (`diseasesAfterLongRest(id, rested, …)`). The long-rest
+  preview leaves a member at 0 where it stands.
+- **Shortcut.** `shortcut:` in `restStart`: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours
+  (`01-playing-the-game.txt` line 1905), so it sits out every rest until healed (weaker). Play the regain once time
+  out of a fight passes by the hour.
+- **Reader (#373, in part).** `RestStart.Member` now requires 1 Hit Point or more, so a save whose rest start names a
+  member at 0 is malformed at that member (`DamagedDndSaveTest`). `restFinished` reads each resting member's start with
+  `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun the rest") is gone
+  and no loaded save can reach it. **Not done, needs a decision:** refusing at load a start that leaves out a living
+  member at 1 Hit Point or more. The frame reader has no state, and the load folds the stack without asking the rules,
+  so this needs a kernel seam or a new save shape (options in the lane report). Until then such a damaged save loads
+  and that member gains nothing from the rest (weaker, no throw).
+- **Not changed.** No kernel, engine, save shape, golden or view change.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

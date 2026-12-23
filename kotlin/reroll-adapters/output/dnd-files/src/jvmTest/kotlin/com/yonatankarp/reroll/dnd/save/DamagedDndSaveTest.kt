@@ -305,4 +305,18 @@ class DamagedDndSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a rest begun by a member at 0 hit points, which no rest can be, is malformed at that member`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.start.0"))
+        val start = RestStart(mapOf(ActorId.PLAYER to RestStart.Member(7, 0)))
+        val resting = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.FinishRest(Rest.Long, start))))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(resting.replace(""""player","hp":7,""", """"player","hp":0,""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

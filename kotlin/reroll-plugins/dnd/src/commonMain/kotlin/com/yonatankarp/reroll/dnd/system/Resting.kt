@@ -22,12 +22,13 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // ends by giving back what it gives.
 
 /**
- * The player's choice in a Short Rest, while it has a Hit Die to spend and is hurt, or gear to put on; otherwise the
- * other members spend theirs.
+ * The player's choice in a Short Rest it began, while it has a Hit Die to spend and is hurt, or gear to put on;
+ * otherwise the other members spend theirs.
  */
 internal fun shortRestStep(start: RestStart, state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val player = checkNotNull(state.actors[ActorId.PLAYER]) { "The player has no character" }
     val build = checkNotNull(player.build) { "The player has no character" }
+    if (player.id !in start.members) return SystemResult(next = listOf(Next.Run(DndFrame.CompanionsSpend(start))))
     val spent = player.spent[Actor.Resource.HitDice]
     val left = build.level.value - spent
     val maxHp = player.maxHp(rulebook)
@@ -53,31 +54,40 @@ internal fun hitDieSpent(start: RestStart, state: DndState, rulebook: Rulebook, 
 }
 
 /**
- * The party's other living characters spend their Hit Dice, in the order they were taken, until healed or none is
- * left, one member after another; then the Short Rest ends.
+ * The party's other living characters who began the rest spend their Hit Dice, in the order they were taken, until
+ * healed or none is left, one member after another; then the Short Rest ends.
  */
 internal fun companionsSpent(start: RestStart, state: DndState, rulebook: Rulebook, dice: Dice): SystemResult<DndEvent, DndFrame, DndResume> {
-    val events = state.actors.values
-        .filter { it.id != ActorId.PLAYER && it.side == Actor.Side.Party && !it.isDead }
+    val events = state.resting(start)
+        .filter { it.id != ActorId.PLAYER }
         .flatMap { member -> member.build?.let { member.spentUntilHealed(it, rulebook, dice) }.orEmpty() }
     return SystemResult(events = events, next = listOf(Next.Run(DndFrame.FinishRest(Rest.Short, start))))
 }
 
-/** How each living member of the party begins a rest now: its Hit Points and the Hit Dice it has spent. */
+/**
+ * How each living member of the party with at least 1 Hit Point, which a rest needs to start, begins a rest now: its
+ * Hit Points and the Hit Dice it has spent. A member at 0 Hit Points begins none, so gains nothing from it.
+ */
 internal fun DndState.restStart(): RestStart = RestStart(
-    actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    // shortcut: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours, so it sits out every rest
+    // until healed; play that regain as hours pass once time out of a fight runs by the hour.
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.hp >= 1 }
         .associate { it.id to RestStart.Member(it.hp, it.spent[Actor.Resource.HitDice]) },
 )
 
+/** The living members of the party who began the rest [start] holds. */
+private fun DndState.resting(start: RestStart): List<Actor> =
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.id in start.members }
+
 /**
- * The [rest], begun as [start] has it, ends for each living member of the party, with what it healed and the Hit Dice
- * it spent over the whole rest and what it gives back, but what a disease keeps of a Long
- * Rest's, its features' uses among them and, after a
- * Short Rest, the slots its features recover, then
- * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
+ * The [rest], begun as [start] has it, ends for each living member of the party who began it, with what it healed and
+ * the Hit Dice it spent over the whole rest and what it gives back, but what a disease keeps of a Long Rest's, its
+ * features' uses among them and, after a Short Rest, the slots its features recover, then Heroic Inspiration for each
+ * such member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's
+ * eight. A member who began none, at 0 Hit Points, gains nothing.
  */
 internal fun restFinished(rest: Rest, start: RestStart, state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
-    val members = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    val members = state.resting(start)
     val rested = members.map { member ->
         val uses = member.build?.features.orEmpty().mapNotNull { it.uses }
         val recharged = member.spent.afterRest(rest, uses)
@@ -87,7 +97,7 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
         }
         val kept = if (rest == Rest.Long) member.keptOfLongRest(rulebook) else Kept(hp = false, exhaustion = false)
         val maxHp = member.maxHp(rulebook)
-        val began = checkNotNull(start.members[member.id]) { "${member.id.value} rests without having begun the rest" }
+        val began = start.members.getValue(member.id)
         val hp = if (rest == Rest.Long && !kept.hp) maxHp else member.hp
         val healed = maxOf(0, hp - began.hp)
         val diceSpent = maxOf(0, member.spent[Actor.Resource.HitDice] - began.hitDiceSpent)
@@ -100,9 +110,9 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
 }
 
 /**
- * The [rest] ends as [restFinished] ends it, and after a Long Rest each member's diseases come a rest nearer to their
- * symptoms or are fought, one member after another, each as the rest and the members before it left it, before the
- * hours pass.
+ * The [rest] ends as [restFinished] ends it, and after a Long Rest each living member's diseases come a rest nearer to
+ * their symptoms or, for a member who began the rest, are fought, one member after another, each as the rest and the
+ * members before it left it, before the hours pass.
  */
 internal fun restEnded(rest: Rest, start: RestStart, state: DndState, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val finished = restFinished(rest, start, state, rulebook)
@@ -112,7 +122,7 @@ internal fun restEnded(rest: Rest, start: RestStart, state: DndState, rulebook: 
     val fought = after.actors.keys.flatMap { id ->
         val member = after.actors.getValue(id)
         if (member.side != Actor.Side.Party || member.isDead) return@flatMap emptyList()
-        after.diseasesAfterLongRest(id, rulebook, dice).also { after = after.afterOwn(it) }
+        after.diseasesAfterLongRest(id, id in start.members, rulebook, dice).also { after = after.afterOwn(it) }
     }
     return ended + fought + finished.last()
 }
