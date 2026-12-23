@@ -140,7 +140,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, and a Long
- * Rest a disease hampered.
+ * Rest a disease hampered, and a fight begun under a plan keeping monsters out.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -164,6 +164,10 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.RollReported(
         PLAYER, D20Face.of(6), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.WithTool(srdItem("gaming-set"), null)),
+    ),
+    DndEvent.CombatStarted(
+        THE_REARGUARD, listOf(THE_GOBLIN_WARRIOR), listOf(THE_GOBLIN, PLAYER, THE_ROGUE), THE_PLACEMENT, THE_GROUND,
+        SOMEWHERE_TO_FLEE, THE_LOOT, PartyShare.of(1.5), THE_PICTURE, THE_PLAN,
     ),
 )
 
