@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 /** What is told of a spell attack at a foe whose hit leaves [onHit], whether the spell plays, and what its hit leaves. */
 private fun aHitLeaving(onHit: String): Triple<List<NotPlayedYet>, Boolean, Any?> =
     aSpellCast("cost: [action, slot], $ONE_FOE, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 2d8 }, type: poison }], onHit: [$onHit] }")
-        .let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) }
+        .let { Triple(it.notPlayed.drop(1), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) }
 
 class HitConditionReadTest {
     @Test

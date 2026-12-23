@@ -64,7 +64,15 @@ internal val u8b: RecordedRun by lazy {
     )
 }
 
+/** The run from seed `u8d`: the wizard pregen, the road, the find and the fight, answered as [u8a]'s. */
+internal val u8d: RecordedRun by lazy { played("u8d", TO_THE_FIGHT) }
+
+/** The run from seed `bot-6`: the wizard pregen, the road, the find and the fight, answered as [u8a]'s. */
+internal val bot6: RecordedRun by lazy { played("bot-6", TO_THE_FIGHT) }
+
 private const val FIGHT = "the fight"
+
+private val TO_THE_FIGHT = listOf("srd52:pregen/wizard", "0", "done", "0", FIGHT)
 
 /** The goblin ambush started from [seed] and given each of [inputs] in turn, the fight answered as [u8a]'s is. */
 internal fun played(seed: String, inputs: List<String>): RecordedRun {

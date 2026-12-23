@@ -87,6 +87,35 @@ class ProvidedSpellTest {
     }
 
     @Test
+    fun `mechanics written by hand keep what the spell's costly components are worth and consume`() {
+        // Given
+        val written = "mechanics:\n  automation: partial\n" +
+            "  activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [] } }\n" +
+            "  material: { costGp: 30, consumedGp: 20 }\n"
+        val expected = yamlText(encoding(written)) to emptyList<String>()
+
+        // When
+        val actual = checked(written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a costly component the reader refuses is rejected at its key`() {
+        // Given
+        val written = "mechanics:\n  automation: partial\n" +
+            "  activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [] } }\n" +
+            "  material: { costGp: 20, consumedGp: 30 }\n"
+
+        // When
+        val actual = checked(written).let { (taken, problems) -> taken to problems.map { it.substringBefore(": ") } }
+
+        // Then
+        assertEquals(null to listOf("material.consumedGp"), actual)
+    }
+
+    @Test
     fun `an encoding that is no map and one whose encoding is neither a map nor null are rejected`() {
         // Given
         val expected = listOf(

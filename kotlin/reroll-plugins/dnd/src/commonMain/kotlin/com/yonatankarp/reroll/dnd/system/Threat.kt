@@ -26,14 +26,14 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
     val foes = knownFoes(actor.side, rulebook).take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
-    val best = known.filter { actor.canAfford(it, rulebook) && hasMaterialFor(actor, it) && reckoning.counts(it) }.fold(0.0) { most, action ->
+    val best = known.filter { actor.canAfford(it, rulebook) && hasMaterialFor(actor, it, rulebook) && reckoning.counts(it) }.fold(0.0) { most, action ->
         val routine = actor.routineOf(action.id, rulebook).map { step -> known.single { it.id == step } }
         val each = foes.fold(0.0) { sum, foe ->
             sum + routine.fold(0.0) { total, step -> total + likelyDamage(actor, foe, step, rulebook, reckoning) }
         } / foes.size
         maxOf(most, each)
     }
-    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && hasMaterialFor(actor, it) && reckoning.counts(it) }.fold(best) { most, spell ->
+    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && hasMaterialFor(actor, it, rulebook) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.
