@@ -55,7 +55,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val rolls = Rolls(names)
     private val restPlans = RestPlans(rulebook, names)
     private val creations = Creations(rulebook, names, words)
-    private val fights = Fights(rulebook, names, sheets, words)
+    private val fights = Fights(rulebook, names, sheets, words, choices)
     private val cues = Cues(rulebook, names, lines, ::roll)
 
     override fun line(occurrence: Occurrence<DndEvent>, before: DndState): String? = lines.of(occurrence, before)
@@ -82,7 +82,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     override fun creation(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? =
         creations.of(pending, state)
 
-    override fun combat(state: DndState): Combat? = fights.of(state)
+    override fun combat(pending: Pending<DndFrame, DndResume>, state: DndState): Combat? = fights.of(pending, state)
 
     override fun roll(event: DndEvent, before: DndState): Roll? = rolls.of(event, before)?.let { Thrown.of(event, it) }
 

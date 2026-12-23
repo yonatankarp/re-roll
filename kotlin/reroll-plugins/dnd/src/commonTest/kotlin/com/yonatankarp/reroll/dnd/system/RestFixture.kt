@@ -51,7 +51,7 @@ fun DndState.withPlayerAt(hp: Int, spent: Actor.Spent = Actor.Spent.Nothing, bui
 
 /** The decision a Short Rest stops on in this run. */
 fun DndState.shortRestAsked(rules: DndSystem = THE_RULES): Decision<DndFrame, DndResume> =
-    running(DndFrame.ShortRestStep, rules = rules).decisionAsked()
+    running(DndFrame.ShortRestStep(restStart()), rules = rules).decisionAsked()
 
 /** The gear step at rest in this run, after [step] changes. */
 fun DndState.gearAtRestAsked(step: Int = 0): Decision<DndFrame, DndResume> =

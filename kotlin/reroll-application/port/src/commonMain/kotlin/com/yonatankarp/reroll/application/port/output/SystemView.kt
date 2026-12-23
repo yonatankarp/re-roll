@@ -70,8 +70,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     /** The step of making or levelling up a character [pending] is drawn as at [state], in place of its options; none for any other. */
     fun creation(pending: Pending<F, R>, state: S): Creation? = null
 
-    /** The fight going on at [state], its turn order and the board it is fought on; none outside a fight. */
-    fun combat(state: S): Combat? = null
+    /**
+     * The fight going on at [state], its turn order and the board it is fought on, as the board shows it while [pending]
+     * is asked, so the board can answer it: the options aimed at each fighter, the squares that answer it and the option
+     * that ends the turn; none outside a fight.
+     */
+    fun combat(pending: Pending<F, R>, state: S): Combat? = null
 
     /**
      * [event], one of the system's own, as a roll of the dice for the journal, read against the state [before] it; none

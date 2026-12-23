@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
+import com.yonatankarp.reroll.application.fixtures.Pointing
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.Showcase
 import com.yonatankarp.reroll.application.fixtures.aRunOf
@@ -8,6 +9,7 @@ import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.theAmbush
 import com.yonatankarp.reroll.application.fixtures.theCostAsAStep
 import com.yonatankarp.reroll.application.fixtures.theDuel
+import com.yonatankarp.reroll.application.fixtures.theDuelAnswering
 import com.yonatankarp.reroll.application.fixtures.theGoblinsPurse
 import com.yonatankarp.reroll.application.fixtures.theLuckChanged
 import com.yonatankarp.reroll.application.fixtures.thePedlarsStall
@@ -64,6 +66,19 @@ class SessionDrawnTest {
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0").combat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight a view draws from the decision asked is the sessions, its square answering what is asked`() {
+        // Given
+        val pointing = Shelf(GOBLIN_AMBUSH to Opened.Ready(theAmbush(view = Pointing)))
+        val expected = theDuelAnswering(luck = 0, Option.Id("spendLuck"))
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = pointing).answering("0").combat
 
         // Then
         assertEquals(expected, actual)

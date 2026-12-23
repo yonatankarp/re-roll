@@ -159,7 +159,7 @@ internal data class BoundSession<
 
     override val creation: Creation? get() = waiting?.let { table.view.creation(it, state.system) }
 
-    override val combat: Combat? get() = waiting?.let { table.view.combat(state.system) }
+    override val combat: Combat? get() = waiting?.let { table.view.combat(it, state.system) }
 
     // shortcut: the whole log is walked again once for each session, as the story is; carry the rolls on from the
     // session before if a long campaign shows it.

@@ -7,9 +7,8 @@ import kotlin.test.assertEquals
 // What the board of the recorded goblin ambush shows that the live board cannot show yet, each with what it waits on.
 // Each compares only what it waits on, so it runs as soon as that lands.
 class RecordedFightAwaitedTest {
-    @Ignore // Waits on the view of a fight being given the decision it waits on (#284 S0) and the board answering it (S3).
     @Test
-    fun `the board on the hero's first turn answers the decision as recorded`() {
+    fun `the board on the hero's first turn answers the decision as recorded, but for the walks the rules keep`() {
         // Given
         val recorded = recordedView("combat-first-round").at("combat")
 
