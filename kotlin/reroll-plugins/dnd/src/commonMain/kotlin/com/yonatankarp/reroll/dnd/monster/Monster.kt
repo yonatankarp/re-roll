@@ -171,7 +171,8 @@ class Monster(
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
      * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
      * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
-     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing).
+     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing). An
+     * attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -186,6 +187,7 @@ class Monster(
 
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+            require(attack.damage.isNotEmpty() || grapple != null) { "An attack deals damage or grapples on a hit" }
             require(this.unbloodiedDamage == null || this.unbloodiedDamage.isNotEmpty()) {
                 "An attack deals at least one kind of damage while its monster is not Bloodied"
             }
@@ -194,9 +196,10 @@ class Monster(
         /**
          * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
          * prints, only where the target is no larger than the [largest] size it prints, if it prints one. Each grappling
-         * action holds one creature, letting go of the one before as it grapples another.
+         * action holds one creature, letting go of the one before as it grapples another. The target also has each
+         * condition [whileHeld] for as long as the grapple holds it, unless it is immune to that condition.
          */
-        data class Grapple(val escape: Dc, val largest: Size? = null)
+        data class Grapple(val escape: Dc, val largest: Size? = null, val whileHeld: Set<Condition> = emptySet())
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {

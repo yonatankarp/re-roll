@@ -81,6 +81,21 @@ class CommandReadTest {
     }
 
     @Test
+    fun `a grovel whose prone ends with another condition is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail.1.endsWith", "endsWith")) to
+            Commanded(listOf(Commanded.Command.Halt))
+
+        // When
+        val actual = aSpellCommanding(
+            "${noTurn("Halt")}, ${prone("Grovel").replace(" }", ", endsWith: incapacitated }")}, ${noTurn("Grovel")}",
+        ).let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[3] } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a halt that also takes the reaction is told`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.modifier.noReactions", "noReactions")) to null

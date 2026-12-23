@@ -39,6 +39,7 @@ classDiagram
         <<data>>
         +escape: Dc
         +largest: Size?
+        +whileHeld: Set#lt;Condition#gt;
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>

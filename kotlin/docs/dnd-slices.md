@@ -11197,6 +11197,89 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 
 ---
 
+**#361 slices 1 and 2: `endsWith`, a tie to another condition, and a hit's grapple with the conditions tied to it (2026-12-23).**
+From #361 (queue #238) and its design comment (issuecomment-7985057684), with the owner's answers relayed by the
+coordinator: Q1 two keys, Q2 (cures) left to slice 3, Q3 the rug's Smother grapples in place of its damage. Plugin
+`monster/Monster.kt` (`Grapple.whileHeld`, the attack invariant), `action/Attack.kt`, `system/Grappling.kt`; dnd-files
+`MonsterActionFile.kt`, `AfflictionFile.kt`, `KnownKeys.kt`, `OnHitFile.kt`, `CommandFile.kt`; srd52 data
+(`monsters/srd.yaml`, `spells/core.yaml`, `features/paladin.yaml`, ids and keys only). No engine, kernel, content-yaml,
+view, save-record, importer, books or TypeScript change.
+- Keys (Q1, owner): `endsWith: <condition>` is the tie: the effect lasts only while the target has that condition from
+  the same application, so a creature immune to that condition never gets it either. `immuneWith: <condition>` stays a
+  pure gate, "not given to a creature immune to it" (the books' neogi pair). Both are read wherever `immuneWith` was:
+  a spell's failed-save affliction (`AfflictionFile`, both feed `Afflicts.immuneWith`, the gate, as before), and
+  told as before on a spell's hit, a command and a lasting modifier. Slice 1 (the rename) is folded in here: srd52's
+  42 tie uses in 33 entries move from `immuneWith` to `endsWith` (the books session's census, all real ties: 1 in
+  `features/paladin.yaml`, 17 in `spells/core.yaml`, 24 in `monsters/srd.yaml`, plus the two comments naming the key).
+  srd52 has no `immuneWith` left. The books' 175 tie rows move in the books session's own batch.
+- Nine srd52 Restrained conditions printed "until the grapple ends" (SRD 5.2.1 `11-monsters-and-animals.txt`: behir
+  1453-1456, chain-devil 2816-2819, couatl 3477-3480, kraken 7057-7060, marilith 7520-7523, purple-worm 9008-9011,
+  remorhaz 9390-9393, roc 9451-9454, salamander 9660-9664) gain `endsWith: grappled`. Not the Swallows' Restrained,
+  nor the chain devil's Conjure Infernal Chain. The other eight srd52 grapple ties (crocodile, giant-crocodile,
+  giant-octopus, tyrannosaurus-rex, tarrasque, water-elemental, animated-rug-of-smothering, shambling-mound) were among
+  the 42 moved.
+- The rule (`08-rules-glossary.txt` 1043-1050 Grappled, 1068-1073 Ending a Grapple): a condition held "until the
+  grapple ends" ends however the grapple ends. `Grapple.whileHeld` holds those conditions; `grappledOnAHit` adds each
+  with the grapple's own source, caster and `Lasts.UntilEnded`, skipping one the target is immune to. So the one
+  `EffectEnded(source, caster)` that ends the grapple ends them too: an escape, the grappler gone, down or
+  Incapacitated, the creature out of the grapple's reach, and the action grappling another creature. No new ending
+  code and no save change: the effect record already stores any condition with its source.
+  - The tied conditions are given only where the grapple holds (#351's size check, immunity to Grappled, not held
+    already), so the merge condition **Sized grapples (#305, #351)** holds: a Large heroes'-side creature beyond the
+    printed size gets neither.
+  - Common practice: tables treat the tied Restrained as ending with the grapple, by any route
+    (https://www.rollfortwo.com/articles/restrained-condition-5e/, https://loreify.ai/guides/rules/grappled-5e); the
+    design comment's research stands, and this slice adds no new ruling.
+- What the reader plays (`grapplesHolding`, `heldWith`): an attack's `onHit` of exactly one grapple as #305 reads it
+  (written anywhere in the list), and any number of other `applyCondition`s of any condition, each with `endsWith:
+  grappled`, the grapple's `maxSize` (or none where it has none), no `duration` or the grapple's minutes, no
+  repeated save, not ended by damage, and no other key. Stays told, the whole `onHit` as before: a sibling with no
+  tie, or `immuneWith` only; a tie to any other condition (a cure could end that one and leave this one, so no curable
+  tie plays before slice 3: merge condition met); another size or time; any other key; a second grapple; a
+  condition that is no condition; any other kind.
+  - `shortcut:` a tied Blinded on a hit that deals damage stays told, as the one printed (a Smother) grapples in place
+    of its damage; upgrade when such data writes the hit without damage.
+- A hit with no damage (books session's finding): an attack may write `damage: []` when its `onHit` has effects; it
+  plays only for the grapple it leaves, and otherwise its `onHit` is told (never refused). With no damage and no
+  `onHit` effects it is refused as before ("must list at least 1 item"). `Attack` no longer requires damage;
+  `Monster.Action` requires damage or a grapple ("An attack deals damage or grapples on a hit"). A hit with no damage
+  deals nothing and adds no damage bonus or Advantage dice (weaker). Not checked in the view: a party member that
+  knows such an action (none can today) would read "+5, " in its small print; owed to the view if one ever can.
+- The srd52 rug (Q3; SRD 876-880, read and confirmed): Smother's hit grapples a Medium or smaller target in place of
+  its damage, Blinded and Restrained until the grapple ends; its `damage` is now `[]`. `shortcut:` (in the data) a
+  larger target takes nothing (weaker; no hero is larger); one creature at a time, where the printed rug can't take
+  the action while it grapples; the damage at the start of each held creature's turn, suffocation and the shared
+  damage are left out (weaker); upgrade when a tied damage at the start of a turn plays. No played shape carries
+  recurring damage tied to a condition (no `lingeringDamage` plays anywhere), so it was not cheap here.
+- srd52 rows that play now (11): crocodile, giant-crocodile, giant-octopus, tyrannosaurus-rex, tarrasque (Bite),
+  animated-rug-of-smothering (Smother), chain-devil (Chain), kraken (Tentacle), purple-worm (Bite), remorhaz (Bite),
+  roc (Talons). Their save-action twins (behir, couatl, marilith, salamander, shambling-mound, water-elemental,
+  chuul) wait on #277, which reuses this reader.
+- Tests: `GrappledWhileHeldTest` (10: a hit gives both from one source; an escape ends both, a failed one keeps both;
+  the grappler Incapacitated, out of reach (and within reach kept), grappling another; a Large target gets neither,
+  a Medium one both; immune to Grappled neither, immune to Restrained Grappled only; the SRD roc's Talons restrain and
+  an escape ends both), `MonsterGrappleHeldReadTest` (8 rows: a tied Restrained; any condition, before or after the
+  grapple, several; time left out, size not; each told case; a tied Blinded on a damaging hit; a curable tie without a
+  grapple; a hit with no damage that grapples; one whose effects don't play told, one with none refused),
+  `SpellAfflictionReadTest`, `HitConditionReadTest`, `CommandReadTest` and `SharedKeysToldTest` (`endsWith` read
+  beside `immuneWith`), `AttackTest` (the moved invariant), `MonstersTest` (the census of srd52 grapples: 16 alone and
+  11 holding, with their DCs, sizes and tied conditions; the SRD roc fixture matches the shipped roc, grapples
+  included). Fixtures: `CrocodileFixture.kt`'s made-up constrictor (Crush, any size; Squeeze, Medium or smaller), the
+  SRD roc in `SrdMonsters`, a Restrained-immune goblin in `ConditionImmuneFixture`.
+- Mutation (`<scratchpad>/s361-impl/mutants.py`, `run.py`, `mutants.log`; failing classes read from fresh result
+  files): 30 planted, 28 killed, the control (a comment changed) passing. Killing classes: `GrappledWhileHeldTest`
+  (immunity skipped, own source, tied dropped, size unchecked, with `SizeLimitTest`), `MonsterGrappleHeldReadTest`
+  (each reader check), `MonstersTest` (the Blinded guard always on, the roc untied in the data), `AttackTest` (the
+  invariant), `SpellAfflictionReadTest` (either key ignored), `HitConditionReadTest`, `CommandReadTest` and
+  `SharedKeysToldTest` (`endsWith` unknown), `MonsterFlawsTest` (no damage never refused or always refused). One first
+  survived, a Grappled tied to the grapple, killed by the row added for it. Two survive as equivalent: reading
+  `immuneWith: grappled` as a tie (the piece check refuses `immuneWith` anyway), and the first grapple taken where
+  two are written (the second fails the tie check, which refuses Grappled).
+- Owed: #361 slice 3 (cures end tied effects, `ActiveEffect.endsWith` and its save field); a tied condition that also
+  ends on damage or on being woken (an Unconscious while Poisoned, a books row) waits on slice 3, since its root is
+  curable; a tied recurring damage (the rug's turn-start damage, the shambling mound's); the view's small print of an
+  attack with no damage; the books' 175 `immuneWith` ties (books session).
+
 ## 4. Dependency graph
 
 ```

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.action
 
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.printed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,12 +12,15 @@ private val MELEE = Attack.Range(5, normal = null)
 
 class AttackTest {
     @Test
-    fun `an attack dealing no damage cannot be built`() {
+    fun `a stat block's attack dealing no damage cannot be built unless its hit grapples`() {
         // Given
-        val expected = "An attack deals at least one kind of damage"
+        val expected = listOf("An attack deals damage or grapples on a hit", "Smother")
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Attack(4, emptyList(), MELEE) }.message
+        val actual = listOf(
+            assertFailsWith<IllegalArgumentException> { Monster.Action("Smother", Attack(4, emptyList(), MELEE)) }.message,
+            Monster.Action("Smother", Attack(4, emptyList(), MELEE), grapple = Monster.Action.Grapple(Dc.of(13))).name,
+        )
 
         // Then
         assertEquals(expected, actual)
