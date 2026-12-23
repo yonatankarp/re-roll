@@ -19,7 +19,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
  * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), and the
- * [objects] on its map that can be broken, each with the Hit Points it has left.
+ * [objects] on its map that can be broken, each with the Hit Points it has left, and the round each member of the
+ * party who died in it died in ([died]).
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -37,7 +38,11 @@ class Combat(
     val picture: Picture? = null,
     val plan: FightPlan = FightPlan.NONE,
     objects: List<Thing> = emptyList(),
+    died: Map<ActorId, Int> = emptyMap(),
 ) {
+    /** The round each member of the party who died in this fight, and is dead still, died in. */
+    val died: Map<ActorId, Int> = died.toMap()
+
     val order: List<ActorId> = order.toList()
 
     val objects: List<Thing> = objects.toList()
@@ -64,6 +69,7 @@ class Combat(
         require(round >= 1) { "A fight's rounds count from 1, not $round" }
         require(calmRounds >= 0) { "Calm rounds can't be $calmRounds" }
         require(this.moved.values.all { it > 0 }) { "A creature can't have moved less than no feet" }
+        require(this.died.values.all { it in 1..round }) { "A creature dies in one of the fight's rounds so far" }
         require(this.objects.map { it.of.id }.distinct().size == this.objects.size) { "Two objects share an id" }
         require(this.objects.all { thing -> thing.of.at.all { it in placement.grid } }) { "An object stands off the grid" }
     }
@@ -135,6 +141,9 @@ class Combat(
         )
     }
 
+    /** The same fight with [actor] dead since this round, or, when [dead] is false, alive again. */
+    internal fun deathOf(actor: ActorId, dead: Boolean) = copy(died = if (dead) died + (actor to round) else died - actor)
+
     /** The same fight with the party taking [share] of the damage it is dealt (null: the difficulty's own). */
     internal fun sharing(share: PartyShare?) = copy(partyShare = share)
 
@@ -168,6 +177,7 @@ class Combat(
         partyShare: PartyShare? = this.partyShare,
         dropped: List<Dropped> = this.dropped,
         plan: FightPlan = this.plan,
+        died: Map<ActorId, Int> = this.died,
         objects: List<Thing> = this.objects,
         terrain: Terrain = this.terrain,
     ) = Combat(
@@ -186,6 +196,7 @@ class Combat(
         picture = picture,
         plan = plan,
         objects = objects,
+        died = died,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -193,15 +204,17 @@ class Combat(
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
-        other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects
+        other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects &&
+        other.died == died
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan, objects,
+        partyShare, dropped, picture, plan, objects, died,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, objects=$objects)"
+            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
+            "objects=$objects, died=$died)"
 }
