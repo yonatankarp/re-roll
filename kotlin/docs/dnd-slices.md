@@ -12324,7 +12324,11 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
   (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
   cure is read, so nothing tells or plays it.
-- Checks: GATE
+- Checks, on the merge with main 97360a75: full `check --rerun-tasks --continue` exit 0, 1715 fresh result files,
+  12182 tests, 0 failed, 7 skipped. `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged: no seed
+  moves (no shipped hero has Wholeness of Body or Tireless at play, and no recorded seed casts Lesser Restoration at a
+  diseased creature). `checkPack` over a `cp -c -R` books copy at c0be134a (= origin/main): exit 0, 0 issues.
+  `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
 
 ## Tools
 
