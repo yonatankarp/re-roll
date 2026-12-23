@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +size: Size?
@@ -27,11 +28,16 @@ classDiagram
     }
     class `Monster.Action` {
         +attack: Attack
+        +grapple: Monster.Action.Grapple?
         +name: String
         +sparesItsGrappled: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Grapple` {
+        <<data>>
+        +escape: Dc
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -64,12 +70,20 @@ classDiagram
         +attackWithTheAction: Boolean
         +name: String
     }
+    class `Rampage` {
+        <<data>>
+        +attack: Int
+        +uses: Monster.Action.Uses.PerDay
+    }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` --> `Rampage` : rampage
+    `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

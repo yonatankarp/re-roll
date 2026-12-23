@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -168,7 +169,7 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.GearWhileResting ->
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep)))
         DndFrame.CompanionsSpend -> companionsSpent(state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restFinished(frame.rest, state, rulebook))
+        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, state, rulebook, dice))
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -189,6 +190,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
+        is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
@@ -198,6 +200,14 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
+
+    // Going on to another scene takes about an hour, which runs down what lingers for hours.
+    override fun sceneEntered(state: DndState): List<DndEvent> =
+        if (state.actors.values.any { actor -> actor.effects.any { it.lingers is ActiveEffect.Lingers.Hours } }) {
+            listOf(DndEvent.TimePassed(1))
+        } else {
+            emptyList()
+        }
 
     /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
     override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)

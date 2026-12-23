@@ -24,6 +24,7 @@ class FolderKindsTest {
             "companions" to "companion",
             "dungeon-features" to "dungeon-feature",
             "environmental-effects" to "environmental-effect",
+            "diseases" to "disease",
             "supernatural-gifts" to "supernatural-gift",
         )
 

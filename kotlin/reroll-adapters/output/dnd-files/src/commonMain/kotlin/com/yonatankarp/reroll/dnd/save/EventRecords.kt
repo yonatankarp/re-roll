@@ -8,13 +8,14 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * What happened to the D&D state as a save holds it: each event under its own name, with the outcome it carries. The
@@ -80,8 +81,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ItemUsed -> kinded("itemUsed", event.actor, "item" to event.item.toString().stored)
         is DndEvent.Rested -> kinded(
             "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
+            "keepHp" to event.keepHp.takeIf { it }?.stored, "keepExhaustion" to event.keepExhaustion.takeIf { it }?.stored,
         )
         is DndEvent.RestFinished -> Kinded("restFinished", fieldsOf("rest" to event.rest.name.stored, "hours" to event.hours.stored).fields)
+        is DndEvent.TimePassed -> Kinded("timePassed", fieldsOf("hours" to event.hours.stored).fields)
         is DndEvent.SurpriseSet -> Kinded("surpriseSet", fieldsOf("caught" to event.caught.name.stored).fields)
         is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
         is DndEvent.EnvironmentEntered -> Kinded("environmentEntered", fieldsOf("effects" to texts(event.effects)).fields)
@@ -95,6 +98,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
         is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
         is DndEvent.ToolMissing -> kinded("toolMissing", event.actor, "tool" to event.tool.toString().stored)
+        is DndEvent.DiseaseCaught -> kinded("diseaseCaught", event.actor, "infection" to event.infection.stored)
+        is DndEvent.DiseaseChanged -> kinded("diseaseChanged", event.actor, "infection" to event.infection.stored)
+        is DndEvent.DiseaseCured -> kinded("diseaseCured", event.actor, "disease" to event.disease.toString().stored)
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -108,8 +114,18 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "loot" to event.loot?.stored,
                 "partyShare" to event.partyShare?.stored,
                 "picture" to event.picture?.stored,
+                "plan" to event.plan.stored,
             ).fields,
         )
+        is DndEvent.MonstersArrived -> Kinded(
+            "monstersArrived",
+            fieldsOf(
+                "monsters" to objects(event.monsters, actors::write),
+                "at" to objects(event.at.entries) { (actor, square) -> fieldsOf("actor" to actor.value.stored, "square" to square.stored) },
+            ).fields,
+        )
+        is DndEvent.LeftFight ->
+            Kinded("leftFight", fieldsOf("actor" to event.actor.value.stored, "way" to event.way.name.stored).fields)
         is DndEvent.SquaresSeen ->
             Kinded("squaresSeen", fieldsOf("picture" to event.picture.toString().stored, "cells" to squares(event.cells)).fields)
         is DndEvent.DamageShareLowered -> Kinded("damageShareLowered", fieldsOf("share" to event.share.stored).fields)
@@ -218,9 +234,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
         "rested" to { fields ->
-            DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
+            DndEvent.Rested(
+                fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"),
+                fields.truthOrNull("keepHp") ?: false, fields.truthOrNull("keepExhaustion") ?: false,
+            )
         },
         "restFinished" to { fields -> DndEvent.RestFinished(fields.value("rest", ::rest), fields.whole("hours")) },
+        "timePassed" to { fields -> DndEvent.TimePassed(fields.whole("hours")) },
         "surpriseSet" to { fields -> DndEvent.SurpriseSet(fields.value("caught", ::side)) },
         "goldSpent" to { fields -> DndEvent.GoldSpent(fields.coins("gold")) },
         "environmentEntered" to { fields -> DndEvent.EnvironmentEntered(fields.list("effects", Item.value(ContentId::parse))) },
@@ -237,6 +257,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
         "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
         "toolMissing" to { fields -> DndEvent.ToolMissing(fields.actor(), fields.value("tool", ContentId::parse)) },
+        "diseaseCaught" to { fields -> DndEvent.DiseaseCaught(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
+        "diseaseChanged" to { fields -> DndEvent.DiseaseChanged(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
+        "diseaseCured" to { fields -> DndEvent.DiseaseCured(fields.actor(), fields.value("disease", actors::disease)) },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(
@@ -249,7 +272,17 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.recordOrNull("loot") { it.loot(actors::item) },
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
+                fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
             )
+        },
+        "monstersArrived" to { fields ->
+            DndEvent.MonstersArrived(
+                fields.list("monsters", Item.record(actors::read)),
+                fields.list("at", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } }).toMap(),
+            )
+        },
+        "leftFight" to { fields ->
+            DndEvent.LeftFight(fields.actor(), fields.value("way") { named(DndEvent.LeftFight.Way.entries, it) })
         },
         "squaresSeen" to { fields -> DndEvent.SquaresSeen(fields.value("picture", ::pictureId), fields.squares("cells").toSet()) },
         "damageShareLowered" to { fields ->

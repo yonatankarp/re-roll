@@ -109,6 +109,13 @@ classDiagram
         +type: DamageType
         +types: List#lt;DamageType#gt;
     }
+    class `DiseaseEntry` {
+        +disease: Disease
+        +id: ContentId
+        +name: String
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `DndEntry` {
         <<sealed interface>>
     }
@@ -358,6 +365,13 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `Line.Fielded` {
+        +at: String
+        +fielded: DndEncounter.Fielded
+    }
+    class `Line.LeftOut` {
+        +monster: ContentId
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -503,6 +517,18 @@ classDiagram
         +characterClass: ContentId
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
+    }
+    class `PrintedRead` {
+        +printed: Monster.Printed
+        +rampage: ReadRampage?
+    }
+    class `RampageActivation` {
+        +makes: String
+        +pool: Pool
+    }
+    class `ReadRampage` {
+        +makes: String
+        +uses: Monster.Action.Uses.PerDay
     }
     class `Resolved` {
         <<sealed interface>>
@@ -702,6 +728,7 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DiseaseEntry`
     `DndEntry` <|.. `DungeonFeatureEntry`
     `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
@@ -746,6 +773,8 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `Line` <|.. `Line.Fielded`
+    `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`
@@ -805,6 +834,7 @@ classDiagram
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
+    `PrintedRead` --> `ReadRampage` : rampage
     `Resolved.Effects` --> `Leaf` : leaves
     `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions

@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -33,15 +34,15 @@ import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
-import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
-import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -267,7 +268,7 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
 /**
  * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
  * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
- * minutes, and a gift granted.
+ * minutes, a gift granted, and the player exposed to a disease.
  */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
@@ -281,6 +282,8 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     ),
     DndEffect.Environment(listOf(EXTREME_COLD, THIN_ICE), hours = 2, minutes = 30),
     DndEffect.GrantOption(A_GIFT),
+    DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Player),
+    DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Constitution, Dc.of(10))),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

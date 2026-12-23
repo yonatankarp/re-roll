@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.check.FeatureCheck
 import com.yonatankarp.reroll.dnd.creature.Senses
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.environment.Environment
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -42,6 +43,7 @@ class Rulebook private constructor(
     featureChecks: Map<ContentId, FeatureCheck>,
     unlisted: Set<ContentId>,
     environments: Map<ContentId, Environment>,
+    diseases: Map<ContentId, Disease>,
 ) : SensesOf {
     val pregens: List<Pregen> = pregens.toList()
 
@@ -84,6 +86,8 @@ class Rulebook private constructor(
     internal fun listed(item: ContentId): Boolean = item !in unlisted
 
     private val environments: Map<ContentId, Environment> = environments.toMap()
+
+    private val diseases: Map<ContentId, Disease> = diseases.toMap()
 
     /** Whether [item] is gear a character wears or wields: armour, a weapon or a shield. */
     fun isGear(item: ContentId): Boolean = item in armour || item in weapons || item in shields
@@ -136,6 +140,9 @@ class Rulebook private constructor(
     internal fun environment(id: ContentId): Environment =
         checkNotNull(environments[id]) { "No environmental effect $id in the content" }
 
+    /** The disease [id] names: null when the content holds none by it. */
+    fun disease(id: ContentId): Disease? = diseases[id]
+
     /** How far [actor] sees without light: its stat block's printed senses, or the Darkvision its features give. */
     override fun sensesOf(actor: Actor): Senses = actor.senses(this)
 
@@ -160,8 +167,8 @@ class Rulebook private constructor(
          * The rulebook, or everything wrong with the content: no pregen and nothing to make a hero from, then each
          * pregen id given again, once. The [classes], [species] and [backgrounds] are those offered; [everyClass],
          * [everySpecies] and [everyBackground] all the content holds, the offered ones unless told otherwise; and
-         * [featureChecks] the check each dungeon feature asks, and [environments] what each environmental effect does,
-         * each by its id; [unlisted] the items among them found only by the id that names them.
+         * [featureChecks] the check each dungeon feature asks, [environments] what each environmental effect does and
+         * [diseases] each disease, each by its id; [unlisted] the items among them found only by the id that names them.
          */
         fun of(
             pregens: List<Pregen>,
@@ -179,6 +186,7 @@ class Rulebook private constructor(
             featureChecks: Map<ContentId, FeatureCheck> = emptyMap(),
             unlisted: Set<ContentId> = emptySet(),
             environments: Map<ContentId, Environment> = emptyMap(),
+            diseases: Map<ContentId, Disease> = emptyMap(),
         ): Result {
             val findings = buildList {
                 if (pregens.isEmpty() && !makesHeroes(classes, species, backgrounds)) add(Finding.NoPregen)
@@ -188,7 +196,7 @@ class Rulebook private constructor(
             return Result.Built(
                 Rulebook(
                     pregens, armour, weapons, shields, monsters, items, classes, species, backgrounds,
-                    everyClass, everySpecies, everyBackground, featureChecks, unlisted, environments,
+                    everyClass, everySpecies, everyBackground, featureChecks, unlisted, environments, diseases,
                 ),
             )
         }
