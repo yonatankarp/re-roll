@@ -135,6 +135,8 @@ internal class ResumeRecords(
             "slot" to resume.slot?.stored,
             "leapt" to leapt(resume.leapt),
             "type" to resume.type?.name?.stored,
+            "opportunity" to resume.opportunity.takeIf { it }?.stored,
+            "provokedFrom" to resume.provokedFrom?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -249,6 +251,8 @@ internal class ResumeRecords(
                 fields.slot(),
                 fields.leapt(),
                 fields.damageType(),
+                fields.truthOrNull("opportunity") ?: false,
+                fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
         "chooseOrbType" to { fields ->
