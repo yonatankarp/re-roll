@@ -22,9 +22,10 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
  * reckons nothing: the words for what happened, the decision's options gathered for the page, the party's sheets,
- * and what a decision is drawn as beside or in place of its options. A system that shows none of the last, rolls
- * nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves those members as they
- * are, answering none.
+ * and what a decision is drawn as beside or in place of its options, with the moment the last answer brought about
+ * ([moment]) and the fight as its board answers the decision waited on ([combat]). A system that shows none of these,
+ * rolls nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves
+ * those members as they are, answering none.
  */
 interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
     /**
