@@ -267,7 +267,7 @@ class TurnCostTest {
         val expected = NOTHING
 
         // When
-        val actual = fight.paidForEachChoice().filterKeys { it.startsWith("tactic:offhand") }.values.single()
+        val actual = fight.paidForEachChoice().getValue("tactic:offhand|goblin|weapon:srd52:item/dagger")
 
         // Then
         assertEquals(expected, actual)
