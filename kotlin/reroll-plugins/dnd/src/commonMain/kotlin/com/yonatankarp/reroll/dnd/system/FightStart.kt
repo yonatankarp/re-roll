@@ -14,6 +14,8 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.state.Retreat
+import com.yonatankarp.reroll.dnd.state.asLeft
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -22,7 +24,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn), each fresh at its stat block's Hit Points under
- * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
+ * `<encounter>:<monster>-<n>`, or as the party left it when it last ran from the fight, the dead and those that left
+ * it not fielded again, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
  * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
@@ -37,14 +40,16 @@ internal fun startFight(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    val retreat = state.retreats[encounter.id]
     val fielded = encounter.fielded.flatMap { line ->
         val id = Monster.Id(line.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
         // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
         // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
         if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
-        (1..line.count).map { number ->
-            Fielded(line, freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster), monster)
+        (1..line.count).mapNotNull { number ->
+            val fresh = freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster)
+            fresh.asRetreatLeftIt(retreat)?.let { Fielded(line, it, monster) }
         }
     }
     val monsters = fielded.filter { it.line.arrives == null }
@@ -80,7 +85,8 @@ internal fun startFight(
 // One creature an encounter fields, with the line it is fielded on and its stat block.
 private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val monster: Monster)
 
-// What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut].
+// What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut]. A
+// line's creatures gone since the party last ran from its fight have fallen already, so fewer of those fielded need fall.
 private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
         each.line.arrives?.let { arrives ->
@@ -90,7 +96,9 @@ private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = Fight
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }
         .associate { it.actor.id to FightPlan.Breaks(it.line.flees, it.line.surrenders) },
     endings = fielded.groupBy { it.line }.mapNotNull { (line, each) ->
-        line.endsFight?.let { FightPlan.Ending(each.map { it.actor.id }, it) }
+        // As many gone as win the fight would have won it before the party ran, so at least one of those fielded falls.
+        val gone = line.count - each.size
+        line.endsFight?.let { falls -> FightPlan.Ending(each.map { it.actor.id }, (falls - gone).coerceAtLeast(1)) }
     },
 )
 
@@ -108,6 +116,15 @@ private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?,
 /** A party member's Initiative: what its character adds to the roll. */
 private fun partyInitiative(actor: Actor): Int =
     actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
+
+/**
+ * [this] fresh monster as the party left it when it last ran from the fight, kept as it was; fresh when there is no
+ * [retreat] or it was still to arrive; null, not fielded, when it is gone: dead, or having left the fight.
+ */
+internal fun Actor.asRetreatLeftIt(retreat: Retreat?): Actor? {
+    if (retreat == null || id in retreat.toArrive) return this
+    return retreat.standing[id]?.let(::asLeft)
+}
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
 internal fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(

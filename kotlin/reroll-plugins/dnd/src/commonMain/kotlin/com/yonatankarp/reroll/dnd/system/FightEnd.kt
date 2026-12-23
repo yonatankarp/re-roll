@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -80,14 +81,32 @@ internal val FightPlan.roundArrivals: Boolean get() = arrivals.any { it.arrives 
 /** The fight in [state] ending as the party runs from it. */
 internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)
 
-// The fight ends, and each who stays with more Hit Points than its maximum once what raised it is gone falls to it.
+// The fight ends, and each who stays with more Hit Points than its maximum once what raised it is gone falls to it. Run
+// from, its encounter's monsters stay as the party left them.
 private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> {
     val combat = checkNotNull(combat) { "A fight's end outside a fight" }
     val lowered = apply(DndEvent.CombatEnded).actors.values.mapNotNull { actor ->
         actor.maxHp(rulebook).takeIf { actor.hp > it }?.let { Occurrence.Own(DndEvent.HitPointsLowered(actor.id, it)) }
     }
+    val retreated = when (outcome) {
+        Encounter.Outcome.Flee -> listOf(Occurrence.Own(DndEvent.Retreated(combat.encounter, retreat(combat, rulebook))))
+        Encounter.Outcome.Victory, Encounter.Outcome.Defeat -> emptyList()
+    }
     return listOf(
         Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
         Occurrence.Own(DndEvent.CombatEnded),
-    ) + lowered
+    ) + retreated + lowered
 }
+
+/**
+ * The monsters the party leaves behind as it runs from [combat]: each still alive as it is, with only the effects on it
+ * that outlast the fight and its Hit Points kept to the maximum it has without the rest, and each still to arrive.
+ */
+private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat = Retreat(
+    standing = actors.values.filter { it.side == Actor.Side.Enemy && !it.isDead }.associate { foe ->
+        val lasting = foe.effects.filter { outlasts(it, foe) }
+        val hp = minOf(foe.hp, foe.copy(effects = lasting).maxHp(rulebook))
+        foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion)
+    },
+    toArrive = combat.plan.arrivals.map { it.actor }.toSet(),
+)

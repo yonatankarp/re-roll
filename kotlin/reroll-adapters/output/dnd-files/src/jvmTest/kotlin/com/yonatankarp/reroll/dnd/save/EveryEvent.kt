@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -38,6 +39,20 @@ private val PLAYER = ActorId.PLAYER
 private val HOLD_PERSON = EVERY_EFFECT.first()
 
 private val RAGING = EVERY_EFFECT_ADDED_SINCE.first { it.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds }
+
+/**
+ * The rearguard as the party ran from it: the goblin standing hurt, with Temporary Hit Points, a use spent, a Blinded
+ * lingering three hours and a level of Exhaustion, and the chief still to arrive.
+ */
+private val THE_RETREAT = Retreat(
+    mapOf(
+        THE_GOBLIN to Retreat.Foe(
+            3, 2, Actor.Spent(mapOf(Actor.Resource.of("monster:srd52:monster/goblin-warrior:1") to 1)),
+            EVERY_EFFECT_ADDED_SINCE.filter { it.lingers is ActiveEffect.Lingers.Hours }, Actor.Exhaustion.of(1),
+        ),
+    ),
+    setOf(ActorId("rearguard:chief-1")),
+)
 
 /** Every D&D event, in the order they are declared, as the first golden save held them. */
 val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
@@ -140,7 +155,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, and a Long
- * Rest a disease hampered, and a fight begun under a plan keeping monsters out.
+ * Rest a disease hampered, a fight begun under a plan keeping monsters out, and the party running from it.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -169,6 +184,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
         THE_REARGUARD, listOf(THE_GOBLIN_WARRIOR), listOf(THE_GOBLIN, PLAYER, THE_ROGUE), THE_PLACEMENT, THE_GROUND,
         SOMEWHERE_TO_FLEE, THE_LOOT, PartyShare.of(1.5), THE_PICTURE, THE_PLAN,
     ),
+    DndEvent.Retreated(THE_REARGUARD, THE_RETREAT),
 )
 
 
