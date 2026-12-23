@@ -24,7 +24,8 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
  * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
  * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, its sensitivity to light,
- * Multiattack, actions and printed text. A shape-changer plays the actions of the first shape it prints, as it starts in that one and keeps it.
+ * Multiattack, actions, the Rampage it prints ([rampageOf]) and printed text. A shape-changer plays the actions of the
+ * first shape it prints, as it starts in that one and keeps it.
  * Its other speeds and its size are kept to be read, and play nothing yet, a size the rules do not play told as well. Its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
@@ -47,7 +48,9 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
-    val actions = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val printed = optional("actions", Values.list(printedAction(Shapes.of(written("shapes"))))).orEmpty()
+    val actions = printed.map { it.printed }
+    val rampage = rampageOf(printed)
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
     notPlayed("legendary", "legendaryResistance", "lairActions")
     val text = optional("text", Values.text)
@@ -69,6 +72,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
             lightSensitivity = defences.lightSensitivity,
+            rampage = rampage,
             immuneToExhaustion = defences.immuneToExhaustion,
             speeds = speeds,
             size = size,
