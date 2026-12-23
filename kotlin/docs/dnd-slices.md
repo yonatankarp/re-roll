@@ -11869,8 +11869,14 @@ none). Common practice for when monsters target objects is in the report for the
   Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
   barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
   `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
-  goldens.
-- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  goldens. After validation: `ObjectFogTest` (a crate seen by its cells on a cropped picture; a destroyed barricade
+  shows the party what lay beyond it), `TerrainClearedTest`, and in `ObjectOfferedTest` a dead creature gives no cover
+  and a barricade's own squares cover none of its squares; in `ObjectBrokenTest` a refused `opened` on an object that
+  fills nothing and a destroyed object at 0 Hit Points.
+- **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
+  the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
+  once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
+  added for them. Validator: 5 of 26 run, all killed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
   survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
   files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0

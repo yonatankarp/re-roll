@@ -188,6 +188,39 @@ class ObjectOfferedTest {
         assertEquals(expected, actual)
     }
 
+    // From 5,5 the barricade's 3,2 is behind three-quarters cover, and 3,2 would give 2,2 half cover were it a wall.
+    @Test
+    fun `a barricade's own squares give none of its squares cover`() {
+        // Given
+        val fight = anArenaWith(
+            listOf(Combat.Thing(aCrate(Square(2, 2), Square(3, 2), fills = true), 10)), thePlayer(SRD_FIGHTER) to Square(5, 5),
+            aGoblin() to Square(20, 20),
+            terrain = groundWith(walls = setOf(Square(2, 2), Square(3, 2)), threeQuarters = setOf(Square(4, 3))),
+        )
+        val expected = DndEvent.RollReported.Against.Object(THE_CRATE, 15, AttackOutcome.Hit(critical = false), WITH_THE_SHORTBOW)
+
+        // When
+        val actual = fight.smashing(12, 4, action = WITH_THE_SHORTBOW).filterIsInstance<DndEvent.RollReported>().single().against
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead goblin between the fighter and the crate gives the crate no cover`() {
+        // Given
+        val fight = anArenaWith(
+            listOf(Combat.Thing(aCrate(Square(5, 1)), 10)), thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 0) to Square(5, 3),
+        )
+        val expected = DndEvent.RollReported.Against.Object(THE_CRATE, 15, AttackOutcome.Hit(critical = false), WITH_THE_SHORTBOW)
+
+        // When
+        val actual = fight.smashing(13, 4, action = WITH_THE_SHORTBOW).filterIsInstance<DndEvent.RollReported>().single().against
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a goblin between the fighter and the crate gives the crate half cover, 2 more armor class`() {
         // Given

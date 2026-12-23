@@ -58,6 +58,19 @@ class ObjectBrokenTest {
     }
 
     @Test
+    fun `a destroyed object is at 0 hit points whatever it had left`() {
+        // Given
+        val expected = listOf(Combat.Thing(THE_BARRICADE, 0))
+
+        // When
+        val actual = behindTheBarricade()
+            .after(listOf(Occurrence.Own(DndEvent.ObjectDestroyed(THE_CRATE, setOf(Square(5, 3)))))).combat?.objects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an object the map does not hold is not damaged`() {
         // Given
         val expected = "Only an object on the fight's map takes damage"
