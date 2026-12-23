@@ -32,10 +32,12 @@ private const val LOWEST_RECHARGE = 2
  * does is told and left off, and the attack plays without it, as it does without keeping those riders on one creature
  * at a time; one that may soften it, and does not play, is told by its kind and leaves the action out, which would
  * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
- * otherwise told by its `shapes` and left out. Any other action, and one with any other piece the rules do not play, is
+ * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
+ * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
+ * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
-internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
+internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
@@ -43,6 +45,19 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (printedFor != null && !shapes.reach(printedFor)) tellAt("shapes", "shapes")
     notPlayed("rolled")
+    if (setOffByAKill(written("activation"))) {
+        // shortcut: a Rampage set off by the monster's kill (`trigger.afterKill`) is told and left out, weaker than
+        // printed; upgrade when it plays (owed by #336).
+        tellAt("activation.trigger.afterKill", "afterKill")
+        leaveTheRest()
+        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), rampage = null) }
+    }
+    if (setOffByDamage(written("activation"))) {
+        val rampage = required("activation", RAMPAGE_ACTIVATION)
+        if (recharge != null) tellAt("recharge", "recharge")
+        val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
+        return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
+    }
     val attack = required("activation", ATTACK_ACTIVATION)
     val withTheAction = attacksWithTheAction(written("activation"))
     val uses = when {
@@ -58,9 +73,15 @@ internal fun printedAction(shapes: Shapes): Reads<Monster.Printed> = Keys.map {
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
-        plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction)
+        PrintedRead(
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled) } ?: Monster.Told(name, withTheAction),
+            rampage = null,
+        )
     }
 }
+
+/** A printed action as read: what it plays as at its place, and the [rampage] it is where it is one that plays. */
+internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?)
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
@@ -119,7 +140,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 }
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
-// damage it deals while its monster is not Bloodied, where it prints more then, and whether its hit stabilizes.
+// damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, and whether
+// it can land a Critical Hit.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -127,8 +149,9 @@ private class UnrangedAttack(
     val ridersLeftOff: Int,
     val unbloodied: List<Damage>?,
     val stabilizes: Boolean,
+    private val canCrit: Boolean,
 ) {
-    fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
+    fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
 }
 
 // Riders on a hit or a miss that only add to what the attack does, to the one it targets or for the attacker: each is
@@ -168,7 +191,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onFail", "onSuccess").forEach {
                 softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
             }
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes)) else null
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit) else null
         },
     ),
     KnownKinds.resolutions,
@@ -252,18 +275,20 @@ private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = w
 
 private fun List<Damage>.hasARepeatedType(): Boolean = map { it.type }.distinct().size < size
 
-// The printed bonus of a weapon attack, and the normal range past which it has Disadvantage where one is printed; one
-// worked out from an ability, and a spell attack, are not played yet.
-private class AttackRoll(val bonus: Int, val normal: Int?)
+// The printed bonus of a weapon attack, the normal range past which it has Disadvantage where one is printed, and
+// whether it can land a Critical Hit (`noCritical: true` says not, a Kotlin-only key); one worked out from an ability,
+// and a spell attack, are not played yet.
+private class AttackRoll(val bonus: Int, val normal: Int?, val canCrit: Boolean)
 
 private val ATTACK_ROLL: Reads<AttackRoll> = Keys.map {
     required("type", Values.oneOf(mapOf("weapon" to Unit), setOf("spell")))
     notPlayed("ability")
     val bonus = optional("flatBonus", Values.whole())
     val normal = optional("normalRange", Values.whole(least = NEAREST))
+    val noCritical = optional("noCritical", Values.trueOrFalse)
     notPlayed("proficient", "itemBonus", "bypassCover", "unarmed", "finesse", "shadowAdvantage")
     if (!has("flatBonus") && !has("ability")) tellWhole("ability")
-    bonus?.takeIf { allPlayed }?.let { AttackRoll(it, normal) }
+    bonus?.takeIf { allPlayed }?.let { AttackRoll(it, normal, canCrit = noCritical != true) }
 }
 
 // Whether an action as written is an attack that costs the action alone, read from its activation as it stands.
@@ -302,7 +327,7 @@ private fun Yaml?.says(word: String): Boolean = when (this) {
 }
 
 // How many parts are written in a list, or none where it is no list.
-private fun partsOf(written: Yaml?): Int = when (written) {
+internal fun partsOf(written: Yaml?): Int = when (written) {
     is Yaml.Sequence -> written.items.size
     null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> 0
 }

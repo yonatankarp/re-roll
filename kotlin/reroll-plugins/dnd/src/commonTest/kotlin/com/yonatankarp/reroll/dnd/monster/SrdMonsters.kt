@@ -88,10 +88,14 @@ object SrdMonsters {
         creatureType = CreatureType.Construct,
     )
     val avatarOfDeath = Monster(
-        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 3, 1,
+        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 2, 1,
         listOf(
-            action(
-                "Reaping Scythe", 30, 5, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
+            Monster.Action(
+                "Reaping Scythe",
+                Attack(
+                    30, listOf(printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic)),
+                    Attack.Range(5, normal = null), canCrit = false,
+                ),
             ),
         ),
         null,
