@@ -162,11 +162,12 @@ class ImportCommandLine(
         val plugin = options["plugin"]
         val folder = options["kind"]
         val slugs = if ("all" in invocation.flags) null else options["slugs"]?.split(",")
-        if (options["system"] != DND || folder == null || plugin == null || ("all" !in invocation.flags && slugs == null)) return usage()
+        val requires = requiredOf(options)
+        if (options["system"] != DND || folder == null || plugin == null || requires == null || ("all" !in invocation.flags && slugs == null)) return usage()
         val base = options["base"]?.let(::File)
         val dryRun = "dry-run" in invocation.flags
         val request = ApproveRequest(
-            invocation.books, DND, plugin, folder, slugs, checkNotNull(options["requires"]),
+            invocation.books, DND, plugin, folder, slugs, requires.map(PluginId::value),
             readBase = base?.let { folder -> { slug: String -> folder.resolve("$slug.yaml").takeIf { it.isFile }?.readText() } },
             dryRun = dryRun,
         )
@@ -450,9 +451,10 @@ private fun readRules(books: File, plugins: List<PluginId>): RequiredRules {
     return RequiredRules.of(plugins.map { RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), it) })
 }
 
-// The rules plugins `--requires` names, comma-separated, in their order; null where one is not a plugin id.
+// The rules plugins `--requires` names, comma-separated, in their order; null where one is not a plugin id or one is
+// named twice.
 private fun requiredOf(options: Map<String, String>): List<PluginId>? =
-    options.getValue("requires").split(",").map { PluginId.parse(it) ?: return null }
+    options.getValue("requires").split(",").map { PluginId.parse(it) ?: return null }.takeIf { it.distinct() == it }
 
 // The content folders parse reads a page into.
 private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys

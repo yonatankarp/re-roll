@@ -14,7 +14,7 @@ class ApproveTest {
     private fun filesOf(folder: File): Map<String, String> =
         folder.walkTopDown().filter { it.isFile }.associate { it.relativeTo(folder).invariantSeparatorsPath to it.readText() }.toSortedMap()
 
-    private fun request(books: File, slugs: List<String>?, dryRun: Boolean = false, requires: String = "srd52") =
+    private fun request(books: File, slugs: List<String>?, dryRun: Boolean = false, requires: List<String> = listOf("srd52")) =
         ApproveRequest(books, "dnd5.5e", "ashfall-bestiary", "monsters", slugs, requires, dryRun = dryRun)
 
     // A new entry is written whole; one that is its draft already is only recorded; one with hand edits and no base
@@ -90,7 +90,7 @@ class ApproveTest {
             .replace("    version: ^1\n", "    version: ^1\n  - plugin: ember-handbook\n    version: ^1\n")
 
         // When
-        approveImport(request(books, slugs = null, requires = "srd52,ember-handbook"), ::reprinting)
+        approveImport(request(books, slugs = null, requires = listOf("srd52", "ember-handbook")), ::reprinting)
         val actual = books.resolve("rules/ashfall-bestiary/plugin.yaml").readText()
 
         // Then
