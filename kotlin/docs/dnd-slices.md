@@ -12052,6 +12052,87 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
+
+From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
+slice A (#331/#334). `system/AttackRoll.kt`, `AttackSteps.kt`, `ChooseRetarget.kt` (new), `DndFrame.kt`
+(`KeepTheMiss.action`), `MissedAttack.kt`, `TurnChoiceTaken.kt`, `MoveSteps.kt`, `SpellSave.kt`, `Morale.kt`,
+`PickingUp.kt`, `OffHand.kt`, `DndSystem.kt`, `Hit.kt`, `Revealing.kt`, `state/DndEvent.kt` (`AttackLost`),
+`DndState.kt`; dnd-files `EventRecords.kt`, `ResumeRecords.kt`, `FrameRecords.kt`; dnd-view (additions only):
+`OwnLines.kt`, `Lines.kt`, `Rolls.kt`, `AskedWords.kt`, `Choices.kt`, `Cards.kt`, `Stalls.kt`, `Creations.kt`. No engine,
+kernel or content-yaml change. B0 (Vex against that creature) is #358, not here (D5).
+- Rule (SRD 5.2.1: "Making an Attack", choose a target as each attack is made; Extra Attack, Multiattack and a spell's
+  separate attack rolls, each its own attack; "Opportunity Attacks"; "Thrown", "Light", "Nick", "Graze"):
+  - **Where an attack goes** (`aimOf`, `AttackAim`): on the attacker's own turn an attack whose target is down, or
+    standing out of its action's reach, goes to a foe the action reaches (#331's `foesInReach`). The player with two or
+    more is asked "Where does the attack go now?" (`ChooseRetarget`, through `Next.Ask` with a resume, as `ChooseLeap`);
+    with one it is taken unasked; companions and monsters take the first in the Initiative order, and so does the
+    policy's answer (D3). Nothing is rolled or spent before the question, so the dice order is unchanged. Scorching Ray
+    and Eldritch Blast keep choosing ray by ray (D7); Magic Missile's darts are not attack rolls and stay as #332 has them.
+  - **A lost attack is told** (`DndEvent.AttackLost`, with why: `Down`, `OutOfReach`, `Moved`): on its own turn with no
+    foe in reach, an Opportunity Attack at a mover since moved off its square or down, any other off-turn attack at a
+    target down. Nothing is rolled or spent for it: no next-attack effect, no opening, no hiding given away, no
+    Reaction, and nothing thrown. The line reads "Fighter's attack with Longsword is lost: Goblin Warrior 2 is down."
+    (or "is out of reach", "was moved out of reach"). An attack not made at a creature its action spares, at a
+    downed attacker, or outside a fight stays silent.
+  - **A thrown weapon follows the roll** (B3, D1): `attacked` no longer queues throws; the roll queues
+    `ThrowWeapon` after the hit or the miss is dealt, by the creature it went to. A lost throw stays in hand (D1, which
+    reverses 12-22's "a lost throw is still thrown"). Asked whether to reroll, nothing is thrown yet: the reroll's roll
+    throws, and a kept miss (`KeepTheMiss`, now with its `action`) lands it. A throw once the fight is over throws
+    nothing, so a throw that drops the last foe leaves the weapon with its thrower (before, it landed off the fight,
+    left the inventory and was never returned).
+  - **A kept miss is still a miss** (D4): keeping it rather than rerolling runs a miss's follow-ups, half damage where a
+    miss deals that (Acid Arrow, Potent Cantrip) and a mastered weapon's miss (Graze).
+  - **Off-hand throws** (B4): the off-hand attack offers each Light weapon thrown at each foe its throw reaches
+    (`foesInReach`), as well as swung in melee. "A different Light weapon" is judged by the item: another item, or a
+    copy at hand beyond each the creature swung this turn (one thrown has left its hand), so the one dagger stabbed
+    with is not thrown off-hand. Nick makes it free as before.
+  - **A Light weapon's attack marks the turn as it is made** (the validator's fix): `attackRolled`, not
+    `TurnChoiceTaken.attacked`, marks `LightAttack` on the attacker's own turn, once, so a lost Light attack opens no
+    off-hand attack (it would play stronger than printed) and a reroll marks nothing more (`LostLightAttackTest`).
+  - **An Opportunity Attack spends its Reaction when it is made** (B5): not when it is queued (walks, flights, a
+    forced flight, a flight as a turn ends). A lost one keeps it; a reroll finds it spent and spends nothing more.
+- Kept as `shortcut:`s:
+  - the player's choice offers no "hold the attack", and nobody moves between a routine's attacks before choosing
+    (D2; weaker than printed; upgrade when Extra Attack plays) (`AttackRoll.kt`);
+  - a kept miss of a levelled spell deals its half as cast with its own level and of the type it deals the target the
+    most of (weaker than printed for a higher slot): `KeepTheMiss` carries no slot or type; upgrade with both on the
+    frame, a save change (`AttackSteps.kt`, above `missKept`);
+- Save changes (approved shape, under the owner's no-old-saves rule of 2026-12-23): event `attackLost` (`actor`,
+  `action`, `target`, `why`); resume `chooseRetarget` (`attacker`, `action`, `slot` and `type` when set,
+  `withoutModifier`, `candidates`; the design's `target` is left out, as nothing reads it); frame `keepTheMiss` gains a
+  required `action`. Both goldens change: `every-dnd-kind.json` gains the three `attackLost` events, the
+  `chooseRetarget` question (`asked-48`) and `keepTheMiss`'s `action`; the first golden gains `keepTheMiss`'s `action`
+  only (the clean shape: no defaulted read for old files).
+- Rules text: `sources/srd52/text/01-playing-the-game.txt` (Making an Attack, Opportunity Attacks) and
+  `06-equipment.txt` (Thrown, Light, Nick, Graze). Common practice, the web only for how tables play it (never
+  dndbeyond.com): each attack of an Extra Attack or a multi-ray spell picks its target as it is made, and one whose
+  target dropped goes to another or is wasted, never held for later (GiantITP, sageadvice.eu, EN World and
+  terraintale threads cited in the design); a thrown dagger is a Light weapon for the off-hand attack and Nick applies
+  once a turn, with "a different Light weapon" between two identical daggers unsettled at tables (EN World,
+  terraintale); a Reaction is spent as the Opportunity Attack is made (artificerpg, rollfortwo), and nothing was found
+  on one whose target dropped first, so it keeps the Reaction, as nothing is made.
+- **Tests.** `AttackLostTest` (7: down, out of reach, moved, an OA at a downed player keeps the Reaction, one made
+  spends it before its roll, a reroll spends nothing more, a hidden goblin stays hidden), `RetargetChoiceTest` (8:
+  asked in Initiative order, the prompt, both later rays at the answer, nothing rolled before, an ally unasked, a
+  refusal, the answered frame with its slot, the policy), `ThrowFollowsTheRollTest` (6: lands by the creature it went
+  to, a lost throw kept, the last foe dropped keeps the dagger, kept while asked to reroll, a kept miss lands, a kept
+  greatsword miss Grazes), `OffHandThrowTest` (6: a throw beyond reach, not the one dagger stabbed with, a second
+  dagger, the last at hand after one thrown, Nick, the landing); view `LostAttackLinesTest` (3), `RetargetChoicesTest`
+  (1). Changed to the new rule: `AttackRetargetTest`, `AttackRollTargetTest`, `AttackRollCoverTest` (a lost attack is
+  told), `OpportunityAttackTest`, `OpportunityAttackerTest`, `OpportunityAttackPlayedTest`, `FleeTest`,
+  `MoverUnseenTest`, `DraggedMoveTest`, `RampageTest`, `ShockingGraspTest` (the Reaction spent by the roll, not the
+  walk), `ThrowTest`, `InspirationRerollTest`, `PotentCantripWhichMissesTest`, `AcidArrowMissTest`, `NextAttackTest`
+  (a kept miss is a miss), `OffHandOfferTest`, `TurnCostTest` (off-hand throws offered), `HeavyTest`.
+- **Screens** (a scratch harness, not committed, with made-up words): the question and the line, desktop and phone (the
+  line in the phone's journal), in `coord/shots/357b/`.
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on bd73d355: exit 0, 11978 tests,
+  0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass on their recorded seeds: no seed moves (not
+  traced further: the digest holds dice and answers, which none of the recorded runs changed). Mutation (`<scratchpad>/s357b-impl/mut/`): 27 mutants and a control; the
+  control survived and all 27 were killed, one (the throw queued before the reroll question) only by the test added for
+  it. Check-pack over a `cp -c -R` copy of the books at 3952d158 (= origin/main): exit 0, 0 refused.
+  `test:books`: 580 passed, 0 failed.
+
 ## #284 R1: the fight's reads for the battle board
 
 The board (#284 S2, S3) shows what the rules would do, so it reads the rules' own answers through one port, never a

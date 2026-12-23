@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Acid Arrow's miss: half the 4d4 (more for a higher slot) all told, rounded down, and no acid left behind; a miss kept
-// after Heroic Inspiration is offered deals nothing.
+// after Heroic Inspiration is offered deals it too.
 
 class AcidArrowMissTest {
     @Test
@@ -49,13 +49,13 @@ class AcidArrowMissTest {
     }
 
     @Test
-    fun `the miss kept rather than rerolled deals nothing`() {
+    fun `the miss kept rather than rerolled still deals half its 4d4`() {
         // Given
         val fight = theWizardAimingAcid(aWizard(3).copy(heroicInspiration = true))
-        val expected = emptyList<Any>()
+        val expected = listOf(damagedBy(GOBLIN, 2, DamageType.Acid))
 
         // When
-        val actual = fight.played(DndFrame.KeepTheMiss(ActorId.PLAYER, GOBLIN)).events
+        val actual = fight.played(DndFrame.KeepTheMiss(ActorId.PLAYER, CAST_ACID_ARROW, GOBLIN), 1, 1, 1, 2).events
 
         // Then
         assertEquals(expected, actual)
