@@ -48,6 +48,11 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        is DndEvent.MonstersArrived -> arrived(event)
+        is DndEvent.LeftFight -> when (event.way) {
+            DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
+            DndEvent.LeftFight.Way.Surrendered -> "${name(event.actor)} surrenders."
+        }
         // Told by the line of the level gained after it.
         is DndEvent.CharacterAdvanced -> null
         // A Reaction taken on its own to cast a spell says which it was.
@@ -64,6 +69,14 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     }
 
     private fun name(id: ActorId): String = names.of(id, before)
+
+    // Each numbered among its kind as the run knows them once they are in it.
+    private fun arrived(event: DndEvent.MonstersArrived): String {
+        val after = DndState(before.actors.values + event.monsters)
+        val each = event.monsters.map { names.of(it.id, after) }
+        val all = if (each.size == 1) each.single() else each.dropLast(1).joinToString(", ") + " and " + each.last()
+        return "$all ${if (each.size == 1) "arrives" else "arrive"}."
+    }
 
     /**
      * A character named for what it is reads "the Human Fighter"; one with its own name says what it is. Its name is

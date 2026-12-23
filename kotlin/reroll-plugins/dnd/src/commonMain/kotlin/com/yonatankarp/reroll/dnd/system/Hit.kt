@@ -23,7 +23,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
- * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says. A spell
+ * and deals them after it, in that order. A stat block action printed to grapple then grapples the target, as
+ * [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
  * attack whose caster picks its type deals the [type] picked as it was cast; with none picked, and a stat block's damage
  * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
@@ -82,7 +83,8 @@ internal fun DndState.hit(
         emptyList()
     }
     val dealt = struck + laughed
-    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + rider, faces.distinct().size < faces.size)
+    val grappled = grappledOnAHit(hitting, action, target, dealt, rulebook)
+    return Struck(dealt + stabilized(hitting, action, target, dealt, rulebook) + grappled + rider, faces.distinct().size < faces.size)
 }
 
 /**
@@ -199,7 +201,7 @@ internal fun List<Occurrence<DndEvent>>.damageTo(target: ActorId): Int = sumOf {
 private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.Damaged -> if (actor == target) amount else 0
     is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
-    DndEvent.CombatEnded, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
+    DndEvent.CombatEnded, is DndEvent.LeftFight, is DndEvent.MonstersArrived, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
     is DndEvent.DamageShareLowered, is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded,
     is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged,
     is DndEvent.ExhaustedToDeath, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,

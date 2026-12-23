@@ -52,7 +52,7 @@ sealed interface DndFrame : SystemFrame {
         override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
     }
 
-    /** [actor] has run from the fight: the party gets away unless it is down. */
+    /** [actor] has run from the fight: the party gets away unless it is down; a monster leaves it alone. */
     data class Escape(val actor: ActorId) : DndFrame
 
     /** [actor] chose not to move after all. */
