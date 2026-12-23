@@ -70,12 +70,6 @@ fun dndPrintout(sheet: Sheet): Printout {
     )
 }
 
-// The hit points' maximum and the temporary ones, of the note under them, "of 20, +3 temp"; blank where it has none.
-private fun maximumAndTemporary(note: String?): Pair<String, String> {
-    val parts = note?.removePrefix("of ")?.split(", +").orEmpty()
-    return parts.getOrElse(0) { "" } to parts.getOrElse(1) { "" }.removeSuffix(" temp")
-}
-
 // The section with its [title] and [rows] in place of its own.
 private fun Sheet.Section.with(title: String = this.title, rows: List<Sheet.Row>): Sheet.Section = Sheet.Section(title, layout, mark, rows)
 

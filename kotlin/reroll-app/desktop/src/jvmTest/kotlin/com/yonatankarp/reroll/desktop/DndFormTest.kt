@@ -32,6 +32,18 @@ class DndFormTest {
     }
 
     @Test
+    fun `temporary hit points fill their own field apart from the maximum`() {
+        // Given
+        val expected = listOf("14", "20", "3")
+
+        // When
+        val actual = dndFormFields(ashsSheet(hitPoints = "of 20, +3 temp")).text.let { text -> listOf("HPCurrent", "HPMax", "HPTemp").map { text[it] } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each ability's score and modifier fill the form's fields, as the form spells them`() {
         // Given
         val expected = listOf("13", "+1", "15", "+2")

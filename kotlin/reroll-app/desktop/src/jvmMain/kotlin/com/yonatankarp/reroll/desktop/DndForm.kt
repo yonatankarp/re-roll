@@ -11,7 +11,7 @@ const val DND_FORM = "assets/sheets/dnd_5e_charactersheet_formfillable.pdf"
 /**
  * D&D's form filled from a hero's [sheet], read by the sections and rows D&D's sheet shows: the hero's name, on both
  * pages, and what the line under it says ([DndHead]), their classes with the subclass, species, background and
- * experience; the combat figures; each ability's score and modifier;
+ * experience; the combat figures, the hit points' maximum and temporary ones apart; each ability's score and modifier;
  * each saving throw and skill, ticked where proficient; the passive Perception; the first three attacks in the
  * weapon rows and the rest, with the cantrips that hit, in the box below them; the equipment, and the features; and
  * the spellcasting ability, save DC and attack. What the form asks that the sheet does not show is left blank.
@@ -30,7 +30,9 @@ fun dndFormFields(sheet: Sheet): FormFields {
     head.experience?.let { text["XP"] = it }
     row(COMBAT, "Hit Points")?.let { hp ->
         text["HPCurrent"] = hp.value
-        hp.note?.removePrefix("of ")?.let { text["HPMax"] = it }
+        val (maximum, temporary) = maximumAndTemporary(hp.note)
+        maximum.takeIf { it.isNotEmpty() }?.let { text["HPMax"] = it }
+        temporary.takeIf { it.isNotEmpty() }?.let { text["HPTemp"] = it }
     }
     COMBAT_FIELDS.forEach { (label, field) -> row(COMBAT, label)?.let { text[field] = it.value } }
     rows("Abilities").forEach { ability ->

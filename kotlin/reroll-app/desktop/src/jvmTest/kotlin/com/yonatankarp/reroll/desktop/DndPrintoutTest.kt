@@ -99,6 +99,19 @@ class DndPrintoutTest {
     }
 
     @Test
+    fun `how much is carried closes the equipment and is not listed as gear`() {
+        // Given
+        val expected = listOf("Dagger", "Light Crossbow", "Calligrapher’s Supplies", "6 of 120 lb carried")
+
+        // When
+        val actual = dndPrintout(aReadyWizardsSheet()).rest.filterIsInstance<Block.Section>()
+            .single { it.section.title == "Equipment" }.section.rows.map { it.label }.filter { it != "Gold" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a wizard as d&d shows them has every list of their sheet printed`() {
         // Given
         val expected = listOf("Saving throws", "Attacks", "Skills", "Features", "Equipment", "Spellcasting", "Cantrips", "Spells")
