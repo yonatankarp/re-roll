@@ -4009,18 +4009,23 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
 - **Left empty, each with a `shortcut:` comment**: legendary and lair actions and Legendary Resistance (not modelled,
   Q2); a step's `route` (R4, `Moved.path`), so a token jumps; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
   `Cue` kind exists, so the board shows it once the moment's cues have played.
+- **Differences from the old board, on purpose**: a tactic taken (such as dodging) and Help, Sap and Vex, which the
+  old board floated as a status, play nothing, as U9d's recorder mapped only conditions to `Gained`. A creature that
+  hides plays nothing either, as on the old board, not the Invisible its hiding gives.
 - **Compared live** (`RecordedCuesTest` in `reroll-app/headless`): the cues of `combat-begun`, `combat-first-round`,
-  `combat-struck`, `combat-round-two` and `combat-won` from seed u8a, whole; `combat-gained` from seed u8d, of the
-  kinds first recorded (rolls, blows and conditions); `combat-dying` from seed bot-6 up to Lys's Death Saving Throw,
-  where the dice part from the old game's (12 here, 7 recorded), the whole awaited in `RecordedFightAwaitedTest`. Set
-  aside by name in `AsideInAFight`: `route` and `dice`, and in the older recordings the fields recorded only later.
-- **Tests**: `CuesTest` (16) in `dnd-view`, over the roadside and a room with a goblin behind the wall.
-- **Mutation pass** (23 planted defects, with a control, counted by `CuesTest` and `RecordedCuesTest`): cues out of a
+  `combat-struck`, `combat-round-two` and `combat-won` from seed u8a, whole; `combat-gained` from seed u8d, of the kinds
+  first recorded (rolls, blows and conditions); `combat-dying` from seed bot-6 up to Tobin's first cast, where bot-6
+  leaves the old recording on purpose (D30l2, Command as built: the old game's Tobin cast Command, whose save drew a
+  die, and this one casts Bless, which draws none, so every later draw moves back one), the whole awaited in
+  `RecordedFightAwaitedTest`. Set aside by name in `AsideInAFight`: `route` and `dice`, and in the older recordings the
+  fields recorded only later.
+- **Tests**: `CuesTest` (17) in `dnd-view`, over the roadside and a room with a goblin behind the wall.
+- **Mutation pass** (24 planted defects, with a control, counted by `CuesTest` and `RecordedCuesTest`): cues out of a
   fight, a flight or the party's defeat played as won, the wrong side surprised or none, the turn to the one before,
   health read before the blow or the heal, no critical hit, a condition in lower case, a cast for any resource, a spell
   attack or a throw not told so, melee and ranged swapped, an attack at no one, a failed save resisted, an unseen foe's
   attack on the party hidden, a foe stepping into sight hidden, a step's x and y swapped, a foe defeated not down, a
-  death save or a check not rolled, an attack unnamed. All 23 killed.
+  death save or a check not rolled, an attack unnamed, a creature that hid gaining Invisible. All 24 killed.
 - **Goldens**: none move.
 
 ### S10. What the UI owes for rests and the camp's gear

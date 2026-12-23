@@ -111,7 +111,9 @@ internal fun comparableCues(recorded: Any?, shown: List<Map<String, Any?>>, kind
 }
 
 /**
- * How many of bot-6's cues play as recorded: its dice part from the old game's at Lys's Death Saving Throw, the 17th
- * cue recorded, which rolls 12 where the old game rolled 7 (the whole is awaited in RecordedFightAwaitedTest).
+ * How many of bot-6's cues play as recorded: those up to Tobin's first cast, the 15th cue recorded. There bot-6 leaves
+ * the old recording on purpose (D30l2, Command as built): the old game's Tobin cast Command on the Goblin Chief, whose
+ * save drew a die, and this one prices only the command it would pick, so Tobin casts Bless, which draws none, and
+ * every later draw moves back one. The whole is awaited in RecordedFightAwaitedTest.
  */
-internal const val LYS_DEATH_SAVE = 16
+internal const val TOBINS_CAST = 15

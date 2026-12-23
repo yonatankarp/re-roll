@@ -70,7 +70,8 @@ internal class Cues(
             // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#284).
             is DndEvent.Damaged -> said()?.let { Cue.Hurt(event.actor, event.amount, it, event.critical, health(event.actor, after)) }
             is DndEvent.Healed -> said()?.let { Cue.Healed(event.actor, event.amount, it, health(event.actor, after)) }
-            is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.let { has ->
+            // Hiding marks its creature hidden, not with the Invisible it also gives, as on the old board.
+            is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.takeIf { event.effect.source != HIDING }?.let { has ->
                 said()?.let { Cue.Gained(event.actor, has.condition.name, it) }
             }
             is DndEvent.ResourceSpent ->
@@ -156,3 +157,6 @@ internal class Cues(
         is Cue.Began, is Cue.Ended, is Cue.Lair -> null
     }
 }
+
+/** Where the Invisible condition a creature that hid is under comes from. */
+private val HIDING = ActiveEffect.Source.ofTactic("hide")

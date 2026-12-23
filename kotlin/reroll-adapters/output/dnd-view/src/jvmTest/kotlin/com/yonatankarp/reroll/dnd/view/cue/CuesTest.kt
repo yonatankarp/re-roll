@@ -175,6 +175,20 @@ class CuesTest {
     }
 
     @Test
+    fun `a goblin hiding gains no invisible, a goblin turned invisible by a spell does`() {
+        // Given
+        val hidden = ActiveEffect(ActiveEffect.Source.ofTactic("hide"), ROADSIDE_GOBLIN_1, ActiveEffect.What.Has(Condition.Invisible), ActiveEffect.Lasts.UntilEnded)
+        val spell = anEffect("srd52:spell/invisibility", ActiveEffect.What.Has(Condition.Invisible))
+        val expected = listOf(null, Cue.Gained(ROADSIDE_GOBLIN_1, "Invisible", "Goblin Warrior 1 is invisible."))
+
+        // When
+        val actual = listOf(cued(DndEvent.EffectAdded(ROADSIDE_GOBLIN_1, hidden)), cued(DndEvent.EffectAdded(ROADSIDE_GOBLIN_1, spell)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `hollis down and a goblin defeated each fall with the line told of it`() {
         // Given
         val expected = listOf(
