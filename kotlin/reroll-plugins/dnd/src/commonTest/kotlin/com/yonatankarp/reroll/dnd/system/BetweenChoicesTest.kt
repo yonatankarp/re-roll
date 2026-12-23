@@ -131,10 +131,10 @@ class BetweenChoicesTest {
     @Test
     fun `a short rest taken from a scene asks how the party rests and a long rest is taken at once`() {
         // Given
-        val expected = listOf(DndFrame.ShortRestStep) to listOf(DndFrame.FinishRest(Rest.Long))
+        val run = aRunAs(SRD_FIGHTER)
+        val expected = listOf(DndFrame.ShortRestStep(run.restStart())) to listOf(DndFrame.FinishRest(Rest.Long, run.restStart()))
 
         // When
-        val run = aRunAs(SRD_FIGHTER)
         val actual = run.applying(DndEffect.ShortRest).framesRun() to run.applying(DndEffect.LongRest).framesRun()
 
         // Then

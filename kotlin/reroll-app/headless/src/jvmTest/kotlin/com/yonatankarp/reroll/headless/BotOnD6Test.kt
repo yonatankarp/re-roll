@@ -16,9 +16,9 @@ class BotOnD6Test {
     fun `forty runs of each d6 adventure are told as the old bot told them`() {
         // Given
         val expected = listOf(
-            "goblin-ambush: 40 runs", "  Final scenes: {\"village\":24,\"safe-road\":16}", "  Party defeats: 0",
+            "goblin-ambush: 40 runs", "  Final scenes: {\"village\":24,\"safe-road\":16}", "  Party defeats: 0", "  Defeats by scene: {}",
             "  Unvisited scenes: none", "  Failures: 0",
-            "haunted-house: 40 runs", "  Final scenes: {\"escape\":22,\"doors-seal\":18}", "  Party defeats: 0",
+            "haunted-house: 40 runs", "  Final scenes: {\"escape\":22,\"doors-seal\":18}", "  Party defeats: 0", "  Defeats by scene: {}",
             "  Unvisited scenes: none", "  Failures: 0",
         ) to 0
 

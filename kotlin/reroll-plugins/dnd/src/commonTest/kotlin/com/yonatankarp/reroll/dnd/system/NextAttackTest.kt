@@ -11,8 +11,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An effect on a creature's next attack, as Sap's and Vex's: its attack roll has Disadvantage or Advantage, and the roll
-// ends every such effect on it, in the order they came, hit or miss, before ending the target's openings; though not
+// An effect on a creature's next attack, as Sap's, or the attacker's Vex on its target: the attack roll has Disadvantage
+// or Advantage, and the roll ends every such effect on the attacker, in the order they came, hit or miss, before ending
+// the target's openings, the Vex among them in the order they came on the target; though not
 // while the player is still asked whether to reroll a miss. Keeping that miss spends them then. The fighter on 5,5
 // (longsword, +5) and a goblin warrior (scimitar, +4; Armor Class 15) on 5,4.
 
@@ -73,36 +74,36 @@ class NextAttackTest {
     }
 
     @Test
-    fun `a vexing fighter attacks with advantage, which ends the vex`() {
+    fun `a fighter attacks the goblin it vexed with advantage, which ends the vex`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(PLAYER, "mastery:vex")), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
 
         // When
-        val actual = swinging(theFighter(vexing(PLAYER)), aGoblin(), 3, 15)
+        val actual = swinging(theFighter(), aGoblin(effects = listOf(vexing(PLAYER))), 3, 15)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a vexing fighter, the vex after another effect, still attacks with advantage`() {
+    fun `a goblin vexed after another effect still gives the fighter advantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(PLAYER, "mastery:vex")), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
 
         // When
-        val actual = swinging(theFighter(aDeafness(), vexing(PLAYER)), aGoblin(), 3, 15)
+        val actual = swinging(theFighter(), aGoblin(effects = listOf(aDeafness(), vexing(PLAYER))), 3, 15)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a vexing fighter that misses spends the vex too`() {
+    fun `a fighter that misses the goblin it vexed spends the vex too`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), ended(PLAYER, "mastery:vex")), listOf(3, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 2))
 
         // When
-        val actual = swinging(theFighter(vexing(PLAYER)), aGoblin(), 3, 2)
+        val actual = swinging(theFighter(), aGoblin(effects = listOf(vexing(PLAYER))), 3, 2)
 
         // Then
         assertEquals(expected, actual)
@@ -111,7 +112,9 @@ class NextAttackTest {
     @Test
     fun `a vexing fighter asked whether to reroll a miss has not spent the vex yet`() {
         // Given
-        val fight = anArena(theFighter(vexing(PLAYER), heroicInspiration = true) to Square(5, 5), aGoblin() to Square(5, 4))
+        val fight = anArena(
+            theFighter(heroicInspiration = true) to Square(5, 5), aGoblin(effects = listOf(vexing(PLAYER))) to Square(5, 4),
+        )
         val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
 
         // When
@@ -126,30 +129,64 @@ class NextAttackTest {
     }
 
     @Test
-    fun `a fighter both vexing and sapped rolls one d20 and spends both, in the order they came`() {
+    fun `a sapped fighter at the goblin it vexed rolls one d20 and spends its sap, then the vex`() {
         // Given
         val expected = Attacked(
-            listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), ended(PLAYER, "mastery:vex"), ended(PLAYER, "mastery:sap")),
+            listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), ended(PLAYER, "mastery:sap"), ended(GOBLIN, "mastery:vex", PLAYER)),
             listOf(3),
         )
 
         // When
-        val actual = swinging(theFighter(vexing(PLAYER), sappedBy(GOBLIN)), aGoblin(), 3, 15)
+        val actual = swinging(theFighter(sappedBy(GOBLIN)), aGoblin(effects = listOf(vexing(PLAYER))), 3, 15)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a vexing fighter at a helped goblin spends its vex before the goblin's opening`() {
+    fun `a fighter at a goblin it vexed and then was helped against spends the vex, then the help`() {
         // Given
         val expected = Attacked(
-            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(PLAYER, "mastery:vex"), ended(GOBLIN, "tactic:help", ALLY)),
+            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER), ended(GOBLIN, "tactic:help", ALLY)),
             listOf(3, 15),
         )
 
         // When
-        val actual = swinging(theFighter(vexing(PLAYER)), aGoblin(effects = listOf(openedBy(ALLY))), 3, 15)
+        val actual = swinging(theFighter(), aGoblin(effects = listOf(vexing(PLAYER), openedBy(ALLY))), 3, 15)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an opportunity attack at the goblin the fighter vexed has advantage and spends the vex`() {
+        // Given
+        val fight = anArena(theFighter() to Square(5, 5), aGoblin(effects = listOf(vexing(PLAYER))) to Square(5, 4))
+        val dice = ScriptedDice(listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
+
+        // When
+        val result = ARENA_RULES.runFrame(
+            DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), fight, dice,
+        )
+        val actual = Attacked(result.events, listOf(3, 15).take(2 - dice.left.size))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at a downed goblin it vexed goes to another goblin and spends that one's opening, not the vex`() {
+        // Given
+        val fight = anArena(
+            theFighter() to Square(5, 5),
+            aGoblin(effects = listOf(vexing(PLAYER)), hp = 0) to Square(5, 4),
+            aGoblin(GOBLIN_2, effects = listOf(openedBy(ALLY))) to Square(6, 4),
+        )
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN_2, 15, A_HIT), ended(GOBLIN_2, "tactic:help", ALLY)), listOf(3, 15))
+
+        // When
+        val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)
 
         // Then
         assertEquals(expected, actual)
@@ -158,10 +195,10 @@ class NextAttackTest {
     @Test
     fun `keeping a miss spends the fighter's vex`() {
         // Given
-        val expected = listOf(ended(PLAYER, "mastery:vex"))
+        val expected = listOf(ended(GOBLIN, "mastery:vex", PLAYER))
 
         // When
-        val actual = keeping(theFighter(vexing(PLAYER)))
+        val actual = keeping(theFighter(), aGoblin(effects = listOf(vexing(PLAYER))))
 
         // Then
         assertEquals(expected, actual)

@@ -90,7 +90,7 @@ class CommandLineArgumentsTest {
     fun `the adventure named is the only one played`() {
         // Given
         val trails = mapOf("pit" to aDeadEnd(), "crossroads" to aCrossroadsTo(EndReason.Ending), "crossroads-east" to aDeadEnd())
-        val expected = Ran(listOf("crossroads: 2 runs", "  Final scenes: {\"beyond\":2}", "  Party defeats: 0", "  Unvisited scenes: unseen", "  Failures: 0"), emptyList(), 0)
+        val expected = Ran(listOf("crossroads: 2 runs", "  Final scenes: {\"beyond\":2}", "  Party defeats: 0", "  Defeats by scene: {}", "  Unvisited scenes: unseen", "  Failures: 0"), emptyList(), 0)
 
         // When
         val actual = ranWith("2", "crossroads", trails = trails)

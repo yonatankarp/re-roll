@@ -62,7 +62,7 @@ private fun spentAfter(build: CharacterBuild, spent: Actor.Spent, rest: Rest = R
 
 /** What [member] still has spent once [rest] ends in this run. */
 private fun DndState.restedSpent(rest: Rest, member: ActorId): Actor.Spent =
-    running(DndFrame.FinishRest(rest)).events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
+    running(DndFrame.FinishRest(rest, restStart())).events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
         .filterIsInstance<DndEvent.Rested>().single { it.actor == member }.spent
 
 class ArcaneRecoveryTest {
