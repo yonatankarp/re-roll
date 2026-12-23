@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
@@ -32,7 +33,7 @@ private val GNOLL_WARRIOR = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fiend,
+    creatureType = CreatureType.Fiend,
     rampage = Rampage(Monster.Action.Uses.PerDay(RAMPAGES, 1), 0),
 )
 
