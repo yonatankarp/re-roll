@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
+import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -207,6 +209,26 @@ class LegendaryResistanceCallersTest {
         // When
         val actual = beside(aLegendaryGoblin(), wizard)
             .savedAgainst(wizard, Ability.Constitution, mapOf(DamageType.Fire to 8), SavedDamage.Half, GOBLIN, ARENA_RULEBOOK, dice(5))
+            .events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a legendary goblin resists a damaging spell whose push would follow, though the damage leaves it standing`() {
+        // Given
+        val wizard = aWizard(1)
+        val expected = listOf(
+            save(Ability.Constitution, 13, 5, 5), aResistanceSpent(), DndEvent.Damaged(GOBLIN, 4, false, false, DamageType.Thunder),
+        ).map { Occurrence.Own(it) }
+
+        // When
+        val actual = beside(aLegendaryGoblin(), wizard)
+            .savedAgainst(
+                wizard, Ability.Constitution, mapOf(DamageType.Thunder to 8), SavedDamage.Half, GOBLIN, ARENA_RULEBOOK, dice(5),
+                spellId("thunderwave"), Rider.PushedAway(10),
+            )
             .events
 
         // Then
