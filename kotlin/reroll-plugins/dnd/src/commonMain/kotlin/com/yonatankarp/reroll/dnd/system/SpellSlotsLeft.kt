@@ -21,6 +21,9 @@ internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean =
     KnownAction.Cost.ActionAndUse -> hasUseOf(action.id, rulebook)
 } && !barredFrom(action.id, rulebook)
 
+// shortcut: every `type: spell` attack counts as a cast, so an older stat block's spell attack that no Spellcasting casts
+// (one its Multiattack makes, which common practice reads as no spell) is barred and makes no Opportunity Attack too,
+// weaker than printed; upgrade when the data marks which spell attacks a Spellcasting casts.
 /** Whether [action] is [this] creature's stat block's spell attack, which casts a spell, as its Spellcasting does. */
 internal fun Actor.castsAPrintedSpell(action: KnownAction.Id, rulebook: Rulebook): Boolean =
     action is KnownAction.Id.Printed && build == null && statBlock(rulebook).action(action.index)?.spell == true

@@ -11766,7 +11766,28 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   attack once, a hit dealing 1d10 Piercing and nothing else, no Opportunity Attack with a melee spell attack, a barred
   monster's threat, a Rampage set off and not while barred). The tests that used a flat-bonus spell attack as the told
   example now use an ability-only one; `ShippedRulebookTest` pins the green hag's Claw and Ray of Sickness at 0 and 2.
-- **Checks.** CHECKS_PLACEHOLDER
+- **Older spell attacks.** The books' 2014-style "Melee or Ranged Spell Attack" actions read as `type: spell` too. Some
+  are no cast (an attack the Multiattack makes, which common practice reads as no spell: it can't be countered;
+  [alphastream](https://alphastream.org/index.php/2022/02/18/how-wotc-already-found-the-future-of-spellcasting-monsters/),
+  [EN World](https://www.enworld.org/threads/apprentice-wizard-arcane-burst-power.702758/page-10)). Every `type: spell`
+  attack is gated as a cast (`shortcut:` on `castsAPrintedSpell`), which plays weaker than printed for those: barred
+  from spells, they are not made, and none makes an Opportunity Attack. A Multiattack that names one three times still
+  makes it three times, as printed.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1687 files) on the merge with main
+  8c116a8a: exit 0, 11945 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged:
+  no seed moves, as the shipped adventures field no stat block with a spell attack (`commoner`, `goblin-warrior`).
+  Mutation (`<scratchpad>/s278-impl/`): 26 mutants and a control; the control survived, 25 killed (by
+  `MonsterSpellAttackTest`, `MonsterSpellAttackReadTest`, `NoSpellsTest`, `MultiattackTurnTest`, the Opportunity Attack
+  tests, `RampageTest`, `MonsterActionsTest`, `MonsterMultiattackReadTest`, `ShippedRulebookTest`, `MonstersTest`); one
+  survivor is equivalent (an ability-only spell attack given a bonus anyway is still left out, as its told `ability`
+  fails `allPlayed`). `npm run test:books`: 580 passed, 0 failed.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 issues. Told lines 20395 to
+  20286: the 96 `attack.type: spell` lines are gone (14 srd52, 82 books), and 13 book stat blocks are no longer told
+  whole (23 to 10): monsters-of-the-multiverse `abjurer-wizard`, `alhoon`, `allip`, `apprentice-wizard`,
+  `conjurer-wizard`, `diviner-wizard`, `enchanter-wizard`, `evoker-wizard`, `illusionist-wizard`, `kraken-priest`,
+  `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
+  curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
+  with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
 ## Tools
 
