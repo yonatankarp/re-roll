@@ -299,7 +299,7 @@ internal fun DndState.cast(
             is Spell.Resolution.Save.OnFail.Commanded -> {
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
                 val thrown = chosenTargets().map { target ->
-                    target to actors.getValue(target).rollSave(resolves.ability, dc, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
                 }
                 spellCast(
                     paid + thrown.mapNotNull { (_, it) -> it.rolled }.map { Occurrence.Own(it) },
@@ -631,7 +631,7 @@ private fun DndState.afflicted(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
-    val thrown = target.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, target))
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target))
     val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }

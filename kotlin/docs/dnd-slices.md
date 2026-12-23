@@ -10008,6 +10008,71 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#349: Sunlight Sensitivity plays, from the encounter's sunlight and the light on each square (2026-12-22).** From
+#349 (queue #238), found by the book reviews: `lightSensitive` was known and never played, for monsters or
+characters, and an encounter's `sunlight: true` was told and dropped. Owner-approved save change (comment on #349):
+`Terrain.sunlit: Boolean = false`, written in `FightRecords` as an optional `"sunlight": true` only when true, so the
+goldens stay byte-identical; `DndEncounter.sunlight` and `Monster.lightSensitivity` ride with it. Nothing else in
+the save, view or kernel changes.
+- The rule (SRD 5.2, `sources/srd52/text/11-monsters-and-animals.txt`, the drider's, kobold warrior's, specter's,
+  wight's and wraith's Sunlight Sensitivity): while in sunlight, Disadvantage on ability checks and attack rolls. Each
+  entry's own `disadvantage` list decides which rolls (`attacks`, `checks`, and `saves` where written, as the srd52
+  shadow's D20 Tests); `light: bright` (the cloaker's) is any Bright Light.
+- Where sunlight is: a fight whose encounter is in sunlight (`DndEncounter.sunlight`, read by `EncounterFile`, and no
+  longer told) is fought on `Terrain.withSunlight(true)`; a square is in sunlight when the ground is sunlit and the
+  square is in Bright Light (`Terrain.inSunlight`), so the map's Dim Light and Darkness are shade. A fight with no map
+  has every square in Bright Light, so in a sunlit one everyone is in sunlight. Only in a fight and only on a square:
+  out of one, or with no square, nothing hampers.
+- Model: `grid/ground/LightSensitivity` (the light that harms, the rolls), on `Monster.lightSensitivity` (read by
+  `MonsterPassiveFile`, kept by `MonsterFile`) and as `Passive.LightSensitive` on a feature (read by `PassiveFile`),
+  read once in `LightSensitiveFile.kt`.
+- Played in `system/HarmfulLight.kt`: attack rolls by the new `EdgeRule.InHarmfulLight` (the judge sees it too, as it
+  sees the light on the attacker's own square), ability checks in `rollCheck` (Perception's search among them), saves
+  in `rollSave` (which now takes the state; every caller passes its own), and Initiative, a Dexterity check, in
+  `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
+  rolls no dice, so no seed's dice move).
+- Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
+  stat block's does (the census below has one, a 2014 species with no 2024 version). It also never hampered
+  Initiative in harmful light; here a creature rolls Initiative with Disadvantage in the light that harms it, where its
+  sensitivity hampers checks (`FightStart.kt` `rolledInitiative`), since Initiative is a Dexterity check (SRD 5.2).
+- Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. Left out, the burn would make such a creature
+  play stronger than printed in sunlight, so it is guarded: the reader marks the sensitivity as burning
+  (`LightSensitivity.burns`), and a sunlit fight does not field that stat block's line (`startFight`), which plays
+  weaker. `shortcut:` in `LightSensitiveFile.kt` and `FightStart.kt`. No sunlit encounter fields one today (srd52
+  vampire and vampire-spawn, and some book vampires, burn). The reader cannot tell the encounter itself, as no reader
+  sees both an encounter and the stat blocks it fields; the burn is told on the stat block.
+  Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
+- Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
+  shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
+  (origin/main, rules/): 38 stat blocks (coord/349-sunlight-census.txt lists them) and one feature,
+  sword-coast-guide `duergar-sunlight-sensitivity` (species `duergar`). Encounters with `sunlight: true`: only
+  red-wizards-gambit `plaza-statues` (darkenbeast). The books session decides which other daytime encounters
+  fielding these need the key, and may now restore the darkenbeast's Multiattack.
+- Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
+  day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (13: a goblin sunlight burns left out of a sunlit fight and fielded under no sky, Perception
+  in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
+  with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
+  sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
+  and the event that began it read back sunlit, a fight under no sky reads back so, sunlit ground written with
+  `sunlight`, unlit without), one more in `GroundSamenessTest` (ground apart only in its sunlight is not the same),
+  and `EncountersTest` (one more) and `StoryPartsNotPlayedTest` changed for sunlight now kept.
+- Mutation (`<scratchpad>/s349-impl/mut.py`, `mut.round1.out`, `mut.round2.out`): 38 and a control, each run alone,
+  kills counted in `SunlightAttackTest`, `SunlightRollsTest`, `GroundSamenessTest` (plugin) and
+  `LightSensitiveReadTest`, `SunlitGroundSavedTest`, `EncountersTest`, `StoryPartsNotPlayedTest` (dnd-files); the
+  control passed in both rounds. All 38 killed. Round 1 left five (Terrain's equals blind to sunlight, a missing key
+  read as sunlit, a map's ground not lit, Initiative hampered by an attacks-only sensitivity, a creature with no
+  square hampered), killed by the tests added for them; one ran out of time and one failed to compile, both rerun
+  and killed in round 2.
+- Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
+  and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
+  262 kinds of passive (`lightSensitive`), and to 21 with #307's `noExhaustion` and R9g's `toolProficiency` once merged with main.
+- Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
+- Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
+  zones that make sunlight on the squares they cover; a monster's preference for shade when it moves.
+
 **#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
 spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
 on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
@@ -10625,12 +10690,46 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
   1125, dnd-view 310).
 - Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
-  spell metadata after #335.
+  spell metadata after #335 (done in "#295 spells" below).
 - Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
   stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
   use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
   tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
   `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
+
+**#295 spells: the spell reader keeps its metadata (2026-12-23).** The spell part of #295, after #335. dnd-files
+`SpellFile` and `SpellEntry` only (a new defaulted `SpellEntry.components`); no engine, kernel, content-yaml, view, save
+or data change, nothing plays the values.
+- Kept, no longer told: a spell's school, one of the eight (`SpellEntry.school`, read through `Words.spellSchools`, a
+  school outside them still refused with the eight named), and its Ritual tag (`SpellEntry.ritual`, already kept and
+  used by ritual picks). Casting a spell as a ritual (no slot, ten minutes more) is not offered, which only plays
+  weaker than printed; owed with ritual casting.
+- Kept and still told (unplayed content stays a typed finding): a spell's `components` as written
+  (`SpellEntry.components`). No caster needs a voice or a free hand yet, so a caster in Silence or with both hands full
+  casts as if it had them, stronger than printed; told until verbal and somatic components play. `material` (costly
+  components) is #343's.
+- Left told: `outOfCombat: castingTime` (79). It is the record that the spell's use between fights does not play, and
+  such a spell is read with no spell, so it is not cast in a fight either. `castingTime` itself was already kept.
+- Probe (`:reroll-app:headless:checkPack` with books at 78c63783 copied in, on main 8a6995c5): pieces told 20716
+  before, 19354 after (-1362), 0 issues: school 1272 (evocation 242, transmutation 230, conjuration 209, abjuration
+  167, enchantment 119, necromancy 114, divination 99, illusion 92) and ritual 90 went to 0; components 1272 and
+  `outOfCombat: castingTime` 79 unchanged; no other line moved.
+- Tests: `SpellEntryTest` (each school kept and not told; components kept and told; the ritual tests now expect no
+  tell). Every spell test that dropped the two always-told pieces (`notPlayed.drop(2)`) now drops one (components);
+  a test added on another lane with `drop(2)` needs the same change. `SpellCensusTest` sets only components aside; its
+  counts did not move (no shipped spell that plays told only its ritual).
+- Mutation (`<scratchpad>/s295s-impl/mutants.py`, `mutants2.py`, `mutants3.py`, `mutants.log`): a control and 26
+  mutants in `SpellFile`, `SpellEntry` and `Words`, each alone, kills counted in twelve spell test classes; the control
+  passed in all three rounds. Round 1: three patterns missed and one mutant did not compile; rewritten in round 2.
+  One equivalent: the schools written as both read and told (`oneOf(SCHOOLS, schools)`) never tells, as a read option
+  wins. One survivor, `components` read as optional, was killed by the test added (`a spell with no components is
+  refused`). 25 of 25 non-equivalent mutants killed.
+- Parity: no seed moves (reader only; no spell plays differently).
+- Full check (`check --rerun-tasks --continue` in eight module batches, then `verifyTestCounts`, all exit 0) on main
+  8a6995c5 with this change: 11490 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5113,
+  dnd-files 1150, dnd-view 312). The dnd-files floor is raised to 1150.
+- Owed: ritual casting; verbal and somatic components (then `components` stops being told); casting between fights
+  (`outOfCombat`).
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
@@ -11874,6 +11973,209 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
 - **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
+
+## #313 B1 to B3: the balance measurement's tools
+
+From the design comment on #313 (B1 to B3). Owner answers in force: Story 0 to 10% and Hard 35 to 70% defeats, with
+Story ≤ Normal ≤ Hard; Normal judged with rests, no-rests reported as the worst case; the 0.8 pressure cap kept; the
+books' bands in a JSON file in the books repository.
+
+- **B1, defeats by scene.** `Report.defeatsByScene`: the runs that ended in the party's defeat grouped by the scene they
+  ended in, in the order a run was first defeated there, none before any scene (`none`), a defeat counted whether or not
+  it played the same again (as `defeats`). `BotCommandLine` tells `  Defeats by scene: {…}` after `  Party defeats:`,
+  a JSON object as `Final scenes` is. Bot text only, no view. The d6 bot's report gains the line too
+  (`BotOnD6Test`, `BotProgramTest`: `{}`), the one deliberate difference from the old bot's words.
+- **B2, `--check` with `--rests` and a bands file.** `--check` passes `--rests` to every band's bot (it ignored it
+  before). `--bands=<file>`: `BotCommandLine` takes a reader of a bands file (`readBands`), which `DndBot` gives as the
+  file at that path from the repository's folder; the d6 bot gives none, so there it is an unknown option. `bandsOf`
+  reads a JSON list of at least one `{adventure, difficulty, low, high}`, exactly those keys, ids and options as
+  non-blank texts, percents as whole numbers, each a `DefeatBand`; anything else is refused by its place in the list
+  (`Band 2: …`). The file's bands replace those set (`DND_DEFEAT_BANDS`) and let `--check` play where none are set; a
+  file missing or refused, or `--bands=` without `--check`, exits 2 playing nothing. No book id enters this
+  repository: the fixture is `testing/bot/bands/haunted-house.json` (a shipped adventure).
+- **B3, starting gear passes over Heavy.** `startingGear` drops a Heavy weapon whose attack score is under 13
+  (`Weapon.tooHeavyFor`: Strength for melee, Dexterity for ammunition), which it would attack with at Disadvantage
+  (SRD 5.2 `06-equipment.txt`, Heavy), while another is left to pick; with none left it keeps them. Gear choice only,
+  so it plays as printed. Moves (all on purpose, from the old game's choice): the ready paladin (Dexterity 10) takes a
+  light crossbow and its mastery (`ReadyHeroesTest`, `OLD_GAME + REGEARED`), and Tobin, the recorded paladin
+  companion, carries a light crossbow (`RecordedMomentsTest`'s `REGEARED`: his Carrying and both Heavy Crossbow rows
+  set aside, the shown row by `Unplayed.shown`).
+- **Seeds.** `SmartPlayParityTest`: no seed gained or lost (125, 124 and 126 seeds alike at story, normal and hard,
+  as before). The design's estimate (23, 55, 60 and 130 back; 67, 100, 153, 159, 163, 173, 176, 180, 181 and 199
+  out) dates from 128/128/128; on today's main none of those seeds changes: 173 still plays alike and the others
+  already differ for other causes. `SmartBotParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+- **Bands** (`dndBot --check`, 500 runs, `RE_ROLL_ROOTS=plugins`), goblin-ambush story/normal/hard, haunted-house
+  0/0/0 throughout: before B3 0.0/0.8/3.8%; B3 without rests 0.0/0.6/3.6%; B3 with rests 0.0/0.8/3.4%. All within
+  `DND_DEFEAT_BANDS`; not tuned.
+- **Tests.** `ReportTest` (1), `CommandLineReportTest` (1, and the new line in 4), `CommandLineBandsTest` (8),
+  `BandsFileTest` (7), `BandsFileOnDndTest` (2), `StartingGearTest` (4, one kept at Dexterity 13). Mutation
+  (`<scratchpad>/313/mut`): 28 planted defects, all killed by the slices' own test classes, controls green.
+- **Owed.** The books session writes the bands file (B4); B4's baseline waits on #313's hard gate.
+- **Validator's findings fixed.** Before any band plays, `--check` refuses (2) a band whose difficulty is not one of
+  its adventure's rule system's difficulty options (`SettingsFor`, `Band 2: bogus is not a difficulty of …; the
+  difficulties are story, normal, hard`), and a band of a bands file whose adventure is not listed (`<file>: Band 1: …
+  is not listed`); a band set in the code whose adventure is not listed still exits 1 and the rest play. A key written
+  twice in a band is a `shortcut:` in `BandsFile.kt`: kotlinx.serialization's JSON reader keeps the last value and
+  cannot tell. `comparable` refuses an `Unplayed` whose `shown` row is not on the sheets shown. Tests:
+  `CommandLineBandsTest` (2), `BandsFileOnDndTest` (1), `RecordedMomentsTest` (1).
+
+## A1b: what a rest gave each member
+
+UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, as "+6 HP, 1 Hit Die spent". Rules text
+(`sources/srd52/text/01-playing-the-game.txt`, Short Rest and Long Rest) is unchanged: this records outcomes only.
+
+- **Rule.** A rest's frames carry how it began, `RestStart` (each living member's Hit Points and Hit Dice spent), taken
+  once as the rest's effect runs: `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend` and
+  `FinishRest(rest, start)`, and the `ShortRestChoice` resume, so the player's dice spent over several answers and the
+  companions' in the closing one all count. `restFinished` puts the outcome on `Rested`: `healed` (Hit Points regained
+  over the whole rest; on a Long Rest up to the most, none when a disease keeps them) and `hitDiceSpent` (the dice spent
+  in it, none on a Long Rest). The fold doesn't read either. A member resting without a start is a broken run
+  (`checkNotNull`), never read as a rest of no gain.
+- **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
+  Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
+  The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+- **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
+  `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
+  `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
+  `every-dnd-kind.json`: 5 frames and 6 resumes gain `start`, 2 `rested` gain the two keys. **Approved exception: the
+  first golden save (`every-dnd-kind-as-first-saved.json`) is edited by hand**, as ddb84903 (#333) did: its 5 rest
+  frames and 2 `shortRestChoice` resumes gain `start`, and its `rested` gains `healed` 6 and `hitDiceSpent` 0.
+- **Tests.** `RestGainTest` (4, played frame by frame as the engine plays them: the player spending over several
+  answers with a gear change between, a companion spending in the closing answer beside the player, a rest spending
+  nothing after dice spent before it, a Long Rest); `FinishRestTest`, `HamperedRestTest` (a disease keeping Hit Points
+  heals 0); `RestedTest` (negative gains refused); `RestGainsTest` (dnd-view, 2); `DamagedDndSaveTest` (a member twice);
+  the rest frame tests now expect the start they carry.
+- **Mutation pass** (`<scratchpad>/lane35-impl/mut/`): 28 mutants and a control, run one at a time and counted by the
+  failing test class. The control was clean both times it ran. 27 were killed on the first run. The survivor was the
+  start lost on the path where the player's last die moves the rest on without asking. The test added for it
+  (`RestGainTest`, the last Hit Die) kills it.
+- **Seeds.** No dice draw moves: the start is read, never rolled.
+- **Checks** on the merge with main 4474d5f2 (origin/main ca89b519):
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 12020 tests, 0 failed, 8 skipped.
+  - `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged, and no seed moves.
+  - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+
+## #358 Vex counts only against the vexed creature
+
+Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
+attack roll against that creature, before the end of its next turn.
+
+- **Difference from print, fixed.** Vex used to give the attacker Advantage on its next attack against any creature
+  (`AdvantageOnItsNextAttack` on the attacker), which is stronger than printed. A Vex from a creature that went down
+  carried over to the next foe. D19 described the behaviour but never recorded it as a difference from print. The
+  same behaviour lived in the TypeScript engine, which the recorded runs and replays came from, so the Kotlin game now
+  differs from them on purpose.
+- **Rule.** `Modifier.Vexed` goes on the creature hit, from the attacker (`caster`), lasting until the end of the
+  attacker's next turn. `openingsFor(attacker)` counts a Vexed effect only for its caster, so `EdgeRule.Opened` gives
+  the Advantage (also in the judge's estimate), and that caster's next attack roll at that creature spends it, hit or
+  miss, through `openingsSpent`. Kept rolls and Heroic Inspiration rerolls are covered there too. Another attacker
+  gains nothing and spends nothing. The vexer attacking another creature gains nothing, and the Vex stays. A creature
+  takes no second Vex from the same attacker while that one is unused. Vexes from different attackers, or on
+  different creatures, are all kept, as printed. A target that dropped still takes it, as before. Steady Aim keeps
+  `AdvantageOnItsNextAttack`.
+- **Save (owner-approved through the coordinator).** Modifier tag `vexed`, with no fields. `every-dnd-kind.json`
+  gains one sample (additions only), and the first golden save is byte-identical. There is no reader for old untargeted
+  Vex records (no old saves).
+- **View (owner-approved).** `Vexed` has no mark, so it reads "affected by Vex" from its source. The Vex lines are
+  now told on the target ("Goblin Warrior 1 is affected by Vex.", "Vex ends on Goblin Warrior 1.").
+- **Tests.** `VexTargetTest` (3: an ally at the vexed goblin and the vexer at another goblin roll one d20 and spend
+  nothing; the vexer at the vexed goblin rolls two and spends it). `NextAttackTest` (Vex on the target, spent in the
+  openings' order). `MasteryHitTest` (marks the target; no second Vex from the same attacker; one from another
+  creature doesn't block it). `VexLastingTest` (on the goblin, running out on the fighter's turns).
+  `ThreatAttackerEdgeTest` (the judge counts only its own Vex). `EffectLinesTest`, `PartyTest`, `ShownFightTest`
+  (the fighter's roadside lines re-recorded) and `AskedBetweenFightsTest` (the heroic-miss run moved from `replay-2`,
+  which no longer misses, to `replay-1`).
+- **Replays re-pinned.** Each one first diverges where the player attacks a creature other than the one it last
+  vexed, and the old rule rolled that attack with Advantage:
+  - script replays: `FIGHTER_ROADSIDE_ON_NORMAL`, `_ON_STORY`, `FIGHTER_REARGUARD_ON_NORMAL`, `_ON_HARD`, and the four
+    `ROGUE_*`. For the rogue, Sneak Attack also no longer comes from that Advantage.
+  - policy replays: `FIGHTER_ROADSIDE_BY_POLICY_ON_NORMAL`, `_ON_HARD`, `FIGHTER_REARGUARD_BY_POLICY_ON_STORY`.
+  - `LoadedFightReplayTest` reads the same constants.
+- **Seeds.** SmartPlayParityTest Normal 124 to 123: `bot-151` lost. Its fighter vexed `rearguard:chief-1`, then on
+  its next turn shot `rearguard:goblin-warrior-1`, which the recorded run rolled with Advantage. Story and Hard are
+  unchanged. DndBlackBoxPartsTest passes unchanged.
+- **Mutation pass** (`<scratchpad>/s358/mut/`): 12 mutants and a control. The control survived and all 12 were
+  killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
+  check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
+  written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
+
+## #278 S1: a stat block's spell attack plays
+
+The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
+attack roll made as part of a spell (`08-rules-glossary.txt`, Spell Attack); a stat block casts it through its
+Spellcasting at its printed "+N to hit with spell attacks" (`11-monsters-and-animals.txt`, e.g. the adult silver
+dragon's Spellcasting and Multiattack, "Spellcasting to cast Ice Knife"). SRD 5.2.1 prints no "Melee or Ranged Spell
+Attack Roll" on any stat block (that 2014 wording is absent from `11-monsters-and-animals.txt`); a stat block's spell
+attack is a spell its Spellcasting casts, and the data marks it `attack.type: spell`. All 9 srd52 actions that now play
+are such casts (Acid Arrow, Guiding Bolt, Ice Knife, Ray of Sickness, each listed under its stat block's Spellcasting).
+Common practice: a spell cast through Spellcasting or a Multiattack swap is a cast like any other, so whatever stops
+casting stops it ([EN World](https://www.enworld.org/threads/monster-manual-2025-is-multiattack-order-prescriptive-now.712197/),
+[benholder.blog](https://benholder.blog/the-2024-monster-manuals-spellcasting-problem-a-simple-fix/)); an Opportunity
+Attack is one melee attack, and casting a spell in its place takes War Caster
+([arcaneeye](https://arcaneeye.com/mechanic-overview/opportunity-attack-5e/),
+[dndtoolkit](https://dndtoolkit.com/rules_clarification/opportunity-attacks-5e/)).
+
+- **Read** (`MonsterActionFile.ATTACK_ROLL`). `type: spell` with a printed `flatBonus` plays as a weapon attack does
+  (`AttackRoll.spell`, carried through `UnrangedAttack` and `ReadAttack` to `Monster.Action.spell`). One worked out from
+  `ability` stays told, as before. Its riders (`burst`, `missDamage`, `onHit` advantage, poisoned, lingering damage)
+  stay told and left off, weaker than printed; `projectiles`, bonus-action casts and legendary actions stay told.
+- **Played** (`SpellSlotsLeft.canAfford`, `castsAPrintedSpell`, `barredFrom`). A stat block's spell attack is not
+  offered, and not counted in its threat, while an effect bars the creature from spells (`Modifier.NoSpells`, as
+  Befuddlement's or Rage's), on both the `Action` and `ActionAndUse` branches. `Statistics.routineOf` drops a barred
+  spell step from a Multiattack routine and does not refill it. With no Multiattack sentence read, the fallback makes a
+  spell attack once, never `multiattack` times; a sentence that names it more is printed and kept. No Opportunity Attack
+  is made with a stat block's spell attack (`OpportunityAttacks`), and a Rampage naming one is not set off while barred
+  (`Rampaging`).
+- **Owner decisions 1 to 3 (still open, so the printed or weaker side is taken).** 1: `burst` does not block; it stays
+  told and left off (weaker). 2: "the silver dragons play as printed" is met as Ice Knife playing at its place (Rend at 0,
+  Ice Knife at 4, `MonsterSpellAttackReadTest`); their save and legendary actions stay told. 3: S1b is not in this
+  slice.
+- **Not changed.** No kernel, engine, save-record or view change. `KnownAction.Id.isSpell` stays false for a printed
+  action, so the view shows it as an attack, as the design says. A routine queued before an effect bars the monster
+  mid-turn keeps its spell step (nothing in play bars a monster mid-routine today).
+- **Unlocked, srd52 (9 actions on 9 stat blocks, each already playing in part):** adult and ancient black dragon
+  `Melf’s Acid Arrow`, bronze and gold dragon `Guiding Bolt`, silver dragon `Ice Knife`, `green-hag` `Ray of Sickness`.
+  The black dragons' Multiattack names "Acid Arrow", which the action's name doesn't match, so the swap step is skipped
+  (weaker; a books-session data note). MonstersTest's all/some counts stay 172/160.
+- **Tests.** `MonsterSpellAttackReadTest` (6: reads with bonus, range, damage and the flag; a weapon attack is none;
+  burst told; ability-only told; the srd52 list of 9; the silver dragons' places), `MonsterMultiattackReadTest` (a
+  routine naming a spell attack that plays), `MonsterSpellAttackTest` (12: offered, barred not offered, Ice Knife's
+  replacement routine, a barred routine drops the step unrefilled, the no-sentence fallback once, an unnamed spell
+  attack once, a hit dealing 1d10 Piercing and nothing else, no Opportunity Attack with a melee spell attack, a barred
+  monster's threat, a Rampage set off and not while barred). The tests that used a flat-bonus spell attack as the told
+  example now use an ability-only one; `ShippedRulebookTest` pins the green hag's Claw and Ray of Sickness at 0 and 2.
+- **Older spell attacks.** The books' 2014-style "Melee or Ranged Spell Attack" actions read as `type: spell` too. Some
+  are no cast (an attack the Multiattack makes, which common practice reads as no spell: it can't be countered;
+  [alphastream](https://alphastream.org/index.php/2022/02/18/how-wotc-already-found-the-future-of-spellcasting-monsters/),
+  [EN World](https://www.enworld.org/threads/apprentice-wizard-arcane-burst-power.702758/page-10)). Every `type: spell`
+  attack is gated as a cast (`shortcut:` on `castsAPrintedSpell`), which plays weaker than printed for those: barred
+  from spells, they are not made, and none makes an Opportunity Attack. A Multiattack that names one three times still
+  makes it three times, as printed.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1687 files) on the merge with main
+  8c116a8a: exit 0, 11945 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged:
+  no seed moves, as the shipped adventures field no stat block with a spell attack (`commoner`, `goblin-warrior`).
+  Mutation (`<scratchpad>/s278-impl/`): 26 mutants and a control; the control survived, 25 killed (by
+  `MonsterSpellAttackTest`, `MonsterSpellAttackReadTest`, `NoSpellsTest`, `MultiattackTurnTest`, the Opportunity Attack
+  tests, `RampageTest`, `MonsterActionsTest`, `MonsterMultiattackReadTest`, `ShippedRulebookTest`, `MonstersTest`); one
+  survivor is equivalent (an ability-only spell attack given a bonus anyway is still left out, as its told `ability`
+  fails `allPlayed`). `npm run test:books`: 580 passed, 0 failed.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 issues. Told lines 20395 to
+  20286: the 96 `attack.type: spell` lines are gone (14 srd52, 82 books), and 13 book stat blocks are no longer told
+  whole (23 to 10): monsters-of-the-multiverse `abjurer-wizard`, `alhoon`, `allip`, `apprentice-wizard`,
+  `conjurer-wizard`, `diviner-wizard`, `enchanter-wizard`, `evoker-wizard`, `illusionist-wizard`, `kraken-priest`,
+  `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
+  curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
+  with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
 ## Tools
 

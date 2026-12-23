@@ -62,3 +62,45 @@ The target look for the Kotlin Compose UI (decisions 16–18 in `../ui-decisions
 | [a-fight-target](screens/a-fight-target.webp) | Choosing a target |
 | [a-death-saves](screens/a-death-saves.webp) | Death saves |
 | [a-fight-phone](screens/a-fight-phone.webp) | A fight on a phone |
+
+## Moments: rested and level up
+
+| Screen | Shows |
+|---|---|
+| [u-rested-short](screens/u-rested-short.webp) | A short rest's card, with what it gave |
+| [u-rested-short-bare](screens/u-rested-short-bare.webp) | The same, with only where each member ends up |
+| [u-rested-long](screens/u-rested-long.webp) | A long rest's card |
+| [u-rested-short-phone](screens/u-rested-short-phone.webp) | A short rest on a phone |
+| [u-rested-long-phone](screens/u-rested-long-phone.webp) | A long rest on a phone |
+| [u-levelup](screens/u-levelup.webp) | Level up! above the camp's choices |
+| [u-levelup-phone](screens/u-levelup-phone.webp) | The same on a phone |
+| [u-levelup-pick](screens/u-levelup-pick.webp) | Level up! leading into a level's pick |
+| [u-levelup-pick-phone](screens/u-levelup-pick-phone.webp) | The same on a phone |
+
+## Library and rules terms
+
+| Screen | Shows |
+|---|---|
+| [u-library-shelf](screens/u-library-shelf.webp) | The shelf with Book library and Store |
+| [u-library](screens/u-library.webp) | The library: books and search, a section |
+| [u-library-phone](screens/u-library-phone.webp) | The library on a phone |
+| [u-library-section-phone](screens/u-library-section-phone.webp) | A section on a phone |
+| [u-glossary](screens/u-glossary.webp) | A term opened from the story |
+| [u-glossary-phone](screens/u-glossary-phone.webp) | A term's sheet on a phone |
+| [u-glossary-fight](screens/u-glossary-fight.webp) | A term opened in a fight |
+| [u-glossary-fight-phone](screens/u-glossary-fight-phone.webp) | The same on a phone |
+
+## Store and printing
+
+| Screen | Shows |
+|---|---|
+| [u-store-shelf](screens/u-store-shelf.webp) | The shelf's Store button |
+| [u-store](screens/u-store.webp) | The Store |
+| [u-store-add](screens/u-store-add.webp) | Adding a store |
+| [u-store-errors](screens/u-store-errors.webp) | A store that cannot be reached |
+| [u-store-remove](screens/u-store-remove.webp) | Removing a store, asked in a letter |
+| [u-print](screens/u-print.webp) | Printing a hero's sheet |
+| [u-print-official](screens/u-print-official.webp) | Filling the official sheet |
+| [u-print-page](screens/u-print-page.webp) | The printed page |
+
+Each Store and printing screen also has a `-phone` picture.

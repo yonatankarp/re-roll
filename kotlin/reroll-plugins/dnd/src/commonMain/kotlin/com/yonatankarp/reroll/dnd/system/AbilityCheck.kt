@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -27,7 +28,7 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
  * monster's from its stat block, made with the [tool] it names, if any, with the tool's ability where the tool has one,
  * and whose proficiency adds the proficiency bonus as the skill's would, once for both. It rolls two and keeps the higher when an effect gives its checks Advantage, or those of
  * the check's ability, as Rage does Strength's, or a feature does with its skill, or it is proficient with both the
- * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when an effect
+ * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when it stands in the light that harms it, when an effect
  * gives its checks of the check's ability Disadvantage, as Hex does, when
  * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
  * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
@@ -57,7 +58,8 @@ internal fun Actor.rollCheck(
         (skill != null && Passive.AdvantageOnChecks(skill) in passives) ||
         (toolProficient && skilled)
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
-        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) }
+        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
+        state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
     val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
     val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))

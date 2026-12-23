@@ -19,10 +19,9 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * An encounter of an adventure, all but what the story does when it ends: its `id`, the `battlemap` it is fought on, if
  * any, the `monsters` it fields, each by id and so many of it, 1 unless written, and the `loot` the party finds if it
- * wins, each monster with what the fight does with it as it goes on ([fielded]). Fought in a lair, it is not played yet and its lair's actions are left off; fought in sunlight, it is told and
- * plays, as sunlight changes rolls only through what a creature has in sunlight (a stat block's sensitivity to it, an
- * activation only in it), which the rules do not play and tell where it is written. Once its keys read well, what the
- * rules find wrong with the encounter as a whole is told at the key it is about.
+ * wins, each monster with what the fight does with it as it goes on ([fielded]), and whether it is fought in
+ * `sunlight`, written only as true. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
+ * keys read well, what the rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
     val found = Found()
@@ -33,9 +32,10 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
         val monsters = lines?.let { fieldedOf(it, found) }
         val spoils = optional("loot", loot)
         notPlayedWhenTrue("lair")
-        optional("sunlight", sunlight)
-        val wellWritten = (map != null || !has("battlemap")) && (spoils != null || !has("loot"))
-        if (id != null && monsters != null && wellWritten) Written(id, monsters, map, spoils) else null
+        val sunlight = optional("sunlight", sunlight)
+        val wellWritten = (map != null || !has("battlemap")) && (spoils != null || !has("loot")) &&
+            (sunlight != null || !has("sunlight"))
+        if (id != null && monsters != null && wellWritten) Written(id, monsters, map, spoils, sunlight == true) else null
     }(encounter, "", found)
     return decoded(read?.let { encounterOf(it, found) }, found)
 }
@@ -46,6 +46,7 @@ private class Written(
     val monsters: List<DndEncounter.Fielded>,
     val map: Battlemap?,
     val loot: DndEncounter.Loot?,
+    val sunlight: Boolean,
 )
 
 /**
@@ -165,17 +166,17 @@ private val fallen: Reads<List<ContentId>> = { value, at, found ->
     if (value is Yaml.Sequence) Values.list(Values.contentId, atLeastOne = true)(value, at, found) else Values.contentId(value, at, found)?.let(::listOf)
 }
 
-// Fought in sunlight: written only as true, which is not played yet and is told.
-private val sunlight: Reads<Unit> = { value, at, found ->
+// Fought in sunlight: written only as true.
+private val sunlight: Reads<Boolean> = { value, at, found ->
     when (Values.trueOrFalse(value, at, found)) {
-        true -> null.also { found.notPlayed += NotPlayedYet(at, "sunlight") }
+        true -> true
         false -> null.also { found.flaws += Flaw(at, Problem.InvalidInput) }
         null -> null
     }
 }
 
 private fun encounterOf(written: Written, found: Found): DndEncounter? =
-    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot)) {
+    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot, written.sunlight)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> null.also { found.flaws += result.findings.map(::flawOf) }
     }
