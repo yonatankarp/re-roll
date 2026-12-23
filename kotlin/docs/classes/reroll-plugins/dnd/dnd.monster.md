@@ -31,6 +31,7 @@ classDiagram
         +attack: Attack
         +grapple: Monster.Action.Grapple?
         +name: String
+        +projectiles: Int
         +sparesItsGrappled: Boolean
         +spell: Boolean
         +stabilizes: Boolean

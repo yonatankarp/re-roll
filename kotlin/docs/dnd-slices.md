@@ -11990,6 +11990,141 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #313 B1 to B3: the balance measurement's tools
+
+From the design comment on #313 (B1 to B3). Owner answers in force: Story 0 to 10% and Hard 35 to 70% defeats, with
+Story ≤ Normal ≤ Hard; Normal judged with rests, no-rests reported as the worst case; the 0.8 pressure cap kept; the
+books' bands in a JSON file in the books repository.
+
+- **B1, defeats by scene.** `Report.defeatsByScene`: the runs that ended in the party's defeat grouped by the scene they
+  ended in, in the order a run was first defeated there, none before any scene (`none`), a defeat counted whether or not
+  it played the same again (as `defeats`). `BotCommandLine` tells `  Defeats by scene: {…}` after `  Party defeats:`,
+  a JSON object as `Final scenes` is. Bot text only, no view. The d6 bot's report gains the line too
+  (`BotOnD6Test`, `BotProgramTest`: `{}`), the one deliberate difference from the old bot's words.
+- **B2, `--check` with `--rests` and a bands file.** `--check` passes `--rests` to every band's bot (it ignored it
+  before). `--bands=<file>`: `BotCommandLine` takes a reader of a bands file (`readBands`), which `DndBot` gives as the
+  file at that path from the repository's folder; the d6 bot gives none, so there it is an unknown option. `bandsOf`
+  reads a JSON list of at least one `{adventure, difficulty, low, high}`, exactly those keys, ids and options as
+  non-blank texts, percents as whole numbers, each a `DefeatBand`; anything else is refused by its place in the list
+  (`Band 2: …`). The file's bands replace those set (`DND_DEFEAT_BANDS`) and let `--check` play where none are set; a
+  file missing or refused, or `--bands=` without `--check`, exits 2 playing nothing. No book id enters this
+  repository: the fixture is `testing/bot/bands/haunted-house.json` (a shipped adventure).
+- **B3, starting gear passes over Heavy.** `startingGear` drops a Heavy weapon whose attack score is under 13
+  (`Weapon.tooHeavyFor`: Strength for melee, Dexterity for ammunition), which it would attack with at Disadvantage
+  (SRD 5.2 `06-equipment.txt`, Heavy), while another is left to pick; with none left it keeps them. Gear choice only,
+  so it plays as printed. Moves (all on purpose, from the old game's choice): the ready paladin (Dexterity 10) takes a
+  light crossbow and its mastery (`ReadyHeroesTest`, `OLD_GAME + REGEARED`), and Tobin, the recorded paladin
+  companion, carries a light crossbow (`RecordedMomentsTest`'s `REGEARED`: his Carrying and both Heavy Crossbow rows
+  set aside, the shown row by `Unplayed.shown`).
+- **Seeds.** `SmartPlayParityTest`: no seed gained or lost (125, 124 and 126 seeds alike at story, normal and hard,
+  as before). The design's estimate (23, 55, 60 and 130 back; 67, 100, 153, 159, 163, 173, 176, 180, 181 and 199
+  out) dates from 128/128/128; on today's main none of those seeds changes: 173 still plays alike and the others
+  already differ for other causes. `SmartBotParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+- **Bands** (`dndBot --check`, 500 runs, `RE_ROLL_ROOTS=plugins`), goblin-ambush story/normal/hard, haunted-house
+  0/0/0 throughout: before B3 0.0/0.8/3.8%; B3 without rests 0.0/0.6/3.6%; B3 with rests 0.0/0.8/3.4%. All within
+  `DND_DEFEAT_BANDS`; not tuned.
+- **Tests.** `ReportTest` (1), `CommandLineReportTest` (1, and the new line in 4), `CommandLineBandsTest` (8),
+  `BandsFileTest` (7), `BandsFileOnDndTest` (2), `StartingGearTest` (4, one kept at Dexterity 13). Mutation
+  (`<scratchpad>/313/mut`): 28 planted defects, all killed by the slices' own test classes, controls green.
+- **Owed.** The books session writes the bands file (B4); B4's baseline waits on #313's hard gate.
+- **Validator's findings fixed.** Before any band plays, `--check` refuses (2) a band whose difficulty is not one of
+  its adventure's rule system's difficulty options (`SettingsFor`, `Band 2: bogus is not a difficulty of …; the
+  difficulties are story, normal, hard`), and a band of a bands file whose adventure is not listed (`<file>: Band 1: …
+  is not listed`); a band set in the code whose adventure is not listed still exits 1 and the rest play. A key written
+  twice in a band is a `shortcut:` in `BandsFile.kt`: kotlinx.serialization's JSON reader keeps the last value and
+  cannot tell. `comparable` refuses an `Unplayed` whose `shown` row is not on the sheets shown. Tests:
+  `CommandLineBandsTest` (2), `BandsFileOnDndTest` (1), `RecordedMomentsTest` (1).
+
+## A1b: what a rest gave each member
+
+UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, as "+6 HP, 1 Hit Die spent". Rules text
+(`sources/srd52/text/01-playing-the-game.txt`, Short Rest and Long Rest) is unchanged: this records outcomes only.
+
+- **Rule.** A rest's frames carry how it began, `RestStart` (each living member's Hit Points and Hit Dice spent), taken
+  once as the rest's effect runs: `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend` and
+  `FinishRest(rest, start)`, and the `ShortRestChoice` resume, so the player's dice spent over several answers and the
+  companions' in the closing one all count. `restFinished` puts the outcome on `Rested`: `healed` (Hit Points regained
+  over the whole rest; on a Long Rest up to the most, none when a disease keeps them) and `hitDiceSpent` (the dice spent
+  in it, none on a Long Rest). The fold doesn't read either. A member resting without a start is a broken run
+  (`checkNotNull`), never read as a rest of no gain.
+- **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
+  Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
+  The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+- **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
+  `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
+  `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
+  `every-dnd-kind.json`: 5 frames and 6 resumes gain `start`, 2 `rested` gain the two keys. **Approved exception: the
+  first golden save (`every-dnd-kind-as-first-saved.json`) is edited by hand**, as ddb84903 (#333) did: its 5 rest
+  frames and 2 `shortRestChoice` resumes gain `start`, and its `rested` gains `healed` 6 and `hitDiceSpent` 0.
+- **Tests.** `RestGainTest` (4, played frame by frame as the engine plays them: the player spending over several
+  answers with a gear change between, a companion spending in the closing answer beside the player, a rest spending
+  nothing after dice spent before it, a Long Rest); `FinishRestTest`, `HamperedRestTest` (a disease keeping Hit Points
+  heals 0); `RestedTest` (negative gains refused); `RestGainsTest` (dnd-view, 2); `DamagedDndSaveTest` (a member twice);
+  the rest frame tests now expect the start they carry.
+- **Mutation pass** (`<scratchpad>/lane35-impl/mut/`): 28 mutants and a control, run one at a time and counted by the
+  failing test class. The control was clean both times it ran. 27 were killed on the first run. The survivor was the
+  start lost on the path where the player's last die moves the rest on without asking. The test added for it
+  (`RestGainTest`, the last Hit Die) kills it.
+- **Seeds.** No dice draw moves: the start is read, never rolled.
+- **Checks** on the merge with main 4474d5f2 (origin/main ca89b519):
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 12020 tests, 0 failed, 8 skipped.
+  - `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged, and no seed moves.
+  - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+
+## #358 Vex counts only against the vexed creature
+
+Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
+attack roll against that creature, before the end of its next turn.
+
+- **Difference from print, fixed.** Vex used to give the attacker Advantage on its next attack against any creature
+  (`AdvantageOnItsNextAttack` on the attacker), which is stronger than printed. A Vex from a creature that went down
+  carried over to the next foe. D19 described the behaviour but never recorded it as a difference from print. The
+  same behaviour lived in the TypeScript engine, which the recorded runs and replays came from, so the Kotlin game now
+  differs from them on purpose.
+- **Rule.** `Modifier.Vexed` goes on the creature hit, from the attacker (`caster`), lasting until the end of the
+  attacker's next turn. `openingsFor(attacker)` counts a Vexed effect only for its caster, so `EdgeRule.Opened` gives
+  the Advantage (also in the judge's estimate), and that caster's next attack roll at that creature spends it, hit or
+  miss, through `openingsSpent`. Kept rolls and Heroic Inspiration rerolls are covered there too. Another attacker
+  gains nothing and spends nothing. The vexer attacking another creature gains nothing, and the Vex stays. A creature
+  takes no second Vex from the same attacker while that one is unused. Vexes from different attackers, or on
+  different creatures, are all kept, as printed. A target that dropped still takes it, as before. Steady Aim keeps
+  `AdvantageOnItsNextAttack`.
+- **Save (owner-approved through the coordinator).** Modifier tag `vexed`, with no fields. `every-dnd-kind.json`
+  gains one sample (additions only), and the first golden save is byte-identical. There is no reader for old untargeted
+  Vex records (no old saves).
+- **View (owner-approved).** `Vexed` has no mark, so it reads "affected by Vex" from its source. The Vex lines are
+  now told on the target ("Goblin Warrior 1 is affected by Vex.", "Vex ends on Goblin Warrior 1.").
+- **Tests.** `VexTargetTest` (3: an ally at the vexed goblin and the vexer at another goblin roll one d20 and spend
+  nothing; the vexer at the vexed goblin rolls two and spends it). `NextAttackTest` (Vex on the target, spent in the
+  openings' order). `MasteryHitTest` (marks the target; no second Vex from the same attacker; one from another
+  creature doesn't block it). `VexLastingTest` (on the goblin, running out on the fighter's turns).
+  `ThreatAttackerEdgeTest` (the judge counts only its own Vex). `EffectLinesTest`, `PartyTest`, `ShownFightTest`
+  (the fighter's roadside lines re-recorded) and `AskedBetweenFightsTest` (the heroic-miss run moved from `replay-2`,
+  which no longer misses, to `replay-1`).
+- **Replays re-pinned.** Each one first diverges where the player attacks a creature other than the one it last
+  vexed, and the old rule rolled that attack with Advantage:
+  - script replays: `FIGHTER_ROADSIDE_ON_NORMAL`, `_ON_STORY`, `FIGHTER_REARGUARD_ON_NORMAL`, `_ON_HARD`, and the four
+    `ROGUE_*`. For the rogue, Sneak Attack also no longer comes from that Advantage.
+  - policy replays: `FIGHTER_ROADSIDE_BY_POLICY_ON_NORMAL`, `_ON_HARD`, `FIGHTER_REARGUARD_BY_POLICY_ON_STORY`.
+  - `LoadedFightReplayTest` reads the same constants.
+- **Seeds.** SmartPlayParityTest Normal 124 to 123: `bot-151` lost. Its fighter vexed `rearguard:chief-1`, then on
+  its next turn shot `rearguard:goblin-warrior-1`, which the recorded run rolled with Advantage. Story and Hard are
+  unchanged. DndBlackBoxPartsTest passes unchanged.
+- **Mutation pass** (`<scratchpad>/s358/mut/`): 12 mutants and a control. The control survived and all 12 were
+  killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
+  check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
+  written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
+
 ## #278 S1: a stat block's spell attack plays
 
 The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
@@ -12057,6 +12192,44 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
+
+## #278 S1b: a stat block's spell attack throws its projectiles
+
+The design is S1b of the #278 design comment
+(https://github.com/yonatankarp/re-roll/issues/278#issuecomment-7973291695), whose section 8 recommends S1b as a small
+follow-up within #278; it builds on S1, on main at fb11e9b5. Rules text:
+Scorching Ray (`07-spells.txt`) makes three rays, each its own ranged spell attack, at one target or several; a stat
+block casts it through its Spellcasting, and the brass and red dragons' Multiattack can replace one Rend with that cast
+(`11-monsters-and-animals.txt`). Throwing every ray at the one target is within the spell.
+
+- **Read** (`MonsterActionFile.ATTACK_ACTIVATION`). A spell attack's `projectiles` (a whole number, at least 1) is read
+  into `Monster.Action.projectiles`; any other attack printing `projectiles` tells them and is left out, as before.
+  `Monster.Action` requires at least one projectile, and several only on a spell attack.
+- **Played** (`Statistics.routineOf`). A routine of the action alone (no Multiattack naming it, a sentence naming it
+  once alone, or one of limited use) makes each projectile, every one its own attack roll at the one target. S1's guard
+  stays: a Multiattack never repeats a spell attack it doesn't name, so Scorching Ray alone is three rolls, not
+  `multiattack` times three. As one step of a Multiattack beside others (the dragons' "replace one attack" swap) it
+  throws one ray (`shortcut:` on `made`, weaker than printed). Barred from spells (`Modifier.NoSpells`, Befuddlement),
+  the ray is not offered, and a routine drops it, as S1 does.
+- **Not changed.** No kernel, engine, save-record, view or prompt change. Saves keep `KnownAction.Id.Printed(place)`;
+  each ray queues the same `DndFrame.AttackRoll` a Multiattack's attacks do.
+- **Unlocked, srd52 (4 actions on 4 stat blocks, each already playing in part):** adult and ancient brass and red dragon
+  `Scorching Ray` (3 rays at the adult's +8, 4 at the ancient's level 3 version). Each dragon chooses it as its
+  Multiattack swap, two Rends and one ray, since the routine read keys the action to that swap; the cast alone, three
+  or four rays without the Rends, is not offered (weaker; the choice between both would need a second option per
+  action). MonstersTest's all/some counts stay 172/160. Books: the design's estimate is 5 actions (monster-manual brass
+  and red dragons, `fiend-cultist`), left to the books check.
+- **Tests.** `MonsterProjectilesReadTest` (5: three rays read; a weapon attack's projectiles told; 0 refused; the srd52
+  dragons' 3 and 4 rays; the adult red dragon's swap routine), `MonsterSpellAttackReadTest`'s srd52 list now 13,
+  `MonsterRayAttackTest` (5: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
+  throws all three; offered beside the Rend and not while barred; each ray rolls its own attack, a miss between two
+  hits), `MonsterRefusalTest` (2: no projectile refused, even on a spell; several only on a spell attack, each killing
+  the mutant that drops its `require`). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
+  folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it,
+  every step throwing all rays, no barred filter, limited use throwing one), all killed.
+- **Checks.** The validator, on the merge with main a2f650cc: 12048 tests, 0 failed; `checkPack` over `books/` 0
+  issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
+  commit.
 
 ## Tools
 
