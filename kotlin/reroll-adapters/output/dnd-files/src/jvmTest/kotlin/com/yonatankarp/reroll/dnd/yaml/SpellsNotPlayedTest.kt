@@ -13,8 +13,8 @@ class SpellsNotPlayedTest {
             "guidance's bonus to checks is told" to ("srd52:spell/guidance" to (listOf(NotPlayedYet("activation.resolution.effects.0.modifier.to", "checks"), NotPlayedYet("activation.resolution.effects.0.pick", "pick")) to null)),
             "light's zone is told" to ("srd52:spell/light" to (listOf(NotPlayedYet("activation.resolution.effects.0", "zone")) to null)),
             "spare the dying's stabilising is told" to ("srd52:spell/spare-the-dying" to (listOf(NotPlayedYet("activation.resolution.effects.0", "stabilize")) to null)),
-            "fireball's area that catches every side is told" to ("srd52:spell/fireball" to (listOf(
-                NotPlayedYet("activation.targeting", "area"),
+            "burning hands' cone is told" to ("srd52:spell/burning-hands" to (listOf(
+                NotPlayedYet("activation.targeting.area.shape", "cone"),
                 NotPlayedYet("upcast.perSlotLevel", "addDice"),
             ) to null)),
             "counterspell's trigger and what it does are told" to ("srd52:spell/counterspell" to (listOf(NotPlayedYet("activation.trigger.spellCast", "spellCast"), NotPlayedYet("activation.resolution.onFail.0", "counter")) to null)),
@@ -22,7 +22,7 @@ class SpellsNotPlayedTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> shipped<SpellEntry>(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> shipped<SpellEntry>(row.first).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)

@@ -29,6 +29,7 @@ classDiagram
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
         +label: String?
+        +magic: Boolean
         +reaches: Feature.Activation.Reach
         +spends: Pool?
     }
@@ -224,6 +225,11 @@ classDiagram
         <<data object>>
         +summary: PassiveSummary
     }
+    class `Passive.LightSensitive` {
+        <<data>>
+        +sensitivity: LightSensitivity
+        +summary: PassiveSummary
+    }
     class `Passive.MartialTraining` {
         <<data object>>
         +summary: PassiveSummary
@@ -343,6 +349,7 @@ classDiagram
     `Passive` <|.. `Passive.InitiativeSwap`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
+    `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
@@ -389,6 +396,7 @@ classDiagram
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
     `Passive.JumpsByDexterity` --> `PassiveSummary` : summary
+    `Passive.LightSensitive` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary

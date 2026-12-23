@@ -10008,6 +10008,148 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#349: Sunlight Sensitivity plays, from the encounter's sunlight and the light on each square (2026-12-22).** From
+#349 (queue #238), found by the book reviews: `lightSensitive` was known and never played, for monsters or
+characters, and an encounter's `sunlight: true` was told and dropped. Owner-approved save change (comment on #349):
+`Terrain.sunlit: Boolean = false`, written in `FightRecords` as an optional `"sunlight": true` only when true, so the
+goldens stay byte-identical; `DndEncounter.sunlight` and `Monster.lightSensitivity` ride with it. Nothing else in
+the save, view or kernel changes.
+- The rule (SRD 5.2, `sources/srd52/text/11-monsters-and-animals.txt`, the drider's, kobold warrior's, specter's,
+  wight's and wraith's Sunlight Sensitivity): while in sunlight, Disadvantage on ability checks and attack rolls. Each
+  entry's own `disadvantage` list decides which rolls (`attacks`, `checks`, and `saves` where written, as the srd52
+  shadow's D20 Tests); `light: bright` (the cloaker's) is any Bright Light.
+- Where sunlight is: a fight whose encounter is in sunlight (`DndEncounter.sunlight`, read by `EncounterFile`, and no
+  longer told) is fought on `Terrain.withSunlight(true)`; a square is in sunlight when the ground is sunlit and the
+  square is in Bright Light (`Terrain.inSunlight`), so the map's Dim Light and Darkness are shade. A fight with no map
+  has every square in Bright Light, so in a sunlit one everyone is in sunlight. Only in a fight and only on a square:
+  out of one, or with no square, nothing hampers.
+- Model: `grid/ground/LightSensitivity` (the light that harms, the rolls), on `Monster.lightSensitivity` (read by
+  `MonsterPassiveFile`, kept by `MonsterFile`) and as `Passive.LightSensitive` on a feature (read by `PassiveFile`),
+  read once in `LightSensitiveFile.kt`.
+- Played in `system/HarmfulLight.kt`: attack rolls by the new `EdgeRule.InHarmfulLight` (the judge sees it too, as it
+  sees the light on the attacker's own square), ability checks in `rollCheck` (Perception's search among them), saves
+  in `rollSave` (which now takes the state; every caller passes its own), and Initiative, a Dexterity check, in
+  `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
+  rolls no dice, so no seed's dice move).
+- Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
+  stat block's does (the census below has one, a 2014 species with no 2024 version). It also never hampered
+  Initiative in harmful light; here a creature rolls Initiative with Disadvantage in the light that harms it, where its
+  sensitivity hampers checks (`FightStart.kt` `rolledInitiative`), since Initiative is a Dexterity check (SRD 5.2).
+- Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. Left out, the burn would make such a creature
+  play stronger than printed in sunlight, so it is guarded: the reader marks the sensitivity as burning
+  (`LightSensitivity.burns`), and a sunlit fight does not field that stat block's line (`startFight`), which plays
+  weaker. `shortcut:` in `LightSensitiveFile.kt` and `FightStart.kt`. No sunlit encounter fields one today (srd52
+  vampire and vampire-spawn, and some book vampires, burn). The reader cannot tell the encounter itself, as no reader
+  sees both an encounter and the stat blocks it fields; the burn is told on the stat block.
+  Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
+- Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
+  shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
+  (origin/main, rules/): 38 stat blocks (coord/349-sunlight-census.txt lists them) and one feature,
+  sword-coast-guide `duergar-sunlight-sensitivity` (species `duergar`). Encounters with `sunlight: true`: only
+  red-wizards-gambit `plaza-statues` (darkenbeast). The books session decides which other daytime encounters
+  fielding these need the key, and may now restore the darkenbeast's Multiattack.
+- Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
+  day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (13: a goblin sunlight burns left out of a sunlit fight and fielded under no sky, Perception
+  in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
+  with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
+  sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
+  and the event that began it read back sunlit, a fight under no sky reads back so, sunlit ground written with
+  `sunlight`, unlit without), one more in `GroundSamenessTest` (ground apart only in its sunlight is not the same),
+  and `EncountersTest` (one more) and `StoryPartsNotPlayedTest` changed for sunlight now kept.
+- Mutation (`<scratchpad>/s349-impl/mut.py`, `mut.round1.out`, `mut.round2.out`): 38 and a control, each run alone,
+  kills counted in `SunlightAttackTest`, `SunlightRollsTest`, `GroundSamenessTest` (plugin) and
+  `LightSensitiveReadTest`, `SunlitGroundSavedTest`, `EncountersTest`, `StoryPartsNotPlayedTest` (dnd-files); the
+  control passed in both rounds. All 38 killed. Round 1 left five (Terrain's equals blind to sunlight, a missing key
+  read as sunlit, a map's ground not lit, Initiative hampered by an attacks-only sensitivity, a creature with no
+  square hampered), killed by the tests added for them; one ran out of time and one failed to compile, both rerun
+  and killed in round 2.
+- Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
+  and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
+  262 kinds of passive (`lightSensitive`), and to 21 with #307's `noExhaustion` and R9g's `toolProficiency` once merged with main.
+- Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
+- Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
+  zones that make sunlight on the squares they cover; a monster's preference for shade when it moves.
+
+**#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
+on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
+notSelf plays" below); #345 was rebuilt on it and keeps only what #355 does not do. dnd-files `ActivationFile.kt`; the
+D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`,
+`Reading.kt`, `ClassSpells.kt` (a comment); srd52 `features/core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`,
+`ranger.yaml`, `warlock.yaml`. No engine, kernel, content-yaml, view, save or importer change.
+- Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
+  before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
+  Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
+  and only with the action spent), no spell with a casting time of an action is cast (`canCastNow`, the spell attacks'
+  `canAfford`, free casts, Spell Scrolls read), and no feature activation marked as the Magic action is used. Bonus
+  Action spells and every other action (Attack, Dash and the rest) stay. Once a turn was already played (`SURGED`,
+  `FeatureUseOfferedTest`'s "a fighter that surged this turn is not offered action surge again", with a use left), so
+  the level 17 half of the issue needed no change.
+- The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
+  the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
+  Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell).
+  `shortcut:` a book feature that is a Magic action but costs `action` stays usable with Action Surge's action (stronger
+  than printed) until the books session writes `magic` on it; magic items used with the Magic action have no action of
+  their own yet.
+- Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
+  Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
+  feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
+  spell learned at another class's level (multiclass, already in `InnateSorceryRollsTest`), a species' spell (now tested: the
+  infernal tiefling's Fire Bolt) and a feat's spell are not raised. Magic Initiate's spells are not learned by the rules
+  at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
+  restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
+  than printed), in `ClassSpells.kt`.
+- Warding Bond (#355 writes its `notSelf`): it doesn't play yet (its resistances, the bond and the end when its caster
+  is Incapacitated are told). Merge condition: the slice that makes Warding Bond play must read and play the bond's end
+  when the two are more than 60 feet apart, or keep the spell told.
+- #355's srd52 `notSelf` checked against SRD 5.2.1 (`sources/srd52/text`): Bardic Inspiration (`features/bard.yaml:25`;
+  `03-classes.txt:820` "another creature"), Divine Spark's heal (`features/core.yaml:451`; `03-classes.txt:2893`
+  "another creature you can see") and Warding Bond (`spells/core.yaml:17434`; `07-spells.txt:8771` "another creature
+  that is willing") are printed so. Step of the Wind's carry under Heightened Focus (`features/monk.yaml:429`,
+  srd52:feature/heightened-focus) is printed "a willing creature within 5 feet of yourself" (`03-classes.txt:6624`),
+  not "another creature"; it is kept, as moving "the creature with you" can't be the monk itself, so it plays no
+  weaker than printed, and the activation is told whole anyway (`maxSize`, `carry`). `BloodiedAllies.notSelf` is
+  written by no srd52 entry: Preserve Life, its one user, is printed "which can include you" (`03-classes.txt:3788`).
+- Tests: dnd-files `FeatureMagicCostTest` (1): `magic` read as the action marked, `action` not.
+  `FeatureActivationsTest`'s seen activations carry `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine
+  Spark and Preserve Life as the Magic action. Plugin: `MagicFeatureSurgedTest` (2, a made-up class): with Action
+  Surge's action a heal that isn't the Magic action is offered and one that is isn't, though it is with the user's own
+  action. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or strike with its own action, may surge
+  with it spent, and surged may strike or cast Healing Word but neither cast an action spell nor spark; a wizard 1 /
+  fighter 2 reads a Spell Scroll with its own action, not with Action Surge's. `FreeCastSurgedTest` (2, a made-up
+  class): Magic Missile cast without a slot with the user's own action, not with Action Surge's.
+  `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. `SpellNotSelfTest` (2,
+  adapted to #355's model): a Cure Wounds on `OtherAllies` is offered at the ally and not the cleric, Healing Word on
+  `Allies` at both (the turn's offer end to end, which #355's tests reach only below the offer). `DivineSparkTest`
+  (the full-health case on an ally) and `DiscipleOfLifeTest` (Divine Spark on the hurt ally) no longer spark the cleric
+  itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
+  the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
+- Mutation (`<scratchpad>/s345-impl/m3/`, `mutants3.py`, `run3.py`, `run3.out`), rerun on the rebuilt slice: 22 planted
+  plus a control, each run alone, kills counted in the slice's classes; the control passed. The Magic bar dropped, put
+  on every action feature, always on, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action
+  Surge twice a turn; the bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts,
+  and put on Bonus Action spells; `magic` never set, set only when every part is, the token not marked, `action`
+  marked; srd52 Divine Spark's and Preserve Life's `magic` put back to `action`; Innate Sorcery's class spells made
+  every spell, or the class's plus the species'. 21 killed. One is equivalent today: Fiendish Vigor's `magic` put back
+  to `action`, as its activation is told whole (a shipped-entry test read no activation), like Land's Aid's and Abjure
+  Foes'.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged; no seed moves.
+- Full check (`check --rerun-tasks --continue`) on the rebuilt slice with origin/main at 5a107418 merged: 11471 tests,
+  4 skipped, 0 failed (1631 fresh result files only; reroll-plugins:dnd 5128, dnd-files 1116, dnd-view 312).
+- Owed:
+  - seven features' `magic` marks have no test yet: Turn Undead, Divine Intervention, Tireless, Land's Aid,
+    Nature's Sanctuary, Abjure Foes and Fiendish Vigor (the validator put eight marks, two of Nature's Sanctuary's
+    variants among them, back to `action` at once and no test failed). Their activations don't play yet (told whole);
+    a test comes with the slice that plays each.
+  - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
+    srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
+
 **#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
 asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
 `AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader
@@ -10548,12 +10690,46 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
   1125, dnd-view 310).
 - Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
-  spell metadata after #335.
+  spell metadata after #335 (done in "#295 spells" below).
 - Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
   stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
   use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
   tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
   `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
+
+**#295 spells: the spell reader keeps its metadata (2026-12-23).** The spell part of #295, after #335. dnd-files
+`SpellFile` and `SpellEntry` only (a new defaulted `SpellEntry.components`); no engine, kernel, content-yaml, view, save
+or data change, nothing plays the values.
+- Kept, no longer told: a spell's school, one of the eight (`SpellEntry.school`, read through `Words.spellSchools`, a
+  school outside them still refused with the eight named), and its Ritual tag (`SpellEntry.ritual`, already kept and
+  used by ritual picks). Casting a spell as a ritual (no slot, ten minutes more) is not offered, which only plays
+  weaker than printed; owed with ritual casting.
+- Kept and still told (unplayed content stays a typed finding): a spell's `components` as written
+  (`SpellEntry.components`). No caster needs a voice or a free hand yet, so a caster in Silence or with both hands full
+  casts as if it had them, stronger than printed; told until verbal and somatic components play. `material` (costly
+  components) is #343's.
+- Left told: `outOfCombat: castingTime` (79). It is the record that the spell's use between fights does not play, and
+  such a spell is read with no spell, so it is not cast in a fight either. `castingTime` itself was already kept.
+- Probe (`:reroll-app:headless:checkPack` with books at 78c63783 copied in, on main 8a6995c5): pieces told 20716
+  before, 19354 after (-1362), 0 issues: school 1272 (evocation 242, transmutation 230, conjuration 209, abjuration
+  167, enchantment 119, necromancy 114, divination 99, illusion 92) and ritual 90 went to 0; components 1272 and
+  `outOfCombat: castingTime` 79 unchanged; no other line moved.
+- Tests: `SpellEntryTest` (each school kept and not told; components kept and told; the ritual tests now expect no
+  tell). Every spell test that dropped the two always-told pieces (`notPlayed.drop(2)`) now drops one (components);
+  a test added on another lane with `drop(2)` needs the same change. `SpellCensusTest` sets only components aside; its
+  counts did not move (no shipped spell that plays told only its ritual).
+- Mutation (`<scratchpad>/s295s-impl/mutants.py`, `mutants2.py`, `mutants3.py`, `mutants.log`): a control and 26
+  mutants in `SpellFile`, `SpellEntry` and `Words`, each alone, kills counted in twelve spell test classes; the control
+  passed in all three rounds. Round 1: three patterns missed and one mutant did not compile; rewritten in round 2.
+  One equivalent: the schools written as both read and told (`oneOf(SCHOOLS, schools)`) never tells, as a read option
+  wins. One survivor, `components` read as optional, was killed by the test added (`a spell with no components is
+  refused`). 25 of 25 non-equivalent mutants killed.
+- Parity: no seed moves (reader only; no spell plays differently).
+- Full check (`check --rerun-tasks --continue` in eight module batches, then `verifyTestCounts`, all exit 0) on main
+  8a6995c5 with this change: 11490 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5113,
+  dnd-files 1150, dnd-view 312). The dnd-files floor is raised to 1150.
+- Owed: ritual casting; verbal and somatic components (then `components` stops being told); casting between fights
+  (`outOfCombat`).
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,
@@ -10799,6 +10975,79 @@ says so), Spell Scroll (read, it needs no Material components), and each spell's
   table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
   no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
   caster wields, so it must count as had when the weapon is.
+
+**#343 follow-up: a carried component counts (2026-12-23).** From #343's close comment (Owed: components as items
+in the party's gear), the owner's option (a). Rules text: SRD 5.2.1 Spellcasting, Components, Material
+(`sources/srd52/text/07-spells.txt` 287-305: a costly component must be had and no Component Pouch or focus stands in
+for it; a Spellcasting Focus must be held), Bless's components (a Holy Symbol worth 5+ GP), Holy Symbol and the Holy
+Symbols table (`06-equipment.txt` 2073-2102: Amulet, Emblem and Reliquary, 5 GP each; the gear table's "Varies" is
+that table), the Cleric's starting equipment A and the Acolyte's equipment A (each lists a Holy Symbol), True Strike's
+components (a weapon the caster is proficient with, worth 1+ CP).
+- Common practice (searched, dndbeyond.com left out): Bless's Holy Symbol is the component itself and is kept, so a
+  cleric carrying one casts it, a focus standing in only for components without a price (rollfortwo.com/spells/bless,
+  tokenmaker.one/blog/dnd-bless); True Strike's 1 CP price is there so a focus can't stand in, the weapon wielded being
+  the component (enworld.org/threads/abusing-true-strike-2024.707163, pocketdm.com.br/spells/true-strike). Nothing
+  plays stronger than printed.
+- Rule as built: a spell's `material` may name `items` (Kotlin-only key, content ids), the items that are its costly
+  component. A party member has the component while one of them is at hand (carried and not stowed: the materials
+  need a hand free), priced at `costGp` or more (`Materials.kt` `componentCarried`); else, as #343 built it, while the
+  party's gold covers it. A component the spell consumes whole is used up from the item at hand (the existing
+  `ItemUsed`, its line "… uses …"), else paid from the gold (#343's `GoldSpent`), following #343's Owed ("a consumed
+  one removed"). `items` beside a material consumed only in part is told (`material.items`) and the spell does not
+  play (which item is used up is not read); the model refuses that pairing too. No save field, event, frame or view
+  word is new.
+- srd52 data (ids and numbers only): bless `items: [holy-symbol, amulet, emblem, reliquary]`; holy-symbol `costCp` 1 to
+  500 (every Holy Symbol the table prints costs 5 GP); the cleric pregen's equipment gains `srd52:item/holy-symbol`.
+  No other srd52 spell's priced component is an srd52 item (no gem or diamond is one), so none else names `items`.
+- Weapon components (True Strike; scag Booming Blade and Green-Flame Blade): the rule is that a wielded weapon the
+  caster is proficient with, priced at the component's worth or more, is the component, never the party's gold. Not
+  built: none plays, each told at its `weaponAttack` effect. `SpellMaterialItemsReadTest` pins srd52 True Strike as
+  still told and not played, so no path reaches a gold gate for it; whichever slice plays `weaponAttack` builds the
+  weapon rule. No seed loses True Strike (none cast it before or after).
+- Tests: `CarriedComponentTest` (12, dnd plugin: the symbol offers the spell at 0 GP, a copper under the price does
+  not, an item the spell doesn't name does not, nor one with no price, a stowed one does not, a kept one costs nothing, a carried gem
+  consumed is used up and the gold kept, the one used up is the one carried, without it the gold pays, a spell with
+  no costly components uses up and pays nothing, the judge weighs a carried component as paid for, the
+  model refuses an item for a part-consumed material); `SpellMaterialItemsReadTest` (8, dnd-files: `items` read for kept
+  and whole-consumed components, told beside a part-consumed one, a part-consumed one without `items` still plays,
+  shipped bless's four symbols each 5 GP, the shipped cleric pregen carries one, shipped True Strike told).
+  `MaterialComponentTest` and `SpellMaterialReadTest` adjusted to the new parameter and field only.
+- Mutation: 27 mutants and a control (control passes; data mutants run with `--rerun`, as the plugin files aren't
+  test inputs): Materials.kt 14, Spell.kt 2, Casting.kt and Threat.kt 1 each, SpellFile.kt 5, srd52 data 4 (holy
+  symbol at 499 CP, amulet dropped from bless, the pregen's symbol dropped, bless at 50 GP). 24 killed at once; three
+  survived (an unpriced named item counted at the worth, a spell with no material paying 1 CP, the first named item used
+  up instead of the one carried) and are killed by the three tests added for them (rerun with a control).
+- Parity: `SmartPlayParityTest` loses seed 186 on normal (125 to 124); story and hard don't move; 26 and 147 (and 7,
+  184) don't come back. Traced against main before #343 (96ff3500) with a scratch copy of the test printing each
+  run's lines: on 26, 147 and 186 the cleric pregen casts Bless on its first turn again, at the same targets and dice
+  as recorded, and only the treasure decision's ids move, by one, as the hero carries the symbol
+  (`dnd5.5e:found:$carried`, 7 now 8); on 186 the merchant's sell lists after them hold the Holy Symbol too. On 26
+  and 147 that id is the only line that differs. The recorded runs' cleric carried none, so no cleric run that finds
+  treasure can match them while the pregen carries the symbol the SRD's Cleric and Acolyte list. 130 is not this
+  slice's: it was already missing from all three pins on main at 96ff3500, before #343, lost to an earlier change (the
+  validator rebuilt this branch without the component, the symbol or the price, and 130 still did not play as
+  recorded). 7 is a ready cleric, who carries no Holy Symbol (below), and 184 stays gained on hard.
+  `DndBlackBoxPartsTest` unchanged.
+- Fixtures and pins: the plugin test fixtures follow srd52, as #343 made them: `SRD_CLERIC` carries
+  `holy-symbol`, `SrdItems.catalogue` prices it at 5 GP, and the fixture `BLESS` names the four symbols. So Bless is
+  offered on the cleric's first turn at 0 GP again: `ShownFightChoicesTest` gets its Bless choice back and
+  `PickChoicesTest` drops the 5 GP #343 gave the party (both as before #343). `ShippedRulebookTest` and `PregensTest`
+  compare the shipped pregens with the fixtures, so they hold the symbol too. The golden saves are untouched:
+  `EveryEvent.kt` writes the cleric's `CharacterChosen` with the four items the goldens hold
+  (`CLERIC_GEAR_AS_SAVED`). `RecordedMomentsTest`'s ways-in view shows the cleric pregen's gear with ", Holy Symbol"
+  after it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having
+  carried none. The relabel is test-only and follows the gear, as the RecordedHeroBuiltTest changes of R4 and #360
+  did; approved by the coordinator on validation.
+- Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
+  a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
+  dnd-view or ui-compose code changes.
+- Checks, on 9fa9d447 (origin/main 2c628375 merged): full `check --rerun-tasks --continue`, fresh result files only,
+  11912 tests, 7 skipped, 0 failed (reroll-plugins:dnd 5351, dnd-files 1266, dnd-view 363, headless 195);
+  `:reroll-app:headless:checkPack` against a `cp -c -R` copy of books 799c9a50 (equal to its origin/main): passed;
+  `npm run test:books`: 580 passed, 0 failed.
+- Owed: a ready Cleric or Paladin carries no Holy Symbol (the class's and background's equipment tables are not
+  played, `StartingGear.kt`), so with no gold it still has no Bless; a focus held in hand, rather than carried at hand,
+  isn't checked; the weapon component above; which item a part-consumed spell uses up.
 
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
@@ -11558,6 +11807,56 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
   `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
   `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
+
+## #360 Party spheres catch every creature in them
+
+A sphere catches every creature in it, as the SRD's areas of effect do (Area of Effect, Sphere): its caster and the
+caster's own side too, unless the spell itself lets the caster choose. Common practice agrees: Fireball hits allies and
+the caster in it, and sparing them takes a feature such as Sculpt Spells or Careful Spell; Total Cover from the point of
+origin keeps a creature out
+([rollfortwo](https://www.rollfortwo.com/articles/fireball-5e/),
+[mysterydicegoblin](https://mysterydicegoblin.com/blogs/dnd-spells/fireball-5e-spell-guide)).
+
+- **Before.** `Spell.Resolution.Save.Sphere` meant "the foes of the caster's choice" only. `AimFile.sphere()` built one
+  only for `choice: true` (srd52: Sleep alone) and told every other sphere. The issue's premise was wrong: a party
+  Fireball did not play at all, so it never spared the party. What did play stronger than printed was Sleep's sphere,
+  which caught foes behind Total Cover from its point; that is fixed here. Cubes from the caster
+  (Thunderwave) and cubes of rough ground (Entangle) already caught both sides and scored a friend 2 against. Up to N foes
+  in a cube (Slow) are of the caster's choice as printed. Cones, lines and emanations are told by the reader and play
+  nowhere.
+- **Rule.** `Sphere(radius, chosen)`. `AimFile` reads a sphere without `choice` as `chosen = false`; with `choice: true`
+  (srd52 Sleep, "each creature of your choice") it stays the foes of the caster's choice, through data. A sphere of every
+  creature limited by `seen` is told. `caughtBy` catches every living creature in a sphere of every creature, the caster
+  too, and leaves out any creature behind Total Cover from the point aimed at, for both kinds of sphere. `aimsFor`
+  scores each square on exactly whom `caughtBy` would catch there (those its side knows of), so the aim never weighs a
+  creature walled off from the point; before, every shape's aim, cubes included, counted creatures behind Total Cover
+  that the cast then spared (validator's find: goblins behind a wall made a companion burst at itself). A sphere of
+  every creature is scored as a cube: each foe 1, each of the caster's side (the caster included) 2 against.
+  The companions' and bot's aim (`aimPolicy`) takes only an aim that scores above 0, and the party policy
+  (`aimedForNothing`) never takes an area spell whose best aim scores 0 or less; the player is still offered every
+  square in range.
+- **Newly played srd52 spells.** Acid Splash, Circle of Death and Fireball as written; Shatter (a Construct's
+  Disadvantage told), Sunburst (Blinded and the dispelling told) and Vitriolic Sphere (the later 5d4 and the upcast of
+  the initial damage told), all weaker than printed where told. Census 30/12/297 to 33/15/291; the warlock list now casts
+  Circle of Death.
+- **Tests.** `FireballAreaTest` (a friend caught is hurt, the caster caught, a friend walled off spared, aim order,
+  every square offered to the player, the rules turning back or catching a friend with three goblins, the party policy
+  not casting it); `SpellCastTest` (a sphere without `choice`, shipped Fireball and Sleep, a line and an emanation told,
+  a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared; a goblin in a wider made-up Sleep's sphere walled off from the
+  square aimed at is spared, as Sleep's own 5 feet leaves no room for a wall); `FireballAreaTest` (goblins walled off
+  from every point in range: the rules turn back). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
+  `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
+  through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
+  sheet, since it plays now.
+- **Circle of Death's pearl.** Its 500 GP pearl is not consumed, and #343's gate (`hasMaterialFor`) asks for the
+  worth of every costly component, kept or consumed: a party wizard is offered it only while the party's gold covers
+  500 GP (`CircleOfDeathMaterialTest`; the shipped reading in `SpellCastTest`).
+- **Mutation pass.** After the validator's fix, 8 more on the shared catch and the aim (each shape's wall check,
+  the chosen and every-creature spheres apart, the known filter, the score, the squares) plus a control (clean): all 8
+  killed. Before it, 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
+  `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
+  spell, and no area the party cast before (Sleep, Thunderwave, Entangle) is aimed or scored differently there.
 
 ## #308 R9g: tool checks, the bonus side
 

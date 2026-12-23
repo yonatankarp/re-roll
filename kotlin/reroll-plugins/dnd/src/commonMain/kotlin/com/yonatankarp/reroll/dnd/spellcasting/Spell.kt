@@ -116,12 +116,14 @@ class Spell(
 
     /**
      * A spell's costly Material components: what they are [worth] together, which its caster must have to cast it, and
-     * the part of that the spell [consumes], spent each time it is cast.
+     * the part of that the spell [consumes], spent each time it is cast. A carried one of the [items] worth as much is
+     * the component: kept, or used up when the spell consumes it all; none of them for a spell consuming only a part.
      */
-    data class Material(val worth: Coins, val consumes: Coins = Coins.None) {
+    data class Material(val worth: Coins, val consumes: Coins = Coins.None, val items: Set<ContentId> = emptySet()) {
         init {
             require(worth > Coins.None) { "A costly component is worth something" }
             require(consumes <= worth) { "A spell consumes at most what its components are worth, not $consumes of $worth" }
+            require(items.isEmpty() || consumes == Coins.None || consumes == worth) { "An item is the component kept or used up whole" }
         }
     }
 
@@ -408,9 +410,11 @@ class Spell(
             /** Where the creatures that save stand: an area that catches them. */
             sealed interface Area
 
-            /** A sphere of [radius] feet round a point in range, which catches the foes of the caster's choice within it. */
-            @JvmInline
-            value class Sphere(val radius: Int) : Area {
+            /**
+             * A sphere of [radius] feet round a point in range, which catches every creature within it, its caster and
+             * the caster's own side too, or where [chosen] only the foes of the caster's choice within it.
+             */
+            data class Sphere(val radius: Int, val chosen: Boolean) : Area {
                 init {
                     require(radius >= TOUCH) { "A sphere's radius is at least $TOUCH feet, not $radius" }
                 }

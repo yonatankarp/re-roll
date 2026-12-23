@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -203,7 +204,7 @@ val BLESS = Spell(
         moreTargets = 1,
     ),
     concentration = 1,
-    material = Spell.Material(Coins.of(500)),
+    material = Spell.Material(Coins.of(500), items = listOf("holy-symbol", "amulet", "emblem", "reliquary").map(::srdItem).toSet()),
 )
 
 /**
@@ -268,6 +269,19 @@ val ENTANGLE = Spell(
 )
 
 /**
+ * Level 3, 150 feet: every creature in a sphere of 20 feet, its caster and the caster's own side too, makes a Dexterity
+ * save, taking 8d6 Fire on a failure, half on a success; 1d6 more for each level of a higher slot.
+ */
+val FIREBALL = Spell(
+    spellId("fireball"), Spell.Level.of(3), 150,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("8d6"), DamageType.Fire, null, null, DiceExpression.of("1d6"), halved = true),
+        Spell.Resolution.Save.Sphere(20, chosen = false),
+    ),
+)
+
+/**
  * Level 1, 60 feet: every foe in a sphere of 5 feet makes a Wisdom save or is Incapacitated, then Unconscious on a
  * second failure, while its caster concentrates, a minute at most; elves and those immune to Exhaustion succeed without
  * a roll.
@@ -280,7 +294,7 @@ val SLEEP = Spell(
             listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
             sparedPeoples = setOf("elf"), sparesExhaustionImmune = true,
         ),
-        Spell.Resolution.Save.Sphere(5),
+        Spell.Resolution.Save.Sphere(5, chosen = true),
     ),
     concentration = 1,
 )

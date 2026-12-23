@@ -32,7 +32,7 @@ fun saving(
 ): Saved {
     val dice = ScriptedDice(faces.toList())
     val state = anArena(actor to Square(5, 5))
-    val save = state.actors.getValue(actor.id).rollSave(ability, Dc.of(dc), rulebook, dice)
+    val save = state.actors.getValue(actor.id).rollSave(ability, Dc.of(dc), state, rulebook, dice)
     return Saved(save.saved, save.rolled, faces.take(faces.size - dice.left.size))
 }
 
