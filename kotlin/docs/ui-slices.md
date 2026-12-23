@@ -4091,11 +4091,16 @@ is the built `MomentCard`, above the choices, until the next answer.
   the features the level added (class and subclass alike, from the build before and after), what was picked
   (companions' picks are the policy's, A3a), and each level of spell slot gained, with the class's mark. A rest's
   card is "Short rest" or "Long rest" with its hours from `RestFinished`, a row per `Rested`: Hit Points now and of the
-  maximum, what a Long Rest healed as "+N" in the colour of success, a Short Rest's Hit Dice left, and what came back
-  (Hit Dice, spell slots, each feature's uses, by name). The player's row is first. `OwnLines` is not touched: the
-  card needs no journal line.
-- **Left out, with `shortcut:`**: a Short Rest's "+N HP, N Hit Die spent" (A1b) waits on `Rested` carrying each
-  member's Hit Points and Hit Dice spent at the rest's start (rules change); `Sting.LevelUp` plays the ending's CC0
+  maximum, what the rest healed as "+N" in the colour of success (a Long Rest's from the Hit Points before it, a Short
+  Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
+  (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
+  "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
+  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
+  and Bram's two d8 as recorded.
+- **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
+  where the short mock says only "Second Wind back".
+- **Left out, with `shortcut:`**: `Sting.LevelUp` plays the ending's CC0
   jingle until a `level-up.ogg` is fetched with the owner's yes and credited. The level-up pick mock
   (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
   card shows the companions already levelled above the picks, and the player's row comes with their last pick,
