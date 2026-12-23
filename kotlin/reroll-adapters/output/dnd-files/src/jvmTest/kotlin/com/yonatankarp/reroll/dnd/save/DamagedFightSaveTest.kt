@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -11,6 +13,7 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -105,7 +108,28 @@ private fun aFightOnAGridOf(grid: GridSize) = DndState(
 /** The largest battlemap's grid, 60 squares each way. */
 private val THE_LARGEST_BATTLEMAPS_GRID = GridSize(60, 60)
 
+/** The player's Heroic Inspiration reroll of a printed attack at the goblin, the 14 of its two d20s kept, as JSON. */
+private fun aRerollKeeping14() = theJsonOfTheOneIn(
+    aSaveHolding(frames = listOf(DndFrame.Reroll(ActorId.PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(14)))),
+)
+
 class DamagedFightSaveTest {
+    @Test
+    fun `a reroll keeping a die of 0 or of 21 is malformed at its frame, and one of text at its kept die`() {
+        // Given: no d20 shows 0 or 21, so the frame cannot be built; a text is not a whole number at all
+        val atTheFrame = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame"))
+        val expected = listOf(atTheFrame, atTheFrame, SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.kept")))
+        val reroll = aRerollKeeping14()
+
+        // When
+        val actual = listOf("0", "21", "\"fourteen\"").map { kept ->
+            dndJsonSaves.read(aSaveTextWith(reroll.replace("\"kept\":14", "\"kept\":$kept")))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a fight holding an ally fighting for the enemy is malformed at the state`() {
         // Given
