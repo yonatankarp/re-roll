@@ -316,6 +316,8 @@ private fun Judge.worthOn(
                 hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
             }
             is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
+            // Back on its feet from the dead is worth what bringing one down back up is.
+            is Spell.Resolution.Automatic.Revival -> healWorth(target, gift.hp.toDouble())
         }
     }
 }

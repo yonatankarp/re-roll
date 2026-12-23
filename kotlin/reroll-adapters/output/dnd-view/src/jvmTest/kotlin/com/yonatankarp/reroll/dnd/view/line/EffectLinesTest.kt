@@ -332,6 +332,31 @@ class EffectLinesTest {
     }
 
     @Test
+    fun `a creature returned to life is told as revived`() {
+        // Given
+        val event = DndEvent.Revived(ActorId.PLAYER, 1)
+        val expected = "Hollis Brand is revived."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ordeal changing is kept off the lines`() {
+        // Given
+        val event = DndEvent.OrdealChanged(ActorId.PLAYER, 3)
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(null, actual)
+    }
+
+    @Test
     fun `entangle's rough ground is told as taking hold round where it was aimed`() {
         // Given
         val event = effectOnHollis("spell:srd52:spell/entangle", ActiveEffect.What.Changes(Modifier.RoughGround(Square(12, 5), 20)))

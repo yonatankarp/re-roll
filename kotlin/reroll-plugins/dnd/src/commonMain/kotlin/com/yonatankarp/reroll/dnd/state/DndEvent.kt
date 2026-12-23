@@ -132,6 +132,23 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [actor]'s ordeal of coming back from the dead now takes [penalty] off its D20 Tests: 0 when it is over. */
+    data class OrdealChanged(override val actor: ActorId, val penalty: Int) : ToActor {
+        init {
+            require(penalty >= 0) { "An ordeal's penalty can't be $penalty" }
+        }
+    }
+
+    /**
+     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset and attuned to no magic item
+     * any more, as the dead come back.
+     */
+    data class Revived(override val actor: ActorId, val hp: Int) : ToActor {
+        init {
+            require(hp >= 1) { "A creature revives with 1 or more Hit Points, not $hp" }
+        }
+    }
+
     /** The sixth level of Exhaustion killed the [actor]. */
     data class ExhaustedToDeath(override val actor: ActorId) : ToActor
 

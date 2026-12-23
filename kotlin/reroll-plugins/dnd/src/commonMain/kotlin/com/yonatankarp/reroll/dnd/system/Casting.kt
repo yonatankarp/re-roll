@@ -131,9 +131,28 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook)
+    (spell.revival?.let { revivable(caster, spell.range, it) } ?: inReach(caster, spell.range, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
         .filter(choosableBy(caster, spell, rulebook))
+
+/** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
+private val Spell.revival: Automatic.Revival?
+    get() = ((resolves as? Automatic.Gives)?.gift as? Automatic.Revival)
+
+/**
+ * The members of [caster]'s side that died in this fight fewer than [revival]'s rounds ago, within [feet] and not
+ * behind Total Cover, in the Initiative order; none that something keeps from regaining Hit Points.
+ */
+// shortcut: a death is kept only for the fight it happened in, so the minute ends with the fight; keep it beyond once
+// time between a fight's end and what comes next is counted (#312 B3).
+private fun DndState.revivable(caster: Actor, feet: Int, revival: Automatic.Revival): List<Actor> {
+    val fight = combat ?: return emptyList()
+    return fight.order.map(actors::getValue).filter { dead ->
+        val died = fight.died[dead.id]
+        died != null && dead.side == caster.side && fight.round - died < revival.withinRounds && !dead.cannotHeal &&
+            feetBetween(caster, dead) <= feet && coverAgainst(caster, dead) != Cover.Total
+    }
+}
 
 /** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
 internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
@@ -298,6 +317,7 @@ internal fun DndState.cast(
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
+                is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -451,6 +471,16 @@ private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, t
     }
 
 /** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
+/**
+ * [target] returns to life with [revival]'s Hit Points, its Death Saving Throws reset and its attunements ended, and
+ * with a level of Exhaustion fewer if it died with any.
+ */
+private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): List<DndEvent> =
+    listOfNotNull(
+        DndEvent.Revived(target, revival.hp),
+        DndEvent.ExhaustionChanged(target, -1).takeIf { actors.getValue(target).exhaustion.levels > 0 },
+    )
+
 private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
     cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 

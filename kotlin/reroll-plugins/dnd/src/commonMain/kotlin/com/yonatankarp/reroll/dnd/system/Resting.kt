@@ -66,7 +66,8 @@ internal fun companionsSpent(state: DndState, rulebook: Rulebook, dice: Dice): S
  * The [rest] ends for each living member of the party, with what it gives back, but what a disease keeps of a Long
  * Rest's, its features' uses among them and, after a
  * Short Rest, the slots its features recover, then
- * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
+ * Heroic Inspiration for each member a feature gives it to as that rest ends, after a Long Rest an ordeal's penalty 1
+ * less, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
  */
 internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val members = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
@@ -83,7 +84,9 @@ internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List
     val inspired = members
         .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }
         .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }
-    return rested + inspired + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours))
+    // Each Long Rest finished takes 1 off an ordeal's penalty, until none is left.
+    val eased = members.filter { rest == Rest.Long && it.ordeal > 0 }.map { Occurrence.Own(DndEvent.OrdealChanged(it.id, it.ordeal - 1)) }
+    return rested + inspired + eased + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours))
 }
 
 /**

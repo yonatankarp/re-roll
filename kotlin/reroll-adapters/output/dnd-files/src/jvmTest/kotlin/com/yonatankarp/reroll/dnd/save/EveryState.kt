@@ -179,7 +179,8 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
+ * [ordeal] of coming back from the dead.
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -188,6 +189,7 @@ fun theDyingCleric(
     name: String? = null,
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
+    ordeal: Int = 0,
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -195,16 +197,22 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases,
+    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, and sick with a disease a Long Rest from its symptoms.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, and under an ordeal of 3.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
-    "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)),
+    "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
+)
+
+/** A member of the party that died in the fight's first round, out of the Initiative order. */
+val THE_FALLEN = Actor(
+    ActorId("fallen"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
 )
 
 /** The wood elf thief beside the cleric. */
@@ -248,12 +256,22 @@ val THE_FIGHT = Combat(
     listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
 )
 
-/** A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient]. */
-private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList()) = DndState(
+/** The rearguard fight, a member of the party fallen in its first round. */
+val THE_FIGHT_WITH_THE_FALLEN = Combat(
+    THE_FIGHT.encounter, THE_FIGHT.order, THE_FIGHT.index, THE_FIGHT.round, THE_FIGHT.placement, THE_FIGHT.terrain,
+    THE_FIGHT.options, THE_FIGHT.loot, THE_FIGHT.calmRounds, THE_FIGHT.moved, THE_FIGHT.partyShare, THE_FIGHT.dropped,
+    THE_FIGHT.picture, THE_FIGHT.plan, died = mapOf(THE_FALLEN.id to 1),
+)
+
+/**
+ * A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient],
+ * in [fight].
+ */
+private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList(), fight: Combat = THE_FIGHT) = DndState(
     actors,
     Coins.of(12345),
     Difficulty.Hard,
-    THE_FIGHT,
+    fight,
     mapOf(Merchant.of("Elmar Barthen") to listOf(srdItem("dagger"), srdItem("dagger"))),
     sinceLongRest = 9,
     surprise = Actor.Side.Enemy,
@@ -263,7 +281,9 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 )
 
 /** A state holding something of every kind it keeps. */
-val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD))
+val EVERY_STATE = aStateOfEveryKind(
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD), THE_FIGHT_WITH_THE_FALLEN,
+)
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

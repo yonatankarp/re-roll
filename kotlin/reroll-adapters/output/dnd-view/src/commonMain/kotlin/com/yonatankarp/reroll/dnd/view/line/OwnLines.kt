@@ -32,6 +32,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."
         is DndEvent.ExhaustionChanged -> exhaustion(event)
         is DndEvent.ExhaustedToDeath -> "${name(event.actor)} dies of Exhaustion."
+        is DndEvent.Revived -> "${name(event.actor)} is revived."
         is DndEvent.ConditionRemoved -> "${name(event.actor)} is no longer ${event.condition.reads}."
         is DndEvent.ConcentrationStarted ->
             "${name(event.actor)} is concentrating on ${names.sourceOf(event.source)}."
@@ -65,6 +66,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         // An environment entered and an option granted are silent, as the story tells them; a disease nearer to its
         // symptoms or fought is told by its save and what the save did.
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
+        // An ordeal is kept off the lines and the sheet; the rolls it lowers show it.
+        is DndEvent.OrdealChanged,
         -> null
     }
 

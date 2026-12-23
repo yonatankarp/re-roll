@@ -133,7 +133,7 @@ private val Spell.heals: Boolean
         is Spell.Resolution.Automatic.Gives -> when (resolves.gift) {
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
             is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
-            is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor,
+            is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
             -> false
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false

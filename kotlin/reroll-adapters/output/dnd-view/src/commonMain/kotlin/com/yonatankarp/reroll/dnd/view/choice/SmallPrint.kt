@@ -120,7 +120,7 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-                        is Spell.Resolution.Automatic.Favor,
+                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
                         -> null
                     }
                 }
