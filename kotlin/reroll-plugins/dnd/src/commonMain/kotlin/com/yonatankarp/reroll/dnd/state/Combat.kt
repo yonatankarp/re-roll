@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -18,7 +19,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
  * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), and the
- * round each member of the party who died in it died in ([died]).
+ * [objects] on its map that can be broken, each with the Hit Points it has left, and the round each member of the
+ * party who died in it died in ([died]).
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -35,12 +37,24 @@ class Combat(
     dropped: List<Dropped>,
     val picture: Picture? = null,
     val plan: FightPlan = FightPlan.NONE,
+    objects: List<Thing> = emptyList(),
     died: Map<ActorId, Int> = emptyMap(),
 ) {
     /** The round each member of the party who died in this fight, and is dead still, died in. */
     val died: Map<ActorId, Int> = died.toMap()
 
     val order: List<ActorId> = order.toList()
+
+    val objects: List<Thing> = objects.toList()
+
+    /** An object [of] the map, with the [hp] it has left: destroyed at 0. */
+    data class Thing(val of: MapObject, val hp: Int) {
+        init {
+            require(hp in 0..of.maxHp) { "${of.id} has 0 to ${of.maxHp} Hit Points, not $hp" }
+        }
+
+        val destroyed: Boolean get() = hp == 0
+    }
 
     val dropped: List<Dropped> = dropped.toList()
 
@@ -56,7 +70,22 @@ class Combat(
         require(calmRounds >= 0) { "Calm rounds can't be $calmRounds" }
         require(this.moved.values.all { it > 0 }) { "A creature can't have moved less than no feet" }
         require(this.died.values.all { it in 1..round }) { "A creature dies in one of the fight's rounds so far" }
+        require(this.objects.map { it.of.id }.distinct().size == this.objects.size) { "Two objects share an id" }
+        require(this.objects.all { thing -> thing.of.at.all { it in placement.grid } }) { "An object stands off the grid" }
     }
+
+    /** The object [id] on the map, or null when there is none. */
+    fun thing(id: MapObject.Id): Thing? = objects.find { it.of.id == id }
+
+    /** The same fight with the object [id] dealt [amount] damage, down to 0 Hit Points at least. */
+    internal fun damaged(id: MapObject.Id, amount: Int) =
+        copy(objects = objects.map { if (it.of.id == id) it.copy(hp = maxOf(0, it.hp - amount)) else it })
+
+    /** The same fight with the object [id] destroyed and the squares it [opened] open ground. */
+    internal fun destroyed(id: MapObject.Id, opened: Set<Square>) = copy(
+        objects = objects.map { if (it.of.id == id) it.copy(hp = 0) else it },
+        terrain = terrain.cleared(opened),
+    )
 
     /** The feet [actor] has moved this turn of its own. */
     fun moved(actor: ActorId): Int = moved[actor] ?: 0
@@ -149,6 +178,8 @@ class Combat(
         dropped: List<Dropped> = this.dropped,
         plan: FightPlan = this.plan,
         died: Map<ActorId, Int> = this.died,
+        objects: List<Thing> = this.objects,
+        terrain: Terrain = this.terrain,
     ) = Combat(
         encounter = encounter,
         order = order,
@@ -164,6 +195,7 @@ class Combat(
         dropped = dropped,
         picture = picture,
         plan = plan,
+        objects = objects,
         died = died,
     )
 
@@ -172,17 +204,17 @@ class Combat(
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
-        other.dropped == dropped && other.picture == picture && other.plan == plan &&
+        other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects &&
         other.died == died
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan, died,
+        partyShare, dropped, picture, plan, objects, died,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
             "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
-            "died=$died)"
+            "objects=$objects, died=$died)"
 }

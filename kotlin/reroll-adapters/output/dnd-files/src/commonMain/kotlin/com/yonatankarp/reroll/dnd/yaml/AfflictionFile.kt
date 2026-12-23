@@ -16,7 +16,10 @@ import com.yonatankarp.reroll.yaml.system.Values
  * a worse condition on a second failure, or as Hideous Laughter's saved against again with Advantage when damage hurts,
  * and Prone it cannot end by standing ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own
  * check of a skill and its ability ([Afflicted.breaksFree]). A creature immune to the condition it is given
- * [Afflicted.immuneWith] is not given it either. Any other way a condition is given, lasts or ends is told and does not
+ * [Afflicted.immuneWith] is not given it either: written `immuneWith: <condition>`, that alone, or `endsWith:
+ * <condition>`, a condition that lasts only while the target has that one from the same save, which a creature immune
+ * to that one never has. That one ends with it already, as both come from one source; a cure that ends only the one
+ * (#361 slice 3) does not end this one yet. Any other way a condition is given, lasts or ends is told and does not
  * play.
  */
 internal class Afflicted(
@@ -40,7 +43,8 @@ internal fun Keys.afflicted(): Afflicted? {
     val cantStand = optional("cantStand", Values.trueOrFalse) == true
     val worse = optional("secondFailure", WORSE)
     val breaksFree = optional("escape", ESCAPE)
-    val immuneWith = optional("immuneWith", Values.oneOf(Words.conditions))
+    val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
+    val immuneWith = endsWith ?: optional("immuneWith", Values.oneOf(Words.conditions))
     val other = tells {
         notPlayed(
             "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",

@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
@@ -37,6 +38,9 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -56,8 +60,6 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.dnd.system.ChooseLeap
-import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
 // them do: it says nothing a run could play, only what a save can hold.
@@ -208,6 +210,8 @@ private val CASTING_FREELY =
     TurnOf(PLAYER, listOf(TurnChoice.Cast(GUIDING_BOLT.id, TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP), free = true), TurnChoice.Pass))
 
 /** A turn offering to move a mark, asked since the first golden save. */
+private val SMASHING = TurnOf(PLAYER, listOf(TurnChoice.Smash(A_DAGGER, A_CRATE.id), TurnChoice.Pass))
+
 private val MOVING_A_MARK = TurnOf(PLAYER, listOf(TurnChoice.MoveMark(GUIDING_BOLT.id, THE_GOBLIN, AT_SEVEN_HP), TurnChoice.Pass))
 
 /** A turn offering to break free of what holds the creature, asked since the first golden save. */
@@ -238,7 +242,7 @@ private val WRITTEN_IDS = listOf(
 
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
- * hit die and every look of a hurt foe among them.
+ * hit die and every look of a hurt foe among them, and last an attack on an object.
  */
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
@@ -250,7 +254,10 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Cold) +
         ChooseOrbType(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.entries) +
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
-        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6))
+        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
+        SMASHING +
+        ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

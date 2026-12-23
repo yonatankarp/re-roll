@@ -6,8 +6,11 @@ import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.knownActions
@@ -24,13 +27,19 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * slot adds, and the content's own text, each a paragraph; or what one of the actions anyone can take does. Null for
  * an option that says nothing more.
  */
-internal class SmallPrint(private val rulebook: Rulebook, private val words: ContentWords, private val actor: Actor) {
+internal class SmallPrint(
+    private val rulebook: Rulebook,
+    private val words: ContentWords,
+    private val actor: Actor,
+    private val combat: Combat? = null,
+) {
     private val numbers: Numbers = actor.numbers(rulebook)
     private val actions: List<KnownAction> = actor.knownActions(rulebook)
     private val spells: List<Spell> = actor.spells(rulebook)
 
     fun of(choice: TurnChoice): String? = when (choice) {
         is TurnChoice.Use -> action(choice.action)
+        is TurnChoice.Smash -> paragraphs(thing(choice.thing), action(choice.action))
         is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.MoveMark -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.UseFeature -> feature(choice)
@@ -73,6 +82,11 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         is Spell.Resolution.Save -> "DC ${numbers.spellSaveDc} ${resolves.ability.short}"
         is Spell.Resolution.Automatic.Darts -> damage(listOf(resolves.damage))
         is Spell.Resolution.Automatic.Gives -> ""
+    }
+
+    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, wounded". */
+    private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
+        "AC ${thing.of.ac}, ${Wounds.of(thing.hp, thing.of.maxHp).name.lowercase()}"
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */

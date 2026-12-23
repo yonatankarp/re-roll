@@ -78,6 +78,7 @@ private val Combat.stored: Stored.Record
         },
         "picture" to picture?.stored,
         "plan" to plan.stored,
+        "objects" to objects(objects) { it.stored },
         // Written only once a member of the party died in the fight.
         "died" to objects(died.entries) { (actor, round) -> fieldsOf("actor" to actor.value.stored, "round" to round.stored) }
             .takeIf { died.isNotEmpty() },
@@ -101,6 +102,7 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     }),
     recordOrNull("picture") { it.picture() },
     recordOrNull("plan") { it.plan(monster) } ?: FightPlan.NONE,
+    list("objects", Item.record { it.thing() }),
     listOrNull("died", Item.record { it.value("actor", ::storedActorId) to it.whole("round") }).orEmpty()
         .let { died -> died.toMap().also { require(it.size == died.size) { "A fight keeps a death twice" } } },
 )
