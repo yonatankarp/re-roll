@@ -12685,8 +12685,21 @@ No reader path here exists to keep old files readable.
     `MonsterSaveActionSpellReadTest` (7, replacing the prose test: `spell: true`/`false`/none; only an unmarked save that
     plays is unmarked; `spell` beside an attack told; the guard by name in any case, keeping a marked one; a spark
     beside the lash kept; a typeset apostrophe matched). `AttunementTest` and `BlessedRollTest` pass the state.
-  - MUTATION_PLACEHOLDER
-  - Checks: CHECKS_PLACEHOLDER
+  - Mutation (`<scratchpad>/fix277b/mutate.py`, `mutants*.log`): 16 planted and a control (a comment changed), which
+    survived. All 16 killed: the aura through Total Cover, the aura stopped by any cover, no aura on death saves,
+    "Incapacitated" without 0 HP (the re-validator's M2), the owner's Incapacitated read without 0 HP (M17), the
+    Concentration DC from 1 damage (M15), the Concentration save after the rider (M14), the reader ignoring
+    `spell: true`, never or always unmarked, `spell` beside an attack not told, the guard off, case-sensitive, without
+    the apostrophe, leaving out every save action, and matching spell ids instead of names. One pattern first matched
+    twice (skipped) and was re-planted at the save action, then killed.
+  - Checks, on the branch merged with origin/main bec1f1a5: full check (`check --rerun-tasks --continue`) exit 0,
+    12429 tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5646, dnd-files 1359);
+    `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved and no pin changed;
+    `:reroll-tools:architecture:generate` drops `Spellcasting` and adds `MonsterEntry.unmarked`, `PrintedRead.unmarked`
+    and `Monster.leavingOut`; `test:books` 580 passed, 0 failed. checkPack over the same `cp -c -R` books copy at
+    cae28468 (= origin/main): 0 issues both; not played 18654 on origin/main and 19049 here. The 395 are S1's reader
+    telling a save action's unplayed pieces one by one (1679 pieces) where main tells 1272 save actions whole and 12
+    save passives (now played); none come from these fixes.
 - **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
   riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
   party-side stat block's save actions; the action's name in the log.
