@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.toolKey
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
@@ -16,9 +17,12 @@ internal fun Rulebook.sameTool(item: ContentId, tool: ContentId): Boolean {
 }
 
 /**
- * Whether the character is proficient with [tool]: its first class's tools and its background's.
+ * Whether the character is proficient with [tool]: its first class's tools, its background's and those its features
+ * give.
  * shortcut: a class taken later gives none of its tools, where multiclassing into some (a Rogue's Thieves' Tools, a
  * Bard's instrument) gives one; upgrade when a class says what it gives a multiclass character.
  */
-internal fun CharacterBuild.proficientWith(tool: ContentId, rulebook: Rulebook): Boolean =
-    (levels.first().characterClass.tools + listOfNotNull(background.tool)).any { rulebook.sameTool(it, tool) }
+internal fun CharacterBuild.proficientWith(tool: ContentId, rulebook: Rulebook): Boolean {
+    val featured = passives.filterIsInstance<Passive.ToolProficiency>().flatMap { it.tools }
+    return (levels.first().characterClass.tools + listOfNotNull(background.tool) + featured).any { rulebook.sameTool(it, tool) }
+}

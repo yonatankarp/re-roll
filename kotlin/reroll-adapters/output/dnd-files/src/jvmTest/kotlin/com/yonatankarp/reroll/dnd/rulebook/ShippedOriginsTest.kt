@@ -112,7 +112,7 @@ class ShippedOriginsTest {
     }
 
     @Test
-    fun `every background gives what the rules are tested with it giving, its tool found by name`() {
+    fun `every background gives what the rules are tested with it giving, its tool by id`() {
         // Given
         val expected = listOf(ACOLYTE, CRIMINAL, SAGE, SOLDIER).map(::given)
 

@@ -535,6 +535,11 @@ classDiagram
         <<data>>
         +skill: Skill
     }
+    class `DndEvent.RollReported.Against.Check.Made.WithTool` {
+        <<data>>
+        +skill: Skill?
+        +tool: ContentId
+    }
     class `DndEvent.RollReported.Against.Save` {
         <<data>>
         +ability: Ability
@@ -794,6 +799,7 @@ classDiagram
     `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToEscape`
     `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToStudy`
     `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithSkill`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithTool`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`

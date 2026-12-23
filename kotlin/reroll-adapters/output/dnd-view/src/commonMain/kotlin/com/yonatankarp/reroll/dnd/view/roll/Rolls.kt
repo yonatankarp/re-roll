@@ -72,10 +72,12 @@ internal class Rolls(private val names: Names) {
         }
     }
 
-    /** What a check was made with: its skill, or its ability for a plain one. */
+    /** What a check was made with: its skill, its tool with the skill beside it, or its ability for a plain one. */
     private fun madeWith(made: DndEvent.RollReported.Against.Check.Made): String = when (made) {
         is DndEvent.RollReported.Against.Check.Made.WithSkill -> made.skill.words
         is DndEvent.RollReported.Against.Check.Made.OfAbility -> made.ability.words
+        is DndEvent.RollReported.Against.Check.Made.WithTool ->
+            names.nameOf(made.tool) + made.skill?.let { " (${it.words})" }.orEmpty()
         is DndEvent.RollReported.Against.Check.Made.ToEscape -> made.skill.words
         is DndEvent.RollReported.Against.Check.Made.ToStudy -> made.skill.words
     }
