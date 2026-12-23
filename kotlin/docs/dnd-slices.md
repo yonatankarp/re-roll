@@ -9769,6 +9769,93 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
+asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
+`AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader
+(`MonsterRampageFile.kt`, `MonsterActionFile.kt`, `MonsterFile.kt`) and srd52 data (gnoll warrior, giant hyena); no
+engine, kernel, content-yaml, view, frame, resume or save change.
+- Rule (SRD 5.2.1, gnoll warrior and giant hyena, Bonus Actions): Rampage (1/Day), immediately after dealing damage to
+  a creature that is already Bloodied, the monster moves up to half its Speed and makes one Rend (Bite) attack. As
+  built: after a monster's hit deals damage (more than 0) to a creature that was Bloodied before that damage (Hit Points
+  at half its maximum or less, the dying included), on the monster's own turn, with its Bonus Action unspent, not
+  halted by a command, and a use of the Rampage's pool left, the monster spends the Bonus Action and one use, walks up
+  to half its walking Speed now (0 while held in place) without spending its own movement, and makes one attack roll
+  with the named attack, at no further cost. The walk is the ordinary walk's start (`walked`): the Opportunity Attacks
+  it provokes come first, then `FinishMove` with 0 feet, then a look at the fight, then the attack. A miss, damage that
+  only now Bloodies the target, a spent pool, a spent Bonus Action and another creature's turn set off nothing.
+- Policy (the rules play every monster): of its foes still standing after the hit, the one with the fewest Hit Points
+  the attack reaches from where it stands or from a square of the walk, then the one reached from nearest (staying put
+  first), then the first in the Initiative order; the walk is to that square. The target and square are chosen as the
+  hit lands, from the state after it; the attack roll rechecks reach and retargets on the monster's own turn as every
+  attack does (#331, #332).
+- Data (Kotlin-only keys, srd52 written here; the books session writes the books): an entry of `actions` at its printed
+  place, `{ name: Rampage, perDay: N, activation: { cost: [bonusAction, { resource: 'day:rampage' }], trigger:
+  { afterDamage: alreadyBloodied }, targeting: { self: true }, resolution: { kind: rampage, move: halfSpeed, makes:
+  <attack name> } } }`. It keeps its place as an action left out of the attacks (`Monster.Told`, telling nothing), so the
+  attacks after it keep theirs. `perDay` defaults to 1. Told: a cost other than the Bonus Action and one pool, a
+  `recharge`, any other activation key, a `makes` naming no attack the stat block plays every turn (one of limited use,
+  one left out, none of that name), and each Rampage after the first. Refused: any other `afterDamage` value or `move`.
+  An action set off by a kill (`trigger: { afterKill: melee }`) is told by `afterKill` and left out at its place,
+  whatever else it writes, so the rest of the stat block loads and plays (a `shortcut:`, weaker than printed).
+  `Monster` refuses a Rampage whose place is not an attack it plays every turn.
+- Book stat blocks printing this trigger (ids only, for the books session): monster-manual:monster/gnoll-warrior,
+  monster-manual:monster/giant-hyena, monster-manual:monster/gnoll-demoniac,
+  monster-manual:monster/gnoll-fang-of-yeenoghu, monster-manual:monster/gnoll-pack-lord (2/Day), and
+  heroes-of-the-borderlands-rules:monster/gnoll-warrior. The seven monsters-of-the-multiverse ids the issue names
+  mention a Rampage only in their text; the books session confirms whether any prints this trigger.
+- `shortcut:`s (weaker than printed): only an attack's hit sets it off, not damage a monster deals another way (a
+  save's, a miss's, an aura's); with no foe it can reach after the walk it keeps the Bonus Action and the use rather
+  than walking without attacking; half Speed rounds down to the 5-foot square.
+- Tests: `RampageTest` (18): fires on a Bloodied fighter, the gnoll rending it again where it stands; played through,
+  the second Rend comes right after the first and once; nothing on a newly Bloodied fighter, a miss, a spent pool, a
+  spent Bonus Action, another's turn, a halted gnoll, no damage; with the Bloodied fighter dropped it walks a corridor
+  to the most hurt foe, the fighter whose reach it leaves getting its Opportunity Attack, the walk spending 0 feet;
+  between foes as hurt it stays to rend the one beside it; none in reach within half its Speed, or held in place,
+  nothing; between foes as hurt and reached from as near, the first in the Initiative order; a hit on a dying fighter
+  sets it off, rending a foe still standing; Slowed, it moves half its slowed Speed (10 feet, short of a foe 15 feet off,
+  which the unslowed gnoll reaches); a Bloodied fighter concentrating makes its Concentration save before the
+  Rampage's Rend. `RampageMadeTest` (3), `MonsterRampageReadTest` (16, the srd52 gnoll warrior and giant hyena
+  included; `perDay: 2` read as two uses, a cost of the Bonus Action and two pools told, `self: false` and a missing
+  `targeting` refused, an `afterKill` Rampage told and left out at its place with the attack after it playing).
+- Mutation (`<scratchpad>/s336-impl/mutate.py`, `pairs.py`, `mutants.log`): 35 planted, 3 of them (R14, R17, Y6)
+  left out of the first log; the control passed. In `Rampaging.kt` (a character rampaging, any turn, the Bonus Action, the halt or the pool unchecked or off
+  by one, Bloodied strict or read after the hit, no damage firing, full Speed, held creatures moving, never staying,
+  the most hurt chosen, the nearness tie dropped, reach not judged from the square, nothing spent, the move spending
+  movement, no attack), `AttackSteps.kt` (the Rampage after the look, its events dropped), `MoveSteps.kt` (the walk
+  provoking nothing), `Monster.kt` (the Rampage's attack unchecked) and the reader (never read, an action cost, no
+  pool needed, an attack of limited use made, the first Rampage told too, two uses by default, a recharge untold, a
+  told Rampage still played, the Rampage dropped from the stat block, the move unchecked, the first printed attack
+  made), killed in `RampageTest`, `RampageMadeTest` and `MonsterRampageReadTest`. With Gradle slots scarce, the rules
+  and reader mutants after the first eleven ran in pairs, one of each, each credited only by its own classes (the rules
+  tests read no YAML, the reader tests run no turn); `Monster.kt`'s ran alone. One first failed to compile (a smart
+  cast) and was rewritten. The validator's pass (`<scratchpad>/val-336/run/mut.py`) left R14 (the Initiative tie
+  reversed), V1 (unslowed Speed), V5 (the dying not Bloodied), W2 (two pools accepted), W3 (`self: false` accepted),
+  W4 (`perDay` ignored) and W5 (`targeting` optional) alive; the fix pass's tests above kill each (`<scratchpad>/s336-fix/mut.log`, the control passing), as they kill the
+  scythe's three: a natural 20 or a certain critical landing a Critical Hit anyway (`AttackRollHitTest`) and `noCritical`
+  ignored (`MonsterNoCriticalReadTest`). Round two: V3 (the Rampage queued before the Concentration save, killed in
+  `RampageTest`), N3 (`Attack.dealing` dropping `canCrit`, killed in `MonsterNoCriticalReadTest`) and K1 (`afterKill`
+  untold, killed in `MonsterRampageReadTest`).
+- Parity: no shipped adventure fields a gnoll warrior or giant hyena, so `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` seeds are unchanged; `MonstersTest`'s census keeps both among the stat blocks playing all
+  their actions (the Rampage tells nothing).
+- Full check (`check --rerun-tasks --continue`) on this change merged with origin/main be5cc337: 11600 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5184, dnd-files 1186, dnd-view 315).
+- Owed: the shortcuts above, and the books' stat blocks (the books session writes them with this shape); the second
+  Rampage form, set off when the monster reduces a creature to 0 Hit Points with a melee attack (`trigger: { afterKill:
+  melee }`, no `perDay`), told and not built: when built it fires only on the monster's own turn (a kill by an Opportunity Attack on a
+  foe's turn sets off nothing), from the same `hitApplied` hook through `Rampaging.kt`.
+- `srd52:monster/avatar-of-death`'s Proficiency Bonus (the card: its summoner's): `proficiency: 2` in place of 3, the
+  weakest summoner's, with a `shortcut: summoned-stats` comment, since no field scales it by the summoner;
+  `SrdMonsters.avatarOfDeath` has 2.
+- `srd52:monster/avatar-of-death`'s Reaping Scythe (the card: an automatic hit) stays `flatBonus: 30`, which misses on a
+  natural 1 (weaker), and now writes `noCritical: true`, a Kotlin-only key of a monster's attack roll read by
+  `MonsterActionFile.kt` into `Attack.canCrit` (default true): `AttackRoll.kt` lands no Critical Hit with such an attack,
+  neither on a natural 20 nor from within 5 feet on a Paralyzed or Unconscious target, since an automatic hit never
+  crits (`shortcut: automatic hit played as +30 that can't crit; upgrade when automatic hits play`). Tests:
+  `AttackRollHitTest` (the scythe's natural 20 and its hit on a Paralyzed fighter beside it, each a plain hit),
+  `MonsterNoCriticalReadTest` (4: the key read and told nothing, kept with the damage it deals while not Bloodied, its
+  absence, the srd52 avatar).
+
 **#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
 approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
 `monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
