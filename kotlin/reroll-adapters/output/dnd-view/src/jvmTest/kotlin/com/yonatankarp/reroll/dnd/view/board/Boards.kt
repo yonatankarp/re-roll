@@ -54,7 +54,7 @@ val THE_ROOM_CROPPED = Picture.of("test.webp", Picture.Crop(200, 100, 1200, 700)
 /** The ground [rows] draw: # walls, ~ difficult terrain, h half cover, t three-quarters cover, d Dim Light, x Darkness. */
 fun groundOf(rows: List<String>): Terrain = Terrain(
     GridSize(rows.first().length, rows.size), Walls(drawn(rows, '#'), emptySet()), drawn(rows, '~'), drawn(rows, 'h'),
-    drawn(rows, 't'), dim = drawn(rows, 'd'), dark = drawn(rows, 'x'),
+    drawn(rows, 't'), dim = drawn(rows, 'd'), dark = drawn(rows, 'x'), shallow = drawn(rows, 'w'), deep = drawn(rows, 'W'),
 )
 
 /** The squares of [rows] drawn as [code], o for a cell of a picture seen. */

@@ -22,7 +22,8 @@ class Battlemap private constructor(
 
     /**
      * The squares a map marks: its [walls], [difficult] terrain, [half] and [threeQuarters] cover, and the squares of
-     * [dim] light and of [dark]ness. Every other square is open ground in bright light.
+     * [dim] light and of [dark]ness, and of [shallow] and [deep] water. Every other square is open ground in bright
+     * light.
      */
     class Marks(
         walls: Set<Square>,
@@ -31,6 +32,8 @@ class Battlemap private constructor(
         threeQuarters: Set<Square>,
         dim: Set<Square>,
         dark: Set<Square>,
+        shallow: Set<Square> = emptySet(),
+        deep: Set<Square> = emptySet(),
     ) {
         val walls: Set<Square> = walls.toSet()
         val difficult: Set<Square> = difficult.toSet()
@@ -38,6 +41,8 @@ class Battlemap private constructor(
         val threeQuarters: Set<Square> = threeQuarters.toSet()
         val dim: Set<Square> = dim.toSet()
         val dark: Set<Square> = dark.toSet()
+        val shallow: Set<Square> = shallow.toSet()
+        val deep: Set<Square> = deep.toSet()
     }
 
     /** Something wrong with a map as it was written. */
@@ -108,6 +113,7 @@ class Battlemap private constructor(
                 grid, Walls(onTheMap(marks.walls), emptySet()),
                 difficult = onTheMap(marks.difficult), half = onTheMap(marks.half),
                 threeQuarters = onTheMap(marks.threeQuarters), dim = onTheMap(marks.dim), dark = onTheMap(marks.dark),
+                shallow = onTheMap(marks.shallow), deep = onTheMap(marks.deep),
             )
             return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture))
         }

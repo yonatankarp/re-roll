@@ -182,8 +182,11 @@ data class Combat private constructor(
                 /** Giving three-quarters cover. */
                 ThreeQuartersCover,
 
-                /** Water to swim in. */
+                /** Shallow water, waded through as difficult terrain. */
                 Water,
+
+                /** Deep water to swim in. */
+                DeepWater,
 
                 /** In dim light. */
                 Dim,

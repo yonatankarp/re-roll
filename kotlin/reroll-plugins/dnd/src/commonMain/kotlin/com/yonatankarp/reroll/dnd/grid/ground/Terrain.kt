@@ -10,7 +10,8 @@ import kotlin.math.sign
 /**
  * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, the squares that give half
  * or three-quarters cover to whatever is aimed across them, and the squares in Dim Light and in Darkness (the rest are
- * in Bright Light). Fought under the sky in daylight ([sunlit]), its Bright Light is sunlight.
+ * in Bright Light). Fought under the sky in daylight ([sunlit]), its Bright Light is sunlight. Its water is [shallow],
+ * shin- to waist-deep and walked through as Difficult Terrain, or [deep], swum in.
  */
 class Terrain(
     val grid: GridSize,
@@ -21,6 +22,8 @@ class Terrain(
     dim: Set<Square> = emptySet(),
     dark: Set<Square> = emptySet(),
     val sunlit: Boolean = false,
+    shallow: Set<Square> = emptySet(),
+    deep: Set<Square> = emptySet(),
 ) {
     /** The squares of Difficult Terrain. */
     val difficult: Set<Square> = difficult.toSet()
@@ -36,6 +39,12 @@ class Terrain(
 
     /** The squares in Darkness. */
     val dark: Set<Square> = dark.toSet()
+
+    /** The squares of shallow water, Difficult Terrain to move through. */
+    val shallow: Set<Square> = shallow.toSet()
+
+    /** The squares of deep water, where a creature swims. */
+    val deep: Set<Square> = deep.toSet()
 
     /** Whether every square is in Bright Light. */
     val allBright: Boolean get() = dim.isEmpty() && dark.isEmpty()
@@ -144,9 +153,13 @@ class Terrain(
 
     /**
      * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
-     * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain costs double, and it
-     * can't cut a corner of the walls unless it can [squeeze]. With a [jump] it can leap over difficult terrain in a
-     * straight line, landing on the first square past it that isn't, for 5 feet a square.
+     * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain or shallow water costs
+     * double, and it can't cut a corner of the walls unless it can [squeeze]. With a [jump] it can leap over difficult
+     * terrain in a straight line, landing on the first square past it that isn't, for 5 feet a square. In deep water it
+     * swims: with a Swim Speed it goes on as far as the feet it can [swim] allow, at the cost it walks at, and
+     * without one ([swim] null) every foot costs 1 extra, 2 extra in all where the square is also difficult. Each step
+     * counts against the speed it is taken with, so what it has spent already is taken from the other when it
+     * goes into or out of the water.
      */
     fun reachable(
         start: Square,
@@ -155,6 +168,7 @@ class Terrain(
         occupied: Set<Square>,
         squeeze: Boolean,
         jump: LongJump?,
+        swim: Int? = null,
     ): List<Reach> {
         val cost = linkedMapOf(start to 0)
         val from = mutableMapOf<Square, Square>()
@@ -163,7 +177,8 @@ class Terrain(
         fun open(at: Square, square: Square) =
             square in grid && square !in blocked && (squeeze || !walls.cutsCorner(at, square))
         fun reach(square: Square, at: Square, total: Int) {
-            if (total > feet || total >= (cost[square] ?: Int.MAX_VALUE)) return
+            val most = if (square in deep && swim != null) swim else feet
+            if (total > most || total >= (cost[square] ?: Int.MAX_VALUE)) return
             cost[square] = total
             from[square] = at
             while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
@@ -177,7 +192,7 @@ class Terrain(
             while (squares * SQUARE_FEET <= length) {
                 val square = at.step(dx, dy) ?: return
                 if (!open(at, square)) return
-                if (square !in difficult) {
+                if (!isDifficult(square)) {
                     if (squares > 1) reach(square, start, spent + squares * SQUARE_FEET)
                     return
                 }
@@ -194,8 +209,8 @@ class Terrain(
                 for ((dx, dy) in STEPS) {
                     val square = at.step(dx, dy) ?: continue
                     if (!open(at, square)) continue
-                    reach(square, at, spent + if (square in difficult) SQUARE_FEET * 2 else SQUARE_FEET)
-                    if (jump != null && square in difficult) leap(at, dx, dy, spent, jump)
+                    reach(square, at, spent + stepCost(square, swims = swim != null))
+                    if (jump != null && isDifficult(square)) leap(at, dx, dy, spent, jump)
                 }
             }
             bucket += 1
@@ -241,15 +256,25 @@ class Terrain(
         return maxOf(fromWalls, fromSquares)
     }
 
-    /** Whether [square] is difficult terrain. */
-    fun isDifficult(square: Square): Boolean = square in difficult
+    /** Whether [square] is difficult terrain, shallow water among it. */
+    fun isDifficult(square: Square): Boolean = square in difficult || square in shallow
+
+    /** Whether moving into [square] costs more than walking open ground, for a creature that [swims] or not. */
+    fun costsExtra(square: Square, swims: Boolean): Boolean = stepCost(square, swims) > SQUARE_FEET
+
+    // The feet moving into a square costs: 5, double on difficult terrain, and a foot more for each foot swum in deep
+    // water by a creature with no Swim Speed, so swimming difficult water costs 2 feet more than the foot.
+    private fun stepCost(square: Square, swims: Boolean): Int {
+        val walked = if (isDifficult(square)) SQUARE_FEET * 2 else SQUARE_FEET
+        return if (square in deep && !swims) walked + SQUARE_FEET else walked
+    }
 
     /**
      * The feet a walk from [start] takes to each square it can reach, round the walls and through difficult terrain,
      * paying no heed to creatures; [start] itself is not among them.
      */
-    fun walksFrom(start: Square): Map<Square, Int> =
-        reachable(start, Int.MAX_VALUE, walls.squares, emptySet(), squeeze = false, jump = null)
+    fun walksFrom(start: Square, swims: Boolean = false): Map<Square, Int> =
+        reachable(start, Int.MAX_VALUE, walls.squares, emptySet(), squeeze = false, jump = null, swim = Int.MAX_VALUE.takeIf { swims })
             .associate { it.square to it.feet }
 
     /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
@@ -274,17 +299,20 @@ class Terrain(
         dim = dim,
         dark = dark,
         sunlit = sunlit,
+        shallow = shallow,
+        deep = deep,
     )
 
     override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
         other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters &&
-        other.dim == dim && other.dark == dark && other.sunlit == sunlit
+        other.dim == dim && other.dark == dark && other.sunlit == sunlit && other.shallow == shallow && other.deep == deep
 
-    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters, dim, dark, sunlit).hashCode()
+    override fun hashCode(): Int =
+        listOf(grid, walls, difficult, half, threeQuarters, dim, dark, sunlit, shallow, deep).hashCode()
 
     override fun toString(): String =
         "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters, " +
-            "dim=$dim, dark=$dark, sunlit=$sunlit)"
+            "dim=$dim, dark=$dark, sunlit=$sunlit, shallow=$shallow, deep=$deep)"
 
     /**
      * Where a creature on [start] ends up pushed [feet] straight away from [from], 5 feet at a step, stopping before

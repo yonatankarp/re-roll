@@ -72,6 +72,30 @@ class GroundsTest {
     }
 
     @Test
+    fun `shallow water shows as water and deep water as deep water, after cover and before light`() {
+        // Given: a pool of shallow w and deep W squares by the shore, with a crate h and Dim Light d
+        val pool = listOf(
+            "wWh",
+            "Wwd",
+            "...",
+        )
+        val expected = listOf(
+            Combat.Board.Ground(Combat.Square(2, 0), Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(0, 0), Kind.Water),
+            Combat.Board.Ground(Combat.Square(1, 1), Kind.Water),
+            Combat.Board.Ground(Combat.Square(1, 0), Kind.DeepWater),
+            Combat.Board.Ground(Combat.Square(0, 1), Kind.DeepWater),
+            Combat.Board.Ground(Combat.Square(2, 1), Kind.Dim),
+        )
+
+        // When
+        val actual = boardOf(pool)?.ground
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `what the party has seen of the picture shows on the board where the map is cropped from it`() {
         // Given: the room cropped 2 squares right and 1 down, so the picture's cell 2,1 is the board's 0,0; the cells
         // seen left of the crop and right of it are off the board, and what was seen of the road is another picture's

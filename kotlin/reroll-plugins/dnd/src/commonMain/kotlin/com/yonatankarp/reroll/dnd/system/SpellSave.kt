@@ -109,7 +109,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     if (from == null || start == null || !fleeing.budget.reaction || fleeing.isDown || fleeing.isHeldInPlace) {
         return SystemResult()
     }
-    val farther = fleeing.squaresToMove(this, rulebook, fleeing.walkSpeed(rulebook))
+    val farther = fleeing.squaresToMove(this, rulebook, fleeing.fullStride(rulebook))
         .filter { it.reach.square.feetTo(from) > start.feetTo(from) }
         .map { it to provokedByWalking(fleeing, it, rulebook) }
     val (walk, attacks) = farther.minWithOrNull(

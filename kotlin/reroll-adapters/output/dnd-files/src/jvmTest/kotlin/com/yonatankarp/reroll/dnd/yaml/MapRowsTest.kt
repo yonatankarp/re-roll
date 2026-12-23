@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding
 import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding.UnknownCode
 import com.yonatankarp.reroll.dnd.yaml.MapRows.Finding.WrongRowCount
@@ -80,16 +81,32 @@ class MapRowsTest {
     }
 
     @Test
-    fun `w is no code as the rules play no water`() {
+    fun `a map may use the codes for shallow and deep water`() {
         // Given
         val written = listOf(
             ".w.",
-            "...",
+            "W..",
         )
-        val expected = listOf<Finding>(UnknownCode(row = 0))
+        val expected = emptyList<Finding>()
 
         // When
         val actual = MapRows.of(written, columns = 3, rows = 2).findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `w marks shallow water and W deep water`() {
+        // Given
+        val written = listOf(
+            ".wW",
+            "Ww.",
+        )
+        val expected = setOf(Square(1, 0), Square(1, 1)) to setOf(Square(2, 0), Square(0, 1))
+
+        // When
+        val actual = MapRows.of(written, columns = 3, rows = 2).marks.let { it.shallow to it.deep }
 
         // Then
         assertEquals(expected, actual)

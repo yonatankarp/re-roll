@@ -89,10 +89,10 @@ private fun Keys.advantage(): List<Passive>? {
 }
 
 private fun Keys.movementMode(): List<Passive>? {
-    val climb = required("mode", Values.oneOf(mapOf("climb" to Unit), setOf("fly", "burrow", "swim")))
+    val mode = required("mode", Values.oneOf(mapOf("climb" to Passive.ClimbSpeed, "swim" to Passive.SwimSpeed), setOf("fly", "burrow")))
     notPlayed("feet", "times")
     notPlayedWhenTrue("hover", "ceiling")
-    return climb?.let { listOf(Passive.ClimbSpeed) }?.takeIf { allPlayed }
+    return mode?.let { listOf(it) }?.takeIf { allPlayed }
 }
 
 // Darkvision this far, as a species' 60 feet; another sense, or Darkvision added to what the bearer has, is told.

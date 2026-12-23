@@ -48,6 +48,7 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
             Combat.Board.Ground.Kind.HalfCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx())
             Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx() * 2)
             Combat.Board.Ground.Kind.Water -> drawRect(Battle.water, corner, view.square)
+            Combat.Board.Ground.Kind.DeepWater -> drawRect(Battle.deepWater, corner, view.square)
             Combat.Board.Ground.Kind.Dim -> drawRect(Battle.dim, corner, view.square)
             Combat.Board.Ground.Kind.Dark -> drawRect(Battle.dark, corner, view.square)
             Combat.Board.Ground.Kind.Lit -> drawRect(Battle.lit, corner, view.square)

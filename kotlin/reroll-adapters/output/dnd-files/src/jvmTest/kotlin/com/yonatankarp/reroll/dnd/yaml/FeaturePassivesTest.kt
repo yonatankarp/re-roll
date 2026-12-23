@@ -19,6 +19,7 @@ class FeaturePassivesTest {
             "advantage on checks with two skills plays as one passive for each in the order written" to ("{ kind: modifier, modifier: { kind: advantage, on: checks, skills: [stealth, athletics] } }" to listOf<Passive>(Passive.AdvantageOnChecks(Skill.Stealth), Passive.AdvantageOnChecks(Skill.Athletics))),
             "resistance to a damage type plays as that resistance" to ("{ kind: modifier, modifier: { kind: resistance, damage: necrotic } }" to listOf<Passive>(Passive.Resistance(DamageType.Necrotic))),
             "a climb speed plays as one" to ("{ kind: modifier, modifier: { kind: movementMode, mode: climb } }" to listOf<Passive>(Passive.ClimbSpeed)),
+            "a swim speed plays as one" to ("{ kind: modifier, modifier: { kind: movementMode, mode: swim } }" to listOf<Passive>(Passive.SwimSpeed)),
             "inspiration after each rest written plays once for each" to ("{ kind: restInspiration, rests: [short, long], allies: false }" to listOf<Passive>(Passive.InspirationAfterRest(Rest.Short), Passive.InspirationAfterRest(Rest.Long))),
         )
         val expected = rows.mapValues { (_, row) -> row.second }

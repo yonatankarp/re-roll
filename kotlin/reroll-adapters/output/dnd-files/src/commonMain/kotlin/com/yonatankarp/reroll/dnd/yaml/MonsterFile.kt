@@ -91,8 +91,8 @@ private val SHAPE: Reads<Unit> = Keys.map {
     leaveTheRest()
 }
 
-// A walking speed is the stat block's own; its other speeds are kept to be read. shortcut: a creature moves only by
-// walking, so a flier, swimmer, climber or burrower moves as a walker; upgrade with #238 D40.
+// A walking speed is the stat block's own; its other speeds are kept to be read, and a Swim Speed plays in deep water.
+// shortcut: a flier, climber or burrower moves as a walker; upgrade with #238 D40.
 private val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
     required("walk", Values.whole())
     Monster.Movement.entries.mapNotNull { movement ->

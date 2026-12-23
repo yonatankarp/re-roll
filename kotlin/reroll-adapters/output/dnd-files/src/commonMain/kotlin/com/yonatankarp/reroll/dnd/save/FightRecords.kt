@@ -57,6 +57,9 @@ internal val Terrain.stored: Stored.Record
         "dark" to squares(dark),
         // Written only under the sky in daylight, so a save of ground fought on otherwise reads as it always did.
         "sunlight" to true.stored.takeIf { sunlit },
+        // Written only where the map has water, so a save of dry ground reads as it always did.
+        "shallow" to squares(shallow).takeIf { shallow.isNotEmpty() },
+        "deep" to squares(deep).takeIf { deep.isNotEmpty() },
     )
 
 internal fun Fields.terrain(): Terrain = Terrain(
@@ -68,6 +71,8 @@ internal fun Fields.terrain(): Terrain = Terrain(
     squares("dim").toSet(),
     squares("dark").toSet(),
     truthOrNull("sunlight") ?: false,
+    listOrNull("shallow", Item.record { it.square() }).orEmpty().toSet(),
+    listOrNull("deep", Item.record { it.square() }).orEmpty().toSet(),
 )
 
 internal val Picture.stored: Stored.Record get() = fieldsOf("id" to id.toString().stored, "corner" to corner.stored)

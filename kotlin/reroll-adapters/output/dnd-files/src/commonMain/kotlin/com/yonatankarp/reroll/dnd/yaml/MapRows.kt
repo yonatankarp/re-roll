@@ -5,14 +5,14 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 
 /**
  * A map's ground as its file writes it, one string a row and one code a square: # a wall, ~ difficult terrain, h half
- * cover, t three-quarters cover, d Dim Light, x Darkness, and . open ground (d and x are open as far as walking and cover
- * go too). No code marks water, which the rules do not play, so w is unknown. Gives the squares each code [marks], and
+ * cover, t three-quarters cover, d Dim Light, x Darkness, w shallow water, W deep water, and . open ground (d and x are
+ * open as far as walking and cover go too, and water as far as cover goes). Gives the squares each code [marks], and
  * everything wrong with how the rows are written, in the order it is checked.
  */
 internal class MapRows private constructor(val marks: Battlemap.Marks, val findings: List<Finding>) {
     /** Something wrong with how a map's rows are written. */
     sealed interface Finding {
-        /** The row at [row], counted from 0, uses a code that is none of # . ~ h t d x. */
+        /** The row at [row], counted from 0, uses a code that is none of # . ~ h t d x w W. */
         data class UnknownCode(val row: Int) : Finding
 
         data class WrongRowCount(val written: Int, val rows: Int) : Finding
@@ -32,11 +32,11 @@ internal class MapRows private constructor(val marks: Battlemap.Marks, val findi
             }.toSet()
             val marks = Battlemap.Marks(
                 walls = marked('#'), difficult = marked('~'), half = marked('h'), threeQuarters = marked('t'),
-                dim = marked('d'), dark = marked('x'),
+                dim = marked('d'), dark = marked('x'), shallow = marked('w'), deep = marked('W'),
             )
             return MapRows(marks, unknown + count + lengths)
         }
     }
 }
 
-private const val CODES = "#.~htdx"
+private const val CODES = "#.~htdxwW"

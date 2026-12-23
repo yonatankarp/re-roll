@@ -20,6 +20,8 @@ internal object Grounds {
             GroundKind.Difficult to terrain.difficult,
             GroundKind.HalfCover to terrain.half,
             GroundKind.ThreeQuartersCover to terrain.threeQuarters,
+            GroundKind.Water to terrain.shallow,
+            GroundKind.DeepWater to terrain.deep,
             GroundKind.Dim to terrain.dim,
             GroundKind.Dark to terrain.dark,
         ).flatMap { (kind, squares) -> squares.inReadingOrder().map { Combat.Board.Ground(it.shown, kind) } }
