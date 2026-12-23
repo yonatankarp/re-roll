@@ -10,6 +10,7 @@ classDiagram
         +card(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Card?
         +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
         +clue(text: String) String
+        +combat(state: DndState) Combat?
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
         +icon(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Icon?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?

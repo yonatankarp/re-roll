@@ -37,6 +37,7 @@ classDiagram
         +name(entry: ContentId) String?
         +size(entry: ContentId) String?
         +text(entry: ContentId) String?
+        +token(monster: ContentId) PicturePath?
         +weight(entry: ContentId) Double?
     }
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
