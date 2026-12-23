@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -229,6 +230,26 @@ class ShieldAskedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a thrown dagger shield is asked about lands once the hit or the miss is dealt`() {
+        // Given
+        val thrower = thePlayer(SRD_WIZARD)
+        val rival = Actor(
+            RIVAL, Actor.Side.Enemy, thrower.hp, 0, thrower.deathSaves, emptyList(), thrower.exhaustion, Actor.Budget.Whole,
+            emptyList(), Actor.Spent.Nothing, thrower.inventory, thrower.build, heroicInspiration = false, monster = null,
+            pregen = thrower.pregen,
+        )
+        val fight = anArena(aWizard(1) to Square(5, 9), rival to Square(5, 8))
+        val expected = true to listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.ThrowWeapon(RIVAL, srdItem("dagger"), PLAYER)))
+
+        // When
+        val rolled = ARENA_RULES.runFrame(DndFrame.AttackRoll(RIVAL, THROWN_DAGGER, PLAYER), fight, ScriptedDice(listOf(10, 10)))
+        val actual = (rolled.next.first() == rolled.offer()?.let { Next.Ask(it) }) to rolled.next.drop(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 /**
@@ -258,4 +279,3 @@ private fun Occurrence<DndEvent>.isWardDamageOrMove(): Boolean = (this as? Occur
     event is DndEvent.Moved || event is DndEvent.Damaged || event is DndEvent.EffectAdded || event is DndEvent.ResourceSpent ||
         (event is DndEvent.BudgetSpent && event.actor == PLAYER)
 }
-

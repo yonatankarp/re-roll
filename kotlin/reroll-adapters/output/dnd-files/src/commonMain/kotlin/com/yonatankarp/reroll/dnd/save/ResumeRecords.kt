@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -159,6 +160,15 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
+        is ChooseRetarget -> kinded(
+            "chooseRetarget",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "type" to resume.type?.name?.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
         is ReactionOffer -> kinded(
             "reactionOffer",
             "reactor" to resume.reactor.stored,
@@ -283,6 +293,16 @@ internal class ResumeRecords(
                 fields.slot(),
                 fields.list("leapt", Item.value(::storedActorId)),
                 fields.damageType(),
+                fields.list("candidates", Item.value(::storedActorId)),
+            )
+        },
+        "chooseRetarget" to { fields ->
+            ChooseRetarget(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.damageType(),
+                fields.truth("withoutModifier"),
                 fields.list("candidates", Item.value(::storedActorId)),
             )
         },

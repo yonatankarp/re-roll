@@ -22,6 +22,10 @@ private fun aHitOnTheAlly(ally: ActorId) = Attacked(listOf(reported(GOBLIN, SCIM
 
 private val NOTHING = Attacked(emptyList(), emptyList())
 
+/** The goblin's Scimitar attack at the downed player, lost, nothing rolled. */
+private val LOST_AT_THE_PLAYER =
+    Attacked(listOf(Occurrence.Own(DndEvent.AttackLost(GOBLIN, SCIMITAR, ActorId.PLAYER, DndEvent.AttackLost.Why.Down))), emptyList())
+
 /** Whom the attack roll went to. */
 private fun Attacked.target(): ActorId = events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
     .filterIsInstance<DndEvent.RollReported>().map { it.against }.filterIsInstance<DndEvent.RollReported.Against.Attack>()
@@ -105,12 +109,12 @@ class AttackRollTargetTest {
     }
 
     @Test
-    fun `an attack at a downed player with no foe of the goblin standing is not made`() {
+    fun `an attack at a downed player with no foe of the goblin standing is lost`() {
         // Given: the other goblin standing is no foe of the attacker
         val fight = anArena(
             aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), aGoblin(GOBLIN_2) to Square(20, 20),
         )
-        val expected = NOTHING
+        val expected = LOST_AT_THE_PLAYER
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15)
@@ -124,7 +128,7 @@ class AttackRollTargetTest {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5))
             .withOutsider(anAlly(), Square(5, 3))
-        val expected = NOTHING
+        val expected = LOST_AT_THE_PLAYER
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15)
