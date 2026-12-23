@@ -218,10 +218,10 @@ classDiagram
         ~at(index: Int, round: Int) Combat
         +calmRounds: Int
         +current: ActorId
-        ~deathOf(actor: ActorId, dead: Boolean) Combat
-        +died: Map#lt;ActorId, Int#gt;
         ~damaged(id: MapObject.Id, amount: Int) Combat
+        ~deathOf(actor: ActorId, dead: Boolean) Combat
         ~destroyed(id: MapObject.Id, opened: Set#lt;Square#gt;) Combat
+        +died: Map#lt;ActorId, Int#gt;
         +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
