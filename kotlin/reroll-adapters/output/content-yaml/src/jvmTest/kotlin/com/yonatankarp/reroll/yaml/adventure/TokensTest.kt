@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Storage
+import com.yonatankarp.reroll.yaml.plugin.aStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -73,6 +74,31 @@ class TokensTest {
             file("plugins/adventures/b/adventure.yaml", "title: B\nstartScene: start\n")
             file("plugins/adventures/b/scenes.yaml", "- { id: start, text: S }\n")
             file("plugins/adventures/b/assets/index.json", """[{"file": "b.png", "monster": "a:monster/chief"}]""")
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of two plugins in the run that draw one monster, the one that loads first draws it`() {
+        // Given
+        val storage = aStorage {
+            plugin("plugins/adventures/b", kind = "adventure", system = "d6")
+            file("plugins/adventures/b/adventure.yaml", "title: B\nstartScene: start\n")
+            file("plugins/adventures/b/scenes.yaml", "- { id: start, text: S }\n")
+            file("plugins/adventures/b/assets/index.json", """[{"file": "b.png", "monster": "a:monster/goblin"}]""")
+            d6Plugin(A, requires = listOf("b"))
+            file("$A/adventure.yaml", "title: T\nstartScene: start\n")
+            file("$A/scenes.yaml", "- { id: start, text: S }\n")
+            file("$A/assets/index.json", """[{"file": "a.png", "monster": "a:monster/goblin"}]""")
+        }
+        val expected = mapOf("a:monster/goblin" to "plugins/adventures/b/assets/b.png")
+
+        // When
+        val actual = when (val content = storage.read()) {
+            is Content.Read -> content.tokens.entries.associate { (monster, picture) -> monster.toString() to picture.value }
+            is Content.Refused -> error("Refused: ${content.issues}")
         }
 
         // Then

@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.kernel.library.Library
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
-    private val tokens: Map<ContentId, PicturePath> = emptyMap(),
+    private val tokens: Map<ContentId, PicturePath>,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 

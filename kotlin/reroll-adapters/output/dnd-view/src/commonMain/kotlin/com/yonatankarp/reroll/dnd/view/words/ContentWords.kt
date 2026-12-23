@@ -24,7 +24,7 @@ interface ContentWords {
     fun casting(entry: ContentId): Casting?
 
     /** The picture the content draws the monster [monster]'s token with; null when it draws none. */
-    fun token(monster: ContentId): PicturePath? = null
+    fun token(monster: ContentId): PicturePath?
 
     /** A spell's [school], the time it takes to cast ([time]) and its [range], each as its content writes it. */
     data class Casting(val school: String, val time: String, val range: String)

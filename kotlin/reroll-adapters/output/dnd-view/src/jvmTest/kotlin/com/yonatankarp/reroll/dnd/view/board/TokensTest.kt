@@ -48,13 +48,26 @@ class TokensTest {
     }
 
     @Test
-    fun `a monster the content draws no picture for, or names not, has no token or no kind`() {
+    fun `a monster the content draws no picture for has no token and no kind`() {
         // Given
         val goblin = THE_ROADSIDE.actors.values.first { it.monster != null }
-        val expected = listOf(null, null, PicturePath.of(WARRIOR), null)
+        val expected = null to null
 
         // When
-        val actual = listOf(undrawn.tokenOf(goblin), undrawn.kindOf(goblin), unnamed.tokenOf(goblin), unnamed.kindOf(goblin))
+        val actual = undrawn.tokenOf(goblin) to undrawn.kindOf(goblin)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster the content names not keeps its token but has no kind`() {
+        // Given
+        val goblin = THE_ROADSIDE.actors.values.first { it.monster != null }
+        val expected = PicturePath.of(WARRIOR) to null
+
+        // When
+        val actual = unnamed.tokenOf(goblin) to unnamed.kindOf(goblin)
 
         // Then
         assertEquals(expected, actual)

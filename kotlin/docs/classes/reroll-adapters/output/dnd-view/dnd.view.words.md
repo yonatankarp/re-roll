@@ -13,7 +13,7 @@ classDiagram
         +name(entry: ContentId)* String?
         +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
-        +token(monster: ContentId) PicturePath?
+        +token(monster: ContentId)* PicturePath?
         +weight(entry: ContentId)* Double?
     }
     class `ContentWords.Casting` {
