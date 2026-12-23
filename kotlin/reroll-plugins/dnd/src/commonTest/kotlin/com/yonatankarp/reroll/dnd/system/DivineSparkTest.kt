@@ -62,12 +62,12 @@ class DivineSparkTest {
     }
 
     @Test
-    fun `on the cleric itself at full health it gives back nothing, the use spent all the same`() {
+    fun `on an ally at full health it gives back nothing, the use spent all the same`() {
         // Given
-        val expected = PAID + healed(PLAYER, 0) to DONE
+        val expected = PAID + healed(ALLY, 0) to DONE
 
         // When
-        val actual = theClericBeside(anAlly(hp = 3)).sparked(PLAYER, 5)
+        val actual = theClericBeside(anAlly()).sparked(ALLY, 5)
 
         // Then
         assertEquals(expected, actual)

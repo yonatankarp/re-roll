@@ -20,7 +20,7 @@ internal fun Actor.freeCastPool(spell: Spell.Id): Pool? =
 internal fun Actor.canCastFreeNow(spell: Spell, rulebook: Rulebook): Boolean {
     val pool = freeCastPool(spell.id) ?: return false
     val turnAllows = when (spell.castingTime) {
-        Spell.CastingTime.Action -> budget.action
+        Spell.CastingTime.Action -> budget.action && !onSurgedAction
         Spell.CastingTime.BonusAction -> budget.bonusAction
         Spell.CastingTime.Reaction -> false
     }

@@ -24,7 +24,7 @@ class FeatureActivationsTest {
     @Test
     fun `an action that heals the one using it costs the action and spends nothing`() {
         // Given
-        val expected = listOf(ActivationSeen(Feature.Activation.Cost.Action, null, null, Feature.Activation.Reach.Itself, "heal" to 5))
+        val expected = listOf(ActivationSeen(Feature.Activation.Cost.Action, null, null, Feature.Activation.Reach.Itself, "heal" to 5, false))
 
         // When
         val actual = seen(activations("cost: [action], $healSelf")).activations
@@ -91,7 +91,7 @@ class FeatureActivationsTest {
     @Test
     fun `bloodied allies up to a count share out healing`() {
         // Given
-        val expected = listOf(ActivationSeen(Feature.Activation.Cost.Action, null, null, Feature.Activation.Reach.BloodiedAllies(30, 5), "shared heal" to 10))
+        val expected = listOf(ActivationSeen(Feature.Activation.Cost.Action, null, null, Feature.Activation.Reach.BloodiedAllies(30, 5), "shared heal" to 10, false))
 
         // When
         val actual = seen(

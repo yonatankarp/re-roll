@@ -84,7 +84,7 @@
           amount: all
   activations:
     - cost:
-        - action
+        - magic
         - resource: tireless
       targeting:
         self: true
