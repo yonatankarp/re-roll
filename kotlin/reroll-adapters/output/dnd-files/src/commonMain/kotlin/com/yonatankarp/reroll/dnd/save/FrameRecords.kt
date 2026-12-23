@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
@@ -46,12 +48,7 @@ internal class FrameRecords(
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
-        is DndFrame.ApplyHit -> kinded(
-            "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
-            "critical" to frame.critical.stored, "edge" to frame.edge.name.stored,
-            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
-            "type" to frame.type?.name?.stored,
-        )
+        is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
             "leap", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "from" to frame.from.stored,
             "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt), "type" to frame.type?.name?.stored,
@@ -115,6 +112,10 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.React -> kinded(
+            "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
+        )
+        is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -167,13 +168,7 @@ internal class FrameRecords(
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
-        "applyHit" to { fields ->
-            DndFrame.ApplyHit(
-                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("critical"), fields.value("edge") { named(Edge.entries, it) }, fields.truth("withoutModifier"),
-                fields.slot(), fields.leapt(), fields.damageType(),
-            )
-        },
+        "applyHit" to { fields -> fields.applyHit() },
         "leap" to { fields ->
             DndFrame.Leap(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("from"), fields.slot(),
@@ -254,6 +249,10 @@ internal class FrameRecords(
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
+        "react" to { fields ->
+            DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
+        },
+        "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -292,6 +291,44 @@ internal class FrameRecords(
     fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop(item) })
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
+
+    /** What sets off a Reaction, under its own name. */
+    fun trigger(trigger: Trigger): Stored.Record = when (trigger) {
+        is Trigger.Hit -> tagged(
+            "hit", "hit" to fieldsOf(*applyHitFields(trigger.hit)), "total" to trigger.total.stored,
+            "armorClass" to trigger.armorClass.stored,
+        )
+    }
+
+    fun Fields.trigger(): Trigger = oneOf(TRIGGERS)
+
+    /** A Reaction taken or offered, under its own name. */
+    fun reaction(reaction: Reaction): Stored.Record = when (reaction) {
+        is Reaction.Cast -> tagged("cast", "spell" to reaction.spell.toString().stored, "slot" to reaction.slot.stored)
+    }
+
+    fun Fields.reaction(): Reaction = oneOf(REACTIONS)
+
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = mapOf(
+        "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
+    )
+
+    private val REACTIONS: Map<String, (Fields) -> Reaction> = mapOf(
+        "cast" to { fields -> Reaction.Cast(fields.value("spell", ::spellId), Spell.Level.of(fields.whole("slot"))) },
+    )
+
+    private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
+        "attacker" to hit.attacker.stored, "action" to hit.action.stored, "target" to hit.target.stored,
+        "critical" to hit.critical.stored, "edge" to hit.edge.name.stored,
+        "withoutModifier" to hit.withoutModifier.stored, "slot" to hit.slot?.stored, "leapt" to leapt(hit.leapt),
+        "type" to hit.type?.name?.stored,
+    )
+
+    private fun Fields.applyHit() = DndFrame.ApplyHit(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"),
+        truth("critical"), value("edge") { named(Edge.entries, it) }, truth("withoutModifier"),
+        slot(), leapt(), damageType(),
+    )
 
     private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
         "actor" to actor.stored, "spell" to spell.toString().stored, "slot" to slot?.stored, "picked" to texts(picked.map { it.value }),

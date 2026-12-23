@@ -16,14 +16,17 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.MakeHero
+import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.THE_RULES_WITH_EVERY_SPECIES
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.noDice
@@ -155,6 +158,16 @@ private val OPPORTUNITY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)),
 )
 
+/** A goblin's hit on the player, as the player is offered Shield against it, since D31a. */
+internal val A_HIT_OFFERED: Trigger =
+    Trigger.Hit(DndFrame.ApplyHit(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, false, Edge.Disadvantage), 14, 12)
+
+/** Shield cast with a level 2 slot, as offered and taken since D31a. */
+internal val SHIELD_CAST: Reaction = Reaction.Cast(SHIELD.id, Spell.Level.of(2))
+
+/** The player's Reaction to that hit taken, and a hit let pass by another, since D31a. */
+private val REACTING: List<DndFrame> = listOf(DndFrame.React(PLAYER, SHIELD_CAST, A_HIT_OFFERED), DndFrame.LetPass(THE_ROGUE, A_HIT_OFFERED))
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -169,6 +182,7 @@ val EVERY_FRAME: List<DndFrame> =
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
-        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
+        REACTING
 
 

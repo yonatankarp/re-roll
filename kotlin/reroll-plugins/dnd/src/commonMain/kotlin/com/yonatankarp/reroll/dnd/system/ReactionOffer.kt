@@ -1,0 +1,67 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
+
+/**
+ * Whether [reactor] takes one of the [reactions] it may take to what [trigger] tells of, or lets it pass. Nothing of the
+ * Reaction is spent until it is answered.
+ */
+data class ReactionOffer(val reactor: ActorId, val trigger: Trigger, val reactions: List<Reaction>) : DndResume {
+    /** Each Reaction in turn, labelled here by its ids (the view words them by name), then letting it pass. */
+    val offered: List<Offering<Answer>>
+        get() = reactions.map { Offering(Answer.Take(it), Option(Option.Id(it.key), it.label)) } +
+            Offering(Answer.Decline, Option(DECLINE, trigger.letPass))
+
+    val options: List<Option> get() = offered.map { it.option }
+
+    override fun answered(answer: Option.Id): DndFrame =
+        when (val taken = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a Reaction offered: $answer")) {
+            is Answer.Take -> DndFrame.React(reactor, taken.reaction, trigger)
+            Answer.Decline -> DndFrame.LetPass(reactor, trigger)
+        }
+
+    /** Taking a [Take.reaction], or letting the trigger pass. */
+    sealed interface Answer {
+        data class Take(val reaction: Reaction) : Answer
+
+        data object Decline : Answer
+    }
+
+    internal companion object {
+        val DECLINE = Option.Id("decline")
+    }
+}
+
+/** What sets off a Reaction, and the creature whose doing it is, if any ([source]). */
+sealed interface Trigger {
+    val source: ActorId?
+
+    /** The fallback words for letting it pass. */
+    val letPass: String
+
+    /** An attack roll of [total] hitting at [armorClass] (its cover counted), the [hit] dealt next unless it is turned. */
+    data class Hit(val hit: DndFrame.ApplyHit, val total: Int, val armorClass: Int) : Trigger {
+        override val source: ActorId get() = hit.attacker
+        override val letPass: String get() = "Take the hit"
+    }
+}
+
+/** What a creature does with its Reaction, told apart from the others offered with it by its [key]. */
+sealed interface Reaction {
+    val key: String
+
+    /** The fallback words for taking it. */
+    val label: String
+
+    /**
+     * Casting [spell] with a [slot] of that level.
+     * shortcut: lowest slot only, upgrade when a Reaction spell's upcast matters.
+     */
+    data class Cast(val spell: Spell.Id, val slot: Spell.Level) : Reaction {
+        override val key: String get() = "cast:$spell"
+        override val label: String get() = "Cast $spell (level ${slot.value} slot)"
+    }
+}

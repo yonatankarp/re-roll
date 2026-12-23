@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -17,8 +20,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
  * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
- * from it with its Reaction, when it misses after all; the player missing with Heroic Inspiration is asked whether
- * to spend it on a reroll.
+ * from it with its Reaction, when it misses after all: the player is asked whether to ([ReactionOffer]), anyone else
+ * wards itself unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll.
  */
 internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
     val rolled = state.attackRoll(
@@ -37,21 +40,34 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     val attacker = state.actors.getValue(frame.attacker)
     when (val outcome = against.outcome) {
         is AttackOutcome.Hit -> {
-            val warded = state.actors.getValue(rolled.target)
-                .wardedFrom(report.total, against.armorClass, outcome.critical, rulebook)
-            if (warded.isNotEmpty()) {
-                return SystemResult(events = spent + warded.map { Occurrence.Own(it) }, next = missFollowUps(attacker, frame, rolled.target, rulebook))
-            }
             val hit = DndFrame.ApplyHit(
                 frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
                 frame.slot, frame.leapt, frame.type,
             )
-            return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            val target = state.actors.getValue(rolled.target)
+            val ward = target.wardFor(report.total, against.armorClass, outcome.critical, rulebook)
+                ?: return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            if (target.id != ActorId.PLAYER) {
+                return SystemResult(
+                    events = spent + target.wardCast(ward, rulebook).map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, hit, rulebook),
+                )
+            }
+            // Asked whether to ward itself, nothing of the Reaction is spent yet.
+            val offer = ReactionOffer(target.id, Trigger.Hit(hit, report.total, against.armorClass), listOf(ward))
+            val asked = Decision(
+                "dnd5.5e:reaction:${target.id.value}:hit",
+                target.id,
+                "An attack roll of ${report.total} hits you (AC ${against.armorClass}). Use your Reaction?",
+                offer.options,
+                offer,
+            )
+            return SystemResult(events = spent, next = listOf(Next.Ask(asked)))
         }
         AttackOutcome.Miss -> Unit
     }
     if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
-        return SystemResult(events = spent, next = missFollowUps(attacker, frame, rolled.target, rulebook))
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook))
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
@@ -70,21 +86,51 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
 }
 
 /**
- * What [attacker]'s miss at [target] still sets off: half its damage when a miss deals that, then a mastered
- * weapon's mastery, as Graze's.
+ * What [attacker]'s miss with its [action] at [target] still sets off: half its damage when a miss deals that, a
+ * levelled spell's cast with a [slot] of that level, of the damage [type] picked for it, then a mastered weapon's
+ * mastery, as Graze's.
  */
-private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: ActorId, rulebook: Rulebook): List<Next.Run<DndFrame>> {
-    val halved = if (attacker.halvesItsMiss(frame.action)) {
-        listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, target, frame.slot, frame.type)))
+private fun missFollowUps(
+    attacker: Actor,
+    action: KnownAction.Id,
+    target: ActorId,
+    slot: Spell.Level?,
+    type: DamageType?,
+    rulebook: Rulebook,
+): List<Next.Run<DndFrame>> {
+    val halved = if (attacker.halvesItsMiss(action)) {
+        listOf(Next.Run(DndFrame.ApplyMiss(attacker.id, action, target, slot, type)))
     } else {
         emptyList()
     }
-    val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
-        listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, target)))
+    val mastery = if (attacker.masteryOf(action, rulebook) != null) {
+        listOf(Next.Run(DndFrame.MasteryMiss(attacker.id, action, target)))
     } else {
         emptyList()
     }
     return halved + mastery
+}
+
+/** What the [hit] that is turned into a miss still sets off, as any miss ([missFollowUps]). */
+private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rulebook): List<Next.Run<DndFrame>> =
+    missFollowUps(attacker, hit.action, hit.target, hit.slot, hit.type, rulebook)
+
+/**
+ * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does. The
+ * Reaction is spent only now.
+ */
+internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook): Stepped = when (val trigger = frame.trigger) {
+    is Trigger.Hit -> when (val reaction = frame.reaction) {
+        is Reaction.Cast -> SystemResult(
+            events = state.actors.getValue(frame.reactor).wardCast(reaction, rulebook).map { Occurrence.Own(it) },
+            next = missFollowUps(state.actors.getValue(trigger.hit.attacker), trigger.hit, rulebook),
+        )
+    }
+}
+
+/** [frame]'s trigger let pass: a hit is dealt. */
+internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
+    is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)))
 }
 
 /** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */

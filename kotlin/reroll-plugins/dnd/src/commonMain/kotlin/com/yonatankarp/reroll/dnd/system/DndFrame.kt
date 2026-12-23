@@ -139,6 +139,12 @@ sealed interface DndFrame : SystemFrame {
     /** The one asked to swap Initiative keeps its place in the order. */
     data object KeepPlace : DndFrame
 
+    /** [reactor] takes [reaction] with its Reaction to what [trigger] tells of. */
+    data class React(val reactor: ActorId, val reaction: Reaction, val trigger: Trigger) : DndFrame
+
+    /** [reactor] lets what [trigger] tells of pass, keeping its Reaction. */
+    data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
+
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
      * itself gives, a levelled spell's cast with a slot of [slot], of the damage [type] picked for it.
