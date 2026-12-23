@@ -10008,6 +10008,83 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
+on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
+notSelf plays" below); #345 was rebuilt on it and keeps only what #355 does not do. dnd-files `ActivationFile.kt`; the
+D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`,
+`Reading.kt`, `ClassSpells.kt` (a comment); srd52 `features/core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`,
+`ranger.yaml`, `warlock.yaml`. No engine, kernel, content-yaml, view, save or importer change.
+- Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
+  before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
+  Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
+  and only with the action spent), no spell with a casting time of an action is cast (`canCastNow`, the spell attacks'
+  `canAfford`, free casts, Spell Scrolls read), and no feature activation marked as the Magic action is used. Bonus
+  Action spells and every other action (Attack, Dash and the rest) stay. Once a turn was already played (`SURGED`,
+  `FeatureUseOfferedTest`'s "a fighter that surged this turn is not offered action surge again", with a use left), so
+  the level 17 half of the issue needed no change.
+- The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
+  the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
+  Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell).
+  `shortcut:` a book feature that is a Magic action but costs `action` stays usable with Action Surge's action (stronger
+  than printed) until the books session writes `magic` on it; magic items used with the Magic action have no action of
+  their own yet.
+- Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
+  Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
+  feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
+  spell learned at another class's level (multiclass, already in `InnateSorceryRollsTest`), a species' spell (now tested: the
+  infernal tiefling's Fire Bolt) and a feat's spell are not raised. Magic Initiate's spells are not learned by the rules
+  at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
+  restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
+  than printed), in `ClassSpells.kt`.
+- Warding Bond (#355 writes its `notSelf`): it doesn't play yet (its resistances, the bond and the end when its caster
+  is Incapacitated are told). Merge condition: the slice that makes Warding Bond play must read and play the bond's end
+  when the two are more than 60 feet apart, or keep the spell told.
+- #355's srd52 `notSelf` checked against SRD 5.2.1 (`sources/srd52/text`): Bardic Inspiration (`features/bard.yaml:25`;
+  `03-classes.txt:820` "another creature"), Divine Spark's heal (`features/core.yaml:451`; `03-classes.txt:2893`
+  "another creature you can see") and Warding Bond (`spells/core.yaml:17434`; `07-spells.txt:8771` "another creature
+  that is willing") are printed so. Step of the Wind's carry under Heightened Focus (`features/monk.yaml:429`,
+  srd52:feature/heightened-focus) is printed "a willing creature within 5 feet of yourself" (`03-classes.txt:6624`),
+  not "another creature"; it is kept, as moving "the creature with you" can't be the monk itself, so it plays no
+  weaker than printed, and the activation is told whole anyway (`maxSize`, `carry`). `BloodiedAllies.notSelf` is
+  written by no srd52 entry: Preserve Life, its one user, is printed "which can include you" (`03-classes.txt:3788`).
+- Tests: dnd-files `FeatureMagicCostTest` (1): `magic` read as the action marked, `action` not.
+  `FeatureActivationsTest`'s seen activations carry `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine
+  Spark and Preserve Life as the Magic action. Plugin: `MagicFeatureSurgedTest` (2, a made-up class): with Action
+  Surge's action a heal that isn't the Magic action is offered and one that is isn't, though it is with the user's own
+  action. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or strike with its own action, may surge
+  with it spent, and surged may strike or cast Healing Word but neither cast an action spell nor spark; a wizard 1 /
+  fighter 2 reads a Spell Scroll with its own action, not with Action Surge's. `FreeCastSurgedTest` (2, a made-up
+  class): Magic Missile cast without a slot with the user's own action, not with Action Surge's.
+  `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. `SpellNotSelfTest` (2,
+  adapted to #355's model): a Cure Wounds on `OtherAllies` is offered at the ally and not the cleric, Healing Word on
+  `Allies` at both (the turn's offer end to end, which #355's tests reach only below the offer). `DivineSparkTest`
+  (the full-health case on an ally) and `DiscipleOfLifeTest` (Divine Spark on the hurt ally) no longer spark the cleric
+  itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
+  the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
+- Mutation (`<scratchpad>/s345-impl/m3/`, `mutants3.py`, `run3.py`, `run3.out`), rerun on the rebuilt slice: 22 planted
+  plus a control, each run alone, kills counted in the slice's classes; the control passed. The Magic bar dropped, put
+  on every action feature, always on, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action
+  Surge twice a turn; the bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts,
+  and put on Bonus Action spells; `magic` never set, set only when every part is, the token not marked, `action`
+  marked; srd52 Divine Spark's and Preserve Life's `magic` put back to `action`; Innate Sorcery's class spells made
+  every spell, or the class's plus the species'. 21 killed. One is equivalent today: Fiendish Vigor's `magic` put back
+  to `action`, as its activation is told whole (a shipped-entry test read no activation), like Land's Aid's and Abjure
+  Foes'.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged; no seed moves.
+- Full check (`check --rerun-tasks --continue`) on the rebuilt slice with origin/main at 5a107418 merged: 11471 tests,
+  4 skipped, 0 failed (1631 fresh result files only; reroll-plugins:dnd 5128, dnd-files 1116, dnd-view 312).
+- Owed:
+  - seven features' `magic` marks have no test yet: Turn Undead, Divine Intervention, Tireless, Land's Aid,
+    Nature's Sanctuary, Abjure Foes and Fiendish Vigor (the validator put eight marks, two of Nature's Sanctuary's
+    variants among them, back to `action` at once and no test failed). Their activations don't play yet (told whole);
+    a test comes with the slice that plays each.
+  - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
+    srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
+
 **#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
 asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
 `AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader

@@ -11,12 +11,13 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 
 /**
  * Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell, and for a spell,
- * whether it can cast one at all ([canCast]); a use left of a stat block's action of limited use ([hasUseOf]). A stat
- * block's spell attack casts a spell, so nothing barred from spells makes it ([barredFrom]).
+ * whether it can cast one at all ([canCast]) with an action that may be the Magic action ([onSurgedAction]); a use left
+ * of a stat block's action of limited use ([hasUseOf]). A stat block's spell attack casts a spell, so nothing barred
+ * from spells makes it ([barredFrom]).
  */
 internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean = when (action.cost) {
-    KnownAction.Cost.Action -> spellOf(action.id)?.let(::canCast) ?: true
-    KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
+    KnownAction.Cost.Action -> spellOf(action.id)?.let(::canCastWithAction) ?: true
+    KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCastWithAction) ?: false
     KnownAction.Cost.ActionAndUse -> hasUseOf(action.id, rulebook)
 } && !barredFrom(action.id, rulebook)
 
@@ -36,12 +37,16 @@ internal fun Actor.barredFrom(action: KnownAction.Id, rulebook: Rulebook): Boole
 internal fun Actor.canCast(spell: Spell): Boolean = !barredFromSpells &&
     (spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn))
 
+// Whether [this] creature can cast [spell] with its action: [canCast], with an action that may be the Magic action.
+private fun Actor.canCastWithAction(spell: Spell): Boolean = canCast(spell) && !onSurgedAction
+
 /**
  * Whether [this] creature can cast [spell] now, on its turn: with the part of its turn the spell's casting time spends,
- * and [canCast]. A spell cast with the Reaction waits for what it answers.
+ * an action that may be the Magic action, as Action Surge's may not ([onSurgedAction]), and [canCast]. A spell cast with
+ * the Reaction waits for what it answers.
  */
 internal fun Actor.canCastNow(spell: Spell): Boolean = when (spell.castingTime) {
-    Spell.CastingTime.Action -> budget.action
+    Spell.CastingTime.Action -> budget.action && !onSurgedAction
     Spell.CastingTime.BonusAction -> budget.bonusAction
     Spell.CastingTime.Reaction -> false
 } && canCast(spell)
