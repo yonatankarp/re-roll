@@ -96,7 +96,7 @@ internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
  */
 internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
     val spent = state.actors[frame.attacker]?.nextAttackSpent().orEmpty() +
-        state.actors[frame.target]?.openingsSpent().orEmpty()
+        state.actors[frame.target]?.openingsSpent(frame.attacker).orEmpty()
     return SystemResult(events = spent.map { Occurrence.Own(it) })
 }
 

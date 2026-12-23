@@ -37,6 +37,7 @@ classDiagram
         +kept: Spell.Resolution.Save.Together?
         +seen: Boolean
         +side: Spell.Side
+        +types: Set#lt;CreatureType#gt;
     }
     class `Aim.Cube` {
         +side: Int
@@ -410,9 +411,8 @@ classDiagram
         <<data>>
         +condition: Condition
     }
-    class `MonsterTrait.LightSensitive` {
-        <<data>>
-        +sensitivity: LightSensitivity
+    class `MonsterTrait.ImmuneToExhaustion` {
+        <<data object>>
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -544,8 +544,13 @@ classDiagram
     class `Shapes.StartingIn` {
         +reach(printedFor: List#lt;String#gt;) Boolean
     }
+    class `Spared` {
+        +exhaustionImmune: Boolean
+        +peoples: Set#lt;String#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `SpeciesEntry` {
-        +creatureType: Monster.CreatureType
+        +creatureType: CreatureType
         +id: ContentId
         +name: String
         +questions: List#lt;OriginQuestion#gt;
@@ -675,7 +680,7 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
-        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
+        +creatureTypes: Map#lt;String, CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
@@ -748,6 +753,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.Resists`

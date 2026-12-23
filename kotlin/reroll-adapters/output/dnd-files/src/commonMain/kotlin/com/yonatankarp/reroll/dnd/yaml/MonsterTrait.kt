@@ -29,6 +29,9 @@ internal sealed interface MonsterTrait {
     /** Disadvantage on some rolls while in the light that harms it. */
     data class LightSensitive(val sensitivity: LightSensitivity) : MonsterTrait
 
+    /** Immunity to Exhaustion. */
+    data object ImmuneToExhaustion : MonsterTrait
+
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
 }

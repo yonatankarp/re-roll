@@ -13,9 +13,10 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
-        +creatureType: Monster.CreatureType?
+        +creatureType: CreatureType?
         +damageResponse: DamageResponse
         +immuneTo(condition: Condition) Boolean
+        +immuneToExhaustion: Boolean
         +initiative: Int
         +lightSensitivity: LightSensitivity?
         +saveModifier(ability: Ability) Int
@@ -49,24 +50,6 @@ classDiagram
         +most: Int
         +pool: Pool
     }
-    class `Monster.CreatureType` {
-        <<enum>>
-        Aberration
-        Beast
-        Celestial
-        Construct
-        Dragon
-        Elemental
-        Fey
-        Fiend
-        Giant
-        Humanoid
-        Monstrosity
-        Ooze
-        Plant
-        Undead
-        +studiedWith: Skill
-    }
     class `Monster.Movement` {
         <<enum>>
         Fly
@@ -88,7 +71,6 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
-    `Monster` *-- `Monster.CreatureType` : creatureType
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
 ```

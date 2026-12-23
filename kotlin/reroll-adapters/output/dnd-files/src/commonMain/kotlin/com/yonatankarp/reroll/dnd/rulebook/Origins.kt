@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.check.toolKey
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
 import com.yonatankarp.reroll.dnd.yaml.Words
@@ -55,13 +56,7 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
         return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.let(::toolNamed))
     }
 
-    // The first tool by the content's order whose name is [name], in any case, with no apostrophe, and with no words
-    // in brackets after it, as "Gaming Set" names "Gaming Set (Dice)".
+    // The first tool by the content's order of the same name as [name], as "Gaming Set" names "Gaming Set (Dice)".
     private fun toolNamed(name: String): ContentId? =
-        shelf.equipment.values.firstOrNull { it.tool && keyOf(it.item.name) == keyOf(name) }?.id
-
-    private fun keyOf(name: String): String = name.lowercase().replace(QUOTES, "").replace(BRACKETED, "").trim()
+        shelf.equipment.values.firstOrNull { it.tool && toolKey(it.item.name) == toolKey(name) }?.id
 }
-
-private val QUOTES = Regex("[’']")
-private val BRACKETED = Regex("""\s*\(.*\)\s*$""")
