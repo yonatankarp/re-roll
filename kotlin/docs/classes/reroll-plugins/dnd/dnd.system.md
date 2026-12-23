@@ -43,6 +43,7 @@ classDiagram
     }
     class `AttackRolled` {
         +edge: Edge
+        +held: D20Test.Again
         +report: DndEvent.RollReported
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
@@ -134,8 +135,15 @@ classDiagram
     }
     class `D20Test` {
         <<data>>
+        +added: Int
+        +kept: D20Face?
         +natural: D20Face
         +total: Int
+    }
+    class `D20Test.Again` {
+        <<data>>
+        +added: Int
+        +kept: D20Face?
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -491,7 +499,9 @@ classDiagram
     class `DndFrame.Reroll` {
         <<data>>
         +action: KnownAction.Id
+        +added: Int
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +opportunity: Boolean
         +provokedFrom: Square?
@@ -850,8 +860,10 @@ classDiagram
         +KEEP: Option$
         +REROLL: Option$
         +action: KnownAction.Id
+        +added: Int
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
@@ -1753,6 +1765,7 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
