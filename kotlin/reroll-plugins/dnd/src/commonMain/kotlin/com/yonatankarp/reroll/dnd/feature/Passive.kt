@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** Something a feature does all the time, without being used. */
 sealed interface Passive {
@@ -163,6 +164,13 @@ sealed interface Passive {
 
     /** [bonus] added to checks with [skill], as Thaumaturge's Wisdom modifier, at least 1, on Arcana and Religion. */
     class CheckBonus(val skill: Skill, val bonus: Formula) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Proficiency with the [tools], by their ids, as a feat's Cook's Utensils. */
+    class ToolProficiency(tools: Set<ContentId>) : Passive {
+        val tools: Set<ContentId> = tools.toSet()
+
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 

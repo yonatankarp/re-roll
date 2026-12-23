@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.Species
-import com.yonatankarp.reroll.dnd.check.toolKey
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
 import com.yonatankarp.reroll.dnd.yaml.Words
@@ -13,7 +12,7 @@ private const val INCREASED = 3
 
 /**
  * The species and backgrounds the rules play, each made once, by id: a species with its traits and what it asks, a
- * background with its feat and the tool it names, found among the content's tools by name.
+ * background with its feat and the tool it names, when that is one of the content's tools.
  */
 internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private val madeSpecies = Made<Species>()
@@ -53,10 +52,7 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private fun backgroundOf(entry: BackgroundEntry): Background? {
         if (entry.abilities.size != INCREASED) return null
         val feat = entry.feat?.let { feats.feat(it, entry.id) ?: return null }
-        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.let(::toolNamed))
+        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.takeIf { shelf.equipment[it]?.tool == true })
     }
 
-    // The first tool by the content's order of the same name as [name], as "Gaming Set" names "Gaming Set (Dice)".
-    private fun toolNamed(name: String): ContentId? =
-        shelf.equipment.values.firstOrNull { it.tool && toolKey(it.item.name) == toolKey(name) }?.id
 }

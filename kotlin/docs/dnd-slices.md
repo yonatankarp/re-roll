@@ -11418,6 +11418,41 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
   `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
+## #308 R9g: tool checks, the bonus side
+
+After D42 (#311), which keeps the gate (a check with a tool fails without it, `ToolMissing`). Rules text:
+`sources/srd52/text/06-equipment.txt` (Tools: a tool's Ability is the one a check with it uses; Tool Proficiency: the
+Proficiency Bonus on a check that uses the tool, Advantage with a proficient skill too) and `01-playing-the-game.txt`
+(Equipment Proficiencies; The Bonus Doesn't Stack). Common practice (2024 tool rules as tables read them, Roll20's Tools
+compendium page and a thieves'-tools explainer at geektogeekmedia.com): the tool's listed ability, the bonus once,
+Advantage when tool and skill are both proficient; nothing plays stronger than the text.
+
+- **Read.** A tool's `ability` (`Item.toolAbility`), no longer told. A feature's `toolProficiency` passive
+  (`Passive.ToolProficiency(tools)`, by item id). A background's `tool` is an item id (`BackgroundEntry.tool:
+  ContentId?`, named among its references); a name is told at `tool` and gives no tool. srd52's four backgrounds now
+  write ids (the Soldier `srd52:item/gaming-set`, the one gaming set the content holds).
+- **Played** (`AbilityCheck.rollCheck`, `ToolUse.proficientWith`). A check made with a tool uses the tool's ability where
+  the tool has one, else the ability the feature names; proficiency with the tool comes from the first class's tools,
+  the background's tool and the features' `toolProficiency`; the bonus is added once whether from the tool, the skill or
+  both (expertise still doubles it), with Advantage when both are proficient.
+- **Shortcut:** a background's tool written as a kind (Gaming Set) gives none (`BackgroundFile`, `shortcut:`): the
+  books' "choose one kind" tools stay names, told, until the player can choose the kind.
+- **Saves and view (A11, owner-approved).** `RollReported.Against.Check.Made.WithTool(tool, skill?)`, tag `withTool`
+  (`tool`, `skill` when there is one), told "{Tool} check" and "{Tool} ({Skill}) check" in the story and the rolls.
+  `every-dnd-kind.json` gains two samples (additions only); the first golden is byte-identical.
+- **Tests.** `ToolBonusTest` (6: not proficient, tool only, tool without the skill, skill without the tool, both at
+  Advantage with the bonus once, a tool with no ability), `ToolCheckTest` (reports now `WithTool`), `BackgroundToolsTest`
+  (by id, a name gives none, an item that is no tool), `BackgroundsTest` (by id, a kind told), `ItemKeptReadTest` (2),
+  `FeaturePassiveKindsTest` (one row), `PlayedKindsTest` (20 of 262 passive kinds, with #307's noExhaustion), `RolledLinesTest` (2), `RollsTest`
+  (2).
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on the merge with main b8a869e0: exit 0, 11753 tests, 0 failed, 4 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pin the same seeds (no shipped check is made with a tool). Mutation (`<scratchpad>/r9g/mut/`): 28 mutants and a control; all killed, the control survived; one (a feature's second tool) survived the first run and was killed by the test added for it.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 refused. New told lines:
+  the 76 book backgrounds' `tool`, written as names (until the books write ids); the books' `toolProficiency` passives
+  now play and are no longer told.
+- **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
+  heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
+  `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
