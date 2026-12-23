@@ -29,7 +29,6 @@ This section presents the Warlock spell list. The spells are organized by spell 
 | Prestidigitation | Transmutation |
 | — | True Strike |
 | Divination | — |
-| Spell | School |
 | Special | Bane |
 | Enchantment | C |
 | Charm Person | Enchantment |
@@ -66,7 +65,6 @@ This section presents the Warlock spell list. The spells are organized by spell 
 | Transmutation | C |
 | Suggestion | Enchantment |
 | C | Level 3 Warlock Spells |
-| Spell | School |
 | Counterspell | Abjuration |
 | — | Dispel Magic |
 | Abjuration | — |

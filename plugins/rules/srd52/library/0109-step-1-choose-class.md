@@ -22,7 +22,6 @@ Choose a class, and write it on your character sheet. The Class Overview table s
 | Defense | Strength Average and Charisma |
 | Ranger | Survival |
 | Dexterity and Wisdom | Average |
-| Class | Likes ... |
 | Primary Ability | Complexity |
 | Rogue | Stealth |
 | Dexterity | Low |

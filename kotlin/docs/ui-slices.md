@@ -4319,7 +4319,8 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   (spells, magic items, monsters and feats by the line that follows an entry's name, a class's sections under the
   class and a subclass's under both), run-in headings marked `***Name.***`, a spell's labels bold, a stat block's
   parts under `####` with its abilities one table from Str to Cha, a table's runs of cells set as a Markdown table
-  (its rows cut where its first column counts up, or where its cells' kinds line up), and a paragraph a heading or a
+  (a table of rolls by its ranges, else its rows cut where its first column counts up, or where its cells' kinds line
+  up; a header the text set at a paragraph's end taken in, and one said again over a page left out), and a paragraph a heading or a
   box cut in two made whole. 1,761 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
   clipped, since the PDF's layout is not read. A check fails on each shape badly read text takes (`LibraryShape`:
   a table as runs of words, a paragraph cut off, a run-in left unmarked, a monster's abilities read across its

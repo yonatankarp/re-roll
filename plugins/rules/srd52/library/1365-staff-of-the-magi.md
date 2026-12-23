@@ -8,32 +8,27 @@ This staff has 50 charges and can be wielded as a magic Quarterstaff that grants
 
 ***Spells.*** While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC. The table indicates how many charges you must expend to cast the spell.
 
-Spell
-
-#### Charge
-
-| Cost | Arcane Lock |
+| Spell | Charge Cost |
 |---|---|
-| 0 | Conjure Elemental |
-| 7 | Detect Magic |
-| 0 | Dispel Magic |
-| 3 | Enlarge/Reduce |
-| 0 | Fireball (level 7 version) |
-| 7 | Flaming Sphere |
-| 2 | Ice Storm |
-| 4 | Invisibility |
-| 2 | Knock |
-| 2 | Light |
-| 0 | Lightning Bolt (level 7 version) |
-| 7 | Spell |
-| Charge Cost | Mage Hand |
-| 0 | Passwall |
-| 5 | Plane Shift |
-| 7 | Protection from Evil and Good |
-| 0 | Telekinesis |
-| 5 | Wall of Fire |
-| 4 | Web |
-| 2 |  |
+| Arcane Lock | 0 |
+| Conjure Elemental | 7 |
+| Detect Magic | 0 |
+| Dispel Magic | 3 |
+| Enlarge/Reduce | 0 |
+| Fireball (level 7 version) | 7 |
+| Flaming Sphere | 2 |
+| Ice Storm | 4 |
+| Invisibility | 2 |
+| Knock | 2 |
+| Light | 0 |
+| Lightning Bolt (level 7 version) | 7 |
+| Mage Hand | 0 |
+| Passwall | 5 |
+| Plane Shift | 7 |
+| Protection from Evil and Good | 0 |
+| Telekinesis | 5 |
+| Wall of Fire | 4 |
+| Web | 2 |
 
 ***Regaining Charges.*** The staff regains 4d6 + 2 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 20, the staff regains 1d12 + 1 charges.
 

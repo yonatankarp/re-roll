@@ -26,7 +26,6 @@ This section presents the Ranger spell list. The spells are organized by spell l
 | Longstrider | Transmutation |
 | — | Speak with Animals |
 | Divination | R |
-| Spell | School |
 | Special | Aid |
 | Abjuration | — |
 | Animal Messenger | Enchantment |

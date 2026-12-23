@@ -28,10 +28,8 @@ Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells yo
 
 ***Otherworldly Presence.*** You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.
 
-Level 3
-
-| Level 5 | Ray of Sickness |
+| Level 3 | Level 5 |
 |---|---|
-| Hold Person | False Life |
-| Ray of Enfeeblement | Hellish Rebuke |
-| Darkness |  |
+| Ray of Sickness | Hold Person |
+| False Life | Ray of Enfeeblement |
+| Hellish Rebuke | Darkness |

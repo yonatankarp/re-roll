@@ -14,9 +14,7 @@ A poisoned needle is hidden in a lock. When a creature opens the lock with any o
 
 ***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the save DC, as shown in the following table.
 
-Levels
-
-| Poison Damage | Save DC 13 |
+| Levels | Poison Damage 13 Save DC |
 |---|---|
 | 5–10 | 11 (2d10) |
 | 11–16 | 22 (4d10) |

@@ -23,15 +23,12 @@ The first creature that crosses the trip wire causes the supports to topple and 
 
 ***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the save DC, as shown in the following table.
 
-Levels
-
-| Bludgeoning Damage | Save DC 15 |
-|---|---|
-| 5–10 | 22 (4d10) |
-| 11–16 | 55 (10d10) |
-| 17 | 17–20 99 (18d10) |
-| 19 | Falling Net |
-| Nuisance Trap (Levels 1–4) Trigger: A creature crosses a trip wire Duration: Instantaneous |  |
+| Levels | Bludgeoning Damage | Save DC |
+|---|---|---|
+| 5–10 | 22 (4d10) | 15 |
+| 11–16 | 55 (10d10) | 17 |
+| 17–20 | 99 (18d10) |  |
+| 19 | Falling Net | Nuisance Trap (Levels 1–4) Trigger: A creature crosses a trip wire Duration: Instantaneous |
 
 A falling net trap uses a trip wire to release a weighted, 10-foot-square Net suspended from the ceiling. The trip wire is 3 inches off the ground and stretches between two columns or trees.
 

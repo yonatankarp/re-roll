@@ -8,18 +8,15 @@ While wearing this armor, you gain a +1 bonus to Armor Class, you have Advantage
 
 Additionally, you can focus your senses as a Magic action to discern the distance and direction to the closest dragon within 30 miles of yourself that is of the same type as the armor. This action can’t be used again until the next dawn.
 
-Dragon
-
-| Resistance | Dragon |
+| Dragon | Resistance |
 |---|---|
-| Resistance | Black |
-| Acid | Gold |
-| Fire | Blue |
-| Lightning | Green |
-| Poison | Brass |
-| Fire | Red |
-| Fire | Bronze |
-| Lightning | Silver |
-| Cold | Copper |
-| Acid | White |
-| Cold |  |
+| Black | Acid |
+| Blue | Lightning |
+| Brass | Fire |
+| Bronze | Lightning |
+| Copper | Acid |
+| Gold | Fire |
+| Green | Poison |
+| Red | Fire |
+| Silver | Cold |
+| White | Cold |

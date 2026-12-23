@@ -12,9 +12,9 @@ When a creature moves onto this trap’s pressure plate for the first time on a 
 
 As a Search action, a creature can examine the section of floor that forms the pressure plate and make a DC 15 Wisdom (Perception) check, detecting the pressure plate on a successful check. Wedging an Iron Spike or similar object under the pressure plate prevents the trap from triggering.
 
-***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the area of effect, as shown in the following table. Levels
+***At Higher Levels.*** You can scale the trap for higher levels by increasing the damage and the area of effect, as shown in the following table.
 
-| Fire Damage | Area of Effect |  |
+| Levels | Fire Damage | Area of Effect |
 |---|---|---|
 | 5–10 | 22 (4d10) | 30-foot Cone |
 | 11–16 | 55 (10d10) | 60-foot Cone |
@@ -31,9 +31,7 @@ A creature that falls into the pit takes 3 (1d6) Bludgeoning damage from the fal
 
 ***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.
 
-Levels
-
-| Pit Depth | Bludgeoning Damage |  |
+| Levels | Pit Depth | Bludgeoning Damage |
 |---|---|---|
 | 5–10 | 30 feet | 10 (3d6) |
 | 11–16 | 60 feet | 21 (6d6) |

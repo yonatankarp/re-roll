@@ -8,9 +8,7 @@ You can take a Magic action to blow this horn. In response, warrior spirits from
 
 If you blow the horn without meeting its requirement, the summoned spirits attack you. If you meet the requirement, they are Friendly to you and your allies and follow your commands.
 
-1d100
-
-| Horn Type | Spirits |  |
+| 1d100 | Horn Type | Spirits |
 |---|---|---|
 | 01–40 | Silver |  |
 | 2 | None | Requirement |

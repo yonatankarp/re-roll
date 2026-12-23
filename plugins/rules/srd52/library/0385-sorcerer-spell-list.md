@@ -178,7 +178,6 @@ This section presents the Sorcerer spell list. The spells are organized by spell
 | Teleportation Circle | Conjuration |
 | M | Wall of Stone |
 | Evocation | C |
-| Spell | School |
 | Special | Chain Lightning |
 | Evocation | — |
 | Circle of Death | Necromancy |

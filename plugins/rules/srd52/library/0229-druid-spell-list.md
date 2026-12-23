@@ -23,7 +23,6 @@ This section presents the Druid spell list. The spells are organized by spell le
 | Spare the Dying | Necromancy |
 | — | Starry Wisp |
 | Evocation | — |
-| Spell | School |
 | Special | Animal Friendship |
 | Enchantment | — |
 | Charm Person | Enchantment |

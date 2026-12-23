@@ -100,7 +100,6 @@ This section presents the Cleric spell list. The spells are organized by spell l
 | Divination | — |
 | Water Walk | Transmutation |
 | R | Level 4 Cleric Spells |
-| Spell | School |
 | Aura of Life | Abjuration |
 | C | Banishment |
 | Abjuration | C |

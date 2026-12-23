@@ -9,7 +9,6 @@ Choose your character’s background, and write it on your character sheet. You 
 | Strength | Soldier |
 | Dexterity | Soldier |
 | Constitution Soldier Intelligence | Acolyte |
-| Ability | Background |
 | Wisdom | Acolyte |
 | Charisma | Acolyte |
 

@@ -14,12 +14,11 @@ When choosing known forms, you may look in other sources for eligible Beasts if 
 
 #### Beast Shapes
 
-| Druid Level | Known Forms | No Max CR Fly Speed 2 |
-|---|---|---|
-| 4 | 1/4 | 4 |
-| 6 | 1/2 | No |
-| 8 | 8 | 1 |
-| Yes |  |  |
+| Druid Level | Known Forms | Max CR | Fly Speed |
+|---|---|---|---|
+| 2 | 4 | 1/4 | No |
+| 4 | 6 | 1/2 | No |
+| 8 | 8 | 1 | Yes |
 
 ***Rules While Shape-Shifted.*** While in a form, you retain your personality, memories, and ability to speak, and the following rules apply:
 

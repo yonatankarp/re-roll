@@ -32,12 +32,10 @@ Once three fuzzy objects have been pulled from the bag, the bag can’t be used 
 | 6 | Giant Badger |
 | 7 | Dire Wolf |
 | 8 | Giant Elk |
-| 1d8 | Creature |
 | 5 | Giant Goat |
 | 6 | Giant Boar |
 | 7 | Lion |
 | 8 | Brown Bear |
-| 1d8 | Creature |
 | 5 | Black Bear |
 | 6 | Giant Weasel |
 | 7 | Giant Hyena |

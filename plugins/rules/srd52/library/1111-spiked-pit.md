@@ -16,9 +16,7 @@ A creature that falls into the pit lands at the bottom and takes 3 (1d6) Bludgeo
 
 ***At Higher Levels.*** You can scale the trap for higher levels by increasing the pit’s depth and damage, as shown in the following table.
 
-Levels
-
-| Pit Depth | Damage |  |
+| Levels | Pit Depth | Damage |
 |---|---|---|
 | 5–10 | 30 feet | 10 (3d6) Bludgeoning plus 13 (3d8) Piercing |
 | 11–16 | 60 feet | 21 (6d6) Bludgeoning plus 36 (8d8) Piercing |

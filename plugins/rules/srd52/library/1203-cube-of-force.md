@@ -6,8 +6,8 @@ This cube is about an inch across. Each face has a distinct marking on it. You c
 
 #### Cube of Force Faces
 
-| Spell | Private Sanctum Resilient Sphere Charge Cost Mage Armor 1 Shield 1 Tiny Hut |
-|---|---|
-| 3 | 4 |
-| 4 | Wall of Force |
-| 5 |  |
+| Spell | Charge Cost | Mage Armor |  |
+|---|---|---|---|
+| 1 | Shield | 1 | Tiny Hut |
+| 3 | Private Sanctum | 4 | Resilient Sphere |
+| 4 | Wall of Force | 5 |  |

@@ -24,7 +24,6 @@ When you change the weather conditions, find a current condition on the followin
 | 4 | Rain, hail, or snow |
 | 5 | Torrential rain, driving hail, or blizzard |
 | Temperature | Wind |
-| Stage | Condition |
 | Stage | 1 |
 | Heat wave | 1 |
 | Calm | 2 |

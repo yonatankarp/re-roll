@@ -8,13 +8,9 @@ This staff has 10 charges.
 
 ***Spells.*** While holding the staff, you can cast one of the spells on the following table from it, using your spell save DC and spell attack modifier. The table indicates how many charges you must expend to cast the spell.
 
-Spell
-
-#### Charge
-
-| Cost | Giant Insect |
+| Spell | Charge Cost |
 |---|---|
-| 4 | Insect Plague |
-| 5 |  |
+| Giant Insect | 4 |
+| Insect Plague | 5 |
 
 ***Regaining Charges.*** The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, a swarm of insects consumes and destroys the staff, then disperses.

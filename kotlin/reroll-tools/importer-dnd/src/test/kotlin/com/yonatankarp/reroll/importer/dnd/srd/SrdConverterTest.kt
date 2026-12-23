@@ -165,4 +165,48 @@ class SrdConverterTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a table of rolls printed in halves is read by its ranges each beside its result`() {
+        // Given
+        val cells = listOf("1d100", "Plane", "1d100", "Plane", "01–40 Abyss", "71–00 Limbo", "41–55", "Arborea", "56–70 Hades")
+        val expected = listOf(
+            listOf("1d100", "Plane"), listOf("01–40", "Abyss"), listOf("41–55", "Arborea"), listOf("56–70", "Hades"), listOf("71–00", "Limbo"),
+        )
+
+        // When
+        val actual = rowsOfCells(cells)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table ten cells wide is read so when its header and every row are`() {
+        // Given
+        val header = listOf("Level") + (1..9).map { "$it" }
+        val rows = (1..20).map { level -> listOf("$level") + List(9) { if (it < (level + 1) / 2) "2" else "—" } }
+        val expected = listOf(header) + rows
+
+        // When
+        val actual = rowsOfCells(header + rows.flatten())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header the text set at a paragraph's end with no blank line opens the table after it`() {
+        // Given
+        val lines = ("While holding the staff, you can cast one of\nthe spells on the following table from it, using your\n" +
+            "spell save DC. The table indicates how many charges\nyou must expend to cast the spell.\nSpell\n\nCost\n\nKnock\n\n2\n\nLight\n\n0\n\n" +
+            "Spell\n\nCost\n\nWeb\n\n2").split("\n")
+        val expected = listOf("| Spell | Cost |\n|---|---|\n| Knock | 2 |\n| Light | 0 |\n| Web | 2 |")
+
+        // When
+        val actual = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }.single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

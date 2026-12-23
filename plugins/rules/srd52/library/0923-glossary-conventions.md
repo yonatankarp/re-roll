@@ -8,38 +8,39 @@ The glossary uses the following conventions:
 
 ***No Obsolete Terms.*** The glossary contains definitions of current rules terms only. If you’re looking for a term from an earlier version of the fifth edition rules, consult the index.
 
-***Abbreviations.*** The abbreviations listed below appear in this glossary and elsewhere in the rules. AC
+***Abbreviations.*** The abbreviations listed below appear in this glossary and elsewhere in the rules.
 
-| Armor Class | M |
+| AC | Armor Class |
 |---|---|
-| Material component | C |
-| Concentration | CE |
-| Chaotic Evil | N |
-| Neutral | CG |
-| Chaotic Good | NE |
-| Neutral Evil | Cha. Charisma |
-| NG | Neutral Good |
-| CN | NPC Nonplayer character |
-| Chaotic Neutral | Con. Constitution CP |
-| Copper Piece(s) | CR |
-| Challenge Rating | DC |
-| Difficulty Class | Dex. Dexterity |
-| EP | Electrum Piece(s) |
-| GM | Game Master |
-| GP | Gold Piece(s) |
-| HP | Hit Point(s) |
-| Int. | Intelligence |
-| LE | Lawful Evil |
-| LG | Lawful Good |
-| LN | Lawful Neutral |
-| PB | Proficiency Bonus |
-| PP | Platinum Piece(s) |
-| R | Ritual |
-| S | Somatic component |
-| SP | Silver Piece(s) |
-| Str. | Strength |
-| V | Verbal component |
-| Wis. Wisdom XP | Experience Point(s) |
-| Rules Definitions Here are definitions of various rules. | Ability Check |
+| M | Material component |
+| C | Concentration |
+| CE | Chaotic Evil |
+| N | Neutral |
+| CG | Chaotic Good |
+| NE | Neutral Evil |
+| Cha. Charisma | NG |
+| Neutral Good | CN |
+| NPC Nonplayer character | Chaotic Neutral |
+| Con. Constitution CP | Copper Piece(s) |
+| CR | Challenge Rating |
+| DC | Difficulty Class |
+| Dex. Dexterity | EP |
+| Electrum Piece(s) | GM |
+| Game Master | GP |
+| Gold Piece(s) | HP |
+| Hit Point(s) | Int. |
+| Intelligence | LE |
+| Lawful Evil | LG |
+| Lawful Good | LN |
+| Lawful Neutral | PB |
+| Proficiency Bonus | PP |
+| Platinum Piece(s) | R |
+| Ritual | S |
+| Somatic component | SP |
+| Silver Piece(s) | Str. |
+| Strength | V |
+| Verbal component | Wis. Wisdom XP |
+| Experience Point(s) | Rules Definitions Here are definitions of various rules. |
+| Ability Check |  |
 
 An ability check is a D20 Test that represents using one of the six abilities—or a specific skill associated with an ability—to overcome a challenge. See also “Playing the Game” (“D20 Tests” and “Proficiency”).

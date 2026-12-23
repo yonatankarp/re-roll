@@ -6,7 +6,6 @@ A creature needs an amount of food per day based on its size, as shown in the Fo
 
 | Size | Food |
 |---|---|
-| Size | Food |
 | Tiny | 1/4 pound |
 | Large | 4 pounds 16 pounds |
 | Small | 1 pound |

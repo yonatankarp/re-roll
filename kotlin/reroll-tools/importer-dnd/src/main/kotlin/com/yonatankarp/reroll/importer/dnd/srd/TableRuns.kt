@@ -20,13 +20,22 @@ internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
         }
         while (last - first >= MIN_CELLS && wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1])) last--
         if (last - first >= MIN_CELLS && !prosePairs(lines, runs.subList(first, last))) {
-            found += runs[first].first..runs[last - 1].last
+            found += headerLineBefore(lines, runs.getOrNull(first - 1), runs[first].first)..runs[last - 1].last
             at = end
         } else {
             at++
         }
     }
     return found
+}
+
+// Where a table starting at line [start] starts, its first header cell taken in where the text set it as the last line
+// of the [before] run with no blank line between: a short title-case line after a sentence ended.
+private fun headerLineBefore(lines: List<String>, before: IntRange?, start: Int): Int {
+    if (before == null || before.count() < 2) return start
+    val line = lines[before.last]
+    val cell = wordsOf(line).size <= 3 && titleCase(line) && !ended(line) && ended(lines[before.last - 1])
+    return if (cell) before.last else start
 }
 
 // The fewest runs a table has.
