@@ -11872,6 +11872,20 @@ its square through the reroll.
 - **Mutation** (`<scratchpad>/s359-impl/`): 29 mutants and a control, all killed, the control surviving both runs.
   First run: 26 killed, one failed to build (rewritten as a kept die dropped before the reroll, then killed), and two
   survived until tests were added for them (a kept die used with no edge; the answer dropping the kept die).
+- **Checks** on the merge with main 9f4db626:
+  - `:reroll-tools:architecture:generate`: `dnd.dice` and `dnd.system` class docs updated.
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): 11997 tests, 16 failed, 8 skipped. Every
+    failure is in `reroll-app/headless`, in a recorded run whose fight rerolls a miss rolled with Advantage:
+    `DiceRolledOnDndTest` (4), `RecordedCuesTest` (4), `RecordedFightTest` (3) and `RecordedMomentsTest` (5), on
+    seeds u8a and bot-6. The recorded dice for u8a's reroll answer are two d20s and a d4 (`20:19 20:12 4:1`), the
+    reroll of both dice this fix ends. Now one d20 is drawn, so every later die, view and cue moves. These are
+    recordings of the old game's stronger reroll; re-pinning them is a reroll-app test change and a recorded-view
+    change, held for approval (Owed below).
+  - checkPack over a `cp -c -R` books copy at da95466a (= origin/main): 48 plugins, 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+- **Owed (needs approval):** re-pin the u8a and bot-6 recorded runs in `reroll-app/headless` (`DiceRolledOnDndTest`'s
+  recorded dice from the reroll answer on, and the recorded views and cues after the reroll) to the one-die reroll,
+  recorded as a deliberate difference from the old game.
 
 ## Tools
 
