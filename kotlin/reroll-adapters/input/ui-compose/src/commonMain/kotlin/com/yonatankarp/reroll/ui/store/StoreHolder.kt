@@ -34,6 +34,7 @@ class StoreHolder(
     private val cases: StoreCases,
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
+    private val device: String = COMPUTER,
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow<StoreScreen>(StoreScreen.Listing)
     private var attempts = 0
@@ -142,7 +143,7 @@ class StoreHolder(
                 StoreAdded.NotAToken -> listed { it.copy(refusal = FieldRefusal.NotAToken, busy = false) }
                 is StoreAdded.Added -> {
                     val told = when (added.token) {
-                        TokenKept.UntilClosed -> NO_KEYCHAIN
+                        TokenKept.UntilClosed -> noKeychain(device)
                         TokenKept.None, TokenKept.InKeychain -> null
                     }
                     listed { it.copy(page = StorePage.Opened(added.repo), repo = "", token = "", refusal = null) }
@@ -200,8 +201,9 @@ class StoreHolder(
     }
 }
 
-/** What the player is told when a token is kept only until the game closes. */
-internal const val NO_KEYCHAIN = "This computer has no keychain the game can use, so the token is kept only until the game closes."
+/** What the player is told when a token is kept only until the game closes, said of this [device]. */
+internal fun noKeychain(device: String): String =
+    "This $device has no keychain the game can use, so the token is kept only until the game closes."
 
 /** What the player is told once a store's token is forgotten. */
 internal const val TOKEN_FORGOTTEN = "Its token is forgotten."

@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.github.store
 
-/** A keychain held in memory, starting with [kept]; where it is [locked], every call throws, as a system with none. */
-internal class Vault(private val locked: Boolean = false, vararg kept: Pair<String, String>) : Keychain {
+/**
+ * A keychain held in memory, starting with [kept]. While it is [locked], every call throws, as a system with none; while
+ * it is [unlinked], every call fails as a keychain whose native library cannot be loaded.
+ */
+internal class Vault(var locked: Boolean = false, vararg kept: Pair<String, String>, var unlinked: Boolean = false) : Keychain {
     var kept: Map<String, String> = kept.toMap()
         private set
 
@@ -14,5 +17,9 @@ internal class Vault(private val locked: Boolean = false, vararg kept: Pair<Stri
         kept = kept - name
     }
 
-    private fun <T> opened(call: () -> T): T = if (locked) throw IllegalStateException("no keychain") else call()
+    private fun <T> opened(call: () -> T): T = when {
+        unlinked -> throw UnsatisfiedLinkError("no native keychain library")
+        locked -> throw IllegalStateException("no keychain")
+        else -> call()
+    }
 }

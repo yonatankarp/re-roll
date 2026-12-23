@@ -10,12 +10,13 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * The Store as the frame shows it: its holder over [cases], its work done on [worker], drawn at the frame's width
- * class, sending up the way back to the menu ([onBack]).
+ * class, what it tells said of the machine that width is, sending up the way back to the menu ([onBack]).
  */
 @Composable
 fun StoreRoute(cases: StoreCases, worker: CoroutineContext, onBack: () -> Unit) {
     val scope = holderScope()
-    val holder = viewModel { StoreHolder(cases, scope(), worker) }
+    val width = LocalWidthClass.current
+    val holder = viewModel { StoreHolder(cases, scope(), worker, deviceAt(width)) }
     val screen by holder.screen.collectAsState()
-    Store(screen, LocalWidthClass.current, StoreIntents(holder), onBack)
+    Store(screen, width, StoreIntents(holder), onBack)
 }

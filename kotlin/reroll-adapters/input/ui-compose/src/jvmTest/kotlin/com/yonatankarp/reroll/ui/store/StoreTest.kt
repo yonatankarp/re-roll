@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.store
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -11,7 +12,10 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.ui.fixtures.Cupboard
 import com.yonatankarp.reroll.ui.fixtures.MAPS
@@ -134,6 +138,26 @@ class StoreTest {
         onNodeWithText(ADD_STORE).performClick()
         waitFor(FieldRefusal.NotARepo.words)
         val actual = shows(FieldRefusal.NotARepo.words)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a digit typed in the form's field stays there and opens no store`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        onNodeWithText(ADD_A_STORE).performClick()
+        waitFor(REPOSITORY)
+        val field = onAllNodes(hasSetTextAction()).onFirst()
+        field.performTextInput("tales")
+        val expected = true
+
+        // When
+        field.apply { requestFocus() }.performKeyInput { pressKey(Key.Two) }
+        waitForIdle()
+        val actual = shows(ADD_STORE)
 
         // Then
         assertEquals(expected, actual)

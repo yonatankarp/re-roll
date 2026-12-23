@@ -18,7 +18,8 @@ import java.util.concurrent.Executors
  * the site as the listing does (the private release lists `tale.zip` as asset 6). Two more files of the public release
  * are served slowly: `stalls.zip` sends a piece and then nothing until [close], and `dribbles.zip` is [DRIBBLED],
  * sent in pieces [PAUSE] apart. The store `oldroad-press/silent` never answers until [close]. Anything else answers
- * 404.
+ * The store `oldroad-press/astray`'s download link redirects away from GitHub, to `elsewhere.invalid`. Anything else
+ * answers 404.
  */
 internal class StoreHost(
     private val listing: ByteArray,
@@ -59,6 +60,7 @@ internal class StoreHost(
             "/repos/mere-press/private-tales/releases/assets/7" -> exchange.privately(bearer) { redirect("$site/files/store.json") }
             "/repos/mere-press/private-tales/releases/assets/6" -> exchange.privately(bearer) { redirect("$site/files/tale.zip") }
             "/oldroad-press/silent/releases/download/store/store.json" -> closing.await()
+            "/oldroad-press/astray/releases/download/store/store.json" -> exchange.redirect("http://elsewhere.invalid/store.json")
             "/oldroad-press/tales/releases/download/store/stalls.zip" -> exchange.stalling()
             "/oldroad-press/tales/releases/download/store/dribbles.zip" -> exchange.dribbling()
             else -> exchange.zip()

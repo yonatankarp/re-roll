@@ -19,7 +19,7 @@ class StoreJsonTest {
     private val road = """
         {"id": "lantern-road", "title": "The Lantern Road", "file": "lantern-road.zip", "size": 3,
          "sha256": "${"a".repeat(64)}", "parts": ["adventures/lantern-road", "assets/lantern-road", "assets/maps"],
-         "plugins": [{"id": "lantern-road", "kind": "adventure", "version": "1.0.0", "distribution": "public",
+         "plugins": [{"id": "lantern-road", "kind": "adventure", "version": "1.0.0", "distribution": "shipped",
                       "requires": ["road-rules"]}]}
     """.trimIndent()
 
@@ -31,8 +31,8 @@ class StoreJsonTest {
         val rules = """
             {"id": "road-rules", "title": "Road Rules", "file": "road-rules.zip", "size": 1200000,
              "sha256": "${"b".repeat(64)}", "parts": ["rules/road-rules", "worlds/old-road", "library/glossary.json"],
-             "plugins": [{"id": "road-rules", "kind": "rules", "version": "2.1.0", "distribution": "public", "requires": []},
-                         {"id": "old-road", "kind": "world", "version": "1.0.0", "distribution": "public", "requires": []}]}
+             "plugins": [{"id": "road-rules", "kind": "rules", "version": "2.1.0", "distribution": "shipped", "requires": []},
+                         {"id": "old-road", "kind": "world", "version": "1.0.0", "distribution": "shipped", "requires": []}]}
         """.trimIndent()
         val expected = StoreIndex.Read(
             listOf(
@@ -182,6 +182,78 @@ class StoreJsonTest {
 
         // When
         val actual = indexOf(tales, listing(road, road))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part that climbs out of its folder is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("assets/maps", "adventures/../x")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package with no id is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"id\": \"lantern-road\", \"title\"", "\"title\"")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package with no plugins listed is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.substringBefore("\"plugins\"").trimEnd().removeSuffix(",") + "}"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin of a kind no store installs is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"kind\": \"adventure\"", "\"kind\": \"system\"")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin with no version is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"version\": \"1.0.0\", ", "")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin given out in no known way is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"shipped\"", "\"public\"")))
 
         // Then
         assertEquals(expected, actual)

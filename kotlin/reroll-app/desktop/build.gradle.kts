@@ -109,9 +109,14 @@ val libraries = runtimeJars.map { jars ->
         if (licences.isEmpty() || licences.any { (name, _) -> name.isEmpty() }) {
             throw GradleException("notices: ${id.displayName}'s POM names no licence")
         }
+        // A licence named with no link is linked to its text where the name is one reviewed here (java-keyring's
+        // parent names "BSD-3" alone); any other fails, so a library is never listed without a link.
+        val linked = licences.map { (name, url) ->
+            name to url.ifEmpty { LICENCE_LINKS[name] ?: throw GradleException("notices: ${id.displayName}'s licence $name has no link") }
+        }
         val cell = { text: String -> text.replace("|", "\\|") }
-        "| ${id.group}:${id.module} | ${id.version} | ${licences.joinToString("; ") { cell(it.first) }} | " +
-            "${licences.joinToString(" ") { cell(it.second) }} |"
+        "| ${id.group}:${id.module} | ${id.version} | ${linked.joinToString("; ") { cell(it.first) }} | " +
+            "${linked.joinToString(" ") { cell(it.second) }} |"
     }
     // The native code inside skiko's runtime jar, which no POM describes: Skia and the libraries it builds in, as
     // pinned by the DEPS of the Skia commit skiko's build names (its gradle.properties' dependencies.skia), each seen
@@ -231,9 +236,10 @@ compose.desktop {
             copyright = "Copyright © 2026 the Re-roll contributors. Licensed under GPL-3.0-or-later."
             licenseFile = repository.resolve("LICENSE")
             appResourcesRootDir = layout.dir(packs.map { it.destinationDir })
-            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds, and the
-            // update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
-            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.crypto.ec")
+            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds (with
+            // jdk.security.auth, which dbus-java reads the Linux user's id through to reach the Secret Service), and
+            // the update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
+            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.security.auth", "jdk.crypto.ec")
             macOS {
                 bundleID = "app.re-roll.desktop"
                 iconFile = project.file("icons/icon.icns")
@@ -270,3 +276,6 @@ tasks.withType<Test> {
         outputs.cacheIf { false }
     }
 }
+
+// The texts of licences a POM names without a link, by the name it gives.
+val LICENCE_LINKS = mapOf("BSD-3" to "https://opensource.org/licenses/BSD-3-Clause")

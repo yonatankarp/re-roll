@@ -16,10 +16,12 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * The packages the store [repo] lists in its store.json: `{"format": 1, "packages": [{"id": …, "title": …, "file":
  * "<id>.zip", "size": <bytes>, "sha256": <64 hex digits>, "parts": ["adventures/<id>", "rules/<id>", "worlds/<id>",
- * "assets/<id>", "library/<file>", …], "plugins": [{"id": …, "requires": [<plugin id>, …]}, …]}, …]}`, each package's
- * kinds read from the folders of its parts, each once, in the order first met. Anything else, a part of another
- * folder, a zip named other than for its package or a package listed twice among it, is not a list this game can
- * read, told so, never thrown.
+ * "assets/<id>", "library/<file>", …], "plugins": [{"id": …, "kind": "adventure" | "rules" | "world", "version": …,
+ * "distribution": "shipped" | "private", "requires": [<plugin id>, …]}, …]}, …]}`, as the old game's StoreIndexSchema
+ * (tag `ts-final`) has it, each package's kinds read from the folders of its parts, each once, in the order first met.
+ * Anything else, a field missing, a part of another folder or naming more than one name (`adventures/../x`), a zip
+ * named other than for its package or a package listed twice among it, is not a list this game can read, told so,
+ * never thrown.
  */
 fun indexOf(repo: StoreRepo, text: String): StoreIndex {
     val unread = StoreIndex.Unread("$repo's $STORE_INDEX isn't one this game can read.", tokenRefused = false)
@@ -52,12 +54,13 @@ private fun packageOf(listed: JsonElement): IndexedPackage? {
 private fun pluginOf(listed: JsonElement): IndexedPlugin? {
     val entry = listed.asObject() ?: return null
     val id = entry.text("id")?.let(PluginId::parse) ?: return null
+    if (entry.text("kind") !in PLUGIN_KINDS || entry.text("version") == null || entry.text("distribution") !in DISTRIBUTIONS) return null
     val requires = entry["requires"] as? JsonArray ?: return null
     return IndexedPlugin(id, requires.map { needed -> (needed as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(PluginId::parse) ?: return null })
 }
 
-// A part is "<folder>/<name>", its folder one of the content folder's.
-private fun kindOf(part: String): PackageKind? = when (part.substringBefore('/', missingDelimiterValue = "")) {
+// A part is "<folder>/<name>", its folder one of the content folder's and its name a single plain one.
+private fun kindOf(part: String): PackageKind? = if (!PART.matches(part)) null else when (part.substringBefore('/')) {
     "adventures" -> PackageKind.Adventure
     "rules" -> PackageKind.Rules
     "worlds" -> PackageKind.World
@@ -73,6 +76,13 @@ private const val FORMAT = 1L
 
 // A zip's SHA-256 as the packer writes it: 64 hex digits, lower case.
 private val SHA256 = Regex("[0-9a-f]{64}")
+
+// A part: a content folder and one plain name in it.
+private val PART = Regex("(adventures|rules|worlds|assets|library)/[a-z0-9][a-z0-9.-]*")
+
+// The kinds of plugin a store's package installs, and how each may be given out.
+private val PLUGIN_KINDS = setOf("adventure", "rules", "world")
+private val DISTRIBUTIONS = setOf("shipped", "private")
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {
     is JsonObject -> this

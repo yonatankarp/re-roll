@@ -4286,10 +4286,21 @@ old game.
   calling each system's tool (`security`, `cmdkey`, `secret-tool`), which puts the token on a command line.
 - **No keychain (C6a).** Where the keychain refuses a token (a Linux with no Secret Service, a locked one), the token
   is kept only until the game closes, and the player is told so: "This computer has no keychain the game can use, so the
-  token is kept only until the game closes." The store's line says "Token kept until the game closes".
+  token is kept only until the game closes." ("device" on a phone). The store's line says "Token kept until the game
+  closes". Which it will be is known only once the token is kept, so the token's field says both beforehand: "Kept in
+  this computer's keychain if it has one the game can use, or else until the game closes; never in a save." A keychain
+  whose native library can't be loaded (JNA's `UnsatisfiedLinkError`) counts as none. The desktop's runtime carries
+  `jdk.security.auth`, which dbus-java needs to reach the Secret Service.
 - **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
   there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
-  names the token only when one is kept. The built screens are in `ui-mocks/screens/built/` beside a note.
+  names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
+  packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
+  Remove store stand one over the other and Use this token runs across the page. The built screens are in
+  `ui-mocks/screens/built/` beside a note.
+- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
+  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+  requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
+  and anything else is a list the game can't read.
 - **Installing (built, `store-install-design.md`).** Each package's row has Install, Update or Installed beside it:
   installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
   Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
