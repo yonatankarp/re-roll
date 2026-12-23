@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
@@ -112,6 +113,12 @@ internal enum class EdgeRule(val gives: Edge) {
     /** A condition on the attacker hampers its attacks. */
     Hampered(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.attacker.isHamperedInAttacks
+    },
+
+    /** The attacker is in the light that harms it, as sunlight does a creature with Sunlight Sensitivity. */
+    InHarmfulLight(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean =
+            roll.state.hamperedByLight(roll.attacker, LightSensitivity.Roll.Attacks, roll.rulebook)
     },
 
     /** The attacker is Frightened of something it can see. */

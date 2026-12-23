@@ -620,6 +620,7 @@ classDiagram
         TooHeavy
         GrappledElsewhere
         Hampered
+        InHarmfulLight
         Frightened
         TargetInTheDark
         AttackerBlinded
@@ -655,6 +656,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.Hampered` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.InHarmfulLight` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.LongRange` {
@@ -1641,6 +1645,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.Frightened`
     `EdgeRule` <|-- `EdgeRule.GrappledElsewhere`
     `EdgeRule` <|-- `EdgeRule.Hampered`
+    `EdgeRule` <|-- `EdgeRule.InHarmfulLight`
     `EdgeRule` <|-- `EdgeRule.LongRange`
     `EdgeRule` <|-- `EdgeRule.Opened`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
