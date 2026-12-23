@@ -84,25 +84,12 @@ class MonsterRayAttackTest {
     }
 
     @Test
-    fun `a monster barred from spells is offered no scorching ray`() {
+    fun `a monster is offered its scorching ray beside its rend, and barred from spells only its rend`() {
         // Given
-        val expected = listOf("monster:0|player")
+        val expected = listOf("monster:0|player", "monster:1|player") to listOf("monster:0|player")
 
         // When
-        val actual = aFight(RENDS_OR_SCORCHING_RAY, barred = true).attacksOffered()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a monster barred from spells threatens nothing with its scorching ray alone`() {
-        // Given
-        val barred = aFight(LONE_SCORCHING_RAY, barred = true)
-        val expected = 0.0
-
-        // When
-        val actual = barred.threat(barred.actors.getValue(MONSTER), ARENA_RULEBOOK)
+        val actual = aFight(RENDS_OR_SCORCHING_RAY).attacksOffered() to aFight(RENDS_OR_SCORCHING_RAY, barred = true).attacksOffered()
 
         // Then
         assertEquals(expected, actual)

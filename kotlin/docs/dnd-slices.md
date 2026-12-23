@@ -11923,9 +11923,10 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
   and red dragons, `fiend-cultist`), left to the books check.
 - **Tests.** `MonsterProjectilesReadTest` (5: three rays read; a weapon attack's projectiles told; 0 refused; the srd52
   dragons' 3 and 4 rays; the adult red dragon's swap routine), `MonsterSpellAttackReadTest`'s srd52 list now 13,
-  `MonsterRayAttackTest` (6: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
-  throws all three; barred not offered; barred threatens nothing; each ray rolls its own attack, a miss between two
-  hits). Mutation: 4 mutants on `routineOf` (the fallback repeating it, every step throwing all rays, no barred filter,
+  `MonsterRayAttackTest` (5: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
+  throws all three; offered beside the Rend and not while barred; each ray rolls its own attack, a miss between two
+  hits). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
+  folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it, every step throwing all rays, no barred filter,
   limited use throwing one), all killed.
 
 ## Tools
