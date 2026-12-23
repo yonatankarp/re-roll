@@ -365,6 +365,9 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `Leaf.Reroll` {
+        <<data object>>
+    }
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
@@ -699,6 +702,11 @@ classDiagram
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
     }
+    class `UsedFeature.RollsAgain` {
+        <<data>>
+        +seen: Boolean
+        +spends: Pool
+    }
     class `UsedFeature.SwapsInitiative` {
         <<data object>>
     }
@@ -780,6 +788,7 @@ classDiagram
     `Leaf` <|.. `Leaf.Lasting`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `Leaf` <|.. `Leaf.Reroll`
     `Leaf` <|.. `Leaf.SwapInitiative`
     `Line` <|.. `Line.Fielded`
     `Line` <|.. `Line.LeftOut`
@@ -826,6 +835,7 @@ classDiagram
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `VariantChoice` <|.. `SpellChoice`
     `VariantChoice` <|.. `VariantChoice.FightingStyle`

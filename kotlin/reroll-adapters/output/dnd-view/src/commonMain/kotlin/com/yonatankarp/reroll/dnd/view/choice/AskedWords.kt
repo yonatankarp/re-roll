@@ -155,6 +155,13 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                     }
                     "Cast ${names.nameOf(reaction.spell.content)}$at (level ${reaction.slot.value} slot)"
                 }
+                is Reaction.Feature -> {
+                    val feature = names.nameOf(reaction.feature.content)
+                    when (val trigger = resume.trigger) {
+                        is Trigger.Hit -> "Use $feature: ${names.of(trigger.source, state)} rolls again"
+                        is Trigger.Damaged -> "Use $feature on ${names.of(trigger.source, state)}"
+                    }
+                }
             }
             ReactionOffer.Answer.Decline -> when (resume.trigger) {
                 is Trigger.Hit -> "Take the hit"

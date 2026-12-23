@@ -1001,6 +1001,12 @@ classDiagram
         +slot: Spell.Level
         +spell: Spell.Id
     }
+    class `Reaction.Feature` {
+        <<data>>
+        +feature: Feature.Id
+        +key: String
+        +label: String
+    }
     class `ReactionOffer` {
         <<data>>
         +DECLINE: Option.Id$
@@ -1736,6 +1742,7 @@ classDiagram
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Decline`
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Take`
     `Reaction` <|.. `Reaction.Cast`
+    `Reaction` <|.. `Reaction.Feature`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -33,6 +34,7 @@ import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.dnd.damage.DamageType
 
@@ -187,6 +189,9 @@ private val SAVES_LEFT: DndFrame = DndFrame.SavesAgainst(
     listOf(DndFrame.FleeFrom(THE_GOBLIN, PLAYER), DndFrame.CheckCombatEnd),
 )
 
+/** A feature that makes a foe roll again, as offered and taken since D31a2. */
+internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -202,6 +207,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REACTING + STRIKING_BACK + SAVES_LEFT
+        REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED)
 
 

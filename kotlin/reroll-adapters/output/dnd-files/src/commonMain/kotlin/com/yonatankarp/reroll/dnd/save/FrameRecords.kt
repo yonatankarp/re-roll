@@ -326,6 +326,7 @@ internal class FrameRecords(
     /** A Reaction taken or offered, under its own name. */
     fun reaction(reaction: Reaction): Stored.Record = when (reaction) {
         is Reaction.Cast -> tagged("cast", "spell" to reaction.spell.toString().stored, "slot" to reaction.slot.stored)
+        is Reaction.Feature -> tagged("feature", "feature" to reaction.feature.toString().stored)
     }
 
     fun Fields.reaction(): Reaction = oneOf(REACTIONS)
@@ -340,6 +341,7 @@ internal class FrameRecords(
 
     private val REACTIONS: Map<String, (Fields) -> Reaction> = mapOf(
         "cast" to { fields -> Reaction.Cast(fields.value("spell", ::spellId), Spell.Level.of(fields.whole("slot"))) },
+        "feature" to { fields -> Reaction.Feature(fields.value("feature", ::featureId)) },
     )
 
     private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(

@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
+    if (written("trigger").isAFoesHit()) return@map rollingAgain()
     val atInitiative = written("trigger").isAtInitiative()
     if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
     val cost = required("cost", Values.list(COST_PART))
@@ -45,11 +46,63 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     }
 }
 
-/** A way of using a feature the rules play: on a turn, or swapping Initiative right after it is rolled. */
+/**
+ * A way of using a feature the rules play: on a turn, swapping Initiative right after it is rolled, or making a foe
+ * whose attack roll hit roll again, spending a use of [RollsAgain.spends], only a foe seen where [RollsAgain.seen].
+ */
 internal sealed interface UsedFeature {
     class OnTurn(val activation: Feature.Activation) : UsedFeature
 
     data object SwapsInitiative : UsedFeature
+
+    data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+}
+
+// When a foe's attack roll hits the one using it, a creature it sees where `seen` asks: with its Reaction and a use
+// of one pool, the foe rolls again, the new roll standing. Any other cost or effect then is told; whom it targets is
+// read and the foe that rolled is the one it works on.
+private fun Keys.rollingAgain(): UsedFeature? {
+    val seen = required("trigger", FOES_HIT)
+    val cost = required("cost", Values.list(REACTION_COST))
+    required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.mapNotNull { it.pool }?.singleOrNull()
+    if (cost != null && (cost.size != 2 || pool == null)) notPlayed("cost")
+    val rerolls = resolved is Resolved.Effects && resolved.leaves == listOf(Leaf.Reroll)
+    if (resolved != null && !rerolls) notPlayed("resolution")
+    return if (seen != null && pool != null && rerolls && allPlayed) UsedFeature.RollsAgain(pool, seen) else null
+}
+
+// Whether a trigger is a foe's attack roll hitting the one using it, and nothing else but whether it must be seen.
+private fun Yaml?.isAFoesHit(): Boolean {
+    val trigger = this as? Yaml.Mapping ?: return false
+    if (trigger.entries.any { (key, _) -> key != "rolled" && key != "seen" }) return false
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return false
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items
+    return rolled.entries.map { it.first }.toSet() == setOf("rolls", "by", "when") && rolls == listOf(Yaml.Text("attack")) &&
+        rolled["by"] == Yaml.Text("foe") && rolled["when"] == Yaml.Text("hit")
+}
+
+// A foe's hit, and whether the one using it must see the foe.
+private val FOES_HIT: Reads<Boolean> = Keys.map {
+    required("rolled", ANYTHING)
+    optional("seen", Values.trueOrFalse) == true
+}
+
+// One part of what making a foe roll again costs: the Reaction, or a use of a pool.
+private class ReactionCost(val pool: Pool?)
+
+private val REACTION_COST: Reads<ReactionCost> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> Keys.map {
+            val pool = required("resource", POOL)
+            notPlayed("count")
+            pool?.let(::ReactionCost)?.takeIf { allPlayed }
+        }(value, at, found)
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            Values.oneOf(mapOf("reaction" to ReactionCost(null)), setOf("action", "bonusAction", "magic", "slot"))(value, at, found)
+    }
 }
 
 // Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
@@ -128,7 +181,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
         when (leaf) {
             is Leaf.Lasting -> leaf
             is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
-            Leaf.EndConcentration,
+            Leaf.EndConcentration, Leaf.Reroll,
             -> return null
         }
     }

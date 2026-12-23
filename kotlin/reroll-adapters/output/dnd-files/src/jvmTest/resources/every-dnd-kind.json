@@ -3356,6 +3356,33 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "feature",
+                            "feature": "test:feature/second-chance"
+                        },
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6746,6 +6773,54 @@
                                         "is": "cast",
                                         "spell": "srd52:spell/hellish-rebuke",
                                         "slot": 1
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-50",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "hit",
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "player",
+                                        "critical": false,
+                                        "edge": "Disadvantage",
+                                        "withoutModifier": false
+                                    },
+                                    "total": 14,
+                                    "armorClass": 12
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 2
+                                    },
+                                    {
+                                        "is": "feature",
+                                        "feature": "test:feature/second-chance"
                                     }
                                 ]
                             }

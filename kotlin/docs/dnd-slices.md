@@ -12026,6 +12026,54 @@ creature caught in an area strikes back right after its own damage, before the n
   strikes back, and the targets left out of order were killed by new tests.
 - **Parity.** No seed moved.
 
+## #310 D31a2: making a foe roll again (Second Chance)
+
+From #310's design (§3 D31a2, Q9, Q10). Rules: a Reaction takes place immediately after its trigger
+(`sources/srd52/text/01-playing-the-game.txt`). Second Chance is books-only (`xanathars-guide:feature/feat-second-chance`):
+when a creature its bearer can see hits it with an attack roll, the bearer's Reaction makes that creature roll again,
+once until a rest or rolling Initiative. Common practice: a flat roll again (no Advantage or Disadvantage added), the
+new roll standing even if better for the attacker, a crit rolled again included
+([Black Citadel](https://blackcitadelrpg.com/second-chance-feat-5e/),
+[Sage Gamers](https://sagegamers.com/5e-second-chance-feat/),
+[Assorted Meeples](https://assortedmeeples.com/5e-second-chance-racial-feat-guide)).
+
+- **Before.** A feature activation on a Reaction or on a foe's roll was told (`trigger`, `cost.0`, `resolution`), and
+  the `reroll` effect kind was told.
+- **Data.** `ActivationFile` reads an activation whose trigger is `rolled {rolls: [attack], by: foe, when: hit}` (with
+  `seen` or not, nothing else), costing `[reaction, {resource: <pool>}]` and resolving to `[{kind: reroll}]`, as
+  `UsedFeature.RollsAgain(pool, seen)`; `FeatureFile` makes it `Passive.RollAgain(spends, seen)`. Any other cost is
+  told at `cost` (or at its own part), any other resolution at `resolution`; `reroll` with `advantage` or `straight`
+  true, or `tempHp`, is told at that key.
+- **Rule as built.** `attackRolled`'s hit offers, after any Shield (`wardFor`), `rollAgainFor`: a foe's hit, not a
+  Critical Hit, the Reaction unspent, not Incapacitated, a use of the pool left, the attacker seen where `seen`. The
+  player is asked with D31a's hit prompt, the options in that order; anyone else takes the first offered at once
+  (`React` inline, so a companion knowing Shield wards first). `React` spends the Reaction and one use, then the
+  attacker rolls again at the same target with the same action, slot, leap and damage type (`rolledAgain`); the
+  second hit is not offered again (the Reaction is spent).
+- **Seam.** `Reaction.Feature(feature)`, key `feature:<id>`.
+- **Policy.** As D31a: `decidePolicy` takes the first offered, `isTactical` true.
+- **Saves.** `FrameRecords`' reaction `feature {feature}`. `EveryFrame` gains a `React` of it, `EveryResume` a
+  `ReactionOffer` holding Shield and it; `every-dnd-kind.json` +75 lines, additions only. **Needs owner approval** (a
+  new record shape since Q2, though it follows `cast`'s).
+- **View (additions only).** `AskedWords`: "Use <feature>: <attacker> rolls again" (approved), beside Shield's and
+  "Take the hit".
+- **Deviations** (each weaker than print, `shortcut:` in `rollAgainFor`). Not offered on a Critical Hit (the design's
+  "ask only when it can matter"; print allows it); not on a roll that spent something (an Advantage used up, a
+  hiding given away), which rolled again would lose; not on an Opportunity Attack, whose hit frame does not carry
+  the opportunity's fields. The pool recharges only as its data says (rests); rolling Initiative does not refill it.
+- **Owed.** A feature reaction to damage (`Trigger.Damaged`) is refused if ever offered (none reads so). Flash of
+  Genius is D31e's.
+- **Tests.** `RollAgainTest` (17: asked; offered after Shield; spends and rolls again; a 4 the second time deals
+  nothing; a crit, no use left, unseen, a spent roll, an Opportunity Attack, an ally's hit, Reaction spent,
+  Incapacitated each not offered; a hidden goblin's hit; a trigger with no `seen`; a companion at once, warding first when
+  it knows Shield; the policy and the tactics), `FeatureRollAgainTest` (10), `ReactionChoicesTest` (+1), `EveryKindSampledTest`, `EveryKindSavedTest`,
+  `DndSavedAsJsonTest`.
+- **Mutation** (`m6`): 30 mutants, each run alone after a control. Round 1 killed 25. One survivor is equivalent (the
+  attacker rolling again at the reactor rather than the hit's target: only the target is ever offered). The other four
+  (the spent roll not passed from the hit, a companion taking the last offered, a cost with no Reaction, a trigger on
+  a foe's other roll) were killed in round 2 by new tests.
+- **Parity.** No seed moved (nothing shipped has the feature).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

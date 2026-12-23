@@ -104,6 +104,14 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * When a foe's attack roll hits it, it may make the foe roll again with its Reaction, spending a use of [spends],
+     * where [seen] only a foe it can see, as Second Chance.
+     */
+    data class RollAgain(val spends: Pool, val seen: Boolean) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
     data class AdvantageOnChecks(val skill: Skill) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING

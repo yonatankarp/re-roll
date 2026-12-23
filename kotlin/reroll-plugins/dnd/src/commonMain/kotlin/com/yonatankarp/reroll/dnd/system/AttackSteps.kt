@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // it, and a thrown weapon landing.
 
 /**
- * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
- * from it with its Reaction, when it misses after all: the player is asked whether to ([ReactionOffer]), anyone else
- * wards itself unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll.
+ * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target takes a Reaction
+ * to it: warding itself, when it misses after all, or making the attacker roll again ([rollAgainFor]). The player is
+ * asked whether to ([ReactionOffer]), anyone else takes the first unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll.
  */
 internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
     val rolled = state.attackRoll(
@@ -45,16 +45,19 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
                 frame.slot, frame.leapt, frame.type,
             )
             val target = state.actors.getValue(rolled.target)
-            val ward = target.wardFor(report.total, against.armorClass, outcome.critical, rulebook)
-                ?: return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            val reactions = listOfNotNull(
+                target.wardFor(report.total, against.armorClass, outcome.critical, rulebook),
+                target.rollAgainFor(attacker, outcome.critical, rolled.spent.isNotEmpty() || frame.opportunity, state, rulebook),
+            )
+            if (reactions.isEmpty()) return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            val trigger = Trigger.Hit(hit, report.total, against.armorClass)
             if (target.id != ActorId.PLAYER) {
-                return SystemResult(
-                    events = spent + target.wardCast(ward, rulebook).map { Occurrence.Own(it) },
-                    next = missFollowUps(attacker, hit, rulebook),
-                )
+                // Anyone but the player takes the first at once: a ward, which turns the hit, before a roll again.
+                val taken = reacted(DndFrame.React(target.id, reactions.first(), trigger), state, rulebook, dice)
+                return SystemResult(events = spent + taken.events, next = taken.next)
             }
-            // Asked whether to ward itself, nothing of the Reaction is spent yet.
-            val offer = ReactionOffer(target.id, Trigger.Hit(hit, report.total, against.armorClass), listOf(ward))
+            // Asked whether to take one, nothing of the Reaction is spent yet.
+            val offer = ReactionOffer(target.id, trigger, reactions)
             val asked = Decision(
                 "dnd5.5e:reaction:${target.id.value}:hit",
                 target.id,
@@ -116,7 +119,8 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
     missFollowUps(attacker, hit.action, hit.target, hit.slot, hit.type, rulebook)
 
 /**
- * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a spell
+ * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a
+ * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell
  * cast at the creature that dealt the damage strikes back at it ([struckBack]). The Reaction is spent only now.
  */
 internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
@@ -125,9 +129,11 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
             events = state.actors.getValue(frame.reactor).wardCast(reaction, rulebook).map { Occurrence.Own(it) },
             next = missFollowUps(state.actors.getValue(trigger.hit.attacker), trigger.hit, rulebook),
         )
+        is Reaction.Feature -> state.rolledAgain(state.actors.getValue(frame.reactor), reaction, trigger.hit)
     }
     is Trigger.Damaged -> when (val reaction = frame.reaction) {
         is Reaction.Cast -> state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice)
+        is Reaction.Feature -> error("No feature strikes back at damage yet: ${reaction.feature}")
     }
 }
 

@@ -69,4 +69,10 @@ sealed interface Reaction {
         override val key: String get() = "cast:$spell"
         override val label: String get() = "Cast $spell (level ${slot.value} slot)"
     }
+
+    /** Using [feature], as Second Chance's making a foe roll again. */
+    data class Feature(val feature: com.yonatankarp.reroll.dnd.feature.Feature.Id) : Reaction {
+        override val key: String get() = "feature:$feature"
+        override val label: String get() = "Use $feature"
+    }
 }

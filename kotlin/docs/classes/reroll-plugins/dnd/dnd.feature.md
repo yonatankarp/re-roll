@@ -257,6 +257,12 @@ classDiagram
         +summary: PassiveSummary
         +type: DamageType
     }
+    class `Passive.RollAgain` {
+        <<data>>
+        +seen: Boolean
+        +spends: Pool
+        +summary: PassiveSummary
+    }
     class `Passive.SavageAttacker` {
         <<data object>>
         +summary: PassiveSummary
@@ -356,6 +362,7 @@ classDiagram
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
+    `Passive` <|.. `Passive.RollAgain`
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.SlotHealing`
     `Passive` <|.. `Passive.SlotRecovery`
@@ -404,6 +411,8 @@ classDiagram
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary
+    `Passive.RollAgain` --> `PassiveSummary` : summary
+    `Passive.RollAgain` --> `Pool` : spends
     `Passive.SavageAttacker` --> `PassiveSummary` : summary
     `Passive.SlotHealing` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `PassiveSummary` : summary
