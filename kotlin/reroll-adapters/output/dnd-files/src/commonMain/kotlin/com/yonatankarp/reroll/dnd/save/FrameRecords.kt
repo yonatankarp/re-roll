@@ -117,6 +117,11 @@ internal class FrameRecords(
         )
         is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
         is DndFrame.OfferReaction -> kinded("offerReaction", "trigger" to trigger(frame.trigger))
+        is DndFrame.SavesAgainst -> kinded(
+            "savesAgainst", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
+            "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
+        )
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -255,6 +260,12 @@ internal class FrameRecords(
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
+        "savesAgainst" to { fields ->
+            DndFrame.SavesAgainst(
+                fields.actor("caster"), fields.value("spell", ::spellId), fields.map("rolled", { named(DamageType.entries, it) }, Item.whole),
+                fields.list("targets", Item.value(::storedActorId)), fields.list("released", Item.record { it.nested() }),
+            )
+        },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -293,6 +304,11 @@ internal class FrameRecords(
     fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop(item) })
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
+
+    /** A step held inside another, under its own name. */
+    private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
+
+    private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)
 
     /** What sets off a Reaction, under its own name. */
     fun trigger(trigger: Trigger): Stored.Record = when (trigger) {

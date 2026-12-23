@@ -512,6 +512,13 @@ classDiagram
         +type: DamageType?
         +withoutModifier: Boolean
     }
+    class `DndFrame.SavesAgainst` {
+        +caster: ActorId
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +spell: Spell.Id
+        +targets: List#lt;ActorId#gt;
+    }
     class `DndFrame.Sell` {
         <<data>>
         +item: ContentId
@@ -1655,6 +1662,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
+    `DndFrame` <|.. `DndFrame.SavesAgainst`
     `DndFrame` <|.. `DndFrame.Sell`
     `DndFrame` <|.. `DndFrame.ShopStep`
     `DndFrame` <|.. `DndFrame.ShortRestStep`
@@ -1827,6 +1835,7 @@ classDiagram
     `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
+    `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice

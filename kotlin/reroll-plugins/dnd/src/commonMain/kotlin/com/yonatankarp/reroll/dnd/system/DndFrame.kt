@@ -145,6 +145,29 @@ sealed interface DndFrame : SystemFrame {
     /** [reactor] lets what [trigger] tells of pass, keeping its Reaction. */
     data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
 
+    /**
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
+     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     */
+    class SavesAgainst(
+        val caster: ActorId,
+        val spell: Spell.Id,
+        rolled: Map<DamageType, Int>,
+        targets: List<ActorId>,
+        released: List<DndFrame>,
+    ) : DndFrame {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val targets: List<ActorId> = targets.toList()
+        val released: List<DndFrame> = released.toList()
+
+        override fun equals(other: Any?): Boolean = other is SavesAgainst && other.caster == caster && other.spell == spell &&
+            other.rolled == rolled && other.targets == targets && other.released == released
+
+        override fun hashCode(): Int = listOf(caster, spell, rolled, targets, released).hashCode()
+
+        override fun toString(): String = "SavesAgainst(caster=$caster, spell=$spell, rolled=$rolled, targets=$targets, released=$released)"
+    }
+
     /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
     data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
 

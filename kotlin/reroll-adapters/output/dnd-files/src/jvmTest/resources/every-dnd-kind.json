@@ -3330,6 +3330,32 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:savesAgainst",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "rolled": {
+                            "Fire": 7,
+                            "Thunder": 2
+                        },
+                        "targets": [
+                            "rearguard:goblin-warrior-1",
+                            "ally"
+                        ],
+                        "released": [
+                            {
+                                "is": "fleeFrom",
+                                "actor": "rearguard:goblin-warrior-1",
+                                "from": "player"
+                            },
+                            {
+                                "is": "checkCombatEnd"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",

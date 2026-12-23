@@ -181,6 +181,12 @@ private val STRIKING_BACK: List<DndFrame> = listOf(
     DndFrame.LetPass(THE_ROGUE, Trigger.Damaged(THE_ROGUE, PLAYER, 3)),
 )
 
+/** The saves left after a target struck back, holding two damage types and a step released before them, since D31c2. */
+private val SAVES_LEFT: DndFrame = DndFrame.SavesAgainst(
+    PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7, DamageType.Thunder to 2), listOf(THE_GOBLIN, THE_ROGUE),
+    listOf(DndFrame.FleeFrom(THE_GOBLIN, PLAYER), DndFrame.CheckCombatEnd),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -196,6 +202,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REACTING + STRIKING_BACK
+        REACTING + STRIKING_BACK + SAVES_LEFT
 
 

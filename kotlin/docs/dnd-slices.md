@@ -11994,6 +11994,38 @@ creature triggers it, a save effect's included, not a miss; the target must be s
   mastery, letting it pass doing nothing at all) were killed in round 2 by new tests.
 - **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
 
+## #310 D31c2: striking back after a save spell's damage
+
+From #310's design (§3 D31c2, R1, R3). Rules as D31c1: the Reaction comes immediately after its trigger, so a
+creature caught in an area strikes back right after its own damage, before the next creature saves.
+
+- **Before.** A save spell's targets saved in one loop (the area's in the state the one before left, a single-target
+  spell's all in the state the cast began in, R3), every follow-up after the last.
+- **Rule as built.** `savedInTurn(caster, spell, rolled, targets, …, updated, released)`: the damage rolled once, each
+  target saves in turn; after each, `strikeBackOffer(target, caster, damage)`. With none, everything is one step as
+  before (same events, same dice order). With one, the step stops there: next is the offer, then
+  `SavesAgainst(caster, spell, rolled, targets left, released)`, which goes on in the state the Reaction left; what
+  the failures released (a flight) comes after the last target. Both `Casting` loops use it.
+- **Saves.** `savesAgainst {caster, spell, rolled {<type>: n}, targets[], released[]}`, each released step a record
+  of its own fields plus `is: <kind>`. `EveryFrame` gains one (two damage types, a flight and `checkCombatEnd`
+  released); additions only. **Needs owner approval** (a new record shape since Q2).
+- **Deviations.** Once a target has struck back, the targets after it save in the state the Reaction left. R3: a
+  single-target spell's several targets now each save in the state the one before left, as an area's do; no spell
+  gives such a spell several targets yet (the mutant that kept the old path survived the whole module), so no seed
+  moves.
+- **Owed.** Monsters have no save actions in the engine yet (their actions are attacks), so §3's "monster save
+  actions" has nothing to convert. The feature save loop (`FeatureUse`, a breath-like feature's save) is not cut.
+- **Tests.** `SavesStruckBackTest` (9: the cut and what is left; a flight released before the cut carried in it; the
+  flights after the offer when the last target strikes back; the targets left in order; the last target leaving no
+  saves after it; the rival's rebuke right after its own push and before the goblin saves, in the dice order, with
+  the goblin's half cover; no one to strike back is one step; the frame left saves in the state it is run in; what
+  was released comes last). The Thunderwave and Dissonant Whispers tests are unchanged.
+- **Mutation** (`m1`, `m2`, `m4`, `m5`): 28 mutants, each run alone after a control. One did not compile and was
+  written again (killed). Round 1 killed 23. Of the survivors, a single-target spell's own starting state survived
+  the whole `dnd` module and was removed (R3 above); the released steps lost at the cut, lost when the last target
+  strikes back, and the targets left out of order were killed by new tests.
+- **Parity.** No seed moved.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
