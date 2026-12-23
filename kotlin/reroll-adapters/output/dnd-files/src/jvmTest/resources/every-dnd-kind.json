@@ -3236,6 +3236,21 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "kept": 14,
+                        "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6550,6 +6565,35 @@
                                     "x": 3,
                                     "y": 6
                                 }
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-48",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "wielded",
+                                    "weapon": "srd52:item/dagger"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "kept": 14,
+                                "added": 3
                             }
                         }
                     }

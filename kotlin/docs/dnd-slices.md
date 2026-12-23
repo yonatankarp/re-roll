@@ -11794,6 +11794,51 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #359 Heroic Inspiration rerolls one die
+
+The Heroic Inspiration reroll rolled the whole attack again, both d20s under Advantage and the added dice (Bless's d4)
+too. That plays stronger than printed. It builds on slice A's reroll (#331/#334), which keeps an Opportunity Attack and
+its square through the reroll.
+
+- **Rule (sources/srd52).** `08-rules-glossary.txt:1113-1115`: Heroic Inspiration rerolls "any die", and the new roll
+  stands. `01-playing-the-game.txt:537-545` ("Interactions with Rerolls"): under Advantage or Disadvantage only one die
+  is rerolled, and you choose which. `01-playing-the-game.txt:517-522`, glossary `192-196` and `924-928`: the higher
+  d20 counts under Advantage, the lower under Disadvantage.
+- **Which die (no new question).** The lower d20 is rerolled and the higher one kept, under either edge. With dice
+  lo <= hi and a fresh x, Advantage gives max(x, hi) >= max(x, lo), and Disadvantage gives min(x, hi) >= min(x, lo).
+  So rerolling the lower die is never worse than rerolling the higher, and since everything an attack reads from its
+  d20 only gets better as the die goes up, no player would choose the other. The choice is equal to printed, not a
+  shortcut, and no `Next.Ask` is added. Only the player rerolls (`AttackSteps.kt` asks only `ActorId.PLAYER`); the
+  bot answers the existing reroll question, and companions never reroll. Common practice agrees: guides reroll the
+  low die under Disadvantage, and under Advantage the die that isn't counting is the low one
+  (https://www.rollfortwo.com/articles/heroic-inspiration-5e/,
+  https://www.dnddiceroller.com/blog/dnd-2024-heroic-inspiration/, https://5e24srd.com/playing-the-game/d20-tests.html).
+- **Added dice.** What the effects' dice added to the roll (Bless's d4 and the like) is kept, not rolled again: the
+  reroll is of the d20. Rerolling the d4 instead is printed too; always picking the d20 is a choice among printed
+  ones, so never stronger.
+- **Built.** `dice/D20Roll.kt`: `D20Rolled` (the face that counts, and the higher of two dice), `d20Rolled`, and
+  `d20Again(edge, kept)`, one fresh d20 combined with the kept one by the edge. `D20Test` keeps `kept` and `added`;
+  `rollD20Test(..., again)` rerolls one die and adds what was added. `AttackRolled.held`, `MissedAttack` and
+  `DndFrame.Reroll` carry `kept: D20Face?` (null on a plain roll) and `added: Int` (0 when nothing was added). The
+  reroll is now rolled in the `Reroll` step itself, after the spent inspiration, and asks nothing more. Draw order is
+  unchanged on every roll that is not such a reroll.
+- **Saves (approved shape, 2026-12-23).** `missedAttack` (ResumeRecords) and `reroll` (FrameRecords) write `kept` when
+  set and `added` when not 0; absent means none. `every-dnd-kind.json` gains one `missedAttack` and one `reroll`
+  sample with both (additions only); the first golden is byte-identical.
+- **Tests.** `InspirationRerollOneDieTest` (11: the kept higher die under each edge, one d20 rerolled under Advantage
+  and under Disadvantage with the kept die counting or not, a plain roll unchanged, a blessed miss keeping its d4 and
+  its reroll rolling no d4, the answer carrying both to the reroll, no second question), `D20AgainTest` (4: every pair and fresh face under each edge equal to
+  the best one-die reroll, never better, exactly one die drawn; a kept die unused with no edge), `D20TestRollTest` (6 new), `InspirationRerollTest`
+  (the reroll now rolls in its step).
+- **Seeds moved (SmartPlayParityTest), traced.** Lost: story 117, 191; normal 117, 191; hard 20, 117, 191. Each is a run
+  whose player rerolled a miss rolled with an edge (kept die 12 at seed 117, 3 at 191, 8 at
+  hard 20); the reroll now draws one d20, not two, so the dice after it differ. No seed that still plays alike
+  rerolled under an edge, and no shipped run rerolled a roll with added dice. Re-pinned: story 125 to 123, normal 124
+  to 122, hard 126 to 123. `DndBlackBoxPartsTest` pins the same.
+- **Mutation** (`<scratchpad>/s359-impl/`): 29 mutants and a control, all killed, the control surviving both runs.
+  First run: 26 killed, one failed to build (rewritten as a kept die dropped before the reroll, then killed), and two
+  survived until tests were added for them (a kept die used with no edge; the answer dropping the kept die).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

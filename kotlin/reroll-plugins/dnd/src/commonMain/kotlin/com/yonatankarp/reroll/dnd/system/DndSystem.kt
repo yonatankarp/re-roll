@@ -138,7 +138,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.Stay -> SystemResult()
         is DndFrame.ThrowWeapon -> weaponThrown(frame, state)
         is DndFrame.AttackRoll -> attackRolled(state, frame, rulebook, dice)
-        is DndFrame.Reroll -> rerolled(frame)
+        is DndFrame.Reroll -> rerolled(frame, state, rulebook, dice)
         is DndFrame.KeepTheMiss -> missKept(frame, state)
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
