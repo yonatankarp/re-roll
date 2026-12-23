@@ -51,7 +51,8 @@ internal fun Actor.smashes(state: DndState, rulebook: Rulebook): List<TurnChoice
  * less for each level of Exhaustion, against the object's Armor Class with its cover added. A natural 1 misses, and a
  * d20 the attacker lands Critical Hits on hits as one, every damage die rolled twice. The damage, with what effects add
  * to a weapon's first damage, is taken type by type through the object's defences; all of it is lost when it comes to
- * less than the object's damage threshold. At 0 Hit Points the object is destroyed, and the squares it filled open.
+ * less than the object's damage threshold. At 0 Hit Points the object is destroyed, the squares it filled open, and
+ * its burst goes off where everyone then stands ([burstOf]).
  * Making the roll spends each effect on the attacker's next attack and gives it away if it hid.
  */
 // shortcut: an attack on an object sets off none of the attacker's riders (Heroic Inspiration, reactions, masteries,
@@ -82,7 +83,9 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
                 )
         }
     }
-    return (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
+    val done = (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
+    val destroyed = struck.any { it is DndEvent.ObjectDestroyed }
+    return if (destroyed) done + afterOwn(done).burstOf(thing.of, rulebook, dice) else done
 }
 
 /** The square of [thing] an attack aims at, and the cover the object has there. */

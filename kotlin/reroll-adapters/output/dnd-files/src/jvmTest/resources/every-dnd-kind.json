@@ -1002,7 +1002,15 @@
                                             "Thunder"
                                         ],
                                         "threshold": 5,
-                                        "fills": true
+                                        "fills": true,
+                                        "burst": {
+                                            "radius": 10,
+                                            "save": "Dexterity",
+                                            "dc": 15,
+                                            "damage": "4d6",
+                                            "type": "Lightning",
+                                            "half": true
+                                        }
                                     },
                                     {
                                         "id": "crate",
@@ -8016,7 +8024,15 @@
                                 "Thunder"
                             ],
                             "threshold": 5,
-                            "fills": true
+                            "fills": true,
+                            "burst": {
+                                "radius": 10,
+                                "save": "Dexterity",
+                                "dc": 15,
+                                "damage": "4d6",
+                                "type": "Lightning",
+                                "half": true
+                            }
                         },
                         {
                             "id": "crate",

@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 private const val BRIGHT = "bright"
 private val LIGHTS = listOf(BRIGHT, "dim", "dark").associateWith { it }
 
-internal val battlemap: Reads<MapRead> = Keys.map {
+internal val battlemap: Reads<Battlemap> = Keys.map {
     val image = required("image", Values.words)
     val width = required("imageWidth", Values.whole(least = 1))
     val height = required("imageHeight", Values.whole(least = 1))
@@ -34,8 +34,7 @@ internal val battlemap: Reads<MapRead> = Keys.map {
     optional("light", Values.oneOf(LIGHTS))?.takeIf { it != BRIGHT }?.let { refuseAt("light", it) }
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
-    val written = optional("objects", Values.list(mapObject)).orEmpty()
-    val objects = written.filterIsInstance<ObjectRead.Kept>().map { it.thing }
+    val objects = optional("objects", Values.list(mapObject)).orEmpty()
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&
         codes != null && party != null && monsters != null
     ) {
@@ -54,9 +53,7 @@ internal val battlemap: Reads<MapRead> = Keys.map {
         if (pastTheEdge) refuseWhole(Problem.InvalidInput)
         marked.findings.filterNot { it is MapRows.Finding.UnknownCode }.forEach { refuseWhole(Problem.InvalidInput) }
         ofTheWhole.forEach { refuse(it) }
-        battlemap.takeIf { marked.findings.isEmpty() && !pastTheEdge }?.let { map ->
-            MapRead(map, written.filterIsInstance<ObjectRead.LeftOut>().map { it.id }.toSet())
-        }
+        battlemap.takeIf { marked.findings.isEmpty() && !pastTheEdge }
     } else {
         null
     }
@@ -72,27 +69,12 @@ private val cropped: Reads<Picture.Crop> = Keys.map {
 }
 
 /**
- * A map as read: the [battlemap], and the objects written on it that are [leftOut] of the fight, as they would play
- * otherwise than written.
- */
-internal class MapRead(val battlemap: Battlemap, leftOut: Set<MapObject.Id>) {
-    val leftOut: Set<MapObject.Id> = leftOut.toSet()
-}
-
-// An object as read: on the map, or told and left off it.
-private sealed interface ObjectRead {
-    class Kept(val thing: MapObject) : ObjectRead
-
-    class LeftOut(val id: MapObject.Id) : ObjectRead
-}
-
-/**
  * An object on the map that can be broken: its `id`, the `name` the player would know it by (words, told, as the object
  * is called by its id), the squares it stands `at`, its Armor Class (`ac`) and Hit Points (`hp`), the damage types it is
- * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, and whether it `fills` its squares. One that
- * `bursts` when destroyed is told, and left off the map, until bursts play.
+ * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, whether it `fills` its squares, and what it
+ * `bursts` in when destroyed.
  */
-private val mapObject: Reads<ObjectRead> = Keys.map {
+private val mapObject: Reads<MapObject> = Keys.map {
     val id = required("id", Values.words)
     val name = optional("name", Values.words)
     // shortcut: a written name is told and the object called by its id, as the view cannot reach an encounter's content.
@@ -105,13 +87,32 @@ private val mapObject: Reads<ObjectRead> = Keys.map {
     val vulnerable = optional("vulnerable", damageTypes).orEmpty()
     val threshold = optional("threshold", Values.whole(least = 1))
     val fills = optional("fills", Values.trueOrFalse) ?: false
-    val bursts = has("bursts")
-    notPlayed("bursts")
+    val burst = optional("bursts", bursting)
     val named = name != null || !has("name")
-    when {
-        id == null || at == null || ac == null || hp == null || !named -> null
-        bursts -> ObjectRead.LeftOut(MapObject.Id(id))
-        else -> ObjectRead.Kept(MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills))
+    val burstWell = burst != null || !has("bursts")
+    if (id != null && at != null && ac != null && hp != null && named && burstWell) {
+        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills, burst)
+    } else {
+        null
+    }
+}
+
+/**
+ * What an object goes off in as it is destroyed: the `radius` in feet it reaches from the object's squares, the
+ * ability each creature caught `save`s with, against `dc`, the `damage` dice and their `type` taken on a failure, and
+ * whether a success takes `half` of it (none unless written).
+ */
+private val bursting: Reads<MapObject.Burst> = Keys.map {
+    val radius = required("radius", Values.whole(least = 1))
+    val save = required("save", Values.oneOf(Words.abilities))
+    val dc = required("dc", difficulty)
+    val damage = required("damage", DICE)
+    val type = required("type", Values.oneOf(Words.damageTypes))
+    val half = optional("half", Values.trueOrFalse) ?: false
+    if (radius != null && save != null && dc != null && damage != null && type != null) {
+        MapObject.Burst(radius, save, dc, damage, type, half)
+    } else {
+        null
     }
 }
 

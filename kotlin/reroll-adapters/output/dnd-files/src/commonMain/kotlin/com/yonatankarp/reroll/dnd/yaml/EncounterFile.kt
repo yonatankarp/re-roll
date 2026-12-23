@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -30,7 +31,7 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
         val id = required("id", Values.words)?.let(Encounter::Id)
         val map = optional("battlemap", battlemap)
         val lines = required("monsters", Values.list(line, atLeastOne = true))
-        val monsters = lines?.let { fieldedOf(it, map?.leftOut.orEmpty(), found) }
+        val monsters = lines?.let { fieldedOf(it, found) }
         val spoils = optional("loot", loot)
         notPlayedWhenTrue("lair")
         optional("sunlight", sunlight)
@@ -44,7 +45,7 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
 private class Written(
     val id: Encounter.Id,
     val monsters: List<DndEncounter.Fielded>,
-    val map: MapRead?,
+    val map: Battlemap?,
     val loot: DndEncounter.Loot?,
 )
 
@@ -90,19 +91,11 @@ private val line: Reads<Line> = { value, at, found ->
 
 /**
  * The lines fielded, once each whose break waits on more of a monster falling than is fielded, as some of it is on a
- * line left out, or on an object destroyed that is [leftOut] of the map, is itself told and left out, so it never fights
- * on past the point it would give up.
+ * line left out, is itself told and left out, so it never fights on past the point it would give up.
  */
-private fun fieldedOf(lines: List<Line>, leftOut: Set<MapObject.Id>, found: Found): List<DndEncounter.Fielded> {
+private fun fieldedOf(lines: List<Line>, found: Found): List<DndEncounter.Fielded> {
     var left = lines.filterIsInstance<Line.LeftOut>().map { it.monster }.toSet()
     var kept = lines.filterIsInstance<Line.Fielded>()
-    val onObjects = kept.filter { each ->
-        listOfNotNull(each.fielded.flees, each.fielded.surrenders).filterIsInstance<Break.Destroyed>()
-            .any { destroyed -> destroyed.objects.any { it in leftOut } }
-    }
-    onObjects.forEach { found.notPlayed += NotPlayedYet(it.at, "a break on an object left out") }
-    left = left + onObjects.map { it.fielded.monster }
-    kept = kept - onObjects.toSet()
     while (true) {
         val counts = kept.groupBy { it.fielded.monster }.mapValues { (_, each) -> each.sumOf { it.fielded.count } }
         val waiting = kept.filter { each ->
@@ -203,7 +196,7 @@ private val sunlight: Reads<Unit> = { value, at, found ->
 }
 
 private fun encounterOf(written: Written, found: Found): DndEncounter? =
-    when (val result = DndEncounter.of(written.id, written.monsters, written.map?.battlemap, written.loot)) {
+    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> null.also { found.flaws += result.findings.map(::flawOf) }
     }

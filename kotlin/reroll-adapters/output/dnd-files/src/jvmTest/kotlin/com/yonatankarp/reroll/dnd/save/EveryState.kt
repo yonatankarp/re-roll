@@ -28,6 +28,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
@@ -253,6 +254,7 @@ val THE_FIGHT = Combat(
 val A_BARRICADE = MapObject(
     MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
     setOf(DamageType.Thunder), 5, fills = true,
+    burst = MapObject.Burst(10, Ability.Dexterity, Dc.of(15), DiceExpression(4, Die.D6), DamageType.Lightning, half = true),
 )
 
 /** A crate on the rearguard's map, with nothing written of its defences. */

@@ -101,7 +101,7 @@ internal fun describeCaught(caught: List<ActorId>): String {
 private fun scoreOf(caster: Actor, caught: List<Actor>): Int = caught.sumOf { if (it.side == caster.side) OWN_SIDE else 1 }
 
 /** Everyone in the fight an area could catch, in the Initiative order: the living, with a square. */
-private fun DndState.everyoneIn(): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
+internal fun DndState.everyoneIn(): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
     .filter { !it.isDead && squareOf(it) != null }
 
 /** Whether [creature] stands within [sphere] aimed at [square]. */

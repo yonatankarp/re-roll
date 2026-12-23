@@ -85,6 +85,7 @@ classDiagram
         value Id(value: String)
         +ac: Int
         +at: Set#lt;Square#gt;
+        +burst: MapObject.Burst?
         +defences: DamageResponse
         +fills: Boolean
         +id: MapObject.Id
@@ -93,6 +94,15 @@ classDiagram
         +resists: Set#lt;DamageType#gt;
         +threshold: Int?
         +vulnerable: Set#lt;DamageType#gt;
+    }
+    class `MapObject.Burst` {
+        <<data>>
+        +damage: DiceExpression
+        +dc: Dc
+        +half: Boolean
+        +radius: Int
+        +save: Ability
+        +type: DamageType
     }
     class `Picture` {
         <<data>>
@@ -138,4 +148,5 @@ classDiagram
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
     `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
+    `MapObject` *-- `MapObject.Burst` : burst
 ```

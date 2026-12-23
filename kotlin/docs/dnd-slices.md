@@ -11905,6 +11905,33 @@ none). Common practice for when monsters target objects is in the report for the
   (a break's equality by count; an off-map object named by two breaks found once). Full check (`check --continue`):
   exit 0, 12069 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
 
+## #356 S3c: an object's burst as it is destroyed
+
+- **Content.** An object's `bursts`: `radius` (feet, 1 or more), `save` (an ability's word), `dc`, `damage` (dice),
+  `type` and `half` (a success takes half; none unless written). A burst written wrong refuses the object, and so the
+  map. Nothing leaves an object off the map now, so S3b's left-out objects, and the cascade from a break on one, are gone.
+- **State and saves (owner-approved shape).** `MapObject.burst` (`MapObject.Burst`). The `combat` and `combatStarted`
+  object records write `"burst"` when there is one: `{"radius","save","dc","damage","type","half"}`. The every-kind
+  barricade has one, so `every-dnd-kind.json` gains it twice; the first golden is unchanged.
+- **Played.** As the smash destroys the object (after its squares open), the damage is rolled once, then each living
+  creature with a square, in the Initiative order, within the radius of a square of the object and not behind Total
+  Cover from it, saves (`rollSave`, with the cover from the object's square where it has least, the nearest of equals),
+  each where those before it were left; a failure takes it all, a success half or none, through `dealt`. The attacker is
+  caught like anyone. The fight's end check after the smash then sees whoever the burst dropped. No new event or frame.
+- **Shortcuts.** A burst damages creatures only, never the other objects it reaches, so it sets off no other burst
+  (weaker).
+- **Tests.** `ObjectBurstTest` (the attacker and a goblin at 10 feet caught and one at 15 not, the damage rolled once,
+  all on a failure and half on a success, none on a success without half, a wall between, half cover added to the save,
+  the last goblin dropped ends the fight, no burst rolls nothing), `MapObjectReadTest` (a burst read, half unless
+  written, a radius of 0 and a missing save told), `ObjectBreakReadTest` (a break on a bursting object fielded), the
+  every-kind golden.
+- **Checks.** Mutation: 24 mutants and a control (clean); 21 killed, 4 of them after a test added for each survivor
+  (a hit that leaves the object standing, the origin of least cover, a burst's equality and its least radius). 3 left
+  are equivalent: dealing a creature its damage changes only that creature, so carrying the state from one creature to
+  the next changes nothing; the burst's origins are the object's own squares, so its opened walls change no cover from
+  them; and a burst written wrong is a flaw that refuses the file, so keeping the object changes nothing played.
+  Full check (`check --continue`): exit 0, 12081 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

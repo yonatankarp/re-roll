@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
@@ -87,6 +88,26 @@ private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
     "vulnerable" to texts(vulnerable.map { it.name }),
     "threshold" to threshold?.stored,
     "fills" to fills.stored,
+    "burst" to burst?.stored,
+)
+
+private val MapObject.Burst.stored: Stored.Record
+    get() = fieldsOf(
+        "radius" to radius.stored,
+        "save" to save.name.stored,
+        "dc" to dc.value.stored,
+        "damage" to damage.stored,
+        "type" to type.name.stored,
+        "half" to half.stored,
+    )
+
+private fun Fields.burst(): MapObject.Burst = MapObject.Burst(
+    whole("radius"),
+    value("save", ::ability),
+    dc("dc"),
+    value("damage", DiceExpression::parse),
+    value("type") { named(DamageType.entries, it) },
+    truth("half"),
 )
 
 internal fun Fields.mapObject(): MapObject = MapObject(
@@ -99,6 +120,7 @@ internal fun Fields.mapObject(): MapObject = MapObject(
     damageTypes("vulnerable"),
     wholeOrNull("threshold"),
     truth("fills"),
+    recordOrNull("burst") { it.burst() },
 )
 
 internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))

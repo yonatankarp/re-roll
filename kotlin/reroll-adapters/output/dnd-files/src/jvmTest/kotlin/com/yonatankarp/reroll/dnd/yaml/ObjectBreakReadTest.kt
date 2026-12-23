@@ -110,37 +110,15 @@ class ObjectBreakReadTest {
     }
 
     @Test
-    fun `a line breaking on an object that bursts is told and left out, and so is a line breaking on its fall`() {
+    fun `a line breaking on an object that bursts is fielded with its break`() {
         // Given
-        val expected = listOf(
-            "encounters.yaml 0.battlemap.objects.0.bursts: bursts",
-            "encounters.yaml 0.monsters.0: a break on an object left out",
-            "encounters.yaml 0.monsters.1: a break on a monster left out",
-        ) to listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 1))
-
-        // When
-        val read = onTheMap(
-            "{ $BOSS, surrenders: { destroyed: [line-north, line-east], count: 2 } }, " +
-                "{ monster: 'srd52:monster/bugbear-warrior', flees: { falls: 'srd52:monster/goblin-boss' } }, { $WARRIOR }",
-            objects = "[{ id: line-north, at: [[1, 2]], ac: 14, hp: 40, bursts: { radius: 10 } }, " +
-                "{ id: line-east, at: [[2, 1]], ac: 14, hp: 40 }]",
-        )
-        val actual = read.toldNotPlayed() to read.parts().encounters.map { it.fielded }.single()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a line breaking only on objects that stay on the map is fielded beside an object that bursts`() {
-        // Given
-        val expected = listOf(DndEncounter.Fielded(GOBLIN_BOSS, 1, surrenders = Break.Destroyed(theLines("line-east"))))
+        val expected = listOf(DndEncounter.Fielded(GOBLIN_BOSS, 1, surrenders = Break.Destroyed(theLines("line-north"))))
 
         // When
         val actual = onTheMap(
-            "{ $BOSS, surrenders: { destroyed: line-east } }",
-            objects = "[{ id: line-north, at: [[1, 2]], ac: 14, hp: 40, bursts: { radius: 10 } }, " +
-                "{ id: line-east, at: [[2, 1]], ac: 14, hp: 40 }]",
+            "{ $BOSS, surrenders: { destroyed: line-north } }",
+            objects = "[{ id: line-north, at: [[1, 2]], ac: 14, hp: 40, " +
+                "bursts: { radius: 10, save: dex, dc: 15, damage: 4d6, type: lightning, half: true } }]",
         ).parts().encounters.map { it.fielded }.single()
 
         // Then
