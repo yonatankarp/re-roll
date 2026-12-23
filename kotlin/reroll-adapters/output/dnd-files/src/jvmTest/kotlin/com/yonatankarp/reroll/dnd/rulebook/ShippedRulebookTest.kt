@@ -202,9 +202,9 @@ class ShippedRulebookTest {
     }
 
     @Test
-    fun `a stat block with an attack left out is in the rulebook with its claw at its place`() {
-        // Given
-        val expected = listOf(KnownAction.Id.Printed(0))
+    fun `a stat block with an action left out is in the rulebook with its claw and its spell attack at their places`() {
+        // Given: the green hag's Claw and Ray of Sickness, around its Invisibility, which is left out
+        val expected = listOf(KnownAction.Id.Printed(0), KnownAction.Id.Printed(2))
 
         // When
         val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/green-hag")))?.stats()?.actions?.map { it.id }

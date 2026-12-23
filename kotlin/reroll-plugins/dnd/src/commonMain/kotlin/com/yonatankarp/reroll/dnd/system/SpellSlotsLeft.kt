@@ -12,20 +12,32 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 /**
  * Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell, and for a spell,
  * whether it can cast one at all ([canCast]) with an action that may be the Magic action ([onSurgedAction]); a use left
- * of a stat block's action of limited use ([hasUseOf]).
+ * of a stat block's action of limited use ([hasUseOf]). A stat block's spell attack casts a spell, so nothing barred
+ * from spells makes it ([barredFrom]).
  */
 internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean = when (action.cost) {
     KnownAction.Cost.Action -> spellOf(action.id)?.let(::canCastWithAction) ?: true
     KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCastWithAction) ?: false
     KnownAction.Cost.ActionAndUse -> hasUseOf(action.id, rulebook)
-}
+} && !barredFrom(action.id, rulebook)
+
+// shortcut: every `type: spell` attack counts as a cast, so an older stat block's spell attack that no Spellcasting casts
+// (one its Multiattack makes, which common practice reads as no spell) is barred and makes no Opportunity Attack too,
+// weaker than printed; upgrade when the data marks which spell attacks a Spellcasting casts.
+/** Whether [action] is [this] creature's stat block's spell attack, which casts a spell, as its Spellcasting does. */
+internal fun Actor.castsAPrintedSpell(action: KnownAction.Id, rulebook: Rulebook): Boolean =
+    action is KnownAction.Id.Printed && build == null && statBlock(rulebook).action(action.index)?.spell == true
+
+/** Whether [action] is a stat block's spell attack ([castsAPrintedSpell]) while an effect bars [this] creature from spells. */
+internal fun Actor.barredFrom(action: KnownAction.Id, rulebook: Rulebook): Boolean =
+    barredFromSpells && castsAPrintedSpell(action, rulebook)
 
 /**
  * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and no slot
  * spent yet this turn, as only one spell slot is spent a turn. Nothing is cast while an effect bars it from spells, as
  * Rage does.
  */
-internal fun Actor.canCast(spell: Spell): Boolean = effects.none { it.modifier == Modifier.NoSpells } &&
+internal fun Actor.canCast(spell: Spell): Boolean = !barredFromSpells &&
     (spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn))
 
 // Whether [this] creature can cast [spell] with its action: [canCast], with an action that may be the Magic action.
@@ -90,3 +102,5 @@ private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()
+
+private val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }

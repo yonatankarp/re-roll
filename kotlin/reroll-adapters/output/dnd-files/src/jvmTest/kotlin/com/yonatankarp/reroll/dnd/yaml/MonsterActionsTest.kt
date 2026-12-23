@@ -40,7 +40,7 @@ class MonsterActionsTest {
     @Test
     fun `an attack left out after one that plays is told and the first still plays`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.attack.type", "spell")) to listOf(KnownAction.Id.Printed(0))
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.attack.ability", "ability")) to listOf(KnownAction.Id.Printed(0))
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${anAttack("Fire Bolt", FIRE_BOLT)}]")
@@ -71,7 +71,7 @@ class MonsterActionsTest {
         // Given
         val expected = listOf(
             NotPlayedYet("actions.1.activation.resolution", "save"),
-            NotPlayedYet("actions.2.activation.resolution.attack.type", "spell"),
+            NotPlayedYet("actions.2.activation.resolution.attack.ability", "ability"),
             NotPlayedYet("actions.3.activation.resolution", "save"),
         ) to listOf(KnownAction.Id.Printed(0), KnownAction.Id.Printed(4))
 
@@ -97,12 +97,10 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `a spell attack is told by its type`() {
+    fun `a spell attack worked out from an ability is told by it`() {
         // Given
-        val spell = clawResolvedBy(
-            "{ kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
-        )
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.type", "spell"), NotPlayedYet("", "monster"))
+        val spell = clawResolvedBy("{ kind: attack, attack: { type: spell, ability: int }, damage: [{ amount: { dice: 1d10 }, type: fire }] }")
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.attack.ability", "ability"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Fire Bolt", spell)}]").notPlayed
@@ -289,7 +287,7 @@ class MonsterActionsTest {
     fun `a rider on an attack left out for another piece leaves it out`() {
         // Given
         val both = clawResolvedBy(
-            "{ kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: bludgeoning }], " +
+            "{ kind: attack, attack: { type: spell, ability: int }, damage: [{ amount: { dice: 1d6 }, type: bludgeoning }], " +
                 "onHit: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }], " +
                 "onHitOncePerTurn: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
         )
@@ -384,7 +382,6 @@ private val TRIP = clawResolvedBy(
     TRIP_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
 )
 
-// A spell attack that costs the action, +4 to hit for 1d10 Fire damage, which the rules do not play yet.
-private val FIRE_BOLT = clawResolvedBy(
-    "{ kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
-)
+// A spell attack that costs the action, its bonus worked out from Intelligence, for 1d10 Fire damage, which the rules
+// do not play yet.
+private val FIRE_BOLT = clawResolvedBy("{ kind: attack, attack: { type: spell, ability: int }, damage: [{ amount: { dice: 1d10 }, type: fire }] }")

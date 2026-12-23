@@ -178,7 +178,7 @@ class AskedBetweenFightsTest {
     @Test
     fun `a miss with heroic inspiration to spend offers a reroll or keeping the miss`() {
         // Given
-        val (playing, _) = atThePlayersFirstTurn(aRunAs(SRD_FIGHTER).withHollis(heroicInspiration = true), ROADSIDE_FIGHT, "replay-2")
+        val (playing, _) = atThePlayersFirstTurn(aRunAs(SRD_FIGHTER).withHollis(heroicInspiration = true), ROADSIDE_FIGHT, "replay-1")
         val missed = playing.until { it.id.startsWith("dnd5.5e:inspiration") }
         val expected = listOf("reroll" to "Reroll with Heroic Inspiration", "decline" to "Keep the miss")
 
