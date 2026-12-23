@@ -11644,6 +11644,53 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #278 S1: a stat block's spell attack plays
+
+The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
+attack roll made as part of a spell (`08-rules-glossary.txt`, Spell Attack); a stat block casts it through its
+Spellcasting at its printed "+N to hit with spell attacks" (`11-monsters-and-animals.txt`, e.g. the adult silver
+dragon's Spellcasting and Multiattack, "Spellcasting to cast Ice Knife"). SRD 5.2.1 prints no "Melee or Ranged Spell
+Attack Roll" on any stat block (that 2014 wording is absent from `11-monsters-and-animals.txt`); a stat block's spell
+attack is a spell its Spellcasting casts, and the data marks it `attack.type: spell`. All 9 srd52 actions that now play
+are such casts (Acid Arrow, Guiding Bolt, Ice Knife, Ray of Sickness, each listed under its stat block's Spellcasting).
+Common practice: a spell cast through Spellcasting or a Multiattack swap is a cast like any other, so whatever stops
+casting stops it ([EN World](https://www.enworld.org/threads/monster-manual-2025-is-multiattack-order-prescriptive-now.712197/),
+[benholder.blog](https://benholder.blog/the-2024-monster-manuals-spellcasting-problem-a-simple-fix/)); an Opportunity
+Attack is one melee attack, and casting a spell in its place takes War Caster
+([arcaneeye](https://arcaneeye.com/mechanic-overview/opportunity-attack-5e/),
+[dndtoolkit](https://dndtoolkit.com/rules_clarification/opportunity-attacks-5e/)).
+
+- **Read** (`MonsterActionFile.ATTACK_ROLL`). `type: spell` with a printed `flatBonus` plays as a weapon attack does
+  (`AttackRoll.spell`, carried through `UnrangedAttack` and `ReadAttack` to `Monster.Action.spell`). One worked out from
+  `ability` stays told, as before. Its riders (`burst`, `missDamage`, `onHit` advantage, poisoned, lingering damage)
+  stay told and left off, weaker than printed; `projectiles`, bonus-action casts and legendary actions stay told.
+- **Played** (`SpellSlotsLeft.canAfford`, `castsAPrintedSpell`, `barredFrom`). A stat block's spell attack is not
+  offered, and not counted in its threat, while an effect bars the creature from spells (`Modifier.NoSpells`, as
+  Befuddlement's or Rage's), on both the `Action` and `ActionAndUse` branches. `Statistics.routineOf` drops a barred
+  spell step from a Multiattack routine and does not refill it. With no Multiattack sentence read, the fallback makes a
+  spell attack once, never `multiattack` times; a sentence that names it more is printed and kept. No Opportunity Attack
+  is made with a stat block's spell attack (`OpportunityAttacks`), and a Rampage naming one is not set off while barred
+  (`Rampaging`).
+- **Owner decisions 1 to 3 (still open, so the printed or weaker side is taken).** 1: `burst` does not block; it stays
+  told and left off (weaker). 2: "the silver dragons play as printed" is met as Ice Knife playing at its place (Rend at 0,
+  Ice Knife at 4, `MonsterSpellAttackReadTest`); their save and legendary actions stay told. 3: S1b is not in this
+  slice.
+- **Not changed.** No kernel, engine, save-record or view change. `KnownAction.Id.isSpell` stays false for a printed
+  action, so the view shows it as an attack, as the design says. A routine queued before an effect bars the monster
+  mid-turn keeps its spell step (nothing in play bars a monster mid-routine today).
+- **Unlocked, srd52 (9 actions on 9 stat blocks, each already playing in part):** adult and ancient black dragon
+  `Melf’s Acid Arrow`, bronze and gold dragon `Guiding Bolt`, silver dragon `Ice Knife`, `green-hag` `Ray of Sickness`.
+  The black dragons' Multiattack names "Acid Arrow", which the action's name doesn't match, so the swap step is skipped
+  (weaker; a books-session data note). MonstersTest's all/some counts stay 172/160.
+- **Tests.** `MonsterSpellAttackReadTest` (6: reads with bonus, range, damage and the flag; a weapon attack is none;
+  burst told; ability-only told; the srd52 list of 9; the silver dragons' places), `MonsterMultiattackReadTest` (a
+  routine naming a spell attack that plays), `MonsterSpellAttackTest` (12: offered, barred not offered, Ice Knife's
+  replacement routine, a barred routine drops the step unrefilled, the no-sentence fallback once, an unnamed spell
+  attack once, a hit dealing 1d10 Piercing and nothing else, no Opportunity Attack with a melee spell attack, a barred
+  monster's threat, a Rampage set off and not while barred). The tests that used a flat-bonus spell attack as the told
+  example now use an ability-only one; `ShippedRulebookTest` pins the green hag's Claw and Ray of Sickness at 0 and 2.
+- **Checks.** CHECKS_PLACEHOLDER
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

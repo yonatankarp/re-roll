@@ -171,7 +171,9 @@ class Monster(
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
      * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
      * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
-     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing).
+     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
+     * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
+     * from spells makes it.
      */
     class Action(
         override val name: String,
@@ -181,6 +183,7 @@ class Monster(
         val stabilizes: Boolean = false,
         val sparesItsGrappled: Boolean = false,
         val grapple: Grapple? = null,
+        val spell: Boolean = false,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
