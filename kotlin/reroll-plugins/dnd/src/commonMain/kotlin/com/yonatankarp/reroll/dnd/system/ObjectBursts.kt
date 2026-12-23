@@ -19,7 +19,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * failure takes all of it, a success half where the burst does half and none otherwise, each dealt as a hit's damage
  * is. Nothing for an object with no burst.
  */
-// shortcut: a burst damages creatures only, never the other objects it reaches, so one burst sets off no other (weaker).
+// A burst names the creatures it catches and no object, so the other objects it reaches take nothing and one burst sets
+// off no other.
 internal fun DndState.burstOf(thing: MapObject, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val burst = thing.burst ?: return emptyList()
     val rolled = burst.damage.roll(dice, times = 1)
@@ -39,14 +40,14 @@ internal fun DndState.burstOf(thing: MapObject, rulebook: Rulebook, dice: Dice):
 }
 
 /**
- * Each living creature with a square that [burst] from [thing] catches, in the Initiative order, with the cover it has
- * against it: from the square of the object within the burst's radius where it has the least cover, the nearest of
- * equals; none that is behind Total Cover from every one.
+ * Each living creature that [burst] from [thing] catches, in the Initiative order, with the cover it has against it: one
+ * within the burst's radius of every square of the object, as a sphere centred on it would reach no farther, with the
+ * cover from the square where it has the least, the nearest of equals; none that is behind Total Cover from every one.
  */
-private fun DndState.caughtIn(thing: MapObject, burst: MapObject.Burst): List<Pair<Actor, Cover>> = everyoneIn().mapNotNull { creature ->
+internal fun DndState.caughtIn(thing: MapObject, burst: MapObject.Burst): List<Pair<Actor, Cover>> = everyoneIn().mapNotNull { creature ->
     val at = checkNotNull(squareOf(creature)) { "${creature.id.value} stands nowhere" }
+    if (!thing.at.all { it.feetTo(at) <= burst.radius }) return@mapNotNull null
     thing.at
-        .filter { it.feetTo(at) <= burst.radius }
         .map { Origin(it.feetTo(at), coverBetween(it, at, setOf(creature.id))) }
         .filter { it.cover != Cover.Total }
         .minWithOrNull(compareBy<Origin> { it.cover }.thenBy { it.feet })

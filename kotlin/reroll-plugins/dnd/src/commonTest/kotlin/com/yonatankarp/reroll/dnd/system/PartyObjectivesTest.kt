@@ -1,8 +1,18 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.clericPregen
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
+import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -25,6 +35,34 @@ private fun aFightBeside(vararg goblins: Pair<Actor, Square>, plan: FightPlan = 
     listOf(Combat.Thing(aCrate(Square(5, 4)), 10), Combat.Thing(aCrate(Square(4, 4), id = THE_BARREL), 10)),
     aCompanion(carrying = items("longsword")) to Square(5, 5), *goblins, thePlayer(SRD_FIGHTER) to Square(20, 20), plan = plan,
 )
+
+/**
+ * A cleric companion with its mace on 5,5 beside the crate, knowing its cantrips and the [levelled] spells, the goblin
+ * on [goblinAt], and each of [others] on its square.
+ */
+private fun aClericBesideTheCrate(goblinAt: Square, vararg others: Pair<Actor, Square>, levelled: List<Spell> = emptyList()) =
+    anArenaWith(
+        listOf(Combat.Thing(aCrate(Square(5, 4)), 10)),
+        aCompanion(pregen = SRD_CLERIC, build = clericPregen(1, levelled = levelled).built(), carrying = items("mace")) to Square(5, 5),
+        aGoblin(THE_GOBLIN) to goblinAt, *others, thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+    )
+
+/** A burst of [radius] feet, a Dexterity save against 2d6 lightning. */
+private fun aBolt(radius: Int) = MapObject.Burst(radius, Ability.Dexterity, Dc.of(15), DiceExpression(2, Die.D6), DamageType.Lightning, half = true)
+
+/**
+ * The companion with its longsword on 5,5 beside a long crate on 5,4 and 5,3 that bursts 5 feet, so not as far as the
+ * companion, the goblin far off, and each of [others] on its square.
+ */
+private fun besideTheLongBurstingCrate(vararg others: Pair<Actor, Square>): DndState = anArenaWith(
+    listOf(Combat.Thing(aCrate(Square(5, 4), Square(5, 3)).copyBursting(aBolt(5)), 10)),
+    aCompanion(carrying = items("longsword")) to Square(5, 5), aGoblin(THE_GOBLIN) to Square(25, 25), *others,
+    thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+)
+
+/** This object, bursting as [burst] does. */
+private fun MapObject.copyBursting(burst: MapObject.Burst) =
+    MapObject(id, at, ac, maxHp, immune, resists, vulnerable, threshold, fills, burst)
 
 /** The answer that attacks [thing] with the longsword. */
 private fun smashingWithTheLongsword(thing: MapObject.Id): Option.Id = TurnChoice.Smash(WITH_THE_LONGSWORD, thing).option.id
@@ -117,6 +155,144 @@ class PartyObjectivesTest {
             aCompanion(ActorId.PLAYER, carrying = items("longsword")) to Square(5, 5), aGoblin(THE_GOBLIN) to Square(25, 25),
             plan = OVER_THE_CRATE,
         )
+        val expected = smashingWithTheLongsword(THE_CRATE)
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion makes a dying friend beside it stable rather than attack the crate`() {
+        // Given
+        val dying = ActorId("dying")
+        val fight = aFightBeside(aGoblin(THE_GOBLIN) to Square(25, 25), aDyingCompanion(dying, failures = 1) to Square(6, 6))
+        val expected = stabiliseOption(dying).id
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered a spell at the goblin out of its reach does not attack the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(Square(15, 5))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered healing for a dying friend goes after the goblin, not the crate`() {
+        // Given
+        val dying = ActorId("dying")
+        val fight = aClericBesideTheCrate(Square(25, 25), aDyingCompanion(dying) to Square(4, 5), levelled = listOf(CURE_WOUNDS))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered only healing for a hurt friend still up attacks the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(
+            Square(25, 25), aCompanion(ActorId("hurt"), hp = 3) to Square(4, 5), levelled = listOf(CURE_WOUNDS),
+        )
+        val expected = TurnChoice.Smash(swinging("mace"), THE_CRATE).option.id
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered a blessing on creatures it chooses goes after the goblin, not the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(Square(25, 25), levelled = listOf(BLESS))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion offered to stabilise a dying friend that has failed no save goes after the goblin, not the crate`() {
+        // Given
+        val fight = aFightBeside(aGoblin(THE_GOBLIN) to Square(25, 25), aDyingCompanion(ActorId("dying")) to Square(6, 6))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion its burst would catch does not attack the crate`() {
+        // Given
+        val fight = anArenaWith(
+            listOf(Combat.Thing(aCrate(Square(5, 4)).copyBursting(aBolt(5)), 10)),
+            aCompanion(carrying = items("longsword")) to Square(5, 5), aGoblin(THE_GOBLIN) to Square(25, 25),
+            thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+        )
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion out of the crate's burst attacks it`() {
+        // Given
+        val fight = besideTheLongBurstingCrate()
+        val expected = smashingWithTheLongsword(THE_CRATE)
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion does not attack a crate whose burst would catch a dying friend`() {
+        // Given
+        val fight = besideTheLongBurstingCrate(aDyingCompanion(ActorId("dying")) to Square(4, 3))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion attacks a crate whose burst would catch only a friend still up`() {
+        // Given
+        val fight = besideTheLongBurstingCrate(aCompanion(ActorId("friend")) to Square(4, 3))
         val expected = smashingWithTheLongsword(THE_CRATE)
 
         // When

@@ -93,6 +93,7 @@ private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
     "threshold" to threshold?.stored,
     "fills" to fills.stored,
     "burst" to burst?.stored,
+    "name" to name?.stored,
 )
 
 private val MapObject.Burst.stored: Stored.Record
@@ -125,6 +126,7 @@ internal fun Fields.mapObject(): MapObject = MapObject(
     wholeOrNull("threshold"),
     truth("fills"),
     recordOrNull("burst") { it.burst() },
+    valueOrNull("name") { it.takeIf(String::isNotBlank) },
 )
 
 internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))

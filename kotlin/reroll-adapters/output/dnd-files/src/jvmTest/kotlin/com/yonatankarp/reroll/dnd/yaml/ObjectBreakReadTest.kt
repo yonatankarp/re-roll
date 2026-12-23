@@ -43,6 +43,19 @@ class ObjectBreakReadTest {
     }
 
     @Test
+    fun `a line surrenders once any of the objects listed with no count is destroyed`() {
+        // Given
+        val expected = listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 1, surrenders = Break.Destroyed(theLines("line-north", "line-east"), 1)))
+
+        // When
+        val actual = onTheMap("{ $WARRIOR, surrenders: { destroyed: [line-north, line-east] } }")
+            .parts().encounters.map { it.fielded }.single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a whole line flees once the one object written is destroyed`() {
         // Given
         val expected = listOf(DndEncounter.Fielded(GOBLIN_WARRIOR, 2, flees = Break.Destroyed(theLines("line-east"), 1, group = true)))
@@ -126,13 +139,13 @@ class ObjectBreakReadTest {
     }
 
     @Test
-    fun `an object's name is told and the object stays on the map`() {
+    fun `an object's name is read, and nothing told of it`() {
         // Given
-        val expected = listOf("encounters.yaml 0.battlemap.objects.0.name: name") to listOf(theLines("line-north"))
+        val expected = emptyList<String>() to listOf(listOf("the north power line"))
 
         // When
         val read = onTheMap("{ $WARRIOR }", objects = "[{ id: line-north, name: the north power line, at: [[1, 2]], ac: 14, hp: 40 }]")
-        val actual = read.toldNotPlayed() to read.parts().encounters.map { encounter -> encounter.battlemap?.objects?.map { it.id } }
+        val actual = read.toldNotPlayed() to read.parts().encounters.map { encounter -> encounter.battlemap?.objects?.map { it.name } }
 
         // Then
         assertEquals(expected, actual)

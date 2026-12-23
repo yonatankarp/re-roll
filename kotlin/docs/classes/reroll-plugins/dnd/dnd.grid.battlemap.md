@@ -91,6 +91,7 @@ classDiagram
         +id: MapObject.Id
         +immune: Set#lt;DamageType#gt;
         +maxHp: Int
+        +name: String?
         +resists: Set#lt;DamageType#gt;
         +threshold: Int?
         +vulnerable: Set#lt;DamageType#gt;

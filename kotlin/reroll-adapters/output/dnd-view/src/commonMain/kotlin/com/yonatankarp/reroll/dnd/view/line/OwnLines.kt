@@ -78,7 +78,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     private fun name(id: ActorId): String = names.of(id, before)
 
     // An object as a sentence begins with it: "The line north".
-    private fun thing(id: MapObject.Id): String = names.objectOf(id).replaceFirstChar(Char::uppercaseChar)
+    private fun thing(id: MapObject.Id): String = names.objectOf(id, before).replaceFirstChar(Char::uppercaseChar)
 
     // Each numbered among its kind as the run knows them once they are in it.
     private fun arrived(event: DndEvent.MonstersArrived): String {
@@ -117,7 +117,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
                     "${if (event.success) "hit" else "miss"}."
             }
             is DndEvent.RollReported.Against.Object ->
-                "${name(event.actor)} uses ${names.actionOf(event.actor, against.action, before)} on ${names.objectOf(against.thing)}: " +
+                "${name(event.actor)} uses ${names.actionOf(event.actor, against.action, before)} on ${names.objectOf(against.thing, before)}: " +
                     "$rolled against AC ${against.armorClass}, ${if (event.success) "hit" else "miss"}."
             is DndEvent.RollReported.Against.Save -> null
         }

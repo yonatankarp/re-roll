@@ -202,4 +202,34 @@ class ObjectBurstTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a burst from a 2 by 2 crate catches only those within its radius of every square of it`() {
+        // Given
+        val large = MapObject(
+            THE_CRATE, setOf(Square(5, 3), Square(6, 3), Square(5, 4), Square(6, 4)), 15, 5, emptySet(), emptySet(), emptySet(),
+            null, false, BOLT,
+        )
+        val fight = aFightBeside(large, aGoblin(NEAR) to Square(7, 4), aGoblin(FAR) to Square(8, 4))
+        val expected = listOf(PLAYER, NEAR)
+
+        // When
+        val actual = smashedIn(fight, *DESTROYING, 3, 3, 10, 10).savers()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead goblin beside the crate is not caught`() {
+        // Given
+        val fight = aFightBeside(aBurstingCrate(), aGoblin(NEAR, hp = 0) to Square(6, 4), aGoblin(FAR) to Square(7, 4))
+        val expected = listOf(PLAYER to 6, FAR to 6)
+
+        // When
+        val actual = smashedIn(fight, *DESTROYING, 3, 3, 10, 10).struck()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

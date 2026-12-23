@@ -16,8 +16,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * - Offered flight (only the player is), it runs when the foes still standing have more than three times the Hit Points
  *   of its own side still standing.
  * - It picks up a weapon lying within reach, which is free.
- * - With no foe it could attack from where it stands, it attacks an object a foe still standing gives up over
- *   ([objectives]), as offered first.
+ * - Offered nothing aimed at a foe still standing or at a party member down, it attacks an object a foe still standing
+ *   gives up over ([objectiveSmash]).
  * - With its action left, it walks to a better attack when there is one (see [approach]).
  * - Then it takes what the judge weighs worth most among its attacks, spells, potions, scrolls and features, and the
  *   Dodge action: a choice that is free first; otherwise it plans its action and its Bonus Action together, as only one
@@ -37,7 +37,7 @@ internal fun DndState.partyTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
     val choices = turn.choices
     choices.firstOrNull { it.kind == ChoiceKind.StandUp }?.let { return it }
     val weighed = choices.filter { !it.isTactic || it == DODGE }
-    return finishedTurn(actor, choices, chosen(actor, weighed, rulebook), rulebook)
+    return finishedTurn(actor, choices, chosen(actor, weighed, choices, rulebook), rulebook)
 }
 
 /**
@@ -50,26 +50,24 @@ internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
     return asked.toward(dashing ?: approach(actor, rulebook) ?: stepToward(actor, rulebook))
 }
 
-private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
+/**
+ * What [actor] does among the [choices] its tactics weigh, as [partyTurn] says, [offered] being all its turn offers, the
+ * tactics too.
+ */
+private fun DndState.chosen(
+    actor: Actor,
+    choices: List<TurnChoice>,
+    offered: List<TurnChoice>,
+    rulebook: Rulebook,
+): TurnChoice {
     choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (outlasted(actor, rulebook)) return it }
     choices.firstOrNull { it.kind == ChoiceKind.PickUp }?.let { return it }
-    objectiveSmash(choices)?.let { return it }
+    objectiveSmash(actor, offered)?.let { return it }
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     if (move != null && actor.budget.action && approach(actor, rulebook) != null) return move
     weighedBest(actor, choices, rulebook)?.let { return it }
     if (move != null && actor.budget.action && stepToward(actor, rulebook) != null) return move
     return choices.last()
-}
-
-/**
- * The first attack offered at an object a foe still standing gives up over, when the party member is offered no attack
- * at a foe (each is at one in reach); null otherwise.
- */
-// shortcut: the first offered, not the attack that would do most; a party member never walks to an object to attack it.
-private fun DndState.objectiveSmash(choices: List<TurnChoice>): TurnChoice? {
-    if (choices.any { it is TurnChoice.Use }) return null
-    val objectives = objectives().map { it.of.id }.toSet()
-    return choices.firstOrNull { it is TurnChoice.Smash && it.thing in objectives }
 }
 
 /**

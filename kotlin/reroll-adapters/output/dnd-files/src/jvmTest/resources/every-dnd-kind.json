@@ -1080,7 +1080,8 @@
                                             "damage": "4d6",
                                             "type": "Lightning",
                                             "half": true
-                                        }
+                                        },
+                                        "name": "the rearguard's barricade"
                                     },
                                     {
                                         "id": "crate",
@@ -8476,7 +8477,8 @@
                                 "damage": "4d6",
                                 "type": "Lightning",
                                 "half": true
-                            }
+                            },
+                            "name": "the rearguard's barricade"
                         },
                         {
                             "id": "crate",

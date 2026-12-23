@@ -12440,7 +12440,7 @@ none). Common practice for when monsters target objects is in the report for the
   other breaks have. Exactly one of `bloodied`, `atHp`, `falls` and `destroyed` is written. An id the map does not
   have, or a break on objects with no map, refuses the encounter (`DndEncounter.Finding.DestroyedBeyondMap`). A line
   whose break names an object left out (one that `bursts`, until S3c) is told and left out, and a `falls` on that line
-  cascades as it does for any line left out. An object's `name` (Q24) is read, non-blank, and told as not played yet.
+  cascades as it does for any line left out. An object's `name` (Q24) is read, non-blank (shown since the review fixes below).
 - **State and saves (owner-approved shape).** `Break.Destroyed(objects, count, group)`; `Combat` refuses a plan whose
   break waits on an object its map does not have. Stored as `{"is":"destroyed","objects":[…],"count":n}` with `group`
   as the other breaks write it; an object id that is blank, or a count outside 1 to the objects named, is
@@ -12449,11 +12449,7 @@ none). Common practice for when monsters target objects is in the report for the
 - **Played.** `Morale.met`: the break is met once `count` of its objects are destroyed in the fight's `objects`; an
   object hurt but standing counts nothing. It is read where every break is: at the fight's end check after the smash
   (the last foe to give up ends the fight as a win at once) and as a turn ends.
-- **Shortcuts.** `name` is told and the object still called by its id: the view reads no encounter content.
-  `group` changes nothing for this break, as what is destroyed is the same for every creature of the line.
-- **Needs approval (left out).** Q24's name shown needs a public read of an adventure's encounters in
-  `reroll-domain/story` (`Adventure.encounters` is private, `encounter(id)` internal), then the name passed through
-  `ContentWords` to `Names.objectOf`, which takes two non-additive call-site changes in `OwnLines.kt`.
+- **Shortcuts.** `group` changes nothing for this break, as what is destroyed is the same for every creature of the line.
 - **Tests.** `DestroyedBreakTest` (fought, an off-map id refused once, no map, count's bounds, an id twice, none, the
   list copied), `ObjectMoraleTest` (one of two destroyed fights on, both surrender, hurt counts nothing, an object not
   named counts nothing, flees, a group line, a turn's end, the last foe giving up wins at once, `Combat`'s refusal),
@@ -12472,12 +12468,12 @@ none). Common practice for when monsters target objects is in the report for the
   object records write `"burst"` when there is one: `{"radius","save","dc","damage","type","half"}`. The every-kind
   barricade has one, so `every-dnd-kind.json` gains it twice; the first golden is unchanged.
 - **Played.** As the smash destroys the object (after its squares open), the damage is rolled once, then each living
-  creature with a square, in the Initiative order, within the radius of a square of the object and not behind Total
-  Cover from it, saves (`rollSave`, with the cover from the object's square where it has least, the nearest of equals),
+  creature with a square, in the Initiative order, within the radius of every square of the object (as a sphere centred
+  on it reaches no farther; since the review fixes) and not behind Total Cover from all of them, saves (`rollSave`, with the cover from the object's square where it has least, the nearest of equals),
   each where those before it were left; a failure takes it all, a success half or none, through `dealt`. The attacker is
   caught like anyone. The fight's end check after the smash then sees whoever the burst dropped. No new event or frame.
-- **Shortcuts.** A burst damages creatures only, never the other objects it reaches, so it sets off no other burst
-  (weaker).
+- **As printed.** A burst names the creatures it catches and no object, so the other objects it reaches take nothing
+  and one burst sets off no other.
 - **Tests.** `ObjectBurstTest` (the attacker and a goblin at 10 feet caught and one at 15 not, the damage rolled once,
   all on a failure and half on a success, none on a success without half, a wall between, half cover added to the save,
   the last goblin dropped ends the fight, no burst rolls nothing), `MapObjectReadTest` (a burst read, half unless
@@ -12496,7 +12492,8 @@ none). Common practice for when monsters target objects is in the report for the
   fight and standing flees or surrenders once destroyed (`objectives`); the player is still offered every object. The
   party's policy (companions, and the player's suggested answer) takes the first attack offered at an objective, after
   standing up, flight and picking up a weapon, and before walking to a better attack, but only when it is offered no
-  attack at a foe, so none is within its reach or range. Nothing else changes in the policy; a plain object is never
+  attack at a foe, so none is within its reach or range (since the review fixes: nothing at all aimed at a foe or a
+  party member down, and no burst that would catch it or a party member down). Nothing else changes in the policy; a plain object is never
   picked.
 - **Shortcuts.** The first attack offered, not the one that would do most; a party member never walks to an objective
   to attack it.
@@ -12509,6 +12506,48 @@ none). Common practice for when monsters target objects is in the report for the
   tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves: `SmartPlayParityTest` passes unchanged,
   and `dndBot --args="200 --check"` over the shipped plugins is ok in all six bands (goblin ambush 0.0%, 1.0% and 4.0%
   defeats; haunted house 0.0% each).
+
+## #356 S3b to S3d: the review's fixes
+
+The coordinator's review of the three slices came back FIX; these follow it, on the S3a base's fixes and `main` merged
+in (no rebase).
+
+- **Merges.** `main`'s fight plans and Bloodied arrivals sit beside the destroyed breaks: the encounter tells a line
+  arriving on the Bloodying of a monster no other line fields before an object no map has, and the every-kind fight is
+  both the plan's and the objects' (`theFight(plan, objects)`). Cleared ground keeps its sunlight (`Terrain.cleared`
+  passes `sunlit`). The burst's save takes the state (`rollSave(…, now, …)`), and the board aims a smash at no fighter
+  (`Aims.targetOf`).
+- **The burst as printed.** A creature is caught only within the radius of every square of the object, not any, so a 2
+  by 2 object of radius 10 catches the 4 by 4 a centred sphere does, not 6 by 6. The comment on objects left out is no
+  shortcut: print names creatures only.
+- **The party's tactics (`ObjectiveSmash.kt`).** A party member attacks an objective only when nothing it is offered
+  is aimed at a foe still standing or at a party member down: an attack, an off-hand attack, a spell or scroll at one,
+  Stabilise, a potion, a grapple or shove, Help with an attack, a moved mark, a feature at one (not Study, which
+  does nothing to a foe and is offered at any in sight); a spell or feature aimed later
+  or at an area counts as aimed at foes (`shortcut:`, weaker, the object waits). It never attacks an objective whose
+  burst would catch it or a party member down and not dead.
+- **Q24, owner-approved.** `MapObject.name`, optional, non-blank, as `Actor.name` is: read from the map's `name` (no
+  longer told), stored as `"name"` on the object records (omitted when null), and shown in place of the id by
+  `Names.objectOf(id, state)` from the fight's own object, in the choice's words and the lines (`OwnLines`, at the state
+  before the event). The every-kind barricade is named, the crate not, so `every-dnd-kind.json` gains the name twice and
+  the plan's breaks, one of each kind (`main`'s `EveryKindSampledTest` asks every kind of a closed set saved once any is);
+  the first golden is unchanged.
+- **Tests.** `ObjectBurstTest` (a 2 by 2 crate catches only those within the radius of every square; a dead goblin
+  beside it is not caught), `PartyObjectivesTest` (a dying friend beside it made stable, a cleric offered a spell at the
+  goblin out of reach, the companion its burst would catch, one out of the burst that attacks, a dying friend in the
+  burst), `TerrainClearedTest` (sunlight kept), `ObjectBreakReadTest` (a list with no count breaks on any one; the name
+  read, nothing told), `ObjectWordsTest` and `ObjectLinesTest` (a named object's choice, attack and damage lines; the
+  unnamed ones as before).
+- **Checks.** Mutation (`<scratchpad>/fix`, `fix2`), each run with a control (clean): 29 mutants over the burst's
+  reach, dead creatures, the tactics' needs and the bursts they keep clear of, the name read, saved and shown, sunlight
+  and a list's count. 24 killed, several only after the tests above were added or made to check what they claim: a dead
+  goblin caught takes damage but rolls no save, so its test reads the damage; Stabilise and the other tactics reach the
+  check only once it reads every choice offered, not only those weighed; a cleric knowing Guiding Bolt is offered an
+  attack, so its test knows none. Drink's mutant is moot: a potion is offered only to whoever has the turn, never one
+  down, so it now counts as aimed at no creature. 4 survive: an off-hand attack, a grapple and Help are offered only at
+  a foe in reach, where an attack is always offered too, so they change nothing; a feature used on one creature is
+  exercised by no fixture (untested). Every mutant of S3b, S3c and S3d was run again: all killed but S3c's 3 equivalent
+  ones; those whose code moved were rewritten and killed, and S3b's cascade mutants went with the cascade in S3c.
 
 ## Tools
 

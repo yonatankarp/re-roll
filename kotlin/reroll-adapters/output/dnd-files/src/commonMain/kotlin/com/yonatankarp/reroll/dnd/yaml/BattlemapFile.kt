@@ -69,16 +69,14 @@ private val cropped: Reads<Picture.Crop> = Keys.map {
 }
 
 /**
- * An object on the map that can be broken: its `id`, the `name` the player would know it by (words, told, as the object
- * is called by its id), the squares it stands `at`, its Armor Class (`ac`) and Hit Points (`hp`), the damage types it is
+ * An object on the map that can be broken: its `id`, the `name` the player knows it by, as a sentence names it after a
+ * verb (words; its id spaced unless written), the squares it stands `at`, its Armor Class (`ac`) and Hit Points (`hp`), the damage types it is
  * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, whether it `fills` its squares, and what it
  * `bursts` in when destroyed.
  */
 private val mapObject: Reads<MapObject> = Keys.map {
     val id = required("id", Values.words)
     val name = optional("name", Values.words)
-    // shortcut: a written name is told and the object called by its id, as the view cannot reach an encounter's content.
-    if (name != null) tellAt("name", "name")
     val at = required("at", Values.list(square, atLeastOne = true))
     val ac = required("ac", Values.whole(least = 1))
     val hp = required("hp", Values.whole(least = 1))
@@ -91,7 +89,7 @@ private val mapObject: Reads<MapObject> = Keys.map {
     val named = name != null || !has("name")
     val burstWell = burst != null || !has("bursts")
     if (id != null && at != null && ac != null && hp != null && named && burstWell) {
-        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills, burst)
+        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills, burst, name)
     } else {
         null
     }
