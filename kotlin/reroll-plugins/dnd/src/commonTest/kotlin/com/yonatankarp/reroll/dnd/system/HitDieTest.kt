@@ -16,7 +16,7 @@ private fun healedByHitDie(amount: Int) = listOf(
     Occurrence.Own(DndEvent.Healed(PLAYER, amount)),
 )
 
-private fun DndState.spendingOn(vararg faces: Int) = running(DndFrame.SpendHitDie, ScriptedDice(faces.toList()))
+private fun DndState.spendingOn(vararg faces: Int) = running(DndFrame.SpendHitDie(restStart()), ScriptedDice(faces.toList()))
 
 class HitDieTest {
     @Test
@@ -131,7 +131,7 @@ class HitDieTest {
         val expected = healedByHitDie(5)
 
         // When
-        val actual = run.running(DndFrame.SpendHitDie, seeded("rest-1")).events
+        val actual = run.running(DndFrame.SpendHitDie(run.restStart()), seeded("rest-1")).events
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +141,7 @@ class HitDieTest {
     fun `after spending a hit die the rest goes on`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
-        val expected = listOf(DndFrame.ShortRestStep)
+        val expected = listOf(DndFrame.ShortRestStep(run.restStart()))
 
         // When
         val actual = run.spendingOn(3).framesRun()
@@ -158,7 +158,7 @@ class HitDieTest {
         val expected = table.map { (_, amount) -> healedByHitDie(amount) }
 
         // When
-        val actual = table.map { (seed, _) -> run.running(DndFrame.SpendHitDie, seeded(seed)).events }
+        val actual = table.map { (seed, _) -> run.running(DndFrame.SpendHitDie(run.restStart()), seeded(seed)).events }
 
         // Then
         assertEquals(expected, actual)

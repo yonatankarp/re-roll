@@ -11794,6 +11794,39 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## A1b: what a rest gave each member
+
+UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, as "+6 HP, 1 Hit Die spent". Rules text
+(`sources/srd52/text/01-playing-the-game.txt`, Short Rest and Long Rest) is unchanged: this records outcomes only.
+
+- **Rule.** A rest's frames carry how it began, `RestStart` (each living member's Hit Points and Hit Dice spent), taken
+  once as the rest's effect runs: `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend` and
+  `FinishRest(rest, start)`, and the `ShortRestChoice` resume, so the player's dice spent over several answers and the
+  companions' in the closing one all count. `restFinished` puts the outcome on `Rested`: `healed` (Hit Points regained
+  over the whole rest; on a Long Rest up to the most, none when a disease keeps them) and `hitDiceSpent` (the dice spent
+  in it, none on a Long Rest). The fold doesn't read either. A member resting without a start is a broken run
+  (`checkNotNull`), never read as a rest of no gain.
+- **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
+  Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
+  The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+- **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
+  `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
+  `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
+  `every-dnd-kind.json`: 5 frames and 6 resumes gain `start`, 2 `rested` gain the two keys. **Approved exception: the
+  first golden save (`every-dnd-kind-as-first-saved.json`) is edited by hand**, as ddb84903 (#333) did: its 5 rest
+  frames and 2 `shortRestChoice` resumes gain `start`, and its `rested` gains `healed` 6 and `hitDiceSpent` 0.
+- **Tests.** `RestGainTest` (4, played frame by frame as the engine plays them: the player spending over several
+  answers with a gear change between, a companion spending in the closing answer beside the player, a rest spending
+  nothing after dice spent before it, a Long Rest); `FinishRestTest`, `HamperedRestTest` (a disease keeping Hit Points
+  heals 0); `RestedTest` (negative gains refused); `RestGainsTest` (dnd-view, 2); `DamagedDndSaveTest` (a member twice);
+  the rest frame tests now expect the start they carry.
+- **Mutation pass** (`<scratchpad>/lane35-impl/mut/`): 28 mutants and a control, run one at a time and counted by the
+  failing test class. The control was clean both times it ran. 27 were killed on the first run. The survivor was the
+  start lost on the path where the player's last die moves the rest on without asking. The test added for it
+  (`RestGainTest`, the last Hit Die) kills it.
+- **Seeds.** No dice draw moves: the start is read, never rolled.
+CHECKS_PLACEHOLDER
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

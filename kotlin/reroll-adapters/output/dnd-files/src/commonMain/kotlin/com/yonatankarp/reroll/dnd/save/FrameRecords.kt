@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.Rulebook
@@ -130,11 +131,11 @@ internal class FrameRecords(
         is DndFrame.Buy -> kinded("buy", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
         is DndFrame.Sell -> kinded("sell", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
         DndFrame.LeaveShop -> kinded("leaveShop")
-        DndFrame.ShortRestStep -> kinded("shortRestStep")
-        DndFrame.SpendHitDie -> kinded("spendHitDie")
-        DndFrame.GearWhileResting -> kinded("gearWhileResting")
-        DndFrame.CompanionsSpend -> kinded("companionsSpend")
-        is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored)
+        is DndFrame.ShortRestStep -> kinded("shortRestStep", "start" to frame.start.stored)
+        is DndFrame.SpendHitDie -> kinded("spendHitDie", "start" to frame.start.stored)
+        is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
+        is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
+        is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
         is DndFrame.BuildStep ->
             kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
@@ -270,11 +271,11 @@ internal class FrameRecords(
         "buy" to { fields -> DndFrame.Buy(fields.value("item", item), fields.record("step") { it.shopStep() }) },
         "sell" to { fields -> DndFrame.Sell(fields.value("item", item), fields.record("step") { it.shopStep() }) },
         "leaveShop" to { _ -> DndFrame.LeaveShop },
-        "shortRestStep" to { _ -> DndFrame.ShortRestStep },
-        "spendHitDie" to { _ -> DndFrame.SpendHitDie },
-        "gearWhileResting" to { _ -> DndFrame.GearWhileResting },
-        "companionsSpend" to { _ -> DndFrame.CompanionsSpend },
-        "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }) },
+        "shortRestStep" to { fields -> DndFrame.ShortRestStep(fields.restStart()) },
+        "spendHitDie" to { fields -> DndFrame.SpendHitDie(fields.restStart()) },
+        "gearWhileResting" to { fields -> DndFrame.GearWhileResting(fields.restStart()) },
+        "companionsSpend" to { fields -> DndFrame.CompanionsSpend(fields.restStart()) },
+        "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }, fields.restStart()) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
         "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
     )
@@ -345,6 +346,18 @@ internal fun featureId(text: String): Feature.Id? = ContentId.parse(text)?.let(F
 internal val Walk.Dragged.stored: Stored.Record get() = fieldsOf("actor" to actor.stored, "to" to to.stored)
 
 internal fun Fields.dragged(): Walk.Dragged = Walk.Dragged(actor("actor"), record("to") { it.square() })
+
+/** How each member began a rest, under "start": one record a member, in the order the party has them. */
+internal val RestStart.stored: Stored
+    get() = objects(members.entries.toList()) { (actor, member) ->
+        fieldsOf("actor" to actor.stored, "hp" to member.hp.stored, "hitDiceSpent" to member.hitDiceSpent.stored)
+    }
+
+/** The rest's start under "start", one member a record, none twice. */
+internal fun Fields.restStart(): RestStart {
+    val members = list("start", Item.record { it.actor("actor") to RestStart.Member(it.whole("hp"), it.whole("hitDiceSpent")) })
+    return RestStart(members.toMap().also { require(it.size == members.size) { "A rest's start names a member twice" } })
+}
 
 private val AIMED: Map<String, (Fields) -> DndFrame.Dart.Aimed> = mapOf(
     "at" to { fields -> DndFrame.Dart.Aimed.At(fields.actor("target")) },

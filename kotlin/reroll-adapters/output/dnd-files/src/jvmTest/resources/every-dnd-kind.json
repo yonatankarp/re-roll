@@ -2580,32 +2580,92 @@
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:shortRestStep"
+                        "kind": "dnd5.5e:shortRestStep",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:spendHitDie"
+                        "kind": "dnd5.5e:spendHitDie",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:gearWhileResting"
+                        "kind": "dnd5.5e:gearWhileResting",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:companionsSpend"
+                        "kind": "dnd5.5e:companionsSpend",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
                         "kind": "dnd5.5e:finishRest",
-                        "rest": "Long"
+                        "rest": "Long",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
@@ -3315,7 +3375,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D8",
-                                "gear": true
+                                "gear": true,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -3336,7 +3408,19 @@
                             ],
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5861,7 +5945,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D6",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5883,7 +5979,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D8",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5905,7 +6013,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D10",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5927,7 +6047,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D12",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -6997,7 +7129,9 @@
                     "maxHp": 10,
                     "spent": {
                         "channel-divinity": 1
-                    }
+                    },
+                    "healed": 6,
+                    "hitDiceSpent": 0
                 },
                 {
                     "kind": "dnd5.5e:restFinished",
@@ -7785,6 +7919,8 @@
                     "rest": "Long",
                     "maxHp": 10,
                     "spent": {},
+                    "healed": 0,
+                    "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
                 },

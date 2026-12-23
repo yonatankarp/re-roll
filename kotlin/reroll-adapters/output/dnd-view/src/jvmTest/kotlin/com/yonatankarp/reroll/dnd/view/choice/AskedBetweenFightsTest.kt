@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
@@ -192,7 +193,7 @@ class AskedBetweenFightsTest {
     @Test
     fun `a hero with no hit die left and gear to put on may finish or change gear`() {
         // Given
-        val resting = ShortRestChoice(null, gear = true)
+        val resting = ShortRestChoice(null, gear = true, RestStart(emptyMap()))
         val asked = Decision<DndFrame, DndResume>("dnd5.5e:shortRest:1", ActorId.PLAYER, "Rest", resting.options, resting)
         val expected = listOf("finish" to "Finish resting", "gear" to "Change gear")
 
