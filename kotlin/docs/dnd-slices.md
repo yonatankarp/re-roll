@@ -11893,6 +11893,88 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #313 B1 to B3: the balance measurement's tools
+
+From the design comment on #313 (B1 to B3). Owner answers in force: Story 0 to 10% and Hard 35 to 70% defeats, with
+Story ≤ Normal ≤ Hard; Normal judged with rests, no-rests reported as the worst case; the 0.8 pressure cap kept; the
+books' bands in a JSON file in the books repository.
+
+- **B1, defeats by scene.** `Report.defeatsByScene`: the runs that ended in the party's defeat grouped by the scene they
+  ended in, in the order a run was first defeated there, none before any scene (`none`), a defeat counted whether or not
+  it played the same again (as `defeats`). `BotCommandLine` tells `  Defeats by scene: {…}` after `  Party defeats:`,
+  a JSON object as `Final scenes` is. Bot text only, no view. The d6 bot's report gains the line too
+  (`BotOnD6Test`, `BotProgramTest`: `{}`), the one deliberate difference from the old bot's words.
+- **B2, `--check` with `--rests` and a bands file.** `--check` passes `--rests` to every band's bot (it ignored it
+  before). `--bands=<file>`: `BotCommandLine` takes a reader of a bands file (`readBands`), which `DndBot` gives as the
+  file at that path from the repository's folder; the d6 bot gives none, so there it is an unknown option. `bandsOf`
+  reads a JSON list of at least one `{adventure, difficulty, low, high}`, exactly those keys, ids and options as
+  non-blank texts, percents as whole numbers, each a `DefeatBand`; anything else is refused by its place in the list
+  (`Band 2: …`). The file's bands replace those set (`DND_DEFEAT_BANDS`) and let `--check` play where none are set; a
+  file missing or refused, or `--bands=` without `--check`, exits 2 playing nothing. No book id enters this
+  repository: the fixture is `testing/bot/bands/haunted-house.json` (a shipped adventure).
+- **B3, starting gear passes over Heavy.** `startingGear` drops a Heavy weapon whose attack score is under 13
+  (`Weapon.tooHeavyFor`: Strength for melee, Dexterity for ammunition), which it would attack with at Disadvantage
+  (SRD 5.2 `06-equipment.txt`, Heavy), while another is left to pick; with none left it keeps them. Gear choice only,
+  so it plays as printed. Moves (all on purpose, from the old game's choice): the ready paladin (Dexterity 10) takes a
+  light crossbow and its mastery (`ReadyHeroesTest`, `OLD_GAME + REGEARED`), and Tobin, the recorded paladin
+  companion, carries a light crossbow (`RecordedMomentsTest`'s `REGEARED`: his Carrying and both Heavy Crossbow rows
+  set aside, the shown row by `Unplayed.shown`).
+- **Seeds.** `SmartPlayParityTest`: no seed gained or lost (125, 124 and 126 seeds alike at story, normal and hard,
+  as before). The design's estimate (23, 55, 60 and 130 back; 67, 100, 153, 159, 163, 173, 176, 180, 181 and 199
+  out) dates from 128/128/128; on today's main none of those seeds changes: 173 still plays alike and the others
+  already differ for other causes. `SmartBotParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+- **Bands** (`dndBot --check`, 500 runs, `RE_ROLL_ROOTS=plugins`), goblin-ambush story/normal/hard, haunted-house
+  0/0/0 throughout: before B3 0.0/0.8/3.8%; B3 without rests 0.0/0.6/3.6%; B3 with rests 0.0/0.8/3.4%. All within
+  `DND_DEFEAT_BANDS`; not tuned.
+- **Tests.** `ReportTest` (1), `CommandLineReportTest` (1, and the new line in 4), `CommandLineBandsTest` (8),
+  `BandsFileTest` (7), `BandsFileOnDndTest` (2), `StartingGearTest` (4, one kept at Dexterity 13). Mutation
+  (`<scratchpad>/313/mut`): 28 planted defects, all killed by the slices' own test classes, controls green.
+- **Owed.** The books session writes the bands file (B4); B4's baseline waits on #313's hard gate.
+- **Validator's findings fixed.** Before any band plays, `--check` refuses (2) a band whose difficulty is not one of
+  its adventure's rule system's difficulty options (`SettingsFor`, `Band 2: bogus is not a difficulty of …; the
+  difficulties are story, normal, hard`), and a band of a bands file whose adventure is not listed (`<file>: Band 1: …
+  is not listed`); a band set in the code whose adventure is not listed still exits 1 and the rest play. A key written
+  twice in a band is a `shortcut:` in `BandsFile.kt`: kotlinx.serialization's JSON reader keeps the last value and
+  cannot tell. `comparable` refuses an `Unplayed` whose `shown` row is not on the sheets shown. Tests:
+  `CommandLineBandsTest` (2), `BandsFileOnDndTest` (1), `RecordedMomentsTest` (1).
+
+## A1b: what a rest gave each member
+
+UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, as "+6 HP, 1 Hit Die spent". Rules text
+(`sources/srd52/text/01-playing-the-game.txt`, Short Rest and Long Rest) is unchanged: this records outcomes only.
+
+- **Rule.** A rest's frames carry how it began, `RestStart` (each living member's Hit Points and Hit Dice spent), taken
+  once as the rest's effect runs: `ShortRestStep`, `SpendHitDie`, `GearWhileResting`, `CompanionsSpend` and
+  `FinishRest(rest, start)`, and the `ShortRestChoice` resume, so the player's dice spent over several answers and the
+  companions' in the closing one all count. `restFinished` puts the outcome on `Rested`: `healed` (Hit Points regained
+  over the whole rest; on a Long Rest up to the most, none when a disease keeps them) and `hitDiceSpent` (the dice spent
+  in it, none on a Long Rest). The fold doesn't read either. A member resting without a start is a broken run
+  (`checkNotNull`), never read as a rest of no gain.
+- **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
+  Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
+  The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+- **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
+  `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
+  `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
+  `every-dnd-kind.json`: 5 frames and 6 resumes gain `start`, 2 `rested` gain the two keys. **Approved exception: the
+  first golden save (`every-dnd-kind-as-first-saved.json`) is edited by hand**, as ddb84903 (#333) did: its 5 rest
+  frames and 2 `shortRestChoice` resumes gain `start`, and its `rested` gains `healed` 6 and `hitDiceSpent` 0.
+- **Tests.** `RestGainTest` (4, played frame by frame as the engine plays them: the player spending over several
+  answers with a gear change between, a companion spending in the closing answer beside the player, a rest spending
+  nothing after dice spent before it, a Long Rest); `FinishRestTest`, `HamperedRestTest` (a disease keeping Hit Points
+  heals 0); `RestedTest` (negative gains refused); `RestGainsTest` (dnd-view, 2); `DamagedDndSaveTest` (a member twice);
+  the rest frame tests now expect the start they carry.
+- **Mutation pass** (`<scratchpad>/lane35-impl/mut/`): 28 mutants and a control, run one at a time and counted by the
+  failing test class. The control was clean both times it ran. 27 were killed on the first run. The survivor was the
+  start lost on the path where the player's last die moves the rest on without asking. The test added for it
+  (`RestGainTest`, the last Hit Die) kills it.
+- **Seeds.** No dice draw moves: the start is read, never rolled.
+- **Checks** on the merge with main 4474d5f2 (origin/main ca89b519):
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 12020 tests, 0 failed, 8 skipped.
+  - `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged, and no seed moves.
+  - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+
 ## #358 Vex counts only against the vexed creature
 
 Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
