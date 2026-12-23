@@ -176,16 +176,16 @@ class DiseaseFightTest {
         // Given
         val sick = aSickFighter(1, infected(GIGGLES))
         val rulebook = RULEBOOK_WITH_DISEASES
-        val finished = restFinished(Rest.Long, sick, rulebook)
+        val finished = restFinished(Rest.Long, sick.restStart(), sick, rulebook)
         val expected = listOf(
             finished.dropLast(1) + listOf(conSave(15, 19, 13), changed(GIGGLES, saved = 1, streak = 1)) + finished.last(),
-            restFinished(Rest.Short, sick, rulebook),
+            restFinished(Rest.Short, sick.restStart(), sick, rulebook),
         )
 
         // When
         val actual = listOf(
-            restEnded(Rest.Long, sick, rulebook, ScriptedDice(listOf(15))),
-            restEnded(Rest.Short, sick, rulebook, ScriptedDice(emptyList())),
+            restEnded(Rest.Long, sick.restStart(), sick, rulebook, ScriptedDice(listOf(15))),
+            restEnded(Rest.Short, sick.restStart(), sick, rulebook, ScriptedDice(emptyList())),
         )
 
         // Then
@@ -196,7 +196,7 @@ class DiseaseFightTest {
 // A Hit Point Die spent while a disease's symptoms halve it, on the fighter (d10, Constitution +2) at 3 of 12 HP.
 class HalvedHitDiceTest {
     private fun DndState.spending(face: Int): List<Occurrence<DndEvent>> =
-        hitDieSpent(this, RULEBOOK_WITH_DISEASES, ScriptedDice(listOf(face))).events
+        hitDieSpent(restStart(), this, RULEBOOK_WITH_DISEASES, ScriptedDice(listOf(face))).events
 
     private fun healed(amount: Int) = listOf(
         Occurrence.Own(DndEvent.ResourceSpent(PLAYER, Actor.Resource.HitDice, 1)),
@@ -234,7 +234,7 @@ class HalvedHitDiceTest {
 // A Long Rest a disease hampers, on the fighter (its Constitution save +4): what the rest keeps is settled before the
 // diseases are fought.
 class HamperedRestTest {
-    private fun DndState.longRest(vararg faces: Int) = restEnded(Rest.Long, this, RULEBOOK_WITH_DISEASES, ScriptedDice(faces.toList()))
+    private fun DndState.longRest(vararg faces: Int) = restEnded(Rest.Long, restStart(), this, RULEBOOK_WITH_DISEASES, ScriptedDice(faces.toList()))
         .map { (it as Occurrence.Own).event }
 
     @Test
@@ -242,7 +242,7 @@ class HamperedRestTest {
         // Given
         val sick = aSickFighter(1, infected(SLUM_PLAGUE), hp = 3)
         val expected = listOf(
-            DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent.Nothing, keepHp = true, keepExhaustion = true),
+            DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0, keepHp = true, keepExhaustion = true),
             DndEvent.InspirationGranted(PLAYER), conSave(15, 17, 11).event, DndEvent.ExhaustionChanged(PLAYER, -1), DndEvent.DiseaseCured(PLAYER, SLUM_PLAGUE.id),
             DndEvent.RestFinished(Rest.Long, 8),
         )
@@ -261,7 +261,7 @@ class HamperedRestTest {
         val expected = listOf(false to false)
 
         // When
-        val actual = restFinished(Rest.Short, sick, RULEBOOK_WITH_DISEASES)
+        val actual = restFinished(Rest.Short, sick.restStart(), sick, RULEBOOK_WITH_DISEASES)
             .mapNotNull { (it as Occurrence.Own).event as? DndEvent.Rested }.map { it.keepHp to it.keepExhaustion }
 
         // Then
