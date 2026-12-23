@@ -8,15 +8,30 @@ The classes of `com.yonatankarp.reroll.application.port.input.shown`, in `reroll
 classDiagram
     class `Card` {
         <<data>>
+        +aside: String?
+        +fanfare: Boolean
         +footer: String?
         +icon: Card.Icon?
         +invoke(title: String, icon: Card.Icon?, lines: List#lt;String#gt;, footer: String?)$ Card
         +lines: List#lt;String#gt;
+        +members: List#lt;Card.Member#gt;
+        +of(title: String, icon: Card.Icon?, aside: String?, members: List#lt;Card.Member#gt;, fanfare: Boolean)$ Card
         +title: String
     }
     class `Card.Icon` {
         <<enum>>
         Coin
+        ShortRest
+        LongRest
+    }
+    class `Card.Member` {
+        <<data>>
+        +figure: String?
+        +gain: Int?
+        +heading: String
+        +mark: Icon?
+        +name: String
+        +note: String?
     }
     class `ChapterOpening` {
         <<data>>
@@ -567,7 +582,9 @@ classDiagram
     `Cue` <|.. `Cue.Resisted`
     `Cue` <|.. `Cue.Rolled`
     `Cue` <|.. `Cue.Turned`
+    `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
+    `Card` *-- `Card.Member` : members
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Fog` --> `Combat.Square` : revealed, seen

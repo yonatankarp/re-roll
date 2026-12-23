@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -9,12 +10,12 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.Walk
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * The steps the D&D rules run themselves, as a save holds them: each under its own name. A pregen is named by its id
@@ -66,6 +67,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
+            "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
         )
         is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
         is DndFrame.ApplyMiss -> kinded(
@@ -189,6 +191,7 @@ internal class FrameRecords(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0,
             )
         },
         "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
