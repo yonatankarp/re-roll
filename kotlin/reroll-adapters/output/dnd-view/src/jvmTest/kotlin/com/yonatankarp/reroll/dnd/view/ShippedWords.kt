@@ -62,6 +62,7 @@ val SHIPPED_NAMES = mapOf(
     "srd52:item/shortbow" to "Shortbow",
     "srd52:item/shortsword" to "Shortsword",
     "srd52:item/thieves-tools" to "Thieves' Tools",
+    "srd52:disease/sight-rot" to "Sight Rot",
     "goblin-ambush:monster/chief" to "Goblin Chief",
     "srd52:monster/goblin-warrior" to "Goblin Warrior",
     "srd52:species/elf" to "Elf",
