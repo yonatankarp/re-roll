@@ -5,10 +5,10 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -43,7 +43,7 @@ internal object Words {
     /** The sizes the rules do not play yet: push, shove and moving through treat them as Medium. */
     val unplayedSizes: Set<String> = setOf("tiny", "huge", "gargantuan")
 
-    val creatureTypes: Map<String, Monster.CreatureType> = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
+    val creatureTypes: Map<String, CreatureType> = CreatureType.entries.associateBy { it.name.lowercase() }
 
     val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
 

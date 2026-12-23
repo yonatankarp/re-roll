@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -70,6 +71,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
             rampage = rampage,
+            immuneToExhaustion = defences.immuneToExhaustion,
             speeds = speeds,
             size = size,
         )
@@ -96,7 +98,7 @@ private val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
 }
 
 // A creature type, written in any case.
-internal val CREATURE_TYPE: Reads<Monster.CreatureType> = { value, at, found ->
+internal val CREATURE_TYPE: Reads<CreatureType> = { value, at, found ->
     Values.text(value, at, found)?.let { written ->
         Words.creatureTypes[written.lowercase()]
             ?: null.also { found.flaws += Flaw(at, Problem.NotOneOf(Words.creatureTypes.keys.toList())) }
@@ -110,6 +112,7 @@ private class Defences {
     private val immunities = mutableSetOf<DamageType>()
     private val absorbs = mutableSetOf<DamageType>()
     val conditionImmunities = mutableSetOf<Condition>()
+    var immuneToExhaustion = false
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
 
@@ -120,6 +123,7 @@ private class Defences {
             is MonsterTrait.ImmuneTo -> immunities += trait.type
             is MonsterTrait.Absorbs -> absorbs += trait.types
             is MonsterTrait.ImmuneToCondition -> conditionImmunities += trait.condition
+            MonsterTrait.ImmuneToExhaustion -> immuneToExhaustion = true
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
         }

@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
-import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -89,7 +89,7 @@ class OriginsKeptReadTest {
     @Test
     fun `a species keeps the creature type it writes in any case`() {
         // Given
-        val expected = Monster.CreatureType.Fey to emptyList<NotPlayedYet>()
+        val expected = CreatureType.Fey to emptyList<NotPlayedYet>()
 
         // When
         val read = aSpecies(", creatureType: fey")
@@ -102,7 +102,7 @@ class OriginsKeptReadTest {
     @Test
     fun `a species that writes no creature type is humanoid`() {
         // Given
-        val expected = Monster.CreatureType.Humanoid
+        val expected = CreatureType.Humanoid
 
         // When
         val actual = aSpecies("").creatureType

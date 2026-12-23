@@ -1,15 +1,15 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
-import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A character's species, as far as the rules read it: its [id], the speed it walks at, in feet, its traits, and the
- * [choices] it asks as a character of it is made, in the order it asks them. Its [size] and [creatureType], null where
- * not given, are kept to be read, and play nothing yet.
+ * A character's species, as far as the rules read it: its [id], the speed it walks at, in feet, its traits, the
+ * [choices] it asks as a character of it is made, in the order it asks them, and the [creatureType] its characters are.
+ * Its [size], null where not given, is kept to be read, and plays nothing yet.
  */
 class Species(
     val id: ContentId,
@@ -17,7 +17,7 @@ class Species(
     traits: List<Feature> = emptyList(),
     choices: List<OriginChoice> = emptyList(),
     val size: Size? = null,
-    val creatureType: Monster.CreatureType? = null,
+    val creatureType: CreatureType = CreatureType.Humanoid,
 ) {
     val traits: List<Feature> = traits.toList()
 

@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
-import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -34,7 +34,7 @@ class MonsterFlawsTest {
     @Test
     fun `a creature type is read in any case`() {
         // Given
-        val expected = Monster.CreatureType.Fey
+        val expected = CreatureType.Fey
 
         // When
         val actual = aMonsterWith(creatureType = "Fey").monster.creatureType

@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
-import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
@@ -10,6 +9,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Size
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -25,10 +25,11 @@ import kotlin.jvm.JvmInline
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
- * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
- * it is immune to ([conditionImmunities]), and the [rampage] its Bonus Action makes after it damages a creature already
- * Bloodied, where it prints one. Its other [speeds], in feet, and its [size], null where it prints none, are
- * kept to be read, and play nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
+ * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), the conditions
+ * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), and the [rampage]
+ * its Bonus Action makes after it damages a creature already Bloodied, where it prints one. Its other [speeds], in
+ * feet, and its [size], null where it prints none, are kept to be read, and play nothing yet. Each printed action keeps
+ * its place, one the rules leave out ([Told]) as
  * well as one that plays, so an action is known by its printed place whatever is left out before it.
  */
 class Monster(
@@ -48,6 +49,7 @@ class Monster(
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
     val rampage: Rampage? = null,
+    val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
     val size: Size? = null,
 ) {
@@ -144,27 +146,6 @@ class Monster(
 
     /** A way a stat block moves besides walking, at a speed of its own. */
     enum class Movement { Fly, Swim, Climb, Burrow }
-
-    /**
-     * The kind of creature a stat block is, with the skill a Study of it checks: Arcana for the magical and the
-     * unnatural, Nature for beasts, oozes and plants, Religion for the divine and the dead, and History for the rest.
-     */
-    enum class CreatureType(val studiedWith: Skill) {
-        Aberration(Skill.Arcana),
-        Beast(Skill.Nature),
-        Celestial(Skill.Religion),
-        Construct(Skill.Arcana),
-        Dragon(Skill.Arcana),
-        Elemental(Skill.Arcana),
-        Fey(Skill.Arcana),
-        Fiend(Skill.Religion),
-        Giant(Skill.History),
-        Humanoid(Skill.History),
-        Monstrosity(Skill.Arcana),
-        Ooze(Skill.Nature),
-        Plant(Skill.Nature),
-        Undead(Skill.Religion),
-    }
 
     /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */
     sealed interface Printed {

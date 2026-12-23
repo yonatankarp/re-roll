@@ -9856,6 +9856,130 @@ engine, kernel, content-yaml, view, frame, resume or save change.
   `MonsterNoCriticalReadTest` (4: the key read and told nothing, kept with the damage it deals while not Bloodied, its
   absence, the srd52 avatar).
 
+**#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
+approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
+`monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
+`SpellWorth.kt`; dnd-files `SpeciesFile.kt`, `SpeciesEntry.kt`, `rulebook/Origins.kt`, `SpellResolutionFile.kt`,
+`AfflictionFile.kt`, `AimFile.kt`, `SpellMaking.kt`, `MonsterFile.kt`, `Words.kt`. One import line in `reroll-app/installed`
+`DndCoverage.kt` and one in a dnd-view test follow the type's move (no behaviour). No engine, kernel, content-yaml, view,
+save or importer change; srd52 Sleep's edges are rewritten as printed.
+- The creature type is `creature.type.CreatureType` (was `Monster.CreatureType`), so a spell can name it without a package
+  cycle. A character is of its species' type: the species reader reads `creatureType` (Humanoid where none is written,
+  as the schema defaults), no longer told. `Actor.creatureType`: the species' for a character, the stat block's
+  otherwise (null where it prints none).
+- Sleep's edges (SRD 5.2.1 Sleep: creatures that don't sleep, such as elves, succeed automatically): a save's `edges`
+  that `succeed` for creatures named by `creatureTypes` play where the failure afflicts: a creature of one of the types,
+  or a character whose species id is named by one of the other words (a people: `elf`), succeeds without a roll and
+  nothing is logged for it (`OnFail.Afflicts.sparedTypes`, `sparedPeoples`, `sparedBy`). Before: told, and the spared
+  rolled like anyone (stronger than printed). Sleep now plays whole. srd52 Sleep spared constructs and undead besides,
+  which the SRD does not print (a homunculus, a vampire and its spawn spared with no basis, weaker); its edge now names
+  the elf alone, with those immune to Exhaustion below. The type edge plays for any spell that writes one.
+- Other edges: one that only hampers the target (`fail`, `disadvantage`: Blight's plants, Shatter's constructs) is told
+  and left off, the spell weaker, as before. One that would play the spell stronger if left off (`advantage`, `immune`,
+  or a success that also names a size, a score, an immunity or the caster's charm, or names no creature) is told and
+  keeps the spell from playing; so is a success spared a damaging or commanding save. No shipped spell that played
+  before stops.
+- Creature-type targeting (SRD 5.2.1 Hold Person: choose a Humanoid): `creatureTypes` on a spell's creatures targeting
+  plays: `Spell.creatureTypes`, read in `inReachOf`, so the offer, the targets chosen one by one or kept together, the
+  scrolls and the judge all see only creatures of those types; a stat block that prints none is of none. Hold Person
+  plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
+  known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
+  the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1 Sleep): srd52 Sleep writes the edge
+  `{ immuneTo: exhaustion, roll: succeed }`, which plays (`OnFail.Afflicts.sparesExhaustionImmune`); a stat block's
+  `noExhaustion` passive is read as `Monster.immuneToExhaustion` (nothing gives a monster Exhaustion, so it changes
+  nothing else). An edge naming creatures and an immunity both, or an immunity to a condition, is told and keeps the
+  spell from playing. The frozen TypeScript schema rejects the key, which the owner does not hold as a gate.
+- Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
+  and area). The old judge weighed the save as rolled.
+- An aim's `creatureTypes` naming a type the rules don't know, or none, refuses the content, so the reader needs no
+  check of its own for it.
+- Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
+  character's species id; `succeed` skips the roll and reports none); no value needed a run.
+- Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
+  Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
+  targeting.
+- Tests: `SleepSparedTest` (7: the undead and a human roll; the elf and a goblin immune to Exhaustion are spared; a
+  made-up sleep sparing constructs and undead spares an undead goblin and a foe of a people of constructs),
+  `HoldTest` (a goblin immune to Exhaustion held all the same), `AfflictsEqualityTest`, `SparedWorthTest` (3),
+  `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (4, one a table of 9), `MonsterConditionImmunityTest`
+  (`noExhaustion`), `SpeciesCreatureTypeTest`, `PlayedKindsTest` (19 of 262), `CreatureTypeTargetingReadTest` (5, one
+  the refusals), `SpeciesTest` (the type read, Humanoid by default),
+  `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
+  `SpellCensusTest`; `CreatureTypeTest` moved with the type.
+- Mutation: 29 defects and a control (control passed), then 5 more for the Exhaustion edge (all killed:
+  `SparedWorthTest`, `SaveEdgesReadTest` 3, `MonsterConditionImmunityTest`); 28 killed in the first pass, the 29th (Origins dropping the
+  species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. The validator's survivors, now
+  killed: dropping `sparesExhaustionImmune` from `sparedBy` (`HoldTest`), dropping its `build == null`
+  (`SleepSparedTest`), dropping `sparedTypes` from `Afflicts.equals` (`AfflictsEqualityTest`); the aim's `typed` set
+  true was equivalent, the check now gone. Killing classes per mutant in the lane report.
+- Parity seeds: none moved (`SmartPlayParityTest` 3, `DndBlackBoxPartsTest` 5, all passing on the final tree, Sleep's
+  edge narrowed to the elf and the tireless): no recorded seed casts Sleep at a creature it spares or spared, nor Hold
+  Person.
+- Full check (`check --rerun-tasks --continue`, fresh result files only, on the final tree): 1615 files, 11401 tests,
+  4 skipped, 0 failed. (`PlayedKindsTest` went 18 to 19 of 262 passives with `noExhaustion`, its count raised.)
+- Owed, needing the owner's approval (STOPPED, not built):
+  - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
+    subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
+    it needs a save-record change: `RollBonus(to, dice, subtracts: Boolean = false)`, the `adds` record writing
+    `subtracts: true` only when set (old saves read unchanged), plus a new `OnFail.Modifies(bonuses)` held with
+    Concentration (EffectAdded of `Modifier.Adds`, no new event or frame). The other ~30 each need modifier kinds of
+    their own.
+  - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
+    a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
+    `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
+  - A character immune to Exhaustion is not spared by Sleep (`shortcut:` in `sparedBy`): nothing the rules play gives a
+    character that immunity yet.
+
+**#346: who may attune to a magic item (2026-12-22).** From #346 (queue #238), found by the books session's DMG
+equipment review. `equipment/Item.kt` (`Item.AttunedBy`, a defaulted property), `system/Statistics.kt`
+(`Actor.mayAttuneTo`, `itemBonus`), `system/ChangingGear.kt`, dnd-files `EquipmentFile.kt`; no engine, kernel,
+content-yaml, view, save or shipped data change.
+- Reachable before: a book adventure's treasure (deadfall's) hands the player class-limited items needing attunement,
+  among them `dmg:item/staff-of-power`, whose `ac` and `savingThrows` bonuses play; any class could attune at rest and
+  take them (stronger than printed). srd52 ships no item with a requirement, so nothing shipped moves.
+- Rule (SRD 5.2.1 "Magic Item Rules", Attunement Prerequisites: a creature must be a member of the class an item names
+  to attune to it; "Attunement": without it, none of its magical properties): an item needing attunement whose
+  `attuneBy` names classes, species or items one must be attuned to (or a `--n` version of one) is offered at rest only
+  to a character who meets one of them, and its bonuses count only while it does. An item with `attunementBy` words and
+  no `attuneBy` beside them, or an `attuneBy` of creature types only (told as not played), is met by no one.
+  `shortcut:` creature types, alignment and being a spellcaster are never met; check them once characters carry them.
+- Already played, unchanged: the limit of three (an attunement is offered only while attuned to fewer than three,
+  `ChangingGear.kt`, so no play reaches a fourth), one copy of an item (an item attuned to is offered only its end),
+  and the bond made at rest (attuning is a gear change at rest or, between scenes, `needsRest`). A save hand-written with
+  four attuned items would still count all four; no play writes one.
+- Coordination with #295: #295 reads the `attunementBy` words (`optional("attunementBy", Values.words)`); this slice only
+  asks `has("attunementBy")` and reads the structured `attuneBy` in `Keys.magic()`, dropping `attuneBy` from
+  `magicItem()`'s not-played list. The one shared line is the `Item(...)` call in `readEquipment`.
+- Constraint for later (#346 item 3): when a magic item's `to: attack` and `to: damage` bonuses play, they apply only to
+  attacks made with that item (a rod's +3 never to a sword also carried); `itemBonus` sums an item's bonuses into the
+  bearer's numbers and must not be the seam for them. Today `BONUS` in `EquipmentFile.kt` tells them as not played and
+  `Item.Bonus.To` has no such member, so nothing applies them.
+- Data finding for the books session: of the 111 book items with `attunementBy` words (books main, 2026-12-22), 79 have no `attuneBy`
+  and so benefit no one; class-only ones among them could gain an `attuneBy`. `dmg:item/talisman-of-pure-good`'s
+  `attuneBy` names classes only, as its `attunementBy` does (an alignment appears only on the 2014 reprint), so a cleric
+  or paladin of any alignment meets it.
+- Tests: `AttunedByTest` (6, plugin): a wizard is offered the made-up staff and a fighter is not; attuned, the staff
+  raises a wizard's Armor Class by 2 and a fighter's by nothing; a dwarf meets an item for dwarves, a human does not;
+  one attuned to the item another names, or to a version of it, has its benefit, one attuned to an item whose id only
+  starts with the named one has not; an unchecked requirement benefits no one. `AttunedByReadTest` (4, dnd-files): classes, species and items read; none written lets anyone; words alone let
+  no one; creature types told and met by no one.
+- Mutation (`<scratchpad>/s346-impl/mutants.py`, `run.sh`, `run2.sh`, `results.txt`): 17 planted in `Statistics.kt`
+  (anyone-may made no-one-may; the class test inverted or dropped; the species test dropped; the attuned-to test's
+  equality or version dropped; the bonus counted while attuned whoever bears it, or while either), `ChangingGear.kt`
+  (the offer ignoring who may attune), `EquipmentFile.kt` (words alone letting anyone; the words key misread; the
+  classes key misread; species or items attuned to read as none; creature types read instead of told; who may attune
+  not passed to the item) and `Item.kt` (`holding` dropping who may attune), each run alone, kills counted in
+  `AttunedByTest`, `AttunementTest` and `AttunedByReadTest`; the control passed. 16 killed. The survivor is equivalent:
+  `Item.holding` has no caller. Three runs timed out queueing for a build slot and were rerun.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged (srd52
+  ships no item with a requirement).
+- Full check (`check --rerun-tasks --continue`) after merging origin/main 8ee470b9: 11387 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5064, dnd-files 1101, dnd-view 310).
+- Owed: creature types (#295's species `creatureType`), alignment and spellcasters as prerequisites; ending an
+  attunement once its prerequisite is no longer met (the benefit already stops); Use Magic Device's fourth attunement
+  (`attunementSlots`, weaker until then).
+
 **#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
 (queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
 `system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
