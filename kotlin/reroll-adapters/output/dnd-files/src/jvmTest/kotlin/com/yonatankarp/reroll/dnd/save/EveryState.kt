@@ -42,6 +42,9 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
+import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -183,7 +186,8 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], having
+ * chosen to prepare [prepared].
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -192,6 +196,7 @@ fun theDyingCleric(
     name: String? = null,
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
+    prepared: List<Spell.Id>? = null,
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -199,16 +204,17 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases,
+    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, prepared = prepared,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, and sick with a disease a Long Rest from its symptoms.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, and having chosen two spells to prepare.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)),
+    listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id),
 )
 
 /** The wood elf thief beside the cleric. */

@@ -59,7 +59,6 @@ classDiagram
     }
     class `CharacterBuild` {
         +abilities: AbilityScores
-        ~answeredSpells: List#lt;Spell#gt;
         +armorTraining: ArmorTraining
         +background: Background
         +backgroundIncrease: Map#lt;Ability, Int#gt;
@@ -84,6 +83,8 @@ classDiagram
         ~originSpells: Set#lt;Spell.Id#gt;
         +passives: List#lt;Passive#gt;
         ~pickedVariants: List#lt;Feature.Variant#gt;
+        +preparedCount(characterClass: CharacterClass) Int
+        +preparedWith(prepared: List#lt;Spell.Id#gt;?) List#lt;Spell.Id#gt;
         +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
         +scaling: Map#lt;ScalingKey, Int#gt;
@@ -93,8 +94,10 @@ classDiagram
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
         +spellsAnsweredAt(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
+        +spellsWith(prepared: List#lt;Spell.Id#gt;?) List#lt;Spell#gt;
         ~then(entry: CharacterBuild.LevelEntry) CharacterBuild.Result
         +unprepared: Set#lt;Spell.Id#gt;
+        +unpreparedWith(prepared: List#lt;Spell.Id#gt;?) Set#lt;Spell.Id#gt;
         +untrainedIn(armour: List#lt;Armor#gt;) Boolean
     }
     class `CharacterBuild.Answer` {

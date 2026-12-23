@@ -26,7 +26,7 @@ class DndTallyTest {
     /** How the goblin ambush's case [name] ended once its last command is played, and the tally it then shows. */
     private fun endOf(name: String): Pair<EndReason?, List<String>?> {
         val case = watchedCases.single { it.case.listed.pack == "dnd" && it.case.listed.name == name }.case
-        val commands = case.commands.flatMap { if (it == LEVEL_SPELL) listOf(it, BOOK_SECOND_SPELL) else listOf(it) }
+        val commands = case.commands.flatMap { if (it == LEVEL_SPELL) listOf(it, BOOK_SECOND_SPELL, PREPARED) else listOf(it) }
         return case.playedWatched(commands).last().second.let { it?.ended to it?.tally }
     }
 
@@ -36,5 +36,8 @@ class DndTallyTest {
 
         /** The second spell the book learns at level 2. */
         val BOOK_SECOND_SPELL = Command.Choose(Pick.Text("srd52:spell/chromatic-orb"))
+
+        /** The spell the wizard prepares of the two, the first, which its book prepared by default before it chose. */
+        val PREPARED = Command.Choose(Pick.Text("srd52:spell/charm-person"))
     }
 }

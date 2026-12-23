@@ -169,7 +169,13 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.GearWhileResting ->
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep(frame.start))))
         is DndFrame.CompanionsSpend -> companionsSpent(frame.start, state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, frame.start, state, rulebook, dice))
+        is DndFrame.FinishRest -> SystemResult(
+            events = restEnded(frame.rest, frame.start, state, rulebook, dice),
+            next = preparingAfter(frame.rest, state),
+        )
+        is DndFrame.PrepareStep -> state.prepareStepped(frame)
+        is DndFrame.PrepareReplace -> state.prepareReplaced(frame)
+        is DndFrame.PreparePick -> state.preparePicked(frame)
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -229,7 +235,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * hindered, and Initiative kept rather than swapped. An orb is cast of the type its target takes the most from
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
+     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, and prepares the first spell of its spellbook offered;
+     * after a Long Rest it keeps the spells it has prepared.
      * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
      */
@@ -252,6 +259,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
             is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
+            is PrepareChoice -> preparePolicy(asked, decision.options)
         }
     }
 
@@ -270,7 +278,7 @@ class DndSystem(private val rulebook: Rulebook) :
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is PrepareChoice,
         -> true
     }
 

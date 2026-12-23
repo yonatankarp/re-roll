@@ -334,6 +334,17 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
+    class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
+        val spells: List<Spell.Id> = spells.toList()
+
+        override fun equals(other: Any?): Boolean = other is SpellsPrepared && other.actor == actor && other.spells == spells
+
+        override fun hashCode(): Int = listOf(actor, spells).hashCode()
+
+        override fun toString(): String = "SpellsPrepared(actor=$actor, spells=$spells)"
+    }
+
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 

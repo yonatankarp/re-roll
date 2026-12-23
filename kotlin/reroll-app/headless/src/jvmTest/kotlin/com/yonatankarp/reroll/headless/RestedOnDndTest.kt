@@ -21,7 +21,7 @@ class RestedOnDndTest {
             listOf(
                 "srd52:pregen/wizard", "0", "done", "0", "decline", "weapon:srd52:item/dagger|rearguard:chief-1", "pass",
                 "weapon:srd52:item/dagger|rearguard:chief-1", "pass", "deathSave", "done", "arcana", "srd52:spell/burning-hands",
-                "srd52:spell/charm-person", "rest:short", "spend", "spend", "finish", "0",
+                "srd52:spell/charm-person", PREPARED, "rest:short", "spend", "spend", "finish", "0",
             ),
         )
     }
@@ -32,7 +32,7 @@ class RestedOnDndTest {
             listOf(
                 "srd52:pregen/wizard", "0", "done", "0", "decline", "weapon:srd52:item/dagger|rearguard:chief-1", "pass",
                 "weapon:srd52:item/dagger|rearguard:chief-1", "pass", "deathSave", "done", "arcana", "srd52:spell/burning-hands",
-                "srd52:spell/charm-person", "rest:long", "0",
+                "srd52:spell/charm-person", PREPARED, "rest:long", KEEP, "0",
             ),
         )
     }
@@ -45,7 +45,7 @@ class RestedOnDndTest {
             "20:6 / 20:15 / 6:1 / 20:18 / 4:0 4:2 / 20:3 / 20:15 / 6:1", "20:18 / 4:3",
             "20:10 / 20:5 / 20:11 / 4:2 4:1 / 20:0 / 20:19 / 6:4 6:2",
             "20:15 / 20:14 / 20:13 / 6:5 / 20:9 / 20:14 / 8:7 / 20:19 / 10:4 10:5", "13:10 12:1 9:7 13:9", "", "", "",
-            "", "6:2", "6:1", "8:4 8:0", "",
+            "", "", "6:2", "6:1", "8:4 8:0", "",
         )
 
         // When
@@ -138,10 +138,16 @@ class RestedOnDndTest {
         const val CAMP_TEXT = "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire."
 
         /** The answer that finishes s10f's short rest. */
-        const val FINISHED = 18
+        const val FINISHED = 19
 
         /** The answer that takes the long rest. */
-        const val SLEPT = 15
+        const val SLEPT = 16
+
+        /** The spell the wizard prepares at level 2, the one its book prepared by default before it chose (#312 W2). */
+        const val PREPARED = "srd52:spell/burning-hands"
+
+        /** After the long rest, the wizard keeps the spells it has prepared (#312 W2). */
+        const val KEEP = "keep"
 
         /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
         val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -20,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
@@ -99,6 +101,22 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                     if (resume.darts) "Take one back from $name" else "Remove $name"
                 }
                 PickTargets.Offered.Back -> SOMETHING_ELSE
+            }
+        }
+    }
+
+    /**
+     * Each spell of the book to prepare as a level's spell is worded; keeping the prepared spells, or replacing each by
+     * its name: "Replace Shield".
+     */
+    fun of(resume: PrepareChoice, options: List<Option>): Map<Option.Id, String> {
+        val learned = state.actors[resume.actor]?.build?.learnedSpells.orEmpty().associateBy { it.id.toString() }
+        return options.associate { option ->
+            option.id to when (resume.mode) {
+                PrepareChoice.Mode.Change ->
+                    PrepareChoice.replaced(option.id)?.let { "Replace ${names.nameOf(it.content)}" } ?: PrepareChoice.KEEP.label
+                PrepareChoice.Mode.Fill, is PrepareChoice.Mode.Replace ->
+                    learned[option.id.value]?.let { build.of(Pick.LearnedSpell(it)) } ?: option.label
             }
         }
     }

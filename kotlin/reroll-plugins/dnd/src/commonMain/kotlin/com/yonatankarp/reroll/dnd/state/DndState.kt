@@ -398,6 +398,7 @@ class DndState(
                         throw Refusal("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
                 }
             }
+            is DndEvent.SpellsPrepared -> actor.copy(prepared = event.spells)
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
             is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)
         }

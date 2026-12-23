@@ -43,8 +43,9 @@ internal class RecordedRun(val sessions: List<Session>) {
 
 /**
  * The run from seed `u8a`: the wizard pregen, the road, the find, the fight, answered with the first of its attacks,
- * else passing, else the first option that neither moves nor flees, the spoils, the level's skill and two spells, then
- * the camp's short rest, in which the hero attunes to the Ring of Protection, and its trade with Tam, a dagger bought and
+ * else passing, else the first option that neither moves nor flees, the spoils, the level's skill and two spells, the
+ * spell it prepares of them, Burning Hands, the one its book prepared by default before it chose, then the camp's short
+ * rest, in which the hero attunes to the Ring of Protection, and its trade with Tam, a dagger bought and
  * the stall left.
  */
 internal val u8a: RecordedRun by lazy {
@@ -52,19 +53,20 @@ internal val u8a: RecordedRun by lazy {
         "u8a",
         listOf(
             "srd52:pregen/wizard", "0", "done", "0", FIGHT, "done", "arcana", "srd52:spell/burning-hands",
-            SECOND_SPELL, "rest:short", "gear", "attune:srd52:item/ring-of-protection", "done", "finish", "2",
+            SECOND_SPELL, PREPARED_SPELL, "rest:short", "gear", "attune:srd52:item/ring-of-protection", "done", "finish", "2",
             "buy:srd52:item/dagger", "leave",
         ),
     )
 }
 
 /**
- * The rolls of each answer of [u8a] but the level's second spell, which the old game did not ask, as the wizard's book
- * learns two spells at level 2 here, and which rolls nothing (#312 W1).
+ * The rolls of each answer of [u8a] but the level's second spell and the spell then prepared, which the old game did not
+ * ask, as the wizard's book learns two spells at level 2 here and the wizard chooses which it prepares, and which roll
+ * nothing (#312 W1, W2).
  */
 internal fun u8aRollsAsRecorded(): List<List<Roll>> {
     val second = u8a.last.inputs.indexOfFirst { it.toString().contains(SECOND_SPELL) }
-    return u8a.last.rolls.filterIndexed { index, _ -> index != second }
+    return u8a.last.rolls.filterIndexed { index, _ -> index != second && index != second + 1 }
 }
 
 /** The run from seed `u8b`: a hero built on the sheet, an elf wizard, walked through each part of it to the review. */
@@ -85,6 +87,9 @@ private const val FIGHT = "the fight"
 
 /** The second spell [u8a]'s wizard learns at level 2. */
 private const val SECOND_SPELL = "srd52:spell/charm-person"
+
+/** The spell [u8a]'s wizard prepares at level 2, the first of the two it learned. */
+private const val PREPARED_SPELL = "srd52:spell/burning-hands"
 
 private val TO_THE_FIGHT = listOf("srd52:pregen/wizard", "0", "done", "0", FIGHT)
 

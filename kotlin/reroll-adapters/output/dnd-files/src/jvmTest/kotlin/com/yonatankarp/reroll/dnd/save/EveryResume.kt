@@ -46,6 +46,7 @@ import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
@@ -238,7 +239,7 @@ private val WRITTEN_IDS = listOf(
 
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
- * hit die and every look of a hurt foe among them.
+ * hit die and every look of a hurt foe among them, and each way of asking what to prepare.
  */
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
@@ -250,7 +251,8 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Cold) +
         ChooseOrbType(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.entries) +
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
-        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6))
+        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
+        listOf(PrepareChoice.Mode.Fill, PrepareChoice.Mode.Change, PrepareChoice.Mode.Replace(GUIDING_BOLT.id)).map { PrepareChoice(PLAYER, it) }
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

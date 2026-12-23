@@ -110,6 +110,8 @@ class WizardLevelUpTest {
             "dnd5.5e:build:player:2:scholar-0",
             "dnd5.5e:build:player:3:subclass-0",
             "dnd5.5e:build:player:3:spells-0",
+            // The third level's Acid Arrow goes in the book while the wizard prepares one more.
+            "dnd5.5e:prepare:player:fill",
         ) to listOf(
             DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, expertise(Skill.Arcana)), 14),
             DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, subclass(EVOKER), spells(ACID_ARROW)), 20),

@@ -69,7 +69,7 @@ internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent
 
 /** The spell [action] casts, when it casts one [this] creature's character knows. */
 internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
-    is KnownAction.Id.Cast -> build?.spells?.find { it.id == action.spell }
+    is KnownAction.Id.Cast -> build?.spellsWith(prepared)?.find { it.id == action.spell }
     is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike -> null
 }
 

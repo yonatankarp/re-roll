@@ -734,6 +734,10 @@
                                             "failed": 1,
                                             "streak": 1
                                         }
+                                    ],
+                                    "prepared": [
+                                        "srd52:spell/guiding-bolt",
+                                        "srd52:spell/magic-missile"
                                     ]
                                 },
                                 {
@@ -3304,6 +3308,49 @@
                             "x": 3,
                             "y": 6
                         }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "Levelled"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "LongRest"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "Levelled",
+                        "spell": "srd52:spell/magic-missile"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "LongRest",
+                        "spell": "srd52:spell/magic-missile",
+                        "replacing": "srd52:spell/guiding-bolt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareReplace",
+                        "actor": "player",
+                        "replacing": "srd52:spell/guiding-bolt"
                     }
                 },
                 {
@@ -6702,6 +6749,73 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-48",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "fill"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-49",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "change"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-50",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "replace",
+                                "replacing": "srd52:spell/guiding-bolt"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7965,6 +8079,14 @@
                             "tool": "srd52:item/gaming-set"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:spellsPrepared",
+                    "actor": "player",
+                    "spells": [
+                        "srd52:spell/guiding-bolt",
+                        "srd52:spell/magic-missile"
+                    ]
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

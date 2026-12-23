@@ -201,4 +201,55 @@ class SpellbookTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a wizard that chose what to prepare casts those spells of its book, in the order learned`() {
+        // Given
+        val chosen = listOf(THUNDERWAVE, SLEEP, MAGIC_MISSILE, SHIELD).map { it.id }
+        val expected = listOf(MAGIC_MISSILE, SHIELD, SLEEP, THUNDERWAVE).map { it.id }
+
+        // When
+        val actual = aWizard(firstWizardLevel()).spellsWith(chosen).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the spells of its book a wizard did not choose to prepare are those it has not prepared`() {
+        // Given
+        val chosen = listOf(MAGIC_MISSILE, SHIELD, SLEEP, THUNDERWAVE).map { it.id }
+        val expected = setOf(MAGE_ARMOR, HIDEOUS_LAUGHTER).map { it.id }.toSet()
+
+        // When
+        val actual = aWizard(firstWizardLevel()).unpreparedWith(chosen)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard that has not chosen prepares the first four of its book`() {
+        // Given
+        val expected = FIRST_BOOK.take(4).map { it.id }
+
+        // When
+        val actual = aWizard(firstWizardLevel()).preparedWith(null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard that chose the spells it prepares by default casts the same as one that has not chosen`() {
+        // Given
+        val wizard = aWizard(firstWizardLevel())
+        val expected = wizard.spells
+
+        // When
+        val actual = wizard.spellsWith(wizard.preparedWith(null))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

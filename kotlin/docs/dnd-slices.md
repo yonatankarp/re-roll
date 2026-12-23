@@ -12114,6 +12114,69 @@ fill the grown book, and the prepared count follows the Prepared Spells column; 
     and the book waits on its second; `DndTallyTest` plays `smart-story-bot-0` with the book's second spell
     (Chromatic Orb) answered after the case's, and the ending counts as recorded.
 
+## #312 D43 W2: the player chooses what its spellbook prepares
+
+The design is #312's "D43 design, update 1", section A, W2 and A4 (save, view and prompts approved by the owner). Rules
+text: `sources/srd52/text/03-classes.txt` (Wizard: Preparing spells, Changing your prepared spells). Common practice: a
+wizard picks the new prepared spells from its book when its count grows, and may change any of them after a Long
+Rest; never from outside the book.
+
+- **State.** `Actor.prepared: List<Spell.Id>?`, null until the character chooses, when W1's default (the book's first N)
+  still holds. `CharacterBuild.spellsWith(prepared)`, `unpreparedWith(prepared)`, `preparedWith(prepared)` and
+  `preparedCount(class)`; `spells` and `unprepared` are the default's. The actor's character passes its list
+  (`Statistics.kt` into `Character`, which casts `spellsWith`, and decides whether it casts at all from it), and the
+  spell an action casts is found among the same (`SpellSlotsLeft.kt` `spellOf`).
+- **When it is asked** (player only, `Preparing.kt`). After a level the player takes (`buildStepped`): the list it had
+  is told first if it never chose (`SpellsPrepared` of the default, so the level's new spells are its to pick), then
+  `PrepareStep(levelled)` asks a spell of the book it has not prepared while it prepares fewer than its classes'
+  tables say, once for each one more. After a Long Rest (`FinishRest(Long)`, after the rest's own events, so the Rested
+  summary is untouched): `PrepareStep(longRest)` asks whether to keep or replace each prepared spell, while the book
+  holds more than it prepares; replacing asks what goes in its place (`PrepareReplace`), then asks again. A Short Rest
+  asks nothing. Companions are never asked: they keep W1's default, their book drawn in the order they rate spells.
+- **Decision.** `PrepareChoice(actor, mode)`, mode `Fill`, `Change` or `Replace(replacing)`. The spells on offer are
+  the decision's options, each under its spell id; change offers `keep` and `replace:<spell>`. Each pick runs
+  `PreparePick(actor, reason, spell, replacing?)`, which tells `SpellsPrepared` with the whole new list and asks again.
+  The policy (a bot playing the player) prepares the first spell offered, which is the default's, and keeps after a
+  Long Rest, so smart runs draw no new dice.
+- **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
+  and "Replace <Spell>", and for the replace "Choose a spell to prepare in its place." (the owner's choice: a
+  decision's prompt is shown as the rules write it, and the rules know a spell's id, not its name).
+- **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
+  actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
+  `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
+  replacing}` (the owner chose the last two: every frame run is logged, so the spell picked needs a record of its own,
+  and so does the spell being replaced); resume `prepareChoice {actor, mode: fill|change|replace, replacing?}`. A reason
+  is written by its name, `Levelled` or `LongRest`, as every enum the records hold.
+- **View** (dnd-view, additive). The sheet's "Spells" lists the prepared spells, read from the actor's list; a new
+  "Spellbook" section after it lists the book's unprepared spells as "<Spell> (<level>)", only for a character whose
+  class keeps a book. The spells to prepare are drawn as a level's spell cards under the heading "Spellbook"
+  (`Creations`) and worded as a level's spells are (`AskedWords`); whether to change is plain choices. Nothing in the
+  board, the cues, the rolls, the Rested or the level-up views changes, and no line tells `SpellsPrepared`.
+- **Leaves told:** the Long Rest cantrip swap (`swaps.cantrips: longRest`) is D43b's (A4).
+- **Tests.** Plugin: `SpellbookTest` (4 more: a chosen list cast in learned order, the book's spells left out of it,
+  the default's first four, the default named explicitly casting the same), `PrepareChoiceTest` (6: each answer's
+  frame, keep, replace, a non-spell refused, each ask's key apart), `PreparedCastTest` (2: the actor casts the spells
+  it chose, and an action casts one of them and none left in the book). dnd-files: `PreparingSpellsTest` (11, the
+  shipped wizard pregen: the level 2 fill offers the two spells the level wrote, the pick joins the four, level 3 asks
+  once more, a Long Rest asks keep or replace each, keep leaves the list, a replace swaps and asks again, a companion
+  is never asked, a book no bigger than N asks nothing, each pick is told with the whole list, a Short Rest asks
+  nothing, the policy keeps); `WizardSpellbookGuardTest`'s Long Rest assertion rewritten as designed (a level 2
+  wizard replacing each prepared spell in turn is offered only spells of `bookOf(wizard)`, and learns none), its level
+  bound kept; the save samples gain each new kind (`EveryKindSampledTest`, `DndSavedAsJsonTest`). dnd-view:
+  `SpellbookRowsTest` (3 more: the spellbook lists the story spell past the four, a chosen list's left-out spell, and
+  no section for a class with no book), `PrepareChoicesTest` (4: keep and replace by name, a spell worded as at a
+  level, the cards under "Spellbook", plain choices for change).
+- **Fixture moves.** `PlayerLevelUpTest` and `WizardLevelUpTest`: the fixture wizard's level 3 writes Acid Arrow in its
+  book while it prepares one more, so the level then asks `dnd5.5e:prepare:player:fill`.
+- **Headless moves** (no recorded view or case file is edited; each answers the new decision as W1's default did):
+  - u8a (`RecordedRuns.kt`), `DiceRolledOnDndTest` and `RestedOnDndTest` answer the level 2 fill with Burning Hands,
+    the book's fifth, which W1 prepared by default; `RestedOnDndTest`'s long rest answers `keep`. No die is drawn:
+    the counts after move by one (`CAMP` 13 to 14, `FINISHED` 18 to 19, `SLEPT` 15 to 16), and u8a's rolls are
+    compared without that answer's empty list.
+  - Black box: `DndTallyTest` plays `smart-story-bot-0` with the fill answered (Charm Person, the book's fifth, W1's
+    default) after the book's second spell, and the ending counts as recorded.
+- **Seeds:** none moved (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

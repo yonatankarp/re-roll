@@ -258,28 +258,53 @@ class CharacterBuild private constructor(
 
     /**
      * Every spell answered, in the order answered, then those its features keep prepared, as the Life Domain's: each
-     * once.
+     * once. A class's spellbook gives only the spells it prepares by default.
      */
-    val spells: List<Spell>
-        get() = (answeredSpells + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
+    val spells: List<Spell> get() = spellsWith(null)
+
+    /**
+     * Every spell answered, in the order answered, then those its features keep prepared, each once: of a class's
+     * spellbook only those [prepared] names, or with none named, those it prepares by default.
+     */
+    fun spellsWith(prepared: List<Spell.Id>?): List<Spell> =
+        (answeredSpells(prepared) + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
 
     /**
      * Every spell answered that the rules cast and that is prepared, in the order answered: not those its features keep
-     * prepared, nor those a class's spellbook holds past the ones it prepares.
+     * prepared, nor those a class's spellbook holds that [prepared] does not name, or with none named, past the ones it
+     * prepares by default.
      */
-    internal val answeredSpells: List<Spell>
-        get() {
-            val notPrepared = unprepared
-            return learnedSpells.filter { it.id !in notPrepared }.mapNotNull { spell ->
-                when (spell) {
-                    is Spell -> spell
-                    is StorySpell -> null
-                }
+    private fun answeredSpells(prepared: List<Spell.Id>?): List<Spell> {
+        val notPrepared = unpreparedWith(prepared)
+        return learnedSpells.filter { it.id !in notPrepared }.mapNotNull { spell ->
+            when (spell) {
+                is Spell -> spell
+                is StorySpell -> null
             }
         }
+    }
 
-    /** The spells its classes' spellbooks hold that are not prepared, those learned for the story too. */
-    val unprepared: Set<Spell.Id> get() = classes.flatMap { unpreparedOf(it) }.map { it.id }.toSet()
+    /** The spells its classes' spellbooks hold that are not prepared by default, those learned for the story too. */
+    val unprepared: Set<Spell.Id> get() = unpreparedWith(null)
+
+    /**
+     * The spells its classes' spellbooks hold that [prepared] does not name, or with none named, that are not prepared
+     * by default; those learned for the story too.
+     */
+    fun unpreparedWith(prepared: List<Spell.Id>?): Set<Spell.Id> = classes.flatMap { characterClass ->
+        if (prepared == null) unpreparedOf(characterClass) else bookOf(characterClass).filter { it.id !in prepared }
+    }.map { it.id }.toSet()
+
+    /**
+     * The spells its classes' spellbooks prepare: those [prepared] names, or with none named, the first so many of each
+     * book its class's table prepares at the level the character has in it, in the order learned.
+     */
+    fun preparedWith(prepared: List<Spell.Id>?): List<Spell.Id> =
+        prepared ?: classes.flatMap { characterClass -> bookOf(characterClass).take(preparedCount(characterClass)) }.map { it.id }
+
+    /** How many spells [characterClass]'s spellbook prepares at the level the character has in it: 0 with no book. */
+    fun preparedCount(characterClass: CharacterClass): Int =
+        characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: 0
 
     /**
      * The spells [characterClass]'s spellbook holds, in the order learned: at each level taken in the class, the first
@@ -304,7 +329,7 @@ class CharacterBuild private constructor(
      * table prepares at the level the character has in it.
      */
     private fun unpreparedOf(characterClass: CharacterClass): List<ListedSpell> {
-        // shortcut: prepared spells are the book's first N in learned order, upgrade with W2's choice.
+        // shortcut: a companion prepares the book's first N in learned order; only the player chooses (PrepareChoice).
         val prepared = characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: return emptyList()
         return bookOf(characterClass).drop(prepared)
     }

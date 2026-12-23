@@ -33,7 +33,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /**
  * The sections of a character's sheet, in the order a sheet shows them: its combat numbers, Hit Points first, its abilities, what it
  * carries, the uses between fights (none are played yet, so these stay empty), its saving throws and skills, its senses, its
- * attacks and actions, its spellcasting, cantrips and spells, its features, and the picks and gifts it can change or
+ * attacks and actions, its spellcasting, cantrips and spells, the spells of its spellbook it has not prepared (for a class that keeps one), its features, and the picks and gifts it can change or
  * was granted (empty until those play).
  */
 internal class Sections(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
@@ -44,7 +44,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         val cast = actor.spells(rulebook)
         // Every spell learned and prepared, in the order learned, those for the story only too, then those its features
         // keep prepared.
-        val unprepared = build.unprepared
+        val unprepared = build.unpreparedWith(actor.prepared)
         val spells = build.learnedSpells.filter { learned ->
             when (learned) {
                 is Spell -> learned in cast
@@ -64,9 +64,8 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             list("Attacks and actions", actions(actor, build, print, state)),
             list("Spellcasting", casting(actor, build)),
             list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) }),
-            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell ->
-                spellRow(spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
-            }),
+            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print) }),
+        ) + spellbook(build, unprepared, print) + listOf(
             list("Features", build.features.map { feature ->
                 val entry = feature.id.content
                 Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
@@ -112,6 +111,21 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     }
 
     /** A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. */
+    /** A spell with its level after its name: "Shield (1)". */
+    private fun levelledRow(spell: ListedSpell, print: SmallPrint): Sheet.Row =
+        spellRow(spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
+
+    /**
+     * The spells its spellbook holds that it has not prepared, [unprepared], in the order learned, each with its level;
+     * no section for a character whose classes keep no spellbook.
+     */
+    private fun spellbook(build: CharacterBuild, unprepared: Set<Spell.Id>, print: SmallPrint): List<Sheet.Section> =
+        if (build.classes.none { it.spellbook.isNotEmpty() }) {
+            emptyList()
+        } else {
+            listOf(list("Spellbook", build.learnedSpells.filter { it.id in unprepared }.map { levelledRow(it, print) }))
+        }
+
     private fun spellRow(spell: ListedSpell, print: SmallPrint): Sheet.Row = when (spell) {
         is Spell -> Sheet.Row(names.nameOf(spell.id.content), print.summary(spell), print.spell(spell))
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))

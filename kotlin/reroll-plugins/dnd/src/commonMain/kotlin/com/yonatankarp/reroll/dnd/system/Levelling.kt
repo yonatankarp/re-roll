@@ -60,12 +60,18 @@ internal fun DndState.partyAdvanced(rulebook: Rulebook, dice: Dice): Levelled {
     return SystemResult(events = events, next = next)
 }
 
-/** The player is asked the level's next pick, or takes the level once it has answered them all. */
+/**
+ * The player is asked the level's next pick, or takes the level once it has answered them all, and is then asked what
+ * more its spellbook prepares.
+ */
 internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook): Levelled {
     val actor = actors.getValue(step.actor)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
     val next = rulebook.pickAhead(build, step.answered)
-        ?: return SystemResult(events = actor.advanced(build, step.answered))
+        ?: return SystemResult(
+            events = actor.preparedBeforeLevel(build) + actor.advanced(build, step.answered),
+            next = listOf(Next.Run(DndFrame.PrepareStep(actor.id, DndFrame.PrepareStep.Reason.Levelled))),
+        )
     val asked = LevelChoice(actor.id, step.answered, next.level, next.choice, next.picks, next.nth)
     return SystemResult(next = listOf(Next.Ask(Decision(asked.key, actor.id, asked.prompt, asked.options, asked))))
 }

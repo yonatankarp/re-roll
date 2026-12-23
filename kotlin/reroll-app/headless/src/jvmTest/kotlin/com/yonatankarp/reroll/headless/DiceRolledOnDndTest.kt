@@ -50,6 +50,8 @@ class DiceRolledOnDndTest {
         "arcana" to "",
         "srd52:spell/burning-hands" to "",
         "srd52:spell/charm-person" to "",
+        // The spell the wizard prepares of the two, the one its book prepared by default before it chose (#312 W2).
+        "srd52:spell/burning-hands" to "",
         // The camp's short rest, at full health: the gear changed in it, the ring attuned, and the rest finished.
         "rest:short" to "",
         "gear" to "",
@@ -150,7 +152,7 @@ class DiceRolledOnDndTest {
 
     private companion object {
         /** How many answers are given before the camp's own decision is first waited on. */
-        const val CAMP = 13
+        const val CAMP = 14
 
         /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
         val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")

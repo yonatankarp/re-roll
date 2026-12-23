@@ -58,7 +58,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_IN_A_FIGHT + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, withoutTheSpellbook(recorded, shown), UNPLAYED_IN_A_FIGHT + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -144,7 +144,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("scene:camp").party.recorded().items().take(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, withoutTheSpellbook(recorded, shown), UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -194,7 +194,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:gear").party.recorded().items().take(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, withoutTheSpellbook(recorded, shown), UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -220,7 +220,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.after("finish").party.recorded().items().take(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, withoutTheSpellbook(recorded, shown), UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))

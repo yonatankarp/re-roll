@@ -483,6 +483,28 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    class `DndFrame.PreparePick` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+        +replacing: Spell.Id?
+        +spell: Spell.Id
+    }
+    class `DndFrame.PrepareReplace` {
+        <<data>>
+        +actor: ActorId
+        +replacing: Spell.Id
+    }
+    class `DndFrame.PrepareStep` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+    }
+    class `DndFrame.PrepareStep.Reason` {
+        <<enum>>
+        Levelled
+        LongRest
+    }
     class `DndFrame.ReadAt` {
         +actor: ActorId
         +picked: List#lt;ActorId#gt;
@@ -971,6 +993,31 @@ classDiagram
         +name: String
         +slot: Spell.Level?
         +spell: Spell.Id
+    }
+    class `PrepareChoice` {
+        <<data>>
+        +KEEP: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        ~changeOptions(prepared: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+        +key: String
+        +mode: PrepareChoice.Mode
+        +prompt: String
+        +replaced(answer: Option.Id)$ Spell.Id?
+        ~spellOptions(spells: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+    }
+    class `PrepareChoice.Mode` {
+        <<sealed interface>>
+    }
+    class `PrepareChoice.Mode.Change` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Fill` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Replace` {
+        <<data>>
+        +replacing: Spell.Id
     }
     class `Reckoning` {
         <<enum>>
@@ -1589,6 +1636,9 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.PreparePick`
+    `DndFrame` <|.. `DndFrame.PrepareReplace`
+    `DndFrame` <|.. `DndFrame.PrepareStep`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
@@ -1620,6 +1670,7 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
+    `DndResume` <|.. `PrepareChoice`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
@@ -1660,6 +1711,9 @@ classDiagram
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Change`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Fill`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Replace`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
@@ -1753,6 +1807,8 @@ classDiagram
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
+    `DndFrame.PreparePick` --> `DndFrame.PrepareStep.Reason` : reason
+    `DndFrame.PrepareStep` *-- `DndFrame.PrepareStep.Reason` : reason
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
@@ -1780,6 +1836,7 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `PrepareChoice` *-- `PrepareChoice.Mode` : mode
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
