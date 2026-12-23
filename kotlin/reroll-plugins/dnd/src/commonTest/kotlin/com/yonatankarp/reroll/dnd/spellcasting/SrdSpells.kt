@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -203,7 +204,7 @@ val BLESS = Spell(
         moreTargets = 1,
     ),
     concentration = 1,
-    material = Spell.Material(Coins.of(500)),
+    material = Spell.Material(Coins.of(500), items = listOf("holy-symbol", "amulet", "emblem", "reliquary").map(::srdItem).toSet()),
 )
 
 /**

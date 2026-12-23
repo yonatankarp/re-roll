@@ -78,19 +78,23 @@ private val COSTLY = Regex("""\d[\d,]*\+?\s*(GP|SP|CP|PP|EP)\b""", RegexOption.I
 
 /**
  * A spell's costly Material components: all they are worth in gold pieces (`costGp`), which its caster must have, and
- * the part of that the spell consumes (`consumedGp`, none when not written). Components bought for each target
- * (`perTarget`) are told, and the spell then does not play.
+ * the part of that the spell consumes (`consumedGp`, none when not written), and the items that are the component
+ * when carried, worth as much (`items`, ids). Components bought for each target (`perTarget`), and items for a spell
+ * consuming only part of its components, are told, and the spell then does not play.
  */
 private val MATERIAL: Reads<Spell.Material> = Keys.map {
     val worth = required("costGp", Gold.price)
     val consumes = optional("consumedGp", Gold.price) ?: Coins.None
     val each = optional("perTarget", Values.trueOrFalse) == true
+    val items = optional("items", Values.list(Values.contentId, atLeastOne = true)).orEmpty().toSet()
     when {
         worth == null -> null
         worth == Coins.None -> refuse("costGp", Problem.NotPositive)
         consumes > worth -> refuse("consumedGp", Problem.TooBig(worth.copper / COPPER_A_GOLD))
         each -> tellAt("perTarget", "perTarget")
-        else -> Spell.Material(worth, consumes)
+        // shortcut: which item a spell consuming only part of its components uses up is not read; upgrade when one plays.
+        items.isNotEmpty() && consumes > Coins.None && consumes < worth -> tellAt("items", "items")
+        else -> Spell.Material(worth, consumes, items)
     }
 }
 
