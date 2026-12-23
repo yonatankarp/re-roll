@@ -613,7 +613,8 @@
                                     },
                                     "columns": 12,
                                     "rows": 9
-                                }
+                                },
+                                "objects": []
                             },
                             "shopBought": [
                                 {
@@ -1920,6 +1921,10 @@
                     "frame": {
                         "kind": "dnd5.5e:keepTheMiss",
                         "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
                         "target": "rearguard:goblin-warrior-1"
                     }
                 },
@@ -5326,7 +5331,8 @@
                         },
                         "columns": 12,
                         "rows": 9
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
@@ -5420,7 +5426,8 @@
                         "canFlee": true,
                         "standOffWins": true,
                         "defeatContinues": false
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:squaresSeen",

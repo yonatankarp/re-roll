@@ -41,6 +41,24 @@ classDiagram
         +onFail: Spell.Resolution.Save.OnFail
         +spell: Spell
     }
+    class `AttackAim` {
+        <<sealed interface>>
+    }
+    class `AttackAim.Among` {
+        <<data>>
+        +foes: List#lt;ActorId#gt;
+    }
+    class `AttackAim.At` {
+        <<data>>
+        +target: ActorId
+    }
+    class `AttackAim.Lost` {
+        <<data>>
+        +why: DndEvent.AttackLost.Why
+    }
+    class `AttackAim.Unmade` {
+        <<data object>>
+    }
     class `AttackRolled` {
         +edge: Edge
         +held: D20Test.Again
@@ -132,6 +150,18 @@ classDiagram
         +slot: Spell.Level?
         +target: ActorId
         +types: List#lt;DamageType#gt;
+    }
+    class `ChooseRetarget` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +candidates: List#lt;ActorId#gt;
+        +offered: List#lt;Offering#lt;ActorId#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +type: DamageType?
+        +withoutModifier: Boolean
     }
     class `D20Test` {
         <<data>>
@@ -458,6 +488,7 @@ classDiagram
     }
     class `DndFrame.KeepTheMiss` {
         <<data>>
+        +action: KnownAction.Id
         +attacker: ActorId
         +target: ActorId
     }
@@ -1444,6 +1475,12 @@ classDiagram
         +id: String
         +words: String
     }
+    class `TurnChoice.Smash` {
+        <<data>>
+        +action: KnownAction.Id
+        +option: Option
+        +thing: MapObject.Id
+    }
     class `TurnChoice.Spending` {
         <<enum>>
         Action
@@ -1558,6 +1595,10 @@ classDiagram
     }
     `AimArea.Aimed` <|.. `AimArea.Aimed.At`
     `AimArea.Aimed` <|.. `AimArea.Aimed.Back`
+    `AttackAim` <|.. `AttackAim.Among`
+    `AttackAim` <|.. `AttackAim.At`
+    `AttackAim` <|.. `AttackAim.Lost`
+    `AttackAim` <|.. `AttackAim.Unmade`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
@@ -1645,6 +1686,7 @@ classDiagram
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
+    `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1754,6 +1796,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
+    `TurnChoice` <|.. `TurnChoice.Smash`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Study`
@@ -1775,6 +1818,7 @@ classDiagram
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
+    `ChooseRetarget` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndEffect.Contagion` *-- `DndEffect.Contagion.Who` : who
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits

@@ -29,7 +29,7 @@ private fun swinging(fighter: Actor, goblin: Actor = aGoblin(), vararg faces: In
     attacked(anArena(fighter to Square(5, 5), goblin to Square(5, 4)), PLAYER, LONGSWORD, GOBLIN, *faces)
 
 private fun keeping(fighter: Actor, goblin: Actor = aGoblin()) = TACTIC_RULES.runFrame(
-    DndFrame.KeepTheMiss(PLAYER, GOBLIN), anArena(fighter to Square(5, 5), goblin to Square(5, 4)), noDice(),
+    DndFrame.KeepTheMiss(PLAYER, LONGSWORD, GOBLIN), anArena(fighter to Square(5, 5), goblin to Square(5, 4)), noDice(),
 ).events
 
 class NextAttackTest {
@@ -163,7 +163,14 @@ class NextAttackTest {
         // Given
         val fight = anArena(theFighter() to Square(5, 5), aGoblin(effects = listOf(vexing(PLAYER))) to Square(5, 4))
         val dice = ScriptedDice(listOf(3, 15))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
+        val expected = Attacked(
+            listOf(
+                Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction)),
+                reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT),
+                ended(GOBLIN, "mastery:vex", PLAYER),
+            ),
+            listOf(3, 15),
+        )
 
         // When
         val result = ARENA_RULES.runFrame(
