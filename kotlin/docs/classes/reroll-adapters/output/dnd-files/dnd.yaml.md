@@ -20,6 +20,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Aim.Area` {
+        +chosen: Boolean
         +feet: Int
         +radius: Int
         +seen: Boolean
