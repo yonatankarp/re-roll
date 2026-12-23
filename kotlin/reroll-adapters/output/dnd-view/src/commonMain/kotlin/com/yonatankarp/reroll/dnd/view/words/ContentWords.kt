@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.words
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** What the run's content calls its entries, which the rules themselves never name: the words the player reads. */
@@ -21,6 +22,9 @@ interface ContentWords {
 
     /** How the spell [entry] is cast, as its content writes it; null when it is no spell. */
     fun casting(entry: ContentId): Casting?
+
+    /** The picture the content draws the monster [monster]'s token with; null when it draws none. */
+    fun token(monster: ContentId): PicturePath? = null
 
     /** A spell's [school], the time it takes to cast ([time]) and its [range], each as its content writes it. */
     data class Casting(val school: String, val time: String, val range: String)

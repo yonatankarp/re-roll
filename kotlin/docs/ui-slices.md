@@ -3928,6 +3928,24 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
   survived, since `srd52` is its only folder today (an equivalent mutant).
 
+### U10c S5 in detail: token pictures (#284)
+
+S5 of the #284 design: the pictures the board draws each monster's token with, read from the art index the content
+already ships. No rules, no seam and no `shown` change.
+
+- **Read**: content-yaml's `tokens()` reads each art index entry's `monster` (an existing field the index check
+  already allows) and gives the monster its `file` under the plugin's `assets`. Only the run's plugins count, and the
+  first entry to name a monster keeps it. An index damaged anywhere gives no token, as it gives no cover.
+  `Content.Read.tokens` holds them.
+- **Words**: `ContentWords.token(monster)`, none by default. `LibraryWords` fills it from `Content.Read.tokens`.
+  The test words (`WordsOf`, `ShippedWords`) carry the goblin ambush's two tokens.
+- **For the board**: `board/Tokens.kt` gives `tokenOf(actor)` (`Fighter.picture`) and `kindOf(actor)` (`Fighter.kind`:
+  the monster's name and picture). A character has neither.
+- **Waiting**: wiring them into `Fighter` waits for the board's fighters (S2, `board/Fights.kt`). The live
+  `picture`/`kind` comparison of `combat-first-turn` turns on with it.
+- **Tests**: the index read (`TokensTest` in content-yaml), the helpers over the roadside goblins, and the shipped
+  goblin ambush's goblin warrior and chief through `LibraryWords`.
+
 ### S10. What the UI owes for rests and the camp's gear
 
 The engine and D&D sides of S10 are built (`engine-slices.md` section 53, `dnd-slices.md` "S10 in D&D"); the UI was
