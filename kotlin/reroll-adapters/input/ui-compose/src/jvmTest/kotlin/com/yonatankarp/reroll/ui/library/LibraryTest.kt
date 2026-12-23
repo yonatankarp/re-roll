@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.library
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.ui.fixtures.GRAPPLED
 import com.yonatankarp.reroll.ui.fixtures.HOMEBREW_TITLE
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.ON_PRONE
+import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.PRONE
 import com.yonatankarp.reroll.ui.fixtures.SRD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -21,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.theLibrary
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.shelf.BOOK_LIBRARY
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // The book library as the game opens it from the shelf, over the SRD and a book of the player's own.
 @OptIn(ExperimentalTestApi::class)
@@ -120,5 +123,43 @@ class LibraryTest {
         onNodeWithContentDescription(BACK_SAID).performClick()
         waitForIdle()
         onNodeWithText(titleOf(THE_OLD_ROAD)).assertExists()
+    }
+
+    @Test
+    fun `on a phone the platform's back from a section goes back to the headings`() = onAPhone {
+        // Given
+        val back = PlatformBack()
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE), library = theLibrary()) } }
+        waitForIdle()
+        onNodeWithContentDescription(opened).performClick()
+        waitForIdle()
+        onNodeWithText(PRONE.heading).performClick()
+        waitForIdle()
+        val expected = 1
+
+        // When
+        with(back) { pressBack() }
+        val actual = onAllNodesWithText(TITLE).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `esc leaves the library for the shelf on a desktop`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE), library = theLibrary()) } }
+        waitForIdle()
+        onNodeWithContentDescription(opened).performClick()
+        waitForIdle()
+        val expected = 1
+
+        // When
+        with(back) { pressEscInTheWindow() }
+        val actual = onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

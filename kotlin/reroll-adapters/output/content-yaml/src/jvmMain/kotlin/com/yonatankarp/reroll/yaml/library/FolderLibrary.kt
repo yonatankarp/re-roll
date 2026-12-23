@@ -30,6 +30,26 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
 
     override fun books(): List<ShelvedBook> = kept().map { (id, kept) -> opened(id, kept) }
 
+    /**
+     * What is wrong with each book a rules plugin ships, book by book: one that cannot be opened, an entry of its
+     * index that names no heading or no file of the book, and a file an entry names that cannot be read.
+     */
+    fun shippedFaults(): List<LibraryFault> = kept().filterValues { it.shipped }.flatMap { (id, kept) ->
+        val index = "${kept.at}/$INDEX"
+        when (val book = opened(id, kept)) {
+            is ShelvedBook.Unopened -> listOf(LibraryFault(id, index, book.why))
+            is ShelvedBook.Opened -> entriesOf(kept).orEmpty().flatMapIndexed { at, entry ->
+                val section = section(entry)
+                when {
+                    section == null -> listOf(LibraryFault(id, index, "entry $at names no heading or no file of the book"))
+                    fileText(storage, "${kept.at}/${section.file}") !is FileText.Read ->
+                        listOf(LibraryFault(id, index, "entry $at: ${section.file} can't be read"))
+                    else -> emptyList()
+                }
+            }
+        }
+    }
+
     override suspend fun section(book: String, file: String): String? {
         val kept = kept()[book] ?: return null
         if (!PLAIN_NAME.matches(file)) return null
@@ -60,19 +80,36 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
     }
 
     private fun opened(id: String, kept: Kept): ShelvedBook {
-        val index = when (val read = fileText(storage, "${kept.at}/$INDEX")) {
-            FileText.Missing -> return ShelvedBook.Unopened(id, "It has no $INDEX.")
-            is FileText.Failed -> return ShelvedBook.Unopened(id, "Its $INDEX can't be read: ${read.reason}.")
-            is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
-                is YamlDocument.Unreadable -> return ShelvedBook.Unopened(id, "Its $INDEX can't be read: ${document.reason}")
-                is YamlDocument.Read -> document.yaml.mapping()
-            }
+        val index = when (val read = indexOf(kept)) {
+            is Index.Unread -> return ShelvedBook.Unopened(id, read.why)
+            is Index.Read -> read.fields
         }
         val title = index?.get("title")?.text()
         val entries = index?.get("entries")?.sequence()
         if (title == null || entries == null) return ShelvedBook.Unopened(id, "Its $INDEX has no title or no entries.")
         val licence = index["licence"]?.text()?.takeIf { kept.shipped }
         return ShelvedBook.Opened(LibraryBook(id, bookTitle(title), licence, entries.mapNotNull(::section)))
+    }
+
+    // The book's index read, its fields, or why it cannot be.
+    private sealed interface Index {
+        class Read(val fields: Yaml.Mapping?) : Index
+        class Unread(val why: String) : Index
+    }
+
+    private fun indexOf(kept: Kept): Index = when (val read = fileText(storage, "${kept.at}/$INDEX")) {
+        FileText.Missing -> Index.Unread("It has no $INDEX.")
+        is FileText.Failed -> Index.Unread("Its $INDEX can't be read: ${read.reason}.")
+        is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
+            is YamlDocument.Unreadable -> Index.Unread("Its $INDEX can't be read: ${document.reason}")
+            is YamlDocument.Read -> Index.Read(document.yaml.mapping())
+        }
+    }
+
+    // The entries of the book's index as written, or null where it has none.
+    private fun entriesOf(kept: Kept): List<Yaml>? = when (val read = indexOf(kept)) {
+        is Index.Unread -> null
+        is Index.Read -> read.fields?.get("entries")?.sequence()
     }
 
     // An entry of the index as a section, or null where it names no heading or no file of the book.

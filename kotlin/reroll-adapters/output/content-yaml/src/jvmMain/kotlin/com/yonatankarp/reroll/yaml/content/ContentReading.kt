@@ -165,7 +165,7 @@ private fun <T : ContentEntry> told(
             found
         }
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
-        plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
+        kind == null && plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
         kind == null -> listOf(Told.UnknownFolder(id, path, folder, system.id))
         extensionOf(file) != YAML -> listOf(Told.NotYaml(id, path))
         else -> items(storage, plugin, path, folder, kind, files, twins, places)

@@ -80,6 +80,24 @@ class ContentFilesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `an adventure's library is a folder of no content kind`() {
+        // Given
+        val storage = aStorage {
+            coinsPlugin("plugins/rules/p")
+            coinsPlugin("plugins/adventures/tale", requires = listOf("p"))
+            story("plugins/adventures/tale")
+            file("plugins/adventures/tale/library/index.json", "{}")
+        }
+        val expected = listOf(issue("tale", "plugins/adventures/tale/library/index.json", "unknown content folder \"library\" for system coins"))
+
+        // When
+        val actual = storage.content("tale").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // An empty list, a file in a folder inside cards/, one whose type is .YAML, and one through a symlink are read.
     @Test
     fun `the system is handed only the items of files read for entries`() {

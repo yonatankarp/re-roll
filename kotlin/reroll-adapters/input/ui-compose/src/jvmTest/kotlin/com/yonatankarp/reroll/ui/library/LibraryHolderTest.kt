@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.aTornBook
 import com.yonatankarp.reroll.ui.fixtures.theLibrary
 import com.yonatankarp.reroll.ui.fixtures.theSrd
 import com.yonatankarp.reroll.ui.frame.Notice
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -246,6 +247,25 @@ class LibraryHolderTest {
         holder.read(PRONE)
         holder.read(GRAPPLED)
         val actual = holder.listed().reading?.section
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section read before another that comes to an end after it leaves the last chosen shown`() {
+        // Given
+        val gate = CompletableDeferred<Unit>()
+        val holder = theLibraryOf(Stacks(held = mapOf("$SRD/${GRAPPLED.file}" to gate)))
+        holder.settled()
+        val expected = SectionText.Readable(SRD_SECTIONS.getValue("$SRD/${PRONE.file}"))
+
+        // When
+        holder.read(GRAPPLED)
+        holder.read(PRONE)
+        holder.settled()
+        gate.complete(Unit)
+        val actual = holder.listed().reading?.text
 
         // Then
         assertEquals(expected, actual)

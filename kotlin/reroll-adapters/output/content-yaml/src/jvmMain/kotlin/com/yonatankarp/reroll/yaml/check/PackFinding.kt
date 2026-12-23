@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.art.CREDITS
 import com.yonatankarp.reroll.yaml.content.Content
+import com.yonatankarp.reroll.yaml.library.LibraryFault
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 
 /**
@@ -96,6 +97,11 @@ sealed interface PackFinding {
     /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
     data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")
+    }
+
+    /** A book a rules plugin ships that cannot be opened, or an entry of its index with no section to read: the [fault]. */
+    data class LibraryBroken(val fault: LibraryFault) : Broken {
+        override val issue: Issue get() = with(fault) { Issue(book, file, message) }
     }
 
     /** A world plugin, in its [file], whose lore the game does not read yet. */
