@@ -59,11 +59,14 @@ classDiagram
         Monsters
     }
     class `Picture` {
-        <<data>>
         value Id(name: String)
+        +columns: Int
         +corner: Square
+        +crop: Picture.Crop
         +id: Picture.Id
+        +image: String
         +of(image: String, crop: Picture.Crop, columns: Int, rows: Int)$ Picture
+        +rows: Int
     }
     class `Picture.Crop` {
         <<data>>
@@ -91,4 +94,5 @@ classDiagram
     `Battlemap.Result.Built` --> `Battlemap` : battlemap
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
     `Battlemap` --> `Picture` : picture
+    `Picture` *-- `Picture.Crop` : crop
 ```
