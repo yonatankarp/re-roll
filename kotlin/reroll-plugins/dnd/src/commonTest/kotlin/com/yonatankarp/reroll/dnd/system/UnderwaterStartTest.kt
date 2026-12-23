@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -118,7 +119,7 @@ class UnderwaterStartTest {
     fun `a goblin arriving underwater in round 3 holds its breath until its turn in round 13`() {
         // Given
         val arriving = ActorId("reef:goblin-warrior-2")
-        val plan = FightPlan(listOf(FightPlan.Arrival(3, arriving, Monster.Id(GOBLIN_WARRIOR), Square(9, 9))), emptyMap(), emptyList())
+        val plan = FightPlan(listOf(FightPlan.Arrival(Arrives.Round(3), arriving, Monster.Id(GOBLIN_WARRIOR), Square(9, 9))), emptyMap(), emptyList())
         val fight = anUnderwaterArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 6), round = 3, plan = plan)
         val expected = listOf(breathUntil(arriving, 13))
 
