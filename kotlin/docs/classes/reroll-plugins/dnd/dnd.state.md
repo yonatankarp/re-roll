@@ -768,6 +768,10 @@ classDiagram
         +characterClass: CharacterClass.Id
         +summary: ModifierSummary
     }
+    class `Modifier.Vexed` {
+        <<data object>>
+        +summary: ModifierSummary
+    }
     class `ModifierSummary` {
         <<data>>
         +NOTHING: ModifierSummary$
@@ -884,6 +888,7 @@ classDiagram
     `Modifier` <|.. `Modifier.RoughGround`
     `Modifier` <|.. `Modifier.Slowed`
     `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
+    `Modifier` <|.. `Modifier.Vexed`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
@@ -960,5 +965,6 @@ classDiagram
     `Modifier.RoughGround` --> `ModifierSummary` : summary
     `Modifier.Slowed` --> `ModifierSummary` : summary
     `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
+    `Modifier.Vexed` --> `ModifierSummary` : summary
     `Modifier` --> `ModifierSummary` : summary
 ```

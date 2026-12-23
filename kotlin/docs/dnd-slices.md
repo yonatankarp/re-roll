@@ -11931,6 +11931,59 @@ books' bands in a JSON file in the books repository.
   (`<scratchpad>/313/mut`): 28 planted defects, all killed by the slices' own test classes, controls green.
 - **Owed.** The books session writes the bands file (B4); B4's baseline waits on #313's hard gate.
 
+## #358 Vex counts only against the vexed creature
+
+Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
+attack roll against that creature, before the end of its next turn.
+
+- **Difference from print, fixed.** Vex used to give the attacker Advantage on its next attack against any creature
+  (`AdvantageOnItsNextAttack` on the attacker), which is stronger than printed. A Vex from a creature that went down
+  carried over to the next foe. D19 described the behaviour but never recorded it as a difference from print. The
+  same behaviour lived in the TypeScript engine, which the recorded runs and replays came from, so the Kotlin game now
+  differs from them on purpose.
+- **Rule.** `Modifier.Vexed` goes on the creature hit, from the attacker (`caster`), lasting until the end of the
+  attacker's next turn. `openingsFor(attacker)` counts a Vexed effect only for its caster, so `EdgeRule.Opened` gives
+  the Advantage (also in the judge's estimate), and that caster's next attack roll at that creature spends it, hit or
+  miss, through `openingsSpent`. Kept rolls and Heroic Inspiration rerolls are covered there too. Another attacker
+  gains nothing and spends nothing. The vexer attacking another creature gains nothing, and the Vex stays. A creature
+  takes no second Vex from the same attacker while that one is unused. Vexes from different attackers, or on
+  different creatures, are all kept, as printed. A target that dropped still takes it, as before. Steady Aim keeps
+  `AdvantageOnItsNextAttack`.
+- **Save (owner-approved through the coordinator).** Modifier tag `vexed`, with no fields. `every-dnd-kind.json`
+  gains one sample (additions only), and the first golden save is byte-identical. There is no reader for old untargeted
+  Vex records (no old saves).
+- **View (owner-approved).** `Vexed` has no mark, so it reads "affected by Vex" from its source. The Vex lines are
+  now told on the target ("Goblin Warrior 1 is affected by Vex.", "Vex ends on Goblin Warrior 1.").
+- **Tests.** `VexTargetTest` (3: an ally at the vexed goblin and the vexer at another goblin roll one d20 and spend
+  nothing; the vexer at the vexed goblin rolls two and spends it). `NextAttackTest` (Vex on the target, spent in the
+  openings' order). `MasteryHitTest` (marks the target; no second Vex from the same attacker; one from another
+  creature doesn't block it). `VexLastingTest` (on the goblin, running out on the fighter's turns).
+  `ThreatAttackerEdgeTest` (the judge counts only its own Vex). `EffectLinesTest`, `PartyTest`, `ShownFightTest`
+  (the fighter's roadside lines re-recorded) and `AskedBetweenFightsTest` (the heroic-miss run moved from `replay-2`,
+  which no longer misses, to `replay-1`).
+- **Replays re-pinned.** Each one first diverges where the player attacks a creature other than the one it last
+  vexed, and the old rule rolled that attack with Advantage:
+  - script replays: `FIGHTER_ROADSIDE_ON_NORMAL`, `_ON_STORY`, `FIGHTER_REARGUARD_ON_NORMAL`, `_ON_HARD`, and the four
+    `ROGUE_*`. For the rogue, Sneak Attack also no longer comes from that Advantage.
+  - policy replays: `FIGHTER_ROADSIDE_BY_POLICY_ON_NORMAL`, `_ON_HARD`, `FIGHTER_REARGUARD_BY_POLICY_ON_STORY`.
+  - `LoadedFightReplayTest` reads the same constants.
+- **Seeds.** SmartPlayParityTest Normal 124 to 123: `bot-151` lost. Its fighter vexed `rearguard:chief-1`, then on
+  its next turn shot `rearguard:goblin-warrior-1`, which the recorded run rolled with Advantage. Story and Hard are
+  unchanged. DndBlackBoxPartsTest passes unchanged.
+- **Mutation pass** (`<scratchpad>/s358/mut/`): 12 mutants and a control. The control survived and all 12 were
+  killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
+  check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
+  written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
+
 ## #278 S1: a stat block's spell attack plays
 
 The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
