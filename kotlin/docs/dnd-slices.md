@@ -11965,6 +11965,14 @@ its square through the reroll.
   - `DiceRolledOnDndTest` re-pinned from the reroll on: the new dice, the shortbow answer dropped, `CAMP` 12 to 11,
     and the companions' level-2 fighting styles as the new dice draw them (Defense for the paladin, Archery for the
     ranger).
+- **Checks** on the merge with main fb11e9b5:
+  - `:reroll-tools:architecture:generate`: no further doc change (`dnd.dice` and `dnd.system` updated earlier).
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): 12052 tests, 0 failed, 8 skipped;
+    `SmartPlayParityTest` (3), `DndBlackBoxPartsTest` (5), `RecordedAfterTheRerollTest` (8),
+    `InspirationRerollOneDieTest` (13) and `DiceRolledOnDndTest` (4) among them, all passed.
+  - `git diff --stat` against main: nothing under `kotlin/testing` or `reroll-adapters/input/ui-compose`.
+  - checkPack over a `cp -c -R` books copy at 3952d158 (= origin/main): 48 plugins, 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
 
 ## #278 S1: a stat block's spell attack plays
 
