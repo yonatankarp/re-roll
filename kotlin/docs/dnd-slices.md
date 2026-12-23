@@ -11210,6 +11210,68 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
     as "Goblin 2"); a creature's number should stay as it was first told.
   - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
+**#356 S1 and S2: a surrender at no point written is told as one; a line arrives once another's monster is Bloodied
+(2026-12-23).** From #356 (queue #238); the design is the issue's comment, with the owner's answers D1 (a), D2 (a) and
+D3 (yes), and the save shape approved through the coordinator. Plugin `encounter/Arrives.kt` (new),
+`encounter/DndEncounter.kt` (`Fielded.arrives: Arrives?`, `Finding.WatchesUnfielded`), `state/FightPlan.kt`
+(`Arrival.arrives`), `system/Arriving.kt`, `system/FightEnd.kt`, `system/FightStart.kt`, `system/TurnSteps.kt`; dnd-files
+`yaml/EncounterFile.kt`, `save/FightRecords.kt`. No engine, kernel, content-yaml, view, event, importer, data or
+TypeScript change.
+- S1. `surrenders: unnumbered` (print gives no point the rules can read) is told under its own key, "surrenders
+  unnumbered", and the line is left out of the fight, as `flees: unnumbered` is (weaker). A line whose break waits on
+  its fall is left out too, and an encounter left with no line is refused (no monsters). Until now the word was a flaw
+  under `surrenders`.
+- S2. `arrives: { bloodied: <monster id> }`: the line comes in the moment any creature of that monster in the fight is
+  Bloodied (half its Hit Point maximum or fewer, SRD 5.2.1 `08-rules-glossary.txt` 321-324; one at 0 is Bloodied too).
+  - Reader: exactly one of `round` and `bloodied`, or the whole key is refused. A watched monster no other line
+    fields (none, or only its own line) is refused at `monsters` (`WatchesUnfielded`). One fielded only on lines left
+    out makes the line told ("an arrival on a monster left out") and left out, in the same loop as breaks (weaker).
+  - `arrives: later` is no longer read (D1 (a): no such key is left in the books once deadfall's golems are written
+    with `bloodied`); it is now a flaw, as any text is.
+  - Play: first of all as the fight is looked at (`fightOver`, after every hit, move, escape and turn end), each line
+    whose watched monster has a creature Bloodied comes in, fresh, on its kept square or the open one nearest, last in
+    the order (`MonstersArrived`, the line "<name> arrives."), then the fight's share of damage is weighed again; the
+    fight is looked at once more after. So a line that comes in mid-round acts last in this round (D3; the same
+    `shortcut:` as round arrivals, no Initiative roll, weaker). Common practice is to roll Initiative for a late
+    arrival and slot it in, some tables having it act at the round's end instead ([Arcane Eye](https://arcaneeye.com/mechanic-overview/initiative-5e/),
+    [EN World](https://www.enworld.org/threads/surprise-with-a-fight-in-progress-is-possible.391858/)).
+  - Coming in before the win is looked at, a watched line that surrenders as a whole on the same hit that Bloodies it
+    does not win the fight before those it brings are on the map (the way deadfall's `c5-mavericks-fight` is printed).
+  - Only arrivals in a round count as still to arrive for defeat, the win and the stand-off: a watched creature can
+    leave the fight or fall unbloodied, so a `bloodied` arrival may never come and holds no fight open. One still to
+    arrive has not fallen for `endsFight`, as before.
+- Save (approved, no shim): a plan's arrival writes its trigger as a tagged record under `arrives`, `{"is": "round",
+  "round": N}` or `{"is": "bloodied", "monster": "<monster id>"}`, in place of the top-level `round`; an unknown `is` or
+  a missing field is malformed. The every-kind golden gains, as additions only, a plan with one arrival of each kind in
+  its state's fight and a `combatStarted` event under that plan at the end of `EVERY_EVENT_ADDED_SINCE`; the first
+  golden is unchanged.
+- Tests: `SurrendersUnnumberedTest` (3), `EncounterArrivalsTest` (5), `BloodiedArrivalTest` (7), `FightPlannedTest`
+  (1 added), `FightPlanSavedTest` (1 added, its plan now with a `bloodied` arrival), `EncounterPlansTest` (the `later`
+  cases moved to `flees: unnumbered`). Expected values from the rule as written (new behaviour; no oracle).
+- Mutation pass: 27 defects over the plugin's arrival, fight-end, fight-start and encounter code and dnd-files' reader
+  and save record, each run against its module's slice tests, with an unmutated control per module (green). 26 killed.
+  Survivors fixed: a bloodied-at-half boundary (the watched creature had an odd maximum; now a goblin warrior's 10),
+  the fight looked at again after an arrival (a test of the party all down as the arrival comes), and two
+  `WatchesUnfielded` defects first run only against the plugin's tests (killed by `EncounterArrivalsTest`). One
+  equivalent: a watched monster on a line left out and also on a kept one cannot happen (a monster is on one line,
+  `NameFieldedTwice`), so the reader's extra check was dropped.
+- `DamagedFightSaveTest` takes the goblin's stat block out of its first place only: the every-kind state's plan now
+  names the same stat block for its arrivals.
+- Full check (`check --rerun-tasks --continue`, after merging main at 9f4db626): 12028 tests, 8 skipped, 0 failed
+  (fresh result files only). `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved (no srd52
+  encounter uses `arrives`, `flees` or `surrenders`).
+- checkPack (books da95466a, `cp -c -R` copy): as the books stand, 2 issues, both from deadfall's
+  `c5-mavericks-fight` (its `arrives: later` is now refused, so the encounter is, and the scene naming it), 18768
+  not played. With the two books keys below applied to the copy: 0 issues, 18823 not played; before this slice
+  18824 (the same less deadfall's "arrives later" tell; `rudolph-stand`'s line is told under `surrenders` now).
+- test:books: 580 passed, 0 failed.
+- Books keys (ids and keys only, for the books session, same batch): `deadfall` `c5-mavericks-fight`, the
+  `monster-manual:monster/stone-golem` line: `arrives: later` becomes `arrives: { bloodied: "monster-manual:monster/archmage" }`,
+  squares as written, `shortcut:` comment dropped. `lamordia-adventure` `rudolph-stand`, the
+  `lamordia-adventure:monster/rudolph-von-aubrecker` line: `flees: unnumbered` becomes `surrenders: unnumbered`, its
+  `shortcut:` comment naming that marker. `frozen-sick` `bat-swarm`: nothing (no `arrives: later` there on books main).
+- Owed: S3 (map objects with AC and HP, and a surrender once so many are destroyed), a separate slice (D2 (a)).
+
 **#351: Push, Shove, grapples and spell pushes check the creature's size (2026-12-22).** From #351 (queue #238), the
 merge condition #305 left. Plugin `system/Grappling.kt` (`Actor.size`, `noLargerThan`, the Unarmed Strike's offers and
 `grappledOnAHit`), `Mastery.kt` (Push), `SpellSave.kt` (the push rider), `monster/Monster.kt` (`Grapple.largest`),

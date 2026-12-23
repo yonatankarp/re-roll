@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -23,7 +24,7 @@ private val LATER = ActorId("goblin-2")
 
 /** [LATER], a goblin warrior, kept for [round] on [at]. */
 private fun keptFor(round: Int, at: Square? = Square(9, 1)) =
-    FightPlan(listOf(FightPlan.Arrival(round, LATER, Monster.Id(GOBLIN_WARRIOR), at)), emptyMap(), emptyList())
+    FightPlan(listOf(FightPlan.Arrival(Arrives.Round(round), LATER, Monster.Id(GOBLIN_WARRIOR), at)), emptyMap(), emptyList())
 
 /** The player and [goblin] on 5,1, the goblin's turn, with [plan]. */
 private fun theGoblinsTurn(plan: FightPlan, goblin: Actor = aGoblin(FIRST)) =
