@@ -11875,6 +11875,36 @@ none). Common practice for when monsters target objects is in the report for the
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
   refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
 
+## #356 S3b: a monster breaks once objects are destroyed
+
+- **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named
+  once, of the encounter's battle map, with `count` (1 unless written, at most the objects named) and `group` as the
+  other breaks have. Exactly one of `bloodied`, `atHp`, `falls` and `destroyed` is written. An id the map does not
+  have, or a break on objects with no map, refuses the encounter (`DndEncounter.Finding.DestroyedBeyondMap`). A line
+  whose break names an object left out (one that `bursts`, until S3c) is told and left out, and a `falls` on that line
+  cascades as it does for any line left out. An object's `name` (Q24) is read, non-blank, and told as not played yet.
+- **State and saves (owner-approved shape).** `Break.Destroyed(objects, count, group)`; `Combat` refuses a plan whose
+  break waits on an object its map does not have. Stored as `{"is":"destroyed","objects":[…],"count":n}` with `group`
+  as the other breaks write it; an object id that is blank, or a count outside 1 to the objects named, is
+  `SaveFlaw.Malformed`. No golden changes: no every-kind sample has a fight plan, so the round trip is
+  `ObjectBreakSavedTest`'s.
+- **Played.** `Morale.met`: the break is met once `count` of its objects are destroyed in the fight's `objects`; an
+  object hurt but standing counts nothing. It is read where every break is: at the fight's end check after the smash
+  (the last foe to give up ends the fight as a win at once) and as a turn ends.
+- **Shortcuts.** `name` is told and the object still called by its id: the view reads no encounter content.
+  `group` changes nothing for this break, as what is destroyed is the same for every creature of the line.
+- **Needs approval (left out).** Q24's name shown needs a public read of an adventure's encounters in
+  `reroll-domain/story` (`Adventure.encounters` is private, `encounter(id)` internal), then the name passed through
+  `ContentWords` to `Names.objectOf`, which takes two non-additive call-site changes in `OwnLines.kt`.
+- **Tests.** `DestroyedBreakTest` (fought, an off-map id refused once, no map, count's bounds, an id twice, none, the
+  list copied), `ObjectMoraleTest` (one of two destroyed fights on, both surrender, hurt counts nothing, an object not
+  named counts nothing, flees, a group line, a turn's end, the last foe giving up wins at once, `Combat`'s refusal),
+  `ObjectBreakReadTest` (count, one id with group, count too big, an id twice, two breaks written, an unknown id, no
+  map, the cascade from a bursting object, a line kept beside one, `name` told, a blank name), `ObjectBreakSavedTest`.
+- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 2 after a test added for each first survivor
+  (a break's equality by count; an off-map object named by two breaks found once). Full check (`check --continue`):
+  exit 0, 12069 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

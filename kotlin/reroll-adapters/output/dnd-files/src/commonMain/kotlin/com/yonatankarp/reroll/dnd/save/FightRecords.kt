@@ -176,6 +176,7 @@ private val Break.stored: Stored.Record
             is Break.Bloodied -> tagged("bloodied", group)
             is Break.AtHp -> tagged("hp", "hp" to hp.stored, group)
             is Break.Falls -> tagged("falls", "monsters" to texts(monsters), "count" to count.stored, group)
+            is Break.Destroyed -> tagged("destroyed", "objects" to texts(objects.map { it.value }), "count" to count.stored, group)
         }
     }
 
@@ -185,4 +186,8 @@ private val BREAKS: Map<String, (Fields) -> Break> = mapOf(
     "bloodied" to { fields -> Break.Bloodied(fields.group) },
     "hp" to { fields -> Break.AtHp(fields.whole("hp"), fields.group) },
     "falls" to { fields -> Break.Falls(fields.list("monsters", Item.value(ContentId::parse)), fields.whole("count"), fields.group) },
+    "destroyed" to { fields ->
+        val objects = fields.list("objects", Item.value { it.takeIf(String::isNotBlank)?.let(MapObject::Id) })
+        Break.Destroyed(objects, fields.whole("count"), fields.group)
+    },
 )

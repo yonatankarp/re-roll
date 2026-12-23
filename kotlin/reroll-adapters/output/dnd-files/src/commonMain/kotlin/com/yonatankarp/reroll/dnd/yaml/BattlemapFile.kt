@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 private const val BRIGHT = "bright"
 private val LIGHTS = listOf(BRIGHT, "dim", "dark").associateWith { it }
 
-internal val battlemap: Reads<Battlemap> = Keys.map {
+internal val battlemap: Reads<MapRead> = Keys.map {
     val image = required("image", Values.words)
     val width = required("imageWidth", Values.whole(least = 1))
     val height = required("imageHeight", Values.whole(least = 1))
@@ -34,26 +34,29 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     optional("light", Values.oneOf(LIGHTS))?.takeIf { it != BRIGHT }?.let { refuseAt("light", it) }
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
-    val objects = optional("objects", Values.list(mapObject)).orEmpty()
+    val written = optional("objects", Values.list(mapObject)).orEmpty()
+    val objects = written.filterIsInstance<ObjectRead.Kept>().map { it.thing }
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&
         codes != null && party != null && monsters != null
     ) {
         val picture = if (columns >= 1 && rows >= 1) Picture.of(image, crop, columns, rows) else null
         val pastTheEdge = crop.x.toLong() + crop.width > width || crop.y.toLong() + crop.height > height
-        val written = MapRows.of(codes, columns, rows)
-        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture, objects)) {
+        val marked = MapRows.of(codes, columns, rows)
+        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, marked.marks, party, monsters, picture, objects)) {
             is Battlemap.Result.Built -> result.battlemap to emptyList()
             is Battlemap.Result.Refused -> null to result.findings
         }
         val (ofKeys, ofTheWhole) = found.partition(::isOfAKey)
         val (sizes, starts) = ofKeys.partition(::isOfTheSize)
         sizes.forEach { refuse(it) }
-        written.findings.filterIsInstance<MapRows.Finding.UnknownCode>().forEach { refuse("walls.${it.row}", Problem.InvalidInput) }
+        marked.findings.filterIsInstance<MapRows.Finding.UnknownCode>().forEach { refuse("walls.${it.row}", Problem.InvalidInput) }
         starts.forEach { refuse(it) }
         if (pastTheEdge) refuseWhole(Problem.InvalidInput)
-        written.findings.filterNot { it is MapRows.Finding.UnknownCode }.forEach { refuseWhole(Problem.InvalidInput) }
+        marked.findings.filterNot { it is MapRows.Finding.UnknownCode }.forEach { refuseWhole(Problem.InvalidInput) }
         ofTheWhole.forEach { refuse(it) }
-        battlemap.takeIf { written.findings.isEmpty() && !pastTheEdge }
+        battlemap.takeIf { marked.findings.isEmpty() && !pastTheEdge }?.let { map ->
+            MapRead(map, written.filterIsInstance<ObjectRead.LeftOut>().map { it.id }.toSet())
+        }
     } else {
         null
     }
@@ -69,12 +72,31 @@ private val cropped: Reads<Picture.Crop> = Keys.map {
 }
 
 /**
- * An object on the map that can be broken: its `id`, the squares it stands `at`, its Armor Class (`ac`) and Hit Points
- * (`hp`), the damage types it is `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, and whether it
- * `fills` its squares. One that `bursts` when destroyed is told, and left off the map (null), until bursts play.
+ * A map as read: the [battlemap], and the objects written on it that are [leftOut] of the fight, as they would play
+ * otherwise than written.
  */
-private val mapObject: Reads<MapObject> = Keys.map {
+internal class MapRead(val battlemap: Battlemap, leftOut: Set<MapObject.Id>) {
+    val leftOut: Set<MapObject.Id> = leftOut.toSet()
+}
+
+// An object as read: on the map, or told and left off it.
+private sealed interface ObjectRead {
+    class Kept(val thing: MapObject) : ObjectRead
+
+    class LeftOut(val id: MapObject.Id) : ObjectRead
+}
+
+/**
+ * An object on the map that can be broken: its `id`, the `name` the player would know it by (words, told, as the object
+ * is called by its id), the squares it stands `at`, its Armor Class (`ac`) and Hit Points (`hp`), the damage types it is
+ * `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, and whether it `fills` its squares. One that
+ * `bursts` when destroyed is told, and left off the map, until bursts play.
+ */
+private val mapObject: Reads<ObjectRead> = Keys.map {
     val id = required("id", Values.words)
+    val name = optional("name", Values.words)
+    // shortcut: a written name is told and the object called by its id, as the view cannot reach an encounter's content.
+    if (name != null) tellAt("name", "name")
     val at = required("at", Values.list(square, atLeastOne = true))
     val ac = required("ac", Values.whole(least = 1))
     val hp = required("hp", Values.whole(least = 1))
@@ -85,10 +107,11 @@ private val mapObject: Reads<MapObject> = Keys.map {
     val fills = optional("fills", Values.trueOrFalse) ?: false
     val bursts = has("bursts")
     notPlayed("bursts")
-    if (id != null && at != null && ac != null && hp != null && !bursts) {
-        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills)
-    } else {
-        null
+    val named = name != null || !has("name")
+    when {
+        id == null || at == null || ac == null || hp == null || !named -> null
+        bursts -> ObjectRead.LeftOut(MapObject.Id(id))
+        else -> ObjectRead.Kept(MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills))
     }
 }
 

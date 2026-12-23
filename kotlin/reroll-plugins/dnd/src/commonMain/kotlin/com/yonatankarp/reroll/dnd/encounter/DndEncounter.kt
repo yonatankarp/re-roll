@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.encounter
 
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
@@ -68,6 +69,9 @@ class DndEncounter private constructor(
 
         /** A monster breaks once more creatures of [monster] fall than it fields, or any when it fields none. */
         data class FallsBeyondFielded(val monster: ContentId) : Finding
+
+        /** A monster breaks once the object [thing] is destroyed, which its map, or the lack of one, does not have. */
+        data class DestroyedBeyondMap(val thing: MapObject.Id) : Finding
     }
 
     sealed interface Result {
@@ -81,11 +85,13 @@ class DndEncounter private constructor(
         /**
          * The encounter, or what is wrong with it: no monster, then each name fielded on more than one line, once, in
          * the order first fielded, then a map with fewer monster starts than monsters, then each monster a break
-         * waits on more of a monster falling than it fields, each monster once, in the order written.
+         * waits on more of a monster falling than it fields, each monster once, in the order written, then each object
+         * a break waits on the destruction of that is not on the map, each once, in the order written.
          */
         fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
+            val onMap = battlemap?.objects.orEmpty().map { it.id }.toSet()
             val findings = buildList {
                 if (fielded.isEmpty()) add(Finding.NoMonsters)
                 fielded.groupBy { it.monster.name }.filterValues { it.size > 1 }.keys
@@ -95,6 +101,9 @@ class DndEncounter private constructor(
                 fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Falls>()
                     .flatMap { falls -> falls.monsters.filter { falls.count > (fieldedOf[it] ?: 0) } }.distinct()
                     .forEach { add(Finding.FallsBeyondFielded(it)) }
+                fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Destroyed>()
+                    .flatMap { it.objects }.filter { it !in onMap }.distinct()
+                    .forEach { add(Finding.DestroyedBeyondMap(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
             return Result.Built(DndEncounter(id, fielded, battlemap, loot))

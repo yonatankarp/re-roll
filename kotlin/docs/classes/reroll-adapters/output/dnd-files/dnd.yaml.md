@@ -374,6 +374,10 @@ classDiagram
     class `Line.LeftOut` {
         +monster: ContentId
     }
+    class `MapRead` {
+        +battlemap: Battlemap
+        +leftOut: Set#lt;MapObject.Id#gt;
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -437,6 +441,12 @@ classDiagram
     class `MonsterTrait.VulnerableTo` {
         <<data>>
         +type: DamageType
+    }
+    class `ObjectRead.Kept` {
+        +thing: MapObject
+    }
+    class `ObjectRead.LeftOut` {
+        +id: MapObject.Id
     }
     class `OriginQuestion` {
         <<sealed interface>>
@@ -789,6 +799,8 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
+    `ObjectRead` <|.. `ObjectRead.Kept`
+    `ObjectRead` <|.. `ObjectRead.LeftOut`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
     `OriginQuestion` <|.. `OriginQuestion.Lineage`
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
