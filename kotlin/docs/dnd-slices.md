@@ -10863,7 +10863,10 @@ components (a weapon the caster is proficient with, worth 1+ CP).
 - Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
   a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
   dnd-view or ui-compose code changes.
-- Full check: FULL_LINE
+- Checks, on 9fa9d447 (origin/main 2c628375 merged): full `check --rerun-tasks --continue`, fresh result files only,
+  11912 tests, 7 skipped, 0 failed (reroll-plugins:dnd 5351, dnd-files 1266, dnd-view 363, headless 195);
+  `:reroll-app:headless:checkPack` against a `cp -c -R` copy of books 799c9a50 (equal to its origin/main): passed;
+  `npm run test:books`: 580 passed, 0 failed.
 - Owed: a ready Cleric or Paladin carries no Holy Symbol (the class's and background's equipment tables are not
   played, `StartingGear.kt`), so with no gold it still has no Bless; a focus held in hand, rather than carried at hand,
   isn't checked; the weapon component above; which item a part-consumed spell uses up.
