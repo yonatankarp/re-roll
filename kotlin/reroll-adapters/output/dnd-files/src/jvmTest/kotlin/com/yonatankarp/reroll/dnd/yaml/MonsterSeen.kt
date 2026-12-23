@@ -35,7 +35,10 @@ data class MonsterSeen(
     val advantageDamage: DiceExpression?,
 )
 
-/** An action's attack: its place, its bonus to hit, how far it reaches, each part of its damage, and how often it is used. */
+/**
+ * An action's attack: its place, its bonus to hit, how far it reaches, each part of its damage, how often it is used, and
+ * whether it is a spell attack.
+ */
 data class ActionSeen(
     val id: KnownAction.Id,
     val bonus: Int,
@@ -43,6 +46,7 @@ data class ActionSeen(
     val normal: Int?,
     val damage: List<DamageSeen>,
     val uses: Monster.Action.Uses?,
+    val spell: Boolean,
 )
 
 /** Damage as it is rolled: its type, the sides of each die, and what it comes to when every die shows 1. */
@@ -59,7 +63,7 @@ fun seen(monster: Monster): MonsterSeen {
         stats.actions.zip(monster.actions) { it, printed ->
             ActionSeen(
                 it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) },
-                printed.uses,
+                printed.uses, printed.spell,
             )
         },
         stats.routines,
