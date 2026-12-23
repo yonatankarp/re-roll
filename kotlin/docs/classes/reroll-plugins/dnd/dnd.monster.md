@@ -29,11 +29,16 @@ classDiagram
     }
     class `Monster.Action` {
         +attack: Attack
+        +grapple: Monster.Action.Grapple?
         +name: String
         +sparesItsGrappled: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Grapple` {
+        <<data>>
+        +escape: Dc
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -75,6 +80,7 @@ classDiagram
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.Movement` : speeds
