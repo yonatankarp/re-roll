@@ -38,7 +38,8 @@ private const val LOWEST_RECHARGE = 2
  * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
- * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
+ * attack's. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
@@ -61,19 +62,17 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
         return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
     }
-    val attack = required("activation", ATTACK_ACTIVATION)
-    val withTheAction = attacksWithTheAction(written("activation"))
-    val uses = when {
-        !spendsAUse(written("activation")) -> {
-            if (recharge != null) tellAt("recharge", "recharge")
-            if (perDay != null) tellAt("perDay", "perDay")
-            null
-        }
-        recharge != null && perDay != null -> tellAt("perDay", "perDay")
-        else -> attack?.pool?.let { pool ->
-            recharge?.let { Monster.Action.Uses.Recharge(pool, it) } ?: Monster.Action.Uses.PerDay(pool, perDay ?: 1)
+    if (resolvesBySave(written("activation"))) {
+        val save = required("activation", SAVE_ACTIVATION)
+        val uses = usesOf(save?.pool, recharge, perDay)
+        val plays = save?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(plays?.let { Monster.SaveAction(name, it.feet, it.save, uses) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
         }
     }
+    val attack = required("activation", ATTACK_ACTIVATION)
+    val withTheAction = attacksWithTheAction(written("activation"))
+    val uses = usesOf(attack?.pool, recharge, perDay)
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
@@ -81,6 +80,19 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
             rampage = null,
         )
     }
+}
+
+// How often an action that spends a use of [pool] can be used: on its [recharge] number, or else [perDay] times (once where
+// it prints neither); null for one that spends no use, with a `recharge` or `perDay` written beside it told, as is a
+// `perDay` beside a `recharge`.
+private fun Keys.usesOf(pool: Pool?, recharge: Int?, perDay: Int?): Monster.Action.Uses? = when {
+    !spendsAUse(written("activation")) -> {
+        if (recharge != null) tellAt("recharge", "recharge")
+        if (perDay != null) tellAt("perDay", "perDay")
+        null
+    }
+    recharge != null && perDay != null -> tellAt("perDay", "perDay")
+    else -> pool?.let { recharge?.let { least -> Monster.Action.Uses.Recharge(it, least) } ?: Monster.Action.Uses.PerDay(it, perDay ?: 1) }
 }
 
 /** A printed action as read: what it plays as at its place, and the [rampage] it is where it is one that plays. */
@@ -279,7 +291,7 @@ private fun leaves(written: Yaml?): List<Yaml> = when (written) {
 // A stat block attack's damage: as [DEALT] reads it, or of whichever of `types` its creature picks on each use, each
 // written once, its `type` among them. A `types` empty, of a type the rules do not know, written twice or leaving out
 // the `type` beside it is refused.
-private val PICKED_DEALT: Reads<Damage> = Keys.map {
+internal val PICKED_DEALT: Reads<Damage> = Keys.map {
     val amount = required("amount", AMOUNT)
     val type = optional("type", Values.oneOf(Words.damageTypes))
     val types = optional("types", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true)).orEmpty()

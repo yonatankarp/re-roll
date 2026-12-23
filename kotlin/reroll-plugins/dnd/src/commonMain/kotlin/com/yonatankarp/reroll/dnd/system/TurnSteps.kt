@@ -14,8 +14,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // its end.
 
 /**
- * What [this] creature, up, can choose on its turn in [combat] besides ending it, in the order offered: its attacks,
- * potions and features, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
+ * What [this] creature, up, can choose on its turn in [combat] besides ending it, in the order offered: its attacks
+ * and the saves its stat block forces, potions and features, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
  * somewhere to go, standing up and the tactics, and running from a fight the story lets the party run from (the
  * player alone). An Incapacitated or halted creature can choose none of it.
  */
@@ -28,7 +28,7 @@ internal fun Actor.turnChoices(state: DndState, combat: Combat, rulebook: Rulebo
         emptyList()
     }
     val attacks = attacks(state, rulebook)
-    return withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + extensions() +
+    return withDrinks(attacks.filterNot { it.action.isSpell } + saveActions(state, rulebook), state, rulebook) + extensions() +
         spellChoices(attacks, state, rulebook) + pickingUp(state) + moving + tactics(state, rulebook) + fleeing
 }
 

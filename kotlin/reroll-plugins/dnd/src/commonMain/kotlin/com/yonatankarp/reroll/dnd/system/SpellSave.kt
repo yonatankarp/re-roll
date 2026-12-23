@@ -33,7 +33,7 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
     }
 
 /**
- * [target]'s saving throw of [ability] against [caster]'s spell save DC (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
+ * [target]'s saving throw of [ability] against [dc], [caster]'s spell save DC unless a stat block prints another (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
  * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
  * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
  * with what is still to happen of it to run next. The save forced on a foe extends what the caster keeps up turn by turn.
@@ -48,9 +48,9 @@ internal fun DndState.savedAgainst(
     dice: Dice,
     spell: Spell.Id? = null,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
+    dc: Dc = Dc.of(caster.spellSaveDc(spell, rulebook)),
 ): Stepped {
     val saving = actors.getValue(target)
-    val dc = Dc.of(caster.spellSaveDc(spell, rulebook))
     val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled

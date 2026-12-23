@@ -1,0 +1,179 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A stat block's action that forces a save, as SRD 5.2.1 prints one ("Wisdom Saving Throw: DC 13, one creature the
+// monster can see within 60 feet. Failure: 7 (2d6) Psychic damage. Success: Half damage."), plays when it costs the
+// action, aims at one foe within a number of feet, and deals damage alone at the DC printed. Every other piece is told
+// and leaves it out. The made-up Lash below, after a Claw at place 0.
+
+private fun aLash(
+    resolution: String = "",
+    targeting: String = "{ creatures: 1, range: 60, side: enemy }",
+    cost: String = "[action]",
+    dc: String = "{ base: 13, add: [] }",
+    onSuccess: String = "half",
+    damage: String = "[{ amount: { dice: 2d6 }, type: psychic }]",
+    keys: String = "",
+) = "{ name: Lash, $keys activation: { cost: $cost, targeting: $targeting, resolution: { kind: save, ability: wis, dc: $dc, " +
+    "damage: $damage, onSuccessDamage: $onSuccess, onFail: [], onSuccess: []$resolution } } }"
+
+private fun readWith(lash: String) = aMonsterWith("actions: [$A_CLAW, $lash]")
+
+private fun toldOf(lash: String) = readWith(lash).notPlayed
+
+private fun at(key: String) = "actions.1.activation.$key"
+
+class MonsterSaveActionReadTest {
+    @Test
+    fun `a save dealing damage alone at one foe plays at its place, its ability, DC, feet and half on a success`() {
+        // Given
+        val expected = listOf(1, Ability.Wisdom, 13, 60, true, listOf(DamageType.Psychic), null)
+
+        // When
+        val read = readWith(aLash())
+        val (place, lash) = read.monster.saveActions.entries.single()
+        val actual = listOf(place, lash.save.ability, lash.save.dc.value, lash.feet, lash.save.halved, lash.save.damage.map { it.type }, lash.uses)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save action is told of nothing and keeps the attack before it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to 1
+
+        // When
+        val read = readWith(aLash())
+        val actual = read.notPlayed to read.monster.actions.size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save taking no damage on a success plays so`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = readWith(aLash(onSuccess = "none")).monster.saveActions.getValue(1).save.halved
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save of each damage part printed keeps every part in order`() {
+        // Given
+        val expected = listOf(DamageType.Piercing, DamageType.Radiant)
+
+        // When
+        val damage = "[{ amount: { dice: 1d8, bonus: { base: 2, add: [] } }, type: piercing }, { amount: { dice: 2d8 }, type: radiant }]"
+        val actual = readWith(aLash(damage = damage)).monster.saveActions.getValue(1).save.damage.map { it.type }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that recharges plays with its recharge and one a day plays so`() {
+        // Given
+        val expected = listOf(Monster.Action.Uses.Recharge(Pool.of("recharge:lash"), 5), Monster.Action.Uses.PerDay(Pool.of("day:lash"), 1))
+
+        // When
+        val actual = listOf("recharge: 5," to "recharge:lash", "perDay: 1," to "day:lash").map { (keys, pool) ->
+            readWith(aLash(keys = keys, cost = "[action, { resource: '$pool' }]")).monster.saveActions.getValue(1).uses
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a recharge with no pool to count it in is told and the save left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.1.recharge", "recharge")) to emptyMap<Int, Monster.SaveAction>()
+
+        // When
+        val read = readWith(aLash(keys = "recharge: 5,"))
+        val actual = read.notPlayed to read.monster.saveActions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each piece of a save the rules do not play is told at its place and leaves the save out`() {
+        // Given
+        val expected = listOf(
+            listOf(NotPlayedYet(at("resolution.onSuccessDamage"), "full")),
+            listOf(NotPlayedYet(at("resolution.dc.add"), "add")),
+            listOf(NotPlayedYet(at("resolution.edges"), "edges")),
+            listOf(NotPlayedYet(at("resolution.advantage"), "advantage")),
+            listOf(NotPlayedYet(at("resolution.onFail.0"), "applyCondition")),
+            listOf(NotPlayedYet(at("resolution.onSuccess.0"), "areaImmunity")),
+            listOf(NotPlayedYet(at("resolution.damage"), "types")),
+            listOf(NotPlayedYet(at("cost"), "cost")),
+            listOf(NotPlayedYet(at("targeting"), "area")),
+            listOf(NotPlayedYet(at("targeting.creatureTypes"), "creatureTypes")),
+            listOf(NotPlayedYet(at("targeting"), "targeting")),
+            listOf(NotPlayedYet(at("oneTarget"), "oneTarget")),
+            listOf(NotPlayedYet(at("resolution.damage"), "damage")),
+        )
+
+        // When
+        val condition = "{ kind: applyCondition, condition: prone }"
+        val immunity = "{ kind: modifier, modifier: { kind: areaImmunity }, duration: { minutes: 60 } }"
+        val actual = listOf(
+            aLash(onSuccess = "full"),
+            aLash(dc = "{ base: 13, add: [{ kind: proficiency }] }"),
+            aLash(resolution = ", edges: [{ creatureType: undead, edge: immune }]"),
+            aLash(resolution = ", advantage: true"),
+            aLash().replace("onFail: []", "onFail: [$condition]"),
+            aLash().replace("onSuccess: []", "onSuccess: [$immunity]"),
+            aLash(damage = "[{ amount: { dice: 2d6 }, type: fire, types: [fire, cold] }]"),
+            aLash(cost = "[bonusAction]"),
+            aLash(targeting = "{ area: { shape: sphere, radius: 10 }, range: 60, side: any }"),
+            aLash(targeting = "{ creatures: 1, range: 60, side: enemy, creatureTypes: [humanoid] }"),
+            aLash(targeting = "{ creatures: 1, range: 60, side: ally }"),
+            aLash().replace("activation: { cost", "activation: { oneTarget: true, cost"),
+            aLash(damage = "[]"),
+        ).map { lash -> toldOf(lash).also { told -> check(readWith(lash).monster.saveActions.isEmpty()) { "$lash played with $told" } } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save whose failure polymorphs into a form left empty is told and never plays as any form`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution.onFail.0"), "polymorph")) to emptyMap<Int, Monster.SaveAction>()
+
+        // When
+        val read = readWith(aLash(damage = "[]").replace("onFail: []", "onFail: [{ kind: polymorph, forms: {} }]"))
+        val actual = read.notPlayed to read.monster.saveActions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a DC below 1 is refused`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [$A_CLAW, ${aLash(dc = "{ base: 0 }")}]").any { it.contains("dc.base") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

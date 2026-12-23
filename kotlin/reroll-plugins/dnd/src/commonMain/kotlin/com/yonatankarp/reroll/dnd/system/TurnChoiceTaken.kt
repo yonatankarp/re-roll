@@ -139,7 +139,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
         }
     }
-    is TurnChoice.Use -> {
+    is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice) ?: run {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
         val attacks = attacker.routineOf(action, rulebook, attacker.slotFor(action, frame.choice.slot)).size

@@ -11644,6 +11644,86 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #277 S1: a stat block's save action of damage alone, at one foe
+
+The first slice of #277's design (issue comment of 2026-12-23): a stat block action that forces a saving throw on one
+foe and deals damage alone now plays. Rules text, `sources/srd52/text/`: Saving Throw Effect Notation and "Half damage"
+(`11-monsters-and-animals.txt` 534-544; `01-playing-the-game.txt` 1742-1756, half rounded down), Limited Usage
+(`11-monsters-and-animals.txt` 609-633: X/Day, Recharge X-Y on a d6 at the start of the monster's turn) and Running a
+Monster (208-221: a limited-use ability of high damage as quickly and as often as possible, Multiattack otherwise). Each
+srd52 stat block's line, e.g. "Lightning Strike. Dexterity Saving Throw: DC 23, one creature the kraken can see within
+120 feet. Failure: 33 (6d10) Lightning damage. Success: Half damage." (7067-7069). Plugin `monster/Monster.kt`
+(`SaveAction`, `Save`, `saveActions`, `saveAction`, `usesAt`, `recharges`), `system/MonsterSaves.kt` (new: the offers and
+the take), `MonsterUses.kt`, `MonsterPolicy.kt`, `TurnChoiceTaken.kt` (one line), `TurnSteps.kt` (one line), `SpellSave.kt`
+(`savedAgainst` takes a `dc`, defaulting to the spell save DC, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (new) and `MonsterActionFile.kt` (the save branch in `printedAction`, the uses read in one
+helper for both kinds, `PICKED_DEALT` made internal). No engine, kernel, content-yaml, view, save-record, importer, data
+or TypeScript change. The owner's answers of 2026-12-23 (relayed): D1, a monster's area catches its own allies as printed,
+and S5's `Modifier.SparedByPrinted` and `Origin.Printed(place)`, both approved, belong to S3 and S5; S1 uses neither.
+No reader path here exists to keep old files readable.
+- **Read.** A printed action whose `resolution.kind` is `save` is read apart from attacks. It plays when it costs the
+  action (and one pool besides, on its `recharge` or `perDay` as an attack's uses), targets `creatures: 1`, a number of
+  feet and `side: enemy`, saves with `ability` against `dc.base` with nothing added, and deals `damage` (each part as an
+  attack's damage is read) with `onSuccessDamage` `half` or `none`, and nothing else. Everything else is told at its
+  place and leaves the action out (`Monster.Told`): each `onFail` and `onSuccess` effect by its kind (a modifier by its
+  modifier's kind, so the gaze's immunity is told `areaImmunity`), a `dc.add`, `onSuccessDamage: full`, `edges`,
+  `advantage`, `willing`, `heard`, a damage type picked on each use (`types`), any other targeting (an area is told
+  `area`, `creatureTypes`, `maxSize`, `targetConditions` and the rest by key), any other cost, and every other
+  activation key (`oneTarget`, `trigger`, `area`). A save that deals no damage and does nothing else told is told by its
+  `damage`, so none is left out unsaid. A DC below 1 is refused. Before this, a save action was told whole as `save` at
+  its resolution, so the not-played report now names its pieces instead.
+- **Played.** `Actor.saveActions` offers each save action a monster of the enemies can afford (its action, and a use
+  left) at each foe it may harm (known to its side, standing, not one that has it Charmed), within the action's feet,
+  not behind Total Cover, and one it sees (`seesCreature`: not Blinded to it, not Invisible to it, and in light it sees
+  by), as printed ("one creature the monster can see"). They are offered after its attacks, as `TurnChoice.Use` at
+  `monster:<place>`, so no choice or save record is new. Taken, a use is spent first where it is of limited use, the
+  damage is rolled once (part by part in the order printed, one total per type), then the foe saves against the printed
+  DC (`savedAgainst`: a Dexterity save adds its cover from the monster, a Paralyzed, Petrified, Stunned or Unconscious
+  foe fails a Strength or Dexterity save without a roll); a failure takes all of it, a success half, rounded down, or
+  none, dealt as any damage is; then the action is done.
+- **Policy.** A save action of limited use that reaches a foe comes before every attack, its foe picked as an attack's is
+  (cover, then fewest Hit Points); otherwise attacks rank as before, a save it can use every turn counting as one
+  attack, so a Multiattack of two or more still wins at the same foe. `shortcut:` an attack of limited use still ranks
+  by its routine, below a Multiattack, though the same SRD rule puts it first; upgrade with a policy slice that measures
+  the change (it changes today's play).
+- **Weaker than printed, never stronger.** `shortcut:` only a monster of the enemies forces a printed save; a party-side
+  stat block plays its attacks alone (the party's judge does not weigh a save action yet). The log names the save and
+  the damage, not the action (a view source name is S2's optional approval). Among the 9 srd52 actions that now play:
+  the Solar's Slaying Bow kills a target of 100 Hit Points or fewer on a failure as printed (10387-10389), and the data
+  writes its damage alone, so it plays as that damage; the horned devil's Infernal Tail leaves an infernal wound
+  (6607-6611) its data does not write (`onFail: []`), so it plays without it; the dragons' Mind Spike and the lich's
+  Finger of Death, spells in their stat blocks, play as the damaging save their data writes (no Concentration, no
+  undead rising). Each is weaker than printed. A stat block whose every played action is a save is still told whole
+  (`MonsterFile`), as before.
+- **srd52.** 9 save actions play (the issue's S1 list): adult-copper-dragon#2, ancient-copper-dragon#2,
+  adult-green-dragon#2, ancient-green-dragon#2, horned-devil#2, kraken#2, lich#8, satyr#1, solar#2. Of srd52's 208 save
+  actions in `actions`, 199 stay told. `MonstersTest` all/some 172/160 to 174/158 (the satyr and the horned devil now play
+  every action) and a census of the 9 with their DCs, feet, success and uses.
+- **Tests.** `MonsterSaveActionTest` (15: a failure takes it all; a success half, rounded down, or none with the use
+  spent; each damage type printed, each rolled once; Paralyzed fails Dexterity without a roll; half cover adds 2; offered
+  within feet, not beyond, not at a foe it does not see while the claw is, not behind Total Cover, not with the use
+  spent, not once the action is spent; a save that drops the last hero defeats the party; a spent save recharges on 5
+  and stays spent on 4), `MonsterSavePolicyTest` (4: a recharged save before the Multiattack, the Multiattack before a
+  save it can use every turn, that save rather than moving when no claw reaches, the recharged save at the foe with the
+  fewest Hit Points), `MonsterSaveActionReadTest` (9: plays with its ability, DC, feet, half and no uses; nothing told;
+  none on a success; every damage part in order; recharge and per-day uses; a recharge with no pool told; twelve unplayed
+  pieces each told at its place with the save left out; a failure that polymorphs into an empty `forms` told, never any
+  form (IMPL-COMMON's Polymorph merge condition); a DC of 0 refused); `MonsterImmuneAfterSaveTest` (the gaze told by its
+  condition and its immunity; a damage-only gaze told by its immunity alone and left out), `MonstersTest`, and
+  `MonsterActionsTest`, `MonsterGrappleReadTest` and `MonsterLimitedUsesReadTest` re-pinned to the new told pieces.
+  Fixture: `SaverFixture.kt`, a made-up stat block (Claw, Lash, Spark).
+- **Mutation:** MUTATION_LINE
+- **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed: no shipped
+  adventure fields any of the 9 stat blocks.
+- **Checks:** CHECKS_LINE
+- **Merge conditions:** sized grapples (#305, #351) are untouched, since S1 plays no grapple or size limit; Polymorph
+  forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
+  `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,
+  `ATTACK` and `Statistics.kt` are untouched.
+- **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
+  riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
+  party-side stat block's save actions; the action's name in the log.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
