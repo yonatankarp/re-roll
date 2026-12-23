@@ -10297,6 +10297,76 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
 
+**#305 (RQ7): a stat block's grapple on a hit plays, at the escape DC written beside it (2026-12-22).** From #305 (queue #238).
+`monster/Monster.kt` (`Monster.Action.grapple`, `Monster.Action.Grapple`), `state/ActiveEffect.kt`
+(`Source.ofPrintedGrapple`, `printedPlace`), `system/Grappling.kt`, `Hit.kt`, `TurnSteps.kt`; dnd-files
+`MonsterActionFile.kt`, `AfflictionFile.kt`, `OnHitFile.kt`; srd52 `monsters/srd.yaml` (`escapeDc` on its 37 grapples).
+No engine, kernel, content-yaml, view, save-record or importer change.
+- Rule (SRD 5.2.1 Grappled condition, Unarmed Strike's Grapple, and the stat blocks' "has the Grappled condition (escape
+  DC N)"): a stat block attack whose hit leaves the target Grappled now grapples it, Grappled by the monster until it
+  escapes (its action: Athletics or Acrobatics, as the Grapple tactic's escape) or the grapple ends. The escape DC is the
+  one written beside the condition, `escapeDc: N` (a whole number, at least 1) on the hit's `applyCondition: grappled`
+  (`actions.<n>.activation.resolution.onHit.0.escapeDc`), copied from the stat block's print. The stat block's text is
+  never read, and no DC is ever worked out for a printed grapple: 8 + Strength + proficiency stays the DC of a grapple
+  no printed action made (the player's Unarmed Strike). Without `escapeDc`, the grapple is a rider, told at
+  `actions.<n>.activation.resolution.onHit` (checkPack reports it), and the attack plays without it.
+- A grapple on a failed save takes the same key (`actions.<n>.activation.resolution.onFail.<i>.escapeDc`): read as a
+  known key so data can carry it now, and told with the save's grapple, which stays unplayed (a monster's save action
+  is told whole; a spell's tells `escapeDc` at its place). srd52 writes it on all 37 of its grapples (27 on a hit, 10
+  on a save), each the printed DC; books write it in their own session.
+- Every grapple ends when its grappler is gone, down or Incapacitated (one rule, whatever the data writes:
+  `casterIncapacitated` is accepted and changes nothing), or when it is farther from the held creature than the
+  grapple holds: the reach of the printed action that made it (at least 5 feet; 5 for the Grapple tactic).
+- What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with its `escapeDc` and no piece but
+  `maxSize` (Medium or larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and
+  `casterIncapacitated`. The written minute is not kept: a grapple lasts until escaped or released. Each grappling
+  action holds one creature (SRD glossary, One Grapple per Hand): grappling another lets go of the one that action
+  held, whether or not `oneTarget` is written (accepted, changes nothing). `shortcut:` one creature per grappling
+  action, upgrade when parts are counted; weaker only where one action prints several parts (the aboleth's tentacles,
+  "one of two claws"). Validator fix: before it, an action without `oneTarget` held every creature it hit. A grapple with any other hit rider beside it (a Restrained "until the grapple
+  ends", Blinded), a save action's grapple, a time not in minutes, or a size limit below Medium stays told, and the
+  attack plays without it. `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or
+  Medium, and one below Medium is told, since creature sizes do not play (#351); checked when sizes play.
+- An attack with no damage whose hit only grapples does not play: an `Attack` deals at least one damage (a plugin
+  invariant other rules lean on), so its `damage: []` stays a flaw as before.
+- Not grappled: a target the hit killed, one immune to Grappled, one the same action already holds. A second grappling
+  action of the same monster holds on its own (its own source, `tactic:grapple@N`, named "Grapple" in the view).
+- Census (`<scratchpad>/s305-impl/book_census.py`, `grapple-census.tsv`: id, action, source, computed DC, printed DC,
+  written `escapeDc`, outcome; srd52 and every book's `rules/*/monsters` and `adventures/*/monsters` at books
+  origin/main, read only): 127 grappling actions, 37 srd52 and 90 in books. 16 play, all srd52, each at its written
+  `escapeDc`, which matches the printed DC on all 37 srd52 grapples (0 mismatches); the 90 book grapples stay told until
+  the books session writes the key (50 have only the key missing). 8 + Str + PB would have played higher than printed
+  on 66 and lower on 3; neither can happen, as no printed grapple's DC is worked out.
+- Not played: an attack with no damage whose hit only grapples. `Attack` deals at least one damage (a plugin invariant
+  other rules lean on, such as a weapon's damage type), so `damage: []` on an attack stays a flaw (too few), as before.
+- Tests: `MonsterGrappleTest` (20: the hit grapples, a miss or another action doesn't, immune, already held, killed,
+  dropped still grappled, a second grapple by the same action releases the first (bite and tentacle), keeps another
+  action's hold and another grappler's; escapes offered at 15 and 13 written, 16 for a tactic grapple, the check against 15; holds at 10 feet for a
+  10-foot action, ends at 15 and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the
+  Grapple tactic), `MonsterGrappleReadTest` (10: the key read; no key told whatever the text prints; the key wins over
+  the text; kind, condition and key alone; `oneTarget`; anything else told; a DC below 1 refused; another kind never
+  grapples; a monster's save grapple with the key told as a save; a spell save's key told at its place),
+  `HitConditionReadTest` (a spell hit's key told at its place) and a `MonstersTest` census of srd52's 16 playing grapples
+  with their DCs; `MonstersTest`'s all/some/none counts are unchanged. Fixture: `CrocodileFixture.kt`'s made-up grappler.
+- Mutation, for 9456a5ce (`<scratchpad>/s305-impl/mutate.py`, `mutants.round1.log` to `mutants.round3.log`): 39
+  planted, all killed, control passing (Shove's 5 feet made 10). For the key (`mutate2.py`, `mutants2*.log`): 25 planted
+  on the reader and the plugin's DC (key not required, any shape, value ignored, 0 allowed, not a piece, told/among
+  riders, any piece, size, condition, kind, duration, repeated save, end on damage, Small plays, Medium told, stabilize
+  first, no onHit, action drops the grapple, `oneTarget` dropped or told, key unknown on a spell's save or hit, the
+  plugin working out the DC, a grapple with no data), all killed; the control (two advantage damages told only past two)
+  passed. Validator fix: "every action holds any number" (the release made conditional again) killed by
+  `MonsterGrappleTest`. Three first survived (0 allowed, key on a spell's hit, another kind) and are killed by the tests added for them.
+- Parity: no shipped adventure fields a grappling stat block; `SmartPlayParityTest`, `DndBlackBoxPartsTest` and the
+  censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, merged with origin/main 90681ab8): 11393 tests, 4
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310); `:reroll-tools:architecture:generate` changes nothing. After the validator's fix (one creature per grappling
+  action): 11393 tests, 4 skipped, 0 failed (reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310), with
+  `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) passing and no seed moved; the generated monster class doc
+  drops `oneAtATime`.
+- Owed: grapples on a save action and those with riders "until the grapple ends" (Restrained, Blinded) play with M7 or
+  the rider slice; sizes (#351); a monster grappling up to two creatures ("one of two claws") as printed; an attack
+  with no damage whose hit only grapples; `escapeDc` on the books' grapples (books session, from the census).
+
 **#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
 P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
 `Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
