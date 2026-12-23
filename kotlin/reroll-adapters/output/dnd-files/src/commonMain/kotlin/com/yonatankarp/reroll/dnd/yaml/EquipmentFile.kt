@@ -31,7 +31,7 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
  * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort, rarity and who
- * may attune to it and a tool's being one of the Artisan's Tools, which change nothing in play yet. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * may attune to it and a tool's being one of the Artisan's Tools, which change nothing in play yet; a tool's ability is the one a check with it uses. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
  * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
@@ -54,11 +54,12 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     val spell = if (type == Type.MagicItem) scrollSpell() else null
     val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
     val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
+    val toolAbility = if (type == Type.Tool) optional("ability", Values.oneOf(Words.abilities)) else null
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
-            weight = weight, attunementBy = attunementBy, artisan = artisan,
+            weight = weight, attunementBy = attunementBy, artisan = artisan, toolAbility = toolAbility,
         )
         EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -177,7 +178,7 @@ private fun Keys.gear(): Described {
 
 private fun Keys.tool(): String? {
     val text = required("text", Values.words)
-    notPlayed("ability", "handles")
+    notPlayed("handles")
     return text
 }
 

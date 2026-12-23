@@ -62,9 +62,9 @@ private fun aSpellCommandingWith(at: Int, modifier: String) = aSpell(
 // numbers only go up: a kind played raises its count here.
 class PlayedKindsTest {
     @Test
-    fun `the rules play 18 of the 262 kinds of passive`() {
+    fun `the rules play 19 of the 262 kinds of passive`() {
         // Given
-        val expected = 18 to 262
+        val expected = 19 to 262
 
         // When
         val passives = KnownKinds.passives

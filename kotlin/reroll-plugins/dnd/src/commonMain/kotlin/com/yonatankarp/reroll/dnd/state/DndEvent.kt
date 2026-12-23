@@ -455,6 +455,9 @@ sealed interface DndEvent : SystemEvent {
                     /** A plain check of [ability]. */
                     data class OfAbility(val ability: Ability) : Made
 
+                    /** A check made with [tool], beside [skill] where it names one. */
+                    data class WithTool(val tool: ContentId, val skill: Skill?) : Made
+
                     /** A check with [skill] to escape a grapple. */
                     data class ToEscape(val skill: Skill) : Made
 

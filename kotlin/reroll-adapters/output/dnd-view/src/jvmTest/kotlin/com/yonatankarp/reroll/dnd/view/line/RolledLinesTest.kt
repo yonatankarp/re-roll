@@ -118,6 +118,31 @@ class RolledLinesTest {
     }
 
     @Test
+    fun `a check made with a tool is told by the tool's name`() {
+        // Given
+        val expected = "Thieves' Tools check: rolled 6, total 8 against DC 10, failure."
+
+        // When
+        val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.WithTool(srdItem("thieves-tools"), null), 6, 8, 10))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check made with a tool beside a skill is told with the skill in brackets`() {
+        // Given
+        val expected = "Thieves' Tools (Sleight of Hand) check: rolled 11, total 15 against DC 15, success."
+
+        // When
+        val made = DndEvent.RollReported.Against.Check.Made.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)
+        val actual = told(aCheck(made, 11, 15, 15))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a plain ability check is told by the ability's name`() {
         // Given
         val expected = "Strength check: rolled 10, total 9 against DC 10, failure."

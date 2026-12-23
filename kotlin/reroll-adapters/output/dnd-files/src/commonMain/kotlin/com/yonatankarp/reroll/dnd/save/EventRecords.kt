@@ -302,6 +302,8 @@ private val DndEvent.RollReported.Against.Check.Made.stored: Stored.Record
     get() = when (this) {
         is DndEvent.RollReported.Against.Check.Made.WithSkill -> tagged("withSkill", "skill" to skill.name.stored)
         is DndEvent.RollReported.Against.Check.Made.OfAbility -> tagged("ofAbility", "ability" to ability.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.WithTool ->
+            tagged("withTool", "tool" to tool.toString().stored, "skill" to skill?.name?.stored)
         is DndEvent.RollReported.Against.Check.Made.ToEscape -> tagged("toEscape", "skill" to skill.name.stored)
         is DndEvent.RollReported.Against.Check.Made.ToStudy ->
             tagged("toStudy", "skill" to skill.name.stored, "foe" to foe.value.stored)
@@ -310,6 +312,9 @@ private val DndEvent.RollReported.Against.Check.Made.stored: Stored.Record
 private val MADE: Map<String, (Fields) -> DndEvent.RollReported.Against.Check.Made> = mapOf(
     "withSkill" to { fields -> DndEvent.RollReported.Against.Check.Made.WithSkill(fields.value("skill", ::skill)) },
     "ofAbility" to { fields -> DndEvent.RollReported.Against.Check.Made.OfAbility(fields.value("ability", ::ability)) },
+    "withTool" to { fields ->
+        DndEvent.RollReported.Against.Check.Made.WithTool(fields.value("tool", ContentId::parse), fields.valueOrNull("skill", ::skill))
+    },
     "toEscape" to { fields -> DndEvent.RollReported.Against.Check.Made.ToEscape(fields.value("skill", ::skill)) },
     "toStudy" to { fields ->
         DndEvent.RollReported.Against.Check.Made.ToStudy(fields.value("skill", ::skill), fields.value("foe", ::storedActorId))

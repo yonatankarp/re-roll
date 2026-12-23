@@ -149,6 +149,13 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.EnvironmentEntered(listOf(EXTREME_COLD, THIN_ICE)),
     DndEvent.OptionGranted(PLAYER, A_GIFT),
     DndEvent.ToolMissing(PLAYER, srdItem("thieves-tools")),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(11), 15,
+        DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(6), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.WithTool(srdItem("gaming-set"), null)),
+    ),
 )
 
 

@@ -47,6 +47,9 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         },
         "spellHealing" to { spellHealing() },
         "armorTraining" to { armorTraining() },
+        "toolProficiency" to {
+            required("tools", Values.list(Values.contentId, atLeastOne = true))?.let { listOf(Passive.ToolProficiency(it.toSet())) }?.takeIf { allPlayed }
+        },
     ),
     KnownKinds.passives,
 )

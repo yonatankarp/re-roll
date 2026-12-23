@@ -98,6 +98,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     private fun checked(made: DndEvent.RollReported.Against.Check.Made, success: Boolean): String = when (made) {
         is DndEvent.RollReported.Against.Check.Made.WithSkill -> "${made.skill.words} check"
         is DndEvent.RollReported.Against.Check.Made.OfAbility -> "${made.ability.words} check"
+        is DndEvent.RollReported.Against.Check.Made.WithTool ->
+            "${names.nameOf(made.tool)}${made.skill?.let { " (${it.words})" }.orEmpty()} check"
         is DndEvent.RollReported.Against.Check.Made.ToEscape -> "Escape (${made.skill.words}) check"
         is DndEvent.RollReported.Against.Check.Made.ToStudy -> if (success) {
             "${made.skill.words} (${name(made.foe)}: ${lore(made.foe)}) check"

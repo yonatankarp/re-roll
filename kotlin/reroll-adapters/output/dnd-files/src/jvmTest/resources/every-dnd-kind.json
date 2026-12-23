@@ -7601,6 +7601,35 @@
                 {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
+                    "natural": 11,
+                    "total": 15,
+                    "against": {
+                        "is": "check",
+                        "dc": 15,
+                        "made": {
+                            "is": "withTool",
+                            "tool": "srd52:item/thieves-tools",
+                            "skill": "SleightOfHand"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 6,
+                    "total": 8,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withTool",
+                            "tool": "srd52:item/gaming-set"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
                     "natural": 10,
                     "total": 12,
                     "against": {
