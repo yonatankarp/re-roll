@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?
@@ -35,6 +36,7 @@ classDiagram
         +grapple: Monster.Action.Grapple?
         +name: String
         +sparesItsGrappled: Boolean
+        +spell: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?

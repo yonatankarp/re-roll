@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ash's sheet, printed</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.page{display:flex;flex-direction:column}
+.page .t-title,.page .t-display{text-box:trim-both cap alphabetic}
+.meta{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+/* a text field on paper: the built NameField's look (outlined, vellum, label on the edge) */
+.field{position:relative;display:block;margin-top:var(--s4)}
+.field__box{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);border:var(--b-hair) solid var(--border);border-radius:var(--r-s);background:var(--vellum);font-family:var(--f-book);font-size:var(--fs-body);color:var(--ink)}
+.field__box .icon{color:var(--label)}
+.field__label{position:absolute;top:calc(var(--s2) * -1);left:var(--s3);padding:0 var(--s1);background:var(--vellum);font-family:var(--f-sans);font-size:var(--fs-label);line-height:var(--s4);color:var(--label)}
+.field__value{flex:1}
+.field__value.is-empty{color:var(--muted)}
+.field.is-active .field__box{border:var(--focus-w) solid var(--ink)}
+.field.is-wrong .field__box{border:var(--focus-w) solid var(--danger)}
+.field__help{margin-top:var(--s1);padding-left:var(--s4)}
+.field.is-wrong .field__help{color:var(--danger);display:flex;gap:var(--s2);align-items:flex-start}
+.field.is-wrong .field__help .icon{color:var(--danger);margin-top:2px}
+.dots{letter-spacing:.18em}
+/* a store in the list: a row the player picks, its seal inline as on saves */
+.stores{display:flex;flex-direction:column;gap:var(--s2)}
+.store{gap:var(--s4);padding:var(--s3) var(--s6) var(--s3) var(--s4);text-align:left;width:100%}
+.store .seal{position:static;box-shadow:var(--sh-wax),var(--sh-drop-s)}
+.store .tile__name{font-size:var(--fs-heading);text-transform:none}
+.store .tile__meta{margin-top:var(--s1);display:flex;align-items:center;gap:var(--s2)}
+.store .tile__meta .icon{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+.store .is-bad{color:var(--danger)}
+.tile.is-selected .is-bad{color:var(--foil)}
+/* packages: information rows on hairlines, each with its one action */
+.pkgs{list-style:none}
+.pkg{display:flex;align-items:center;gap:var(--s4);min-height:var(--row-min);padding:var(--s3) 0}
+.pkg__text{flex:1;min-width:0}
+.pkg__text .t-body{display:block}
+.pkg .btn{min-width:0;padding:0 var(--s5)}
+.pkg__done{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--success);padding-right:var(--s3)}
+.pkg__done .icon{width:var(--icon-s);height:var(--icon-s)}
+.keyline{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.keyline .icon{color:var(--label)}
+.notice{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border-left:var(--s1) solid var(--danger);background:var(--band);border-radius:var(--r-s)}
+.notice .icon{color:var(--danger);flex:none}
+.notice .t-body{margin:0}
+.notice details{margin-top:var(--s2)}
+.notice summary{font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--accent);min-height:var(--s5);display:flex;align-items:center;gap:var(--s1)}
+.notice summary .icon{color:var(--accent);width:var(--icon-s);height:var(--icon-s)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);margin-top:auto}
+.foot .btn--text:first-child{margin-left:calc(var(--s3) * -1)}
+.foot__group{display:flex;gap:var(--s3);align-items:center}
+.lede{margin-top:var(--s4)}
+
+html,body{margin:0;background:#FFFFFF}
+body.paper-a4{width:794px;height:1123px;overflow:hidden;position:relative;background:#FFFFFF;color:#000000;font-family:var(--f-book)}
+.sheet{padding:48px 56px;display:flex;flex-direction:column;gap:16px;height:100%;box-sizing:border-box}
+.head{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:end;padding-bottom:8px;border-bottom:2px solid #000}
+.head h1{font-family:var(--f-title);font-size:40px;line-height:1;margin:0;color:#000}
+.head dl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin:0}
+.head dt,.box dt,.lbl{line-height:12px;font-family:var(--f-sans-caps);font-weight:700;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#333}
+.head dd{margin:0;font-size:13px;border-bottom:1px solid #999;padding-bottom:2px}
+.band{display:grid;gap:16px}
+.b1{grid-template-columns:108px 1fr 1fr}
+.abil{display:flex;flex-direction:column;gap:8px}
+.ab{border:1.5px solid #000;border-radius:6px;text-align:center;padding:4px 0 6px}
+.ab .mod{font-family:var(--f-title);font-size:26px;line-height:1.05}
+.ab .score{display:inline-block;margin-top:2px;border:1px solid #000;border-radius:10px;padding:0 8px;font-size:11px}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.box{border:1.5px solid #000;border-radius:6px;padding:6px 8px;text-align:center}
+.box dd,.box .v{margin:4px 0 0;font-family:var(--f-title);font-size:24px;line-height:1.1}
+.box .n{font-size:10px;color:#333}
+.box--wide{grid-column:span 3;text-align:left;display:flex;justify-content:space-between;align-items:center}
+section{break-inside:avoid}
+h2{font-family:var(--f-caps);font-size:15px;letter-spacing:.04em;margin:0 0 4px;padding-bottom:2px;border-bottom:1px solid #000;color:#000}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:18px;border-bottom:.5px solid #BBB}
+li .pip{width:9px;height:9px;border:1px solid #000;border-radius:50%;flex:none;transform:translateY(1px)}
+li .pip.on{background:#000}
+li .num{width:28px;text-align:right;font-family:var(--f-sans);font-weight:700}
+li .note{margin-left:auto;color:#333;font-size:11px}
+.col{display:flex;flex-direction:column;gap:14px}
+.b2{grid-template-columns:1fr 1fr}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{line-height:12px;font-family:var(--f-sans-caps);font-weight:700;font-size:9px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:#333;border-bottom:1px solid #000;padding:2px 0}
+td{border-bottom:.5px solid #BBB;padding:3px 8px 3px 0;line-height:16px;vertical-align:top}
+.ds{display:flex;align-items:center;gap:4px}.ds .pip{display:inline-block;width:9px;height:9px;border:1px solid #000;border-radius:50%}.ds .pip:nth-child(3){margin-right:12px}
+.coins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.coins .box .v{font-size:16px}
+.lines li{min-height:18px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-family:var(--f-sans);font-size:9px;color:#555;border-top:1px solid #999;padding-top:4px}
+</style></head>
+<body class="paper-a4">
+<article class="sheet" aria-label="Ash’s character sheet, printed">
+  <header class="head">
+    <h1>Ash</h1>
+    <dl><div><dt>Class and level</dt><dd>Fighter 2</dd></div><div><dt>Species</dt><dd>Human</dd></div><div><dt>Background</dt><dd>Soldier</dd></div></dl>
+  </header>
+  <div class="band b1">
+    <div class="abil"><div class="ab"><div class="lbl">Strength</div><div class="mod">+1</div><span class="score">13</span></div><div class="ab"><div class="lbl">Dexterity</div><div class="mod">+2</div><span class="score">15</span></div><div class="ab"><div class="lbl">Constitution</div><div class="mod">+2</div><span class="score">14</span></div><div class="ab"><div class="lbl">Intelligence</div><div class="mod">+0</div><span class="score">10</span></div><div class="ab"><div class="lbl">Wisdom</div><div class="mod">+1</div><span class="score">12</span></div><div class="ab"><div class="lbl">Charisma</div><div class="mod">−1</div><span class="score">8</span></div></div>
+    <div class="col">
+      <div class="boxes">
+        <div class="box"><dt>Armor Class</dt><dd>16</dd></div>
+        <div class="box"><dt>Initiative</dt><dd>+2</dd></div>
+        <div class="box"><dt>Speed</dt><dd>30</dd><span class="n">feet</span></div>
+        <div class="box"><dt>Current HP</dt><dd>14</dd></div>
+        <div class="box"><dt>HP maximum</dt><dd>20</dd></div>
+        <div class="box"><dt>Temporary HP</dt><dd>&nbsp;</dd></div>
+        <div class="box"><dt>Hit Dice</dt><dd>2d10</dd><span class="n">2 left</span></div>
+        <div class="box"><dt>Proficiency</dt><dd>+2</dd></div>
+        <div class="box"><dt>Passive Perception</dt><dd>13</dd></div>
+        <div class="box box--wide"><dt>Death saves</dt><span class="n ds">Successes <i class="pip"></i><i class="pip"></i><i class="pip"></i> Failures <i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+      </div>
+      <section><h2>Saving throws</h2><ul><li><span class="pip on"></span><span class="num">+3</span><span>Strength</span></li><li><span class="pip"></span><span class="num">+2</span><span>Dexterity</span></li><li><span class="pip on"></span><span class="num">+4</span><span>Constitution</span></li><li><span class="pip"></span><span class="num">+0</span><span>Intelligence</span></li><li><span class="pip"></span><span class="num">+1</span><span>Wisdom</span></li><li><span class="pip"></span><span class="num">−1</span><span>Charisma</span></li></ul></section>
+      <section><h2>Attacks</h2>
+        <table><colgroup><col style="width:22%"><col style="width:13%"><col style="width:33%"><col></colgroup><tr><th>Weapon</th><th>To hit</th><th>Damage</th><th>Notes</th></tr>
+        <tr><td>Scimitar</td><td>+4</td><td>1d6 + 2 slashing</td><td>Finesse, light</td></tr>
+        <tr><td>Shortbow</td><td>+4</td><td>1d6 + 2 piercing</td><td>Range 80 ft, 20 arrows</td></tr></table></section>
+    </div>
+    <div class="col">
+      <section><h2>Skills</h2><ul><li><span class="pip"></span><span class="num">+2</span><span>Acrobatics</span></li><li><span class="pip"></span><span class="num">+1</span><span>Animal Handling</span></li><li><span class="pip"></span><span class="num">+0</span><span>Arcana</span></li><li><span class="pip on"></span><span class="num">+3</span><span>Athletics</span></li><li><span class="pip"></span><span class="num">−1</span><span>Deception</span></li><li><span class="pip"></span><span class="num">+0</span><span>History</span></li><li><span class="pip"></span><span class="num">+1</span><span>Insight</span></li><li><span class="pip on"></span><span class="num">+1</span><span>Intimidation</span></li><li><span class="pip"></span><span class="num">+0</span><span>Investigation</span></li><li><span class="pip"></span><span class="num">+1</span><span>Medicine</span></li><li><span class="pip"></span><span class="num">+0</span><span>Nature</span></li><li><span class="pip on"></span><span class="num">+3</span><span>Perception</span></li><li><span class="pip"></span><span class="num">−1</span><span>Performance</span></li><li><span class="pip"></span><span class="num">−1</span><span>Persuasion</span></li><li><span class="pip"></span><span class="num">+0</span><span>Religion</span></li><li><span class="pip"></span><span class="num">+2</span><span>Sleight of Hand</span></li><li><span class="pip"></span><span class="num">+2</span><span>Stealth</span></li><li><span class="pip"></span><span class="num">+1</span><span>Survival</span></li></ul></section>
+    </div>
+  </div>
+  <div class="band b2">
+    <section><h2>Features</h2><ul class="lines"><li>Fighting Style (Blind Fighting)</li><li>Second Wind</li><li>Weapon Mastery</li><li>Action Surge</li><li>Tactical Mind</li><li></li></ul></section>
+    <section><h2>Equipment</h2><ul class="lines"><li>Scimitar<span class="note">equipped</span></li><li>Shortbow, 20 arrows<span class="note">equipped</span></li><li>Chain Mail<span class="note">worn</span></li><li>Potion of Healing</li><li>Spell Scroll (Magic Missile)</li><li><span class="note" style="margin-left:0">62 of 195 lb carried</span></li></ul>
+      <div class="coins"><div class="box"><dt>CP</dt><span class="v">0</span></div><div class="box"><dt>SP</dt><span class="v">0</span></div><div class="box"><dt>EP</dt><span class="v">0</span></div><div class="box"><dt>GP</dt><span class="v">40</span></div><div class="box"><dt>PP</dt><span class="v">0</span></div></div></section>
+  </div>
+  <footer class="foot"><span>Ambush on the Old Road · Camp in the Pines</span><span>Re-roll · page 1 of 1</span></footer>
+</article>
+</body></html>

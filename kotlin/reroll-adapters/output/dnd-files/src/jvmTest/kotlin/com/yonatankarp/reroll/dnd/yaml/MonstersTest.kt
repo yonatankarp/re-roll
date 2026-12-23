@@ -45,9 +45,9 @@ class MonstersTest {
     @Test
     fun `every stat block the srd ships plays, all its actions, some of them or none`() {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
-        // riders on a hit or a miss; the adult and ancient silver dragons' Ice Knife is a spell attack, which the rules
-        // do not play yet, so each plays its Rend alone; a shape-changer plays the actions of the shape it starts in
-        // the 9 damage-only save actions at one foe play, so the satyr and the horned devil now play all their actions
+        // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
+        // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
+        // shape-changer plays the actions of the shape it starts in
         val expected = mapOf("all" to 174, "some" to 158)
 
         // When

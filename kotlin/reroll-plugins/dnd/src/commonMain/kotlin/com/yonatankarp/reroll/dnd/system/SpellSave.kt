@@ -51,7 +51,7 @@ internal fun DndState.savedAgainst(
     dc: Dc = Dc.of(caster.spellSaveDc(spell, rulebook)),
 ): Stepped {
     val saving = actors.getValue(target)
-    val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
     val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
