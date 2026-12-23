@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -15,26 +16,44 @@ internal const val STAND_OFF_ROUNDS = 10
 
 /**
  * Whether the fight in [state] is over, and how. The player's character dead, or the whole party down with a foe
- * standing, defeats the party; the adventure may carry on from the second as a lost fight if the player is alive. A
- * party with no foe standing wins, and finds the loot, then chooses what of it to put on.
+ * standing or still to arrive, defeats the party; the adventure may carry on from the second as a lost fight if the player is alive. A
+ * party with no foe standing but those giving up ([givingUp]) and none still to arrive, or that has felled as many of a line as its encounter
+ * says win the fight ([wonEarly]), wins, each foe giving up leaving first, and finds the loot, then chooses what of it
+ * to put on.
  */
 internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
     val combat = state.combat ?: return SystemResult()
     val fighters = combat.order.map { state.actors.getValue(it) }
-    val enemyStanding = fighters.any { it.side == Actor.Side.Enemy && !it.isDown }
+    val enemyUp = fighters.filter { it.side == Actor.Side.Enemy && !it.isDown }
     val partyStanding = fighters.any { it.side == Actor.Side.Party && !it.isDown }
     val playerDead = state.actors.getValue(ActorId.PLAYER).isDead
-    if (playerDead || (!partyStanding && enemyStanding)) {
+    val toArrive = combat.plan.arrivals.isNotEmpty()
+    if (playerDead || (!partyStanding && (enemyUp.isNotEmpty() || toArrive))) {
         if (!playerDead && combat.options.defeatContinues) return SystemResult(state.ended(rulebook, Encounter.Outcome.Defeat))
         return SystemResult(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))
     }
-    if (enemyStanding) return SystemResult()
-    val loot = combat.loot ?: return SystemResult(state.ended(rulebook, Encounter.Outcome.Victory))
+    val givingUp = enemyUp.mapNotNull { foe -> state.givingUp(foe, rulebook)?.let { foe to it } }
+    if ((givingUp.size < enemyUp.size || toArrive) && !state.wonEarly(combat)) return SystemResult()
+    // Each foe that gave up leaves as the fight is won, without the Opportunity Attacks of a fight still going on.
+    var after = state
+    val left = givingUp.flatMap { (foe, way) -> after.leaving(foe, way).also { after = after.afterOwn(it) } }
+    val loot = combat.loot ?: return SystemResult(left + after.ended(rulebook, Encounter.Outcome.Victory))
     val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear))
     return SystemResult(
-        events = state.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found),
+        events = left + after.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found),
         next = listOf(Next.Run(DndFrame.GearStep(0, loot.gold, loot.items))),
     )
+}
+
+/**
+ * Whether some line of the fight's encounter has had as many of its creatures fall as win the fight: each down, or
+ * gone from the fight by fleeing or surrendering; one still to arrive has not fallen.
+ */
+private fun DndState.wonEarly(combat: Combat): Boolean {
+    val arriving = combat.plan.arrivals.map { it.actor }.toSet()
+    return combat.plan.endings.any { ending ->
+        ending.actors.count { actor -> actor !in arriving && actors[actor]?.isDown != false } >= ending.falls
+    }
 }
 
 /**

@@ -60,6 +60,18 @@ class DndState(
                 actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
         } ?: true
 
+    /**
+     * Whether a fight's plan names only its own monsters: none still to arrive is there yet, and each that may give up
+     * or whose fall ends the fight is a monster in the fight or one still to arrive; true out of a fight.
+     */
+    val plansOnlyItsMonsters: Boolean
+        get() = combat?.plan?.let { plan ->
+            val arriving = plan.arrivals.map { it.actor }.toSet()
+            val itsOwn = { actor: ActorId -> actor in arriving || actors[actor]?.side == Actor.Side.Enemy }
+            arriving.none(actors::containsKey) && plan.breaks.keys.all(itsOwn) &&
+                plan.endings.all { it.actors.all(itsOwn) }
+        } ?: true
+
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
@@ -108,18 +120,22 @@ class DndState(
                     partyShare = event.partyShare,
                     dropped = emptyList(),
                     picture = event.picture,
+                    plan = event.plan,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
                 if (!it.fightsOnlyCharactersAndMonsters) {
                     throw Refusal("A fight holds someone the rules have no numbers for")
                 }
+                if (!it.plansOnlyItsMonsters) throw Refusal("A fight's plan names someone not among its monsters")
             }
         }
         is DndEvent.SquaresSeen ->
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
+        is DndEvent.LeftFight -> left(event)
+        is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.TurnAdvanced -> combat?.let {
             if (it.round == Int.MAX_VALUE || it.calmRounds == Int.MAX_VALUE) {
                 throw Refusal("A fight can't go past ${Int.MAX_VALUE} rounds")
@@ -227,6 +243,28 @@ class DndState(
             },
             combat = combat.pickedUp(event.place),
         )
+    }
+
+    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them.
+    private fun arrived(event: DndEvent.MonstersArrived): DndState {
+        val arriving = event.monsters.map { it.id }
+        val kept = combat?.plan?.arrivals?.map { it.actor }.orEmpty()
+        if (combat == null || arriving.isEmpty() || arriving.distinct() != arriving || !kept.containsAll(arriving) ||
+            arriving.any(actors::containsKey) || event.monsters.any { it.side != Actor.Side.Enemy } ||
+            !arriving.containsAll(event.at.keys)
+        ) {
+            throw Refusal("Only monsters a fight keeps for later arrive in it")
+        }
+        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at))
+    }
+
+    // Only a monster in a fight leaves it.
+    private fun left(event: DndEvent.LeftFight): DndState {
+        val leaving = actors[event.actor]
+        if (combat == null || leaving == null || leaving.side != Actor.Side.Enemy) {
+            throw Refusal("Only a monster in a fight leaves it")
+        }
+        return copy(actors = actors.values.filter { it.id != event.actor }, combat = combat.without(event.actor))
     }
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
