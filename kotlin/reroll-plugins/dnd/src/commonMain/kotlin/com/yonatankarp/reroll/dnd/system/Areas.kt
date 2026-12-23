@@ -86,6 +86,7 @@ internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Are
     }
     // Only the squares round the one aimed at, a square past the area's size each way, are looked at, never the whole map.
     val grid = checkNotNull(combat).placement.grid
+    // The span's + 1 is never needed, as the span already reaches the area's edge; it stays as harmless slack.
     val span = when (area) {
         is Spell.Resolution.Save.Sphere -> area.radius
         is Spell.Resolution.Save.RoughCube -> area.side

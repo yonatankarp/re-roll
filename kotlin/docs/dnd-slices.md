@@ -11932,7 +11932,8 @@ copy: `FightReads` in the plugin's `system` package, built by `FightReads.of(rul
   `Entangle*`, `Thunderwave*`, `OpportunityAttack*` and `OpportunityAttackerTest`. The survivor is equivalent: leaving
   the caster out of a cube from itself changes nothing, as that cube lies just past the caster. After the review, 11
   more plus a control (clean), each against the tests written for it: the walk's strike order, cover's arguments
-  swapped, the last row and the last column, the area's box one square short, each of the three guards, the walks, the
+  swapped, the last row and the last column, the area's box one square short of the area (`- 1` for `+ 1`; dropping the `+ 1` alone is equivalent, since the span
+  already reaches the area's edge, and the `+ 1` stays as slack), each of the three guards, the walks, the
   squares seen, and spells taking Opportunity Attacks: all 11 killed (the spell mutant after the test was rewritten
   with an empty-handed wizard, whose dagger had struck first).
 - **Checks** on the merge with main 9f4db626: full check (`check --rerun-tasks --continue`, fresh result files only)
