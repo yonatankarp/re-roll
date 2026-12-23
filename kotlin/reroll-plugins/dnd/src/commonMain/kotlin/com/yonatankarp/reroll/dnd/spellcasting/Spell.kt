@@ -4,19 +4,23 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
  * A spell: its level, its [range] in feet (5 for a touch), how it [resolves] (with a spell attack roll, with a saving
- * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, and for one its caster
- * keeps up with Concentration, the most minutes it lasts ([concentration]), and whether it strikes only creatures its
- * caster can see ([seen]), as one aimed at "a creature you can see" does.
+ * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, for one its caster
+ * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
+ * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
+ * can see ([seen]), as one aimed at "a creature you can see" does, and the costly [material] components its caster
+ * must have, if any.
  */
 class Spell(
     override val id: Id,
@@ -25,8 +29,12 @@ class Spell(
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
+    creatureTypes: Set<CreatureType> = emptySet(),
     val seen: Boolean = false,
+    val material: Material? = null,
 ) : ListedSpell {
+    val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
+
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
         val grows = when (resolves) {
@@ -104,6 +112,17 @@ class Spell(
     fun levelsAbove(slot: Level): Int {
         require(slot >= level) { "A spell of level ${level.value} is cast with a slot of its level or higher, not ${slot.value}" }
         return slot.value - level.value
+    }
+
+    /**
+     * A spell's costly Material components: what they are [worth] together, which its caster must have to cast it, and
+     * the part of that the spell [consumes], spent each time it is cast.
+     */
+    data class Material(val worth: Coins, val consumes: Coins = Coins.None) {
+        init {
+            require(worth > Coins.None) { "A costly component is worth something" }
+            require(consumes <= worth) { "A spell consumes at most what its components are worth, not $consumes of $worth" }
+        }
     }
 
     /**
@@ -322,7 +341,9 @@ class Spell(
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
                  * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
-                 * that one either.
+                 * that one either. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
+                 * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
+                 * immune to Exhaustion where the affliction [sparesExhaustionImmune].
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -332,10 +353,17 @@ class Spell(
                     val savesOnDamage: Boolean = false,
                     val breaksFree: Skill? = null,
                     immuneWith: Map<Condition, Condition> = emptyMap(),
+                    sparedTypes: Set<CreatureType> = emptySet(),
+                    sparedPeoples: Set<String> = emptySet(),
+                    val sparesExhaustionImmune: Boolean = false,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
                     val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
+
+                    val sparedTypes: Set<CreatureType> = sparedTypes.toSet()
+
+                    val sparedPeoples: Set<String> = sparedPeoples.toSet()
 
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
@@ -348,10 +376,12 @@ class Spell(
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
-                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith
+                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
+                        other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
+                        other.sparesExhaustionImmune == sparesExhaustionImmune
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith).hashCode()
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */

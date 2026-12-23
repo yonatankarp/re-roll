@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A save against the spell save DC plays with its damage or the condition it gives; what a failure leaves besides beyond
-// the rider the rules play (SaveRiderReadTest) and who saves otherwise are told and left off; anything else is told and
-// the spell does not play.
+// the rider the rules play (SaveRiderReadTest) is told and left off, and who saves otherwise as SaveEdgesReadTest says;
+// anything else is told and the spell does not play.
 class SpellSaveReadTest {
     @Test
     fun `each part of a save the rules do not play is told`() {
@@ -61,18 +61,6 @@ class SpellSaveReadTest {
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onFail: [{ kind: stabilize }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `creatures that save otherwise are told and the spell plays without them`() {
-        // Given
-        val expected = Triple(listOf(NotPlayedYet("activation.resolution.edges", "edges")), true, Ability.Dexterity)
-
-        // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], edges: [{ creatureTypes: [undead], roll: succeed }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
 
         // Then
         assertEquals(expected, actual)

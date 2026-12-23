@@ -29,16 +29,19 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
- * its mark ([markMoves]).
+ * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]).
  */
-internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> =
-    spells(rulebook).flatMap { freeCastChoices(it, state, rulebook) } + spells(rulebook).flatMap { spell ->
-        when (spell.resolves) {
-            is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
-            is Spell.Resolution.Save -> if (spell.resolves.area != null) areaChoices(spell, state, rulebook) else castChoices(spell, state, rulebook)
-            is Automatic -> castChoices(spell, state, rulebook)
+internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
+    val known = spells(rulebook)
+    return known.filter { state.hasMaterialFor(this, it) }.flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
+        when {
+            !state.hasMaterialFor(this, spell) -> emptyList()
+            spell.resolves is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
+            spell.resolves is Spell.Resolution.Save && spell.resolves.area != null -> areaChoices(spell, state, rulebook)
+            else -> castChoices(spell, state, rulebook)
         } + markMoves(spell, state, rulebook)
     }
+}
 
 /**
  * Casting [spell], a spell attack of two or more beams, with each beam at a foe chosen one by one, any foe again, once
@@ -123,11 +126,14 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 }
 
 /**
- * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]), and for a spell that strikes only
+ * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]): of one of its creature types,
+ * where it names any ([creatureType]; a stat block that prints none is of none), and for a spell that strikes only
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook).filter(choosableBy(caster, spell, rulebook))
+    inReach(caster, spell.range, side, rulebook)
+        .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
+        .filter(choosableBy(caster, spell, rulebook))
 
 /** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
 internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
@@ -240,7 +246,7 @@ internal fun DndState.cast(
     val slot = if (free) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
-    val paid = if (free) paidFreely(casting, known) else paidFor(casting, slot)
+    val paid = if (free) paidFreely(casting, known) else paidFor(casting, slot, known)
     val source = ActiveEffect.Source.ofSpell(spell, free)
     val chosenTargets = {
         aims.map { aim ->
@@ -306,7 +312,8 @@ internal fun DndState.cast(
  */
 private fun paidFreely(caster: Actor, spell: Spell): List<Occurrence<DndEvent>> {
     val pool = checkNotNull(caster.freeCastPool(spell.id)) { "${caster.id.value} casts ${spell.id} with a slot" }
-    return (listOf(DndEvent.ResourceSpent(caster.id, Actor.Resource.of(pool.name), 1)) + caster.givenAway()).map { Occurrence.Own(it) }
+    return (listOf(DndEvent.ResourceSpent(caster.id, Actor.Resource.of(pool.name), 1)) + caster.materialSpent(spell) + caster.givenAway())
+        .map { Occurrence.Own(it) }
 }
 
 /** [caster]'s choice of the command its [spell] gives [target], which failed its save. */
@@ -365,11 +372,11 @@ internal fun DndState.commanded(frame: DndFrame.GiveCommand, rulebook: Rulebook)
 }
 
 /**
- * What [caster] pays to cast a spell besides the part of its turn, which is its choice's cost ([castingCost]): the
- * [slot], and its hiding given away.
+ * What [caster] pays to cast [spell] besides the part of its turn, which is its choice's cost ([castingCost]): the
+ * [slot], the gold of the components it consumes ([materialSpent]), and its hiding given away.
  */
-private fun DndState.paidFor(caster: Actor, slot: Spell.Level?): List<Occurrence<DndEvent>> =
-    (slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.givenAway()).map { Occurrence.Own(it) }
+private fun DndState.paidFor(caster: Actor, slot: Spell.Level?, spell: Spell): List<Occurrence<DndEvent>> =
+    (slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.materialSpent(spell) + caster.givenAway()).map { Occurrence.Own(it) }
 
 /**
  * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
@@ -525,7 +532,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
-    val paid = paidFor(caster, slot)
+    val paid = paidFor(caster, slot, area.spell)
     val caught = caughtBy(caster, area.spell, area.area, frame.square, rulebook)
     return when (val failed = area.onFail) {
         is Spell.Resolution.Save.OnFail.Afflicts -> {
@@ -576,7 +583,8 @@ private fun roughGround(
 }
 
 /**
- * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
+ * [target]'s save of [ability] against [caster]'s spell, [source], at [dc], made without a roll and succeeding where
+ * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
  * its check against the same DC.
@@ -592,6 +600,7 @@ private fun DndState.afflicted(
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
+    if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val thrown = target.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, target))
     val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
     if (thrown.saved) return saved

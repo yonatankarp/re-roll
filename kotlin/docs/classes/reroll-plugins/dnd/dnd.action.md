@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.action`, in `reroll-plugins/dnd`. Gen
 classDiagram
     class `Attack` {
         +bonus: Int
+        +canCrit: Boolean
         +damage: List#lt;Damage#gt;
         +dealing(damage: List#lt;Damage#gt;) Attack
         +range: Attack.Range

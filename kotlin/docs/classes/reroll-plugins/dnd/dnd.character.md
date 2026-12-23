@@ -371,7 +371,7 @@ classDiagram
     }
     class `Species` {
         +choices: List#lt;OriginChoice#gt;
-        +creatureType: Monster.CreatureType?
+        +creatureType: CreatureType
         +id: ContentId
         +size: Size?
         +speed: Int

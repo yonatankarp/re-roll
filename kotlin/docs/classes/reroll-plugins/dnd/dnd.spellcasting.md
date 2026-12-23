@@ -30,10 +30,12 @@ classDiagram
         +beamsAt(tier: CantripTier, levelsAbove: Int) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
+        +creatureTypes: Set#lt;CreatureType#gt;
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
+        +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
         +seen: Boolean
@@ -44,6 +46,11 @@ classDiagram
         Action
         BonusAction
         Reaction
+    }
+    class `Spell.Material` {
+        <<data>>
+        +consumes: Coins
+        +worth: Coins
     }
     class `Spell.Resolution` {
         <<sealed interface>>
@@ -196,6 +203,9 @@ classDiagram
         +immuneWith: Map#lt;Condition, Condition#gt;
         +savesOnDamage: Boolean
         +shaken: Boolean
+        +sparedPeoples: Set#lt;String#gt;
+        +sparedTypes: Set#lt;CreatureType#gt;
+        +sparesExhaustionImmune: Boolean
         +worse: Condition?
     }
     class `Spell.Resolution.Save.OnFail.Commanded` {
@@ -334,6 +344,7 @@ classDiagram
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
+    `Spell` *-- `Spell.Material` : material
     `Spell` *-- `Spell.Resolution` : resolves
     `StorySpell` ..> `Spell` : id, level
 ```

@@ -58,6 +58,7 @@ classDiagram
     class `Shelf` {
         +backgrounds: LinkedHashMap#lt;ContentId, BackgroundEntry#gt;
         +classes: LinkedHashMap#lt;ContentId, ClassEntry#gt;
+        +diseases: LinkedHashMap#lt;ContentId, Disease#gt;
         +environments: LinkedHashMap#lt;ContentId, Environment#gt;
         +equipment: LinkedHashMap#lt;ContentId, EquipmentEntry#gt;
         +feats: LinkedHashMap#lt;ContentId, FeatEntry#gt;

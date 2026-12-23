@@ -3520,7 +3520,7 @@ Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`,
     has none to end; the slice that brings an effect outlasting a fight brings `lingers` and what rests do to it.
   - No rest in a fight and the 24-hour wait's label belong to the offer (S10); `sinceLongRest` is what the wait
     will read ("hours since the last long rest").
-  - Not modelled, each with its slice: phb:feat/chef's meal, Sewer Plague's halved dice and a disease's hampered rest (D42),
+  - Not modelled, each with its slice: phb:feat/chef's meal, ~~Sewer Plague's halved dice~~ (built with D42a) and a disease's hampered rest (D42a's owed),
     regeneration over the hour, temporary Hit Points or inspiration for allies as a rest ends, astarions-book:feat/vampire-s-plaything's item,
     phb:feature/wizard-diviner-portent, familiars and companions found again (D26), shorter long rests (`restHours`, Trance), Memorize Spell's
     swaps, a long rest's `keepHp` and `exhaustionFloor` (D42). No SRD pregen has any of them.
@@ -3534,8 +3534,8 @@ Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`,
 Owed by later slices (from D23):
 - ~~S10: the rest offer and the sheet's gear actions~~: built (S10 in D&D, below).
 - Feature recharges at rests (D24a Second Wind, D24d Arcane Recovery), and Pact Magic's short-rest slots.
-- `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
-  first effect that outlasts a fight).
+- ~~`TimePassed`, lingering effects ended by rests~~ (built with D42a), and a dead member's hours: their slices (S10,
+  D42a's owed).
 - Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
 - D36 (from the other Mac's second review, item 10): a carried magic item that needs attunement and is not attuned (the
   rearguard's Ring of Protection) changes the Short Rest. TS offers finish or gear and lets the character attune it;
@@ -3574,7 +3574,7 @@ with `rest:long`.
     (D36); bonuses to attack, damage, spell attack, spell DC, checks and proficiency, and bonuses with a condition
     (`unarmored`, `class`, `weapons`) (D36).
   - Camp casting (`cast:<actor>:spell:…`, the companions' Guidance and rituals) and swapping answers: D43. D&D's
-    `sceneEntered` (a dead member's hours, the scene's hour): D43 and D42.
+    `sceneEntered` (a dead member's hours, ~~the scene's hour~~, built with D42a): D43 and D42a's owed.
   - The familiars a long rest finds again (`familiarFound`): D37. ~~A companion's name in the long rest's words~~: built
     with S8 ("Sera finishes a long rest.").
 - Saves: `every-dnd-kind.json` is written anew, as each slice that adds kinds does: the new kinds, and the dying
@@ -8702,13 +8702,111 @@ pinned oracle's scene check against made-up dungeon features with srd52's Thieve
   No item in srd52 or the books' equipment that is not a tool has a tool's name, so `sameTool`'s shortcut matches
   nothing more than the oracle today.
 
-**D42a (#311): time, lingering effects and diseases: not built, owner's approval needed (2026-12-22).** Each part
-needs a save change, so the slice stops before it as #311 says: `TimePassed` is an event (`DndEvent.TimePassed(hours)`,
-its record in `DndRecords`), which folds a dead member's hours and effects' lingering hours; lingering effects need
-`ActiveEffect.lingers` (hours, or until a Long Rest) in the actor's effect record; a disease needs `Actor.diseases`
-(its id, Long Rests to onset, saves made and failed, successes in a row) in the actor record and the events of one
-caught, changed and cured, beside a story effect for exposure. srd52's three diseases
-(`sources/srd52/text/09-gameplay-toolbox.txt`) wait with the model, as a model nothing plays would have no reader.
+**D42a (#311): time, lingering effects and diseases (2026-12-22).** Built on the owner's approval on #311 (comment
+7944770893), which covers the four parts below and their save and view changes. Oracle:
+`<scratchpad>/s311a-impl/oracle-disease.ts` (`.out` beside it), the pinned oracle's contagion, its disease rest events,
+`halvesHitDice` and the fold, on srd52's fighter and rogue with made-up diseases and scripted d20s. Rules text:
+`sources/srd52/text/09-gameplay-toolbox.txt` (Contagions).
+
+- Lingering (first commit): `ActiveEffect.lingers`, `Lingers.Hours(n)` or `Lingers.UntilCured`. As a fight ends, an
+  effect that lingers for hours stays when a creature of the other side left it and is still there; one a friend left,
+  one whose caster is gone and one that does not linger end with the fight, as the oracle's. One that lingers until
+  cured always stays. A rest's hours and time passing run hours down, ending the effect at none; until-cured is
+  untouched. Saves, additions only: the effect record's `lingers` (`hours` with its count, or `untilCured`), written
+  only where it lingers.
+- Time passing (second commit): `DndEvent.TimePassed(hours)` runs what lingers down by its hours, as a rest's do. Its
+  producer is `DndSystem.sceneEntered`, the scene's hour, given only while an effect lingers for hours. Saves: the
+  record `timePassed` (`hours`). Silent in the view, as in the old game.
+- Diseases (third commit): `disease.Disease` (who catches it, the species spared, the save to catch it, the Long Rests
+  to its symptoms, the symptoms, the save that fights it), read from a rules plugin's `diseases` folder (no longer an
+  unplayed folder) into `Rulebook.disease(id)`; `Actor.diseases`, each an `Actor.Infection` (its disease, Long Rests to
+  onset, saves made and failed, successes in a row); the events `DiseaseCaught`, `DiseaseChanged` (replaced in its
+  place) and `DiseaseCured` (the infection and the effects whose source is the disease, `Source.ofDisease`, end); the
+  story effect `dnd5.5e:contagion` (`disease`, `who`: `party`, the default, or `player`), no longer refused.
+  - Exposure (`system/Contagion.kt`): each living character of the party (or the player alone) in the order it joined,
+    that is of a kind the disease catches, not of a species immune to it and not already sick with it, makes the catch
+    save if there is one; on a failure it catches the disease, and when its symptoms take no Long Rest they set in at
+    once: its levels of Exhaustion, then Blinded until cured (`Lasts.UntilEnded`, `Lingers.UntilCured`).
+  - After each Long Rest (`restEnded`, between the members' rest and the hours passing): each member's diseases in
+    the order caught, each with what the rest and the diseases before left: a disease short of its symptoms comes a
+    rest nearer and they set in at none; one with no fight stays as it is; otherwise its save, a success counted (and a
+    level of Exhaustion off where it lessens), a failure counted and the row ended (and a level on where it tires); it
+    is cured at its count of successes, in a row where it says so, or at no Exhaustion where it ends so. A member that
+    dies fights no more.
+  - Halved Hit Dice: a Hit Point Die heals half, rounded down, while the creature is Exhausted and a disease whose
+    symptoms have set in says so, for the player and the other members alike.
+  - View: "<name> catches <disease>." and "<name> is cured of <disease>."; a disease changed is silent, told by its save
+    and what the save did. Saves, additions only: the actor record's `diseases`, written only once one is caught; the
+    events `diseaseCaught`, `diseaseChanged` (each with its `infection`) and `diseaseCured` (`disease`), a disease read
+    only when the rulebook holds it; the effect `contagion`.
+  - Reader: an entry with `reprint:` (a 2014 disease that has a 2024 version) is reference text: kept by its id, its
+    other keys left unread, told whole as `reprint`, never played. A played one tells `cureSpells` and the symptoms and
+    fight keys the rules do not play (`holdsExhaustion`, `noRestHealing`, `keepExhaustion`, `sightPenalty`,
+    `laughter`, `dcDrop`); its flags are written only as true.
+- srd52 data (fourth commit): `plugins/rules/srd52/diseases/core.yaml`, Cackle Fever, Sewer Plague and Sight Rot as
+  SRD 5.2.1 prints them, text and all.
+- The owner's decisions (after validation), each its own commit:
+  - Onset rolled: a disease may roll the Long Rests to its symptoms as it is caught (`onsetDice`, after the failed
+    save), kept in the infection's `onset`; srd52 Cackle Fever and Sewer Plague roll 1d4, replacing `onsetRests: 1`.
+    No save is made before the symptoms set in.
+  - A hampered Long Rest, owner-approved and additive: `Rested` gains `keepHp` and `keepExhaustion`, written only when
+    true. The symptoms `noRestHealing`, `keepExhaustion` and `holdsExhaustion` now play: while Exhausted under the
+    symptoms, Sewer Plague's Long Rest restores no Hit Points and takes no Exhaustion away, and Cackle Fever's level
+    stays through a Long Rest (a level above it still goes) until the disease is cured, when it goes. What the rest
+    keeps is settled in `Rested`, before the disease saves.
+  - The two view lines and the companions' halved Hit Dice are kept.
+  - Species: with #295, a character catches a disease only where its species' creature type is one the disease
+    catches (a Humanoid where the species gives none); the every-character-a-Humanoid shortcut is gone.
+  - The exposure's save comes from its source: a story's contagion may give `save` (ability and DC), else the
+    disease's own; srd52 Cackle Fever has no catch save, since its tainted potions give none (its DC 10 is a carrier's).
+    Saves, additions only: the contagion effect's `save`.
+  - Cackle Fever's laughter plays (`Disease.Laughter`, read from `laughter: { ability, dc, damage }`): while Exhausted,
+    damage of a type but the laughter's own, in a fight (`dealt`) or from a trap, gives the save; a failure deals 1d10
+    Psychic, which sets off no laughter, and in a fight leaves the creature Incapacitated (`Source.ofDisease`), saved
+    against at the end of each of its turns, running out after a minute. Outside a fight the minute passes with the
+    scene, and the Psychic damage is kept to leave 1 Hit Point, as a trap's is. Existing events and records only.
+- Deviations and shortcuts:
+  - The days a disease takes pass as Long Rests (`shortcut:` in `Contagion.kt`): onset is a count of Long Rests and the
+    dawn save is made after each Long Rest.
+  - ~~An attack's extra damage (a favor, a mark), dealt apart from its own, sets laughter off again~~: fixed in
+    validation, one hit (`struck` in `Hit.kt`) sets off one fit of laughter at most, after all its parts are dealt.
+- Validation (round 2): 55 planted bugs and a control over the slice and the owner's decisions; 51 killed, the control
+  surviving. Four left are equivalent in play: a laughter's own Psychic damage set to laugh (it never laughs at its own
+  type), the hit's guard on no damage and the rest's party-side guard (only party characters catch a disease, and a
+  character always takes at least 1 of a hit's damage), and the contagion's malformed save accepted (it is told at its
+  place, which refuses the content anyway). Tests added: one hit with a mark laughs once (`DiseaseLaughterTest`), a
+  success with no Exhaustion takes none away (`DiseaseFightTest`), a contagion's save written wrong is told
+  (`ContagionReadTest`).
+  Full check at the validation's head: exit 0, 11581 tests from fresh result files, 4 skipped, 0 failed (dnd 5180,
+  dnd-files 1170, dnd-view 316).
+  - A disease does not spread from one member to another (the SRD's "Spreading the Contagion"), and Cackle Fever's
+    year of immunity is not kept: weaker than printed.
+  - The oracle halves only the player's Hit Dice; Kotlin halves the companions' too, as Sewer Plague prints.
+  - The old game told no line for a disease; Kotlin tells two (owner's approval covers the view lines).
+- Owed: a 2014 disease's sight penalty and falling DC (reprints are not
+  played); a spell that cures a disease (Lesser Restoration, Heal: `SpellFile`'s lane, #335); Sight Rot's ointment;
+  something that makes an effect linger for hours (spells have no durations yet), so `TimePassed` has no producer in
+  play today; an effect lingering until a Long Rest; a dead member's hours.
+- Tests: 45 new. `LingeringTest` 3, `TimePassedTest` 4, `DiseaseFoldTest` 4, `ContagionTest` 7, `DiseaseFightTest` 9,
+  `HalvedHitDiceTest` 2 (every value from the oracle but the companions' halving, and one ordering test whose numbers
+  follow from the fighter's +4), `DiseasesTest` 6, `ContagionReadTest` 3, `SrdDiseasesTest` 4, `DiseaseLinesTest` 3;
+  `FolderKindsTest`, `StoryPartsNotPlayedTest` and `ShippedContentTest` follow the folder and effect now read. The
+  owner's decisions add 20: `ContagionTest` 4, `HamperedRestTest` 5, `RestedTest` 1, `DiseaseLaughterTest` 6,
+  `DiseasesTest` 3, `ContagionReadTest` 1, every number from SRD 5.2.1's three contagions and the fighter's sheet.
+- Mutation: 30 mutants against the slice's own test classes (the plugin's six for the rules and the fold, the files'
+  `DiseasesTest`, `ContagionReadTest`, `DndSavedAsJsonTest` and `EveryKindSavedTest` for the readers and records),
+  with a control that changes nothing surviving as it should; all 30 killed. One survived the first run, symptoms
+  setting in on every Long Rest before the onset, as no test had a disease two rests away: a test was added. Run first
+  one mutant to a build, then as a schema, every mutant behind its own switch in one build, the slice's test classes
+  run once per switch; the streak's record mutant there writes the streak as 0 rather than leaving it out. The
+  owner's decisions' code had its own schema pass: 32 mutants (the onset roll, the hampered rest and its records, the
+  cure taking held Exhaustion, the species gate, the source's save and its record, the laughter in a fight and out of
+  one, and the reader's new keys) and a control; five survived the first run (a Short Rest keeping nothing, a source's
+  save standing in for the disease's, laughter before onset, a trap's laughter saved off, the two rest flags read
+  apart), tests were added, and all 32 are killed.
+- Full check: `check verifyTestCounts --rerun-tasks --continue` at b8a32b60 (origin/main 8a6995c5 merged in, the owner's
+  decisions built): exit 0, 11578 tests from fresh result files, 4 skipped, 0 failed (dnd 5178, dnd-files 1169,
+  dnd-view 316). The first, before the decisions: 11509 at 76c59828.
 
 **M4: a monster action keeps its printed place (2026-12-20).** From `re-roll-coord/REMAINING.md` M4, #278 and #264's
 step 3, on the owner's decision of 2026-12-19 (D29b1d's owed decision). A stat block keeps each printed action at its
@@ -9769,6 +9867,217 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
+asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
+`AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader
+(`MonsterRampageFile.kt`, `MonsterActionFile.kt`, `MonsterFile.kt`) and srd52 data (gnoll warrior, giant hyena); no
+engine, kernel, content-yaml, view, frame, resume or save change.
+- Rule (SRD 5.2.1, gnoll warrior and giant hyena, Bonus Actions): Rampage (1/Day), immediately after dealing damage to
+  a creature that is already Bloodied, the monster moves up to half its Speed and makes one Rend (Bite) attack. As
+  built: after a monster's hit deals damage (more than 0) to a creature that was Bloodied before that damage (Hit Points
+  at half its maximum or less, the dying included), on the monster's own turn, with its Bonus Action unspent, not
+  halted by a command, and a use of the Rampage's pool left, the monster spends the Bonus Action and one use, walks up
+  to half its walking Speed now (0 while held in place) without spending its own movement, and makes one attack roll
+  with the named attack, at no further cost. The walk is the ordinary walk's start (`walked`): the Opportunity Attacks
+  it provokes come first, then `FinishMove` with 0 feet, then a look at the fight, then the attack. A miss, damage that
+  only now Bloodies the target, a spent pool, a spent Bonus Action and another creature's turn set off nothing.
+- Policy (the rules play every monster): of its foes still standing after the hit, the one with the fewest Hit Points
+  the attack reaches from where it stands or from a square of the walk, then the one reached from nearest (staying put
+  first), then the first in the Initiative order; the walk is to that square. The target and square are chosen as the
+  hit lands, from the state after it; the attack roll rechecks reach and retargets on the monster's own turn as every
+  attack does (#331, #332).
+- Data (Kotlin-only keys, srd52 written here; the books session writes the books): an entry of `actions` at its printed
+  place, `{ name: Rampage, perDay: N, activation: { cost: [bonusAction, { resource: 'day:rampage' }], trigger:
+  { afterDamage: alreadyBloodied }, targeting: { self: true }, resolution: { kind: rampage, move: halfSpeed, makes:
+  <attack name> } } }`. It keeps its place as an action left out of the attacks (`Monster.Told`, telling nothing), so the
+  attacks after it keep theirs. `perDay` defaults to 1. Told: a cost other than the Bonus Action and one pool, a
+  `recharge`, any other activation key, a `makes` naming no attack the stat block plays every turn (one of limited use,
+  one left out, none of that name), and each Rampage after the first. Refused: any other `afterDamage` value or `move`.
+  An action set off by a kill (`trigger: { afterKill: melee }`) is told by `afterKill` and left out at its place,
+  whatever else it writes, so the rest of the stat block loads and plays (a `shortcut:`, weaker than printed).
+  `Monster` refuses a Rampage whose place is not an attack it plays every turn.
+- Book stat blocks printing this trigger (ids only, for the books session): monster-manual:monster/gnoll-warrior,
+  monster-manual:monster/giant-hyena, monster-manual:monster/gnoll-demoniac,
+  monster-manual:monster/gnoll-fang-of-yeenoghu, monster-manual:monster/gnoll-pack-lord (2/Day), and
+  heroes-of-the-borderlands-rules:monster/gnoll-warrior. The seven monsters-of-the-multiverse ids the issue names
+  mention a Rampage only in their text; the books session confirms whether any prints this trigger.
+- `shortcut:`s (weaker than printed): only an attack's hit sets it off, not damage a monster deals another way (a
+  save's, a miss's, an aura's); with no foe it can reach after the walk it keeps the Bonus Action and the use rather
+  than walking without attacking; half Speed rounds down to the 5-foot square.
+- Tests: `RampageTest` (18): fires on a Bloodied fighter, the gnoll rending it again where it stands; played through,
+  the second Rend comes right after the first and once; nothing on a newly Bloodied fighter, a miss, a spent pool, a
+  spent Bonus Action, another's turn, a halted gnoll, no damage; with the Bloodied fighter dropped it walks a corridor
+  to the most hurt foe, the fighter whose reach it leaves getting its Opportunity Attack, the walk spending 0 feet;
+  between foes as hurt it stays to rend the one beside it; none in reach within half its Speed, or held in place,
+  nothing; between foes as hurt and reached from as near, the first in the Initiative order; a hit on a dying fighter
+  sets it off, rending a foe still standing; Slowed, it moves half its slowed Speed (10 feet, short of a foe 15 feet off,
+  which the unslowed gnoll reaches); a Bloodied fighter concentrating makes its Concentration save before the
+  Rampage's Rend. `RampageMadeTest` (3), `MonsterRampageReadTest` (16, the srd52 gnoll warrior and giant hyena
+  included; `perDay: 2` read as two uses, a cost of the Bonus Action and two pools told, `self: false` and a missing
+  `targeting` refused, an `afterKill` Rampage told and left out at its place with the attack after it playing).
+- Mutation (`<scratchpad>/s336-impl/mutate.py`, `pairs.py`, `mutants.log`): 35 planted, 3 of them (R14, R17, Y6)
+  left out of the first log; the control passed. In `Rampaging.kt` (a character rampaging, any turn, the Bonus Action, the halt or the pool unchecked or off
+  by one, Bloodied strict or read after the hit, no damage firing, full Speed, held creatures moving, never staying,
+  the most hurt chosen, the nearness tie dropped, reach not judged from the square, nothing spent, the move spending
+  movement, no attack), `AttackSteps.kt` (the Rampage after the look, its events dropped), `MoveSteps.kt` (the walk
+  provoking nothing), `Monster.kt` (the Rampage's attack unchecked) and the reader (never read, an action cost, no
+  pool needed, an attack of limited use made, the first Rampage told too, two uses by default, a recharge untold, a
+  told Rampage still played, the Rampage dropped from the stat block, the move unchecked, the first printed attack
+  made), killed in `RampageTest`, `RampageMadeTest` and `MonsterRampageReadTest`. With Gradle slots scarce, the rules
+  and reader mutants after the first eleven ran in pairs, one of each, each credited only by its own classes (the rules
+  tests read no YAML, the reader tests run no turn); `Monster.kt`'s ran alone. One first failed to compile (a smart
+  cast) and was rewritten. The validator's pass (`<scratchpad>/val-336/run/mut.py`) left R14 (the Initiative tie
+  reversed), V1 (unslowed Speed), V5 (the dying not Bloodied), W2 (two pools accepted), W3 (`self: false` accepted),
+  W4 (`perDay` ignored) and W5 (`targeting` optional) alive; the fix pass's tests above kill each (`<scratchpad>/s336-fix/mut.log`, the control passing), as they kill the
+  scythe's three: a natural 20 or a certain critical landing a Critical Hit anyway (`AttackRollHitTest`) and `noCritical`
+  ignored (`MonsterNoCriticalReadTest`). Round two: V3 (the Rampage queued before the Concentration save, killed in
+  `RampageTest`), N3 (`Attack.dealing` dropping `canCrit`, killed in `MonsterNoCriticalReadTest`) and K1 (`afterKill`
+  untold, killed in `MonsterRampageReadTest`).
+- Parity: no shipped adventure fields a gnoll warrior or giant hyena, so `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` seeds are unchanged; `MonstersTest`'s census keeps both among the stat blocks playing all
+  their actions (the Rampage tells nothing).
+- Full check (`check --rerun-tasks --continue`) on this change merged with origin/main be5cc337: 11600 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5184, dnd-files 1186, dnd-view 315).
+- Owed: the shortcuts above, and the books' stat blocks (the books session writes them with this shape); the second
+  Rampage form, set off when the monster reduces a creature to 0 Hit Points with a melee attack (`trigger: { afterKill:
+  melee }`, no `perDay`), told and not built: when built it fires only on the monster's own turn (a kill by an Opportunity Attack on a
+  foe's turn sets off nothing), from the same `hitApplied` hook through `Rampaging.kt`.
+- `srd52:monster/avatar-of-death`'s Proficiency Bonus (the card: its summoner's): `proficiency: 2` in place of 3, the
+  weakest summoner's, with a `shortcut: summoned-stats` comment, since no field scales it by the summoner;
+  `SrdMonsters.avatarOfDeath` has 2.
+- `srd52:monster/avatar-of-death`'s Reaping Scythe (the card: an automatic hit) stays `flatBonus: 30`, which misses on a
+  natural 1 (weaker), and now writes `noCritical: true`, a Kotlin-only key of a monster's attack roll read by
+  `MonsterActionFile.kt` into `Attack.canCrit` (default true): `AttackRoll.kt` lands no Critical Hit with such an attack,
+  neither on a natural 20 nor from within 5 feet on a Paralyzed or Unconscious target, since an automatic hit never
+  crits (`shortcut: automatic hit played as +30 that can't crit; upgrade when automatic hits play`). Tests:
+  `AttackRollHitTest` (the scythe's natural 20 and its hit on a Paralyzed fighter beside it, each a plain hit),
+  `MonsterNoCriticalReadTest` (4: the key read and told nothing, kept with the damage it deals while not Bloodied, its
+  absence, the srd52 avatar).
+
+**#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
+approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
+`monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
+`SpellWorth.kt`; dnd-files `SpeciesFile.kt`, `SpeciesEntry.kt`, `rulebook/Origins.kt`, `SpellResolutionFile.kt`,
+`AfflictionFile.kt`, `AimFile.kt`, `SpellMaking.kt`, `MonsterFile.kt`, `Words.kt`. One import line in `reroll-app/installed`
+`DndCoverage.kt` and one in a dnd-view test follow the type's move (no behaviour). No engine, kernel, content-yaml, view,
+save or importer change; srd52 Sleep's edges are rewritten as printed.
+- The creature type is `creature.type.CreatureType` (was `Monster.CreatureType`), so a spell can name it without a package
+  cycle. A character is of its species' type: the species reader reads `creatureType` (Humanoid where none is written,
+  as the schema defaults), no longer told. `Actor.creatureType`: the species' for a character, the stat block's
+  otherwise (null where it prints none).
+- Sleep's edges (SRD 5.2.1 Sleep: creatures that don't sleep, such as elves, succeed automatically): a save's `edges`
+  that `succeed` for creatures named by `creatureTypes` play where the failure afflicts: a creature of one of the types,
+  or a character whose species id is named by one of the other words (a people: `elf`), succeeds without a roll and
+  nothing is logged for it (`OnFail.Afflicts.sparedTypes`, `sparedPeoples`, `sparedBy`). Before: told, and the spared
+  rolled like anyone (stronger than printed). Sleep now plays whole. srd52 Sleep spared constructs and undead besides,
+  which the SRD does not print (a homunculus, a vampire and its spawn spared with no basis, weaker); its edge now names
+  the elf alone, with those immune to Exhaustion below. The type edge plays for any spell that writes one.
+- Other edges: one that only hampers the target (`fail`, `disadvantage`: Blight's plants, Shatter's constructs) is told
+  and left off, the spell weaker, as before. One that would play the spell stronger if left off (`advantage`, `immune`,
+  or a success that also names a size, a score, an immunity or the caster's charm, or names no creature) is told and
+  keeps the spell from playing; so is a success spared a damaging or commanding save. No shipped spell that played
+  before stops.
+- Creature-type targeting (SRD 5.2.1 Hold Person: choose a Humanoid): `creatureTypes` on a spell's creatures targeting
+  plays: `Spell.creatureTypes`, read in `inReachOf`, so the offer, the targets chosen one by one or kept together, the
+  scrolls and the judge all see only creatures of those types; a stat block that prints none is of none. Hold Person
+  plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
+  known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
+  the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1 Sleep): srd52 Sleep writes the edge
+  `{ immuneTo: exhaustion, roll: succeed }`, which plays (`OnFail.Afflicts.sparesExhaustionImmune`); a stat block's
+  `noExhaustion` passive is read as `Monster.immuneToExhaustion` (nothing gives a monster Exhaustion, so it changes
+  nothing else). An edge naming creatures and an immunity both, or an immunity to a condition, is told and keeps the
+  spell from playing. The frozen TypeScript schema rejects the key, which the owner does not hold as a gate.
+- Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
+  and area). The old judge weighed the save as rolled.
+- An aim's `creatureTypes` naming a type the rules don't know, or none, refuses the content, so the reader needs no
+  check of its own for it.
+- Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
+  character's species id; `succeed` skips the roll and reports none); no value needed a run.
+- Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
+  Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
+  targeting.
+- Tests: `SleepSparedTest` (7: the undead and a human roll; the elf and a goblin immune to Exhaustion are spared; a
+  made-up sleep sparing constructs and undead spares an undead goblin and a foe of a people of constructs),
+  `HoldTest` (a goblin immune to Exhaustion held all the same), `AfflictsEqualityTest`, `SparedWorthTest` (3),
+  `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (4, one a table of 9), `MonsterConditionImmunityTest`
+  (`noExhaustion`), `SpeciesCreatureTypeTest`, `PlayedKindsTest` (19 of 262), `CreatureTypeTargetingReadTest` (5, one
+  the refusals), `SpeciesTest` (the type read, Humanoid by default),
+  `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
+  `SpellCensusTest`; `CreatureTypeTest` moved with the type.
+- Mutation: 29 defects and a control (control passed), then 5 more for the Exhaustion edge (all killed:
+  `SparedWorthTest`, `SaveEdgesReadTest` 3, `MonsterConditionImmunityTest`); 28 killed in the first pass, the 29th (Origins dropping the
+  species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. The validator's survivors, now
+  killed: dropping `sparesExhaustionImmune` from `sparedBy` (`HoldTest`), dropping its `build == null`
+  (`SleepSparedTest`), dropping `sparedTypes` from `Afflicts.equals` (`AfflictsEqualityTest`); the aim's `typed` set
+  true was equivalent, the check now gone. Killing classes per mutant in the lane report.
+- Parity seeds: none moved (`SmartPlayParityTest` 3, `DndBlackBoxPartsTest` 5, all passing on the final tree, Sleep's
+  edge narrowed to the elf and the tireless): no recorded seed casts Sleep at a creature it spares or spared, nor Hold
+  Person.
+- Full check (`check --rerun-tasks --continue`, fresh result files only, on the final tree): 1615 files, 11401 tests,
+  4 skipped, 0 failed. (`PlayedKindsTest` went 18 to 19 of 262 passives with `noExhaustion`, its count raised.)
+- Owed, needing the owner's approval (STOPPED, not built):
+  - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
+    subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
+    it needs a save-record change: `RollBonus(to, dice, subtracts: Boolean = false)`, the `adds` record writing
+    `subtracts: true` only when set (old saves read unchanged), plus a new `OnFail.Modifies(bonuses)` held with
+    Concentration (EffectAdded of `Modifier.Adds`, no new event or frame). The other ~30 each need modifier kinds of
+    their own.
+  - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
+    a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
+    `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
+  - A character immune to Exhaustion is not spared by Sleep (`shortcut:` in `sparedBy`): nothing the rules play gives a
+    character that immunity yet.
+
+**#346: who may attune to a magic item (2026-12-22).** From #346 (queue #238), found by the books session's DMG
+equipment review. `equipment/Item.kt` (`Item.AttunedBy`, a defaulted property), `system/Statistics.kt`
+(`Actor.mayAttuneTo`, `itemBonus`), `system/ChangingGear.kt`, dnd-files `EquipmentFile.kt`; no engine, kernel,
+content-yaml, view, save or shipped data change.
+- Reachable before: a book adventure's treasure (deadfall's) hands the player class-limited items needing attunement,
+  among them `dmg:item/staff-of-power`, whose `ac` and `savingThrows` bonuses play; any class could attune at rest and
+  take them (stronger than printed). srd52 ships no item with a requirement, so nothing shipped moves.
+- Rule (SRD 5.2.1 "Magic Item Rules", Attunement Prerequisites: a creature must be a member of the class an item names
+  to attune to it; "Attunement": without it, none of its magical properties): an item needing attunement whose
+  `attuneBy` names classes, species or items one must be attuned to (or a `--n` version of one) is offered at rest only
+  to a character who meets one of them, and its bonuses count only while it does. An item with `attunementBy` words and
+  no `attuneBy` beside them, or an `attuneBy` of creature types only (told as not played), is met by no one.
+  `shortcut:` creature types, alignment and being a spellcaster are never met; check them once characters carry them.
+- Already played, unchanged: the limit of three (an attunement is offered only while attuned to fewer than three,
+  `ChangingGear.kt`, so no play reaches a fourth), one copy of an item (an item attuned to is offered only its end),
+  and the bond made at rest (attuning is a gear change at rest or, between scenes, `needsRest`). A save hand-written with
+  four attuned items would still count all four; no play writes one.
+- Coordination with #295: #295 reads the `attunementBy` words (`optional("attunementBy", Values.words)`); this slice only
+  asks `has("attunementBy")` and reads the structured `attuneBy` in `Keys.magic()`, dropping `attuneBy` from
+  `magicItem()`'s not-played list. The one shared line is the `Item(...)` call in `readEquipment`.
+- Constraint for later (#346 item 3): when a magic item's `to: attack` and `to: damage` bonuses play, they apply only to
+  attacks made with that item (a rod's +3 never to a sword also carried); `itemBonus` sums an item's bonuses into the
+  bearer's numbers and must not be the seam for them. Today `BONUS` in `EquipmentFile.kt` tells them as not played and
+  `Item.Bonus.To` has no such member, so nothing applies them.
+- Data finding for the books session: of the 111 book items with `attunementBy` words (books main, 2026-12-22), 79 have no `attuneBy`
+  and so benefit no one; class-only ones among them could gain an `attuneBy`. `dmg:item/talisman-of-pure-good`'s
+  `attuneBy` names classes only, as its `attunementBy` does (an alignment appears only on the 2014 reprint), so a cleric
+  or paladin of any alignment meets it.
+- Tests: `AttunedByTest` (6, plugin): a wizard is offered the made-up staff and a fighter is not; attuned, the staff
+  raises a wizard's Armor Class by 2 and a fighter's by nothing; a dwarf meets an item for dwarves, a human does not;
+  one attuned to the item another names, or to a version of it, has its benefit, one attuned to an item whose id only
+  starts with the named one has not; an unchecked requirement benefits no one. `AttunedByReadTest` (4, dnd-files): classes, species and items read; none written lets anyone; words alone let
+  no one; creature types told and met by no one.
+- Mutation (`<scratchpad>/s346-impl/mutants.py`, `run.sh`, `run2.sh`, `results.txt`): 17 planted in `Statistics.kt`
+  (anyone-may made no-one-may; the class test inverted or dropped; the species test dropped; the attuned-to test's
+  equality or version dropped; the bonus counted while attuned whoever bears it, or while either), `ChangingGear.kt`
+  (the offer ignoring who may attune), `EquipmentFile.kt` (words alone letting anyone; the words key misread; the
+  classes key misread; species or items attuned to read as none; creature types read instead of told; who may attune
+  not passed to the item) and `Item.kt` (`holding` dropping who may attune), each run alone, kills counted in
+  `AttunedByTest`, `AttunementTest` and `AttunedByReadTest`; the control passed. 16 killed. The survivor is equivalent:
+  `Item.holding` has no caller. Three runs timed out queueing for a build slot and were rerun.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged (srd52
+  ships no item with a requirement).
+- Full check (`check --rerun-tasks --continue`) after merging origin/main 8ee470b9: 11387 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5064, dnd-files 1101, dnd-view 310).
+- Owed: creature types (#295's species `creatureType`), alignment and spellcasters as prerequisites; ending an
+  attunement once its prerequisite is no longer met (the benefit already stops); Use Magic Device's fourth attunement
+  (`attunementSlots`, weaker until then).
+
 **#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
 (queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
 `system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
@@ -10270,6 +10579,86 @@ view, save, data or importer change.
   failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
 - Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
 
+**#343: costly Material components, had to cast a spell and paid for when it consumes them (2026-12-22).** From #343
+(queue #238), asked by the books session. Rules text: SRD 5.2.1 Spellcasting, Components, Material (a component with a
+cost must be had, and no Component Pouch or Spellcasting Focus stands in for it; it is not consumed unless the spell
+says so), Spell Scroll (read, it needs no Material components), and each spell's components entry.
+- Census (srd52, 57 spells whose components name a price; consumed per the SRD wording): consumed: arcane-lock,
+  astral-projection (each target), awaken, clone (diamond consumed, vessel kept), continual-flame, divination,
+  find-familiar, forcecage, glyph-of-warding, greater-restoration, hallow, heroes-feast, illusory-script, legend-lore
+  (incense consumed, ivory strips kept), magic-circle, magic-mouth, nondetection, planar-binding,
+  protection-from-evil-and-good, raise-dead, reincarnate, resurrection, revivify, sequester, simulacrum, stoneskin,
+  symbol, teleportation-circle, true-resurrection, true-seeing; kept: arcane-sword, augury, bless, chromatic-orb,
+  circle-of-death, clairvoyance, contingency, create-undead (each corpse), find-the-path, forbiddance, gate,
+  guards-and-wards, holy-aura, identify, imprisonment, instant-summons, magic-jar, magnificent-mansion, plane-shift,
+  programmed-illusion, project-image, scrying, secret-chest, shapechange, summon-dragon, true-strike, warding-bond.
+  None recorded a cost before. Two of them play in Kotlin, both with a kept component and neither checking for it:
+  bless (5 GP) and chromatic-orb (50 GP); no consumed one plays (the 41 spells that play are unchanged). No srd52
+  spell's component costs more with a higher slot.
+- Rule as built: a spell's `material: { costGp, consumedGp, perTarget }` (Kotlin-only keys, gold pieces, parts allowed:
+  `costGp: 0.01` is 1 CP) is read onto `Spell.Material(worth, consumes)`. `costGp` is what all its costly components
+  are worth together, `consumedGp` (default 0) the part the spell consumes. A party member is offered a spell (cast
+  with a slot or freely, a spell attack or not) only while the party's gold covers `costGp` (`Materials.kt`
+  `hasMaterialFor`, gating `spellChoices`); casting it spends `consumedGp` of that gold with the existing
+  `GoldSpent` event, beside the slot (`paidFor`, `paidFreely`). Monsters' spells need none. The judge's threat counts
+  no spell or spell attack the party can't pay for. A spell whose `components` name a price (any case of GP, SP, CP,
+  PP, EP) with no `material` written does not play and is told (`components: material`), so no book spell plays free.
+  `perTarget: true` is told and the spell does not play. Refused: `costGp` of 0, `consumedGp` above `costGp`.
+- Deviations (each `shortcut:` in code): a component is had when the party's gold covers its worth, never carried as
+  an item (no srd52 item is a priced component: the Holy Symbol's own data costs 1 CP), and every caster's is weighed
+  against the same gold; a spell attack that consumes its components is told, not played (none in srd52); components
+  bought for each target are told (astral-projection, create-undead, neither played). No save field, event, frame or
+  view word is new: `GoldSpent` and its line "The party pays …" exist.
+- Tests: `MaterialComponentTest` (12, dnd plugin: offered with the worth, not a copper short, kept components gated
+  too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
+  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a weapon needing none, a monster
+  paying nothing);
+  `SpellMaterialReadTest` (11, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
+  played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
+  chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
+  components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
+  (`ARENA_PURSE`) so their offers stand; `LoadedFightReplayTest`'s rearguard policy run (fixtures against shipped
+  content, both with no gold) agrees again once the fixtures carry the components.
+- Mutation: 28 mutants and a control (control passes). 25 killed by the two new test classes, one more
+  (`hasMaterialFor` of an action that casts no spell answering false) killed once the weapon test was added. Two
+  survived, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging), as no srd52 spell cast free
+  of a slot has a costly component; `FreeCastMaterialTest` now kills both (the first by the offer at 9.99 GP, the
+  second by the payment).
+- Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
+  her first turn at the roadside (the wizard pregen doesn't know Chromatic Orb, so nothing else is lost):
+  `ShownFightChoicesTest` re-pinned without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+  `FreeCastMaterialTest` (3) pins the free cast: a Favored Enemy ranger's Hunter's Mark given 10 GP of consumed
+  components is not offered free at 9.99 GP, is at 10 GP, and pays once; it kills the two free-cast survivors.
+- The old `{ gold: N }` activation cost is dropped from clone, heroes-feast, protection-from-evil-and-good,
+  raise-dead, reincarnate, resurrection and revivify, so `material` alone charges. None starts playing: each is still
+  told for another piece (dead targets and `diedWithin`, `ordeal`, `clone`, `reincarnate`, `outOfCombat`, a ten-minute
+  cast's `cost`, the feast's area and modifiers, the ward's `attacksAgainst` and `conditionImmunity`).
+  `SpellCensusTest` stays 28 played whole, 13 in part, 298 not played; no seed moves. create-undead's Ghouls are
+  counted as the SRD's (slot level − 3: 3 at level 6, 4 at 7); it still does not play (`retain`, `perTarget`).
+- Full check (`check --rerun-tasks --continue`) on main 63065f2b with claude/dnd-lane3 and this change: 11415 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5092, dnd-files 1117, dnd-view 310).
+- Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
+  to 128, normal 131 to 127, hard 129 to 126). Traced with the gate switched off (all three pins pass as before, so the
+  gate alone moves them) against on: on 26, 130 and 147 the cleric pregen's first turn chose Bless with no gold, now
+  Guiding Bolt or the mace; on 7 (a ready cleric) and 184 (a ready druid) a turn the rules take inside a step chose
+  otherwise, so the dice after it differ (184 now plays as recorded). `DndBlackBoxPartsTest` unchanged.
+- Data for the books session (write beside `components`, numbers from the book's own components entry): `material:
+  { costGp: <worth of all priced components>, consumedGp: <the part consumed> }`; leave `consumedGp` out when nothing
+  is consumed; `perTarget: true` when bought for each target. Book ids to restore once written (cut by the books
+  session): phb stoneskin, symbol, glyph-of-warding, magic-circle, hallow, teleportation-circle, contingency, awaken,
+  divination, legend-lore; xanathars-guide ceremony; heroes-of-faerun death-armor; arcana-unleashed hindsight,
+  invulnerability, iron-body.
+- Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
+  target (`perTarget` stays told: create-undead's corpses are counted by its `retain` effect, which the rules don't
+  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell
+  attack that consumes its components; each caster's components counted apart. Printed limits the data doesn't hold,
+  so none of these may play until they are: Revivify can't return a creature that died of old age; Raise Dead's −4
+  penalty drops by 1 each Long Rest, and `ordeal` writes only `penalty: 4`, so the drop must be part of what
+  `ordeal` means when it plays (it has no rules code yet); Reincarnate lists 3 species where the SRD rolls 1d10 on its
+  table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
+  no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
+  caster wields, so it must count as had when the weapon is.
+
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
 importer, data or TypeScript change.
@@ -10347,6 +10736,89 @@ no engine, kernel, content-yaml, save, data, importer or TypeScript change.
 - Owed: R9c as designed (A1 and D12, owner approval): `HelpCheck(ally, skill)` for the helper's proficient skills, a
   saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
   A1's check sentence as Help on a check's small print.
+
+**#348: morale and reinforcements (2026-12-22).** From #348 (queue #238); the owner approved the design (the issue's
+comment): `Combat.plan: FightPlan` on `Combat` and `DndEvent.CombatStarted`, saved as an optional `plan` record left out
+when empty, `MonstersArrived` and `LeftFight` with their event records, and three log lines. Built in four commits.
+- (a) What an encounter says of how its fight goes on, read and kept, played by (b) to (d). `encounter/Break.kt`,
+  `DndEncounter.Fielded` (`arrives`, `flees`, `surrenders`, `endsFight`, defaulted), `state/FightPlan.kt`, `Combat`,
+  `CombatStarted`, `DndState` (`plansOnlyItsMonsters`, refused otherwise), `system/FightStart.kt`; dnd-files
+  `yaml/EncounterFile.kt` and `save/FightRecords.kt`, `StateRecords.kt`, `EventRecords.kt`, `ActorRecords.monster`.
+  - The keys, on a `monsters` line, every one optional: `arrives: { round: N }` (N 2 or later); `flees:` and
+    `surrenders:` each `bloodied`, `{ bloodied: true }`, `{ hp: N }` (at N Hit Points or fewer, N 1 or more) or
+    `{ falls: <monster id>, count: N }` (once N, 1 unless written, of that monster in the fight are down; only down
+    counts: fleeing is not falling), each map with `group: true` when any of the line meeting it gives up the whole
+    line; `endsFight: { falls: N }` (1 to the line's count: the fight is won once N of the line are down or gone).
+    `arrives: later` and `flees: unnumbered` (print gives no round or point) are told and the line is not fielded,
+    since fielded it would play stronger than printed; an encounter left with no line is refused (no monsters). A
+    `falls` naming more of a monster than the encounter fields is refused at `monsters`.
+  - Fight start: a line that arrives rolls no Initiative and stands nowhere, but is set out with the rest (map starts
+    in fielded order, or the rows) so its square is kept in the plan; each creature of a line keeps the line's breaks;
+    each `endsFight` line is an ending over its creatures. A creature's line is its stat block (one line per monster,
+    `NameFieldedTwice`).
+  - Until each piece plays its key, the reader tells it as not played yet where it is written (`NOT_PLAYED_YET`, a
+    `shortcut:`); a line that arrives is held out of the fight meanwhile (weaker), and breaks and endings do nothing
+    (stronger, told).
+  - Save: the first golden and every-kind golden unchanged (an empty plan writes nothing). `FightPlanSavedTest` reads
+    back a fight and a fight's start under a plan of every kind, and refuses a plan with a monster arriving that is
+    already there, a party member giving up, or someone not in the fight giving up.
+  - Tests: `EncounterPlansTest` (15), `FightPlannedTest` (6), `FightPlanSavedTest` (5). Expected values from the rule as
+    written (new behaviour; no oracle), and fight-start rolls and squares from `FightStartTest`'s pinned roadside start.
+  - Full check (`check --rerun-tasks --continue`): 11401 tests, 4 skipped, 0 failed (fresh result files only).
+- (b) `endsFight` played. `system/FightEnd.kt` (`wonEarly`): a fight with a foe standing is won, loot and all, once
+  some ending has as many of its creatures down or gone from the fight as it asks; one still to arrive has not fallen.
+  A party all down still loses first. `endsFight` is no longer told.
+  - Tests: `FightWonEarlyTest` (5): the boss falling wins with goblins standing, one of two falling does not, one gone
+    counts with one down, one still to arrive does not, and the party down loses though the boss fell.
+  - Full check: 11406 tests, 4 skipped, 0 failed (fresh result files only).
+- (c) `flees` and `surrenders` played. `system/Morale.kt`, `DndEvent.LeftFight` (`Fled`, `Surrendered`; its record
+  `leftFight`), `Combat.without`, `system/TurnSteps.kt` (`endTurn`, `combatEndChecked`), `system/MoveSteps.kt`
+  (`escapeMade`), `system/FightEnd.kt`; the log lines "<name> flees the fight." and "<name> surrenders.".
+  - A monster gives up once its break is met: Bloodied (half its Hit Point maximum or fewer), at N Hit Points or
+    fewer, or once `count` of each monster `falls` lists are down (`falls` takes one id or a list, asked of books for
+    a line that flees once two others both fall); with `group`, once any of its stat block in the fight meets it,
+    one down among them. Surrendering comes before fleeing, and one that cannot get away (held in place,
+    Incapacitated or with no speed) surrenders instead (a `shortcut:`, weaker than trying to). A monster down gives up
+    nothing.
+  - When: as a turn ends, first of all, each monster but the one whose turn it is: those surrendering go at once, then
+    one runner at a time after the Opportunity Attacks of the foes it is in the reach of (as the party's Flee), the
+    fight looked at after each. An Opportunity Attack that drops a runner keeps it down in the fight. One that gives
+    up spends its Reaction as the fight is looked at, so it makes none before it goes. Leaving ends its Concentration
+    and what it laid on others, then takes it out of the run, the order (the turn kept by whoever has it) and the map.
+  - The fight is won once every foe on the map left standing gives up; those giving up leave first, with no attacks.
+    Fled or surrendered creatures count toward `endsFight` but not toward `falls` (only down counts).
+  - Save: `Break.Falls` holds a list (`monsters`, not yet on main). The every-kind golden gains two `leftFight`
+    events at the end of the log's events, additions only; `LeftFight.Way` is a set written by name.
+  - Tests: `MoraleTest` (19, among them a monster written to flee at one below its maximum staying at full and
+    fleeing at one below), `EncounterPlansTest` (the list form), `FightLinesTest` (2 lines).
+  - Full check: 11430 tests, 4 skipped, 0 failed (fresh result files only).
+- (d) `arrives` played. `system/Arriving.kt`, `DndEvent.MonstersArrived` (its record `monstersArrived`),
+  `Combat.joinedBy`, `system/TurnSteps.kt` (`finishTurn`), `system/FightEnd.kt`, `freshMonster` and `reweighed` made
+  internal; the log line "<name> arrives." (names joined when several arrive at once).
+  - As the turn passes into a new round, the monsters kept for it (or an earlier one) come in fresh at their stat
+    block's Hit Points, each on its kept square, or the open square nearest it when someone stands there (none when
+    the map has no room), and last in the order (a `shortcut:`: no Initiative roll, weaker). The fight's share of
+    damage is weighed again on the foes the party sees, kept only if lower.
+  - While any monster is still to arrive the fight is not won, though every foe on the map is down or gone (unless an
+    `endsFight` line is met), and the party takes its turns with no foe on the map; the party all down loses.
+  - The reader tells nothing any more (`NOT_PLAYED_YET` and its `shortcut:` gone).
+  - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
+  - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
+  - Full check: 11437 tests, 4 skipped, 0 failed (fresh result files only).
+- Review fixes. A line whose break waits on more of a monster falling than is fielded, as some of it is on a line left
+  out (`arrives: later`, `flees: unnumbered`), is itself told ("a break on a monster left out") and left out, and so
+  on until none is (weaker; the rest of the encounter plays); a `falls` naming a monster written nowhere is still
+  refused. A break map with none of `bloodied`, `hp` or `falls` (`{ group: true }`) is refused, tested. A saved plan
+  whose ending names a party member or someone not in the fight is refused, as breaks are. No stand-off while a
+  monster is still to arrive: the fight goes on, however calm, until it comes. Tests added: `EncounterPlansTest` (2),
+  `FightPlanSavedTest` (1), `ArrivalTest` (1, every foe down and a goblin kept for round 12), `FightWonEarlyTest` (1,
+  loot found on an early win), `MoraleTest` (1, Concentration ending as a monster leaves).
+  - Owed: `Grid.nearestOpen`, which places an arrival whose square is taken, ignores walls (it was there before
+    #348), so an arrival can be put beyond a wall from its kept square; it should look for the nearest open square
+    reachable from it. dnd-view's `Names.of` numbers a monster by its place among those of its stat block in the run,
+    so once one leaves the fight, the names the log gives the rest shift ("Goblin 3" is then told
+    as "Goblin 2"); a creature's number should stay as it was first told.
+  - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
 **#351: Push, Shove, grapples and spell pushes check the creature's size (2026-12-22).** From #351 (queue #238), the
 merge condition #305 left. Plugin `system/Grappling.kt` (`Actor.size`, `noLargerThan`, the Unarmed Strike's offers and

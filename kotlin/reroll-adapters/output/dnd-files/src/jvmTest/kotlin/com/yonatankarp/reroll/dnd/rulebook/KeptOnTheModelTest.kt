@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.creature.size.Size
-import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.progression.Level
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +14,7 @@ class KeptOnTheModelTest {
     @Test
     fun `the gnome the rules build is small and humanoid`() {
         // Given
-        val expected = Size.Small to Monster.CreatureType.Humanoid
+        val expected = Size.Small to CreatureType.Humanoid
 
         // When
         val gnome = requireNotNull(goblinAmbushRulebook.species(id("srd52:species/gnome")))

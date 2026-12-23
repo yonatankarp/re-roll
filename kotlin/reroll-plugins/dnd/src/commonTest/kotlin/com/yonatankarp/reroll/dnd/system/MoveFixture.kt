@@ -31,7 +31,7 @@ fun fearOf(caster: ActorId) =
 
 /**
  * The fighter's turn on open ground of 10 by 9: the fighter on 4,7, a goblin in each far corner (0,0 and 9,0), and
- * [others] where given.
+ * [others] where given, the party holding [ARENA_PURSE].
  */
 fun aField(vararg others: Pair<Actor, Square>): DndState {
     val fighter = aRunAs(SRD_FIGHTER).player
@@ -43,7 +43,7 @@ fun aField(vararg others: Pair<Actor, Square>): DndState {
         NO_WAY_OUT, null, 0, emptyMap(), null,
         emptyList(),
     )
-    return DndState(standing.map { it.first }, combat = combat)
+    return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }
 
 /** Where [actor] can move in [state], each square written as "x,y/feet/path". */

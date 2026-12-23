@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -51,7 +52,7 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = DiceExpression.of("1d4"),
         bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
-        creatureType = Monster.CreatureType.Fey,
+        creatureType = CreatureType.Fey,
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
@@ -63,7 +64,7 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Fey,
+        creatureType = CreatureType.Fey,
     )
     val commoner = Monster(
         10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
@@ -75,10 +76,10 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Humanoid,
+        creatureType = CreatureType.Humanoid,
     )
     val giantFly =
-        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = Monster.CreatureType.Beast, size = Size.Large)
+        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = CreatureType.Beast, size = Size.Large)
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
         listOf(action("Claw", 8, 5, printed("2d6", null, DamageType.Bludgeoning))),
@@ -89,13 +90,17 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Poison, DamageType.Psychic),
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Construct,
+        creatureType = CreatureType.Construct,
     )
     val avatarOfDeath = Monster(
-        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 3, 1,
+        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 2, 1,
         listOf(
-            action(
-                "Reaping Scythe", 30, 5, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
+            Monster.Action(
+                "Reaping Scythe",
+                Attack(
+                    30, listOf(printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic)),
+                    Attack.Range(5, normal = null), canCrit = false,
+                ),
             ),
         ),
         null,
@@ -105,7 +110,7 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Necrotic, DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Undead,
+        creatureType = CreatureType.Undead,
         conditionImmunities = setOf(
             Condition.Charmed, Condition.Frightened, Condition.Paralyzed, Condition.Petrified, Condition.Poisoned,
         ),
@@ -126,7 +131,7 @@ object SrdMonsters {
         damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Elemental,
+        creatureType = CreatureType.Elemental,
         conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
     )
     val ape = Monster(
@@ -148,7 +153,7 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Beast,
+        creatureType = CreatureType.Beast,
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
@@ -166,6 +171,6 @@ object SrdMonsters {
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
-        creatureType = Monster.CreatureType.Humanoid,
+        creatureType = CreatureType.Humanoid,
     )
 }

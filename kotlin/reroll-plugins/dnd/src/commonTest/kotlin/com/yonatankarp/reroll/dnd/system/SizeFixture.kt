@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -34,7 +35,7 @@ private fun aGoblinWarrior(size: Size?) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
     size = size,
 )
 
@@ -53,7 +54,7 @@ val SIZED_MONSTERS: Map<Monster.Id, Monster> = (Size.entries + null).associate {
             damageResponse = DamageResponse.None,
             advantageDamage = null,
             bonusTactics = emptySet(),
-            creatureType = Monster.CreatureType.Beast,
+            creatureType = CreatureType.Beast,
             size = Size.Large,
         )
         )
