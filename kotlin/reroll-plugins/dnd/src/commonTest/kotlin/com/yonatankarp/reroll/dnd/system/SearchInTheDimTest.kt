@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.after
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -28,6 +29,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val HIDE = ActiveEffect.Source.of("tactic:hide")
 private val WITH_PERCEPTION = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Perception)
+private val WITH_STEALTH = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth)
 
 private fun aGoblinHiddenAt(stealth: Int, id: ActorId = GOBLIN) = aGoblin(id, effects = hiding(id, stealth))
 
@@ -324,6 +326,39 @@ class SearchInTheDimTest {
 
         // Then
         assertEquals(perception(PLAYER, 18, 21, 17), actual)
+    }
+
+    @Test
+    fun `the helped rogue's search into darkness it can't see uses up the help, so its next hide is a straight roll`() {
+        // Given
+        val fight = aDarkenedArena(
+            thePlayer(SRD_ROGUE, effects = listOf(helpedWithChecksBy(ALLY))) to Square(5, 20), aGoblinHiddenAt(5) to Square(5, 24),
+        )
+        val searched = fight.searchedBy(PLAYER, 20, 20)
+        val expected = Occurrence.Own(
+            DndEvent.RollReported(PLAYER, face(2), 9, DndEvent.RollReported.Against.Check(Dc.of(15), WITH_STEALTH)),
+        )
+
+        // When
+        val actual = fight.after(*searched.map { (it as Occurrence.Own).event }.toTypedArray())
+            .let { SIGHT_RULES.runFrame(DndFrame.TakeAction(PLAYER, TurnChoice.Hide(TurnChoice.Spending.Action)), it, ScriptedDice(listOf(2, 20))) }
+            .events.first { (it as Occurrence.Own).event is DndEvent.RollReported }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blinded goblin warrior's blindsight finds the rogue hidden beside it unhampered`() {
+        // Given
+        val fight = aDarkenedArena(aBlindsightGoblin(GOBLIN, Condition.Blinded) to Square(5, 6), theRogueHiddenAt(19) to Square(5, 5))
+        val expected = listOf(perception(GOBLIN, 20, 19, 19), found(PLAYER))
+
+        // When
+        val actual = fight.searchedBy(GOBLIN, 20, 2)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

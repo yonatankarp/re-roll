@@ -12080,7 +12080,7 @@ Darkness; Hide: the Stealth total is the DC to find the hider with Perception; B
   hearing. One roll covers every hidden foe: for the party a Dim foe hampers the search for Bright-square foes too,
   and for the monsters a Bright-square hero lifts the hampering for all (the party's foes searching more easily, so
   weaker for the party); upgrade when per-foe search rolls land. A party member still has Search offered when every
-  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing.
+  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing, and uses up any Help.
 - **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
   Darkvision unhampered; Dim beyond Darkvision; an unseen square and a Blinded searcher finding nothing; Bright with
   Dim hampering the one roll; an unseen foe neither found nor hampering nor lowering the DC; two Bright foes
@@ -12095,6 +12095,12 @@ Darkness; Hide: the Stealth total is the DC to find the hider with Perception; B
   (the party's `any` for `all`; the monsters' `all` for `any`; Blinded ignored; Blinded asked the wrong way round;
   the party keeping unseen foes; the DC minimum and `found` taken over unseen foes; the sides swapped; an unseen hero
   not hampering a monster; the monsters dropping unseen heroes; `obscured` dropped; `>=` for `>` on the find).
+  Re-validation round: an empty Search (no foe in sight) now ends Help (`helpSpent`, shared with `checkedInAFight`),
+  since it is a failed check that relies on sight; before, the Help carried over to the next check. No event tells the
+  player the Search found nothing (`shortcut:`; upgrade when an event reports an automatic failure). New tests: a
+  helped rogue's empty Search into Darkness, then a straight-rolled Hide; a Blinded goblin warrior's Blindsight
+  finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
+  and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
 
 ## #359 Heroic Inspiration rerolls one die
 

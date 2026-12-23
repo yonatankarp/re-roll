@@ -46,7 +46,9 @@ internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice
     }
     val party = actor.side == Actor.Side.Party
     val sought = if (party) seenAs.filter { it.third != null } else seenAs
-    if (sought.isEmpty()) return emptyList()
+    // A Search with no foe in sight fails automatically, and so uses up a Help as a rolled one would.
+    // shortcut: nothing tells the player the Search found nothing; upgrade when an event reports an automatic failure.
+    if (sought.isEmpty()) return actor.helpSpent()
     // shortcut: for the party one roll hampers Bright-square foes too when any is in Dim Light, and for the monsters
     // a hero in Bright Light lifts the hampering for all; upgrade when per-foe search rolls land.
     // shortcut: a monster searches for a hero it doesn't see as in Dim Light, with Disadvantage, though a check that

@@ -100,11 +100,13 @@ internal fun DndState.checkedInAFight(
     obscured: Boolean = false,
 ): CheckInAFight {
     val rolled = actor.rollCheck(check, this, rulebook, dice, made = made, obscured = obscured)
-    val helped = actor.effects.any {
-        it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
-    }
-    val spent = if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(actor.id, HELP_SOURCE, null))) else emptyList()
-    return CheckInAFight(rolled.events + spent, rolled.report.total, rolled.report.success)
+    return CheckInAFight(rolled.events + actor.helpSpent(), rolled.report.total, rolled.report.success)
+}
+
+/** The end of the Help that gave [this] creature's next check Advantage, if any: a check made or failed uses it up. */
+internal fun Actor.helpSpent(): List<Occurrence<DndEvent>> {
+    val helped = effects.any { it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) }
+    return if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(id, HELP_SOURCE, null))) else emptyList()
 }
 
 /**
