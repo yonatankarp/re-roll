@@ -19,7 +19,7 @@ import kotlin.test.assertFailsWith
 
 // A save of the house taken up at the goblins' table, as if the adventure had changed since it was saved: the
 // goblins have no hallway, so what the log says happened cannot have. And a save the rules break on while it is
-// taken up, which is their fault, never the save's.
+// taken up, which is their fault, never the save's. And a save waiting on a decision the rules disown.
 class ResumeDamagedTest {
     private val house = Game(D6System, hauntedHouse)
     private val goblins = Game(D6System, goblinAmbush)
@@ -49,6 +49,23 @@ class ResumeDamagedTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { snapped.resume(save) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The croupier asks the player to cash in after one mark; taken up by one that disowns what it asked, the save is
+    // damaged, and by one that owns it, the run waits on it again.
+    @Test
+    fun `a save waiting on a decision the rules say could not stand there is refused as damaged`() {
+        // Given
+        val asking = Game(Croupier(onEffect = Call(listOf(Occurrence.Own(Marked))), asksFrom = 1), casino)
+        val save = aSaveOf(asking.logOf("chips", "bet"), system = PluginId.of("croupier"), seed = Seed("chips"))
+        val disowning = Game(Croupier(onEffect = Call(listOf(Occurrence.Own(Marked))), asksFrom = 1, disowns = true), casino)
+        val expected = Resumption.Refused(listOf(Resumption.Finding.Damaged)) to true
+
+        // When
+        val actual = disowning.resume(save) to (asking.resume(save) is Resumption.Resumed)
 
         // Then
         assertEquals(expected, actual)

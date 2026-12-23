@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
@@ -25,7 +26,8 @@ import com.yonatankarp.reroll.run.turn.pending
  * must never be handed. Refused too when the log's start stands at other dice than the seed the save names gives,
  * and when an answer names another decision than the one the run waited on. Seeing that the run has settled, and what
  * it waited on before each answer, asks the rule system only what it waits on. Refused as damaged, beside another
- * rule system, when the rules or the adventure as they are now cannot take up its log.
+ * rule system, when the rules or the adventure as they are now cannot take up its log, and when the rules say the
+ * decision it waits on could not have been asked where it stands ([GameSystem.stands]).
  */
 fun <
     S : SystemState,
@@ -80,7 +82,10 @@ private fun <
         return Resumption.Refused(listOf(Resumption.Finding.AnsweredUnasked))
     }
     val state = stood.last()
-    return if (settled(state)) Resumption.Resumed(state) else Resumption.Refused(listOf(Resumption.Finding.Unsettled))
+    if (!settled(state)) return Resumption.Refused(listOf(Resumption.Finding.Unsettled))
+    val waiting = pending(state)
+    val stands = waiting !is Pending.OfSystem || system.stands(waiting.decision, state.system)
+    return if (stands) Resumption.Resumed(state) else Resumption.Refused(listOf(Resumption.Finding.Damaged))
 }
 
 /**

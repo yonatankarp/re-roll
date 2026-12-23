@@ -2,11 +2,18 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Reaction
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.run.state.Happened
+import com.yonatankarp.reroll.run.state.RunEvent
+import com.yonatankarp.reroll.run.state.Stacked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,6 +26,12 @@ private val CHOSEN_AS_THE_CLERIC = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_
 
 private val CHOSEN_AS_DARA_WYNN =
     DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id, "Dara Wynn")
+
+/** Shield cast as the golden save's Reaction offer offers it, as JSON. */
+private const val THE_SHIELD_CAST = """{"is":"cast","spell":"srd52:spell/shield","slot":2}"""
+
+/** The golden save's Reaction offer of Shield, waiting on the player, as JSON. */
+private val THE_SHIELD_OFFER = theJsonOfTheOneIn(aSaveHolding(resumes = listOf(ReactionOffer(ActorId.PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST)))))
 
 private fun unreadable(flaw: SaveFlaw): SaveFormat.Read<*, *, *, *, *> = SaveFormat.Read.Unreadable(flaw)
 
@@ -288,4 +301,35 @@ class DamagedDndSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a reaction offer offering no reaction is malformed at the question`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.decision.resume"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(THE_SHIELD_OFFER.replace(THE_SHIELD_CAST, "")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Reading a save knows no state, so a Reaction its reactor could not take reads, and the rules refuse the save as
+    // it is taken up (ReactionOfferStandsTest): fire bolt is no Reaction.
+    @Test
+    fun `a reaction offer casting fire bolt reads as saved, for the rules to refuse where it is taken up`() {
+        // Given
+        val fireBolt = """{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}"""
+        val expected = listOf(Reaction.Cast(Spell.Id(checkNotNull(ContentId.parse("srd52:spell/fire-bolt"))), Spell.Level.of(0)))
+
+        // When
+        val read = dndJsonSaves.read(aSaveTextWith(THE_SHIELD_OFFER.replace(THE_SHIELD_CAST, fireBolt)))
+        val actual = ((read as SaveFormat.Read.Saved).save.log.single().events.last() as Happened.OfRun).let { pushed ->
+            (((pushed.event as RunEvent.FramePushed).frame as Stacked.Waiting).decision.resume as ReactionOffer).reactions
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+

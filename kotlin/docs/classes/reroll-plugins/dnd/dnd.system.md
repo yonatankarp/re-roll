@@ -601,6 +601,7 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
         +sceneEntered(state: DndState) List#lt;DndEvent#gt;
+        +stands(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState) Boolean
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
