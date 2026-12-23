@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
+import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -103,6 +104,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations,
+                tokens(storage, selected.order.mapNotNull { catalog.plugin(it.id) }),
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },

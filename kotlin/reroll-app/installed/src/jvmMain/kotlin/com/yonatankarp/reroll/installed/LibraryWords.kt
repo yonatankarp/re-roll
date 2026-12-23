@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.installed
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.InPlay
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
@@ -14,8 +15,14 @@ import com.yonatankarp.reroll.dnd.yaml.weight
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.library.Library
 
-/** The words of a run's content, read from its [library]: each entry by the entry playing under its id. */
-internal class LibraryWords(private val library: Library<DndEntry>) : ContentWords {
+/**
+ * The words of a run's content, read from its [library]: each entry by the entry playing under its id; and the picture
+ * of each monster's token its art indexes draw ([tokens]), by the monster's id.
+ */
+internal class LibraryWords(
+    private val library: Library<DndEntry>,
+    private val tokens: Map<ContentId, PicturePath>,
+) : ContentWords {
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 
     override fun text(entry: ContentId): String? = library.entry(entry)?.text
@@ -46,6 +53,8 @@ internal class LibraryWords(private val library: Library<DndEntry>) : ContentWor
         }
 
     override fun weight(entry: ContentId): Double? = library.entry(entry)?.weight
+
+    override fun token(monster: ContentId): PicturePath? = tokens[monster]
 
     override fun casting(entry: ContentId): ContentWords.Casting? =
         library.entry(entry)?.asSpell?.let { ContentWords.Casting(it.school, it.castingTime, it.range) }
