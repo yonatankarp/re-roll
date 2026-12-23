@@ -365,6 +365,13 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `Line.Fielded` {
+        +at: String
+        +fielded: DndEncounter.Fielded
+    }
+    class `Line.LeftOut` {
+        +monster: ContentId
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -770,6 +777,8 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `Line` <|.. `Line.Fielded`
+    `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
     `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`

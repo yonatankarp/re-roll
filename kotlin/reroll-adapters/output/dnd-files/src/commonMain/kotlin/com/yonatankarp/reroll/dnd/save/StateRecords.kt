@@ -2,10 +2,12 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -41,7 +43,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.list("actors", Item.record(actors::read)),
         fields.coins("gold"),
         fields.value("difficulty") { named(Difficulty.entries, it) },
-        fields.recordOrNull("combat") { it.combat(actors::item) },
+        fields.recordOrNull("combat") { it.combat(actors::item, actors::monster) },
         fields.list("shopBought", Item.record { it.value("merchant", Merchant::parse) to it.list("items", Item.value(ContentId::parse)) }).toMap(),
         fields.wholeOrNull("sinceLongRest"),
         fields.valueOrNull("surprise", ::side),
@@ -51,6 +53,7 @@ internal class StateRecords(private val actors: ActorRecords) {
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }
+        require(it.plansOnlyItsMonsters) { "A fight's plan names someone not among its monsters" }
     }
 }
 
@@ -73,10 +76,11 @@ private val Combat.stored: Stored.Record
             fieldsOf("item" to it.item.toString().stored, "at" to it.at.stored, "by" to it.by.value.stored)
         },
         "picture" to picture?.stored,
+        "plan" to plan.stored,
     )
 
-/** A fight going on, each item in it, dropped or its loot, read by [item]. */
-private fun Fields.combat(item: (String) -> ContentId?): Combat = Combat(
+/** A fight going on, each item in it, dropped or its loot, read by [item], and each monster still to arrive by [monster]. */
+private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Monster.Id?): Combat = Combat(
     value("encounter", Encounter::Id),
     list("order", Item.value(::storedActorId)),
     whole("index"),
@@ -92,4 +96,5 @@ private fun Fields.combat(item: (String) -> ContentId?): Combat = Combat(
         Combat.Dropped(it.value("item", item), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
     }),
     recordOrNull("picture") { it.picture() },
+    recordOrNull("plan") { it.plan(monster) } ?: FightPlan.NONE,
 )
