@@ -67,7 +67,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
-        +tool: String?
+        +tool: ContentId?
     }
     class `Cast` {
         +aim: Aim

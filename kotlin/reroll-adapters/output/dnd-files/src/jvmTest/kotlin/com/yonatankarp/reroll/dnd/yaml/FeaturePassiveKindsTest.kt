@@ -154,6 +154,8 @@ class FeaturePassiveKindsTest {
             "bonus tactics keep the tactics written" to ("{ kind: bonusTactics, tactics: [dodge, hide] }" to listOf<Any>(setOf(Tactic.Dodge, Tactic.Hide))),
             "healing by spells with the slot's level added keeps its bonus" to ("{ kind: spellHealing, bonus: { base: 2 }, perSlot: true, slot: true }" to listOf<Any>("slot healing" to 2)),
             "armour training keeps its types" to ("{ kind: armorTraining, armor: [heavy] }" to listOf<Any>(setOf(Armor.Type.Heavy))),
+            "tool proficiency keeps its tools" to
+                ("{ kind: toolProficiency, tools: ['a:item/picks', 'a:item/kit'] }" to listOf<Any>(listOf("a:item/picks", "a:item/kit"))),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
 

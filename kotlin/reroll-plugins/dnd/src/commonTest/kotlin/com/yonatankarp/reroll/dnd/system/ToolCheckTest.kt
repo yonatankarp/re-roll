@@ -77,6 +77,10 @@ private fun pickedOn(state: DndState, feature: ContentId, vararg faces: Int): Ch
 private fun carrying(pregen: Pregen, vararg items: ContentId): DndState =
     aRunAs(pregen, RULES_WITH_LOCKS).withPlayer { it.copy(inventory = Actor.Inventory(items.toList(), emptyList())) }
 
+// The player's roll of [check] made with [tool], as the log keeps it.
+private fun withTools(check: DndCheck.Rolled, natural: Int, total: Int, tool: ContentId = SrdItems.thievesTools) =
+    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, (check as? DndCheck.OfSkill)?.skill), natural, total, check.dc.value)
+
 // The player's check not even tried, for want of [tool].
 private fun missing(tool: ContentId): Occurrence<DndEvent> = Occurrence.Own(DndEvent.ToolMissing(ActorId.PLAYER, tool))
 
@@ -89,7 +93,7 @@ class ToolCheckTest {
     fun `the rogue picks the lock with its tools and sleight of hand at advantage adding its proficiency once`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 8, 12)
@@ -102,7 +106,7 @@ class ToolCheckTest {
     fun `the rogue's advantage keeps the higher die when it comes first`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(12), d20(8)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(12), d20(8)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 12, 8)
@@ -141,7 +145,7 @@ class ToolCheckTest {
     fun `the fighter carrying tools it has no proficiency with rolls dexterity alone and misses`() {
         // Given
         val fighter = carrying(SRD_FIGHTER, SrdItems.longsword, SrdItems.thievesTools)
-        val expected = failedTo(rolled(SLEIGHT_OF_HAND, natural = 12, total = 13), 12)
+        val expected = failedTo(withTools(SLEIGHT_OF_HAND, natural = 12, total = 13), 12)
 
         // When
         val actual = pickedOn(fighter, LOCKED_DOOR, 12)
@@ -154,7 +158,7 @@ class ToolCheckTest {
     fun `the fighter carrying tools picks the lock on exactly the dc`() {
         // Given
         val fighter = carrying(SRD_FIGHTER, SrdItems.longsword, SrdItems.thievesTools)
-        val expected = Checked(SUCCESS, listOf(rolled(SLEIGHT_OF_HAND, natural = 14, total = 15)), listOf(d20(14)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 14, total = 15)), listOf(d20(14)))
 
         // When
         val actual = pickedOn(fighter, LOCKED_DOOR, 14)
@@ -167,7 +171,7 @@ class ToolCheckTest {
     fun `a lock asking dexterity alone takes the rogue's tool proficiency on one die`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(DEXTERITY, natural = 12, total = 17)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(DEXTERITY, natural = 12, total = 17)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(rogue, STIFF_LOCK, 12)
@@ -180,7 +184,7 @@ class ToolCheckTest {
     fun `a lock asking dexterity alone gives the fighter's carried tools nothing`() {
         // Given
         val fighter = carrying(SRD_FIGHTER, SrdItems.thievesTools)
-        val expected = failedTo(rolled(DEXTERITY, natural = 12, total = 13), 12)
+        val expected = failedTo(withTools(DEXTERITY, natural = 12, total = 13), 12)
 
         // When
         val actual = pickedOn(fighter, STIFF_LOCK, 12)
@@ -193,7 +197,7 @@ class ToolCheckTest {
     fun `tools of the same name from another book are the same tool to carry and to be proficient with`() {
         // Given
         val rogue = carrying(SRD_ROGUE, OTHER_THIEVES_TOOLS)
-        val expected = Checked(SUCCESS, listOf(rolled(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 8, 12)
@@ -206,7 +210,7 @@ class ToolCheckTest {
     fun `a fighter who took rogue levels later gets no proficiency with the rogue's tools`() {
         // Given
         val thief = aRunAs(FIGHTER_TURNED_THIEF, RULES_WITH_LOCKS)
-        val expected = failedTo(rolled(DEXTERITY, natural = 12, total = 13), 12)
+        val expected = failedTo(withTools(DEXTERITY, natural = 12, total = 13), 12)
 
         // When
         val actual = pickedOn(thief, STIFF_LOCK, 12)
@@ -219,7 +223,7 @@ class ToolCheckTest {
     fun `a fighter with a criminal past is proficient with its tools by its background alone`() {
         // Given
         val fighter = aRunAs(FIGHTER_WITH_A_PAST, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(DEXTERITY, natural = 12, total = 16)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(DEXTERITY, natural = 12, total = 16)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(fighter, STIFF_LOCK, 12)
@@ -232,7 +236,7 @@ class ToolCheckTest {
     fun `a fighter with a criminal past picks the door with sleight of hand at advantage`() {
         // Given
         val fighter = aRunAs(FIGHTER_WITH_A_PAST, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(SLEIGHT_OF_HAND, natural = 12, total = 16)), listOf(d20(3), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 16)), listOf(d20(3), d20(12)))
 
         // When
         val actual = pickedOn(fighter, LOCKED_DOOR, 3, 12)
@@ -246,7 +250,7 @@ class ToolCheckTest {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
         val arcana = DndCheck.OfSkill(Skill.Arcana, Dc.of(15))
-        val expected = Checked(SUCCESS, listOf(rolled(arcana, natural = 12, total = 15)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(arcana, natural = 12, total = 15)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(rogue, WARDED_LOCK, 12, 3)
@@ -272,7 +276,7 @@ class ToolCheckTest {
     fun `a rogue with a soldier's past is proficient with its tools by its class alone`() {
         // Given
         val rogue = aRunAs(ROGUE_FROM_THE_ARMY, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(rolled(DEXTERITY, natural = 12, total = 17)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(DEXTERITY, natural = 12, total = 17)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(rogue, STIFF_LOCK, 12)
@@ -286,7 +290,7 @@ class ToolCheckTest {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
         val perception = DndCheck.OfSkill(Skill.Perception, Dc.of(15))
-        val expected = Checked(SUCCESS, listOf(rolled(perception, natural = 12, total = 18)), listOf(d20(3), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(perception, natural = 12, total = 18)), listOf(d20(3), d20(12)))
 
         // When
         val actual = pickedOn(rogue, TRAPPED_LOCK, 3, 12)
@@ -299,7 +303,7 @@ class ToolCheckTest {
     fun `exhaustion lowers a check made with tools as any other`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS).withPlayer { it.copy(exhaustion = Actor.Exhaustion.of(1)) }
-        val expected = Checked(SUCCESS, listOf(rolled(DEXTERITY, natural = 12, total = 15)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(DEXTERITY, natural = 12, total = 15)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(rogue, STIFF_LOCK, 12)
@@ -313,7 +317,7 @@ class ToolCheckTest {
         // Given
         val rogue = carrying(ROGUE_FROM_THE_ARMY, GAMING_SET)
         val wisdom = DndCheck.OfAbility(Ability.Wisdom, Dc.of(15))
-        val expected = Checked(SUCCESS, listOf(rolled(wisdom, natural = 12, total = 16)), listOf(d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(wisdom, natural = 12, total = 16, GAMING_SET)), listOf(d20(12)))
 
         // When
         val actual = pickedOn(rogue, RIGGED_DICE, 12)
