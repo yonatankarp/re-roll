@@ -12,8 +12,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What a hit with a mastered weapon adds: Sap gives a target still up Disadvantage on its next attack, until the
-// attacker's next turn; Vex, on a hit that dealt damage, gives the attacker Advantage on its next attack, until the end
-// of its next turn; neither again while one from the same mastery is still unused; Nick adds nothing. The fighter on
+// attacker's next turn; Vex, on a hit that dealt damage, marks the target, giving the attacker Advantage on its next
+// attack against it, until the end of its next turn; neither again while one from the same mastery (for Vex, the
+// attacker's on that target) is still unused; Nick adds nothing. The fighter on
 // 5,5, who masters its longsword (Sap), shortbow (Vex) and dagger (Nick), and a goblin warrior on 5,4.
 
 private val PLAYER = ActorId.PLAYER
@@ -88,9 +89,9 @@ class MasteryHitTest {
     }
 
     @Test
-    fun `the shortbow's vex gives the fighter advantage on its next attack until the end of its next turn`() {
+    fun `the shortbow's vex marks the goblin for the fighter's next attack until the end of its next turn`() {
         // Given
-        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(PLAYER, vexing(PLAYER))))
+        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, vexing(PLAYER))))
 
         // When
         val actual = theFighterAnd().mastering(SHORTBOW, 5)
@@ -114,7 +115,7 @@ class MasteryHitTest {
     @Test
     fun `vex plays even on a hit that dropped the goblin`() {
         // Given
-        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(PLAYER, vexing(PLAYER))))
+        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, vexing(PLAYER))))
 
         // When
         val actual = theFighterAnd(aGoblin(hp = 0)).mastering(SHORTBOW, 5)
@@ -124,13 +125,25 @@ class MasteryHitTest {
     }
 
     @Test
-    fun `a fighter whose vex is still unused, after another effect, gains no second`() {
+    fun `a goblin the fighter's vex is still unused on, after another effect, gains no second`() {
         // Given
-        val fighter = thePlayer(SRD_FIGHTER, effects = listOf(aDeafness(), vexing(PLAYER)))
+        val goblin = aGoblin(effects = listOf(aDeafness(), vexing(PLAYER)))
         val expected = NOTHING
 
         // When
-        val actual = theFighterAnd(fighter = fighter).mastering(SHORTBOW, 5)
+        val actual = theFighterAnd(goblin).mastering(SHORTBOW, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin vexed by another creature still takes the fighter's vex`() {
+        // Given
+        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, vexing(PLAYER))))
+
+        // When
+        val actual = theFighterAnd(aGoblin(effects = listOf(vexing(ALLY)))).mastering(SHORTBOW, 5)
 
         // Then
         assertEquals(expected, actual)
