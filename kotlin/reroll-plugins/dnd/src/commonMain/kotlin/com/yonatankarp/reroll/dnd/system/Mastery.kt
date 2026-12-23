@@ -43,8 +43,7 @@ private val NOTHING = MasteryPlayed(emptyList(), emptyList())
  *   attacker's next turn.
  * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone,
  *   unless it is immune to being Prone.
- * - Push pushes a target still up 10 feet straight away from the attacker; an Opportunity Attack's push marks the mover
- *   [PUSHED], so the walk's later Opportunity Attacks check their reach.
+ * - Push pushes a target still up 10 feet straight away from the attacker.
  * - Cleave, with a melee weapon and once a turn, makes an attack without the ability modifier's damage at the foe it may
  *   attack ([foesOf]) with the fewest Hit Points (the first in the order among equals) that is within 5 feet of the
  *   target and in the weapon's reach.
@@ -100,8 +99,7 @@ internal fun DndState.masteryHit(
         }
         Weapon.Mastery.Push -> {
             val to = if (hit.isDown) null else pushedTo(combat.placement.positions[attacker], hit, PUSH)
-            val marked = DndEvent.OncePerTurnUsed(target, PUSHED).takeUnless { hitting.attacksOnItsTurn(this) }
-            if (to == null) NOTHING else MasteryPlayed(listOfNotNull(DndEvent.Moved(target, to, 0), marked), emptyList())
+            if (to == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, to, 0)), emptyList())
         }
         Weapon.Mastery.Cleave -> cleaving(hitting, action, hit, rulebook)
         Weapon.Mastery.Graze, Weapon.Mastery.Nick -> NOTHING
@@ -166,15 +164,6 @@ private fun weaponOf(action: KnownAction.Id): ContentId? = when (action) {
 private val SLOWED = ActiveEffect.What.Changes(Modifier.Slowed)
 
 private val CLEAVED = Actor.TurnMark.of("mastery:cleave")
-
-// shortcut: the walk's later Opportunity Attacks are judged by reach from the pushed square, not by what the walk
-// provoked: one from a foe whose reach the path enters from outside is lost when that square is out of its reach
-// (weaker than printed), and one whose attacker still reaches that square is kept though the rest of the walk would
-// not leave its reach (stronger than printed). The mark also lasts until the mover's next turn, not only the walk it
-// was pushed on, so a later walk before then is judged the same way. Upgrade to the square each was provoked from,
-// saved on DndFrame.AttackRoll (#334's clean fix, the owner's batch), when that is approved.
-/** On a creature an Opportunity Attack's Push moved: the walk's later Opportunity Attacks at it check their reach. */
-internal val PUSHED = Actor.TurnMark.of("mastery:pushed")
 
 private const val PUSH = 10
 
