@@ -149,6 +149,8 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: S
 // shortcut: a stat block's spell attack that throws projectiles throws them all only when it is made alone, each at the
 // one target; as one step of a Multiattack beside others it throws one, weaker than printed; upgrade when a routine's
 // step makes a whole action.
+// shortcut: Scorching Ray is never offered as a cast on its own, without the Rends, weaker than printed; upgrade when
+// monster spellcasting offers single casts.
 // A [routine] of [action] alone makes each of its projectiles, every one its own attack roll.
 private fun Actor.made(routine: List<KnownAction.Id>, action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> =
     if (routine == listOf(action)) List(projectilesOf(action, rulebook)) { action } else routine

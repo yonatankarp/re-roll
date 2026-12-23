@@ -11963,8 +11963,9 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
 
 ## #278 S1b: a stat block's spell attack throws its projectiles
 
-The design is the #278 comment of 2026-12-22, S1b; it builds on S1 (`claude/dnd-lane29-278-s1`). The owner's answers:
-S1 ships without `burst`, #278 is rescoped to "Ice Knife plays at its place", and S1b is part of #278. Rules text:
+The design is S1b of the #278 design comment
+(https://github.com/yonatankarp/re-roll/issues/278#issuecomment-7973291695), whose section 8 recommends S1b as a small
+follow-up within #278; it builds on S1, on main at fb11e9b5. Rules text:
 Scorching Ray (`07-spells.txt`) makes three rays, each its own ranged spell attack, at one target or several; a stat
 block casts it through its Spellcasting, and the brass and red dragons' Multiattack can replace one Rend with that cast
 (`11-monsters-and-animals.txt`). Throwing every ray at the one target is within the spell.
@@ -11990,13 +11991,13 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
   dragons' 3 and 4 rays; the adult red dragon's swap routine), `MonsterSpellAttackReadTest`'s srd52 list now 13,
   `MonsterRayAttackTest` (5: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
   throws all three; offered beside the Rend and not while barred; each ray rolls its own attack, a miss between two
-  hits). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
+  hits), `MonsterRefusalTest` (2: no projectile refused, even on a spell; several only on a spell attack, each killing
+  the mutant that drops its `require`). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
   folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it,
   every step throwing all rays, no barred filter, limited use throwing one), all killed.
-- **Checks.** In a cloud session on the merge with main 9f4db626: `check --continue -x
-  :reroll-adapters:input:ui-compose:compileAndroidMain` (as CI's macOS and Windows jobs run it; no Android SDK there,
-  and nothing here touches the UI): exit 0, 1693 result files, 12005 tests, 0 failed, 10 skipped. Book-gated checks
-  (`checkPack` over `books/`, `npm run test:books`) are left to the integrator.
+- **Checks.** The validator, on the merge with main a2f650cc: 12048 tests, 0 failed; `checkPack` over `books/` 0
+  issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
+  commit.
 
 ## Tools
 
