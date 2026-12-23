@@ -45,7 +45,7 @@ class CommandReadTest {
 
         // When
         val actual = aSpellCommanding("${noTurn("Halt", until = "yourNextTurnEnd")}, ${prone("Grovel")}, ${noTurn("Grovel")}")
-            .let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[3] } }
+            .let { entry -> entry.notPlayed.drop(1) to entry.spell?.let { seen(it).resolves[3] } }
 
         // Then
         assertEquals(expected, actual)
@@ -59,7 +59,7 @@ class CommandReadTest {
 
         // When
         val actual = aSpellCommanding("${noTurn("Halt")}, ${prone("Grovel", duration = "{ minutes: 1 }")}, ${noTurn("Grovel")}")
-            .let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[3] } }
+            .let { entry -> entry.notPlayed.drop(1) to entry.spell?.let { seen(it).resolves[3] } }
 
         // Then
         assertEquals(expected, actual)
@@ -74,7 +74,7 @@ class CommandReadTest {
         // When
         val actual = aSpellCommanding(
             "${noTurn("Halt")}, ${prone("Grovel").replace(" }", ", immuneWith: incapacitated }")}, ${noTurn("Grovel")}",
-        ).let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[3] } }
+        ).let { entry -> entry.notPlayed.drop(1) to entry.spell?.let { seen(it).resolves[3] } }
 
         // Then
         assertEquals(expected, actual)
@@ -86,7 +86,7 @@ class CommandReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.modifier.noReactions", "noReactions")) to null
 
         // When
-        val actual = aSpellCommanding(noTurn("Halt", more = ", noReactions: true")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellCommanding(noTurn("Halt", more = ", noReactions: true")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -98,7 +98,7 @@ class CommandReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "Freeze")) to null
 
         // When
-        val actual = aSpellCommanding(noTurn("Freeze")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellCommanding(noTurn("Freeze")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -110,7 +110,7 @@ class CommandReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "Grovel")) to null
 
         // When
-        val actual = aSpellCommanding("${noTurn("Grovel")}, ${prone("Grovel")}").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellCommanding("${noTurn("Grovel")}, ${prone("Grovel")}").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -123,7 +123,7 @@ class CommandReadTest {
 
         // When
         val actual = aSpellCommanding("$HALT_AND_GROVEL, { kind: applyCondition, condition: prone, duration: instantaneous }")
-            .let { it.notPlayed.drop(2) to it.spell }
+            .let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Book library on a phone</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+@font-face{font-family:"Bookinsanity";font-weight:700;font-style:italic;src:url(assets/bookinsanity-bold-italic.otf)}
+.phone-bar{justify-content:space-between;padding-right:var(--s2)}
+.phone-page{bottom:0;overflow:auto;scrollbar-width:none}
+.phone-page__scroll{padding-bottom:calc(var(--inset-bottom) + var(--s5))}
+.books .row-link .icon:first-child{width:var(--icon);height:var(--icon)}
+.unread{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--danger)}
+.unread .btn--text{height:var(--hit);font-size:var(--fs-meta)}
+.search{display:flex;align-items:center;gap:var(--s3);height:var(--hit);margin-top:var(--s4);padding:0 var(--s1) 0 var(--s4);
+  background:var(--panel);border:var(--b-control) solid var(--label);border-radius:var(--r-s);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--ink)}
+.search > .icon{color:var(--label);flex:none}
+.search__text{flex:1}
+.search__text i{display:inline-block;width:var(--b-control);height:var(--s5);margin-left:var(--b-hair);vertical-align:middle;background:var(--ink)}
+.search.is-focus{outline:var(--focus-w) solid var(--ring);outline-offset:var(--focus-w)}
+.found{margin-top:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+.heads{margin-top:var(--s3)}
+.heads .group-head{margin:var(--s4) 0 var(--s1)}
+.heads .group-head:first-child{margin-top:0}
+.heads .row-link__text{font-family:var(--f-book);font-size:var(--fs-body);line-height:var(--lh-body)}
+.heads mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:var(--b-control);text-underline-offset:var(--s1);text-decoration-color:var(--label)}
+.where{color:var(--label)}
+.phone-page .t-display{margin-top:var(--s3);text-box:trim-start cap alphabetic}
+.section{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.section b{font-weight:700;font-style:italic}
+.rulings{margin-top:var(--s5)}
+.pinned .btn{flex:1}
+</style></head>
+<body class="phone">
+
+<div class="statusbar" aria-hidden="true">
+  <span>9:41</span>
+  <span class="statusbar__island"></span>
+  <span class="statusbar__glyphs">
+    <svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg viewBox="0 0 16 12" width="16"><path d="M8 2.4c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.7 10.7 0 0 0 8 .6 10.7 10.7 0 0 0 .5 3.6l1.3 1.3A8.8 8.8 0 0 1 8 2.4zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6.2A7 7 0 0 0 8 4.2a7 7 0 0 0-5 2l1.3 1.3C5.3 6.5 6.6 6 8 6zm0 3.6c-.5 0-1 .2-1.3.5L8 11.4l1.3-1.3c-.3-.3-.8-.5-1.3-.5z"/></svg>
+    <svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4z" fill-opacity=".4"/></svg>
+  </span>
+</div>
+
+<header class="phone-bar" aria-label="Book library">
+  <button class="icon-btn" aria-label="Back to the game" title="Back to the game"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  <h1 class="phone-bar__step"><span class="t-event">Book library</span><span class="t-meta">Your books</span></h1>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+</header>
+
+<main class="phone-page">
+  <div class="phone-page__scroll">
+    <ul class="row-links books" aria-label="Your books">
+      <li><button class="row-link" aria-current="step" aria-expanded="true"><svg class="icon"><use href="icons.svg#book"/></svg><span class="row-link__text"><span class="t-body">System Reference Document 5.2.1</span><span class="t-meta">Rules, CC BY 4.0</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-down"/></svg></button></li>
+      <li><button class="row-link" aria-expanded="false"><svg class="icon"><use href="icons.svg#book"/></svg><span class="row-link__text"><span class="t-body">Player&#8217;s Handbook</span><span class="t-meta">Your book</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+    </ul>
+    <p class="unread" role="status">my-homebrew couldn&#8217;t be opened.<button class="btn btn--text">Details</button></p>
+
+    <div class="search is-focus" role="searchbox" aria-label="Search headings in System Reference Document 5.2.1">
+      <svg class="icon"><use href="icons.svg#search"/></svg>
+      <span class="search__text">pro<i aria-hidden="true"></i></span>
+      <button class="icon-btn" aria-label="Clear the search" title="Clear"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+    </div>
+    <p class="found" role="status">7 headings</p>
+
+    <nav class="heads" aria-label="Headings">
+      <h2 class="group-head">Playing the Game</h2>
+      <ul class="row-links">
+        <li><button class="row-link"><span class="row-link__text"><span><mark>Pro</mark>ficiency</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+        <li><button class="row-link"><span class="row-link__text"><span>Skill <mark>Pro</mark>ficiencies</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+        <li><button class="row-link"><span class="row-link__text"><span>Saving Throw <mark>Pro</mark>ficiencies</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+        <li><button class="row-link"><span class="row-link__text"><span>Equipment <mark>Pro</mark>ficiencies</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+        <li><button class="row-link"><span class="row-link__text"><span>Dropping <mark>Pro</mark>ne</span><span class="t-meta">Combat</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+      </ul>
+      <h2 class="group-head">Rules Glossary</h2>
+      <ul class="row-links">
+        <li><button class="row-link"><span class="row-link__text"><span><mark>Pro</mark>ficiency</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+        <li><button class="row-link"><span class="row-link__text"><span><mark>Pro</mark>ne [Condition]</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+      </ul>
+    </nav>
+  </div>
+</main>
+<div class="home-indicator" aria-hidden="true"></div>
+</body></html>

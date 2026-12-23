@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Store: remove a store, phone</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.page{display:flex;flex-direction:column}
+.page .t-title,.page .t-display{text-box:trim-both cap alphabetic}
+.meta{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+/* a text field on paper: the built NameField's look (outlined, vellum, label on the edge) */
+.field{position:relative;display:block;margin-top:var(--s4)}
+.field__box{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);border:var(--b-hair) solid var(--border);border-radius:var(--r-s);background:var(--vellum);font-family:var(--f-book);font-size:var(--fs-body);color:var(--ink)}
+.field__box .icon{color:var(--label)}
+.field__label{position:absolute;top:calc(var(--s2) * -1);left:var(--s3);padding:0 var(--s1);background:var(--vellum);font-family:var(--f-sans);font-size:var(--fs-label);line-height:var(--s4);color:var(--label)}
+.field__value{flex:1}
+.field__value.is-empty{color:var(--muted)}
+.field.is-active .field__box{border:var(--focus-w) solid var(--ink)}
+.field.is-wrong .field__box{border:var(--focus-w) solid var(--danger)}
+.field__help{margin-top:var(--s1);padding-left:var(--s4)}
+.field.is-wrong .field__help{color:var(--danger);display:flex;gap:var(--s2);align-items:flex-start}
+.field.is-wrong .field__help .icon{color:var(--danger);margin-top:2px}
+.dots{letter-spacing:.18em}
+/* a store in the list: a row the player picks, its seal inline as on saves */
+.stores{display:flex;flex-direction:column;gap:var(--s2)}
+.store{gap:var(--s4);padding:var(--s3) var(--s6) var(--s3) var(--s4);text-align:left;width:100%}
+.store .seal{position:static;box-shadow:var(--sh-wax),var(--sh-drop-s)}
+.store .tile__name{font-size:var(--fs-heading);text-transform:none}
+.store .tile__meta{margin-top:var(--s1);display:flex;align-items:center;gap:var(--s2)}
+.store .tile__meta .icon{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+.store .is-bad{color:var(--danger)}
+.tile.is-selected .is-bad{color:var(--foil)}
+/* packages: information rows on hairlines, each with its one action */
+.pkgs{list-style:none}
+.pkg{display:flex;align-items:center;gap:var(--s4);min-height:var(--row-min);padding:var(--s3) 0}
+.pkg__text{flex:1;min-width:0}
+.pkg__text .t-body{display:block}
+.pkg .btn{min-width:0;padding:0 var(--s5)}
+.pkg__done{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--success);padding-right:var(--s3)}
+.pkg__done .icon{width:var(--icon-s);height:var(--icon-s)}
+.keyline{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.keyline .icon{color:var(--label)}
+.notice{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border-left:var(--s1) solid var(--danger);background:var(--band);border-radius:var(--r-s)}
+.notice .icon{color:var(--danger);flex:none}
+.notice .t-body{margin:0}
+.notice details{margin-top:var(--s2)}
+.notice summary{font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--accent);min-height:var(--s5);display:flex;align-items:center;gap:var(--s1)}
+.notice summary .icon{color:var(--accent);width:var(--icon-s);height:var(--icon-s)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);margin-top:auto}
+.foot .btn--text:first-child{margin-left:calc(var(--s3) * -1)}
+.foot__group{display:flex;gap:var(--s3);align-items:center}
+.lede{margin-top:var(--s4)}
+
+.phone-page{bottom:0}
+.phone-page__scroll{padding-bottom:calc(var(--inset-bottom) + var(--s5))}
+.phone-page .t-title{text-transform:none;margin-top:var(--s5);text-box:trim-both cap alphabetic}
+.phone-page .group-head{margin-top:var(--s5)}
+.pkg{flex-wrap:wrap}
+.phone-foot{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);margin-top:var(--s6)}
+.phone-foot .btn--text{margin-left:calc(var(--s3) * -1)}
+
+.letter-layer{padding:var(--s5) var(--phone-margin)}
+.letter__actions{flex-direction:column-reverse;align-items:stretch}
+.phone-page .group-head{margin-top:var(--s5)}
+</style></head>
+<body class="phone">
+<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__island"></span><span class="statusbar__glyphs">
+<svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/></svg></span></div><header class="phone-bar" aria-label="Store" style="justify-content:space-between;padding-right:var(--s2)">
+  <button class="icon-btn" aria-label="Back to the shelf" title="Back to the shelf"><svg class="icon" aria-hidden="true"><use href="icons.svg#back"/></svg></button>
+  <span class="phone-bar__step"><span class="t-event">Store</span></span>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+</header>
+<main class="phone-page" inert><div class="phone-page__scroll">
+  <h2 class="group-head">Your stores</h2>
+  <div class="stores" role="listbox" aria-label="Your stores"><button class="tile store" role="option" aria-selected="false">
+      <span><span class="tile__name">oldroad-press/tales</span><span class="tile__meta"><span>3 packages</span><span>·</span><span style="display:flex;align-items:center;gap:var(--s1)"><svg class="icon" aria-hidden="true"><use href="icons.svg#lock"/></svg>Token kept</span></span></span><svg class="icon tile__check" aria-hidden="true"><use href="icons.svg#check"/></svg></button><button class="tile store" role="option" aria-selected="false">
+      <span><span class="tile__name">lantern-guild/maps</span><span class="tile__meta"><span>2 packages</span></span></span><svg class="icon tile__check" aria-hidden="true"><use href="icons.svg#check"/></svg></button></div>
+    <div class="row-links rows" style="margin-top:var(--s4)"><button class="row-link"><svg class="icon" aria-hidden="true"><use href="icons.svg#plus"/></svg><span class="row-link__text">Add a store</span><svg class="icon row-link__chevron" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg></button></div>
+</div></main>
+<div class="letter-layer" role="presentation">
+  <div class="letter" role="alertdialog" aria-labelledby="lt" aria-describedby="lb">
+    <h2 class="t-title" id="lt">Remove oldroad-press/tales?</h2>
+    <p class="t-body" id="lb">Its token is forgotten. What you installed from it stays.</p>
+    <div class="letter__actions">
+      <button class="btn btn--secondary">Cancel</button>
+      <button class="btn btn--destructive"><svg class="icon" aria-hidden="true"><use href="icons.svg#trash"/></svg>Remove</button>
+    </div>
+  </div>
+</div>
+<div class="home-indicator" aria-hidden="true" style="background:var(--ink)"></div>
+</body></html>
