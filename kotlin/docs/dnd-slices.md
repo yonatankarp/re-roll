@@ -11624,6 +11624,56 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
   `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
 
+## #360 Party spheres catch every creature in them
+
+A sphere catches every creature in it, as the SRD's areas of effect do (Area of Effect, Sphere): its caster and the
+caster's own side too, unless the spell itself lets the caster choose. Common practice agrees: Fireball hits allies and
+the caster in it, and sparing them takes a feature such as Sculpt Spells or Careful Spell; Total Cover from the point of
+origin keeps a creature out
+([rollfortwo](https://www.rollfortwo.com/articles/fireball-5e/),
+[mysterydicegoblin](https://mysterydicegoblin.com/blogs/dnd-spells/fireball-5e-spell-guide)).
+
+- **Before.** `Spell.Resolution.Save.Sphere` meant "the foes of the caster's choice" only. `AimFile.sphere()` built one
+  only for `choice: true` (srd52: Sleep alone) and told every other sphere. The issue's premise was wrong: a party
+  Fireball did not play at all, so it never spared the party. What did play stronger than printed was Sleep's sphere,
+  which caught foes behind Total Cover from its point; that is fixed here. Cubes from the caster
+  (Thunderwave) and cubes of rough ground (Entangle) already caught both sides and scored a friend 2 against. Up to N foes
+  in a cube (Slow) are of the caster's choice as printed. Cones, lines and emanations are told by the reader and play
+  nowhere.
+- **Rule.** `Sphere(radius, chosen)`. `AimFile` reads a sphere without `choice` as `chosen = false`; with `choice: true`
+  (srd52 Sleep, "each creature of your choice") it stays the foes of the caster's choice, through data. A sphere of every
+  creature limited by `seen` is told. `caughtBy` catches every living creature in a sphere of every creature, the caster
+  too, and leaves out any creature behind Total Cover from the point aimed at, for both kinds of sphere. `aimsFor`
+  scores each square on exactly whom `caughtBy` would catch there (those its side knows of), so the aim never weighs a
+  creature walled off from the point; before, every shape's aim, cubes included, counted creatures behind Total Cover
+  that the cast then spared (validator's find: goblins behind a wall made a companion burst at itself). A sphere of
+  every creature is scored as a cube: each foe 1, each of the caster's side (the caster included) 2 against.
+  The companions' and bot's aim (`aimPolicy`) takes only an aim that scores above 0, and the party policy
+  (`aimedForNothing`) never takes an area spell whose best aim scores 0 or less; the player is still offered every
+  square in range.
+- **Newly played srd52 spells.** Acid Splash, Circle of Death and Fireball as written; Shatter (a Construct's
+  Disadvantage told), Sunburst (Blinded and the dispelling told) and Vitriolic Sphere (the later 5d4 and the upcast of
+  the initial damage told), all weaker than printed where told. Census 30/12/297 to 33/15/291; the warlock list now casts
+  Circle of Death.
+- **Tests.** `FireballAreaTest` (a friend caught is hurt, the caster caught, a friend walled off spared, aim order,
+  every square offered to the player, the rules turning back or catching a friend with three goblins, the party policy
+  not casting it); `SpellCastTest` (a sphere without `choice`, shipped Fireball and Sleep, a line and an emanation told,
+  a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared; a goblin in a wider made-up Sleep's sphere walled off from the
+  square aimed at is spared, as Sleep's own 5 feet leaves no room for a wall); `FireballAreaTest` (goblins walled off
+  from every point in range: the rules turn back). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
+  `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
+  through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
+  sheet, since it plays now.
+- **Circle of Death's pearl.** Its 500 GP pearl is not consumed, and #343's gate (`hasMaterialFor`) asks for the
+  worth of every costly component, kept or consumed: a party wizard is offered it only while the party's gold covers
+  500 GP (`CircleOfDeathMaterialTest`; the shipped reading in `SpellCastTest`).
+- **Mutation pass.** After the validator's fix, 8 more on the shared catch and the aim (each shape's wall check,
+  the chosen and every-creature spheres apart, the known filter, the score, the squares) plus a control (clean): all 8
+  killed. Before it, 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
+  `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
+  spell, and no area the party cast before (Sleep, Thunderwave, Entangle) is aimed or scored differently there.
+
 ## #308 R9g: tool checks, the bonus side
 
 After D42 (#311), which keeps the gate (a check with a tool fails without it, `ToolMissing`). Rules text:

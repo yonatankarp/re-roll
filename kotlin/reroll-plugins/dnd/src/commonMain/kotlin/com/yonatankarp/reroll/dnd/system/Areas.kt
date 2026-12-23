@@ -20,9 +20,11 @@ internal class AreaAim(val square: Square, caught: List<Actor>, val score: Int) 
 }
 
 /**
- * Where [caster] can aim [spell]'s [area], with whom it would catch there among those its side knows of, the best for
- * the caster first and the first of equals first; none for a caster with no square. A sphere is aimed at any square
- * on the map within the spell's range (row by row), catching foes alone (those the caster sees, for a spell of seen
+ * Where [caster] can aim [spell]'s [area], with whom it would catch there ([caughtBy], so never one behind Total Cover
+ * from the square aimed at) among those its side knows of, the best for the caster first and the first of equals
+ * first; none for a caster with no square. A sphere is aimed at any square
+ * on the map within the spell's range (row by row), catching every creature in it, the caster too, scored as a cube
+ * from the caster is; a sphere of the caster's choice catches foes alone (those the caster sees, for a spell of seen
  * creatures), each counting 1 (a foe caught is always one
  * still standing: a foe at 0 Hit Points is dead). A cube from the caster is aimed at one of the caster's neighbours on
  * the map, clockwise from north, catching every creature in it: each foe counts 1, and each of the caster's own side 2
@@ -34,36 +36,32 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
     val origin = combat.placement.positions[caster.id] ?: return emptyList()
     val known = knownBy(caster.side, rulebook)
     val grid = combat.placement.grid
-    val aims = when (area) {
-        is Spell.Resolution.Save.Sphere -> {
-            val foes = everyoneIn().filter { it.side != caster.side }.filter(known).filter(choosableBy(caster, spell, rulebook))
-            squaresWithin(spell.range, origin).map { square -> foes.filter { covers(area, square, it) }.let { AreaAim(square, it, it.size) } }
-        }
-        is Spell.Resolution.Save.Cube -> {
-            val everyone = everyoneIn().filter(known)
-            Direction.entries.filter { origin.x + it.dx in 0 until grid.width && origin.y + it.dy in 0 until grid.height }
-                .map { Square(origin.x + it.dx, origin.y + it.dy) }
-                .map { square -> everyone.filter { covers(area, origin, square, it) }.let { AreaAim(square, it, scoreOf(caster, it)) } }
-        }
-        is Spell.Resolution.Save.RoughCube -> {
-            val others = everyoneIn().filter { it.id != caster.id }.filter(known)
-            squaresWithin(spell.range, origin)
-                .map { square -> others.filter { covers(area, square, it) }.let { AreaAim(square, it, scoreOf(caster, it)) } }
-        }
+    val squares = when (area) {
+        is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.RoughCube -> squaresWithin(spell.range, origin)
+        is Spell.Resolution.Save.Cube -> Direction.entries.filter { origin.x + it.dx in 0 until grid.width && origin.y + it.dy in 0 until grid.height }
+            .map { Square(origin.x + it.dx, origin.y + it.dy) }
+    }
+    // Scored on whom the area would catch there ([caughtBy]), so the aim never weighs a creature the cast spares.
+    val aims = squares.map { square ->
+        val caught = caughtBy(caster, spell, area, square, rulebook).filter(known)
+        AreaAim(square, caught, if (area is Spell.Resolution.Save.Sphere && area.chosen) caught.size else scoreOf(caster, caught))
     }
     return aims.sortedByDescending { it.score }
 }
 
 /**
- * Whom [caster]'s [area] of [spell] aimed at [square] catches, in the Initiative order: a sphere's foes alive within
- * it, whatever cover they have from the caster, seen or not unless the spell chooses only those its caster sees
- * ([choosableBy]); a cube's creatures alive within it, of either side (but a cube of rough
- * ground never its caster), not one behind Total Cover from the square it was aimed at.
+ * Whom [caster]'s [area] of [spell] aimed at [square] catches, in the Initiative order: the creatures alive within
+ * it, not one behind Total Cover from the square it was aimed at; of either side (the caster too in a sphere, but a
+ * cube of rough ground never its caster), but in a sphere of the caster's choice only its foes, seen or not unless the
+ * spell chooses only those its caster sees ([choosableBy]).
  */
 internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> =
     when (area) {
-        is Spell.Resolution.Save.Sphere ->
-            everyoneIn().filter { it.side != caster.side && covers(area, square, it) }.filter(choosableBy(caster, spell, rulebook))
+        is Spell.Resolution.Save.Sphere -> {
+            val chosen = choosableBy(caster, spell, rulebook)
+            everyoneIn().filter { creature -> covers(area, square, creature) && unwalled(caster, square, creature) }
+                .filter { creature -> !area.chosen || creature.side != caster.side && chosen(creature) }
+        }
         is Spell.Resolution.Save.Cube -> {
             val origin = checkNotNull(squareOf(caster)) { "${caster.id.value} aims from no square" }
             everyoneIn().filter { creature -> covers(area, origin, square, creature) && unwalled(caster, square, creature) }

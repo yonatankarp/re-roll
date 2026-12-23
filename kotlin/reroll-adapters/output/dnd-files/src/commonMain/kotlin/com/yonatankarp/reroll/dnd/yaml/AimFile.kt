@@ -29,8 +29,11 @@ internal sealed interface Aim {
         val seen: Boolean = false,
     ) : Aim
 
-    /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet], only ones it sees where [seen]. */
-    class Area(val radius: Int, val feet: Int, val seen: Boolean = false) : Aim
+    /**
+     * Every creature in a sphere of [radius] feet round a point within [feet], or where [chosen] the foes of its
+     * caster's choice in it, only ones it sees where [seen].
+     */
+    class Area(val radius: Int, val feet: Int, val seen: Boolean = false, val chosen: Boolean = true) : Aim
 
     /** Every creature in a cube [side] feet across that starts at its caster. */
     class Cube(val side: Int) : Aim
@@ -54,10 +57,11 @@ private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
 /**
  * A spell's targeting: itself, creatures of a side within a range (foes with `within` kept that near the first, or
  * with `withinEachOther` every two that near each other, with `creatureTypes` only creatures of those types, and with
- * `seen` only those its caster can see), a sphere of foes of the caster's choice, every creature in a cube from the
- * caster or round a point in range, or up to
+ * `seen` only those its caster can see), every creature in a sphere round a point in range (with `choice`, the foes
+ * of the caster's choice in it), every creature in a cube from the caster or round a point in range, or up to
  * `creatures` foes of the caster's choice in a cube round a point in range. Every other way of picking creatures, any
- * other area, a sphere that also catches the caster's own side and a cube of the caster's choice with no count are told.
+ * other area, a sphere of every creature limited to those its caster sees and a cube of the caster's choice with no
+ * count are told.
  */
 internal val AIM: Reads<Aim> = { value, at, found ->
     val form = when (value) {
@@ -145,7 +149,8 @@ private fun Keys.cubeAt(): Aim? {
     }
 }
 
-// A sphere round a point in range, which plays catching only the foes of the caster's choice (with `seen`, those it sees).
+// A sphere round a point in range, which plays catching every creature in it, or with `choice` only the foes of the
+// caster's choice (with `seen`, those it sees).
 private fun Keys.sphere(): Aim? {
     val radius = required("area", SPHERE)
     val feet = required("range", SPELL_RANGE)
@@ -160,8 +165,9 @@ private fun Keys.sphere(): Aim? {
     return when {
         radius == null || feet == null || foes == null || other -> null
         chosen -> Aim.Area(radius, feet, seen)
-        // An area that is not of the caster's choice catches its own side too.
-        else -> tellWhole("area")
+        // Every creature in it, seen or not, so a limit to those its caster sees is told.
+        seen -> tellAt("seen", "seen")
+        else -> Aim.Area(radius, feet, chosen = false)
     }
 }
 
