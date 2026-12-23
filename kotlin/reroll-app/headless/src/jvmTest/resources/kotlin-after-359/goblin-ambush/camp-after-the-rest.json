@@ -825,7 +825,7 @@
                     "rows": [
                         {
                             "label": "Carrying",
-                            "value": "84 of 255 lb",
+                            "value": "71 of 255 lb",
                             "detail": null,
                             "note": null,
                             "marked": false,
@@ -840,7 +840,7 @@
                             "answer": null
                         },
                         {
-                            "label": "Heavy Crossbow",
+                            "label": "Light Crossbow",
                             "value": "Equipped",
                             "detail": null,
                             "note": null,
@@ -1134,9 +1134,9 @@
                             "answer": null
                         },
                         {
-                            "label": "Heavy Crossbow",
-                            "value": "+3, 1d10+1 piercing",
-                            "detail": "+3 to hit, 1d10+1 piercing damage on a hit.",
+                            "label": "Light Crossbow",
+                            "value": "+3, 1d8+1 piercing",
+                            "detail": "+3 to hit, 1d8+1 piercing damage on a hit.",
                             "note": null,
                             "marked": false,
                             "answer": null

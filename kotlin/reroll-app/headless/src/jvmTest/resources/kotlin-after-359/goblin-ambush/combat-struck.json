@@ -2,8 +2,24 @@
     "combat": {
         "title": "Initiative, round 1",
         "picking": null,
-        "turn": null,
-        "endTurn": null,
+        "turn": {
+            "marks": [
+                {
+                    "said": "Action",
+                    "spent": true
+                },
+                {
+                    "said": "Bonus action",
+                    "spent": false
+                },
+                {
+                    "said": "Reaction",
+                    "spent": false
+                }
+            ],
+            "movement": null
+        },
+        "endTurn": "pass",
         "fighters": [
             {
                 "id": "companion-2",
@@ -95,7 +111,7 @@
                 "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
                 "aimedAt": [],
                 "reach": null,
-                "whyNot": null,
+                "whyNot": "You have no attack left this turn.",
                 "chosen": 0,
                 "health": 0.0,
                 "conditions": [],
@@ -122,7 +138,7 @@
                 "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
                 "aimedAt": [],
                 "reach": null,
-                "whyNot": null,
+                "whyNot": "You have no attack left this turn.",
                 "chosen": 0,
                 "health": 0.8,
                 "conditions": [],
@@ -147,7 +163,10 @@
                     "y": 4
                 },
                 "picture": null,
-                "aimedAt": [],
+                "aimedAt": [
+                    "flee",
+                    "pass"
+                ],
                 "reach": null,
                 "whyNot": null,
                 "chosen": 0,

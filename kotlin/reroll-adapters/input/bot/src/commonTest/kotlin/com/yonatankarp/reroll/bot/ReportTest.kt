@@ -111,4 +111,29 @@ class ReportTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each scene a defeat fell in is counted in the order a run was first defeated there and an ending is not`() {
+        // Given
+        val defeatedAtTheInn = aRun(6, ended(EndReason.Defeat, inn))
+        val defeatedBeforeAnyScene = aRun(7, Outcome.Ended(EndReason.Defeat, null, emptySet(), Replay.Same))
+        val orders = listOf(
+            runs + defeatedAtTheInn,
+            runs.reversed(),
+            runs.drop(3) + defeatedBeforeAnyScene,
+            listOf(toTheInn, deadInTheCrypt, broke),
+        )
+        val expected = listOf(
+            listOf(inn to 2, crypt to 1),
+            listOf(crypt to 1, inn to 1),
+            listOf(crypt to 1, null to 1),
+            emptyList(),
+        )
+
+        // When
+        val actual = orders.map { Report(it, village).defeatsByScene.toList() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
