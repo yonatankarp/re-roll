@@ -101,7 +101,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
     }
     val sphere = when (val aim = cast.aim) {
-        is Aim.Area -> Save.Sphere(aim.radius)
+        is Aim.Area -> Save.Sphere(aim.radius, aim.chosen)
         Aim.Itself, is Aim.Creatures, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> null
     }
     val cube = when (val aim = cast.aim) {

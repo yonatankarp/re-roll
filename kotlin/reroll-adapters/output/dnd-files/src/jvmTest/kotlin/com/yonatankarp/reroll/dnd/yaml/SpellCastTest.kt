@@ -51,9 +51,11 @@ class SpellCastTest {
             "a spell attack at several creatures is told at its targeting" to ("cost: [action, slot], targeting: { creatures: 2, range: 60, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.targeting", "targeting")) to null)),
             "a spell attack at an ally is told at its targeting" to ("cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.targeting", "targeting")) to null)),
             "any other key of an activation is told" to ("cost: [action, slot], outOfCombat: true, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.outOfCombat", "outOfCombat")) to null)),
-            "an area that catches its caster's own side too is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting", "area")) to null)),
+            "a sphere of every creature but those its caster cannot see is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, seen: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.seen", "seen")) to null)),
             "an area for its caster's own side is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: ally, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.side", "ally")) to null)),
             "a limit on the creatures an area catches is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true, creatureTypes: [undead] }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.creatureTypes", "creatureTypes")) to null)),
+            "a line from its caster is told" to ("cost: [action, slot], targeting: { area: { shape: line, radius: 100 }, range: self, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.shape", "line")) to null)),
+            "an emanation from its caster is told" to ("cost: [action, slot], targeting: { area: { shape: emanation, radius: 10 }, range: self, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.shape", "emanation")) to null)),
             "a cone is told" to ("cost: [action, slot], targeting: { area: { shape: cone, radius: 15 }, range: 60, side: enemy, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.shape", "cone")) to null)),
             "a sphere smaller than a touch is told at its radius" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 2.5 }, range: 60, side: enemy, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.radius", "radius")) to null)),
             "a spell attack in an area is told at its targeting" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.targeting", "targeting")) to null)),
@@ -131,9 +133,45 @@ class SpellCastTest {
     }
 
     @Test
+    fun `a sphere not of its caster's choice catches every creature in it`() {
+        // Given
+        val expected = Spell.Resolution.Save.Sphere(10, chosen = false)
+
+        // When
+        val actual = aSpellCast("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }").spell?.let { seen(it).resolves[2] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped fireball plays as a sphere of every creature, nothing beyond its words told`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Spell.Resolution.Save.Sphere(20, chosen = false)
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/fireball").let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[2] } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped sleep keeps to the foes of its caster's choice`() {
+        // Given
+        val expected = Spell.Resolution.Save.Sphere(5, chosen = true)
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/sleep").spell?.let { seen(it).resolves[2] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a sphere of the foes its caster chooses catches them all`() {
         // Given
-        val expected = Spell.Resolution.Save.Sphere(10)
+        val expected = Spell.Resolution.Save.Sphere(10, chosen = true)
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }").spell?.let { seen(it).resolves[2] }

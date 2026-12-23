@@ -30,6 +30,19 @@ class SleepCastTest {
     }
 
     @Test
+    fun `a friend in the sphere is spared, as the wizard chooses whom it catches`() {
+        // Given
+        val fight = theWizardFacingTheSleepyGoblins(other = anAlly() to Square(6, 1))
+        val expected = SLEEP_PAID + CONCENTRATING_ON_SLEEP + aGoblinSavingAgainstSleep(GOBLIN, 3, 2) + fallingAsleep(GOBLIN)
+
+        // When
+        val actual = fight.played(sleepAimedAt(THE_GOBLINS), 3).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `aimed beside the second goblin it catches only that one`() {
         // Given
         val fight = theWizardFacingTheSleepyGoblins()
