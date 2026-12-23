@@ -1500,6 +1500,25 @@ again, both print the committed reads byte for byte (`shapes.json`, `monsters/pr
 of the 27 scripts' strings and comments against the books' `sources/` and `library/` (the SRD left out, the PDFs and
 pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose shingles the SRD 5.2.1 also prints.
 
+## Several rules plugins required (#387)
+
+A book's manifest can require several rules plugins (a book of monsters that casts spells only the Player's Handbook
+prints, beside the SRD; a book of spells whose classes include one only an add-on book holds). `parse`, `draft` and
+`approve` take `--requires` as a comma-separated list, as `approve`'s `--slugs` is (`--requires srd52,phb`); one id
+alone reads as before. `parse` and `draft` read each plugin named through `RulesRead.of`, with all it requires, in the
+order named (`RequiredRules`): the ids of the first first, each in its own rank, an id met again left where first met,
+and each entry as written from the first plugin read that holds it. So the first named wins on a name: a class, spell
+or feat looked up among the ids is the first named plugin's, and a monster's spell the first printing with an
+activation in that order (`RulesSpells`, unchanged). What each plugin that cannot be read finds is told, in the order
+named, exit 1; an item of the list that is no plugin id prints the usage, exit 2. `approve` writes each plugin named into
+a manifest it writes, in order. `eval` still takes one plugin, the one its spells encoded by hand are compared with.
+
+A deliberate difference: the old importer took one plugin, so a spell or class only another required book holds went
+missing from the drafts. Tests: `ParseCommandTest` (a monster's spells only the second plugin named holds; a spell both
+print cast as the first named prints it; every plugin not installed told in order; an item that is no id),
+`DraftCommandTest` (a spell's class only the second plugin named holds), `ApproveTest` (the manifest's requires in order).
+The single-plugin tests are unchanged.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's

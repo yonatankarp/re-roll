@@ -14,8 +14,8 @@ class ApproveTest {
     private fun filesOf(folder: File): Map<String, String> =
         folder.walkTopDown().filter { it.isFile }.associate { it.relativeTo(folder).invariantSeparatorsPath to it.readText() }.toSortedMap()
 
-    private fun request(books: File, slugs: List<String>?, dryRun: Boolean = false) =
-        ApproveRequest(books, "dnd5.5e", "ashfall-bestiary", "monsters", slugs, "srd52", dryRun = dryRun)
+    private fun request(books: File, slugs: List<String>?, dryRun: Boolean = false, requires: String = "srd52") =
+        ApproveRequest(books, "dnd5.5e", "ashfall-bestiary", "monsters", slugs, requires, dryRun = dryRun)
 
     // A new entry is written whole; one that is its draft already is only recorded; one with hand edits and no base
     // is kept; one untouched since its base takes the draft; one both edited keeps the person's value as a conflict;
@@ -77,6 +77,21 @@ class ApproveTest {
         // When
         approveImport(request(books, slugs = null), ::reprinting)
         val actual = manifest.readText()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a manifest written for a book requiring several rules plugins requires each in the order named`() {
+        // Given
+        val books = booksBefore()
+        val expected = approve.resolve("after/rules/ashfall-bestiary/plugin.yaml").readText()
+            .replace("    version: ^1\n", "    version: ^1\n  - plugin: ember-handbook\n    version: ^1\n")
+
+        // When
+        approveImport(request(books, slugs = null, requires = "srd52,ember-handbook"), ::reprinting)
+        val actual = books.resolve("rules/ashfall-bestiary/plugin.yaml").readText()
 
         // Then
         assertEquals(expected, actual)

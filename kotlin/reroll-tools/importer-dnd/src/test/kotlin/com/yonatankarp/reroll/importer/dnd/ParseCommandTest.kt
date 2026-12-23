@@ -208,6 +208,51 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // A spell only a book's handbook prints, the second of the rules it requires, is cast from that handbook.
+    @Test
+    fun `a book's monsters cast the spells only the second of the rules plugins it requires holds`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("spells/core.yaml" to Bestiary.spellsFile),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52,fixture", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Of two rules plugins a book requires that both print a spell, the first named is the one cast.
+    @Test
+    fun `a book's monsters cast a spell two rules plugins it requires both print as the first named prints it`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("spells/core.yaml" to Bestiary.spellsFile),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/spells/core.yaml" to "- { id: srd52:spell/fire-bolt, name: Fire Bolt, level: 0, school: evocation, classes: [], " +
+                    "castingTime: Action, range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, " +
+                    "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                    "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d4 }, type: cold }] } } }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "fixture,srd52", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
     @Test
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
@@ -238,6 +283,32 @@ class ParseCommandTest {
         // When
         val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent", "--input", pages.resolve("ember-origins.html").path)
             .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every rules plugin a book requires that is not installed is told in the order named`() {
+        // Given
+        val expected = 1 to "[absent] missing plugin \"absent\"\n[gone] missing plugin \"gone\"\n"
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent,fixture,gone", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a requires listing something that is no plugin id is told how it is used and exits 2`() {
+        // Given
+        val expected = 2 to true
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "fixture,", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err.startsWith("Usage: import") }
 
         // Then
         assertEquals(expected, actual)

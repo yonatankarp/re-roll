@@ -34,6 +34,7 @@ class ApproveRequest(
     val plugin: String,
     val folder: String,
     val slugs: List<String>?,
+    /** The rules plugins the plugin's manifest is to require, comma-separated, written where it has none. */
     val requires: String,
     /** Reads an older draft file by slug, to merge against in place of the base approve recorded; null where none. */
     val readBase: ((String) -> String?)? = null,
@@ -145,7 +146,9 @@ private fun manifestOf(request: ApproveRequest): String = yamlText(
             "version" to Value.Text("1.0.0"),
             "sdk" to Value.Text("^1"),
             "system" to Value.Text("${request.system}@^1"),
-            "requires" to Value.Sequence(listOf(Value.Mapping(listOf("plugin" to Value.Text(request.requires), "version" to Value.Text("^1"))))),
+            "requires" to Value.Sequence(
+                request.requires.split(",").map { Value.Mapping(listOf("plugin" to Value.Text(it), "version" to Value.Text("^1"))) },
+            ),
             "distribution" to Value.Text("private"),
         ),
     ),
