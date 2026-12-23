@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.ui.library
 
+import com.yonatankarp.reroll.ui.library.PageBlock.Cell
 import com.yonatankarp.reroll.ui.library.PageBlock.Heading
 import com.yonatankarp.reroll.ui.library.PageBlock.Item
 import com.yonatankarp.reroll.ui.library.PageBlock.Paragraph
 import com.yonatankarp.reroll.ui.library.PageBlock.Run
+import com.yonatankarp.reroll.ui.library.PageBlock.Table
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -112,6 +114,53 @@ class PageBlockTest {
         // Given
         val markdown = "- one\ntwo"
         val expected = listOf(Paragraph(listOf(Run("- one two"))))
+
+        // When
+        val actual = pageOf(markdown, "Hush")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table's lines are its header and its rows with their marks set`() {
+        // Given
+        val markdown = "| Level | Bonus |\n|---|---|\n| 1st | **+2** |\n| 5th | +3 |"
+        val expected = listOf(
+            Table(
+                listOf(Cell(listOf(Run("Level"))), Cell(listOf(Run("Bonus")))),
+                listOf(
+                    listOf(Cell(listOf(Run("1st"))), Cell(listOf(Run("+2", bold = true)))),
+                    listOf(Cell(listOf(Run("5th"))), Cell(listOf(Run("+3")))),
+                ),
+            ),
+        )
+
+        // When
+        val actual = pageOf(markdown, "Hush")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bar a backslash marks is a cell's own and a short row is padded`() {
+        // Given
+        val markdown = "| Sign | Says |\n|---|---|\n| a \\| b |"
+        val expected = listOf(Table(listOf(Cell(listOf(Run("Sign"))), Cell(listOf(Run("Says")))), listOf(listOf(Cell(listOf(Run("a | b"))), Cell(emptyList())))))
+
+        // When
+        val actual = pageOf(markdown, "Hush")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lines of bars with no rule under the first are a paragraph`() {
+        // Given
+        val markdown = "| one |\n| two |"
+        val expected = listOf(Paragraph(listOf(Run("| one | | two |"))))
 
         // When
         val actual = pageOf(markdown, "Hush")

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.RulingText
 import com.yonatankarp.reroll.application.port.input.library.SectionText
 import com.yonatankarp.reroll.ui.fixtures.Cupboard
@@ -46,6 +47,9 @@ class LibraryPicturesTest {
     private val reading = LibraryScreen.Reading(
         SRD, SRD_TITLE, PRONE, listOf(ON_PRONE), SectionText.Readable(SRD_SECTIONS.getValue("$SRD/${PRONE.file}")),
     )
+    private val wolf = LibraryScreen.Reading(
+        SRD, SRD_TITLE, LibraryBook.Section(listOf("Monsters", "Wolf"), "1761-wolf.md"), emptyList(), SectionText.Readable(WOLF),
+    )
     private val searched = LibraryScreen.Listed(listOf(theSrd(), aHomebrewBook()), listOf(aTornBook()), query = "prone")
 
     @Test
@@ -80,6 +84,19 @@ class LibraryPicturesTest {
         // Given
         theLibraryShowing(searched.copy(reading = reading), WidthClass.Phone)
         val expected = "library-section-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's table of abilities read on a phone`() = onAPhone {
+        // Given
+        theLibraryShowing(searched.copy(reading = wolf), WidthClass.Phone)
+        val expected = "library-table-phone"
 
         // When
         val actual = window()
@@ -157,3 +174,29 @@ class LibraryPicturesTest {
         coversDrawn(covers)
     }
 }
+
+// The SRD's wolf as the shipped library sets it: a stat block whose abilities are a table.
+private val WOLF = """
+    ### Wolf
+
+    *Medium Beast, Unaligned*
+
+    **AC** 12
+
+    **HP** 11 (2d8 + 2)
+
+    | Ability | Score | Modifier | Save |
+    |---|---|---|---|
+    | Str | 14 | +2 | +2 |
+    | Dex | 15 | +2 | +2 |
+    | Con | 12 | +1 | +1 |
+    | Int | 3 | −4 | −4 |
+    | Wis | 12 | +1 | +1 |
+    | Cha | 6 | −2 | −2 |
+
+    **Senses** Darkvision 60 ft.; Passive Perception 15
+
+    #### Traits
+
+    ***Pack Tactics.*** The wolf has Advantage on attack rolls against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally doesn’t have the Incapacitated condition.
+""".trimIndent()

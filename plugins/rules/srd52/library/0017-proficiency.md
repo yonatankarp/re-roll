@@ -4,44 +4,15 @@ Characters and monsters are good at various things. Some are skilled with many w
 
 This bonus is applied to a D20 Test when the creature has proficiency in a skill, in a saving throw, or with an item that the creature uses to make the D20 Test. The bonus is also used for spell attacks and for calculating the DC of saving throws for spells.
 
-Proficiency Bonus
+#### Proficiency Bonus
 
-Level or CR
-
-Bonus
-
-Level or CR
-
-Bonus
-
-Up to 4
-
-+2
-
-17–20
-
-+6
-
-5–8
-
-+3
-
-21–24
-
-+7
-
-9–12
-
-+4
-
-25–28
-
-+8
-
-13–16
-
-+5
-
-29–30
-
-+9
+| Level or CR | Bonus |
+|---|---|
+| Up to 4 | +2 |
+| 5–8 | +3 |
+| 9–12 | +4 |
+| 13–16 | +5 |
+| 17–20 | +6 |
+| 21–24 | +7 |
+| 25–28 | +8 |
+| 29–30 | +9 |

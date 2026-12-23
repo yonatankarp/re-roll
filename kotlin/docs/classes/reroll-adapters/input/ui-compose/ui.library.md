@@ -52,6 +52,10 @@ classDiagram
     class `PageBlock` {
         <<sealed interface>>
     }
+    class `PageBlock.Cell` {
+        <<data>>
+        +runs: List#lt;PageBlock.Run#gt;
+    }
     class `PageBlock.Heading` {
         <<data>>
         +text: String
@@ -70,15 +74,23 @@ classDiagram
         +italic: Boolean
         +text: String
     }
+    class `PageBlock.Table` {
+        <<data>>
+        +header: List#lt;PageBlock.Cell#gt;
+        +rows: List#lt;List#lt;PageBlock.Cell#gt;#gt;
+    }
     `LibraryScreen` <|.. `LibraryScreen.Failed`
     `LibraryScreen` <|.. `LibraryScreen.Listed`
     `LibraryScreen` <|.. `LibraryScreen.Listing`
     `PageBlock` <|.. `PageBlock.Heading`
     `PageBlock` <|.. `PageBlock.Item`
     `PageBlock` <|.. `PageBlock.Paragraph`
+    `PageBlock` <|.. `PageBlock.Table`
     `LibraryHolder` --> `LibraryCases` : cases
     `LibraryHolder` --> `LibraryScreen` : screen, shown
     `LibraryScreen.Listed` --> `LibraryScreen.Reading` : reading
+    `PageBlock.Cell` --> `PageBlock.Run` : runs
     `PageBlock.Item` --> `PageBlock.Run` : runs
     `PageBlock.Paragraph` --> `PageBlock.Run` : runs
+    `PageBlock.Table` --> `PageBlock.Cell` : header, rows
 ```

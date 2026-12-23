@@ -182,6 +182,9 @@ object Sizes {
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp
 
+    /** The widest a column of a book's table grows before its words wrap. */
+    val tableColumn = 240.dp
+
     /** How far a moment drawn above the choices, such as treasure found, rises as it comes in. */
     val rise = 10.dp
 }

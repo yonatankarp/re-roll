@@ -348,6 +348,7 @@ classDiagram
         +stitch: Dp
         +stitchGap: Dp
         +tabRule: Dp
+        +tableColumn: Dp
         +tabletBanner: Dp
         +thumbWidth: Dp
         +tie: Dp

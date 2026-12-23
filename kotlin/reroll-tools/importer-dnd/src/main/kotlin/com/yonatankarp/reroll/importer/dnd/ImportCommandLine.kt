@@ -27,6 +27,8 @@ import com.yonatankarp.reroll.importer.picture.PictureCodec
 import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
+import com.yonatankarp.reroll.importer.dnd.srd.SrdChapter
+import com.yonatankarp.reroll.importer.dnd.srd.srdLibrary
 import com.yonatankarp.reroll.importer.model.LlamaClient
 import com.yonatankarp.reroll.importer.model.ModelClient
 import com.yonatankarp.reroll.importer.model.ModelFailure
@@ -57,6 +59,7 @@ class ImportCommandLine(
         val invocation = invocationOf(args) ?: return usage()
         return when (invocation.command) {
             ImportCommand.Library -> library(invocation)
+            ImportCommand.Srd -> srd(invocation)
             ImportCommand.Approve -> approve(invocation)
             ImportCommand.Webp -> webp(invocation)
             ImportCommand.Extract -> extract(invocation)
@@ -154,6 +157,21 @@ class ImportCommandLine(
         val words = library.entries.sumOf { it.words }
         val counted = kinds.entries.joinToString(",", "{", "}") { (kind, count) -> "\"$kind\":$count" }
         out.appendLine("$id: ${library.entries.size} sections, $words words $counted")
+        return 0
+    }
+
+    // The SRD 5.2.1's library, from the text of its chapters, with its licence.
+    private fun srd(invocation: Invocation): Int {
+        val input = File(invocation.options["input"] ?: "sources/srd52/text")
+        val output = File(invocation.options["output"] ?: "plugins/rules/srd52/library")
+        val missing = SrdChapter.entries.map { input.resolve(it.file) }.filterNot(File::isFile)
+        if (missing.isNotEmpty()) {
+            missing.forEach { err.appendLine("No SRD chapter at ${it.path}") }
+            return 1
+        }
+        val library = srdLibrary { input.resolve(it).readText() }
+        writeLibrary(output, SRD, library, SRD_LICENCE)
+        out.appendLine("$SRD: ${library.entries.size} sections, ${library.entries.sumOf { it.words }} words")
         return 0
     }
 
@@ -438,6 +456,7 @@ class ImportCommandLine(
 }
 
 private const val DND = "dnd5.5e"
+private const val SRD_LICENCE = "CC BY 4.0"
 
 // What the installed game's check finds broken in the plugins beside the [books] folder and in it, each as a line.
 private fun dndIssues(books: File): List<String> {

@@ -6,9 +6,9 @@ import java.io.File
 
 /**
  * Writes [library] as plugin [plugin]'s library in [folder], replacing what the folder held: each section's file, and
- * `index.json` with the plugin, the title and every entry.
+ * `index.json` with the plugin, the title, the [licence] its text is shared under where it says one, and every entry.
  */
-fun writeLibrary(folder: File, plugin: String, library: Library) {
+fun writeLibrary(folder: File, plugin: String, library: Library, licence: String? = null) {
     folder.deleteRecursively()
     folder.mkdirs()
     library.files.forEach { (name, text) -> folder.resolve(name).writeText(text) }
@@ -23,6 +23,13 @@ fun writeLibrary(folder: File, plugin: String, library: Library) {
             ),
         )
     }
-    val index = Value.Mapping(listOf("plugin" to Value.Text(plugin), "title" to Value.Text(library.title), "entries" to Value.Sequence(entries)))
+    val index = Value.Mapping(
+        listOfNotNull(
+            "plugin" to Value.Text(plugin),
+            "title" to Value.Text(library.title),
+            licence?.let { "licence" to Value.Text(it) },
+            "entries" to Value.Sequence(entries),
+        ),
+    )
     folder.resolve("index.json").writeText(jsonText(index) + "\n")
 }

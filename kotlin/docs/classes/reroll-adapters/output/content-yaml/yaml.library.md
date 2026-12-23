@@ -85,6 +85,13 @@ classDiagram
         +books() List#lt;ShelvedBook#gt;
         +folders() Map#lt;String, Path#gt;
         +section(book: String, file: String) String?
+        +shippedFaults() List#lt;LibraryFault#gt;
+    }
+    class `FolderLibrary.Index.Read` {
+        +fields: Yaml.Mapping?
+    }
+    class `FolderLibrary.Index.Unread` {
+        +why: String
     }
     class `FolderRulingsSource` {
         +rulingMaps() List#lt;Map#lt;String, List#lt;RulingRef#gt;#gt;#gt;
@@ -124,6 +131,12 @@ classDiagram
     class `ItemVerdict.Unmapped` {
         <<data>>
         +item: ManifestItem
+    }
+    class `LibraryFault` {
+        <<data>>
+        +book: String
+        +file: String
+        +message: String
     }
     class `ManifestItem` {
         +id: String
@@ -200,6 +213,8 @@ classDiagram
     }
     `CoverageFile.Match` <|.. `CoverageFile.Match.AnyKind`
     `CoverageFile.Match` <|.. `CoverageFile.Match.Kinds`
+    `FolderLibrary.Index` <|.. `FolderLibrary.Index.Read`
+    `FolderLibrary.Index` <|.. `FolderLibrary.Index.Unread`
     `ItemVerdict` <|.. `ItemVerdict.Linked`
     `ItemVerdict` <|.. `ItemVerdict.Missing`
     `ItemVerdict` <|.. `ItemVerdict.NotPlayed`

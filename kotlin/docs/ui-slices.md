@@ -4264,13 +4264,21 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
 
 - **The shipped library.** `plugins/rules/srd52/library`: an `index.json` (`plugin`, `title`, `licence`, `entries`,
   each with its `path` of headings and its `file`) and one Markdown file a heading, `### Heading` first, the layout the
-  importer's `writeLibrary` writes for a book. It was made once from `sources/srd52/text`, the SRD 5.2.1's text as
-  `pdftotext` gave it, by a script outside the repository: each chapter cut at its headings (spells, magic items and
-  monsters by the line that follows an entry's name), run-in headings marked `***Name.***`, a spell's labels bold, a
-  stat block's parts under `####` and its ability rows set as lines. 1,851 sections, 1.7 MB. Where two columns ran
-  together on the page they still do, and tables are lines of words; the text is the SRD's, nothing added. Its credit
+  importer's `writeLibrary` writes for a book. The importer's `srd` command writes it from `sources/srd52/text`, the
+  SRD 5.2.1's text as `pdftotext` gave it (`importer.dnd.srd`'s `srdLibrary`): each chapter cut at its headings
+  (spells, magic items, monsters and feats by the line that follows an entry's name, a class's sections under the
+  class and a subclass's under both), run-in headings marked `***Name.***`, a spell's labels bold, a stat block's
+  parts under `####` with its abilities one table from Str to Cha, a table's runs of cells set as a Markdown table
+  (its rows cut where its first column counts up, or where its cells' kinds line up), and a paragraph a heading or a
+  box cut in two made whole. 1,761 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
+  clipped, since the PDF's layout is not read. A check fails on each shape badly read text takes (`LibraryShape`:
+  a table as runs of words, a paragraph cut off, a run-in left unmarked, a monster's abilities read across its
+  columns, a path two sections share) and on any difference between the shipped library and what the command makes
+  of the text (`ShippedSrdLibraryTest`); the library first shipped had 202, 9, 47, 330 and 105 (27 paths). The page
+  sets a table as the handbook does (`PageTable`): its header bold over a rule, every other row on the band, its
+  columns sharing the room down to their longest word and scrolling sideways past that. Its credit
   is in About (a Book library heading) and `THIRD_PARTY_NOTICES.md`. A rules plugin's `library` folder is not read for
-  content (`yaml.content`), so the run and `checkPack` pass it over; library coverage reads only a root's own
+  content (`yaml.content`), so a run passes it over, and `checkPack` reads it as a library instead (`FolderLibrary.shippedFaults`: a book that will not open, an entry with no heading or file, a file that cannot be read); library coverage reads only a root's own
   `library`, so the SRD is not held to it.
 - **Reading the books.** `FolderLibrary` (`yaml.library`), the application's `LibrarySource`: for each root, every
   rules plugin's `library` folder, shipped, its licence told, then every `library/<book>` folder, the player's, whose
@@ -4289,7 +4297,7 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   text, read when first opened. Back sits at the right page's foot with its Esc keycap, named only through
   `LocalKeyNames`. On a tablet or a phone two steps: the books and headings, then the section, Headings and the
   platform's back going back to them, Back pinned at the foot leaving the library. Esc in the search puts it down
-  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,851 do not all compose at once.
+  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,761 do not all compose at once.
 - **Differences from the old game, recorded.** The shipped books come before the player's (the old listed by title
   alone), as the mock draws. The way out reads Back, not Back to the game, since only the shelf opens the library
   until U11c's term marks do. The search is of headings, as the mock counts them.
@@ -4417,7 +4425,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| The book library, a book's search and its sections (`library.e2e.ts`) | `Library`, `Headings`, `FolderLibrary`, the SRD 5.2.1's library shipped | U11b | `library-desktop`, `library-phone`, `library-section-phone`, `library-failed-desktop`, `library-failed-phone`, `shelf-library-desktop`, `shelf-library-phone` | at parity, with the differences in "U11b in detail" |
+| The book library, a book's search and its sections (`library.e2e.ts`) | `Library`, `Headings`, `FolderLibrary`, the SRD 5.2.1's library shipped | U11b | `library-desktop`, `library-phone`, `library-section-phone`, `library-table-phone`, `library-failed-desktop`, `library-failed-phone`, `shelf-library-desktop`, `shelf-library-phone` | at parity, with the differences in "U11b in detail" |
 | The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource`, under the section | U11b | `library-desktop`, `rulings-drawer-desktop`, `rulings-drawer-phone` | at parity |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
