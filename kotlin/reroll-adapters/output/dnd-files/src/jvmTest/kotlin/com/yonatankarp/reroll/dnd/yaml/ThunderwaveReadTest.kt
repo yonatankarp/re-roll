@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -124,14 +125,26 @@ class ThunderwaveReadTest {
     }
 
     @Test
+    fun `a push of creatures no larger than a size plays with that size`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Rider.PushedAway(20, Size.Huge)
+
+        // When
+        val actual = aWave(onFail = "{ kind: forcedMove, feet: 20, direction: away, maxSize: huge }").let { it.notPlayed.drop(2) to it.rider() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each push the rules do not play is told and the spell plays without it`() {
         // Given
         val rows = mapOf(
             "a pull is told at its direction" to (
                 "{ kind: forcedMove, feet: 10, direction: toward }" to listOf(NotPlayedYet("activation.resolution.onFail.0.direction", "toward"))
                 ),
-            "a push of creatures of some sizes only is told" to (
-                "{ kind: forcedMove, feet: 10, direction: away, maxSize: large }" to listOf(NotPlayedYet("activation.resolution.onFail.0.maxSize", "maxSize"))
+            "a push limited by the caster's size is told" to (
+                "{ kind: forcedMove, feet: 10, direction: away, largerBy: 1 }" to listOf(NotPlayedYet("activation.resolution.onFail.0.largerBy", "largerBy"))
                 ),
             "a push from an object is told" to (
                 "{ kind: forcedMove, feet: 10, direction: away, fromObject: true }" to listOf(NotPlayedYet("activation.resolution.onFail.0.fromObject", "fromObject"))
