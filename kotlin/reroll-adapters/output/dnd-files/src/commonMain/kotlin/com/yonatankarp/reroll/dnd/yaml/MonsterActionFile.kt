@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -181,7 +182,8 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
-            val damage = required("damage", Values.list(PICKED_DEALT, atLeastOne = true))
+            // An attack deals damage, or leaves effects on a hit in its place: with neither it is refused.
+            val damage = required("damage", Values.list(PICKED_DEALT, atLeastOne = leaves(written("onHit")).isEmpty()))
             // An Oathbow's sworn enemy also puts Disadvantage on the bearer's other attacks, so it is never left off.
             notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
@@ -191,11 +193,12 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
                 damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
             }
             val onHit = leaves(written("onHit"))
-            // A hit that only stabilizes, or only grapples at the escape DC written beside it, plays whole; one with any
-            // other effect is a rider, told, beside it.
+            // A hit that only stabilizes, or only grapples at the escape DC written beside it, with the conditions that
+            // last while it holds, plays whole; one with any other effect is a rider, told, beside it.
             val grapple = when {
                 onHit.all(::stabilizes) -> null.also { optional("onHit", Values.list(STABILIZE)) }
-                onHit.singleOrNull()?.let(::grapplesAlone) == true -> optional("onHit", Values.list(GRAPPLED))?.singleOrNull()
+                grapplesHolding(onHit, damaging = leaves(written("damage")).isNotEmpty()) ->
+                    optional("onHit", Values.list(HELD))?.let(::grappleOf)
                 else -> null.also { notPlayed("onHit") }
             }
             notPlayed(*RIDERS)
@@ -211,7 +214,10 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onFail", "onSuccess").forEach {
                 softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
             }
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
+            // A hit written with no damage plays only for the grapple it leaves; with none that plays, the hit is told.
+            val idle = leaves(written("damage")).isEmpty() && grapple == null
+            if (idle && onHit.all(::stabilizes)) tellAt("onHit", "onHit")
+            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
         },
     ),
     KnownKinds.resolutions,
@@ -220,16 +226,53 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
 
-// A hit's effect that grapples its target, written as [grapplesAlone] says, each other piece checked there: its escape DC
-// and the largest size it holds, if written.
-private val GRAPPLED: Reads<Monster.Action.Grapple> = Keys.map {
+// A hit's effect that grapples its target, or that gives a condition lasting while that grapple holds, written as
+// [grapplesHolding] says, each other piece checked there: its condition, and for the grapple its escape DC and the
+// largest size it holds, if written.
+private val HELD: Reads<Pair<Condition, Monster.Action.Grapple?>> = Keys.map {
     required("kind", Values.oneOf(mapOf("applyCondition" to Unit)))
-    required("condition", Values.oneOf(mapOf("grappled" to Unit)))
-    val escape = required("escapeDc", Values.whole(least = 1))
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    val escape = optional("escapeDc", Values.whole(least = 1))
     val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
     leaveTheRest()
-    escape?.let { Monster.Action.Grapple(Dc.of(it), largest) }
+    condition?.let { it to escape?.let { dc -> Monster.Action.Grapple(Dc.of(dc), largest) } }
 }
+
+// The one grapple among a hit's effects, holding the other conditions while it holds.
+private fun grappleOf(pieces: List<Pair<Condition, Monster.Action.Grapple?>>): Monster.Action.Grapple? =
+    pieces.firstNotNullOfOrNull { it.second }?.copy(whileHeld = pieces.filter { it.second == null }.map { it.first }.toSet())
+
+// Whether a hit's effects only grapple its target, as [grapplesAlone] says of the one grapple among them, and give
+// conditions that last only while that grapple holds, each as [heldWith] says.
+private fun grapplesHolding(effects: List<Yaml>, damaging: Boolean): Boolean {
+    val grapple = effects.singleOrNull(::grapplesAlone) as? Yaml.Mapping ?: return false
+    return effects.filter { it !== grapple }.all { heldWith(grapple, it, damaging) }
+}
+
+// Whether [effect] gives a condition other than Grappled that lasts only while [grapple] holds: written `endsWith:
+// grappled` (it lasts only while the target has that condition from the same hit; `immuneWith`, which only keeps it off
+// a creature immune to that one, is not a tie and is told), at the grapple's size limit or none where it has none, its time or
+// none, no repeated save, not ended by damage, and no other piece. One tied to another condition stays told, since a
+// cure could end that one and leave it.
+// shortcut: a tied Blinded on a hit that deals damage stays told, as the one printed (a Smother) grapples in place of
+// its damage; upgrade when the data writes that hit without damage.
+private fun heldWith(grapple: Yaml.Mapping, effect: Yaml, damaging: Boolean): Boolean {
+    if (effect !is Yaml.Mapping || kindOf(effect) != "applyCondition" || effect["condition"].says("grappled")) return false
+    val duration = effect["duration"]
+    return effect["endsWith"].says("grappled") && effect.entries.all { (key, _) -> key in HELD_PIECES } &&
+        Words.conditions.keys.any { effect["condition"].says(it) } &&
+        !(damaging && effect["condition"].says("blinded")) &&
+        effect["maxSize"] == grapple["maxSize"] &&
+        (duration == null || minutesOf(duration) != null && minutesOf(duration) == minutesOf(grapple["duration"])) &&
+        effect["repeatSave"].let { it == null || it == Yaml.TrueOrFalse(false) } &&
+        effect["endsOnDamage"].let { it == null || it == Yaml.TrueOrFalse(false) }
+}
+
+private val HELD_PIECES = setOf("kind", "condition", "endsWith", "maxSize", "duration", "repeatSave", "endsOnDamage")
+
+// The minutes a time written as minutes alone holds, or null.
+private fun minutesOf(duration: Yaml?): Yaml? =
+    (duration as? Yaml.Mapping)?.takeIf { it.entries.map { entry -> entry.first } == listOf("minutes") }?.get("minutes")
 
 // Whether a hit's effect only grapples its target, until it escapes or the grapple ends: the Grappled condition with
 // its escape DC (`escapeDc`, a number; without it the grapple is a rider, told) and no other piece but a size limit, a

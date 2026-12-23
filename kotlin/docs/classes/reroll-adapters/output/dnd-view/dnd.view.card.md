@@ -9,4 +9,7 @@ classDiagram
     class `Cards` {
         +of(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Card?
     }
+    class `Moments` {
+        +of(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;) Card?
+    }
 ```

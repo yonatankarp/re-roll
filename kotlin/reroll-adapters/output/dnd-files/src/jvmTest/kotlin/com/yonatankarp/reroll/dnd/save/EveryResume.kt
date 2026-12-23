@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
@@ -38,6 +39,8 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -59,8 +62,6 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.dnd.system.ChooseLeap
-import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
 // them do: it says nothing a run could play, only what a save can hold.
@@ -257,7 +258,8 @@ val EVERY_RESUME: List<DndResume> =
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST)) + ReactionOffer(PLAYER, A_DAMAGE_OFFERED, listOf(REBUKE_CAST)) +
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN)) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Check, ESCAPING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Save, CONCENTRATING_LUCKY, 2) +
-        LuckOffer(THE_ROGUE, Passive.Lucky.Test.Save, SAVING_LUCKY, 1)
+        LuckOffer(THE_ROGUE, Passive.Lucky.Test.Save, SAVING_LUCKY, 1) +
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

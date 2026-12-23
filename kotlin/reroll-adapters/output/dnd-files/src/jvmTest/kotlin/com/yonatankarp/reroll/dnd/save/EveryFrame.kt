@@ -8,6 +8,8 @@ import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -27,8 +29,8 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.Reaction
-import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.THE_RULES_WITH_EVERY_SPECIES
 import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnChoice
@@ -38,7 +40,6 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
-import com.yonatankarp.reroll.dnd.damage.DamageType
 
 // One of every step the D&D rules run themselves: it says nothing a run could play, only what a save can hold.
 
@@ -208,6 +209,11 @@ private val LUCKED: List<DndFrame> = listOf(
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
 
+/** A reroll keeping the higher of its two d20s and what its effects' dice added, since #359. */
+private val REROLLS_KEEPING: List<DndFrame> = listOf(
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(14), added = 3),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -223,6 +229,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED
+        REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + REROLLS_KEEPING
 
 

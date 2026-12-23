@@ -172,8 +172,8 @@ class SharedKeysToldTest {
     fun `each other way a lasting modifier ends and each of its options is told`() {
         // Given
         val rows = keys(
-            "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
-            "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
+            "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "endsWith",
+            "gone", "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
             "pick",
         )
         val expected = rows.toldAt(effect)

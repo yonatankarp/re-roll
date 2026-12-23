@@ -55,9 +55,13 @@ internal object KnownKeys {
         "noAttacks", "dodgeOnly", "cantripsOnly", "oneThing",
     )
 
-    /** The keys of a `modifier` effect beside its modifier and duration: how else it ends, and its options. */
+    /**
+     * The keys of a `modifier` effect beside its modifier and duration: how else it ends, and its options. Of them,
+     * `immuneWith: <condition>` keeps it off a creature immune to that condition, and `endsWith: <condition>` makes it
+     * last only while the target has that condition from the same application (so it is kept off one immune to it too).
+     */
     val modifierEffect = arrayOf(
-        "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
+        "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "endsWith", "gone",
         "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
         "pick",
     )
