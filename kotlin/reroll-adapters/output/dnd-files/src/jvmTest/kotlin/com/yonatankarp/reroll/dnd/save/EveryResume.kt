@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
@@ -37,6 +38,8 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
+import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -56,8 +59,6 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.dnd.system.ChooseLeap
-import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.condition.Condition
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
@@ -251,7 +252,8 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Cold) +
         ChooseOrbType(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.entries) +
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
-        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6))
+        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

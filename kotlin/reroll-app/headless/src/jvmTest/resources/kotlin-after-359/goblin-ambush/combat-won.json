@@ -1,0 +1,86 @@
+{
+    "cues": [
+        {
+            "kind": "Turned",
+            "fighter": "companion-2"
+        },
+        {
+            "kind": "Cast",
+            "fighter": "companion-2",
+            "said": "Bram spends a level 1 spell slot."
+        },
+        {
+            "kind": "Rolled",
+            "by": "companion-2",
+            "at": "rearguard:chief-1",
+            "attack": {
+                "with": "Guiding Bolt",
+                "style": "Spell"
+            },
+            "roll": {
+                "actor": "Bram",
+                "label": "Guiding Bolt → Goblin Chief",
+                "math": "10 + 6 = 16 vs AC 15",
+                "outcome": "Hit",
+                "kept": {
+                    "sides": 20,
+                    "face": 10
+                },
+                "foe": false,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Hurt",
+            "fighter": "rearguard:chief-1",
+            "amount": 11,
+            "said": "Goblin Chief takes 11 radiant damage.",
+            "dice": null,
+            "critical": false,
+            "health": 0.0667
+        },
+        {
+            "kind": "Turned",
+            "fighter": "companion-1"
+        },
+        {
+            "kind": "Rolled",
+            "by": "companion-1",
+            "at": "rearguard:chief-1",
+            "attack": {
+                "with": "Battleaxe",
+                "style": "Melee"
+            },
+            "roll": {
+                "actor": "Tobin",
+                "label": "Battleaxe → Goblin Chief",
+                "math": "17 + 7 = 24 vs AC 15",
+                "outcome": "Hit",
+                "kept": {
+                    "sides": 20,
+                    "face": 17
+                },
+                "foe": false,
+                "mine": false
+            }
+        },
+        {
+            "kind": "Hurt",
+            "fighter": "rearguard:chief-1",
+            "amount": 11,
+            "said": "Goblin Chief takes 11 slashing damage.",
+            "dice": null,
+            "critical": false,
+            "health": 0.0
+        },
+        {
+            "kind": "Down",
+            "fighter": "rearguard:chief-1",
+            "said": "Goblin Chief is defeated."
+        },
+        {
+            "kind": "Ended",
+            "outcome": "Victory"
+        }
+    ]
+}
