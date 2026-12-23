@@ -99,7 +99,7 @@ class SpellKeptTogetherReadTest {
         // When
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { area: { shape: cube, radius: 40 }, range: 120, side: enemy, creatures: 6 }, $A_DEX_SAVE",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -113,7 +113,7 @@ class SpellKeptTogetherReadTest {
         // When
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { area: { shape: sphere, radius: 20 }, range: 120, side: enemy, choice: true, creatures: 6 }, $A_DEX_SAVE",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -127,7 +127,7 @@ class SpellKeptTogetherReadTest {
         // When
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { area: { shape: cube, radius: 15 }, range: self, side: enemy, creatures: 3 }, $A_DEX_SAVE",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -143,7 +143,7 @@ class SpellKeptTogetherReadTest {
             "level: 2, duration: { minutes: 480 }, activation: { cost: [action, slot], targeting: { creatures: 3, range: 30, side: ally, within: 30 }, " +
                 "resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: maxHp, amount: { bonus: { base: 5 } } }, " +
                 "duration: { minutes: 480 } }, { kind: heal, amount: { bonus: { base: 5 } } }] } }",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -156,7 +156,7 @@ class SpellKeptTogetherReadTest {
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 150, side: enemy, within: 30 }, $A_SPELL_ATTACK")
-            .let { it.notPlayed.drop(2) to (it.spell != null) }
+            .let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -173,7 +173,7 @@ class SpellKeptTogetherReadTest {
                 "targeting: { creatures: 2, range: 90, side: enemy, within: 30 }, resolution: { kind: automatic, damage: [], effects: [" +
                 "{ kind: modifier, duration: { concentration: true, minutes: 60 }, modifier: { kind: hitDamage, dealtBy: caster, " +
                 "damage: { amount: { dice: 1d6 }, type: force } } }] } }",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -218,7 +218,7 @@ class SpellKeptTogetherReadTest {
             "level: 2, duration: { minutes: 480 }, activation: { cost: [action, slot], targeting: { creatures: 3, range: 30, side: ally, withinEachOther: 30 }, " +
                 "resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: maxHp, amount: { bonus: { base: 5 } } }, " +
                 "duration: { minutes: 480 } }, { kind: heal, amount: { bonus: { base: 5 } } }] } }",
-        ).let { it.notPlayed.drop(2) to (it.spell != null) }
+        ).let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -231,7 +231,7 @@ class SpellKeptTogetherReadTest {
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 4, range: 150, side: enemy, within: 30, withinEachOther: 30 }, $A_DEX_SAVE")
-            .let { it.notPlayed.drop(2) to (it.spell != null) }
+            .let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
