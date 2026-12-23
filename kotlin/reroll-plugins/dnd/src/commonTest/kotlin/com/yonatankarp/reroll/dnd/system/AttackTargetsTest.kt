@@ -145,9 +145,7 @@ class AttackTargetsTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(5, 4), aGoblin() to Square(20, 20))
         val expected = listOf(attackOption(SHORTBOW_KEY, GOBLIN, "unhurt"), SECOND_WIND_OPTION, MOVE) +
-            THE_PLAYERS_TACTICS + studyOption(GOBLIN) +
-            helpCheckOption(ALLY) +
-            PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + PASS
 
         // When
         val actual = fight.offered()

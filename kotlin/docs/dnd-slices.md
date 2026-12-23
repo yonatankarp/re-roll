@@ -3465,7 +3465,8 @@ Owed by later slices (from D22):
   encounter's loot and the pregens, files the combat lane edits at the same time: a decision for the coordinator,
   once both lanes are integrated.
 - The party's own shop discount (`partyDiscount`, phb:feat/crafter): with the slice that plays that feat's passive.
-- Tool checks and tool proficiency (passed on by D13): no shipped adventure has a tool check; D42 (tools).
+- ~~Tool checks and tool proficiency (passed on by D13)~~: a dungeon feature's tool check built with D42's tool checks;
+  a scene's own check with a tool stays refused (see there).
 - Content checks of the items a treasure or a shop names (TS `checking loot`): the YAML adapter.
 - `Rulebook.of`'s `items` defaults to none so the rulebooks built before D22 stay as they were, but a rulebook with no
   items fails the first gear step after a find or any shop (`itemNamed`): the YAML adapter, which gives every item,
@@ -8502,11 +8503,9 @@ lamordia-adventure's one each. The check-pack refused each as a check not writte
   ability is the skill's own), one with Constitution alone into `{ ability, dc }`, and one with no check, or an id no
   content holds, throws.
 - Told, deliberate differences: a feature's `about` is told at `check.about` and the check plays without it, as A8
-  tells a scene's. Its `tool` is told at `check.tool` and the check plays as its skill's: the oracle makes it a tool
-  check (`needs: true`), failed outright with no roll (`toolMissing`) when the character has no such tool, and with
-  the tool's proficiency (its bonus, or Advantage with the skill's too) when it has. The rules have no tool checks or
-  tool proficiencies yet (D42), so frozen-sick's locked door is Sleight of Hand at DC 15 for every character
-  (owner's call, 2026-12-20: kept until D42's tool checks replace it). A skill
+  tells a scene's. ~~Its `tool` is told at `check.tool` and the check plays as its skill's~~ (until D42's tool checks,
+  below: the tool is kept and the check is a tool check, so frozen-sick's locked door is no longer Sleight of Hand at
+  DC 15 for every character, the owner's call of 2026-12-20 that held until then). A skill
   beside another ability than its own (none in the books) is told at `check.skill` and the ability's plain check
   played, as the oracle plays it without the basic-rules-2014:variant-rule/skills-with-different-abilities variant rule.
 - Same as the oracle, recorded: a scene's check names no content (the kernel's `Check` has no references, and the
@@ -8526,7 +8525,7 @@ lamordia-adventure's one each. The check-pack refused each as a check not writte
 - Check-pack over the 45 plugins with the books: 16 issues before, 11 after (the five feature checks). The told
   lines change only in dmg: the folder's one line becomes the locked door's `about` and `tool` and the portcullis'
   `about`. The shipped plugins hold no dungeon feature, so `SmartPlayParityTest` keeps 132/130/128.
-- Owed: the tool check (D42), which must start reading a feature's `tool`; a check against an environmental effect
+- Owed: ~~the tool check (D42), which must start reading a feature's `tool`~~ (built with D42's tool checks); a check against an environmental effect
   with a check (the oracle's `featureCheck` falls back to one, a Mirage's), when that kind is read; finding a check
   against no feature as the run is put together (a kernel or story change, owner's call).
 
@@ -8654,6 +8653,62 @@ priority block (the Kotlin check-pack over the books at 0 issues) and RQ3's A10,
   armour and water; a check against an environmental effect (A9's owed); arcana-unleashed:item/thief-s-thimble taking a trap's damage; an environment naming
   an id that is no environmental effect, which the content holds as another kind, is found only as it plays
   (`Rulebook.environment` throws) and should be refused as the run is put together.
+
+**D42 (#311): tool checks (2026-12-22).** From #311 and A9's owed tool check, replacing A9's locked door played as
+Sleight of Hand at DC 15 for every character. Oracle: `<scratchpad>/s311-impl/oracle-tools.ts` (`.out` beside it), the
+pinned oracle's scene check against made-up dungeon features with srd52's Thieves' Tools, on scripted d20s. Rules text:
+`sources/srd52/text/06-equipment.txt` (Tool Proficiency) and `01-playing-the-game.txt` (Tools).
+
+- Read: a dungeon feature's check keeps the `tool` it is made with (`FeatureCheck.WithSkill(skill, tool)`,
+  `FeatureCheck.OfAbility(ability, tool)`), no longer told at `check.tool`, and the feature names the tool among its
+  references, so content that lacks it is refused as the run is put together.
+- Played (`DndSystem.decideCheck`, `system/ToolUse.kt`, `AbilityCheck.kt`): a scene's check against such a feature
+  fails outright when the player's character carries no such tool, with no roll and no opening for the story (the
+  oracle's `toolMissing` gives the GM nothing to work with). Otherwise it is the feature's check, and when the character
+  is proficient with the tool it adds the Proficiency Bonus once, as the skill's would, with Advantage when it is
+  proficient in the check's skill too. A tool is the same tool by its entry or by its name in another book (`toolKey`,
+  now shared with the background's tool found by name, `Origins`). Proficiency comes from the character's first class's
+  tools and its background's tool.
+- Deliberate differences and shortcuts:
+  - A class taken later gives none of its tools (`proficientWith`, `shortcut:`), where the oracle gives every class's
+    tools and the SRD gives a multiclass Rogue Thieves' Tools and a Bard one instrument: weaker than printed until a
+    class says what it gives a multiclass character. `ToolCheckTest` pins the fighter turned thief at 13 where the
+    oracle has 15.
+  - Any item named as the tool counts as it (`sameTool`, `shortcut:`), since an item does not say it is a tool; the
+    oracle matches names among tools only. No content holds an item named as a tool that is not one.
+- Not played, each Owed: a scene's own check with a tool (`CheckFile`'s `withTool`, still refused, as no content writes
+  one); the tool's own ability for a check naming none (a feature always names its ability); features that give tool
+  proficiency (the oracle's `toolProficiency` and `anyTool` passives) and bonuses to checks with a tool (`bonusModifier`'s
+  `tool`); a carried tool helping a check `about` what it handles (the oracle's `handles`, with A8's and A9's `about`).
+- The missing tool logged (second commit, owner's approval on #311, 2026-12-22): the outright failure logs
+  `DndEvent.ToolMissing(actor, tool)`, whose fold changes nothing, told "<name> has no <tool> to do it with." as the
+  oracle's line. Saves, additions only: the event `toolMissing` (`actor`, `tool`); `every-dnd-kind.json` gains its 5
+  lines, and the first golden save is byte-identical.
+  Full check after it: exit 0, 11393 tests, 0 failed, 4 skipped; no gate seed moves.
+- Tests: `ToolCheckTest` (15, every value from the oracle but the multiclass difference), `DungeonFeaturesTest` (3 for
+  the tool kept on both shapes and named as a reference; one that told the tool replaced), `GoodsLinesTest` (1, the
+  missing tool's line).
+- Mutation (`<scratchpad>/s311-impl/mut/`, `run.py`, `run.out`): 30 mutants and a control, counted in `ToolCheckTest`,
+  `FeatureCheckTest`, `DungeonFeaturesTest`, `FeatureChecksAssembledTest`, `BackgroundToolsTest` and `BackgroundsTest`.
+  All 30 killed, the control survived. Two survived the first run and were killed by tests added: a tool the content does
+  not hold counting as any item (the odd lock), and proficiency by class alone (the rogue with a soldier's past).
+- Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 11392 tests, 0 failed, 4 skipped.
+  No shipped plugin holds a dungeon feature, so `SmartPlayParityTest` and `DndBlackBoxPartsTest` pin the same seeds.
+  Check-pack over the books (not run here): the dmg locked door's `check.tool` told line goes.
+- Validation (2026-12-22): 21 planted defects, 14 killed by the tests above; five more killed by tests added
+  (`ToolCheckTest`: expertise kept doubled beside the tool, exhaustion on a tool check, the background's tool beside
+  the class's, the missing tool's fold changing nothing; `DungeonFeaturesTest`: a paired skill keeps the tool). One
+  equivalent (`toolKey` without `trim`), one left (`Origins` taking the last same-named tool, unchanged behaviour).
+  No item in srd52 or the books' equipment that is not a tool has a tool's name, so `sameTool`'s shortcut matches
+  nothing more than the oracle today.
+
+**D42a (#311): time, lingering effects and diseases: not built, owner's approval needed (2026-12-22).** Each part
+needs a save change, so the slice stops before it as #311 says: `TimePassed` is an event (`DndEvent.TimePassed(hours)`,
+its record in `DndRecords`), which folds a dead member's hours and effects' lingering hours; lingering effects need
+`ActiveEffect.lingers` (hours, or until a Long Rest) in the actor's effect record; a disease needs `Actor.diseases`
+(its id, Long Rests to onset, saves made and failed, successes in a row) in the actor record and the events of one
+caught, changed and cured, beside a story effect for exposure. srd52's three diseases
+(`sources/srd52/text/09-gameplay-toolbox.txt`) wait with the model, as a model nothing plays would have no reader.
 
 **M4: a monster action keeps its printed place (2026-12-20).** From `re-roll-coord/REMAINING.md` M4, #278 and #264's
 step 3, on the owner's decision of 2026-12-19 (D29b1d's owed decision). A stat block keeps each printed action at its
@@ -9714,6 +9769,81 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
+approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
+`monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
+`SpellWorth.kt`; dnd-files `SpeciesFile.kt`, `SpeciesEntry.kt`, `rulebook/Origins.kt`, `SpellResolutionFile.kt`,
+`AfflictionFile.kt`, `AimFile.kt`, `SpellMaking.kt`, `MonsterFile.kt`, `Words.kt`. One import line in `reroll-app/installed`
+`DndCoverage.kt` and one in a dnd-view test follow the type's move (no behaviour). No engine, kernel, content-yaml, view,
+save or importer change; srd52 Sleep's edges are rewritten as printed.
+- The creature type is `creature.type.CreatureType` (was `Monster.CreatureType`), so a spell can name it without a package
+  cycle. A character is of its species' type: the species reader reads `creatureType` (Humanoid where none is written,
+  as the schema defaults), no longer told. `Actor.creatureType`: the species' for a character, the stat block's
+  otherwise (null where it prints none).
+- Sleep's edges (SRD 5.2.1 Sleep: creatures that don't sleep, such as elves, succeed automatically): a save's `edges`
+  that `succeed` for creatures named by `creatureTypes` play where the failure afflicts: a creature of one of the types,
+  or a character whose species id is named by one of the other words (a people: `elf`), succeeds without a roll and
+  nothing is logged for it (`OnFail.Afflicts.sparedTypes`, `sparedPeoples`, `sparedBy`). Before: told, and the spared
+  rolled like anyone (stronger than printed). Sleep now plays whole. srd52 Sleep spared constructs and undead besides,
+  which the SRD does not print (a homunculus, a vampire and its spawn spared with no basis, weaker); its edge now names
+  the elf alone, with those immune to Exhaustion below. The type edge plays for any spell that writes one.
+- Other edges: one that only hampers the target (`fail`, `disadvantage`: Blight's plants, Shatter's constructs) is told
+  and left off, the spell weaker, as before. One that would play the spell stronger if left off (`advantage`, `immune`,
+  or a success that also names a size, a score, an immunity or the caster's charm, or names no creature) is told and
+  keeps the spell from playing; so is a success spared a damaging or commanding save. No shipped spell that played
+  before stops.
+- Creature-type targeting (SRD 5.2.1 Hold Person: choose a Humanoid): `creatureTypes` on a spell's creatures targeting
+  plays: `Spell.creatureTypes`, read in `inReachOf`, so the offer, the targets chosen one by one or kept together, the
+  scrolls and the judge all see only creatures of those types; a stat block that prints none is of none. Hold Person
+  plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
+  known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
+  the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1 Sleep): srd52 Sleep writes the edge
+  `{ immuneTo: exhaustion, roll: succeed }`, which plays (`OnFail.Afflicts.sparesExhaustionImmune`); a stat block's
+  `noExhaustion` passive is read as `Monster.immuneToExhaustion` (nothing gives a monster Exhaustion, so it changes
+  nothing else). An edge naming creatures and an immunity both, or an immunity to a condition, is told and keeps the
+  spell from playing. The frozen TypeScript schema rejects the key, which the owner does not hold as a gate.
+- Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
+  and area). The old judge weighed the save as rolled.
+- An aim's `creatureTypes` naming a type the rules don't know, or none, refuses the content, so the reader needs no
+  check of its own for it.
+- Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
+  character's species id; `succeed` skips the roll and reports none); no value needed a run.
+- Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
+  Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
+  targeting.
+- Tests: `SleepSparedTest` (7: the undead and a human roll; the elf and a goblin immune to Exhaustion are spared; a
+  made-up sleep sparing constructs and undead spares an undead goblin and a foe of a people of constructs),
+  `HoldTest` (a goblin immune to Exhaustion held all the same), `AfflictsEqualityTest`, `SparedWorthTest` (3),
+  `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (4, one a table of 9), `MonsterConditionImmunityTest`
+  (`noExhaustion`), `SpeciesCreatureTypeTest`, `PlayedKindsTest` (19 of 262), `CreatureTypeTargetingReadTest` (5, one
+  the refusals), `SpeciesTest` (the type read, Humanoid by default),
+  `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
+  `SpellCensusTest`; `CreatureTypeTest` moved with the type.
+- Mutation: 29 defects and a control (control passed), then 5 more for the Exhaustion edge (all killed:
+  `SparedWorthTest`, `SaveEdgesReadTest` 3, `MonsterConditionImmunityTest`); 28 killed in the first pass, the 29th (Origins dropping the
+  species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. The validator's survivors, now
+  killed: dropping `sparesExhaustionImmune` from `sparedBy` (`HoldTest`), dropping its `build == null`
+  (`SleepSparedTest`), dropping `sparedTypes` from `Afflicts.equals` (`AfflictsEqualityTest`); the aim's `typed` set
+  true was equivalent, the check now gone. Killing classes per mutant in the lane report.
+- Parity seeds: none moved (`SmartPlayParityTest` 3, `DndBlackBoxPartsTest` 5, all passing on the final tree, Sleep's
+  edge narrowed to the elf and the tireless): no recorded seed casts Sleep at a creature it spares or spared, nor Hold
+  Person.
+- Full check (`check --rerun-tasks --continue`, fresh result files only, on the final tree): 1615 files, 11401 tests,
+  4 skipped, 0 failed. (`PlayedKindsTest` went 18 to 19 of 262 passives with `noExhaustion`, its count raised.)
+- Owed, needing the owner's approval (STOPPED, not built):
+  - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
+    subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
+    it needs a save-record change: `RollBonus(to, dice, subtracts: Boolean = false)`, the `adds` record writing
+    `subtracts: true` only when set (old saves read unchanged), plus a new `OnFail.Modifies(bonuses)` held with
+    Concentration (EffectAdded of `Modifier.Adds`, no new event or frame). The other ~30 each need modifier kinds of
+    their own.
+  - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
+    a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
+    `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
+  - A character immune to Exhaustion is not spared by Sleep (`shortcut:` in `sparedBy`): nothing the rules play gives a
+    character that immunity yet.
+
 **#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
 (queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
 `system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader
@@ -10240,6 +10370,58 @@ importer, data or TypeScript change.
 - Owed: the `falls` trigger and falling (D40), and Reactions asked of the player (#310). Owner-level question, noted
   only: a companion's or the policy's spell draw takes story spells that act yet are never cast (Grease, Jump), so a
   companion may learn spells it can't use; whether the draws should skip uncastable story spells is the owner's call.
+
+**#308: three cases stronger than printed, fixed weaker or as printed (2026-12-22).** From #308's design (§0.1 to
+§0.3, slices R9c and R6h). D&D plugin only (`system/Helping.kt`, `EdgeRule.kt`, `AttackRoll.kt`, `AttackSteps.kt`,
+`ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's Help small print (A1's words, approved);
+no engine, kernel, content-yaml, save, data, importer or TypeScript change.
+- Help on an attack (SRD 5.2.1 Help: Advantage to the next attack roll by one of your allies against the foe): the
+  helper's own attack at the foe it helped against now neither gets the Advantage nor spends the help
+  (`Actor.openingsFor`, read by `EdgeRule.Opened`, the attack roll's spend and a kept miss's spend). Before, the
+  helper's own Bonus Action attack took it. Another ally's help on the same foe, and a spell's opening (Guiding Bolt's,
+  which favours its caster too), still count for the helper. Each opening spent ends by its caster
+  (`EffectEnded(target, source, caster)`; the record already writes `caster`, so saves are unchanged): with no caster
+  the fold ended every Help on the foe, the attacker's own too, which must stay for the next ally (validator FIX).
+- Help on a check (SRD 5.2.1 Help: Advantage on the ally's next check with a skill or tool the helper is proficient in
+  and chose): `TurnChoice.HelpCheck` names no skill, and the code knows no pending check to scope it to, so scoping
+  needs a saved field and a prompt (A1, D12). Interim, weaker than printed: Help on a check is no longer offered
+  (`shortcut: Help on a check not offered until it names a skill (#308 R9c)`). A saved `helpCheck` choice or
+  `advantageOnChecks` help effect still reads and plays as before. Companions never offered it, so only the player
+  loses the option.
+- Lineage spells (SRD 5.2.1 species traits: Intelligence, Wisdom or Charisma is the spellcasting ability for the spells
+  cast with the trait, chosen with the lineage): the attack bonus already used the chosen ability (D26b);
+  the save DC now does too (`Character.spellSaveDcFor`, read by `Actor.spellSaveDc` through `ownSpellSaveDc`). The
+  chosen ability was already in the build (`Answer.SpellAbility`), so no save change. Settles D26a2's owed "a
+  lineage's spells with the chosen one". Spell healing still adds the class's modifier; no lineage spell heals.
+- Help's small print, A1's approved words split by option (main gave Help on an attack, Help on a check and Stabilize
+  one shared `SmallPrint.HELP` of all three sentences): `HELP_ATTACK` reads "On a foe beside you, the next attack an ally
+  makes against it before your next turn has Advantage."; `STABILISE` reads "On a dying ally beside you, a DC 10 Wisdom
+  (Medicine) check makes them Stable."; Help on a check, no longer offered, has none until R9c gives it A1's check
+  sentence (`shortcut:` there). Screenshots, desktop and phone: `coord/shots/308/help-small-print-*.png`.
+- Tests: `HelpedAttackTest` (the helper's own attack has no Advantage and keeps the help; a kept miss keeps it; an ally
+  helped by itself and the fighter spends only the fighter's, by caster, and folded the ally's own Help stays on the
+  goblin; a Guiding Bolt opening the attacker cast still counts); `NextAttackTest`, `HiddenTest` and
+  `MarksAmongOtherEffectsTest` expect the opening's caster; `TacticSmallPrintTest` each option's own sentence, and none for Help on a check;
+  `HelpChoiceTest`, `HelpAmongAlliesTest`, `AttackTargetsTest` and `fog/KnownFoesTest` (no Help on a check offered),
+  `InfernalLegacyTest` (a tiefling wizard's legacy spell DC 11 of Charisma against its own spell's 13), and
+  `LegacySpellAbilityTest` (through the actor: DC 10 of the chosen Charisma; the cleric's Guiding Bolt keeps 13).
+- Mutation (`<scratchpad>/s308fix/mutate.py`, `mut.log`): 13 planted, each run alone, kills counted by the slice's
+  test classes in reroll-plugins:dnd, with a control passing: the own-help skip removed, widened to every opening the
+  attacker placed, or to every help; `Opened` back to any opening; the roll's and the kept miss's spend by the
+  target's id; Help on a check offered again; Help offered with no ally standing; the lineage ability ignored, or
+  taken for every spell; the lineage DC without proficiency; the actor's DC ignoring the spell, or read from
+  `numbers` again. 13 killed. The four that restore the old code (own help counts, `Opened` back, Help on a check
+  offered again, the lineage ability ignored) are the before cases: each fails the new tests. After the validator's
+  FIX, a control and the help ended with no caster (the old fold-all end): killed by `HelpedAttackTest`, `HiddenTest`,
+  `MarksAmongOtherEffectsTest` and `NextAttackTest`. 14 of 14 killed.
+- Parity: no seed moves; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged. Companions never Help, so
+  only the player's Help changes, and no pinned run casts a lineage's save spell with a chosen ability its class lacks.
+- Full check (`check --rerun-tasks --continue`) on main 5a107418 with both commits: 11464 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5122, dnd-files 1115, dnd-view 312). `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass unchanged: no seed moves after the FIX either.
+- Owed: R9c as designed (A1 and D12, owner approval): `HelpCheck(ally, skill)` for the helper's proficient skills, a
+  saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
+  A1's check sentence as Help on a check's small print.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

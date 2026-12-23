@@ -40,6 +40,7 @@ classDiagram
         +spellAttackBonus: Int
         +spellModifier: Int
         +spellSaveDc: Int
+        +spellSaveDcFor(spell: Spell.Id) Int
         +spells: List#lt;Spell#gt;
         +untrainedArmor: Boolean
     }
@@ -370,7 +371,7 @@ classDiagram
     }
     class `Species` {
         +choices: List#lt;OriginChoice#gt;
-        +creatureType: Monster.CreatureType?
+        +creatureType: CreatureType
         +id: ContentId
         +size: Size?
         +speed: Int
