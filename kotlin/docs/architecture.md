@@ -1710,7 +1710,7 @@ headless -> application.port.input.play, application.port.output, application.us
             yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
-importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.yaml, importer.approve, importer.draft,
+importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,
                 importer.glossary, importer.json, importer.library, importer.model, importer.page, importer.picture,
                 importer.value, importer.yaml, installed, kernel.content, kernel.dice, kernel.plugin, yaml.check,
                 yaml.plugin
