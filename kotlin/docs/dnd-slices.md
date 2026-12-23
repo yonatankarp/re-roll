@@ -11930,6 +11930,127 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
   - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
   - `npm run test:books`: 580 passed, 0 failed.
 
+## #358 Vex counts only against the vexed creature
+
+Rules text: `sources/srd52/text/06-equipment.txt` (Vex): a hit that deals damage gives Advantage on the attacker's next
+attack roll against that creature, before the end of its next turn.
+
+- **Difference from print, fixed.** Vex used to give the attacker Advantage on its next attack against any creature
+  (`AdvantageOnItsNextAttack` on the attacker), which is stronger than printed. A Vex from a creature that went down
+  carried over to the next foe. D19 described the behaviour but never recorded it as a difference from print. The
+  same behaviour lived in the TypeScript engine, which the recorded runs and replays came from, so the Kotlin game now
+  differs from them on purpose.
+- **Rule.** `Modifier.Vexed` goes on the creature hit, from the attacker (`caster`), lasting until the end of the
+  attacker's next turn. `openingsFor(attacker)` counts a Vexed effect only for its caster, so `EdgeRule.Opened` gives
+  the Advantage (also in the judge's estimate), and that caster's next attack roll at that creature spends it, hit or
+  miss, through `openingsSpent`. Kept rolls and Heroic Inspiration rerolls are covered there too. Another attacker
+  gains nothing and spends nothing. The vexer attacking another creature gains nothing, and the Vex stays. A creature
+  takes no second Vex from the same attacker while that one is unused. Vexes from different attackers, or on
+  different creatures, are all kept, as printed. A target that dropped still takes it, as before. Steady Aim keeps
+  `AdvantageOnItsNextAttack`.
+- **Save (owner-approved through the coordinator).** Modifier tag `vexed`, with no fields. `every-dnd-kind.json`
+  gains one sample (additions only), and the first golden save is byte-identical. There is no reader for old untargeted
+  Vex records (no old saves).
+- **View (owner-approved).** `Vexed` has no mark, so it reads "affected by Vex" from its source. The Vex lines are
+  now told on the target ("Goblin Warrior 1 is affected by Vex.", "Vex ends on Goblin Warrior 1.").
+- **Tests.** `VexTargetTest` (3: an ally at the vexed goblin and the vexer at another goblin roll one d20 and spend
+  nothing; the vexer at the vexed goblin rolls two and spends it). `NextAttackTest` (Vex on the target, spent in the
+  openings' order). `MasteryHitTest` (marks the target; no second Vex from the same attacker; one from another
+  creature doesn't block it). `VexLastingTest` (on the goblin, running out on the fighter's turns).
+  `ThreatAttackerEdgeTest` (the judge counts only its own Vex). `EffectLinesTest`, `PartyTest`, `ShownFightTest`
+  (the fighter's roadside lines re-recorded) and `AskedBetweenFightsTest` (the heroic-miss run moved from `replay-2`,
+  which no longer misses, to `replay-1`).
+- **Replays re-pinned.** Each one first diverges where the player attacks a creature other than the one it last
+  vexed, and the old rule rolled that attack with Advantage:
+  - script replays: `FIGHTER_ROADSIDE_ON_NORMAL`, `_ON_STORY`, `FIGHTER_REARGUARD_ON_NORMAL`, `_ON_HARD`, and the four
+    `ROGUE_*`. For the rogue, Sneak Attack also no longer comes from that Advantage.
+  - policy replays: `FIGHTER_ROADSIDE_BY_POLICY_ON_NORMAL`, `_ON_HARD`, `FIGHTER_REARGUARD_BY_POLICY_ON_STORY`.
+  - `LoadedFightReplayTest` reads the same constants.
+- **Seeds.** SmartPlayParityTest Normal 124 to 123: `bot-151` lost. Its fighter vexed `rearguard:chief-1`, then on
+  its next turn shot `rearguard:goblin-warrior-1`, which the recorded run rolled with Advantage. Story and Hard are
+  unchanged. DndBlackBoxPartsTest passes unchanged.
+- **Mutation pass** (`<scratchpad>/s358/mut/`): 12 mutants and a control. The control survived and all 12 were
+  killed. They covered: Vex for any attacker, for none, or for all but its caster; Vex put on the attacker; the unused
+  check ignoring the caster or dropped; no damage needed; a shorter end; the old modifier; and the save tag read,
+  written, and shown as a mark.
+- **Validator's mutation pass:** 11 mutants, 8 killed. The 3 that survived are now killed by three new tests. Each
+  test failed with its mutant applied and passed once it was reverted:
+  - `dealt > 1` in Mastery.kt's Vex: `MasteryHitTest` "vex plays on a hit that dealt only 1 damage".
+  - An Opportunity Attack spending no openings (`if (opportunity) emptyList() else aimed.openingsSpent(...)` in
+    AttackRoll.kt): `NextAttackTest` "an opportunity attack at the goblin the fighter vexed has advantage and spends
+    the vex" (two d20s, and the Vex ends).
+  - The openings of the frame's `target` spent instead of `aimed`'s: `NextAttackTest` "an attack at a downed goblin
+    it vexed goes to another goblin and spends that one's opening, not the vex" (goblin-2's Help opening ends, and the
+    dropped goblin's Vex stays).
+
+## #278 S1: a stat block's spell attack plays
+
+The design is the #278 comment of 2026-12-22 (S1 only; S1b `projectiles` comes later). Rules text: a spell attack is an
+attack roll made as part of a spell (`08-rules-glossary.txt`, Spell Attack); a stat block casts it through its
+Spellcasting at its printed "+N to hit with spell attacks" (`11-monsters-and-animals.txt`, e.g. the adult silver
+dragon's Spellcasting and Multiattack, "Spellcasting to cast Ice Knife"). SRD 5.2.1 prints no "Melee or Ranged Spell
+Attack Roll" on any stat block (that 2014 wording is absent from `11-monsters-and-animals.txt`); a stat block's spell
+attack is a spell its Spellcasting casts, and the data marks it `attack.type: spell`. All 9 srd52 actions that now play
+are such casts (Acid Arrow, Guiding Bolt, Ice Knife, Ray of Sickness, each listed under its stat block's Spellcasting).
+Common practice: a spell cast through Spellcasting or a Multiattack swap is a cast like any other, so whatever stops
+casting stops it ([EN World](https://www.enworld.org/threads/monster-manual-2025-is-multiattack-order-prescriptive-now.712197/),
+[benholder.blog](https://benholder.blog/the-2024-monster-manuals-spellcasting-problem-a-simple-fix/)); an Opportunity
+Attack is one melee attack, and casting a spell in its place takes War Caster
+([arcaneeye](https://arcaneeye.com/mechanic-overview/opportunity-attack-5e/),
+[dndtoolkit](https://dndtoolkit.com/rules_clarification/opportunity-attacks-5e/)).
+
+- **Read** (`MonsterActionFile.ATTACK_ROLL`). `type: spell` with a printed `flatBonus` plays as a weapon attack does
+  (`AttackRoll.spell`, carried through `UnrangedAttack` and `ReadAttack` to `Monster.Action.spell`). One worked out from
+  `ability` stays told, as before. Its riders (`burst`, `missDamage`, `onHit` advantage, poisoned, lingering damage)
+  stay told and left off, weaker than printed; `projectiles`, bonus-action casts and legendary actions stay told.
+- **Played** (`SpellSlotsLeft.canAfford`, `castsAPrintedSpell`, `barredFrom`). A stat block's spell attack is not
+  offered, and not counted in its threat, while an effect bars the creature from spells (`Modifier.NoSpells`, as
+  Befuddlement's or Rage's), on both the `Action` and `ActionAndUse` branches. `Statistics.routineOf` drops a barred
+  spell step from a Multiattack routine and does not refill it. With no Multiattack sentence read, the fallback makes a
+  spell attack once, never `multiattack` times; a sentence that names it more is printed and kept. No Opportunity Attack
+  is made with a stat block's spell attack (`OpportunityAttacks`), and a Rampage naming one is not set off while barred
+  (`Rampaging`).
+- **Owner decisions 1 to 3 (still open, so the printed or weaker side is taken).** 1: `burst` does not block; it stays
+  told and left off (weaker). 2: "the silver dragons play as printed" is met as Ice Knife playing at its place (Rend at 0,
+  Ice Knife at 4, `MonsterSpellAttackReadTest`); their save and legendary actions stay told. 3: S1b is not in this
+  slice.
+- **Not changed.** No kernel, engine, save-record or view change. `KnownAction.Id.isSpell` stays false for a printed
+  action, so the view shows it as an attack, as the design says. A routine queued before an effect bars the monster
+  mid-turn keeps its spell step (nothing in play bars a monster mid-routine today).
+- **Unlocked, srd52 (9 actions on 9 stat blocks, each already playing in part):** adult and ancient black dragon
+  `Melf’s Acid Arrow`, bronze and gold dragon `Guiding Bolt`, silver dragon `Ice Knife`, `green-hag` `Ray of Sickness`.
+  The black dragons' Multiattack names "Acid Arrow", which the action's name doesn't match, so the swap step is skipped
+  (weaker; a books-session data note). MonstersTest's all/some counts stay 172/160.
+- **Tests.** `MonsterSpellAttackReadTest` (6: reads with bonus, range, damage and the flag; a weapon attack is none;
+  burst told; ability-only told; the srd52 list of 9; the silver dragons' places), `MonsterMultiattackReadTest` (a
+  routine naming a spell attack that plays), `MonsterSpellAttackTest` (12: offered, barred not offered, Ice Knife's
+  replacement routine, a barred routine drops the step unrefilled, the no-sentence fallback once, an unnamed spell
+  attack once, a hit dealing 1d10 Piercing and nothing else, no Opportunity Attack with a melee spell attack, a barred
+  monster's threat, a Rampage set off and not while barred). The tests that used a flat-bonus spell attack as the told
+  example now use an ability-only one; `ShippedRulebookTest` pins the green hag's Claw and Ray of Sickness at 0 and 2.
+- **Older spell attacks.** The books' 2014-style "Melee or Ranged Spell Attack" actions read as `type: spell` too. Some
+  are no cast (an attack the Multiattack makes, which common practice reads as no spell: it can't be countered;
+  [alphastream](https://alphastream.org/index.php/2022/02/18/how-wotc-already-found-the-future-of-spellcasting-monsters/),
+  [EN World](https://www.enworld.org/threads/apprentice-wizard-arcane-burst-power.702758/page-10)). Every `type: spell`
+  attack is gated as a cast (`shortcut:` on `castsAPrintedSpell`), which plays weaker than printed for those: barred
+  from spells, they are not made, and none makes an Opportunity Attack. A Multiattack that names one three times still
+  makes it three times, as printed.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1687 files) on the merge with main
+  8c116a8a: exit 0, 11945 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged:
+  no seed moves, as the shipped adventures field no stat block with a spell attack (`commoner`, `goblin-warrior`).
+  Mutation (`<scratchpad>/s278-impl/`): 26 mutants and a control; the control survived, 25 killed (by
+  `MonsterSpellAttackTest`, `MonsterSpellAttackReadTest`, `NoSpellsTest`, `MultiattackTurnTest`, the Opportunity Attack
+  tests, `RampageTest`, `MonsterActionsTest`, `MonsterMultiattackReadTest`, `ShippedRulebookTest`, `MonstersTest`); one
+  survivor is equivalent (an ability-only spell attack given a bonus anyway is still left out, as its told `ability`
+  fails `allPlayed`). `npm run test:books`: 580 passed, 0 failed.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 issues. Told lines 20395 to
+  20286: the 96 `attack.type: spell` lines are gone (14 srd52, 82 books), and 13 book stat blocks are no longer told
+  whole (23 to 10): monsters-of-the-multiverse `abjurer-wizard`, `alhoon`, `allip`, `apprentice-wizard`,
+  `conjurer-wizard`, `diviner-wizard`, `enchanter-wizard`, `evoker-wizard`, `illusionist-wizard`, `kraken-priest`,
+  `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
+  curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
+  with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

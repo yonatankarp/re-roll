@@ -604,6 +604,19 @@
                                             "lingers": {
                                                 "is": "untilCured"
                                             }
+                                        },
+                                        {
+                                            "source": "mastery:vex",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "vexed"
+                                                }
+                                            },
+                                            "lasts": "UntilCastersNextTurnEnds",
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
