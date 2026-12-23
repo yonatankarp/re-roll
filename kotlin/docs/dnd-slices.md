@@ -11924,7 +11924,11 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
   start lost on the path where the player's last die moves the rest on without asking. The test added for it
   (`RestGainTest`, the last Hit Die) kills it.
 - **Seeds.** No dice draw moves: the start is read, never rolled.
-CHECKS_PLACEHOLDER
+- **Checks** on the merge with main 4474d5f2 (origin/main ca89b519):
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 12020 tests, 0 failed, 8 skipped.
+  - `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged, and no seed moves.
+  - checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
 
 ## Tools
 
