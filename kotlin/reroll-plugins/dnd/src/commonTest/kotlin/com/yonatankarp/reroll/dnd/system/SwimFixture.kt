@@ -28,7 +28,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-// Fights in and by deep water: a strip of squares one deep, drawn as a row of codes, W deep water and . the shore; the
+// Fights in and by deep water: a strip of squares one deep, drawn as a row of codes, W deep water, ~ difficult terrain
+// and . the shore; the
 // SRD's hunter shark made up with its 5-foot walk and 40-foot Swim Speed and its Bite; and a human made up with a Swim
 // Speed equal to its Speed.
 
@@ -67,6 +68,15 @@ private val A_SWIMMING_HUMAN = Species(
 /** A level 1 fighter of the swimming human. */
 val A_SWIMMING_FIGHTER: CharacterBuild = buildOf(species = A_SWIMMING_HUMAN).built()
 
+/** A human made up with a Climb Speed and a Swim Speed each equal to its 30-foot Speed. */
+private val A_CLIMBING_SWIMMING_HUMAN = Species(
+    srdSpecies("climbing-swimming-human"), 30,
+    listOf(Feature(featureId("climber-and-swimmer"), "Climber and Swimmer", listOf(Passive.ClimbSpeed, Passive.SwimSpeed), null, emptyList())),
+)
+
+/** A level 1 fighter of the human that climbs and swims. */
+val A_CLIMBING_SWIMMING_FIGHTER: CharacterBuild = buildOf(species = A_CLIMBING_SWIMMING_HUMAN).built()
+
 /** The hunter shark, [exhausted] by so many levels, having dashed or not, under any other [effects]. */
 fun aHunterShark(exhausted: Int = 0, dashed: Boolean = false, effects: List<ActiveEffect> = emptyList()): Actor {
     val dash = if (dashed) listOf(tookThe(Tactic.Dash, by = SHARK)) else emptyList()
@@ -85,7 +95,8 @@ fun aSwimmingFighter(build: CharacterBuild? = null): Actor {
 /** A fight on the strip [codes] with [mover] on the square [at], having moved [moved] feet. */
 fun aStripFight(codes: String, mover: Actor, at: Int, moved: Int = 0): DndState {
     val deep = codes.withIndex().filter { it.value == 'W' }.map { Square(it.index, 0) }.toSet()
-    val terrain = Terrain(GridSize(codes.length, 1), Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), deep = deep)
+    val difficult = codes.withIndex().filter { it.value == '~' }.map { Square(it.index, 0) }.toSet()
+    val terrain = Terrain(GridSize(codes.length, 1), Walls(emptySet(), emptySet()), difficult, emptySet(), emptySet(), deep = deep)
     val combat = Combat(
         A_FIGHT, listOf(mover.id), 0, 1, placed(codes.length, 1, mover.id to Square(at, 0)), terrain,
         NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(),

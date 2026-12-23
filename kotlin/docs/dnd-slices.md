@@ -12048,9 +12048,14 @@ Speed and Speed (a creature with several speeds may switch mid-move, subtracting
   switching speeds each way), `SwimmingTest` (11: the hunter shark's 40 feet, its 5-foot walk ashore, Dash, Exhaustion,
   Slowed, Prone, feet left after swimming, a fighter without and with a Swim Speed, `Stride.half`),
   `GroundSamenessTest` (water in sameness and in copies), `MapRowsTest`, `BattlemapsTest`, `FeaturePassivesTest`,
-  `WaterSavedTest`, `GroundsTest`.
+  `WaterSavedTest`, `GroundsTest`, `WaterLeapsTest` (a jump over shallow water, `walksFrom` with and without
+  swimming), `ClimbingSwimmerTest` (a climber that swims, and a swimmer going after a foe by the water round a wall).
 - **Seeds.** No shipped adventure writes water, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
-- **Mutation pass:** see below.
+- **Mutation pass:** 34 planted defects and a control (the control survived) over `Terrain`, `Moving`, `StepToward`,
+  `Battlemap`, `MapRows`, `FightRecords`, `PassiveModifierFile` and `Grounds`. The first run killed 30. The four that
+  lived (a Long Jump not clearing shallow water, `walksFrom` never swimming, a climber's route not swimming,
+  `stepToward`'s estimate not swimming) got `WaterLeapsTest` and `ClimbingSwimmerTest`, and the second run killed all
+  of them: 34 of 34.
 
 ## Tools
 
