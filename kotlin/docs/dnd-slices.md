@@ -12073,7 +12073,7 @@ fill the grown book, and the prepared count follows the Prepared Spells column; 
   - `RecordedCuesTest` bot-6: Lys is a wizard companion, whose two more picks draw two more dice as the party is made,
     so the turns after Bram's are rolled otherwise; the cues compared stop before Tobin's turn (`TOBINS_TURN` 13, was
     `TOBINS_CAST` 15).
-  - Black box: `smart-hard-bot-0`'s party pin moves from none to step 13, where the case answers one level 2 spell
+  - Black box (both approved by the owner): `smart-hard-bot-0`'s party pin moves from none to step 13, where the case answers one level 2 spell
     and the book waits on its second; `DndTallyTest` plays `smart-story-bot-0` with the book's second spell
     (Chromatic Orb) answered after the case's, and the ending counts as recorded.
 
