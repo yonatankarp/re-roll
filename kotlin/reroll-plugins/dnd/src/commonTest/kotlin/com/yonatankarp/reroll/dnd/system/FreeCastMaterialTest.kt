@@ -28,7 +28,7 @@ import kotlin.test.assertEquals
 // a Hunter's Mark given components of 10 GP, all consumed, beside the goblins.
 
 private val PRICED_MARK = HUNTERS_MARK.let {
-    Spell(it.id, it.level, it.range, it.resolves, it.castingTime, it.concentration, it.seen, Spell.Material(Coins.of(1_000), Coins.of(1_000)))
+    Spell(it.id, it.level, it.range, it.resolves, it.castingTime, it.concentration, it.creatureTypes, it.seen, Spell.Material(Coins.of(1_000), Coins.of(1_000)))
 }
 
 /** The Favored Enemy ranger knowing the priced Hunter's Mark beside the goblins, the party holding [gold]. */
