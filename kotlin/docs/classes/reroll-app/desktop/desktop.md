@@ -10,6 +10,15 @@ classDiagram
         +open() Unit
         +pickZip() ByteArray?
     }
+    class `DndHead` {
+        <<data>>
+        +background: String?
+        +classes: String?
+        +experience: String?
+        +of(subtitle: String?)$ DndHead
+        +species: String?
+        +subclass: String?
+    }
     class `FormFields` {
         <<data>>
         +text: Map#lt;String, String#gt;
@@ -20,7 +29,7 @@ classDiagram
         +found() Boolean
     }
     class `PdfPrinter` {
-        +print(sheet: Sheet, adventure: String) Unit
+        +print(sheet: Sheet, place: String) Unit
     }
     class `PreferencesFile` {
         +read() Preferences
@@ -31,6 +40,10 @@ classDiagram
         +kept: Preferences
         +quit(exit: Function0#lt;Unit#gt;) Unit
         +resized(width: Int, height: Int) Unit
+    }
+    class `PrintedPage` {
+        +ink: List#lt;Ink#gt;
+        +picture: BufferedImage
     }
     class `RandomSeeds` {
         <<object>>
@@ -65,5 +78,6 @@ classDiagram
     `Viewer` <|.. `SystemViewer`
     `OfficialForm` --> `FormFields` : fields
     `OfficialForm` --> `Viewer` : viewer
+    `PdfPrinter` --> `PrintedPage` : pages
     `PdfPrinter` --> `Viewer` : viewer
 ```

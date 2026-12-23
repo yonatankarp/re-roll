@@ -109,7 +109,7 @@ classDiagram
         +invoke() Unit
     }
     class `PrintSheetService` {
-        +invoke(sheet: Sheet, adventure: String) Unit
+        +invoke(sheet: Sheet, place: String) Unit
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture

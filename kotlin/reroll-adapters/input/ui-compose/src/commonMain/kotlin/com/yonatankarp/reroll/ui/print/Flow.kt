@@ -59,8 +59,9 @@ internal fun flow(parts: List<Part>, height: Int, gap: Int): List<Placed> {
                 if (column == Column.Left && left > band && left >= balance) turn(index)
                 var row = 0
                 while (row < part.rows.size) {
-                    // A heading and its first row that do not fit go to the next column, unless it is empty and they never would.
-                    if (used() + part.heading + part.rows[row] > height && used() > band) {
+                    // A heading and its first row that do not fit go to the next column, unless it is a page's empty
+                    // column and they never would: a row is never cut by the page's end, below the band as anywhere.
+                    if (used() + part.heading + part.rows[row] > height && used() > 0) {
                         turn(index)
                         continue
                     }

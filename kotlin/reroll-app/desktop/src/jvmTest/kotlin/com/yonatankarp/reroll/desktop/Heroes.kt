@@ -4,17 +4,17 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
- * Ash, a fighter of the SRD, on a sheet as D&D shows one: hit points, armour class and the rest of the combat
+ * Ash, or a fighter [name]d otherwise, of the SRD, the note under their [hitPoints] as given, on a sheet as D&D shows one: hit points, armour class and the rest of the combat
  * figures, two abilities, two saving throws and two skills, one of each proficient, the passive Perception, four
  * attacks of which three hit, the gear and the features.
  */
-fun ashsSheet(): Sheet = Sheet(
-    ActorId.PLAYER, "Ash", "Human Fighter 2 · Soldier · Level 2, 300 XP", emptyList(), emptyList(),
+fun ashsSheet(name: String = "Ash", hitPoints: String = "of 20"): Sheet = Sheet(
+    ActorId.PLAYER, name, "Human Fighter 2 · Soldier · Level 2, 300 XP", emptyList(), emptyList(),
     listOf(
         Sheet.Section(
             "Combat", Sheet.Section.Layout.Boxes, null,
             listOf(
-                Sheet.Row("Hit Points", "14", note = "of 20"),
+                Sheet.Row("Hit Points", "14", note = hitPoints),
                 Sheet.Row("Armor Class", "16"),
                 Sheet.Row("Speed", "30", note = "feet"),
                 Sheet.Row("Initiative", "+2"),

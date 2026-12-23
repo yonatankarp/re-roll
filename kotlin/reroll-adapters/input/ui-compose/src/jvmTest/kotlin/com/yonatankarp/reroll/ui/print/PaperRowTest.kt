@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.print
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -88,6 +89,19 @@ class PaperRowTest {
         // When
         waitForIdle()
         val actual = looks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the print button reads out whose sheet it prints`() = inADesktopWindow {
+        // Given
+        setContent { PaperRow(Paper(), corin, PaperWay.PrintOrSave, WidthClass.Desktop, {}, {}, {}) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithContentDescription("Print or save Corin Vale's sheet as a PDF").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

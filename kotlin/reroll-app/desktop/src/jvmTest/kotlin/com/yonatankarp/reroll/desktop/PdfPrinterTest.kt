@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.desktop
 
+import com.yonatankarp.reroll.ui.print.Printout
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.common.PDRectangle
+import org.apache.pdfbox.text.PDFTextStripper
 import java.awt.image.BufferedImage
 import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
@@ -12,8 +14,8 @@ import kotlin.test.assertEquals
 // The player prints a sheet of the party on the desktop, and it is shown in the system's viewer as a PDF.
 class PdfPrinterTest {
     private val scratch: Path = createTempDirectory("printed-")
-    private val twoPages = { _: com.yonatankarp.reroll.application.port.input.shown.Sheet, _: String ->
-        List(2) { BufferedImage(PAGE_DOTS_WIDE, PAGE_DOTS_TALL, BufferedImage.TYPE_BYTE_GRAY) }
+    private val twoPages = { _: Printout, _: String ->
+        List(2) { PrintedPage(BufferedImage(PAGE_DOTS_WIDE, PAGE_DOTS_TALL, BufferedImage.TYPE_BYTE_GRAY), emptyList()) }
     }
 
     @Test
@@ -23,7 +25,7 @@ class PdfPrinterTest {
         val expected = listOf(PDRectangle.A4.width to PDRectangle.A4.height, PDRectangle.A4.width to PDRectangle.A4.height)
 
         // When
-        PdfPrinter(viewer, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road")
+        PdfPrinter(viewer, ::dndPrintout, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road")
         val actual = Loader.loadPDF(viewer.shown.single().toFile()).use { pdf -> pdf.pages.map { it.mediaBox.width to it.mediaBox.height } }
 
         // Then
@@ -34,10 +36,24 @@ class PdfPrinterTest {
     fun `the PDF is named for the sheet`() {
         // Given
         val viewer = Watched()
-        val expected = "Ash.pdf"
+        val expected = "Ash sheet.pdf"
 
         // When
-        PdfPrinter(viewer, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road")
+        PdfPrinter(viewer, ::dndPrintout, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road")
+        val actual = viewer.shown.single().name
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero named for a device windows keeps is printed under a name windows takes`() {
+        // Given
+        val viewer = Watched()
+        val expected = "Con sheet.pdf"
+
+        // When
+        PdfPrinter(viewer, ::dndPrintout, scratch, twoPages).print(ashsSheet(name = "Con"), "Ambush on the Old Road")
         val actual = viewer.shown.single().name
 
         // Then
@@ -72,13 +88,30 @@ class PdfPrinterTest {
     fun `two sheets of the same name are kept apart`() {
         // Given
         val viewer = Watched()
+        val expected = 2
 
         // When
-        repeat(2) { PdfPrinter(viewer, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road") }
+        repeat(2) { PdfPrinter(viewer, ::dndPrintout, scratch, twoPages).print(ashsSheet(), "Ambush on the Old Road") }
         val actual = viewer.shown.distinct().size
 
         // Then
-        assertEquals(2, actual)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the printed pdf carries the sheet's words to find copy and read aloud`() {
+        // Given
+        val viewer = Watched()
+        val where = "Ambush on the Old Road · Camp in the Pines"
+        val expected = listOf("Ash", "Fighter 2", "Armor Class", "Strength", "Scimitar", "1d6+2 slashing", "Athletics", where, "page 1 of 1")
+
+        // When
+        PdfPrinter(viewer, ::dndPrintout, scratch).print(ashsSheet(), where)
+        val words = Loader.loadPDF(viewer.shown.single().toFile()).use { PDFTextStripper().getText(it) }
+        val actual = expected.filter { it in words }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -87,7 +120,7 @@ class PdfPrinterTest {
         val expected = 2
 
         // When
-        val actual = printedPages(aLongSheet(), "Ambush on the Old Road", dotsPerInch = 72).size
+        val actual = printedPages(dndPrintout(aLongSheet()), "Ambush on the Old Road", dotsPerInch = 72).size
 
         // Then
         assertEquals(expected, actual)

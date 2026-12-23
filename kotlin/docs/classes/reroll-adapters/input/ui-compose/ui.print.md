@@ -6,6 +6,32 @@ The classes of `com.yonatankarp.reroll.ui.print`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `Block` {
+        <<sealed interface>>
+    }
+    class `Block.Section` {
+        <<data>>
+        +section: Sheet.Section
+    }
+    class `Block.Table` {
+        <<data>>
+        +columns: List#lt;Block.Table.Column#gt;
+        +lines: List#lt;List#lt;String#gt;#gt;
+        +title: String
+    }
+    class `Block.Table.Column` {
+        <<data>>
+        +head: String
+        +share: Float
+    }
+    class `Ink` {
+        <<data>>
+        +height: Float
+        +left: Float
+        +text: String
+        +top: Float
+        +width: Float
+    }
     class `Paper` {
         <<data>>
         +notice: Notice?
@@ -16,7 +42,7 @@ classDiagram
         +fill(sheet: Sheet) Unit
         +look() Unit
         +paper: StateFlow#lt;Paper#gt;
-        +print(sheet: Sheet) Unit
+        +print(sheet: Sheet, scene: String?) Unit
     }
     class `PaperWay` {
         <<enum>>
@@ -36,18 +62,6 @@ classDiagram
         <<data>>
         +heading: Int
         +rows: List#lt;Int#gt;
-    }
-    class `Pieces.Across` {
-        +heading(continued: Boolean) Placeable?
-        +part: Part.Across
-        +row(row: Int) Placeable?
-        +whole: Placeable
-    }
-    class `Pieces.Run` {
-        +heading(continued: Boolean) Placeable
-        +part: Part.Run
-        +row(row: Int) Placeable
-        +whole: Placeable?
     }
     class `Placed` {
         <<data>>
@@ -86,18 +100,47 @@ classDiagram
         +print: PrintSheet
         +way: PaperWay
     }
+    class `Printout` {
+        <<data>>
+        +abilities: List#lt;Sheet.Row#gt;
+        +aside: List#lt;Block#gt;
+        +beside: List#lt;Block#gt;
+        +boxes: List#lt;Sheet.Row#gt;
+        +fields: List#lt;Printout.Field#gt;
+        +name: String
+        +rest: List#lt;Block#gt;
+        +tallies: List#lt;Tally#gt;
+    }
+    class `Printout.Field` {
+        <<data>>
+        +label: String
+        +value: String
+    }
+    class `Tally` {
+        <<data>>
+        +counts: List#lt;Tally.Count#gt;
+        +label: String
+    }
+    class `Tally.Count` {
+        <<data>>
+        +label: String
+        +rings: Int
+    }
+    `Block` <|.. `Block.Section`
+    `Block` <|.. `Block.Table`
     `Part` <|.. `Part.Across`
     `Part` <|.. `Part.Run`
-    `Pieces` <|.. `Pieces.Across`
-    `Pieces` <|.. `Pieces.Run`
     `Placed.Piece` <|.. `Placed.Piece.Heading`
     `Placed.Piece` <|.. `Placed.Piece.Row`
     `Placed.Piece` <|.. `Placed.Piece.Whole`
+    `Block.Table` *-- `Block.Table.Column` : columns
     `PaperHolder` --> `Paper` : paper, shown
     `PaperHolder` --> `PrintCases` : cases
-    `Pieces.Across` --> `Part.Across` : part
-    `Pieces.Run` --> `Part.Run` : part
     `Placed` *-- `Placed.Column` : column
     `Placed` *-- `Placed.Piece` : piece
     `PrintCases` --> `PaperWay` : way
+    `Printout` *-- `Printout.Field` : fields
+    `Printout` --> `Block` : aside, beside, rest
+    `Printout` --> `Tally` : tallies
+    `Tally` *-- `Tally.Count` : counts
 ```

@@ -17,7 +17,7 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * Holds what the party's drawer shows of putting a sheet on paper ([paper]) through [cases], each page naming
- * [adventure]: the official sheet looked for each time the drawer opens ([look]), so one the player has put in their
+ * [adventure] and the scene the sheet was printed in: the official sheet looked for each time the drawer opens ([look]), so one the player has put in their
  * content folder since is offered and one taken away is not, and one that cannot be looked for is not offered; a sheet
  * printed ([print]) or the official sheet filled from it ([fill]), one at a time, and what went wrong told until the
  * next press. Each in [scope], on [worker], off the thread that draws. It is a ViewModel, kept by the run's navigation entry.
@@ -40,8 +40,9 @@ class PaperHolder(
         }
     }
 
-    /** Puts [sheet] on paper. */
-    fun print(sheet: Sheet) = onPaper(CANT_PRINT) { cases.print(sheet, adventure) }
+    /** Puts [sheet] on paper, printed in the [scene] titled so, where the story stands in one with a title. */
+    fun print(sheet: Sheet, scene: String?) =
+        onPaper(CANT_PRINT) { cases.print(sheet, listOfNotNull(adventure, scene).joinToString(" · ")) }
 
     /** Fills the official sheet from [sheet]. */
     fun fill(sheet: Sheet) = onPaper(CANT_FILL) { cases.fill(sheet) }

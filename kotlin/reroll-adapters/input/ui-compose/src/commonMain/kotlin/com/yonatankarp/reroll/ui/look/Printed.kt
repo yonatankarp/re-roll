@@ -50,7 +50,13 @@ class Printed(faces: Faces) {
         val BOX_RULE = 1.5.dp
         val HAIRLINE = 0.5.dp
 
-        /** A mark's dot. */
+        /** A mark's dot, and a ring to fill in by hand. */
         val DOT = 7.dp
+
+        /** The printed column of abilities. */
+        val ABILITY_COLUMN = 80.dp
+
+        /** The room a box keeps for its figure where it has none, to be written in by hand. */
+        val FIGURE = 22.dp
     }
 }

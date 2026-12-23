@@ -16,6 +16,6 @@ classDiagram
     }
     class `PrintSheet` {
         <<interface>>
-        +invoke(sheet: Sheet, adventure: String)* Unit
+        +invoke(sheet: Sheet, place: String)* Unit
     }
 ```

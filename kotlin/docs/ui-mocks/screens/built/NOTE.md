@@ -17,4 +17,5 @@ heroes, with no book text.
 - `print-page-1.png`, `print-page-2.png`: Corin Vale's sheet as printed, two pixels to a point on A4, white paper and
   black ink (C3a); a section split across columns goes on under ", continued".
 - `print-sample.pdf`, `print-sample-page.png`: the PDF the desktop writes for Ash, an SRD fighter of the tests, and its
-  page drawn at 110 dpi, as the player's viewer shows it before they print or save it.
+  page drawn at 110 dpi, as the player's viewer shows it before they print or save it. The page follows
+  `u-print-page`'s layout; its words are also laid invisibly over the picture, so the PDF can be searched and read aloud.

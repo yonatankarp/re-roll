@@ -235,9 +235,11 @@ classDiagram
         +spoken: Boolean
     }
     class `Printed` {
+        +ABILITY_COLUMN: Dp$
         +BOX_RULE: Dp$
         +CORNER: Dp$
         +DOT: Dp$
+        +FIGURE: Dp$
         +GUTTER: Dp$
         +HAIRLINE: Dp$
         +INK: Color$

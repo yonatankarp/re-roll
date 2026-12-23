@@ -18,6 +18,10 @@ import kotlin.test.assertTrue
 
 // A sheet of the party put on paper from the party's drawer, and the official sheet looked for and filled.
 class PaperHolderTest {
+    private companion object {
+        const val THE_CAMP = "Camp in the Pines"
+    }
+
     private val table = TestScope()
     private val worker = StandardTestDispatcher(table.testScheduler)
     private val corin = THE_PARTY_AT_CAMP.first()
@@ -91,7 +95,23 @@ class PaperHolderTest {
         val expected = listOf(corin.title to THE_AMBUSH)
 
         // When
-        holder.print(corin)
+        holder.print(corin, null)
+        table.advanceUntilIdle()
+        val actual = press.printed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sheet printed in a scene names the scene after the adventure`() {
+        // Given
+        val press = Pressroom()
+        val holder = aHolder(print = press)
+        val expected = listOf(corin.title to "$THE_AMBUSH · $THE_CAMP")
+
+        // When
+        holder.print(corin, THE_CAMP)
         table.advanceUntilIdle()
         val actual = press.printed
 
@@ -122,7 +142,7 @@ class PaperHolderTest {
         val expected = Notice(CANT_PRINT, listOf("no viewer opens PDF files"))
 
         // When
-        holder.print(corin)
+        holder.print(corin, null)
         table.advanceUntilIdle()
         val actual = holder.paper.value.notice
 
@@ -149,8 +169,10 @@ class PaperHolderTest {
     fun `what went wrong is put away by the next press that works`() {
         // Given
         val holder = aHolder(print = Pressroom(fails = "no viewer opens PDF files"))
-        holder.print(corin)
+        holder.print(corin, null)
         table.advanceUntilIdle()
+
+        val expected: Notice? = null
 
         // When
         holder.fill(corin)
@@ -158,7 +180,26 @@ class PaperHolderTest {
         val actual = holder.paper.value.notice
 
         // Then
-        assertEquals(null, actual)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what went wrong is put away as soon as the next press starts`() {
+        // Given
+        val slow = HeldWorker(free = true)
+        val holder = aHolder(print = Pressroom(fails = "no viewer opens PDF files"), on = slow)
+        holder.print(corin, null)
+        table.advanceUntilIdle()
+        slow.hold()
+        val expected: Notice? = null
+
+        // When
+        holder.fill(corin)
+        table.advanceUntilIdle()
+        val actual = holder.paper.value.notice
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -170,9 +211,9 @@ class PaperHolderTest {
         val expected = 1
 
         // When
-        holder.print(corin)
+        holder.print(corin, null)
         table.advanceUntilIdle()
-        holder.print(corin)
+        holder.print(corin, null)
         table.advanceUntilIdle()
         slow.letGo()
         table.advanceUntilIdle()
@@ -189,7 +230,7 @@ class PaperHolderTest {
         val holder = aHolder(on = slow)
 
         // When
-        holder.print(corin)
+        holder.print(corin, null)
         table.advanceUntilIdle()
         val actual = holder.paper.value.working
 

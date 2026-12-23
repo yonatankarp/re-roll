@@ -101,7 +101,7 @@ fun PlayRoute(
     val paper = printing?.let { cases ->
         val papers = viewModel { PaperHolder(cases, adventure.title, scope(), worker) }
         val shown by papers.paper.collectAsState()
-        val row: @Composable (Sheet) -> Unit = { sheet -> PaperRow(shown, sheet, cases.way, width, papers::look, papers::print, papers::fill) }
+        val row: @Composable (Sheet) -> Unit = { sheet -> PaperRow(shown, sheet, cases.way, width, papers::look, { printed -> papers.print(printed, screen.page?.title) }, papers::fill) }
         row
     } ?: {}
     Play(screen, width, holder, onMenu, leave, paper)

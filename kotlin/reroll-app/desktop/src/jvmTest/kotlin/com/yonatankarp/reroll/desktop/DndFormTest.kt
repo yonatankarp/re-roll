@@ -8,12 +8,12 @@ class DndFormTest {
     private val filled = dndFormFields(ashsSheet())
 
     @Test
-    fun `the hero's name and species and classes head the form`() {
+    fun `the hero's name heads both pages and the line under it fills class species background and experience`() {
         // Given
-        val expected = listOf("Ash", "Human Fighter 2")
+        val expected = listOf("Ash", "Ash", "Fighter 2", "Human", "Soldier", "300")
 
         // When
-        val actual = listOf("CharacterName", "ClassLevel").map { filled.text[it] }
+        val actual = listOf("CharacterName", "CharacterName 2", "ClassLevel", "Race ", "Background", "XP").map { filled.text[it] }
 
         // Then
         assertEquals(expected, actual)
@@ -113,6 +113,23 @@ class DndFormTest {
 
         // When
         val actual = filled.text.keys.filter { it.startsWith("Spell") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sheet as d&d shows it fills every part of the form the sheet holds`() {
+        // Given
+        val expected = setOf(
+            "CharacterName", "ClassLevel", "Race ", "Background", "XP", "HPCurrent", "HPMax", "AC", "Initiative", "Speed",
+            "ProfBonus", "HDTotal", "STR", "STRmod", "CHA", "CHamod", "ST Strength", "Acrobatics", "Survival", "Passive",
+            "Wpn Name", "Wpn1 AtkBonus", "Wpn1 Damage", "Equipment", "Features and Traits", "SpellcastingAbility 2",
+            "SpellSaveDC  2", "SpellAtkBonus 2",
+        )
+
+        // When
+        val actual = dndFormFields(aReadyWizardsSheet()).text.keys.intersect(expected)
 
         // Then
         assertEquals(expected, actual)

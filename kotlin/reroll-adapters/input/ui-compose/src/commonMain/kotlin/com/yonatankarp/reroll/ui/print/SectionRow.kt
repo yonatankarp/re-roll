@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,16 +35,16 @@ internal fun SectionRow(row: Sheet.Row, layout: Sheet.Section.Layout, look: Prin
             when (layout) {
                 Sheet.Section.Layout.Marks -> {
                     Dot(row.marked)
-                    Text(row.value, Modifier.widthIn(min = Printed.GUTTER), style = look.number, textAlign = TextAlign.End)
-                    Text(row.label, Modifier.weight(1f), style = look.text)
-                    row.note?.let { Text(it, style = look.small) }
+                    PrintedText(row.value, look.number, Modifier.widthIn(min = Printed.GUTTER), TextAlign.End)
+                    PrintedText(row.label, look.text, Modifier.weight(1f))
+                    row.note?.let { PrintedText(it, look.small) }
                 }
                 Sheet.Section.Layout.List, Sheet.Section.Layout.Boxes, Sheet.Section.Layout.Shields -> {
                     Column(Modifier.weight(1f)) {
-                        Text(row.label, style = look.text)
-                        row.note?.let { Text(it, style = look.small) }
+                        PrintedText(row.label, look.text)
+                        row.note?.let { PrintedText(it, look.small) }
                     }
-                    if (row.value.isNotEmpty()) Text(row.value, style = look.text, textAlign = TextAlign.End)
+                    if (row.value.isNotEmpty()) PrintedText(row.value, look.text, textAlign = TextAlign.End)
                 }
             }
         }

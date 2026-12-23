@@ -9,8 +9,9 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 const val DND_FORM = "assets/sheets/dnd_5e_charactersheet_formfillable.pdf"
 
 /**
- * D&D's form filled from a hero's [sheet], read by the sections and rows D&D's sheet shows: the hero's name and the
- * first part of the line under it, their species and classes; the combat figures; each ability's score and modifier;
+ * D&D's form filled from a hero's [sheet], read by the sections and rows D&D's sheet shows: the hero's name, on both
+ * pages, and what the line under it says ([DndHead]), their classes with the subclass, species, background and
+ * experience; the combat figures; each ability's score and modifier;
  * each saving throw and skill, ticked where proficient; the passive Perception; the first three attacks in the
  * weapon rows and the rest, with the cantrips that hit, in the box below them; the equipment, and the features; and
  * the spellcasting ability, save DC and attack. What the form asks that the sheet does not show is left blank.
@@ -21,7 +22,12 @@ fun dndFormFields(sheet: Sheet): FormFields {
     val text = mutableMapOf<String, String>()
     val ticked = mutableSetOf<String>()
     text["CharacterName"] = sheet.title
-    sheet.subtitle?.substringBefore(" · ")?.let { text["ClassLevel"] = it }
+    text["CharacterName 2"] = sheet.title
+    val head = DndHead.of(sheet.subtitle)
+    listOfNotNull(head.classes, head.subclass).joinToString(", ").takeIf { it.isNotEmpty() }?.let { text["ClassLevel"] = it }
+    head.species?.let { text["Race "] = it }
+    head.background?.let { text["Background"] = it }
+    head.experience?.let { text["XP"] = it }
     row(COMBAT, "Hit Points")?.let { hp ->
         text["HPCurrent"] = hp.value
         hp.note?.removePrefix("of ")?.let { text["HPMax"] = it }

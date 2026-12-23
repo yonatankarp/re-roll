@@ -67,7 +67,7 @@ classDiagram
     }
     class `Printer` {
         <<interface>>
-        +print(sheet: Sheet, adventure: String)* Unit
+        +print(sheet: Sheet, place: String)* Unit
     }
     class `ReleaseSource` {
         <<interface>>

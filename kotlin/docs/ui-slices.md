@@ -4275,15 +4275,27 @@ official form-fillable sheet where the player keeps it. Built on `claude/cloud-u
 - **The UI** (`ui.print`): `PaperRow`, the buttons under the sheet's title in `SheetDrawer` (a slot the game screen
   fills, so the drawer names no printing), side by side on a desktop and full width on a phone, a failure told under
   them with its details (`Notice`); `PaperHolder`, the row's state (`Paper`), which looks for the official form each
-  time the drawer opens and ignores a press while a sheet is going to paper. `PrintedSheet` is the printed page as a
-  common composable, an A4 page with one dp a point: the name, subtitle and tags as a head, the box and shield sections
-  across the page, six boxes to a line of equal height, and the list and mark sections flowed into two columns by
-  `flow`, a section split between rows going on under its heading with ", continued", the columns balanced on the last
-  page, the adventure and "Re-roll · page N of M" at the foot. Its type is the book's Solbera faces in black
+  time the drawer opens, ignores a press while a sheet is going to paper, puts away the last failure as a press starts,
+  and names where the sheet was printed from, the adventure and the scene ("Ambush on the Old Road · Camp in the
+  Pines"). `PrintedSheet` is the printed page as a common composable, an A4 page with one dp a point, laid out from a
+  `Printout`, the sheet as a rule system's printed sheet arranges it, after the mock `u-print-page`: the name and the
+  head's fields, each a label over its value on a hairline; a band of the abilities down a narrow column, the boxes
+  three to a line beside them, the `Tally` (death saves) under them, then the blocks beside (saving throws, the attack
+  table) and the blocks aside in a third column (skills); then the rest flowed into two columns by `flow`, a section or
+  table split only between rows and going on under its heading with ", continued" (no row is ever cut by a page's end,
+  below the band as anywhere), the columns balanced on the last page, the place printed from and "Re-roll · page N of
+  M" at the foot. Each line of words is told where it lands (`Ink`, through `PrintedText`), for the PDF's text layer. Its type is the book's Solbera faces in black
   (`look`'s `Printed`). No key is named: there is no print shortcut (none in the mocks; Ctrl+P is a later choice).
-- **The desktop** (`reroll-app/desktop`): `PdfPrinter` renders each page of `PrintedSheet` off screen
-  (`ImageComposeScene`) at 300 dpi in grey and writes them as an A4 PDF, titled with the hero's name, in a new temporary
-  folder, then opens it in the system's viewer (`open`, `explorer`, `xdg-open`), where the player prints or saves it.
+- **The desktop** (`reroll-app/desktop`): `dndPrintout` lays D&D's sheet out as a `Printout` by its sections' titles and
+  rows' labels (the abilities by their full names; Armor Class, Initiative, Speed, the current, maximum and temporary
+  hit points read from the Hit Points row and its note, Hit Dice, Proficiency and Passive Perception as boxes; the
+  attacks whose summary starts with a bonus as a table; the features by name), in the composition root, beside
+  `dndFormFields`, so the UI names no rule system. `PdfPrinter` renders each page of `PrintedSheet` off screen
+  (`ImageComposeScene`) at 300 dpi in grey and writes them as an A4 PDF, each page's picture with its words laid over it
+  invisibly (owner decision **P1**, "Add a hidden text layer": Helvetica in rendering mode neither, each line on its
+  baseline and stretched to its drawn width), so the PDF can be searched, copied from and read aloud; titled with the
+  hero's name, in a new temporary folder under the name "<hero> sheet.pdf" (never a bare device name Windows keeps, for
+  a hero named Con or Nul), then opens it in the system's viewer (`open`, `explorer`, `xdg-open`), where the player prints or saves it.
   `OfficialForm` opens a copy of the player's form, fills its fields and opens the copy; the player's own file is never
   written. `dndFormFields` maps D&D's sheet onto the form's field names by its sections' titles and rows' labels; it
   lives in the composition root, which already knows the game is D&D, so the UI names no rule system.
@@ -4291,11 +4303,24 @@ official form-fillable sheet where the player keeps it. Built on `claude/cloud-u
   with no native code; it both writes a PDF and fills an AcroForm, so one library serves both buttons; it is
   maintained by the Apache Software Foundation and a port to Android exists (`pdfbox-android`) for the phones. Skia
   (skiko) has no PDF backend on the desktop, and the book's fonts are CFF, so the page is drawn by Compose and embedded
-  as pictures, which keeps the look exactly; the text of a printed sheet is therefore not selectable.
+  as pictures, which keeps the look exactly, with the hidden text layer above for search and screen readers. PDFBox's
+  jars carry third-party data of their own (Adobe's font metrics, glyph lists and CMaps, a CC0 colour profile,
+  Liberation Sans, Unicode's data files), listed under "Bundled inside pdfbox" in `THIRD_PARTY_LIBRARIES.md`.
+- **The official form's head**: `DndHead` reads the subtitle ("Human Wizard 2 · Evoker · Sage · Level 2, 300 XP")
+  into species, classes, subclass, background and experience; the form's ClassLevel takes the classes and subclass,
+  its species field (named "Race ") the species, and Background and XP their own.
+- **Recorded differences from the mock `u-print-page`**, each because `Sheet` does not carry it and adding it would
+  change `SystemView`: the death saves' rings are blank (the sheet holds no count of successes and failures); the
+  attack table has no Notes column (a row holds the bonus and damage only, no properties or range); the coins are not
+  five boxes (the sheet has only the gold, which stays a row of the equipment); the Hit Dice box notes "of 2", not
+  "2 left"; the mock shows no Experience field, which the printout adds since the sheet has it; actions that are not
+  attacks (a potion drunk, Second Wind) are listed under "Other actions" after the equipment, and the spellcasting,
+  cantrips, spells and companions' help follow in the sheet's order, which the mock (a fighter) does not show.
 - **Owed, needing the owner's approval** (left out, since they change `SystemView` or `Session`): the official form's
-  fields that `Sheet` does not carry as rows (background, species, alignment and XP apart from the subtitle, coins by
-  kind, spells by level with prepared boxes, death saves, inspiration, personality) want a `SystemView` member that
-  gives a system's form fields, after which `dndFormFields` moves into `DndView`. The phones' `Printer` and
+  fields that `Sheet` does not carry as rows (alignment, coins by kind, spells by level with prepared boxes, death
+  saves, inspiration, personality) want a `SystemView` member that
+  gives a system's form fields, after which `dndFormFields` moves into `DndView`; the same member, or one that gives a
+  system's printout, would close the differences from the mock above and move `dndPrintout` there too. The phones' `Printer` and
   `OfficialSheet` adapters wait for the port (4.4).
 - **Pictures**: `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`,
   `print-failed-desktop`, and the printed pages `print-page-1` and `print-page-2` (Corin Vale at camp), copied with a

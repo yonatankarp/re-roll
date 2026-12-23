@@ -119,7 +119,7 @@ fun Desktop(
             },
             printing = remember(books, viewer) {
                 val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)
-                PrintCases(PrintSheetService(PdfPrinter(viewer)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)
+                PrintCases(PrintSheetService(PdfPrinter(viewer, ::dndPrintout)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)
             },
             backTakesSteps = false,
         )

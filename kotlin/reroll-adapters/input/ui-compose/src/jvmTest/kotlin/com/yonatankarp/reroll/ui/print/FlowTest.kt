@@ -79,6 +79,19 @@ class FlowTest {
     }
 
     @Test
+    fun `a row that does not fit below a tall band starts the next page rather than run off this one`() {
+        // Given
+        val parts = listOf(Part.Across(80), Part.Run(10, listOf(15)))
+        val expected = listOf(Placed(1, Column.Left, 0, Piece.Heading(1, false)), Placed(1, Column.Left, 10, Piece.Row(1, 0)))
+
+        // When
+        val actual = flow(parts, tall, gap).drop(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heading is never left at a column's foot without its first row`() {
         // Given
         val parts = listOf(Part.Run(10, List(5) { 15 }), Part.Run(10, listOf(15)))

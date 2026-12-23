@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.yonatankarp.reroll.ui.look.Printed
@@ -15,7 +14,7 @@ import com.yonatankarp.reroll.ui.look.Printed
 @Composable
 internal fun SectionHeading(title: String, look: Printed) {
     Column(Modifier.fillMaxWidth()) {
-        Text(title, style = look.heading)
+        PrintedText(title, look.heading)
         Box(Modifier.padding(top = Printed.NEAR / 2).fillMaxWidth().height(Printed.HAIRLINE * 2).background(Printed.INK))
     }
 }

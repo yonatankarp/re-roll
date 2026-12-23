@@ -4,9 +4,10 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
-import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.look.Printed
+import com.yonatankarp.reroll.ui.print.Ink
 import com.yonatankarp.reroll.ui.print.PrintedSheet
+import com.yonatankarp.reroll.ui.print.Printout
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.awaitPendingResourceStateLoads
@@ -14,25 +15,38 @@ import java.awt.image.BufferedImage
 import kotlin.math.roundToInt
 
 /**
- * [sheet]'s printed pages, each naming [adventure], drawn at [dotsPerInch] in shades of grey, the page's ink being
- * black and its paper white; as many as the sheet fills.
+ * [printout]'s printed pages, each naming the [place] it was printed from, drawn at [dotsPerInch] in shades of grey,
+ * the page's ink being black and its paper white, each with its lines of words where they lie, in points; as many as
+ * the printout fills.
  */
 @OptIn(ExperimentalResourceApi::class)
-fun printedPages(sheet: Sheet, adventure: String, dotsPerInch: Int = PRINTER_DOTS): List<BufferedImage> {
+fun printedPages(printout: Printout, place: String, dotsPerInch: Int = PRINTER_DOTS): List<PrintedPage> {
     val density = Density(dotsPerInch / POINTS_AN_INCH)
     val wide = (Printed.PAGE_WIDTH.value * density.density).roundToInt()
     val tall = (Printed.PAGE_HEIGHT.value * density.density).roundToInt()
+    // The book's faces are read as a page is first drawn: a first page drawn and put away has them read for the rest.
+    ImageComposeScene(wide, tall, density) { PrintedSheet(printout, place, 0) }.let { warming ->
+        try {
+            warming.render()
+            runBlocking { awaitPendingResourceStateLoads() }
+        } finally {
+            warming.close()
+        }
+    }
     var pages = 1
-    val drawn = mutableListOf<BufferedImage>()
+    val drawn = mutableListOf<PrintedPage>()
     while (drawn.size < pages) {
         val page = drawn.size
-        val scene = ImageComposeScene(wide, tall, density) { PrintedSheet(sheet, adventure, page) { pages = it } }
+        // A line is told again whenever the page is laid out anew; it is kept once.
+        val ink = LinkedHashSet<Ink>()
+        val scene = ImageComposeScene(wide, tall, density) {
+            PrintedSheet(printout, place, page, onPages = { pages = it }, onInk = { ink += it })
+        }
         try {
-            // The book's faces are read as the page is first drawn; it is drawn again once they are.
             scene.render()
-            runBlocking { awaitPendingResourceStateLoads() }
-            scene.render()
-            drawn += greyOf(scene.render().toComposeImageBitmap().toAwtImage())
+            val picture = greyOf(scene.render().toComposeImageBitmap().toAwtImage())
+            val scale = density.density
+            drawn += PrintedPage(picture, ink.map { Ink(it.text, it.left / scale, it.top / scale, it.width / scale, it.height / scale) })
         } finally {
             scene.close()
         }

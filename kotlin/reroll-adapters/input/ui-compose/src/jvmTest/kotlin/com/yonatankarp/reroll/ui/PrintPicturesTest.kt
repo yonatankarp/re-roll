@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aPrintedPage
+import com.yonatankarp.reroll.ui.fixtures.corinsPrintout
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -120,7 +121,7 @@ class PrintPicturesTest {
         val expected = "print-page-1"
 
         // When
-        setContent { aPrintedPage(corin, page = 0) }
+        setContent { aPrintedPage(corinsPrintout(), page = 0) }
         val actual = window()
 
         // Then
@@ -133,7 +134,7 @@ class PrintPicturesTest {
         val expected = "print-page-2"
 
         // When
-        setContent { aPrintedPage(corin, page = 1) }
+        setContent { aPrintedPage(corinsPrintout(), page = 1) }
         val actual = window()
 
         // Then
