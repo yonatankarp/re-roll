@@ -10841,15 +10841,16 @@ components (a weapon the caster is proficient with, worth 1+ CP).
   symbol at 499 CP, amulet dropped from bless, the pregen's symbol dropped, bless at 50 GP). 24 killed at once; three
   survived (an unpriced named item counted at the worth, a spell with no material paying 1 CP, the first named item used
   up instead of the one carried) and are killed by the three tests added for them (rerun with a control).
-- Parity: `SmartPlayParityTest` loses seed 186 on normal (125 to 124); story and hard don't move; 26, 130 and 147
-  (and 7, 184) don't come back. Traced against main before #343 (96ff3500) with a scratch copy of the test printing
-  each run's lines: on 26, 130 and 147 the cleric pregen casts Bless on its first turn again, at the same targets
-  and dice as recorded. What still differs is the pregen's gear itself: the treasure decision's id counts what the
-  hero carries (`dnd5.5e:found:$carried`, 7 now 8), and the merchant's sell list holds the Holy Symbol, so the bot's
-  draws there change (130). On 26 and 147 that id is the only line that differs. 186 (the cleric pregen on normal)
-  loses the same way: its `found` ids are one higher and its shop lists one more item. 7 is a ready cleric, who
-  carries no Holy Symbol (below), and 184 stays gained on hard. The recorded runs' cleric carried none, so no cleric
-  run that finds treasure can match them while the pregen carries the symbol the SRD's Cleric and Acolyte list.
+- Parity: `SmartPlayParityTest` loses seed 186 on normal (125 to 124); story and hard don't move; 26 and 147 (and 7,
+  184) don't come back. Traced against main before #343 (96ff3500) with a scratch copy of the test printing each
+  run's lines: on 26, 147 and 186 the cleric pregen casts Bless on its first turn again, at the same targets and dice
+  as recorded, and only the treasure decision's ids move, by one, as the hero carries the symbol
+  (`dnd5.5e:found:$carried`, 7 now 8); on 186 the merchant's sell lists after them hold the Holy Symbol too. On 26
+  and 147 that id is the only line that differs. The recorded runs' cleric carried none, so no cleric run that finds
+  treasure can match them while the pregen carries the symbol the SRD's Cleric and Acolyte list. 130 is not this
+  slice's: it was already missing from all three pins on main at 96ff3500, before #343, lost to an earlier change (the
+  validator rebuilt this branch without the component, the symbol or the price, and 130 still did not play as
+  recorded). 7 is a ready cleric, who carries no Holy Symbol (below), and 184 stays gained on hard.
   `DndBlackBoxPartsTest` unchanged.
 - Fixtures and pins: the plugin test fixtures follow srd52, as #343 made them: `SRD_CLERIC` carries
   `holy-symbol`, `SrdItems.catalogue` prices it at 5 GP, and the fixture `BLESS` names the four symbols. So Bless is
@@ -10859,7 +10860,8 @@ components (a weapon the caster is proficient with, worth 1+ CP).
   `EveryEvent.kt` writes the cleric's `CharacterChosen` with the four items the goldens hold
   (`CLERIC_GEAR_AS_SAVED`). `RecordedMomentsTest`'s ways-in view shows the cleric pregen's gear with ", Holy Symbol"
   after it; the test adds it to the recorded line (`withTheClericsHolySymbol`), the recorded run's cleric having
-  carried none.
+  carried none. The relabel is test-only and follows the gear, as the RecordedHeroBuiltTest changes of R4 and #360
+  did; approved by the coordinator on validation.
 - Screenshots (scratch harness, not committed, made-up text): `coord/shots/343/inventory-{before,after}-{desktop,phone}.png`,
   a cleric's Equipment section before and after the Holy Symbol row (gear icon, no value, its weight in Carrying). No
   dnd-view or ui-compose code changes.
