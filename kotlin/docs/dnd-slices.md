@@ -11893,6 +11893,34 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #363 L1: Lightly Obscured hampers a Search
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (Obscured Areas: a Lightly Obscured area, Dim Light among
+them, gives Disadvantage on Wisdom (Perception) checks that rely on sight; a Heavily Obscured one, Darkness among them,
+Blinds a creature trying to see there; Light: Dim Light creates a Lightly Obscured area) and `08-rules-glossary.txt`
+(Darkvision: Dim Light as Bright, Darkness as Dim; Blindsight: sees without relying on sight; Truesight: sees in
+Darkness; Hide: the Stealth total is the DC to find the hider with Perception; Blinded: fails a check that needs sight).
+
+- **Before.** `searched` rolled Perception with no Lightly Obscured Disadvantage, so either side's searcher found a
+  foe hidden in Dim Light, or in Darkness seen only by Darkvision, more easily than printed.
+- **Rule.** `Senses.seenAs(feet, light): Light?`: the light a viewer sees a square in: Bright within Blindsight,
+  Darkness as Bright within Truesight (Dim stays Dim, Truesight not mentioning it), a step brighter within Darkvision,
+  else as it is, or null for Darkness it doesn't see. `sees` is now `seenAs != null`, unchanged. A Search
+  (`Searching.kt`, both sides, so a monster's too) has Disadvantage when any hidden foe it looks for stands where the
+  searcher sees less than Bright Light; `rollCheck` and `checkedInAFight` take it as `obscured`. No save, view or prompt
+  change. Nowhere else rolls Perception against a hidden creature (a dungeon feature's Perception is not).
+- **Shortcuts (weaker, never stronger).** A foe on a square the searcher doesn't see is searched for with
+  Disadvantage, as in Dim Light, not the Blinded auto-fail of a check that needs sight, since a Search may go by hearing;
+  upgrade when checks tell sight from hearing. One roll covers every hidden foe, so a Dim or unseen foe hampers the
+  search for Bright-square foes too; upgrade when per-foe search rolls land.
+- **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
+  Darkvision unhampered; Dim beyond Darkvision; an unseen square; Bright with Dim, and Bright with unseen, hampering
+  the one roll; two Bright foes unhampered; a goblin warrior's search hampered beyond and unhampered within its
+  Darkvision; Blindsight within and beyond its 10 feet; Truesight in Darkness and in Dim), `SensesTest` (`seenAs`).
+- **Mutation pass.** 15 defects plus a control (clean): all 15 killed, by `SearchInTheDimTest`, `SensesTest` and
+  `HideInTheDarkTest` (each of `seenAs`'s branches, Darkvision's range, `any` for `all`, the unseen case either way, the
+  feet, the searcher's square for the foe's, and `obscured` dropped at each of the three places it passes).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

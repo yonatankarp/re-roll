@@ -30,8 +30,8 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
  * the check's ability, as Rage does Strength's, or a feature does with its skill, or it is proficient with both the
  * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when it stands in the light that harms it, when an effect
  * gives its checks of the check's ability Disadvantage, as Hex does, when
- * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
- * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
+ * it makes a Strength or Dexterity check in armour it isn't trained with, when it makes a Stealth check in armour
+ * that hampers stealth, and when the caller finds it [obscured], as a Search into Dim Light. A failed check may then be rescued by a feature, as Tactical Mind.
  */
 internal fun Actor.rollCheck(
     check: DndCheck.Rolled,
@@ -40,6 +40,7 @@ internal fun Actor.rollCheck(
     dice: Dice,
     tool: ContentId? = null,
     made: DndEvent.RollReported.Against.Check.Made = tool?.let { check.madeWith(it) } ?: check.made,
+    obscured: Boolean = false,
 ): RolledCheck {
     val (written, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
@@ -57,7 +58,7 @@ internal fun Actor.rollCheck(
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
         (skill != null && Passive.AdvantageOnChecks(skill) in passives) ||
         (toolProficient && skilled)
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
         state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
     val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
@@ -87,7 +88,8 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
 internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val total: Int, val success: Boolean)
 
 /**
- * [actor]'s [check] in a fight, reported as [made]: the roll, then the end of the Help that gave it Advantage, if any.
+ * [actor]'s [check] in a fight, reported as [made], with Disadvantage when [obscured]: the roll, then the end of the Help
+ * that gave it Advantage, if any.
  */
 internal fun DndState.checkedInAFight(
     actor: Actor,
@@ -95,8 +97,9 @@ internal fun DndState.checkedInAFight(
     rulebook: Rulebook,
     dice: Dice,
     made: DndEvent.RollReported.Against.Check.Made = check.made,
+    obscured: Boolean = false,
 ): CheckInAFight {
-    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made)
+    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made, obscured = obscured)
     val helped = actor.effects.any {
         it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
     }
