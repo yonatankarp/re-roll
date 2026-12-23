@@ -11945,7 +11945,10 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
 - **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
 - **Closes** D21e's deliberate difference (the player's Shield taken unasked) and D30g part 3's owed item. Left told:
   Magic Missile as Shield's trigger. Next: D31b1 (Opportunity Attacks asked) and D31c1 (strike-backs).
-- **Checks:** FULLCHECK
+- **Checks**, on 8142ae12 (origin/main dbd23eb7 merged): full `check --rerun-tasks --continue`, fresh result files
+  only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
+  203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
+  issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
 
 ## Tools
 
