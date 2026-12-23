@@ -279,6 +279,10 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.SwimSpeed` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.ToolProficiency` {
         +summary: PassiveSummary
         +tools: Set#lt;ContentId#gt;
@@ -361,6 +365,7 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
@@ -410,6 +415,7 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary

@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
  * the walls and through difficult terrain (the ground a spell roughened too), less the reach; a foe in reach but behind Total Cover counts the whole walk,
  * so the creature goes round the wall until it has a line. Of the squares that get it closest, it takes the one off
- * difficult terrain (and water it cannot swim) and nearest, in the order the squares are found; one that fights from farther than 10 feet first
+ * difficult terrain (shallow water among it) and nearest, in the order the squares are found; one that fights from farther than 10 feet first
  * wants the most cover from its foes.
  */
 internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Toward? = null): Square? {
@@ -54,7 +54,7 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     return gaps.filter { (_, gap) -> gap == closest }.map { (reached, _) -> reached }
         .sortedWith(
             compareByDescending<Terrain.Reach> { if (ranged) coverFromFoes(it.square) else 0 }
-                .thenBy { if (terrain.costsExtra(it.square, swims)) 1 else 0 }
+                .thenBy { if (terrain.isDifficult(it.square)) 1 else 0 }
                 .thenBy { it.feet },
         )
         .first().square

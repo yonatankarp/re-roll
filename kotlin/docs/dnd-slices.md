@@ -461,8 +461,8 @@ Deviations (D4b as built; oracle `oracle-dnd-d4b.ts`/`.out`, generator `gen-dnd-
   findings typed and in the order `BattlemapSchema` reports its issues: columns, rows, each row's unknown code, a
   side with no start, the row count, each row's length, each start off the map or in a wall, the monsters out of the
   party's reach. Not carried over: the image, its size and crop (the picture is the UI's and the adapter's), and
-  `light`. The codes `d`, `x` and `w` are read as open ground and not kept: dim light, darkness and water arrive
-  with the slices that read them (sight, water). "Fewer monster starts than monsters" is the encounter's check (D14).
+  `light`. The codes `d`, `x` and `w` were read as open ground and not kept then: dim light and darkness came with
+  the sight slices, and `w` and `W` (shallow and deep water) with #363 W1. "Fewer monster starts than monsters" is the encounter's check (D14).
 - A `Battlemap` holds its `Terrain` and the two sides' starts, and is built only by `of`. The walls' corners are
   opened when a fight starts (`Walls.opening`, D14 composes it with the positions `place` gives).
 - Kept as TS: cover is counted with no walls "near" as no wall cover at all, even from or into a wall square; a
@@ -12013,6 +12013,44 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
+
+## #363 W1: shallow and deep water, and swimming
+
+The design is the #363 comment of 2026-12-23 (section 5, W1), with the owner's decisions and the review that followed
+it. Rules text: `08-rules-glossary.txt` Difficult Terrain (shin- to waist-deep liquid is Difficult Terrain), Swimming
+(each foot costs 1 extra foot, 2 extra in Difficult Terrain, unless the creature has a Swim Speed and uses it), Swim
+Speed and Speed (a creature with several speeds may switch mid-move, subtracting what it has already moved).
+
+- **Map.** Two row codes: `w` shallow water and `W` deep water (`MapRows`, `Battlemap.Marks`). `Terrain` keeps them as
+  `shallow` and `deep`; every copy (`withDifficult`, `withDifficultOnly`, `withSunlight`, `opening`) keeps them.
+- **Cost.** `Terrain.isDifficult` counts shallow water, so wading costs double and a Long Jump can clear it. Entering a
+  deep square costs 5 feet more for a creature without a Swim Speed: 10, or 15 where the square is also difficult.
+- **Swim Speed.** `Terrain.reachable(…, swim)` takes the feet a creature may swim in all, null without a Swim Speed.
+  A step into a deep square counts against that, any other step against its walking feet, so what it has spent on one
+  is taken from the other when it switches (the Speed rule). `Moving`'s `Stride` carries both through Dash, Prone's
+  crawl, a drag, Rampage's half move and a Reaction's flight. `swimSpeed` is a character's walking speed with
+  `Passive.SwimSpeed`, or a stat block's `speeds.swim` less Exhaustion and Slowed, and none while it can't move.
+  `feetLeft`, which the Move option shows, is the more of the two.
+- **Data.** A monster's `speeds.swim` plays; `MonsterFile`'s shortcut now names only fly, climb and burrow. A
+  character's `movementMode: swim` passive plays as `Passive.SwimSpeed` (Roving, Gift of the Depths). A spell's
+  `movementMode` (Alter Self, Freedom of Movement) stays told, which is weaker.
+- **Policy.** A monster's approach estimate (`walksFrom`) counts deep water at its own cost, swimming or not; its
+  tie-break stays off difficult terrain, which now counts shallow water.
+- **Save (owner-approved).** `Terrain.shallow` and `Terrain.deep` as optional `"shallow"` and `"deep"` square lists,
+  written only when not empty, so a save of dry ground, the first golden among them, is byte-identical.
+- **View (owner-approved, additive).** dnd-view's `Grounds` fills `Ground.Kind.Water` for shallow squares and the new
+  `Ground.Kind.DeepWater` for deep ones, after cover and before light. The UI draws `DeepWater` as a darker water wash
+  (`Battle.deepWater`) and names it "Deep water" in the legend, the least the exhaustive `when`s need; how it looks is
+  the UI session's call.
+- **Not taken.** Rough water's Athletics check is the GM's option. `waterWalk` stays told (weaker). A creature with a
+  Swim Speed slower than its walk always swims by it in deep water, never by its walking speed at the extra cost.
+- **Tests.** `ReachWaterTest` (10: wading, swimming without and with a Swim Speed, difficult deep water both ways,
+  switching speeds each way), `SwimmingTest` (11: the hunter shark's 40 feet, its 5-foot walk ashore, Dash, Exhaustion,
+  Slowed, Prone, feet left after swimming, a fighter without and with a Swim Speed, `Stride.half`),
+  `GroundSamenessTest` (water in sameness and in copies), `MapRowsTest`, `BattlemapsTest`, `FeaturePassivesTest`,
+  `WaterSavedTest`, `GroundsTest`.
+- **Seeds.** No shipped adventure writes water, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** see below.
 
 ## Tools
 

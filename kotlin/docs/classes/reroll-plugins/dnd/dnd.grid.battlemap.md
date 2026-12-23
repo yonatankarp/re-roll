@@ -38,9 +38,11 @@ classDiagram
     }
     class `Battlemap.Marks` {
         +dark: Set#lt;Square#gt;
+        +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
         +dim: Set#lt;Square#gt;
         +half: Set#lt;Square#gt;
+        +shallow: Set#lt;Square#gt;
         +threeQuarters: Set#lt;Square#gt;
         +walls: Set#lt;Square#gt;
     }

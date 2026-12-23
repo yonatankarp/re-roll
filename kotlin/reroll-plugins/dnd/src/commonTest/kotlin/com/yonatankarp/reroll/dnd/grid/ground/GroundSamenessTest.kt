@@ -21,7 +21,9 @@ private fun ground(
     difficult: Set<Square> = setOf(Square(2, 2)),
     half: Set<Square> = setOf(Square(3, 0)),
     threeQuarters: Set<Square> = setOf(Square(0, 3)),
-) = Terrain(grid, walls, difficult, half, threeQuarters)
+    shallow: Set<Square> = setOf(Square(1, 3)),
+    deep: Set<Square> = setOf(Square(2, 3)),
+) = Terrain(grid, walls, difficult, half, threeQuarters, shallow = shallow, deep = deep)
 
 class GroundSamenessTest {
     @Test
@@ -166,5 +168,53 @@ class GroundSamenessTest {
 
         // Then
         assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `grounds apart only in their shallow water are not the same`() {
+        // Given
+        val expected = ground()
+
+        // When
+        val actual = ground(shallow = emptySet())
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `grounds apart only in their deep water are not the same`() {
+        // Given
+        val expected = ground()
+
+        // When
+        val actual = ground(deep = emptySet())
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `ground with more difficult squares keeps its water`() {
+        // Given
+        val expected = setOf(Square(1, 3)) to setOf(Square(2, 3))
+
+        // When
+        val actual = ground().withDifficult(setOf(Square(3, 3))).let { it.shallow to it.deep }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ground as a climber finds it keeps its water`() {
+        // Given
+        val expected = setOf(Square(1, 3)) to setOf(Square(2, 3))
+
+        // When
+        val actual = ground().withDifficultOnly(emptySet()).let { it.shallow to it.deep }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

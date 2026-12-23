@@ -259,9 +259,6 @@ class Terrain(
     /** Whether [square] is difficult terrain, shallow water among it. */
     fun isDifficult(square: Square): Boolean = square in difficult || square in shallow
 
-    /** Whether moving into [square] costs more than walking open ground, for a creature that [swims] or not. */
-    fun costsExtra(square: Square, swims: Boolean): Boolean = stepCost(square, swims) > SQUARE_FEET
-
     // The feet moving into a square costs: 5, double on difficult terrain, and a foot more for each foot swum in deep
     // water by a creature with no Swim Speed, so swimming difficult water costs 2 feet more than the foot.
     private fun stepCost(square: Square, swims: Boolean): Int {

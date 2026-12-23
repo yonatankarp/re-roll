@@ -33,6 +33,7 @@ classDiagram
         +cueDie: Dp
         +dark: Color
         +dash: Dp
+        +deepWater: Color
         +difficult: Color
         +dim: Color
         +grid(onMap: Boolean) Color

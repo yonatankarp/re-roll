@@ -48,6 +48,7 @@ classDiagram
         +allBright: Boolean
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +dark: Set#lt;Square#gt;
+        +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
         +dim: Set#lt;Square#gt;
         +grid: GridSize
@@ -58,10 +59,11 @@ classDiagram
         ~lineOfSight(from: Square) Set#lt;Square#gt;
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
-        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
+        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?) List#lt;Terrain.Reach#gt;
+        +shallow: Set#lt;Square#gt;
         +sunlit: Boolean
         +threeQuarters: Set#lt;Square#gt;
-        +walksFrom(start: Square) Map#lt;Square, Int#gt;
+        +walksFrom(start: Square, swims: Boolean) Map#lt;Square, Int#gt;
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
         +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain

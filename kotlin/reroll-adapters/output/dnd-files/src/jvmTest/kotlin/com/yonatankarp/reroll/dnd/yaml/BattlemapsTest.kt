@@ -46,6 +46,19 @@ class BattlemapsTest {
     }
 
     @Test
+    fun `a map's w squares are its shallow water and its W squares its deep water`() {
+        // Given
+        val expected = listOf(squares(1 to 1, 2 to 2) to squares(0 to 2, 1 to 2))
+
+        // When
+        val actual = onTheMap(aMap("walls" to "['#...', '.w..', 'WWw.']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.shallow to ground.deep } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a map in bright light plays as one with no light written`() {
         // Given
         val expected = onTheMap(aMap()).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }

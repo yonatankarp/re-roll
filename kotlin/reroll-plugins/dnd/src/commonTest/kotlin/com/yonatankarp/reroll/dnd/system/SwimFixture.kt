@@ -20,7 +20,9 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.action
 import com.yonatankarp.reroll.dnd.monster.printed
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -62,11 +64,14 @@ private val A_SWIMMING_HUMAN = Species(
 /** A level 1 fighter of the swimming human. */
 val A_SWIMMING_FIGHTER: CharacterBuild = buildOf(species = A_SWIMMING_HUMAN).built()
 
-/** The hunter shark, [exhausted] by so many levels, having dashed or not. */
-fun aHunterShark(exhausted: Int = 0, dashed: Boolean = false): Actor {
-    val shark = fighter(SHARK, Actor.Side.Enemy, hp = 45, exhaustion = exhausted, statBlock = HUNTER_SHARK)
-    return if (dashed) shark.copy(effects = listOf(tookThe(Tactic.Dash, by = SHARK))) else shark
+/** The hunter shark, [exhausted] by so many levels, having dashed or not, under any other [effects]. */
+fun aHunterShark(exhausted: Int = 0, dashed: Boolean = false, effects: List<ActiveEffect> = emptyList()): Actor {
+    val dash = if (dashed) listOf(tookThe(Tactic.Dash, by = SHARK)) else emptyList()
+    return fighter(SHARK, Actor.Side.Enemy, hp = 45, exhaustion = exhausted, statBlock = HUNTER_SHARK, effects = dash + effects)
 }
+
+/** Slowed, as by a Slow spell. */
+val SLOWED = ActiveEffect(ActiveEffect.Source.of("test:slow"), SHARK, ActiveEffect.What.Changes(Modifier.Slowed), ActiveEffect.Lasts.UntilEnded)
 
 /** The fighter with nothing to hand, so it walks its 30 feet, of [build] if given. */
 fun aSwimmingFighter(build: CharacterBuild? = null): Actor {

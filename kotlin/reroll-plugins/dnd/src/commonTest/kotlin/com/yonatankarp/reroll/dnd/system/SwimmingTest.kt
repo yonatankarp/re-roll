@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -94,6 +95,57 @@ class SwimmingTest {
 
         // When
         val actual = fight.swimsOf(ActorId.PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hunter shark that has swum past its walking speed still swims what is left of its swim speed`() {
+        // Given
+        val fight = aStripFight("W".repeat(10), aHunterShark(), at = 0, moved = 25)
+        val expected = listOf("1/5", "2/10", "3/15")
+
+        // When
+        val actual = fight.swimsOf(SHARK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slowed hunter shark swims ten feet less`() {
+        // Given
+        val fight = aStripFight("W".repeat(10), aHunterShark(effects = listOf(SLOWED)), at = 0)
+        val expected = (1..6).map { "$it/${it * 5}" }
+
+        // When
+        val actual = fight.swimsOf(SHARK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a prone hunter shark crawls through the water at double the cost`() {
+        // Given
+        val fight = aStripFight("W".repeat(10), aHunterShark(effects = listOf(conditioned(Condition.Prone))), at = 0)
+        val expected = (1..4).map { "$it/${it * 10}" }
+
+        // When
+        val actual = fight.swimsOf(SHARK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `half a stride halves what it can swim as well as walk`() {
+        // Given
+        val expected = Stride(15, 20)
+
+        // When
+        val actual = Stride(30, 40).half()
 
         // Then
         assertEquals(expected, actual)

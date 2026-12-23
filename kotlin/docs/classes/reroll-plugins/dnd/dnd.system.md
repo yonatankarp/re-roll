@@ -1219,6 +1219,13 @@ classDiagram
         <<data>>
         +die: CharacterClass.HitDie
     }
+    class `Stride` {
+        <<data>>
+        +half() Stride
+        +most: Int
+        +swim: Int?
+        +walk: Int
+    }
     class `Struck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +leaps: Boolean
