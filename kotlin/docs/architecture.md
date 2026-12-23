@@ -383,6 +383,7 @@ flowchart BT
             package_ui_moment --> package_ui_creation
             package_ui_moment --> package_ui_frame
             package_ui_moment --> package_ui_look
+            package_ui_moment --> package_ui_sheet
             package_ui_preferences --> package_ui_audio
             package_ui_preferences --> package_ui_frame
             package_ui_saves --> package_ui_frame
@@ -469,6 +470,7 @@ flowchart BT
             package_dnd_view --> package_dnd_view_words
             package_dnd_view_board --> package_dnd_view_sheet
             package_dnd_view_board --> package_dnd_view_words
+            package_dnd_view_card --> package_dnd_view_creation
             package_dnd_view_card --> package_dnd_view_words
             package_dnd_view_choice --> package_dnd_view_words
             package_dnd_view_creation --> package_dnd_view_choice
@@ -1649,7 +1651,8 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
                   dnd.grid.battlemap, dnd.health, dnd.state, dnd.system, dnd.view.sheet, dnd.view.words
-dnd.view.card -> application.port.input.shown, dnd.state, dnd.system, dnd.treasure, dnd.view.words, run.turn
+dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
+                 dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
                    dnd.feature, dnd.formula, dnd.grid, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words,
                    kernel.actor, kernel.content, kernel.decision, run.turn
@@ -1759,7 +1762,7 @@ ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
 ui.library -> application.port.input.library, ui.look
-ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look
+ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look, ui.sheet
 ui.preferences -> ui.audio, ui.frame
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.play,
             application.port.input.save, ui.frame, ui.look
@@ -3133,6 +3136,7 @@ classDiagram
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +rest(option: Option.Id, state: S) Rest?

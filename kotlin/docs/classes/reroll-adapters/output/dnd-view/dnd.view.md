@@ -14,6 +14,7 @@ classDiagram
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
         +icon(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Icon?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
+        +moment(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;, state: DndState) Card?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
         +rest(option: Option.Id, state: DndState) Rest?

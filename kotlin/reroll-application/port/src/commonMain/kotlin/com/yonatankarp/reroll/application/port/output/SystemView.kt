@@ -55,6 +55,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     /** A moment to show above the options of [pending] at [state], such as treasure just found; none for most. */
     fun card(pending: Pending<F, R>, state: S): Card? = null
 
+    /**
+     * A moment the last answer brought about, from what it [said], shown above the options at [state] where [card]
+     * shows none, until the next answer: such as a rest taken or a level gained; none for most.
+     */
+    fun moment(said: List<Telling.Said<S, V>>, state: S): Card? = null
+
     /** The rest offered as [option] at [state], as the camp shows it in full; none for a system that shows rests plainly. */
     fun rest(option: Option.Id, state: S): Rest? = null
 

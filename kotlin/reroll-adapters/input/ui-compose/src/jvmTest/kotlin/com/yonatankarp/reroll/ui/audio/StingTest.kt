@@ -7,12 +7,15 @@ import com.yonatankarp.reroll.ui.fixtures.CARRYING_ON
 import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEFS_SWING
+import com.yonatankarp.reroll.ui.fixtures.THE_LONG_REST_TAKEN
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
 import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
 import com.yonatankarp.reroll.ui.fixtures.THE_THROW_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.Stop
 import com.yonatankarp.reroll.ui.fixtures.Walk
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aThrowInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
@@ -22,7 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The old road: the hill path leads into the fight, turning home ends the adventure, a blade in the fight defeats the
-// hero, and the ditch runs into a dead end.
+// hero, and the ditch runs into a dead end; and the camp, where the party rests and goes up a level.
 class StingTest {
     @Test
     fun `a page turns as the story comes to a new scene`() {
@@ -254,6 +257,58 @@ class StingTest {
 
         // When
         val actual = Sting.between(stall, left, begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the party going up a level is heard as its card comes`() {
+        // Given
+        val camp = aWalkAtTheCamp()
+        val expected = listOf(Sting.LevelUp)
+
+        // When
+        val actual = Sting.between(camp, aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level up still shown is not heard again`() {
+        // Given
+        val levelled = aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1)
+        val expected = emptyList<Sting>()
+
+        // When
+        val actual = Sting.between(levelled, levelled.copy(taken = 2), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run taken back to its level up does not hear it again`() {
+        // Given
+        val levelled = aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1)
+        val expected = emptyList<Sting>()
+
+        // When
+        val actual = Sting.between(aWalkAtTheCamp().copy(taken = 2), levelled, begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest's card above the choices rings no coins`() {
+        // Given
+        val camp = aWalkAtTheCamp()
+        val expected = emptyList<Sting>()
+
+        // When
+        val actual = Sting.between(camp, aWalkAtTheCampAfter(THE_LONG_REST_TAKEN).copy(taken = 1), begun = false)
 
         // Then
         assertEquals(expected, actual)

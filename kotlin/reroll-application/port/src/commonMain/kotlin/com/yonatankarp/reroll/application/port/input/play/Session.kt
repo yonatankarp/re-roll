@@ -109,7 +109,10 @@ interface Session {
      */
     val party: List<Sheet>
 
-    /** A moment the rule system shows above the choices, such as treasure just found; none while nothing is waited on. */
+    /**
+     * A moment the rule system shows above the choices, such as treasure just found, or what the last answer brought
+     * about, such as a rest taken or a level gained; none while nothing is waited on.
+     */
     val card: Card?
 
     /** The merchant's stall the decision waited on is drawn as, in place of [choices]; none for any other, or once ended. */

@@ -150,7 +150,18 @@ internal data class BoundSession<
 
     override val party: List<Sheet> get() = table.view.party(state.system).map { it.answering(pending) }
 
-    override val card: Card? get() = waiting?.let { table.view.card(it, state.system) }
+    override val card: Card?
+        get() = waiting?.let { pending ->
+            table.view.card(pending, state.system) ?: table.view.moment(
+                tellings.mapNotNull { telling ->
+                    when (telling) {
+                        is Telling.Scene, is Telling.Clue -> null
+                        is Telling.Said -> telling
+                    }
+                },
+                state.system,
+            )
+        }
 
     override val shop: Shop? get() = waiting?.let { table.view.shop(it, state.system) }
 
