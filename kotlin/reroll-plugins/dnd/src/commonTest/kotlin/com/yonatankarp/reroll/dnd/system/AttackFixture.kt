@@ -28,6 +28,8 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -228,22 +230,28 @@ fun given(condition: Condition, by: ActorId) =
         ActiveEffect.Lasts.UntilEnded,
     )
 
+/** The party's gold in an arena: enough for any costly component the fixtures' spells name. */
+val ARENA_PURSE: Coins = Coins.of(100_000)
+
 /**
- * A fight between the creatures [standing], each on its square, the first one's turn, on [terrain] (open ground of 30
- * by 30 unless the test draws some), with no way out unless [options] give one.
+ * A fight between the creatures [standing], each on its square, the first one's turn unless [index] says whose, on
+ * [terrain] (open ground of 30 by 30 unless the test draws some), with no way out unless [options] give one, under the
+ * [plan] its encounter set out, the party holding [ARENA_PURSE].
  */
 fun anArena(
     vararg standing: Pair<Actor, Square>,
     terrain: Terrain = openGround(30, 30),
     options: Encounter.Options = NO_WAY_OUT,
+    index: Int = 0,
+    plan: FightPlan = FightPlan.NONE,
 ): DndState {
     val combat = Combat(
-        A_FIGHT, standing.map { it.first.id }, 0, 1,
+        A_FIGHT, standing.map { it.first.id }, index, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, options, null, 0, emptyMap(), null,
-        emptyList(),
+        emptyList(), plan = plan,
     )
-    return DndState(standing.map { it.first }, combat = combat)
+    return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }
 
 /** The same fight with [actor] in it but not in the Initiative order, on [square]. */

@@ -718,6 +718,7 @@ flowchart BT
             package_dnd_health --> package_dnd_dice
             package_dnd_monster --> package_dnd_ability
             package_dnd_monster --> package_dnd_action
+            package_dnd_monster --> package_dnd_check
             package_dnd_monster --> package_dnd_condition
             package_dnd_monster --> package_dnd_creature
             package_dnd_monster --> package_dnd_creature_type
@@ -738,6 +739,7 @@ flowchart BT
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
             package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_spellcasting --> package_dnd_treasure
             package_dnd_state --> package_dnd_ability
             package_dnd_state --> package_dnd_action
             package_dnd_state --> package_dnd_character
@@ -1610,7 +1612,7 @@ dnd.grid.area -> dnd.grid
 dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
-dnd.monster -> dnd.ability, dnd.action, dnd.condition, dnd.creature, dnd.creature.type, dnd.damage, dnd.dice,
+dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.type, dnd.damage, dnd.dice,
                dnd.feature, kernel.content
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
@@ -1622,7 +1624,7 @@ dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula, dnd.progression,
-                    kernel.content
+                    dnd.treasure, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
              dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
              dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,

@@ -1,12 +1,15 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
@@ -16,7 +19,7 @@ import com.yonatankarp.reroll.save.record.Stored
 
 // What a fight is set out on, as a save holds it both in the fight going on and in the event that began it: the grid
 // and where everyone stood, the ground, the picture its map is cropped from, what the adventure planned for its end,
-// its loot, and the party's share of damage.
+// its loot, the party's share of damage, and what the encounter said of how it goes on.
 
 internal val GridSize.stored: Stored.Record get() = fieldsOf("width" to width.stored, "height" to height.stored)
 
@@ -96,3 +99,52 @@ internal val PartyShare.stored: Stored.Text get() = fraction.toString().stored
 /** The share of damage under [key], or none when there is none. */
 internal fun Fields.partyShare(key: String): PartyShare? =
     valueOrNull(key) { text -> text.toDoubleOrNull()?.let(PartyShare::parse) }
+
+/** A fight's plan, as nothing when it holds nothing, so a fight that goes as every fight does is written as before. */
+internal val FightPlan.stored: Stored.Record?
+    get() = if (isEmpty) {
+        null
+    } else {
+        fieldsOf(
+            "arrivals" to objects(arrivals) {
+                fieldsOf(
+                    "round" to it.round.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
+                    "at" to it.at?.stored,
+                )
+            },
+            "breaks" to objects(breaks.entries) { (actor, breaks) ->
+                fieldsOf("actor" to actor.value.stored, "flees" to breaks.flees?.stored, "surrenders" to breaks.surrenders?.stored)
+            },
+            "endings" to objects(endings) { fieldsOf("actors" to texts(it.actors.map { actor -> actor.value }), "falls" to it.falls.stored) },
+        )
+    }
+
+/** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
+internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
+    list("arrivals", Item.record {
+        FightPlan.Arrival(it.whole("round"), it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
+    }),
+    list("breaks", Item.record {
+        it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
+    }).toMap(),
+    list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
+)
+
+// A break kept for a whole line writes so; one kept for each monster alone writes nothing of it.
+private val Break.stored: Stored.Record
+    get() {
+        val group = "group" to true.stored.takeIf { group }
+        return when (this) {
+            is Break.Bloodied -> tagged("bloodied", group)
+            is Break.AtHp -> tagged("hp", "hp" to hp.stored, group)
+            is Break.Falls -> tagged("falls", "monsters" to texts(monsters), "count" to count.stored, group)
+        }
+    }
+
+private val Fields.group: Boolean get() = truthOrNull("group") ?: false
+
+private val BREAKS: Map<String, (Fields) -> Break> = mapOf(
+    "bloodied" to { fields -> Break.Bloodied(fields.group) },
+    "hp" to { fields -> Break.AtHp(fields.whole("hp"), fields.group) },
+    "falls" to { fields -> Break.Falls(fields.list("monsters", Item.value(ContentId::parse)), fields.whole("count"), fields.group) },
+)

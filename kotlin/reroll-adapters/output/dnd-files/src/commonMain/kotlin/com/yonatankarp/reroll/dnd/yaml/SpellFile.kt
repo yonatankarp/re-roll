@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -35,6 +37,10 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val range = required("range", Values.words)
     val components = required("components", Values.words)
     notPlayed("components")
+    val material = optional("material", MATERIAL)
+    // A component with a cost plays only with what it is worth written beside it, so no spell is cast without paying for it.
+    val unpaid = material == null && components != null && COSTLY.containsMatchIn(components)
+    if (unpaid && !has("material")) tellAt("components", "material")
     val lasts = required("duration", LASTS)
     val text = required("text", Values.words)
     required("automation", Values.oneOf(AUTOMATION))
@@ -49,8 +55,8 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     }
     if (!has("activation")) tellWhole("spell")
     val steps = Steps(upcast, cantrip)
-    val spell = if (id != null && level != null && lasts != null && cast != null && !other) {
-        spellOf(Spell.Id(id), level, lasts, cast, steps, moved)
+    val spell = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material)
     } else {
         null
     }
@@ -66,6 +72,29 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
         null
     }
 }
+
+// A price in a spell's components, as "worth 25+ GP", "1+ CP" or "25 gp".
+private val COSTLY = Regex("""\d[\d,]*\+?\s*(GP|SP|CP|PP|EP)\b""", RegexOption.IGNORE_CASE)
+
+/**
+ * A spell's costly Material components: all they are worth in gold pieces (`costGp`), which its caster must have, and
+ * the part of that the spell consumes (`consumedGp`, none when not written). Components bought for each target
+ * (`perTarget`) are told, and the spell then does not play.
+ */
+private val MATERIAL: Reads<Spell.Material> = Keys.map {
+    val worth = required("costGp", Gold.price)
+    val consumes = optional("consumedGp", Gold.price) ?: Coins.None
+    val each = optional("perTarget", Values.trueOrFalse) == true
+    when {
+        worth == null -> null
+        worth == Coins.None -> refuse("costGp", Problem.NotPositive)
+        consumes > worth -> refuse("consumedGp", Problem.TooBig(worth.copper / COPPER_A_GOLD))
+        each -> tellAt("perTarget", "perTarget")
+        else -> Spell.Material(worth, consumes)
+    }
+}
+
+private const val COPPER_A_GOLD = 100
 
 // Whether an action a spell gives while it lasts, written as [lasting], moves what the spell left (`remark`).
 private fun remarks(lasting: Yaml): Boolean = when (lasting) {

@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * ([calmRounds]), the feet each creature has moved this turn of its own, the share of damage the party takes in
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
- * party what it has not seen (null: nothing is hidden).
+ * party what it has not seen (null: nothing is hidden), and what the encounter said of how it goes on ([plan]).
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -33,6 +33,7 @@ class Combat(
     val partyShare: PartyShare?,
     dropped: List<Dropped>,
     val picture: Picture? = null,
+    val plan: FightPlan = FightPlan.NONE,
 ) {
     val order: List<ActorId> = order.toList()
 
@@ -77,6 +78,34 @@ class Combat(
         moved = moved + (actor to moved(actor) + feet),
     )
 
+    /** The same fight with [arriving] come into it, last in the order, each on its square of [at], kept for later no more. */
+    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>) = copy(
+        order = order + arriving,
+        placement = Placement(placement.grid, placement.positions + at),
+        plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
+    )
+
+    /**
+     * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
+     * whoever has it; when it was [actor]'s, which happens only as the fight is won, it is the next one's, or the first's.
+     */
+    internal fun without(actor: ActorId): Combat {
+        val place = order.indexOf(actor)
+        val rest = order - actor
+        val turn = when {
+            place in 0 until index -> index - 1
+            index >= rest.size -> 0
+            else -> index
+        }
+        return copy(
+            order = rest,
+            index = turn,
+            placement = Placement(placement.grid, placement.positions - actor),
+            moved = moved - actor,
+            plan = FightPlan(plan.arrivals, plan.breaks - actor, plan.endings),
+        )
+    }
+
     /** The same fight with the party taking [share] of the damage it is dealt (null: the difficulty's own). */
     internal fun sharing(share: PartyShare?) = copy(partyShare = share)
 
@@ -109,6 +138,7 @@ class Combat(
         moved: Map<ActorId, Int> = this.moved,
         partyShare: PartyShare? = this.partyShare,
         dropped: List<Dropped> = this.dropped,
+        plan: FightPlan = this.plan,
     ) = Combat(
         encounter = encounter,
         order = order,
@@ -123,6 +153,7 @@ class Combat(
         partyShare = partyShare,
         dropped = dropped,
         picture = picture,
+        plan = plan,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -130,15 +161,15 @@ class Combat(
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
-        other.dropped == dropped && other.picture == picture
+        other.dropped == dropped && other.picture == picture && other.plan == plan
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture,
+        partyShare, dropped, picture, plan,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture)"
+            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan)"
 }

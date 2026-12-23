@@ -26,7 +26,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -50,7 +50,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -94,7 +94,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -118,7 +118,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -162,7 +162,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -186,7 +186,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -237,7 +237,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -261,7 +261,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -305,7 +305,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -329,7 +329,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -416,7 +416,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -440,7 +440,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -484,7 +484,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -508,7 +508,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -552,7 +552,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -576,7 +576,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -620,7 +620,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -644,7 +644,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -688,7 +688,7 @@
           shape: cone
           radius: 15
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex
@@ -712,7 +712,7 @@
           shape: line
           radius: 30
         range: self
-        side: enemy
+        side: any
       resolution:
         kind: save
         ability: dex

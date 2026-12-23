@@ -60,7 +60,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.record("inventory") { Actor.Inventory(it.list("items", Item.value(::item)), it.list("stowed", Item.value(::item))) },
         fields.recordOrNull("build", builds::read),
         fields.truth("heroicInspiration"),
-        fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
+        fields.valueOrNull("monster", ::monster),
         fields.valueOrNull("concentratingOn", ::storedSource),
         fields.valueOrNull("pregen", ::pregen),
         fields.listOrNull("attuned", Item.value(::item)).orEmpty(),
@@ -71,6 +71,9 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
 
     /** A name [text] gives, which is never blank. */
     fun name(text: String): String? = text.takeIf(String::isNotBlank)
+
+    /** The stat block [text] names, which the rulebook must hold. */
+    fun monster(text: String): Monster.Id? = ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null }
 
     /** The item [text] names, which the rulebook must hold: the rules name each item a creature carries. */
     fun item(text: String): ContentId? = ContentId.parse(text)?.takeIf { rulebook.item(it) != null }

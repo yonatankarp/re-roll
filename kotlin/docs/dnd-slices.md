@@ -10297,6 +10297,76 @@ session's checks; owner-ruled. `monster/Monster.kt`, `yaml/MapRows.kt` and `plug
 - Owed (with D43, the owner's): the spellbook on the character, a book-spell pick tag, the Long Rest re-prepare screen
   and Memorize Spell; Spell Mastery and Signature Spells choosing from the book, not the list.
 
+**#305 (RQ7): a stat block's grapple on a hit plays, at the escape DC written beside it (2026-12-22).** From #305 (queue #238).
+`monster/Monster.kt` (`Monster.Action.grapple`, `Monster.Action.Grapple`), `state/ActiveEffect.kt`
+(`Source.ofPrintedGrapple`, `printedPlace`), `system/Grappling.kt`, `Hit.kt`, `TurnSteps.kt`; dnd-files
+`MonsterActionFile.kt`, `AfflictionFile.kt`, `OnHitFile.kt`; srd52 `monsters/srd.yaml` (`escapeDc` on its 37 grapples).
+No engine, kernel, content-yaml, view, save-record or importer change.
+- Rule (SRD 5.2.1 Grappled condition, Unarmed Strike's Grapple, and the stat blocks' "has the Grappled condition (escape
+  DC N)"): a stat block attack whose hit leaves the target Grappled now grapples it, Grappled by the monster until it
+  escapes (its action: Athletics or Acrobatics, as the Grapple tactic's escape) or the grapple ends. The escape DC is the
+  one written beside the condition, `escapeDc: N` (a whole number, at least 1) on the hit's `applyCondition: grappled`
+  (`actions.<n>.activation.resolution.onHit.0.escapeDc`), copied from the stat block's print. The stat block's text is
+  never read, and no DC is ever worked out for a printed grapple: 8 + Strength + proficiency stays the DC of a grapple
+  no printed action made (the player's Unarmed Strike). Without `escapeDc`, the grapple is a rider, told at
+  `actions.<n>.activation.resolution.onHit` (checkPack reports it), and the attack plays without it.
+- A grapple on a failed save takes the same key (`actions.<n>.activation.resolution.onFail.<i>.escapeDc`): read as a
+  known key so data can carry it now, and told with the save's grapple, which stays unplayed (a monster's save action
+  is told whole; a spell's tells `escapeDc` at its place). srd52 writes it on all 37 of its grapples (27 on a hit, 10
+  on a save), each the printed DC; books write it in their own session.
+- Every grapple ends when its grappler is gone, down or Incapacitated (one rule, whatever the data writes:
+  `casterIncapacitated` is accepted and changes nothing), or when it is farther from the held creature than the
+  grapple holds: the reach of the printed action that made it (at least 5 feet; 5 for the Grapple tactic).
+- What plays: an attack's `onHit` of exactly one `applyCondition: grappled` with its `escapeDc` and no piece but
+  `maxSize` (Medium or larger), `duration` in `minutes`, `repeatSave: false`, `endsOnDamage: false` and
+  `casterIncapacitated`. The written minute is not kept: a grapple lasts until escaped or released. Each grappling
+  action holds one creature (SRD glossary, One Grapple per Hand): grappling another lets go of the one that action
+  held, whether or not `oneTarget` is written (accepted, changes nothing). `shortcut:` one creature per grappling
+  action, upgrade when parts are counted; weaker only where one action prints several parts (the aboleth's tentacles,
+  "one of two claws"). Validator fix: before it, an action without `oneTarget` held every creature it hit. A grapple with any other hit rider beside it (a Restrained "until the grapple
+  ends", Blinded), a save action's grapple, a time not in minutes, or a size limit below Medium stays told, and the
+  attack plays without it. `shortcut:` a size limit of Medium or larger is not checked, as the party is Small or
+  Medium, and one below Medium is told, since creature sizes do not play (#351); checked when sizes play.
+- An attack with no damage whose hit only grapples does not play: an `Attack` deals at least one damage (a plugin
+  invariant other rules lean on), so its `damage: []` stays a flaw as before.
+- Not grappled: a target the hit killed, one immune to Grappled, one the same action already holds. A second grappling
+  action of the same monster holds on its own (its own source, `tactic:grapple@N`, named "Grapple" in the view).
+- Census (`<scratchpad>/s305-impl/book_census.py`, `grapple-census.tsv`: id, action, source, computed DC, printed DC,
+  written `escapeDc`, outcome; srd52 and every book's `rules/*/monsters` and `adventures/*/monsters` at books
+  origin/main, read only): 127 grappling actions, 37 srd52 and 90 in books. 16 play, all srd52, each at its written
+  `escapeDc`, which matches the printed DC on all 37 srd52 grapples (0 mismatches); the 90 book grapples stay told until
+  the books session writes the key (50 have only the key missing). 8 + Str + PB would have played higher than printed
+  on 66 and lower on 3; neither can happen, as no printed grapple's DC is worked out.
+- Not played: an attack with no damage whose hit only grapples. `Attack` deals at least one damage (a plugin invariant
+  other rules lean on, such as a weapon's damage type), so `damage: []` on an attack stays a flaw (too few), as before.
+- Tests: `MonsterGrappleTest` (20: the hit grapples, a miss or another action doesn't, immune, already held, killed,
+  dropped still grappled, a second grapple by the same action releases the first (bite and tentacle), keeps another
+  action's hold and another grappler's; escapes offered at 15 and 13 written, 16 for a tactic grapple, the check against 15; holds at 10 feet for a
+  10-foot action, ends at 15 and at 10 for a 5-foot one and when the grappler is Stunned; the source reads as the
+  Grapple tactic), `MonsterGrappleReadTest` (10: the key read; no key told whatever the text prints; the key wins over
+  the text; kind, condition and key alone; `oneTarget`; anything else told; a DC below 1 refused; another kind never
+  grapples; a monster's save grapple with the key told as a save; a spell save's key told at its place),
+  `HitConditionReadTest` (a spell hit's key told at its place) and a `MonstersTest` census of srd52's 16 playing grapples
+  with their DCs; `MonstersTest`'s all/some/none counts are unchanged. Fixture: `CrocodileFixture.kt`'s made-up grappler.
+- Mutation, for 9456a5ce (`<scratchpad>/s305-impl/mutate.py`, `mutants.round1.log` to `mutants.round3.log`): 39
+  planted, all killed, control passing (Shove's 5 feet made 10). For the key (`mutate2.py`, `mutants2*.log`): 25 planted
+  on the reader and the plugin's DC (key not required, any shape, value ignored, 0 allowed, not a piece, told/among
+  riders, any piece, size, condition, kind, duration, repeated save, end on damage, Small plays, Medium told, stabilize
+  first, no onHit, action drops the grapple, `oneTarget` dropped or told, key unknown on a spell's save or hit, the
+  plugin working out the DC, a grapple with no data), all killed; the control (two advantage damages told only past two)
+  passed. Validator fix: "every action holds any number" (the release made conditional again) killed by
+  `MonsterGrappleTest`. Three first survived (0 allowed, key on a spell's hit, another kind) and are killed by the tests added for them.
+- Parity: no shipped adventure fields a grappling stat block; `SmartPlayParityTest`, `DndBlackBoxPartsTest` and the
+  censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`, merged with origin/main 90681ab8): 11393 tests, 4
+  skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310); `:reroll-tools:architecture:generate` changes nothing. After the validator's fix (one creature per grappling
+  action): 11393 tests, 4 skipped, 0 failed (reroll-plugins:dnd 5079, dnd-files 1108, dnd-view 310), with
+  `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) passing and no seed moved; the generated monster class doc
+  drops `oneAtATime`.
+- Owed: grapples on a save action and those with riders "until the grapple ends" (Restrained, Blinded) play with M7 or
+  the rider slice; sizes (#351); a monster grappling up to two creatures ("one of two claws") as printed; an attack
+  with no damage whose hit only grapples; `escapeDc` on the books' grapples (books session, from the census).
+
 **#295: the readers keep the metadata they dropped (2026-12-22).** From #295 (queue #238), the books fidelity audit's
 P2, P3, P6 and P14. `dnd-files` readers (`EquipmentFile`, `MonsterFile`, `FeatFile`, `SpeciesFile`, `SubclassFile`,
 `Words`, and `rulebook/Feats`, `Origins`, `Classes` passing the values on) and the plugin's models (new defaulted
@@ -10543,6 +10613,86 @@ view, save, data or importer change.
   failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files 1097 with this slice's three, dnd-view 310).
 - Owed: the source-carrying trigger and the Reactions above, whenever damaged or hit triggers are built.
 
+**#343: costly Material components, had to cast a spell and paid for when it consumes them (2026-12-22).** From #343
+(queue #238), asked by the books session. Rules text: SRD 5.2.1 Spellcasting, Components, Material (a component with a
+cost must be had, and no Component Pouch or Spellcasting Focus stands in for it; it is not consumed unless the spell
+says so), Spell Scroll (read, it needs no Material components), and each spell's components entry.
+- Census (srd52, 57 spells whose components name a price; consumed per the SRD wording): consumed: arcane-lock,
+  astral-projection (each target), awaken, clone (diamond consumed, vessel kept), continual-flame, divination,
+  find-familiar, forcecage, glyph-of-warding, greater-restoration, hallow, heroes-feast, illusory-script, legend-lore
+  (incense consumed, ivory strips kept), magic-circle, magic-mouth, nondetection, planar-binding,
+  protection-from-evil-and-good, raise-dead, reincarnate, resurrection, revivify, sequester, simulacrum, stoneskin,
+  symbol, teleportation-circle, true-resurrection, true-seeing; kept: arcane-sword, augury, bless, chromatic-orb,
+  circle-of-death, clairvoyance, contingency, create-undead (each corpse), find-the-path, forbiddance, gate,
+  guards-and-wards, holy-aura, identify, imprisonment, instant-summons, magic-jar, magnificent-mansion, plane-shift,
+  programmed-illusion, project-image, scrying, secret-chest, shapechange, summon-dragon, true-strike, warding-bond.
+  None recorded a cost before. Two of them play in Kotlin, both with a kept component and neither checking for it:
+  bless (5 GP) and chromatic-orb (50 GP); no consumed one plays (the 41 spells that play are unchanged). No srd52
+  spell's component costs more with a higher slot.
+- Rule as built: a spell's `material: { costGp, consumedGp, perTarget }` (Kotlin-only keys, gold pieces, parts allowed:
+  `costGp: 0.01` is 1 CP) is read onto `Spell.Material(worth, consumes)`. `costGp` is what all its costly components
+  are worth together, `consumedGp` (default 0) the part the spell consumes. A party member is offered a spell (cast
+  with a slot or freely, a spell attack or not) only while the party's gold covers `costGp` (`Materials.kt`
+  `hasMaterialFor`, gating `spellChoices`); casting it spends `consumedGp` of that gold with the existing
+  `GoldSpent` event, beside the slot (`paidFor`, `paidFreely`). Monsters' spells need none. The judge's threat counts
+  no spell or spell attack the party can't pay for. A spell whose `components` name a price (any case of GP, SP, CP,
+  PP, EP) with no `material` written does not play and is told (`components: material`), so no book spell plays free.
+  `perTarget: true` is told and the spell does not play. Refused: `costGp` of 0, `consumedGp` above `costGp`.
+- Deviations (each `shortcut:` in code): a component is had when the party's gold covers its worth, never carried as
+  an item (no srd52 item is a priced component: the Holy Symbol's own data costs 1 CP), and every caster's is weighed
+  against the same gold; a spell attack that consumes its components is told, not played (none in srd52); components
+  bought for each target are told (astral-projection, create-undead, neither played). No save field, event, frame or
+  view word is new: `GoldSpent` and its line "The party pays …" exist.
+- Tests: `MaterialComponentTest` (12, dnd plugin: offered with the worth, not a copper short, kept components gated
+  too, a consumed 300 GP paid once and the gold left, kept ones cost nothing, a spell attack gated and offered, the
+  judge's threat of a spell attack and of a saving throw spell the party can't pay for, a weapon needing none, a monster
+  paying nothing);
+  `SpellMaterialReadTest` (11, dnd-files: the keys read, 1 CP as `0.01`, a price without the keys told and not
+  played, in small letters too, `perTarget` told, a consuming spell attack told, both refusals, shipped bless and
+  chromatic-orb, no shipped spell left without its keys). The test fixtures' Bless and Chromatic Orb carry their
+  components as srd52 does, and the arena and field fixtures (`anArena`, `aField`) give the party 1,000 GP
+  (`ARENA_PURSE`) so their offers stand; `LoadedFightReplayTest`'s rearguard policy run (fixtures against shipped
+  content, both with no gold) agrees again once the fixtures carry the components.
+- Mutation: 28 mutants and a control (control passes). 25 killed by the two new test classes, one more
+  (`hasMaterialFor` of an action that casts no spell answering false) killed once the weapon test was added. Two
+  survived, both in the free cast (`freeCastChoices` ungated, `paidFreely` not charging), as no srd52 spell cast free
+  of a slot has a costly component; `FreeCastMaterialTest` now kills both (the first by the offer at 9.99 GP, the
+  second by the payment).
+- Views: the cleric pregen carries no Holy Symbol and the party starts with no gold, so Bless (5 GP) is no longer on
+  her first turn at the roadside (the wizard pregen doesn't know Chromatic Orb, so nothing else is lost):
+  `ShownFightChoicesTest` re-pinned without Bless, and `PickChoicesTest`'s Bless picks given a party of 5 GP.
+  `FreeCastMaterialTest` (3) pins the free cast: a Favored Enemy ranger's Hunter's Mark given 10 GP of consumed
+  components is not offered free at 9.99 GP, is at 10 GP, and pays once; it kills the two free-cast survivors.
+- The old `{ gold: N }` activation cost is dropped from clone, heroes-feast, protection-from-evil-and-good,
+  raise-dead, reincarnate, resurrection and revivify, so `material` alone charges. None starts playing: each is still
+  told for another piece (dead targets and `diedWithin`, `ordeal`, `clone`, `reincarnate`, `outOfCombat`, a ten-minute
+  cast's `cost`, the feast's area and modifiers, the ward's `attacksAgainst` and `conditionImmunity`).
+  `SpellCensusTest` stays 28 played whole, 13 in part, 298 not played; no seed moves. create-undead's Ghouls are
+  counted as the SRD's (slot level − 3: 3 at level 6, 4 at 7); it still does not play (`retain`, `perTarget`).
+- Full check (`check --rerun-tasks --continue`) on main 63065f2b with claude/dnd-lane3 and this change: 11415 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5092, dnd-files 1117, dnd-view 310).
+- Parity: `SmartPlayParityTest` loses seeds 7, 26, 130 and 147 on every difficulty and gains 184 on hard (story 132
+  to 128, normal 131 to 127, hard 129 to 126). Traced with the gate switched off (all three pins pass as before, so the
+  gate alone moves them) against on: on 26, 130 and 147 the cleric pregen's first turn chose Bless with no gold, now
+  Guiding Bolt or the mace; on 7 (a ready cleric) and 184 (a ready druid) a turn the rules take inside a step chose
+  otherwise, so the dice after it differ (184 now plays as recorded). `DndBlackBoxPartsTest` unchanged.
+- Data for the books session (write beside `components`, numbers from the book's own components entry): `material:
+  { costGp: <worth of all priced components>, consumedGp: <the part consumed> }`; leave `consumedGp` out when nothing
+  is consumed; `perTarget: true` when bought for each target. Book ids to restore once written (cut by the books
+  session): phb stoneskin, symbol, glyph-of-warding, magic-circle, hallow, teleportation-circle, contingency, awaken,
+  divination, legend-lore; xanathars-guide ceremony; heroes-of-faerun death-armor; arcana-unleashed hindsight,
+  invulnerability, iron-body.
+- Owed: components as items in the party's gear (a Holy Symbol or a diamond carried, a consumed one removed); costs per
+  target (`perTarget` stays told: create-undead's corpses are counted by its `retain` effect, which the rules don't
+  play yet, so paying per Ghoul would charge for creatures that never rise; astral-projection doesn't play); a spell
+  attack that consumes its components; each caster's components counted apart. Printed limits the data doesn't hold,
+  so none of these may play until they are: Revivify can't return a creature that died of old age; Raise Dead's −4
+  penalty drops by 1 each Long Rest, and `ordeal` writes only `penalty: 4`, so the drop must be part of what
+  `ordeal` means when it plays (it has no rules code yet); Reincarnate lists 3 species where the SRD rolls 1d10 on its
+  table, the GM choosing otherwise; Heroes' Feast reaches up to twelve creatures, where the data's 30-foot emanation has
+  no cap (stronger); True Strike's `costGp: 0.01` would gate a party with no gold, but its component is the weapon the
+  caster wields, so it must count as had when the weapon is.
+
 **#312 W0: Feather Fall's `slowFall` does something (2026-12-22).** From #312's reader item and the D43 design's W0
 (owner decision 5: land it now). dnd-files `SpellActs.kt` and its tests; no engine, kernel, content-yaml, view, save,
 importer, data or TypeScript change.
@@ -10620,6 +10770,89 @@ no engine, kernel, content-yaml, save, data, importer or TypeScript change.
 - Owed: R9c as designed (A1 and D12, owner approval): `HelpCheck(ally, skill)` for the helper's proficient skills, a
   saved `skill` and an `advantageOnNextCheckWith` effect, the view's "Help {ally} with {Skill}" and the new
   A1's check sentence as Help on a check's small print.
+
+**#348: morale and reinforcements (2026-12-22).** From #348 (queue #238); the owner approved the design (the issue's
+comment): `Combat.plan: FightPlan` on `Combat` and `DndEvent.CombatStarted`, saved as an optional `plan` record left out
+when empty, `MonstersArrived` and `LeftFight` with their event records, and three log lines. Built in four commits.
+- (a) What an encounter says of how its fight goes on, read and kept, played by (b) to (d). `encounter/Break.kt`,
+  `DndEncounter.Fielded` (`arrives`, `flees`, `surrenders`, `endsFight`, defaulted), `state/FightPlan.kt`, `Combat`,
+  `CombatStarted`, `DndState` (`plansOnlyItsMonsters`, refused otherwise), `system/FightStart.kt`; dnd-files
+  `yaml/EncounterFile.kt` and `save/FightRecords.kt`, `StateRecords.kt`, `EventRecords.kt`, `ActorRecords.monster`.
+  - The keys, on a `monsters` line, every one optional: `arrives: { round: N }` (N 2 or later); `flees:` and
+    `surrenders:` each `bloodied`, `{ bloodied: true }`, `{ hp: N }` (at N Hit Points or fewer, N 1 or more) or
+    `{ falls: <monster id>, count: N }` (once N, 1 unless written, of that monster in the fight are down; only down
+    counts: fleeing is not falling), each map with `group: true` when any of the line meeting it gives up the whole
+    line; `endsFight: { falls: N }` (1 to the line's count: the fight is won once N of the line are down or gone).
+    `arrives: later` and `flees: unnumbered` (print gives no round or point) are told and the line is not fielded,
+    since fielded it would play stronger than printed; an encounter left with no line is refused (no monsters). A
+    `falls` naming more of a monster than the encounter fields is refused at `monsters`.
+  - Fight start: a line that arrives rolls no Initiative and stands nowhere, but is set out with the rest (map starts
+    in fielded order, or the rows) so its square is kept in the plan; each creature of a line keeps the line's breaks;
+    each `endsFight` line is an ending over its creatures. A creature's line is its stat block (one line per monster,
+    `NameFieldedTwice`).
+  - Until each piece plays its key, the reader tells it as not played yet where it is written (`NOT_PLAYED_YET`, a
+    `shortcut:`); a line that arrives is held out of the fight meanwhile (weaker), and breaks and endings do nothing
+    (stronger, told).
+  - Save: the first golden and every-kind golden unchanged (an empty plan writes nothing). `FightPlanSavedTest` reads
+    back a fight and a fight's start under a plan of every kind, and refuses a plan with a monster arriving that is
+    already there, a party member giving up, or someone not in the fight giving up.
+  - Tests: `EncounterPlansTest` (15), `FightPlannedTest` (6), `FightPlanSavedTest` (5). Expected values from the rule as
+    written (new behaviour; no oracle), and fight-start rolls and squares from `FightStartTest`'s pinned roadside start.
+  - Full check (`check --rerun-tasks --continue`): 11401 tests, 4 skipped, 0 failed (fresh result files only).
+- (b) `endsFight` played. `system/FightEnd.kt` (`wonEarly`): a fight with a foe standing is won, loot and all, once
+  some ending has as many of its creatures down or gone from the fight as it asks; one still to arrive has not fallen.
+  A party all down still loses first. `endsFight` is no longer told.
+  - Tests: `FightWonEarlyTest` (5): the boss falling wins with goblins standing, one of two falling does not, one gone
+    counts with one down, one still to arrive does not, and the party down loses though the boss fell.
+  - Full check: 11406 tests, 4 skipped, 0 failed (fresh result files only).
+- (c) `flees` and `surrenders` played. `system/Morale.kt`, `DndEvent.LeftFight` (`Fled`, `Surrendered`; its record
+  `leftFight`), `Combat.without`, `system/TurnSteps.kt` (`endTurn`, `combatEndChecked`), `system/MoveSteps.kt`
+  (`escapeMade`), `system/FightEnd.kt`; the log lines "<name> flees the fight." and "<name> surrenders.".
+  - A monster gives up once its break is met: Bloodied (half its Hit Point maximum or fewer), at N Hit Points or
+    fewer, or once `count` of each monster `falls` lists are down (`falls` takes one id or a list, asked of books for
+    a line that flees once two others both fall); with `group`, once any of its stat block in the fight meets it,
+    one down among them. Surrendering comes before fleeing, and one that cannot get away (held in place,
+    Incapacitated or with no speed) surrenders instead (a `shortcut:`, weaker than trying to). A monster down gives up
+    nothing.
+  - When: as a turn ends, first of all, each monster but the one whose turn it is: those surrendering go at once, then
+    one runner at a time after the Opportunity Attacks of the foes it is in the reach of (as the party's Flee), the
+    fight looked at after each. An Opportunity Attack that drops a runner keeps it down in the fight. One that gives
+    up spends its Reaction as the fight is looked at, so it makes none before it goes. Leaving ends its Concentration
+    and what it laid on others, then takes it out of the run, the order (the turn kept by whoever has it) and the map.
+  - The fight is won once every foe on the map left standing gives up; those giving up leave first, with no attacks.
+    Fled or surrendered creatures count toward `endsFight` but not toward `falls` (only down counts).
+  - Save: `Break.Falls` holds a list (`monsters`, not yet on main). The every-kind golden gains two `leftFight`
+    events at the end of the log's events, additions only; `LeftFight.Way` is a set written by name.
+  - Tests: `MoraleTest` (19, among them a monster written to flee at one below its maximum staying at full and
+    fleeing at one below), `EncounterPlansTest` (the list form), `FightLinesTest` (2 lines).
+  - Full check: 11430 tests, 4 skipped, 0 failed (fresh result files only).
+- (d) `arrives` played. `system/Arriving.kt`, `DndEvent.MonstersArrived` (its record `monstersArrived`),
+  `Combat.joinedBy`, `system/TurnSteps.kt` (`finishTurn`), `system/FightEnd.kt`, `freshMonster` and `reweighed` made
+  internal; the log line "<name> arrives." (names joined when several arrive at once).
+  - As the turn passes into a new round, the monsters kept for it (or an earlier one) come in fresh at their stat
+    block's Hit Points, each on its kept square, or the open square nearest it when someone stands there (none when
+    the map has no room), and last in the order (a `shortcut:`: no Initiative roll, weaker). The fight's share of
+    damage is weighed again on the foes the party sees, kept only if lower.
+  - While any monster is still to arrive the fight is not won, though every foe on the map is down or gone (unless an
+    `endsFight` line is met), and the party takes its turns with no foe on the map; the party all down loses.
+  - The reader tells nothing any more (`NOT_PLAYED_YET` and its `shortcut:` gone).
+  - Save: the every-kind golden gains one `monstersArrived` event at the end of the log's events, additions only.
+  - Tests: `ArrivalTest` (6), `FightLinesTest` (1), `EncounterPlansTest` (none told).
+  - Full check: 11437 tests, 4 skipped, 0 failed (fresh result files only).
+- Review fixes. A line whose break waits on more of a monster falling than is fielded, as some of it is on a line left
+  out (`arrives: later`, `flees: unnumbered`), is itself told ("a break on a monster left out") and left out, and so
+  on until none is (weaker; the rest of the encounter plays); a `falls` naming a monster written nowhere is still
+  refused. A break map with none of `bloodied`, `hp` or `falls` (`{ group: true }`) is refused, tested. A saved plan
+  whose ending names a party member or someone not in the fight is refused, as breaks are. No stand-off while a
+  monster is still to arrive: the fight goes on, however calm, until it comes. Tests added: `EncounterPlansTest` (2),
+  `FightPlanSavedTest` (1), `ArrivalTest` (1, every foe down and a goblin kept for round 12), `FightWonEarlyTest` (1,
+  loot found on an early win), `MoraleTest` (1, Concentration ending as a monster leaves).
+  - Owed: `Grid.nearestOpen`, which places an arrival whose square is taken, ignores walls (it was there before
+    #348), so an arrival can be put beyond a wall from its kept square; it should look for the nearest open square
+    reachable from it. dnd-view's `Names.of` numbers a monster by its place among those of its stat block in the run,
+    so once one leaves the fight, the names the log gives the rest shift ("Goblin 3" is then told
+    as "Goblin 2"); a creature's number should stay as it was first told.
+  - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
