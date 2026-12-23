@@ -7,8 +7,9 @@ The classes of `com.yonatankarp.reroll.dnd.grid.battlemap`, in `reroll-plugins/d
 ```mermaid
 classDiagram
     class `Battlemap` {
+        +lights: List#lt;LightSource#gt;
         ~monsterStarts: List#lt;Square#gt;
-        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?)$ Battlemap.Result
+        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?, lights: List#lt;LightSource#gt;)$ Battlemap.Result
         +picture: Picture?
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain
@@ -19,6 +20,10 @@ classDiagram
     class `Battlemap.Finding.ColumnsOutOfRange` {
         <<data>>
         +columns: Int
+    }
+    class `Battlemap.Finding.LightOffTheMap` {
+        <<data>>
+        +light: Int
     }
     class `Battlemap.Finding.MonstersOutOfReach` {
         <<data object>>
@@ -82,6 +87,7 @@ classDiagram
         +sides(party: List#lt;ActorId#gt;, enemies: List#lt;ActorId#gt;)$ Placement
     }
     `Battlemap.Finding` <|.. `Battlemap.Finding.ColumnsOutOfRange`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.LightOffTheMap`
     `Battlemap.Finding` <|.. `Battlemap.Finding.MonstersOutOfReach`
     `Battlemap.Finding` <|.. `Battlemap.Finding.NoStarts`
     `Battlemap.Finding` <|.. `Battlemap.Finding.RowsOutOfRange`

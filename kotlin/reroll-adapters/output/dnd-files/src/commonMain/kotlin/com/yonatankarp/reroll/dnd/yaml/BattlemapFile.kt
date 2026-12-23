@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Light
+import com.yonatankarp.reroll.dnd.grid.ground.LightSource
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -14,7 +15,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * The map a fight is fought on: the part of its `image` it shows, cropped (`crop`) from a picture `imageWidth` by
  * `imageHeight` pixels; `columns` by `rows` squares; one row of codes for each row of squares (`walls`); and the squares
  * the party and the monsters start on. Its own `light`, bright as it is without one, dim or dark, lights every square
- * its codes do not ([MapRows]). Once its keys read well, the map as a whole is checked: first what is wrong with a
+ * its codes do not ([MapRows]), and the `lights` fixed on it, each `at` a square with the feet of `bright` and of `dim`
+ * light it sheds, light it further as the fight starts. Once its keys read well, the map as a whole is checked: first what is wrong with a
  * key's value, then a crop past the picture's edge, then how the rows, the squares and the starts fit together.
  */
 // The light a map may be lit by everywhere its codes do not light otherwise.
@@ -31,13 +33,14 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     val light = optional("light", Values.oneOf(LIGHTS)) ?: Light.Bright
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
+    val lights = optional("lights", Values.list(lightSource))
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&
-        codes != null && party != null && monsters != null
+        codes != null && party != null && monsters != null && (lights != null || !has("lights"))
     ) {
         val picture = if (columns >= 1 && rows >= 1) Picture.of(image, crop, columns, rows) else null
         val pastTheEdge = crop.x.toLong() + crop.width > width || crop.y.toLong() + crop.height > height
         val written = MapRows.of(codes, columns, rows, light)
-        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture)) {
+        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture, lights.orEmpty())) {
             is Battlemap.Result.Built -> result.battlemap to emptyList()
             is Battlemap.Result.Refused -> null to result.findings
         }
@@ -53,6 +56,14 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     } else {
         null
     }
+}
+
+// A light fixed on a map, on its square, with the feet of Bright Light it sheds and of Dim Light past them.
+private val lightSource: Reads<LightSource> = Keys.map {
+    val at = required("at", square)
+    val bright = required("bright", Values.whole(least = 0))
+    val dim = required("dim", Values.whole(least = 0))
+    if (at != null && bright != null && dim != null) LightSource(at, bright, dim) else null
 }
 
 // The part of the picture a map shows, in its pixels.
@@ -77,14 +88,18 @@ private val square: Reads<Square> = { value, at, found ->
 
 // Whether a finding is about one key's value, as a key the map reads finds it, rather than about how keys fit together.
 private fun isOfAKey(finding: Battlemap.Finding): Boolean = when (finding) {
-    is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange, is Battlemap.Finding.NoStarts -> true
+    is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange, is Battlemap.Finding.NoStarts,
+    is Battlemap.Finding.LightOffTheMap,
+    -> true
     is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> false
 }
 
 // Whether a finding is about the map's size, which is told before its rows' codes.
 private fun isOfTheSize(finding: Battlemap.Finding): Boolean = when (finding) {
     is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange -> true
-    is Battlemap.Finding.NoStarts, is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> false
+    is Battlemap.Finding.NoStarts, is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach,
+    is Battlemap.Finding.LightOffTheMap,
+    -> false
 }
 
 private fun Keys.refuse(finding: Battlemap.Finding) {
@@ -92,6 +107,7 @@ private fun Keys.refuse(finding: Battlemap.Finding) {
         is Battlemap.Finding.ColumnsOutOfRange -> refuse("columns", sizeProblem(finding.columns))
         is Battlemap.Finding.RowsOutOfRange -> refuse("rows", sizeProblem(finding.rows))
         is Battlemap.Finding.NoStarts -> refuse(sideKey(finding.side), Problem.TooFew(1))
+        is Battlemap.Finding.LightOffTheMap -> refuse("lights.${finding.light}", Problem.InvalidInput)
         is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> refuseWhole(Problem.InvalidInput)
     }
 }

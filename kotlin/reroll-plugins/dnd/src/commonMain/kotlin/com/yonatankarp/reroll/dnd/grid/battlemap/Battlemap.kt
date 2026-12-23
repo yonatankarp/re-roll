@@ -3,21 +3,25 @@ package com.yonatankarp.reroll.dnd.grid.battlemap
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.STEPS
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.LightSource
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
- * A fight's map: the ground, the squares each side starts on, and the [picture] it is cropped from, which the fog of
- * war counts the party's sight on (null: a map with no picture, fought with nothing hidden). Built only by
- * [Battlemap.of].
+ * A fight's map: the ground, the squares each side starts on, the [picture] it is cropped from, which the fog of war
+ * counts the party's sight on (null: a map with no picture, fought with nothing hidden), and the [lights] fixed on it,
+ * which light its ground as the fight starts. Built only by [Battlemap.of].
  */
 class Battlemap private constructor(
     val terrain: Terrain,
     private val partyStarts: List<Square>,
     internal val monsterStarts: List<Square>,
     val picture: Picture?,
+    lights: List<LightSource>,
 ) {
+    val lights: List<LightSource> = lights.toList()
+
     enum class Side { Party, Monsters }
 
     /**
@@ -60,6 +64,9 @@ class Battlemap private constructor(
 
         /** The party can't walk from its first start square to beside any monster's. */
         data object MonstersOutOfReach : Finding
+
+        /** The light fixed at [light] in the map's list of them, counted from 0, stands off the map. */
+        data class LightOffTheMap(val light: Int) : Finding
     }
 
     sealed interface Result {
@@ -91,6 +98,7 @@ class Battlemap private constructor(
             party: List<Square>,
             monsters: List<Square>,
             picture: Picture? = null,
+            lights: List<LightSource> = emptyList(),
         ): Result {
             fun open(square: Square) = square.x < columns && square.y < rows && square !in marks.walls
             val findings = buildList {
@@ -105,6 +113,8 @@ class Battlemap private constructor(
                 if (first != null && open(first) && !besideAny(walkable(first, ::open), monsters)) {
                     add(Finding.MonstersOutOfReach)
                 }
+                lights.withIndex().filterNot { (_, light) -> light.at.x < columns && light.at.y < rows }
+                    .forEach { add(Finding.LightOffTheMap(it.index)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
             val grid = GridSize(columns, rows)
@@ -115,7 +125,7 @@ class Battlemap private constructor(
                 threeQuarters = onTheMap(marks.threeQuarters), dim = onTheMap(marks.dim), dark = onTheMap(marks.dark),
                 shallow = onTheMap(marks.shallow), deep = onTheMap(marks.deep),
             )
-            return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture))
+            return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture, lights))
         }
     }
 }

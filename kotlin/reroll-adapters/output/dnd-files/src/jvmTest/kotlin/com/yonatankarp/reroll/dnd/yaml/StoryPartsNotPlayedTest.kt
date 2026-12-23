@@ -181,6 +181,32 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
+    fun `a map's fixed lights under the sky in daylight are told`() {
+        // Given
+        val expected = listOf("encounters.yaml 0.battlemap: lights")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true, battlemap: ${MAP.dropLast(2)}, lights: [{ at: [0, 0], bright: 5, dim: 5 }] } }")
+            .toldNotPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map's fixed lights out of the sun are not told`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], battlemap: ${MAP.dropLast(2)}, lights: [{ at: [0, 0], bright: 5, dim: 5 }] } }")
+            .toldNotPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an encounter in a lair is told and opens, its lair's actions left off`() {
         // Given
         val expected = listOf("encounters.yaml 0.lair: lair")

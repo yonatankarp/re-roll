@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.ground.LightSource
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -131,6 +132,46 @@ class BattlemapsTest {
                 (0 until 4).flatMap { x -> (0 until 3).map { y -> Square(x, y) } }.filter(ground::inSunlight).toSet()
             }
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map's fixed lights are each its square and the feet of bright and of dim light it sheds`() {
+        // Given
+        val expected = listOf(listOf(LightSource(Square(2, 2), 10, 5), LightSource(Square(0, 2), 0, 0)))
+
+        // When
+        val actual = onTheMap(aMap("lights" to "[{ at: [2, 2], bright: 10, dim: 5 }, { at: [0, 2], bright: 0, dim: 0 }]")).parts()
+            .encounters.map { it.battlemap?.lights }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map with no lights written has none`() {
+        // Given
+        val expected = listOf(emptyList<LightSource>())
+
+        // When
+        val actual = onTheMap(aMap()).parts().encounters.map { it.battlemap?.lights }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light off the map, or one shedding less than no feet, is refused`() {
+        // Given
+        val expected = listOf("0.battlemap.lights.1.dim: must be at least 0", "0.battlemap.lights.0: not written in any way allowed here")
+
+        // When
+        val actual = listOf(
+            onTheMap(aMap("lights" to "[{ at: [1, 1], bright: 5, dim: 5 }, { at: [1, 1], bright: 5, dim: -5 }]")),
+            onTheMap(aMap("lights" to "[{ at: [4, 0], bright: 5, dim: 5 }]")),
+        ).flatMap { it.told() }
 
         // Then
         assertEquals(expected, actual)

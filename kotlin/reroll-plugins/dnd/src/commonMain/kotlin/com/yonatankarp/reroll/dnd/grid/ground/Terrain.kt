@@ -92,6 +92,27 @@ class Terrain(
     /** Whether [square] is in sunlight: in Bright Light on ground fought on under the sky in daylight. */
     fun inSunlight(square: Square): Boolean = sunlit && light(square) == Light.Bright
 
+    /**
+     * This ground lit by [sources]: each lights the squares it has a line of sight to, walls blocking it, Bright within
+     * its bright feet and at least Dim within its dim feet past them, the brightest light on a square winning over the
+     * ground's own.
+     */
+    fun litBy(sources: List<LightSource>): Terrain {
+        if (sources.isEmpty()) return this
+        val bright = mutableSetOf<Square>()
+        val dimmed = mutableSetOf<Square>()
+        for (source in sources) {
+            for (square in lineOfSight(source.at)) {
+                val feet = source.at.feetTo(square)
+                when {
+                    feet <= source.bright -> bright += square
+                    feet <= source.bright + source.dim -> dimmed += square
+                }
+            }
+        }
+        return copy(dim = (dim - bright) + ((dark intersect dimmed) - bright), dark = dark - bright - dimmed)
+    }
+
     /** This ground, under the sky in daylight ([sunlit]) or not. */
     fun withSunlight(sunlit: Boolean): Terrain = copy(sunlit = sunlit)
 
@@ -292,6 +313,8 @@ class Terrain(
     private fun copy(
         walls: Walls = this.walls,
         difficult: Set<Square> = this.difficult,
+        dim: Set<Square> = this.dim,
+        dark: Set<Square> = this.dark,
         sunlit: Boolean = this.sunlit,
         shallow: Set<Square> = this.shallow,
         deep: Set<Square> = this.deep,

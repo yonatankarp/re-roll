@@ -12126,6 +12126,31 @@ The design is the #363 comment of 2026-12-23 (section 5, L2), with the owner's d
 - **Seeds.** No shipped map writes `light` or `b`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
 - **Mutation pass:** see below.
 
+## #363 L3: lights fixed on a map
+
+The design is the #363 comment of 2026-12-23 (section 5, L3), with the owner's decisions D2 (walls block light by the
+sight lines seeing takes) and D7 (a fixed light is never lit or put out mid-scene), and the review's finding that
+sunlight is kept apart from any other light.
+
+- **Reader.** `battlemap.lights: [{at: [c, r], bright: N, dim: M}]`, feet of each (`LightSource`). A light off the map
+  is refused at its place (`Battlemap.Finding.LightOffTheMap`).
+- **Play.** As the fight starts, once the walls' corners are opened, `Terrain.litBy` lights each square a light has a
+  line of sight to (`lineOfSight`, walls blocking): Bright within its bright feet, at least Dim within its dim feet past
+  them. The brightest light wins and nothing is darkened. It folds into the `dim` and `dark` sets, so every reader of
+  light reads it.
+- **Sunlight.** Shortcut: under the sky in daylight a map's fixed lights are left out and told (`lights`), since the
+  ground keeps no apart which Bright Light is the sun's, and a lit square would be taken for sunlight. Weaker: less
+  light.
+- **Save.** Nothing new: the lit ground is saved as its `dim` and `dark` squares.
+- **View.** Owed: `Ground.Kind.Lit` on the squares a fixed light raises. Showing it needs those squares kept apart in
+  the ground, a save change beyond the approved design, so it is left out and listed in the PR.
+- **Tests.** `FixedLightsTest` (7: radius and ring, a wall's shadow, two lights overlapping, the map's own light kept
+  where brighter, a dim square raised, a light of no feet, the check), `LitFightTest` (a fight starts lit, and under the
+  sky the light is left out), `BattlemapsTest` (the reader, none written, refusals), `StoryPartsNotPlayedTest` (told in
+  sunlight, not otherwise).
+- **Seeds.** No shipped map writes `lights`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** see below.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
