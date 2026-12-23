@@ -10008,6 +10008,83 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
+spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
+on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
+notSelf plays" below); #345 was rebuilt on it and keeps only what #355 does not do. dnd-files `ActivationFile.kt`; the
+D&D plugin's `Feature.kt` (`Activation.magic`, defaulted), `FeatureUse.kt`, `SpellSlotsLeft.kt`, `FreeCasting.kt`,
+`Reading.kt`, `ClassSpells.kt` (a comment); srd52 `features/core.yaml`, `cleric.yaml`, `druid.yaml`, `paladin.yaml`,
+`ranger.yaml`, `warlock.yaml`. No engine, kernel, content-yaml, view, save or importer change.
+- Action Surge (SRD 5.2.1 Fighter level 2: one additional action, except the Magic action; from level 17 two uses
+  before a rest, but only once on a turn): the action it gives back can't be the Magic action. While the action left is
+  Action Surge's (`Actor.onSurgedAction`: the action is there and the turn is marked surged, which only Action Surge does
+  and only with the action spent), no spell with a casting time of an action is cast (`canCastNow`, the spell attacks'
+  `canAfford`, free casts, Spell Scrolls read), and no feature activation marked as the Magic action is used. Bonus
+  Action spells and every other action (Attack, Dash and the rest) stay. Once a turn was already played (`SURGED`,
+  `FeatureUseOfferedTest`'s "a fighter that surged this turn is not offered action surge again", with a use left), so
+  the level 17 half of the issue needed no change.
+- The Magic action in data: a cost part `magic` (Kotlin-only, the frozen TypeScript schema is not run on srd52) reads as
+  the action with `Activation.magic` set. srd52 activations the SRD calls a Magic action now cost `magic`: Channel
+  Divinity (Divine Spark's three ways, Turn Undead), Preserve Life, Divine Intervention, Tireless's Temporary Hit
+  Points, Land's Aid, Nature's Sanctuary (its four variants), Abjure Foes and Fiendish Vigor (it casts a spell).
+  `shortcut:` a book feature that is a Magic action but costs `action` stays usable with Action Surge's action (stronger
+  than printed) until the books session writes `magic` on it; magic items used with the Magic action have no action of
+  their own yet.
+- Innate Sorcery (item 3; SRD 5.2.1: the spell save DC of your Sorcerer spells, Advantage on the attack rolls of
+  Sorcerer spells you cast): already limited in Kotlin. Its changes are granted to the class whose levels grant the
+  feature (`classGranting`), and a class's spells are those answered at that class's levels (`spellsAnsweredAt`), so a
+  spell learned at another class's level (multiclass, already in `InnateSorceryRollsTest`), a species' spell (now tested: the
+  infernal tiefling's Fire Bolt) and a feat's spell are not raised. Magic Initiate's spells are not learned by the rules
+  at all (`FeatFile`: picked between scenes, not played), so none reaches a cast. No srd52 change; the phb copy can be
+  restored. `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted as Sorcerer spells (weaker
+  than printed), in `ClassSpells.kt`.
+- Warding Bond (#355 writes its `notSelf`): it doesn't play yet (its resistances, the bond and the end when its caster
+  is Incapacitated are told). Merge condition: the slice that makes Warding Bond play must read and play the bond's end
+  when the two are more than 60 feet apart, or keep the spell told.
+- #355's srd52 `notSelf` checked against SRD 5.2.1 (`sources/srd52/text`): Bardic Inspiration (`features/bard.yaml:25`;
+  `03-classes.txt:820` "another creature"), Divine Spark's heal (`features/core.yaml:451`; `03-classes.txt:2893`
+  "another creature you can see") and Warding Bond (`spells/core.yaml:17434`; `07-spells.txt:8771` "another creature
+  that is willing") are printed so. Step of the Wind's carry under Heightened Focus (`features/monk.yaml:429`,
+  srd52:feature/heightened-focus) is printed "a willing creature within 5 feet of yourself" (`03-classes.txt:6624`),
+  not "another creature"; it is kept, as moving "the creature with you" can't be the monk itself, so it plays no
+  weaker than printed, and the activation is told whole anyway (`maxSize`, `carry`). `BloodiedAllies.notSelf` is
+  written by no srd52 entry: Preserve Life, its one user, is printed "which can include you" (`03-classes.txt:3788`).
+- Tests: dnd-files `FeatureMagicCostTest` (1): `magic` read as the action marked, `action` not.
+  `FeatureActivationsTest`'s seen activations carry `magic`; `SrdClericFeatures` (read by `FeaturesTest`) has Divine
+  Spark and Preserve Life as the Magic action. Plugin: `MagicFeatureSurgedTest` (2, a made-up class): with Action
+  Surge's action a heal that isn't the Magic action is offered and one that is isn't, though it is with the user's own
+  action. `ActionSurgeNoMagicTest` (5): a cleric 2 / fighter 2 may cast, spark or strike with its own action, may surge
+  with it spent, and surged may strike or cast Healing Word but neither cast an action spell nor spark; a wizard 1 /
+  fighter 2 reads a Spell Scroll with its own action, not with Action Surge's. `FreeCastSurgedTest` (2, a made-up
+  class): Magic Missile cast without a slot with the user's own action, not with Action Surge's.
+  `InnateSorceryOriginSpellsTest` (4): an unleashed infernal tiefling sorcerer's legacy Fire Bolt rolls one d20 and
+  keeps DC 10, its Ray of Frost and Magic Missile learned as a sorcerer get Advantage and DC 11. `SpellNotSelfTest` (2,
+  adapted to #355's model): a Cure Wounds on `OtherAllies` is offered at the ally and not the cleric, Healing Word on
+  `Allies` at both (the turn's offer end to end, which #355's tests reach only below the offer). `DivineSparkTest`
+  (the full-health case on an ally) and `DiscipleOfLifeTest` (Divine Spark on the hurt ally) no longer spark the cleric
+  itself, which the offer never gives. Dropped as #355's duplicates: `SpellNotSelfReadTest`, the `notSelf` cases of
+  the old `FeatureAnotherAndMagicTest` and `AllyReachNotSelfTest`, and #345's edits to `ChannelDivinityOfferTest`,
+  `SparkOfferTest` and `PartyChannelDivinityTest` (main's own are kept).
+- Mutation (`<scratchpad>/s345-impl/m3/`, `mutants3.py`, `run3.py`, `run3.out`), rerun on the rebuilt slice: 22 planted
+  plus a control, each run alone, kills counted in the slice's classes; the control passed. The Magic bar dropped, put
+  on every action feature, always on, or-ed; `onSurgedAction` never, whenever the action is there, inverted; Action
+  Surge twice a turn; the bar dropped from `canCastNow`, the spell attacks' `canAfford`, Spell Scrolls and free casts,
+  and put on Bonus Action spells; `magic` never set, set only when every part is, the token not marked, `action`
+  marked; srd52 Divine Spark's and Preserve Life's `magic` put back to `action`; Innate Sorcery's class spells made
+  every spell, or the class's plus the species'. 21 killed. One is equivalent today: Fiendish Vigor's `magic` put back
+  to `action`, as its activation is told whole (a shipped-entry test read no activation), like Land's Aid's and Abjure
+  Foes'.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged; no seed moves.
+- Full check (`check --rerun-tasks --continue`) on the rebuilt slice with origin/main at 5a107418 merged: 11471 tests,
+  4 skipped, 0 failed (1631 fresh result files only; reroll-plugins:dnd 5128, dnd-files 1116, dnd-view 312).
+- Owed:
+  - seven features' `magic` marks have no test yet: Turn Undead, Divine Intervention, Tireless, Land's Aid,
+    Nature's Sanctuary, Abjure Foes and Fiendish Vigor (the validator put eight marks, two of Nature's Sanctuary's
+    variants among them, back to `action` at once and no test failed). Their activations don't play yet (told whole);
+    a test comes with the slice that plays each.
+  - books: `magic` on every book feature activation that is a Magic action (the phb Channel Divinity and the others the
+    srd52 list above mirrors). Book `notSelf` candidates are #355's Owed list below.
+
 **#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
 asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
 `AttackSteps.kt`'s `hitApplied`, `MoveSteps.kt`'s walk start shared as `walked`), dnd-files reader
@@ -11631,6 +11708,56 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   `notSelf: true` (ids only; confirm each against the book): `phb:feature/fighter-battle-master-maneuver-rally`,
   `phb:feature/paladin-oath-of-glory-glorious-defense`, `phb:feature/sorcerer-clockwork-sorcery-bastion-of-law`,
   `xanathars-guide:spell/life-transference`. `phb:companion/celestial-spirit` already carries it.
+
+## #360 Party spheres catch every creature in them
+
+A sphere catches every creature in it, as the SRD's areas of effect do (Area of Effect, Sphere): its caster and the
+caster's own side too, unless the spell itself lets the caster choose. Common practice agrees: Fireball hits allies and
+the caster in it, and sparing them takes a feature such as Sculpt Spells or Careful Spell; Total Cover from the point of
+origin keeps a creature out
+([rollfortwo](https://www.rollfortwo.com/articles/fireball-5e/),
+[mysterydicegoblin](https://mysterydicegoblin.com/blogs/dnd-spells/fireball-5e-spell-guide)).
+
+- **Before.** `Spell.Resolution.Save.Sphere` meant "the foes of the caster's choice" only. `AimFile.sphere()` built one
+  only for `choice: true` (srd52: Sleep alone) and told every other sphere. The issue's premise was wrong: a party
+  Fireball did not play at all, so it never spared the party. What did play stronger than printed was Sleep's sphere,
+  which caught foes behind Total Cover from its point; that is fixed here. Cubes from the caster
+  (Thunderwave) and cubes of rough ground (Entangle) already caught both sides and scored a friend 2 against. Up to N foes
+  in a cube (Slow) are of the caster's choice as printed. Cones, lines and emanations are told by the reader and play
+  nowhere.
+- **Rule.** `Sphere(radius, chosen)`. `AimFile` reads a sphere without `choice` as `chosen = false`; with `choice: true`
+  (srd52 Sleep, "each creature of your choice") it stays the foes of the caster's choice, through data. A sphere of every
+  creature limited by `seen` is told. `caughtBy` catches every living creature in a sphere of every creature, the caster
+  too, and leaves out any creature behind Total Cover from the point aimed at, for both kinds of sphere. `aimsFor`
+  scores each square on exactly whom `caughtBy` would catch there (those its side knows of), so the aim never weighs a
+  creature walled off from the point; before, every shape's aim, cubes included, counted creatures behind Total Cover
+  that the cast then spared (validator's find: goblins behind a wall made a companion burst at itself). A sphere of
+  every creature is scored as a cube: each foe 1, each of the caster's side (the caster included) 2 against.
+  The companions' and bot's aim (`aimPolicy`) takes only an aim that scores above 0, and the party policy
+  (`aimedForNothing`) never takes an area spell whose best aim scores 0 or less; the player is still offered every
+  square in range.
+- **Newly played srd52 spells.** Acid Splash, Circle of Death and Fireball as written; Shatter (a Construct's
+  Disadvantage told), Sunburst (Blinded and the dispelling told) and Vitriolic Sphere (the later 5d4 and the upcast of
+  the initial damage told), all weaker than printed where told. Census 30/12/297 to 33/15/291; the warlock list now casts
+  Circle of Death.
+- **Tests.** `FireballAreaTest` (a friend caught is hurt, the caster caught, a friend walled off spared, aim order,
+  every square offered to the player, the rules turning back or catching a friend with three goblins, the party policy
+  not casting it); `SpellCastTest` (a sphere without `choice`, shipped Fireball and Sleep, a line and an emanation told,
+  a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared; a goblin in a wider made-up Sleep's sphere walled off from the
+  square aimed at is spared, as Sleep's own 5 feet leaves no room for a wall); `FireballAreaTest` (goblins walled off
+  from every point in range: the rules turn back). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
+  `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
+  through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
+  sheet, since it plays now.
+- **Circle of Death's pearl.** Its 500 GP pearl is not consumed, and #343's gate (`hasMaterialFor`) asks for the
+  worth of every costly component, kept or consumed: a party wizard is offered it only while the party's gold covers
+  500 GP (`CircleOfDeathMaterialTest`; the shipped reading in `SpellCastTest`).
+- **Mutation pass.** After the validator's fix, 8 more on the shared catch and the aim (each shape's wall check,
+  the chosen and every-creature spheres apart, the known filter, the score, the squares) plus a control (clean): all 8
+  killed. Before it, 17 defects plus a control (clean, run twice): all 17 killed, by `FireballAreaTest`,
+  `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
+  spell, and no area the party cast before (Sleep, Thunderwave, Entangle) is aimed or scored differently there.
 
 ## #308 R9g: tool checks, the bonus side
 

@@ -45,7 +45,7 @@ class ShippedSpellListsTest {
     fun `the spells of a list the rules cast are those they play`() {
         // Given
         val expected = listOf(
-            "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/eldritch-blast", "srd52:spell/hex",
+            "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/circle-of-death", "srd52:spell/eldritch-blast", "srd52:spell/hex",
             "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/hold-person", "srd52:spell/poison-spray",
         )
 

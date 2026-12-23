@@ -23,6 +23,9 @@ internal fun Actor.spellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int = ownS
         .distinctBy { it.source }
         .sumOf { it.raisedDc?.bonus ?: 0 }
 
+// A spell its species, background or a feat gives is no class's, nor is one learned at another class's level.
+// shortcut: a subclass's always-prepared spells (Draconic Spells) aren't counted, so play weaker; count them when a
+// passive's prepared spells say which class grants them.
 private fun Actor.classSpells(characterClass: CharacterClass.Id): Set<Spell.Id> = build?.spellsAnsweredAt(characterClass).orEmpty()
 
 /** This effect's modifier when it raises the save DC of one class's spells; null for any other. */

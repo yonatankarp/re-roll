@@ -20,6 +20,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Aim.Area` {
+        +chosen: Boolean
         +feet: Int
         +radius: Int
         +seen: Boolean
@@ -101,6 +102,7 @@ classDiagram
         +stated: List#lt;String#gt;
     }
     class `CostPart` {
+        +magic: Boolean
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }

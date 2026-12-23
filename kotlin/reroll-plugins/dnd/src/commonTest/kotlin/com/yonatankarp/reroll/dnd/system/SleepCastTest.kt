@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
+import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.testSpellId
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -14,6 +17,13 @@ import kotlin.test.assertEquals
 
 private val THE_GOBLINS = Square(5, 1)
 
+/** Sleep made up with a sphere of 20 feet, wide enough for a wall to stand inside it: Sleep's own 5 feet leaves no room. */
+private val WIDE_SLEEP = Spell(
+    testSpellId("wide-sleep"), SLEEP.level, SLEEP.range,
+    (SLEEP.resolves as Spell.Resolution.Save).let { Spell.Resolution.Save(it.ability, it.onFail, Spell.Resolution.Save.Sphere(20, chosen = true)) },
+    concentration = 1,
+)
+
 class SleepCastTest {
     @Test
     fun `aimed at the goblins one falls asleep and the other saves`() {
@@ -24,6 +34,19 @@ class SleepCastTest {
 
         // When
         val actual = fight.played(sleepAimedAt(THE_GOBLINS), 3, 15).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a friend in the sphere is spared, as the wizard chooses whom it catches`() {
+        // Given
+        val fight = theWizardFacingTheSleepyGoblins(other = anAlly() to Square(6, 1))
+        val expected = SLEEP_PAID + CONCENTRATING_ON_SLEEP + aGoblinSavingAgainstSleep(GOBLIN, 3, 2) + fallingAsleep(GOBLIN)
+
+        // When
+        val actual = fight.played(sleepAimedAt(THE_GOBLINS), 3).events
 
         // Then
         assertEquals(expected, actual)
@@ -64,6 +87,21 @@ class SleepCastTest {
 
         // When
         val actual = fight.played(sleepAimedAt(THE_GOBLINS), 3, 15).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin in the sphere walled off from the square aimed at is spared`() {
+        // Given
+        val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(7, 0), Square(7, 1), Square(7, 2)))
+        val fight = theWizardFacingTheSleepyGoblins(other = aGoblin(GOBLIN_2) to Square(8, 1), terrain = walls)
+        val sphere = (WIDE_SLEEP.resolves as Spell.Resolution.Save).area!!
+        val expected = listOf(GOBLIN)
+
+        // When
+        val actual = fight.caughtBy(fight.actors.getValue(ActorId.PLAYER), WIDE_SLEEP, sphere, THE_GOBLINS, ARENA_RULEBOOK).map { it.id }
 
         // Then
         assertEquals(expected, actual)

@@ -182,7 +182,6 @@ classDiagram
     class `Spell.Resolution.Save` {
         value Cube(side: Int)
         value RoughCube(side: Int)
-        value Sphere(radius: Int)
         +ability: Ability
         +area: Spell.Resolution.Save.Area?
         +moreTargets: Int
@@ -240,6 +239,11 @@ classDiagram
         <<data>>
         +feet: Int
         +largest: Size?
+    }
+    class `Spell.Resolution.Save.Sphere` {
+        <<data>>
+        +chosen: Boolean
+        +radius: Int
     }
     class `Spell.Resolution.Save.Together` {
         <<sealed interface>>
@@ -314,6 +318,7 @@ classDiagram
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
+    `Spell.Resolution.Save.Area` <|.. `Spell.Resolution.Save.Sphere`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway`

@@ -410,9 +410,11 @@ class Spell(
             /** Where the creatures that save stand: an area that catches them. */
             sealed interface Area
 
-            /** A sphere of [radius] feet round a point in range, which catches the foes of the caster's choice within it. */
-            @JvmInline
-            value class Sphere(val radius: Int) : Area {
+            /**
+             * A sphere of [radius] feet round a point in range, which catches every creature within it, its caster and
+             * the caster's own side too, or where [chosen] only the foes of the caster's choice within it.
+             */
+            data class Sphere(val radius: Int, val chosen: Boolean) : Area {
                 init {
                     require(radius >= TOUCH) { "A sphere's radius is at least $TOUCH feet, not $radius" }
                 }
