@@ -15,7 +15,7 @@ internal class AsideInAFight(
         AsideInAFight(fight + other.fight, fighter + other.fighter, board + other.board, fog + other.fog)
 }
 
-/** What answers the decision waited on, which the view of a fight is not given yet (#284 S0, S3). */
+/** What answers the decision waited on, which the view of a fight is given since #284 S0 and answers since S3. */
 internal val DECIDING = AsideInAFight(
     fight = setOf("picking", "turn", "endTurn"), fighter = setOf("aimedAt", "whyNot", "chosen"), board = setOf("spots"),
 )
@@ -29,21 +29,61 @@ internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), boar
 /** The battle map's picture and crop, which the rules do not keep yet (#284 R2). */
 internal val MAP = AsideInAFight(board = setOf("map"))
 
-private val AWAITED = DECIDING + RULES_READS + MAP
+private val AWAITED = RULES_READS + MAP
 
 /**
  * A fight [recorded] and [shown], each without what waits on something named, its shares to four places, and without
  * the Armor Class of a fighter recorded with cover, which counts the cover in and so waits on it with [RULES_READS].
  */
-internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> {
+internal fun comparableFights(recorded: Any?, shown: Any?, onSquares: Boolean = false): Pair<Any?, Any?> {
     val covered = recorded.at("fighters").items().filter { it.at("armour").toString().contains(WITH_COVER) }.map { it.at("id") }.toSet()
-    fun comparable(fight: Any?) = without(withoutArmourOf(fight, covered), AWAITED)
-    return comparable(sharesRounded(recorded)) to comparable(shown)
+    fun comparable(fight: Any?) = withoutWalksAwaited(without(withoutArmourOf(fight, covered), AWAITED), onSquares)
+    return comparable(offeredOnly(sharesRounded(recorded))) to comparable(shown)
 }
 
-/** Only what [aside] names of a fight [recorded] and [shown], its shares to four places, each fighter by its id. */
-internal fun onlyAside(recorded: Any?, shown: Any?, aside: AsideInAFight): Pair<Any?, Any?> =
-    only(sharesRounded(recorded), aside) to only(shown, aside)
+/**
+ * Only what [aside] names of a fight [recorded] and [shown], its shares to four places, each fighter by its id, and
+ * without what of walking waits on the rules, as [withoutWalksAwaited] leaves out with [onSquares].
+ */
+internal fun onlyAside(recorded: Any?, shown: Any?, aside: AsideInAFight, onSquares: Boolean = false): Pair<Any?, Any?> =
+    withoutWalksAwaited(only(offeredOnly(sharesRounded(recorded)), aside), onSquares) to withoutWalksAwaited(only(shown, aside), onSquares)
+
+/**
+ * [fight] without what of walking and aiming waits on the rules showing it (#284 R1): the movement its turn has left,
+ * the share of it a walk spends, the squares an area lands on, and, unless the decision asked is answered [onSquares]
+ * (Move asking where to, an area aimed), every square that answers it, as the turn's own squares to walk to are the
+ * rules' too.
+ */
+private fun withoutWalksAwaited(fight: Any?, onSquares: Boolean): Any? = when (fight) {
+    is Map<*, *> -> fight.mapValues { (key, value) ->
+        when {
+            key == "turn" && value is Map<*, *> -> value.filterKeys { it != "movement" }
+            key == "board" && value is Map<*, *> -> value.mapValues { (part, spots) ->
+                when {
+                    part != "spots" -> spots
+                    !onSquares -> emptyList<Any?>()
+                    else -> spots.items().map { (it as Map<*, *>).filterKeys { field -> field !in WALKS_AWAITED } }
+                }
+            }
+            else -> value
+        }
+    }
+    else -> fight
+}
+
+/** [fight] as recorded, without the options aimed at its fighters that the rules here do not offer ([UNOFFERED]). */
+private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fighter ->
+    replaced(fighter, "aimedAt", fighter.at("aimedAt").items().filterNot { it in UNOFFERED })
+}
+
+/**
+ * The options the old game offered on the hero's first turn that the rules here do not offer yet: Light, not played
+ * (D32), and Help with an ally's check, offered only once it names the skill helped with (#308 R9c).
+ */
+private val UNOFFERED = setOf("spell:srd52:spell/light|player", "tactic:help|companion-3")
+
+/** What of a square that answers the decision asked waits on the rules (#284 R1). */
+private val WALKS_AWAITED = setOf("spends", "area")
 
 /** [fight] with [keys] left out of each of its fighters. */
 internal fun withoutFighters(fight: Any?, keys: Set<String>): Any? = without(fight, AsideInAFight(fighter = keys))

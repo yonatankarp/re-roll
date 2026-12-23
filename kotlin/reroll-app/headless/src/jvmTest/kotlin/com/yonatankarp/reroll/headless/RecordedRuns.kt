@@ -120,7 +120,8 @@ private fun Session.fightAnswer(): String {
     return attack ?: if ("pass" in offered) "pass" else offered.first { it != "move" && it != "flee" }
 }
 
-private fun Session.given(option: String): Session = when (val answered = answer(Option.Id(option))) {
+/** The session reached once [option] is given, which fails the test where it is refused. */
+internal fun Session.given(option: String): Session = when (val answered = answer(Option.Id(option))) {
     is Answered.Next -> answered.session
     is Answered.Refused -> error("$option refused at ${pending?.id}: ${answered.reason}")
 }
