@@ -50,8 +50,9 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
 internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val events = mutableListOf<Occurrence<DndEvent>>()
     actors.getValue(id).diseases.forEach { infection ->
-        val now = afterOwn(events).actors.getValue(id).takeUnless { it.isDead } ?: return events
-        events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), rulebook, dice)
+        val state = afterOwn(events)
+        val now = state.actors.getValue(id).takeUnless { it.isDead } ?: return events
+        events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), state, rulebook, dice)
     }
     return events
 }
@@ -60,6 +61,7 @@ internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dic
 private fun Actor.foughtAfterLongRest(
     infection: Actor.Infection,
     disease: Disease,
+    state: DndState,
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
@@ -69,7 +71,7 @@ private fun Actor.foughtAfterLongRest(
         return listOf(Occurrence.Own(DndEvent.DiseaseChanged(id, nearer))) + symptoms
     }
     val fight = disease.fight ?: return listOf(Occurrence.Own(DndEvent.DiseaseChanged(id, infection)))
-    val save = rollSave(fight.save.ability, fight.save.dc, rulebook, dice)
+    val save = rollSave(fight.save.ability, fight.save.dc, state, rulebook, dice)
     val events = listOfNotNull(save.rolled).map { Occurrence.Own(it) }.toMutableList<Occurrence<DndEvent>>()
     var levels = exhaustion.levels
     val fought = if (save.saved) {
