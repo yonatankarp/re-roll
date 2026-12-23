@@ -12014,6 +12014,71 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #362 S1: Legendary Resistance
+
+The design is the #362 comment of 2026-12-23, with the review of the same day and the owner's decisions D1 and D3.
+Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (aboleth and balor stat blocks): X/Day, when the monster
+fails a saving throw, it can choose to succeed instead. The trait limits neither how the save fails nor which one.
+
+- **Read** (`MonsterFile.LEGENDARY_RESISTANCE`). `legendaryResistance: {perDay: N >= 1, inLair: M >= N}` is read into
+  `Monster.legendaryResistance` (`Monster.LegendaryResistance(perDay)`), and is no longer told. `inLair` is checked and
+  not modelled: an encounter's `lair` is still told, so no fight is in a lair yet (S4).
+- **Played** (`SavingThrow.rollSave`, `LegendaryResistance.kt`). A failed save of a monster with a use left, rolled or
+  failed without a roll (Paralyzed, Petrified, Stunned or Unconscious on Strength and Dexterity, D3), asks
+  `resisting(stakes)`. A use spent makes the save succeed and adds `ResourceSpent(actor, legendary-resistance, 1)` after
+  the roll that failed (`SavingThrow.spent`, `SavingThrow.events`). A character never resists. Every caller now emits
+  `events`, never the roll alone.
+- **Stakes (D1).** `rollSave` takes `stakes: Stakes = Stakes.Lasting`.
+  - `Lasting` always spends: a condition, an effect, Concentration, a grapple, a forced move, a repeated save that
+    would end what holds it, Command.
+  - `Harmless` never spends: the failure changes nothing a success would not. Passed where the monster is immune to the
+    condition (a grapple, a shove to Prone, Topple, an affliction whose every condition it is immune to, a repeated save
+    whose worse condition it is immune to), or a shove away that can't push it.
+  - `Damage(failure, success)` is passed by `savedAgainst` when the spell leaves no rider (damage-only spell saves and
+    feature saves). It spends only when the failure's damage, after the monster's defences, drops it to 0 Hit Points
+    through its Temporary Hit Points, and the success's would not. Damage it is immune to never spends.
+- **Review fixes.** `savedAgain` and `savedOnDamage` make each save on the state the saves before it left, so a monster
+  with one use failing two saves spends one. `savedAgainst` deals its damage on the state with the use spent, so the
+  save the damage gives again (`savedOnDamage`) sees it. Uses last the fight: the pool is a `Resource.Pool`, kept by a
+  Long Rest and spent nowhere else, and each fight fields its monsters fresh, which is as printed while no monster goes
+  from one fight to the next (`shortcut:` on `resisting`). No Long Rest reset is tested.
+- **View (owner-approved, additive).** `Cue.LegendaryResistance(fighter, left, said)` is made from the
+  `ResourceSpent` alone, so a save failed without a roll plays too. `left` is read after the spend
+  (`legendaryResistanceLeft`). The line is the existing pool line, "<name> uses legendary resistance." The failed roll
+  plays no `Resisted` cue, as before.
+- **Deviations.**
+  - The pool is named `legendary-resistance`, not the design's `day:legendary-resistance`, so its line reads as words.
+  - An unknown key under `legendaryResistance` is a flaw, as the reader kit makes every unknown key, not told.
+  - `savedAgain` and `savedOnDamage` now fold every event of the saves before, not only the spend, so a character's
+    later save sees a condition its earlier save ended. That is the order the saves are made in. No seed moved.
+  - `shoved` works out what the shove would do before the save (it rolls no dice), to weigh the stakes.
+  - A spell save with a rider is `Lasting` even when the rider would do nothing (a push it is too large for), which
+    spends a use where print allows it.
+- **Not changed.** No kernel, engine or save-record change: the uses are a `Spent` pool name. The scene, exposure,
+  contagion and laughter saves emit the spend too, but they are made only by party members, so no monster test covers
+  them. `dnd-view`'s test build shares `LegendaryResistanceFixture.kt` (test fixtures only).
+- **Owed.** The lair's count (S4). Legendary Actions (S2, S3).
+- **Tests.** `LegendaryResistanceTest` (16: a failure turned and spent; none left; one of two left; a success spends
+  nothing; an automatic failure resisted; a goblin and a character never resist; harmless; damage that drops it, that
+  leaves it at 1, that drops it on a success too, held off by Temporary Hit Points, that it is immune to; a use lasts the
+  fight; uses left). `LegendaryResistanceCallersTest` (17: the repeated save, two repeated saves with one use, a worse
+  condition it is immune to, two damage saves with one use, Concentration, a grapple and an immune one, a shove and an
+  immune one, Topple and an immune one, a lethal and a non-lethal damage save, the damage save's later save, Command,
+  Sleep and an immune one). `MonsterLegendaryResistanceReadTest` (7, with the srd52 census by uses a day: 17 at 3, 14
+  at 4, 1 at 6). `MonsterNotPlayedTest` (legendary resistance no longer told). `LegendaryResistanceCueTest` (2).
+  `MonstersTest`'s all/some counts stay 172/160: they count actions only.
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves. The shipped adventures
+  field no stat block with Legendary Resistance, and the save-by-save fold moved no recorded run.
+- **Mutation pass** (`<scratchpad>/s362-impl/mut/`): 39 mutants and a control, counted by the slice's own test
+  classes. The control survived, and all 39 were killed. One survivor of the first run ("defences ignored":
+  the fire-immune test dealt damage that dropped it on a success too) is killed since that test deals 10 on a failure
+  and 5 on a success. They covered: an automatic failure not resisted; no spend, or success with none; the spend dropped
+  or put before the roll; characters asked; uses never counted, or spent with none left; each stake's verdict; each
+  half of the damage rule, its edge at exactly 0, Temporary Hit Points and defences; the unfolded state in both
+  repeated-save loops and in the damage save; the spend dropped by each caller with a monster test (repeated saves,
+  damage saves, Concentration, Grapple, Shove, Topple, spell damage, affliction, Command); each caller's immunity
+  stake; the reader's trait, lair check and told key; and the cue's count and branch.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

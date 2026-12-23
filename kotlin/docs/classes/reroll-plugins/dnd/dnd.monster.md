@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +saveModifier(ability: Ability) Int
@@ -58,6 +59,10 @@ classDiagram
         +most: Int
         +pool: Pool
     }
+    class `Monster.LegendaryResistance` {
+        <<data>>
+        +perDay: Int
+    }
     class `Monster.Movement` {
         <<enum>>
         Fly
@@ -85,6 +90,7 @@ classDiagram
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
     `Monster` --> `Rampage` : rampage

@@ -8,8 +8,10 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.LEGENDARY_RESISTANCE
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.knownActions
+import com.yonatankarp.reroll.dnd.system.legendaryResistanceLeft
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.line.Lines
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -22,7 +24,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * What the board plays of each thing that happens in a fight, read against the run [before][of] it and after it: an
- * attack, a check or a Death Saving Throw rolled, a save resisted, damage taken, a condition gained, Hit Points
+ * attack, a check or a Death Saving Throw rolled, a save resisted, a use of Legendary Resistance, damage taken, a condition gained, Hit Points
  * regained, a fighter down, the fight's start and end, a spell slot spent, the turn passing and a step. Nothing out of
  * a fight, and nothing of a foe the party sees neither before nor after, but for its attack on the party; the [roll]
  * of the dice an event rolled is the journal's.
@@ -33,8 +35,8 @@ internal class Cues(
     private val lines: Lines,
     private val roll: (DndEvent, DndState) -> Roll?,
 ) {
-    // shortcut: no Legendary, LegendaryResistance or Lair cues, as the rules model no legendary or lair actions yet;
-    // add them once they do (#284 Q2).
+    // shortcut: no Legendary or Lair cues, as the rules model no legendary or lair actions yet; add them once they do
+    // (#362 S2).
     fun of(occurrence: Occurrence<DndEvent>, before: DndState): Cue? {
         val own = (occurrence as? Occurrence.Own)?.event
         if (before.combat == null && own !is DndEvent.CombatStarted) return null
@@ -74,8 +76,14 @@ internal class Cues(
             is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.takeIf { event.effect.source != HIDING }?.let { has ->
                 said()?.let { Cue.Gained(event.actor, has.condition.name, it) }
             }
-            is DndEvent.ResourceSpent ->
-                if (event.resource is Actor.Resource.SpellSlot) Cue.Cast(event.actor, said()) else null
+            is DndEvent.ResourceSpent -> when {
+                event.resource is Actor.Resource.SpellSlot -> Cue.Cast(event.actor, said())
+                // A save failed with or without a roll and turned into a success: told by the use spent alone.
+                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook)?.let { left ->
+                    said()?.let { Cue.LegendaryResistance(event.actor, left, it) }
+                }
+                else -> null
+            }
             is DndEvent.CombatStarted -> Cue.Began(
                 when (before.surprise) {
                     Actor.Side.Party -> Cue.Surprised.Party

@@ -34,7 +34,7 @@ internal fun DndState.concentrationSaved(
     val ended = DndEvent.ConcentrationEnded(actor.id)
     if (actor.isDown) return listOf(Occurrence.Own(ended))
     val thrown = actor.rollSave(Ability.Constitution, frame.dc, this, rulebook, dice)
-    val rolled = listOfNotNull(thrown.rolled) + listOfNotNull(ended.takeUnless { thrown.saved })
+    val rolled = thrown.events + listOfNotNull(ended.takeUnless { thrown.saved })
     return rolled.map { Occurrence.Own(it) }
 }
 

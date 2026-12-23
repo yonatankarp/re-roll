@@ -51,10 +51,15 @@ internal fun DndState.savedAgainst(
 ): Stepped {
     val saving = actors.getValue(target)
     val dc = Dc.of(caster.spellSaveDc(spell, rulebook))
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
-    val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
-    val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
-    val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
+    val halved = rolled.mapValues { (_, amount) -> onSuccess.kept(amount) }
+    // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
+    val stakes = if (spell != null && rider != null) Stakes.Lasting else Stakes.Damage(failure = rolled, success = halved)
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), stakes = stakes)
+    val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
+    val taken = if (thrown.saved) halved else rolled
+    // The damage is dealt with the use spent, so a save it gives again counts it.
+    val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
+    val damaged = reported + resisted.dealt(target, taken, critical = false, rulebook, dice)
     val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
     return SystemResult(events = damaged + left.events, next = left.next)
 }

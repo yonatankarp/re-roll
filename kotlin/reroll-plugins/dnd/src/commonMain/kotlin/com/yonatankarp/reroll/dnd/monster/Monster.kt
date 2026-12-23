@@ -33,7 +33,7 @@ import kotlin.jvm.JvmInline
  * already Bloodied, where it prints one. Its [size], null where it prints none, limits what pushes, shoves and grapples
  * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
  * the rules leave out ([Told]) as well as one that plays, so an action is known by its printed place whatever is left
- * out before it.
+ * out before it. Its [legendaryResistance], where it prints one, turns a save it fails into a success.
  */
 class Monster(
     private val armorClass: Int,
@@ -56,6 +56,7 @@ class Monster(
     val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
     val size: Size? = null,
+    val legendaryResistance: LegendaryResistance? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -146,6 +147,13 @@ class Monster(
         val content: ContentId get() = id
 
         override fun toString(): String = id.toString()
+    }
+
+    /** Legendary Resistance: [perDay] times, when it fails a saving throw, it can choose to succeed instead. */
+    data class LegendaryResistance(val perDay: Int) {
+        init {
+            require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+        }
     }
 
     /** A way a stat block moves besides walking, at a speed of its own. */

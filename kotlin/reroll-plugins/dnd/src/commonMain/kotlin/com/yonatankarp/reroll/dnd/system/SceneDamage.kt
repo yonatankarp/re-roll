@@ -30,7 +30,7 @@ internal fun DndState.sceneDamaged(damage: DndEffect.SceneDamage, rulebook: Rule
             else -> 0
         }
         val damaged = sceneHurt(target, taken, damage.type, rulebook)
-        listOfNotNull(save?.rolled, damaged).map { Occurrence.Own(it) } +
+        (save?.events.orEmpty() + listOfNotNull(damaged)).map { Occurrence.Own(it) } +
             damaged?.let { afterOwn(listOf(Occurrence.Own(it))).laughedOutOfAFight(target.id, damage.type, rulebook, dice) }.orEmpty()
     }
 }
@@ -55,7 +55,7 @@ private fun DndState.laughedOutOfAFight(target: ActorId, type: DamageType, ruleb
         val laughing = now.actors.getValue(target)
         val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, now, rulebook, dice)
         val hurt = if (save.saved) null else afterOwn(events).sceneHurt(laughing, laughter.damage.roll(dice, 1), laughter.type, rulebook)
-        events += listOfNotNull(save.rolled, hurt).map { Occurrence.Own(it) }
+        events += (save.events + listOfNotNull(hurt)).map { Occurrence.Own(it) }
     }
     return events
 }
