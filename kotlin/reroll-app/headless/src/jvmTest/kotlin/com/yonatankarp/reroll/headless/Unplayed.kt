@@ -3,13 +3,15 @@ package com.yonatankarp.reroll.headless
 /**
  * A row of a recorded sheet that the rules here do not play as the old game did, so it is left out of the comparison
  * on both sides: on the sheet titled [sheet], or on every sheet when null, the row [label] of [section], or its tag
- * [label] when [section] is null. It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
+ * [label] when [section] is null, and on the sheet shown the row [shown] in its place where the rules here give another.
+ * It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
  */
 internal class Unplayed(
     val sheet: String?,
     val section: String?,
     val label: String,
     val rows: Int = 1,
+    val shown: String = label,
 ) {
     override fun toString(): String = "${sheet ?: "every sheet"}: ${section ?: "tag"}: $label"
 }
@@ -22,7 +24,7 @@ internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): 
     val named = unplayed.associateWith { entry -> rowsOf(recorded).count { (title, heading, label) -> entry.names(title, heading, label) } }
     val wrong = named.filter { (entry, count) -> count != entry.rows }
     check(wrong.isEmpty()) { "Each set-aside row must name its own recorded rows: $wrong" }
-    return without(recorded, unplayed) to without(shown, unplayed)
+    return without(recorded, unplayed) to without(shown, unplayed.map { Unplayed(it.sheet, it.section, it.shown, it.rows) })
 }
 
 /** Whether this entry names the row or tag [label] of the section [heading], a tag when null, on the sheet [title]. */

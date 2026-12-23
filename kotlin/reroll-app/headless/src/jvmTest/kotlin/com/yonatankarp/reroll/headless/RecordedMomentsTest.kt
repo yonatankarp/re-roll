@@ -58,7 +58,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_IN_A_FIGHT + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_IN_A_FIGHT + REGEARED + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -157,7 +157,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("scene:camp").party.recorded().items().drop(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + REGEARED + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -207,7 +207,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:gear").party.recorded().items().drop(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + REGEARED + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -233,7 +233,7 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.after("finish").party.recorded().items().drop(1)
-        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + REGEARED + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -301,6 +301,16 @@ class RecordedMomentsTest {
 
     private companion object {
         const val STORY_ONLY = " (story only)"
+
+        /**
+         * Tobin's ranged weapon, which the rules here pick otherwise: his Dexterity is under 13, so he passes over the
+         * Heavy crossbow, which he would shoot at Disadvantage, for a light crossbow, and carries less.
+         */
+        val REGEARED = listOf(
+            Unplayed("Tobin", "Equipment", "Carrying"),
+            Unplayed("Tobin", "Equipment", "Heavy Crossbow", shown = "Light Crossbow"),
+            Unplayed("Tobin", "Attacks and actions", "Heavy Crossbow", shown = "Light Crossbow"),
+        )
 
         /** What the recorded sheets show in the fight that the rules here do not play yet. */
         val UNPLAYED_IN_A_FIGHT = listOf(

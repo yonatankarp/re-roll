@@ -16,7 +16,8 @@ internal data class Ran(val out: List<String>, val err: List<String>, val code: 
 
 /**
  * The command line run with [args] over the adventures [trails], listed in their order, opened by [opens], with
- * [tactics] to suggest answers, and `--check` holding them to [bands].
+ * [tactics] to suggest answers, and `--check` holding them to [bands], or to those of the bands file `--bands=` names
+ * among [bandsFiles], by path, where they are handed.
  */
 internal fun ranWith(
     vararg args: String,
@@ -27,10 +28,11 @@ internal fun ranWith(
     tactics: SuggestAnswer = Suggesting(emptyMap()),
     bands: List<DefeatBand> = emptyList(),
     tryChoice: TryChoice? = null,
+    bandsFiles: Map<String, String>? = null,
 ): Ran {
     val out = mutableListOf<String>()
     val err = mutableListOf<String>()
-    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics, bands, tryChoice).run(args.toList(), out::add, err::add)
+    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics, bands, tryChoice, bandsFiles?.let { files -> files::get }).run(args.toList(), out::add, err::add)
     return Ran(out, err, code)
 }
 

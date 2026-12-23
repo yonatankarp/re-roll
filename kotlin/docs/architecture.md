@@ -3591,6 +3591,7 @@ classDiagram
     }
     class `Report` {
         +defeats: Int
+        +defeatsByScene: Map#lt;Scene.Id?, Int#gt;
         +endings: Map#lt;Scene.Id?, Int#gt;
         +failures: List#lt;BotRun#gt;
         +runs: List#lt;BotRun#gt;
