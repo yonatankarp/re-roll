@@ -12124,7 +12124,8 @@ The design is the #363 comment of 2026-12-23 (section 5, L2), with the owner's d
 - **Tests.** `BattlemapsTest` (a dim map, a dark map, `b` under no light, an unknown light refused, sunlight on a dim
   map's `b` squares alone); the not-played test of a lit map is gone, since it plays.
 - **Seeds.** No shipped map writes `light` or `b`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
-- **Mutation pass:** see below.
+- **Mutation pass:** 27 planted defects and a control (the control survived) over `MapRows` (each light's sets, the
+  `b` code, the squares counted) and `BattlemapFile` (the light read, each word, the default): 27 of 27 killed.
 
 ## #363 L3: lights fixed on a map
 
