@@ -11853,6 +11853,12 @@ copy: `FightReads` in the plugin's `system` package, built by `FightReads.of(rul
 - **Mutation pass.** 17 defects plus a control (clean): 16 killed, by `FightReadsTest`, `FireballAreaTest`, `Sleep*`,
   `Entangle*`, `Thunderwave*`, `OpportunityAttack*` and `OpportunityAttackerTest`. The survivor is equivalent: leaving
   the caster out of a cube from itself changes nothing, as that cube lies just past the caster.
+- **Checks** on the merge with main 9f4db626: full check (`check --rerun-tasks --continue`, fresh result files only)
+  exit 0, 11985 tests, 0 failed, 8 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved
+  (the refactors play the same). checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues,
+  18887 not played yet. `test:books`: 580 passed, 0 failed.
+- **R2 not built.** The battle map's image and crop live on `Picture`, which the fight's state and `CombatStarted`
+  save, so keeping them is a save change; its shape waits for the coordinator's approval.
 
 ## Tools
 
