@@ -69,7 +69,9 @@ internal class FrameRecords(
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
             "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
         )
-        is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
+        is DndFrame.KeepTheMiss -> kinded(
+            "keepTheMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+        )
         is DndFrame.ApplyMiss -> kinded(
             "applyMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "slot" to frame.slot?.stored, "type" to frame.type?.name?.stored,
@@ -194,7 +196,9 @@ internal class FrameRecords(
                 fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0,
             )
         },
-        "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
+        "keepTheMiss" to { fields ->
+            DndFrame.KeepTheMiss(fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"))
+        },
         "applyMiss" to { fields ->
             DndFrame.ApplyMiss(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"), fields.slot(),

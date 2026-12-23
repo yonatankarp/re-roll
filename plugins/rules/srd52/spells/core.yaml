@@ -986,7 +986,7 @@
           duration:
             concentration: true
             minutes: 60
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/earthquake
   name: Earthquake
   level: 8
@@ -1117,7 +1117,7 @@
               - amount:
                   dice: 1d6
                 type: piercing
-          immuneWith: restrained
+          endsWith: restrained
       onSuccess: []
       edges:
         - minSize: large
@@ -2821,6 +2821,7 @@
         dead: true,
         diedWithin: 0,
         diedWithinRounds: 10,
+        notDiedOf: [oldAge],
       }
     resolution:
       {
@@ -3171,7 +3172,7 @@
               noActions: true
             duration:
               until: turnEnd
-            immuneWith: poisoned
+            endsWith: poisoned
         onSuccess: []
 - id: srd52:spell/summon-dragon
   name: Summon Dragon
@@ -4608,7 +4609,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/eldritch-blast
   name: Eldritch Blast
   level: 0
@@ -5335,7 +5336,7 @@
           shake: true
         - kind: applyCondition
           condition: incapacitated
-          immuneWith: charmed
+          endsWith: charmed
           duration:
             concentration: true
             minutes: 1
@@ -5345,7 +5346,7 @@
           modifier:
             kind: actionLimit
             speed: none
-          immuneWith: charmed
+          endsWith: charmed
           duration:
             concentration: true
             minutes: 1
@@ -5454,7 +5455,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
         - kind: modifier
           modifier:
             kind: disadvantage
@@ -5462,7 +5463,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
         - kind: modifier
           modifier:
             kind: disadvantage
@@ -5471,7 +5472,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
         - kind: modifier
           modifier:
             kind: advantage
@@ -5479,7 +5480,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
       onSuccess:
         - kind: modifier
           modifier:
@@ -5767,7 +5768,7 @@
             kind: pacified
           duration: *a6
           endsOnDamage: true
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/meteor-swarm
   name: Meteor Swarm
   level: 9
@@ -7637,7 +7638,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/conjure-elemental
   name: Conjure Elemental
   level: 5
@@ -7800,7 +7801,7 @@
             - str
             - int
             - cha
-          immuneWith: poisoned
+          endsWith: poisoned
       onSuccess: []
 - id: srd52:spell/counterspell
   name: Counterspell
@@ -13826,7 +13827,7 @@
                   - kind: spellSaveDc
               onSuccess: none
               endsEffect: true
-          immuneWith: frightened
+          endsWith: frightened
       onSuccess: []
 - id: srd52:spell/zone-of-truth
   name: Zone of Truth
@@ -14989,7 +14990,7 @@
           duration:
             concentration: true
             minutes: 1
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/druidcraft
   name: Druidcraft
   level: 0
@@ -16190,7 +16191,7 @@
           endsOnSpell: true
         - kind: applyCondition
           condition: incapacitated
-          immuneWith: charmed
+          endsWith: charmed
           duration:
             concentration: true
             minutes: 1
@@ -17105,7 +17106,7 @@
             kind: pacified
           duration: *a5
           endsOnDamage: true
-          immuneWith: charmed
+          endsWith: charmed
 - id: srd52:spell/telekinesis
   name: Telekinesis
   level: 5

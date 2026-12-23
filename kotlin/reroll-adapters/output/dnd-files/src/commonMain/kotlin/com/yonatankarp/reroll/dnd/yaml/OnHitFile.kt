@@ -29,7 +29,7 @@ private fun Keys.afflicting(): OnHit? {
         notPlayed(
             "repeatSave", "shake", "endsOnDamage", "saveOnDamage", "cantStand", "secondFailure", "endSave", "hpAtMost",
             "hpAbove", "option", "flee", "actionSave", "escape", "failExhaustion", "clings", "web", "maxSize", "endsOnSpell",
-            "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish", "immuneWith", "escapeDc",
+            "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish", "immuneWith", "endsWith", "escapeDc",
         )
     }
     if (!has("duration")) tellWhole("applyCondition")

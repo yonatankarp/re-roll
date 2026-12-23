@@ -5,11 +5,29 @@ import kotlin.jvm.JvmInline
 import kotlin.math.floor
 
 /**
- * The picture a battle map is cropped from, as the fog of war counts what the party has seen: maps cropped from one
- * picture at one scale share its cells. [id] names the picture and its cell size, and [corner] is the cell of the
- * picture's grid that the map's own 0, 0 falls on.
+ * The picture a battle map of [columns] by [rows] squares is cropped from: the [image] file as the battlemap names it
+ * and the [crop] of it the map shows. As the fog of war counts what the party has seen, maps cropped from one picture
+ * at one scale share its cells: [id] names the picture and its cell size, and [corner] is the cell of the picture's
+ * grid that the map's own 0, 0 falls on. Built only by [of].
  */
-data class Picture(val id: Id, val corner: Square) {
+class Picture private constructor(val image: String, val crop: Crop, val columns: Int, val rows: Int) {
+    private val cellWidth = crop.width.toDouble() / columns
+
+    private val cellHeight = crop.height.toDouble() / rows
+
+    /** The picture at the map's cell size, the crop over the squares rounded to the nearest pixel with a half going up. */
+    val id: Id = Id("$image@${rounded(cellWidth)}x${rounded(cellHeight)}")
+
+    /** Where the crop starts, in cells of the map's size, each rounded to the nearest with a half going up. */
+    val corner: Square = Square(rounded(crop.x / cellWidth), rounded(crop.y / cellHeight))
+
+    override fun equals(other: Any?): Boolean = other is Picture && other.image == image && other.crop == crop &&
+        other.columns == columns && other.rows == rows
+
+    override fun hashCode(): Int = listOf(image, crop, columns, rows).hashCode()
+
+    override fun toString(): String = "Picture(image=$image, crop=$crop, columns=$columns, rows=$rows)"
+
     /** A picture at one cell size: a map drawn from it at another scale starts with nothing seen. */
     @JvmInline
     value class Id(private val name: String) {
@@ -31,13 +49,9 @@ data class Picture(val id: Id, val corner: Square) {
          * in cells.
          */
         fun of(image: String, crop: Crop, columns: Int, rows: Int): Picture {
+            require(image.isNotBlank()) { "A picture names its image" }
             require(columns >= 1 && rows >= 1) { "A map has at least one square each way" }
-            val width = crop.width.toDouble() / columns
-            val height = crop.height.toDouble() / rows
-            return Picture(
-                Id("$image@${rounded(width)}x${rounded(height)}"),
-                Square(rounded(crop.x / width), rounded(crop.y / height)),
-            )
+            return Picture(image, crop, columns, rows)
         }
 
         private fun rounded(value: Double): Int = floor(value + HALF).toInt()
