@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.yaml.art
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.sequence
@@ -34,6 +35,19 @@ internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<Stri
         for (entry in entriesOf(yamlAt(storage, "${plugin.root}/$ART_INDEX")).orEmpty()) {
             val picture = entry["file"]?.text()?.let { PicturePath.parse("${plugin.root}/assets/$it") } ?: continue
             for (chapter in entry["chapter"]?.sequence().orEmpty()) chapter.text()?.let { found.putIfAbsent(it, picture) }
+        }
+    }
+    return found
+}
+
+// The token picture of each monster the art indexes of [plugins] give one, by the monster's id; the first to name it gives it.
+internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> {
+    val found = linkedMapOf<ContentId, PicturePath>()
+    for (plugin in plugins.filter { ART_INDEX in it.files }) {
+        for (entry in entriesOf(yamlAt(storage, "${plugin.root}/$ART_INDEX")).orEmpty()) {
+            val monster = entry["monster"]?.text()?.let(ContentId::parse) ?: continue
+            val picture = entry["file"]?.text()?.let { PicturePath.parse("${plugin.root}/assets/$it") } ?: continue
+            found.putIfAbsent(monster, picture)
         }
     }
     return found

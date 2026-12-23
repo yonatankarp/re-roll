@@ -9,4 +9,8 @@ classDiagram
     class `Rolls` {
         +of(event: DndEvent, before: DndState) Roll?
     }
+    class `Thrown` {
+        <<object>>
+        +of(event: DndEvent, roll: Roll) Roll
+    }
 ```
