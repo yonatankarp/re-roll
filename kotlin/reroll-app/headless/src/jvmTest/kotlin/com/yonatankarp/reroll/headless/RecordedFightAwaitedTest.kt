@@ -60,6 +60,20 @@ class RecordedFightAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
+    @Ignore // Waits on seed bot-6 rolling Lys's Death Saving Throw as the old game did: 12 here, 7 recorded, the first
+    // step that differs, every cue before it played as recorded (RecordedCuesTest).
+    @Test
+    fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded to the hero's turn`() {
+        // Given
+        val recorded = recordedView("combat-dying").at("cues")
+
+        // When
+        val (expected, actual) = comparableCues(recorded, bot6.waitingOn("dnd5.5e:turn:player:2").cues.recorded())
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
     private companion object {
         /** A fighter's Armor Class, which counts its cover in when recorded with it. */
         val ARMOUR = AsideInAFight(fighter = setOf("armour"))
