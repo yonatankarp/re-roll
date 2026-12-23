@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEFS_SWING
 import com.yonatankarp.reroll.ui.fixtures.THE_LONG_REST_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
+import com.yonatankarp.reroll.ui.fixtures.THE_PLAYER_LEVELLED
 import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
 import com.yonatankarp.reroll.ui.fixtures.THE_THROW_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.Stop
@@ -270,6 +271,34 @@ class StingTest {
 
         // When
         val actual = Sting.between(camp, aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level up with the player's pick after it is heard once`() {
+        // Given
+        val camp = aWalkAtTheCamp()
+        val awarded = aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1)
+        val picked = aWalkAtTheCampAfter(THE_PLAYER_LEVELLED).copy(taken = 2)
+        val expected = listOf(Sting.LevelUp)
+
+        // When
+        val actual = Sting.between(camp, awarded, begun = false) + Sting.between(awarded, picked, begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level up's card going away is not heard`() {
+        // Given
+        val levelled = aWalkAtTheCampAfter(THE_PARTY_LEVELLED).copy(taken = 1)
+        val expected = emptyList<Sting>()
+
+        // When
+        val actual = Sting.between(levelled, aWalkAtTheCamp().copy(taken = 2), begun = false)
 
         // Then
         assertEquals(expected, actual)

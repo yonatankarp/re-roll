@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ALLY
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
@@ -25,7 +26,6 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.log.Telling
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 // What the last answer brought about, as the card above the choices: Hollis Brand, the fighter pregen, resting hurt
 // with a Hit Die and a Second Wind spent, Corin Vale, the wizard pregen, with a spell slot spent, and Hollis going up
@@ -43,6 +43,18 @@ private fun hollisSpent(hp: Int): DndState = HOLLIS_CHOSEN.withHollis(hp = hp)
 private fun said(before: DndState, vararg events: DndEvent): List<Telling.Said<DndState, DndEvent>> {
     var state = before
     return events.map { event -> Telling.Said(Occurrence.Own(event), state).also { state = state.apply(event) } }
+}
+
+/**
+ * Hollis at level 2 with a companion fighter, the party going up to level 3: what the awarding answer said, the
+ * companion's level taken at once, and what the player's last pick, the Champion, said.
+ */
+private fun hollisAndAnAllyToLevel3(): Pair<List<Telling.Said<DndState, DndEvent>>, List<Telling.Said<DndState, DndEvent>>> {
+    val party = DndState(listOf(HOLLIS_CHOSEN.withHollis(hp = 20, build = fighterPregen(2).built()).player, fighter(ALLY)))
+    val awarded = said(party, DndEvent.XpAwarded(900), DndEvent.CharacterAdvanced(ALLY, CharacterBuild.LevelEntry(FIGHTER, emptyList()), 20))
+    val afterwards = awarded.last().let { it.before.apply((it.occurrence as Occurrence.Own).event) }
+    val champion = CharacterBuild.LevelEntry(FIGHTER, listOf(CharacterBuild.Answer.Subclass(CHAMPION)))
+    return awarded to said(afterwards, DndEvent.CharacterAdvanced(ActorId.PLAYER, champion, 28))
 }
 
 /** The card the view shows for what [said] told. */
@@ -141,7 +153,61 @@ class MomentsTest {
         )
 
         // When
-        val actual = shown(said(HOLLIS_CHOSEN, advanced))
+        val actual = shown(said(HOLLIS_CHOSEN, DndEvent.XpAwarded(300), advanced))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `only the answer that awarded the level is a fanfare, not the player's last pick after it`() {
+        // Given
+        val (awarded, picked) = hollisAndAnAllyToLevel3()
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(awarded, picked).map { shown(it)?.fanfare }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level up names the spell slots it gave by level`() {
+        // Given
+        val cleric = aRunAs(SRD_CLERIC)
+        val advanced = DndEvent.CharacterAdvanced(ActorId.PLAYER, CharacterBuild.LevelEntry(SRD_CLERIC.build.levels.first().characterClass, emptyList()), 1)
+        val expected = "3 level 1 spell slots"
+
+        // When
+        val actual = shown(said(cleric, DndEvent.XpAwarded(300), advanced))?.members?.single()?.note?.split(" · ", ", ")?.last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest told without how long it took takes its own hours`() {
+        // Given
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val expected = "8 hours"
+
+        // When
+        val actual = shown(said(HOLLIS_CHOSEN, rested))?.aside
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feature's uses only partly back say how many are left`() {
+        // Given
+        val both = HOLLIS_CHOSEN.withHollis(hp = 12).apply(DndEvent.ResourceSpent(ActorId.PLAYER, SECOND_WIND, 2))
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(SECOND_WIND to 1)))
+        val expected = listOf("1 of 1 Hit Dice left (d10) · Second Wind back, 1 of 2 uses")
+
+        // When
+        val actual = shown(said(both, rested))?.members?.map { it.note }
 
         // Then
         assertEquals(expected, actual)
@@ -179,11 +245,12 @@ class MomentsTest {
     fun `an answer that brought neither a rest nor a level shows no moment`() {
         // Given
         val told = listOf(Telling.Said<DndState, DndEvent>(Occurrence.Told(NarrativeEvent.LevelGained(ActorId.PLAYER)), HOLLIS_CHOSEN))
+        val expected: Card? = null
 
         // When
         val actual = THE_VIEW.moment(told, HOLLIS_CHOSEN)
 
         // Then
-        assertNull(actual)
+        assertEquals(expected, actual)
     }
 }

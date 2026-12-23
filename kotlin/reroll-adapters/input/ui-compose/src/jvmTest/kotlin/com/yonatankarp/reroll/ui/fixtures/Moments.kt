@@ -120,5 +120,11 @@ val THE_PARTY_LEVELLED = Card.of(
     fanfare = true,
 )
 
+/** The player's own level taken by their last pick, after the party's: shown plainly, the fanfare heard already. */
+val THE_PLAYER_LEVELLED = Card.of(
+    "Level up!", null, null,
+    listOf(aMember("Corin Vale", null, null, "Wizard · 20 Hit Points · Evoker, 2 level 2 spell slots", Icon.PointedHat, "Corin Vale reaches level 3")),
+)
+
 /** A walk standing at the camp as recorded, with [moment] above its choices. */
 fun aWalkAtTheCampAfter(moment: Card): Walk = aWalkAtTheCamp().copy(card = moment)

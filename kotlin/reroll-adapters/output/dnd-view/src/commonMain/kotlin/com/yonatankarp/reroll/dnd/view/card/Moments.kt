@@ -19,17 +19,21 @@ import com.yonatankarp.reroll.run.log.Telling
 private typealias Said = Telling.Said<DndState, DndEvent>
 
 /**
- * What the last answer brought about, as a card above the choices: the party going up a level, "Level up!", a row for
- * each member with the level reached, its class, its Hit Point maximum, the features and spell slots the level gave
- * and what was picked for it; or else a rest taken, a row for each member with its Hit Points, what the rest healed of them on a Long Rest,
- * the Hit Dice left after a Short Rest, and what came back. The player's row comes first. None for anything else.
+ * What the last answer brought about, as a card above the choices: the party going up a level, "Level up!", a fanfare
+ * where the answer awarded it, a row for each member with the level reached, its class, its Hit Point maximum, the
+ * features and spell slots the level gave and what was picked for it; or else a rest taken, a row for each member with
+ * its Hit Points, what the rest healed of them on a Long Rest, the Hit Dice left after a Short Rest, and what came
+ * back. The player's row comes first. None for anything else.
  */
 internal class Moments(private val rulebook: Rulebook, private val names: Names) {
     fun of(said: List<Said>): Card? = levelUp(said) ?: rested(said)
 
     private fun levelUp(said: List<Said>): Card? {
         val rows = said.mapNotNull { told -> (told.own as? DndEvent.CharacterAdvanced)?.let { advanced(it, told.before) } }
-        return if (rows.isEmpty()) null else Card.of("Level up!", null, null, rows.playerFirst(), fanfare = true)
+        // Only the answer that awarded the level celebrates it: the player's last pick, which takes their own level after,
+        // shows it plainly, so the fanfare is heard once for the party's level.
+        val awarded = said.any { it.own is DndEvent.XpAwarded }
+        return if (rows.isEmpty()) null else Card.of("Level up!", null, null, rows.playerFirst(), fanfare = awarded)
     }
 
     /** "Ash reaches level 2", over "Fighter · 20 Hit Points · Action Surge, Tactical Mind". */

@@ -4036,8 +4036,8 @@ is the built `MomentCard`, above the choices, until the next answer.
   none; `Session.card` gives it where `SystemView.card` gives none (no new `Session` member). `Card` gains `aside` (the
   rest's hours), `members` (`Card.Member`: name, heading, figure, gain, note, mark) and `fanfare`, made by `Card.of`;
   `Card.Icon` gains `ShortRest` and `LongRest`. The old `Card(title, icon, lines, footer)` is unchanged.
-- **D&D** (`dnd-view` `card/Moments.kt`): a level gained wins over a rest in the same answer. "Level up!" is a fanfare
-  with a row per `CharacterAdvanced`: "Ash reaches level 2" (the class's level), then the class, the Hit Point maximum,
+- **D&D** (`dnd-view` `card/Moments.kt`): a level gained wins over a rest in the same answer. "Level up!" (a fanfare
+  where the answer awarded the level) has a row per `CharacterAdvanced`: "Ash reaches level 2" (the class's level), then the class, the Hit Point maximum,
   the features the level added (class and subclass alike, from the build before and after), what was picked
   (companions' picks are the policy's, A3a), and each level of spell slot gained, with the class's mark. A rest's
   card is "Short rest" or "Long rest" with its hours from `RestFinished`, a row per `Rested`: Hit Points now and of the
@@ -4048,7 +4048,9 @@ is the built `MomentCard`, above the choices, until the next answer.
   member's Hit Points and Hit Dice spent at the rest's start (rules change); `Sting.LevelUp` plays the ending's CC0
   jingle until a `level-up.ogg` is fetched with the owner's yes and credited. The level-up pick mock
   (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
-  card shows the companions already levelled above the picks, and the player's row comes with their last pick.
+  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
+  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
+  heard once.
 - **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays

@@ -152,15 +152,7 @@ internal data class BoundSession<
 
     override val card: Card?
         get() = waiting?.let { pending ->
-            table.view.card(pending, state.system) ?: table.view.moment(
-                tellings.mapNotNull { telling ->
-                    when (telling) {
-                        is Telling.Scene, is Telling.Clue -> null
-                        is Telling.Said -> telling
-                    }
-                },
-                state.system,
-            )
+            table.view.card(pending, state.system) ?: table.view.moment(tellings.said(), state.system)
         }
 
     override val shop: Shop? get() = waiting?.let { table.view.shop(it, state.system) }
@@ -212,14 +204,7 @@ internal data class BoundSession<
     // shortcut: the whole log is told again once for each session, as the story is; carry the tally on from the
     // session before if a long campaign shows it.
     override val tally: List<String> by lazy {
-        table.view.tally(
-            game.told(null, log.flatMap { it.events }).mapNotNull { telling ->
-                when (telling) {
-                    is Telling.Scene, is Telling.Clue -> null
-                    is Telling.Said -> telling
-                }
-            },
-        )
+        table.view.tally(game.told(null, log.flatMap { it.events }).said())
     }
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
@@ -302,3 +287,11 @@ private val Pending<*, *>?.decision: Decision<*, *>?
         is Pending.OfStory -> decision
         is Pending.OfSystem -> decision
     }
+
+/** What the rule system said among these tellings, in order, without the scenes entered and the clues found. */
+private fun <S : SystemState, V : SystemEvent> List<Telling<S, V>>.said(): List<Telling.Said<S, V>> = mapNotNull { telling ->
+    when (telling) {
+        is Telling.Scene, is Telling.Clue -> null
+        is Telling.Said -> telling
+    }
+}

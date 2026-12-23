@@ -122,10 +122,11 @@ class MomentCardTest {
 
         // When
         val title = onNodeWithText("Level up!", useUnmergedTree = true).getBoundsInRoot()
-        val actual = (title.left - card.left) - (card.right - title.right)
+        val off = (title.left - card.left) - (card.right - title.right)
+        val actual = off.value in -2f..2f
 
         // Then
-        assertTrue(actual.value in -2f..2f, "The title stood $actual off the card's middle")
+        assertTrue(actual, "The title stood $off off the card's middle")
     }
 
     @Test
