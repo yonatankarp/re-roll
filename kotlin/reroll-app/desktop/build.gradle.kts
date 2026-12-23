@@ -25,6 +25,10 @@ kotlin {
             implementation(libs.compose.ui)
             // ReRoll's time zone parameter, a kotlinx-datetime type, left to its default here.
             implementation(libs.kotlinx.datetime)
+            // A sheet's printed pages drawn once their fonts are read.
+            implementation(libs.compose.components.resources)
+            // A sheet put on paper as a PDF, and the official sheet's form filled.
+            implementation(libs.pdfbox)
         }
         // The preferences' tests pass time with kotlinx.coroutines.test's experimental API.
         jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
@@ -85,12 +89,23 @@ val libraries = runtimeJars.map { jars ->
         }.toMap()
     val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
     val rows = ids.sortedBy { it.displayName }.map { id ->
-        val pom = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
-        // shortcut: a licence only a parent POM names fails here; follow <parent> when a library first needs it.
-        val licences = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
-            xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
-                xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
+        val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
+        val licencesIn = { pom: org.w3c.dom.Document ->
+            (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
+                xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
+                    xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
+            }
+        }
+        // A POM that names no licence inherits its parent's (commons-logging's is in commons-parent), so the parents
+        // are followed up to the first that names one.
+        var pom = read(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
+        var licences = licencesIn(pom)
+        while (licences.isEmpty() && xpath.evaluate("count(/project/parent)", pom).toDouble() > 0) {
+            val parent = listOf("groupId", "artifactId", "version").joinToString(":") {
+                xpath.evaluate("/project/parent/$it", pom).trim()
+            }
+            pom = read(configurations.detachedConfiguration(dependencies.create("$parent@pom")).singleFile)
+            licences = licencesIn(pom)
         }
         if (licences.isEmpty() || licences.any { (name, _) -> name.isEmpty() }) {
             throw GradleException("notices: ${id.displayName}'s POM names no licence")

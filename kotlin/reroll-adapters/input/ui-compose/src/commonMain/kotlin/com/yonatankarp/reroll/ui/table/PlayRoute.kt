@@ -12,12 +12,16 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.holderScope
+import com.yonatankarp.reroll.ui.print.PaperHolder
+import com.yonatankarp.reroll.ui.print.PaperRow
+import com.yonatankarp.reroll.ui.print.PrintCases
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
@@ -35,6 +39,8 @@ import kotlin.time.Clock
  * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left for
  * good, not while the saved games are opened over it; and
  * the game's bar, what the frame's bar shows of the run and sends to its holder ([onBar]), and none once the run is left.
+ * Where the game puts sheets on paper ([printing]), a sheet in the party's drawer is printed, or the rule system's own
+ * sheet filled from it, through a holder of its own, kept by the run's entry.
  */
 @Composable
 fun PlayRoute(
@@ -50,6 +56,7 @@ fun PlayRoute(
     onBar: (GameBar?) -> Unit = {},
     onSaves: (Session?) -> Unit = {},
     backTakesSteps: Boolean = true,
+    printing: PrintCases? = null,
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
@@ -90,5 +97,12 @@ fun PlayRoute(
             }
         },
     )
-    Play(screen, LocalWidthClass.current, holder, onMenu, leave)
+    val width = LocalWidthClass.current
+    val paper = printing?.let { cases ->
+        val papers = viewModel { PaperHolder(cases, adventure.title, scope(), worker) }
+        val shown by papers.paper.collectAsState()
+        val row: @Composable (Sheet) -> Unit = { sheet -> PaperRow(shown, sheet, cases.way, width, papers::look, papers::print, papers::fill) }
+        row
+    } ?: {}
+    Play(screen, width, holder, onMenu, leave, paper)
 }

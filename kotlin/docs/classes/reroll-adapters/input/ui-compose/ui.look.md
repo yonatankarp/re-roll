@@ -143,6 +143,8 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Print
+        Document
         Trash
         Dying
         Back
@@ -231,6 +233,28 @@ classDiagram
     class `KeyNames` {
         +command(letter: String) String?
         +spoken: Boolean
+    }
+    class `Printed` {
+        +BOX_RULE: Dp$
+        +CORNER: Dp$
+        +DOT: Dp$
+        +GUTTER: Dp$
+        +HAIRLINE: Dp$
+        +INK: Color$
+        +MARGIN: Dp$
+        +NEAR: Dp$
+        +PAGE_HEIGHT: Dp$
+        +PAGE_WIDTH: Dp$
+        +PAPER: Color$
+        +figure: TextStyle
+        +heading: TextStyle
+        +label: TextStyle
+        +name: TextStyle
+        +number: TextStyle
+        +small: TextStyle
+        +subtitle: TextStyle
+        +tags: TextStyle
+        +text: TextStyle
     }
     class `Scheme` {
         +Dark: Scheme$

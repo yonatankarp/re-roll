@@ -83,6 +83,12 @@ classDiagram
     class `DeleteSaveService` {
         +invoke(name: SaveName) Deleted
     }
+    class `FillOfficialSheetService` {
+        +invoke(sheet: Sheet) Unit
+    }
+    class `FindOfficialSheetService` {
+        +invoke() Boolean
+    }
     class `InstallUpdateService` {
         +invoke(update: Update) Installed
     }
@@ -101,6 +107,9 @@ classDiagram
     }
     class `OpenContentFolderService` {
         +invoke() Unit
+    }
+    class `PrintSheetService` {
+        +invoke(sheet: Sheet, adventure: String) Unit
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
@@ -144,12 +153,15 @@ classDiagram
     `ChapterOpenings` <|.. `ChapterOpeningService`
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
+    `FillOfficialSheet` <|.. `FillOfficialSheetService`
+    `FindOfficialSheet` <|.. `FindOfficialSheetService`
     `InstallUpdate` <|.. `InstallUpdateService`
     `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
     `OpenContentFolder` <|.. `OpenContentFolderService`
+    `PrintSheet` <|.. `PrintSheetService`
     `ReadPicture` <|.. `ReadPictureService`
     `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`

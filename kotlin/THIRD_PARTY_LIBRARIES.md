@@ -28,8 +28,12 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | androidx.savedstate:savedstate-desktop | 1.5.0 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.window:window-core-jvm | 1.5.0 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | com.squareup.okio:okio-jvm | 3.18.2 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| commons-logging:commons-logging | 1.4.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | it.krzeminski:snakeyaml-engine-kmp-jvm | 5.0.0 | Apache-2.0 | https://opensource.org/licenses/Apache-2.0 |
 | net.thauvin.erik.urlencoder:urlencoder-lib-jvm | 1.6.0 | The Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:fontbox | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:pdfbox-io | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:pdfbox | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-common-jvm | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-desktop | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-runtime-desktop | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |

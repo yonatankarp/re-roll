@@ -10,6 +10,18 @@ classDiagram
         +open() Unit
         +pickZip() ByteArray?
     }
+    class `FormFields` {
+        <<data>>
+        +text: Map#lt;String, String#gt;
+        +ticked: Set#lt;String#gt;
+    }
+    class `OfficialForm` {
+        +fill(sheet: Sheet) Unit
+        +found() Boolean
+    }
+    class `PdfPrinter` {
+        +print(sheet: Sheet, adventure: String) Unit
+    }
     class `PreferencesFile` {
         +read() Preferences
         +write(preferences: Preferences) Unit
@@ -32,13 +44,26 @@ classDiagram
         +markSeen(run: String, chapter: String) Unit
         +seen(run: String) Set#lt;String#gt;
     }
+    class `SystemViewer` {
+        +show(file: Path) Unit
+    }
     class `ThisComputer` {
         +platform: Platform?
         +showRelease(update: Update) Result#lt;Unit#gt;
         +version: Version
     }
+    class `Viewer` {
+        <<interface>>
+        +show(file: Path)* Unit
+    }
     `ContentFolder` <|.. `DesktopFolder`
+    `OfficialSheet` <|.. `OfficialForm`
+    `Printer` <|.. `PdfPrinter`
     `SeedSource` <|.. `RandomSeeds`
     `SeenChapters` <|.. `SeenChaptersFile`
     `ThisMachine` <|.. `ThisComputer`
+    `Viewer` <|.. `SystemViewer`
+    `OfficialForm` --> `FormFields` : fields
+    `OfficialForm` --> `Viewer` : viewer
+    `PdfPrinter` --> `Viewer` : viewer
 ```
