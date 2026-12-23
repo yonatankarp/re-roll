@@ -61,7 +61,7 @@ class SpellCastTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -73,7 +73,7 @@ class SpellCastTest {
         val expected = listOf(NotPlayedYet("activation.cost", "slot")) to null
 
         // When
-        val actual = aSpellWith("level: 0, duration: instantaneous, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellWith("level: 0, duration: instantaneous, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -112,7 +112,7 @@ class SpellCastTest {
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { creatures: 1, range: touch, side: enemy }, " +
                 "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
-        ).let { it.notPlayed.drop(2) to it.spell?.range }
+        ).let { it.notPlayed.drop(1) to it.spell?.range }
 
         // Then
         assertEquals(expected, actual)
@@ -124,7 +124,7 @@ class SpellCastTest {
         val expected = emptyList<NotPlayedYet>() to 3
 
         // When
-        val actual = aSpellCast("cost: [action, slot], projectiles: 3, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }").let { it.notPlayed.drop(2) to it.spell?.beamsAt(CantripTier.BelowFive) }
+        val actual = aSpellCast("cost: [action, slot], projectiles: 3, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }").let { it.notPlayed.drop(1) to it.spell?.beamsAt(CantripTier.BelowFive) }
 
         // Then
         assertEquals(expected, actual)

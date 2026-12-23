@@ -24,7 +24,7 @@ class SpellSaveReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -36,7 +36,7 @@ class SpellSaveReadTest {
         val expected = emptyList<NotPlayedYet>() to true
 
         // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [] }").let { it.notPlayed.drop(2) to (it.spell != null) }
+        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [] }").let { it.notPlayed.drop(1) to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -60,7 +60,7 @@ class SpellSaveReadTest {
         val expected = Triple(listOf(NotPlayedYet("activation.resolution.onFail.0", "stabilize")), true, Ability.Dexterity)
 
         // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onFail: [{ kind: stabilize }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
+        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onFail: [{ kind: stabilize }] }").let { Triple(it.notPlayed.drop(1), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
 
         // Then
         assertEquals(expected, actual)
@@ -72,7 +72,7 @@ class SpellSaveReadTest {
         val expected = Triple(listOf(NotPlayedYet("activation.resolution.edges", "edges")), true, Ability.Dexterity)
 
         // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], edges: [{ creatureTypes: [undead], roll: succeed }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
+        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], edges: [{ creatureTypes: [undead], roll: succeed }] }").let { Triple(it.notPlayed.drop(1), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[1] }) }
 
         // Then
         assertEquals(expected, actual)
@@ -94,7 +94,7 @@ class SpellSaveReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)

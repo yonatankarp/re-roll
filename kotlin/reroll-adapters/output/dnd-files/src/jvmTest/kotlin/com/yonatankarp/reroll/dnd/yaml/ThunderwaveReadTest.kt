@@ -32,7 +32,7 @@ class ThunderwaveReadTest {
         val expected = emptyList<NotPlayedYet>() to (Spell.Resolution.Save.Cube(15) to 15)
 
         // When
-        val actual = aWave().let { it.notPlayed.drop(2) to (it.save()?.area to it.spell?.range) }
+        val actual = aWave().let { it.notPlayed.drop(1) to (it.save()?.area to it.spell?.range) }
 
         // Then
         assertEquals(expected, actual)
@@ -45,7 +45,7 @@ class ThunderwaveReadTest {
 
         // When
         val actual = aWave(targeting = "targeting: { area: { shape: cube, radius: 15 }, range: self, side: enemy, choice: true }")
-            .let { it.notPlayed.drop(2) to it.spell }
+            .let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -62,7 +62,7 @@ class ThunderwaveReadTest {
 
         // When
         val actual = rows.eachRead { row ->
-            aWave(targeting = "targeting: { area: { shape: ${row.first}, radius: 15 }, range: self, side: enemy }").let { it.notPlayed.drop(2) to it.spell }
+            aWave(targeting = "targeting: { area: { shape: ${row.first}, radius: 15 }, range: self, side: enemy }").let { it.notPlayed.drop(1) to it.spell }
         }
 
         // Then
@@ -75,7 +75,7 @@ class ThunderwaveReadTest {
         val expected = listOf(NotPlayedYet("activation.targeting.side", "ally")) to null
 
         // When
-        val actual = aWave(targeting = "targeting: { area: { shape: cube, radius: 15 }, range: self, side: ally }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aWave(targeting = "targeting: { area: { shape: cube, radius: 15 }, range: self, side: ally }").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -104,7 +104,7 @@ class ThunderwaveReadTest {
         val actual = aSpellWith("level: 1, duration: instantaneous, upcast: { perSlotLevel: { addDice: 1d8 } }, activation: { cost: [action, slot], $A_CUBE, $A_SAVE, onSuccessDamage: half } }")
             .let { entry ->
                 val damages = entry.save()?.onFail as? Spell.Resolution.Save.OnFail.Damages
-                entry.notPlayed.drop(2) to (0..2).map { damages?.damageWith(it)?.amount?.doubledAverage(ACreature) }
+                entry.notPlayed.drop(1) to (0..2).map { damages?.damageWith(it)?.amount?.doubledAverage(ACreature) }
             }
 
         // Then
@@ -117,7 +117,7 @@ class ThunderwaveReadTest {
         val expected = emptyList<NotPlayedYet>() to Rider.PushedAway(10)
 
         // When
-        val actual = aWave(onFail = PUSHED_AWAY).let { it.notPlayed.drop(2) to it.rider() }
+        val actual = aWave(onFail = PUSHED_AWAY).let { it.notPlayed.drop(1) to it.rider() }
 
         // Then
         assertEquals(expected, actual)
@@ -143,7 +143,7 @@ class ThunderwaveReadTest {
         val expected = rows.mapValues { (_, row) -> row.second to true }
 
         // When
-        val actual = rows.eachRead { row -> aWave(onFail = row.first).let { it.notPlayed.drop(2) to (it.spell != null && it.rider() == null) } }
+        val actual = rows.eachRead { row -> aWave(onFail = row.first).let { it.notPlayed.drop(1) to (it.spell != null && it.rider() == null) } }
 
         // Then
         assertRows(expected, actual)

@@ -21,7 +21,7 @@ class SpellStepsTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(2) to (it.spell != null) } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to (it.spell != null) } }
 
         // Then
         assertRows(expected, actual)
@@ -33,7 +33,7 @@ class SpellStepsTest {
         val expected = listOf(NotPlayedYet("upcast.perSlotLevel.every", "every")) to false
 
         // When
-        val actual = aSpellWith("level: 1, duration: instantaneous, upcast: { perSlotLevel: { addDice: 1d10, every: 2 } }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(2) to it.spell?.upcasts }
+        val actual = aSpellWith("level: 1, duration: instantaneous, upcast: { perSlotLevel: { addDice: 1d10, every: 2 } }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(1) to it.spell?.upcasts }
 
         // Then
         assertEquals(expected, actual)

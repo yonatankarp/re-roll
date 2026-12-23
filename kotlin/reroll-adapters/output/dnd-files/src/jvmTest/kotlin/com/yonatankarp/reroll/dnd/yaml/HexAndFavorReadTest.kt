@@ -88,7 +88,7 @@ class HexAndFavorReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
 
         // When
-        val actual = aCurseWith(curseEffects(hindering("Strength", option = "Might"))).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aCurseWith(curseEffects(hindering("Strength", option = "Might"))).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +102,7 @@ class HexAndFavorReadTest {
         // When
         val actual = aCurseWith(
             curseEffects("{ kind: modifier, duration: $HELD, modifier: { kind: disadvantage, on: checks, ability: str } }"),
-        ).let { it.notPlayed.drop(2) to it.spell }
+        ).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -114,7 +114,7 @@ class HexAndFavorReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects.1.modifier.on", "attacks")) to null
 
         // When
-        val actual = aCurseWith(curseEffects(hindering("Strength", on = "attacks"))).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aCurseWith(curseEffects(hindering("Strength", on = "attacks"))).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -128,7 +128,7 @@ class HexAndFavorReadTest {
         // When
         val actual = aCurseWith(
             curseEffects("{ kind: modifier, option: Strength, duration: $HELD, modifier: { kind: disadvantage, on: checks } }"),
-        ).let { it.notPlayed.drop(2) to it.spell }
+        ).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -155,7 +155,7 @@ class HexAndFavorReadTest {
 
         // When
         val actual = aCurseWith(effects, aMoveOf(effects, cost = "[bonusAction, slot]")).let {
-            it.notPlayed.drop(2) to it.spell?.let { spell -> seen(spell).resolves.last() }
+            it.notPlayed.drop(1) to it.spell?.let { spell -> seen(spell).resolves.last() }
         }
 
         // Then
@@ -170,7 +170,7 @@ class HexAndFavorReadTest {
 
         // When
         val actual = aCurseWith(effects, aMoveOf(curseEffects(hindering("Strength")))).let {
-            it.notPlayed.drop(2) to it.spell?.let { spell -> seen(spell).resolves.last() }
+            it.notPlayed.drop(1) to it.spell?.let { spell -> seen(spell).resolves.last() }
         }
 
         // Then
@@ -185,7 +185,7 @@ class HexAndFavorReadTest {
 
         // When
         val actual = aCurseWith(effects, "{ cost: [bonusAction], $AT_A_FOE, resolution: { kind: automatic, damage: [], effects: [$effects] } }").let {
-            it.notPlayed.drop(2) to it.spell?.let { spell -> seen(spell).resolves.last() }
+            it.notPlayed.drop(1) to it.spell?.let { spell -> seen(spell).resolves.last() }
         }
 
         // Then
@@ -198,7 +198,7 @@ class HexAndFavorReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
 
         // When
-        val actual = aFavorWith(HELD).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aFavorWith(HELD).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -210,7 +210,7 @@ class HexAndFavorReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects.0.modifier.weaponOnly", "weaponOnly")) to null
 
         // When
-        val actual = aFavorWith("{ minutes: 1 }", dealt = "dealtBy: bearer").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aFavorWith("{ minutes: 1 }", dealt = "dealtBy: bearer").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -224,7 +224,7 @@ class HexAndFavorReadTest {
         // When
         val actual = aCurseWith(
             curseEffects("{ kind: modifier, option: Strength, duration: { minutes: 1 }, modifier: { kind: disadvantage, on: checks, ability: str } }"),
-        ).let { it.notPlayed.drop(2) to it.spell }
+        ).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
