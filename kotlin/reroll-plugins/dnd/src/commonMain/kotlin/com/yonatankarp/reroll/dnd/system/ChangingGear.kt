@@ -83,8 +83,8 @@ internal fun Actor.hasGearToChange(rulebook: Rulebook): Boolean =
  * What this creature can change of its gear, item by item in the order it first came by each, once each: putting on
  * what is in its pack and it can use, any weapon, and armour or a shield it is trained with, but not a second suit of
  * the armour or a second of the shield it already has on, which would only change places with it; then, at rest,
- * putting what it has at hand in the pack, and attuning to a magic item that needs it while it is attuned to fewer
- * than three, or ending its attunement to one. After a find, only what was [found] is offered, and only to be put on.
+ * putting what it has at hand in the pack, and attuning to a magic item that needs it and lets it attune while it is
+ * attuned to fewer than three, or ending its attunement to one. After a find, only what was [found] is offered, and only to be put on.
  */
 fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.Change> {
     val training = build?.armorTraining
@@ -106,7 +106,7 @@ fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.
         val attunement = when {
             found != null || rulebook.item(item)?.attunement != true -> emptyList()
             item in attuned -> listOf(GearChoice.Change.Unattune(item, name))
-            attuned.size < ATTUNEMENT_LIMIT -> listOf(GearChoice.Change.Attune(item, name))
+            attuned.size < ATTUNEMENT_LIMIT && mayAttuneTo(rulebook.itemNamed(item)) -> listOf(GearChoice.Change.Attune(item, name))
             else -> emptyList()
         }
         equip + stow + attunement
