@@ -65,11 +65,12 @@ internal class Lines(private val rulebook: Rulebook, private val names: Names) {
             is DndEvent.Moved -> About(event.actor)
             is DndEvent.ItemPickedUp -> About(event.actor)
             is DndEvent.AttackLost -> About(event.attacker, event.target)
+            is DndEvent.ObjectDamaged -> About(event.by)
             is DndEvent.LeftFight -> About(event.actor)
             is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.GoldSpent, is DndEvent.XpAwarded,
             is DndEvent.CombatStarted, is DndEvent.SquaresSeen, is DndEvent.DamageShareLowered,
             is DndEvent.WeaponThrown, DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
-            is DndEvent.EnvironmentEntered, is DndEvent.MonstersArrived,
+            is DndEvent.EnvironmentEntered, is DndEvent.MonstersArrived, is DndEvent.ObjectDestroyed,
             -> null
         }
     }
@@ -82,5 +83,5 @@ internal class Lines(private val rulebook: Rulebook, private val names: Names) {
 internal val DndEvent.RollReported.Against.target: ActorId?
     get() = when (this) {
         is DndEvent.RollReported.Against.Attack -> target
-        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save -> null
+        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save, is DndEvent.RollReported.Against.Object -> null
     }

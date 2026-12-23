@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -359,8 +360,8 @@ sealed interface DndEvent : SystemEvent {
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
      * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for
      * how it may end, [loot] what the party finds if it wins, and [picture] the picture its map is cropped from, which
-     * hides from the party what it has not seen (null: nothing is hidden), and [plan] what the encounter said of how
-     * it goes on.
+     * hides from the party what it has not seen (null: nothing is hidden), [plan] what the encounter said of how
+     * it goes on, and [objects] what stands on its map that can be broken, each whole.
      */
     class CombatStarted(
         val encounter: Encounter.Id,
@@ -374,9 +375,11 @@ sealed interface DndEvent : SystemEvent {
         val partyShare: PartyShare?,
         val picture: Picture? = null,
         val plan: FightPlan = FightPlan.NONE,
+        objects: List<MapObject> = emptyList(),
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
+        val objects: List<MapObject> = objects.toList()
 
         init {
             require(this.order.isNotEmpty()) { "A fight has someone in it" }
@@ -386,16 +389,34 @@ sealed interface DndEvent : SystemEvent {
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
-            other.picture == picture && other.plan == plan
+            other.picture == picture && other.plan == plan && other.objects == objects
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
-            plan,
+            plan, objects,
         ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
             "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "partyShare=$partyShare, picture=$picture, plan=$plan)"
+            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects)"
+    }
+
+    /** The object [thing] on the fight's map took [amount] damage from [by], 0 or more, its defences and threshold had. */
+    data class ObjectDamaged(val thing: MapObject.Id, val by: ActorId, val amount: Int) : DndEvent {
+        init {
+            require(amount >= 0) { "An object takes 0 damage or more, not $amount" }
+        }
+    }
+
+    /** The object [thing] on the fight's map is destroyed, and the squares it filled ([opened]) are open ground. */
+    class ObjectDestroyed(val thing: MapObject.Id, opened: Set<Square>) : DndEvent {
+        val opened: Set<Square> = opened.toSet()
+
+        override fun equals(other: Any?): Boolean = other is ObjectDestroyed && other.thing == thing && other.opened == opened
+
+        override fun hashCode(): Int = listOf(thing, opened).hashCode()
+
+        override fun toString(): String = "ObjectDestroyed(thing=$thing, opened=$opened)"
     }
 
     /** The party saw the [cells] of [picture]'s grid for the first time. */
@@ -490,10 +511,8 @@ sealed interface DndEvent : SystemEvent {
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value
             is Against.Save -> total >= against.dc.value
-            is Against.Attack -> when (against.outcome) {
-                AttackOutcome.Miss -> false
-                is AttackOutcome.Hit -> true
-            }
+            is Against.Attack -> against.outcome.hits
+            is Against.Object -> against.outcome.hits
         }
 
         /** What a d20 was rolled against. */
@@ -536,6 +555,24 @@ sealed interface DndEvent : SystemEvent {
                 val outcome: AttackOutcome,
                 val action: KnownAction.Id? = null,
             ) : Against
+
+            /**
+             * An attack roll with [action] at the object [thing] on the fight's map, whose Armor Class was [armorClass],
+             * and what came of it.
+             */
+            data class Object(
+                val thing: MapObject.Id,
+                val armorClass: Int,
+                val outcome: AttackOutcome,
+                val action: KnownAction.Id,
+            ) : Against
         }
     }
 }
+
+// Whether an attack roll with this outcome hits.
+private val AttackOutcome.hits: Boolean
+    get() = when (this) {
+        AttackOutcome.Miss -> false
+        is AttackOutcome.Hit -> true
+    }

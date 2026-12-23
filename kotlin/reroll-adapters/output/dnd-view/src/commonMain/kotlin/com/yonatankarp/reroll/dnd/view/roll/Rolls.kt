@@ -19,6 +19,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
         is DndEvent.RollReported -> reported(event, before)
+        // The journal's roll against an object on the map is the UI's to word.
+        is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
         is DndEvent.DeathSaveRolled -> Roll(
             names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", event.saved.outcome,
             Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before),
@@ -45,7 +47,7 @@ internal class Rolls(private val names: Names) {
         -> null
     }
 
-    private fun reported(event: DndEvent.RollReported, before: DndState): Roll {
+    private fun reported(event: DndEvent.RollReported, before: DndState): Roll? {
         val actor = names.of(event.actor, before)
         val outcome = event.success.outcome
         val kept = Roll.Kept(Die.D20.sides, event.natural.value)
@@ -59,6 +61,7 @@ internal class Rolls(private val names: Names) {
                 actor, "${against.ability.words} save", math(event.natural, event.total, "DC ${against.dc.value}"),
                 outcome, kept, foe,
             )
+            is DndEvent.RollReported.Against.Object -> null
             is DndEvent.RollReported.Against.Attack -> {
                 val with = against.action?.let { names.actionOf(event.actor, it, before) } ?: "Attack"
                 // A natural 1 or 20 decides an attack whatever the total, so the math says why.

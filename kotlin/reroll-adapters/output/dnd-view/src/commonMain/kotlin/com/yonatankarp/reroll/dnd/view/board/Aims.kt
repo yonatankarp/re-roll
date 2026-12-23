@@ -85,10 +85,11 @@ internal object Aims {
 
     /**
      * The fighter [choice], taken by [actor], is aimed at: the creature it names, or the one taking it when it names
-     * none or many chosen later; none for walking, whose squares answer on the board.
+     * none or many chosen later; none for walking, whose squares answer on the board, nor for an attack on an object,
+     * which no creature answers (the option list offers it until the board shows objects, #356 S3e).
      */
     private fun targetOf(choice: TurnChoice, actor: ActorId): ActorId? = when (choice) {
-        is TurnChoice.Move -> null
+        is TurnChoice.Move, is TurnChoice.Smash -> null
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
         -> actor
