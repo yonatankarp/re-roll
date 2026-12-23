@@ -105,7 +105,8 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
 /**
  * What [target] failing or making its save against [actor]'s [spell], which [resolves] so, cast [levels] above its own
  * level, is worth: the damage it likely takes and what a failure leaves besides ([saveRiderWorth]), or the chance it
- * fails times what being afflicted takes from it, or the command it would follow first.
+ * fails times what being afflicted takes from it (nothing where the affliction spares it, [sparedBy]), or the command
+ * it would follow first.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
     val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
@@ -114,7 +115,7 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
             target,
             likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed, levels), actor.savedDamageOf(spell), rulebook, spell = spell.id),
         ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
-        is Spell.Resolution.Save.OnFail.Afflicts -> (1 - saved) * afflictedWorth(target, failed, saved)
+        is Spell.Resolution.Save.OnFail.Afflicts -> if (target.sparedBy(failed, rulebook)) 0.0 else (1 - saved) * afflictedWorth(target, failed, saved)
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
     }
 }
@@ -166,7 +167,7 @@ private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, ride
 /**
  * What [actor]'s [spell], aimed at an area and cast [levelsAbove] its own level, is worth aimed where the actor would
  * aim it ([aimsFor]): for each creature caught, the chance its save fails times what being afflicted takes from a
- * foe (nothing from a friend), with a cube of rough ground also its slowing ([ROUGHED] of the foe's round), or the
+ * foe it does not spare ([sparedBy]; nothing from a friend), with a cube of rough ground also its slowing ([ROUGHED] of the foe's round), or the
  * damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
  */
 private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
@@ -179,7 +180,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
     }
     return caught.sumOf { creature ->
         when (val failed = area.onFail) {
-            is Spell.Resolution.Save.OnFail.Afflicts -> if (creature.side == actor.side) {
+            is Spell.Resolution.Save.OnFail.Afflicts -> if (creature.side == actor.side || creature.sparedBy(failed, rulebook)) {
                 0.0
             } else {
                 val saved = creature.saveChance(area.ability, dc, rulebook)

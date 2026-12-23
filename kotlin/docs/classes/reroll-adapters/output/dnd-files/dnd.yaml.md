@@ -37,6 +37,7 @@ classDiagram
         +kept: Spell.Resolution.Save.Together?
         +seen: Boolean
         +side: Spell.Side
+        +types: Set#lt;CreatureType#gt;
     }
     class `Aim.Cube` {
         +side: Int
@@ -107,6 +108,13 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
         +types: List#lt;DamageType#gt;
+    }
+    class `DiseaseEntry` {
+        +disease: Disease
+        +id: ContentId
+        +name: String
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
     }
     class `DndEntry` {
         <<sealed interface>>
@@ -410,6 +418,9 @@ classDiagram
         <<data>>
         +condition: Condition
     }
+    class `MonsterTrait.ImmuneToExhaustion` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -500,6 +511,18 @@ classDiagram
         +hitPointGain: Int
         +references: List#lt;ContentId#gt;
     }
+    class `PrintedRead` {
+        +printed: Monster.Printed
+        +rampage: ReadRampage?
+    }
+    class `RampageActivation` {
+        +makes: String
+        +pool: Pool
+    }
+    class `ReadRampage` {
+        +makes: String
+        +uses: Monster.Action.Uses.PerDay
+    }
     class `Resolved` {
         <<sealed interface>>
     }
@@ -540,8 +563,13 @@ classDiagram
     class `Shapes.StartingIn` {
         +reach(printedFor: List#lt;String#gt;) Boolean
     }
+    class `Spared` {
+        +exhaustionImmune: Boolean
+        +peoples: Set#lt;String#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `SpeciesEntry` {
-        +creatureType: Monster.CreatureType
+        +creatureType: CreatureType
         +id: ContentId
         +name: String
         +questions: List#lt;OriginQuestion#gt;
@@ -671,7 +699,7 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
-        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
+        +creatureTypes: Map#lt;String, CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
@@ -693,6 +721,7 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DiseaseEntry`
     `DndEntry` <|.. `DungeonFeatureEntry`
     `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`
@@ -744,6 +773,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
@@ -795,6 +825,7 @@ classDiagram
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
     `PregenEntry` *-- `PregenEntry.Level` : levels
+    `PrintedRead` --> `ReadRampage` : rampage
     `Resolved.Effects` --> `Leaf` : leaves
     `RulesRead.Read` --> `DndEntry` : library, writings
     `SpeciesEntry` --> `OriginQuestion` : questions

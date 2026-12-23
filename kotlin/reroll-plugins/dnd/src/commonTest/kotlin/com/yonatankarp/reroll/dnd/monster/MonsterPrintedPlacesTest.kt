@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
@@ -17,7 +18,7 @@ private val CLAW = action("Claw", 4, 5, printed("1d6", 2, DamageType.Slashing))
 private fun aBeastPrinting(vararg printed: Monster.Printed, text: String? = null) = Monster(
     12, 10, abilityScores(10, 14, 12, 3, 10, 5), 2, 3, printed.toList(), text,
     initiative = 2, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null,
-    bonusTactics = emptySet(), creatureType = Monster.CreatureType.Beast,
+    bonusTactics = emptySet(), creatureType = CreatureType.Beast,
 )
 
 private val ONE_BITE_AND_TWO_CLAWS = "Actions Multiattack. The beast makes one Bite attack and two Claw attacks. Claw. x"

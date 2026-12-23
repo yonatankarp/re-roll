@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -81,7 +82,7 @@ val IRONCLAD = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 /**
@@ -93,9 +94,10 @@ private fun aGoblinWarriorWith(
     response: DamageResponse = DamageResponse.None,
     hp: Int = 10,
     damage: List<Damage> = listOf(printed("1d6", 2, DamageType.Slashing)),
-    creatureType: Monster.CreatureType? = Monster.CreatureType.Fey,
+    creatureType: CreatureType? = CreatureType.Fey,
     saves: Set<Ability> = emptySet(),
     stabilizes: Boolean = false,
+    immuneToExhaustion: Boolean = false,
 ) = Monster(
     15, hp, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(Monster.Action("Scimitar", Attack(4, damage, Attack.Range(5, normal = null)), stabilizes = stabilizes)),
@@ -107,13 +109,14 @@ private fun aGoblinWarriorWith(
     bonusTactics = emptySet(),
     creatureType = creatureType,
     saves = saves,
+    immuneToExhaustion = immuneToExhaustion,
 )
 
 fun testMonster(name: String) = requireNotNull(ContentId.parse("test:monster/$name"))
 
 private val SLASHING = setOf(DamageType.Slashing)
 
-/** Goblin warriors made up with defences, other damage or no creature type, under their test ids. */
+/** Goblin warriors made up with defences, other damage, no creature type or immunity to Exhaustion, under their test ids. */
 val MADE_UP_GOBLINS = mapOf(
     "two-part" to aGoblinWarriorWith(
         damage = listOf(printed("1d6", 2, DamageType.Slashing), printed("1d4", null, DamageType.Poison)),
@@ -137,6 +140,8 @@ val MADE_UP_GOBLINS = mapOf(
     "radiant-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Radiant))),
     "acid-immune" to aGoblinWarriorWith(damageResponse(immunities = setOf(DamageType.Acid))),
     "untyped" to aGoblinWarriorWith(creatureType = null),
+    "undead" to aGoblinWarriorWith(creatureType = CreatureType.Undead),
+    "tireless" to aGoblinWarriorWith(immuneToExhaustion = true),
     "radiant-or-slashing" to aGoblinWarriorWith(
         damage = listOf(Damage(printed("1d6", 2, DamageType.Radiant).amount, DamageType.Radiant, listOf(DamageType.Radiant, DamageType.Slashing))),
     ),

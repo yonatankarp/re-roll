@@ -126,11 +126,14 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 }
 
 /**
- * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]), and for a spell that strikes only
+ * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]): of one of its creature types,
+ * where it names any ([creatureType]; a stat block that prints none is of none), and for a spell that strikes only
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook).filter(choosableBy(caster, spell, rulebook))
+    inReach(caster, spell.range, side, rulebook)
+        .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
+        .filter(choosableBy(caster, spell, rulebook))
 
 /** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
 internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
@@ -580,7 +583,8 @@ private fun roughGround(
 }
 
 /**
- * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
+ * [target]'s save of [ability] against [caster]'s spell, [source], at [dc], made without a roll and succeeding where
+ * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
  * its check against the same DC.
@@ -596,6 +600,7 @@ private fun DndState.afflicted(
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
+    if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val thrown = target.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, target))
     val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
     if (thrown.saved) return saved

@@ -9915,8 +9915,8 @@
       edges:
         - creatureTypes:
             - elf
-            - construct
-            - undead
+          roll: succeed
+        - immuneTo: exhaustion
           roll: succeed
 - id: srd52:spell/speak-with-animals
   name: Speak with Animals

@@ -102,7 +102,8 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
 
 /**
  * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then the attack leaping
- * on where it does, keeping the damage type it dealt, then a look at the fight.
+ * on where it does, keeping the damage type it dealt, then the attacker's Rampage where the hit sets it off ([rampaged]),
+ * then a look at the fight.
  */
 internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val struck = state.hit(
@@ -122,7 +123,8 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     // The orb leaps on with the type it dealt here.
     val type = frame.type ?: state.actors.getValue(frame.attacker).typeAgainst(frame.action, state.actors.getValue(frame.target), rulebook)
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt, type))) else emptyList()
-    return SystemResult(events = dealt, next = kept + mastery + leap + Next.Run(DndFrame.CheckCombatEnd))
+    val rampage = state.rampaged(frame.attacker, frame.target, dealt, rulebook)
+    return SystemResult(events = dealt + rampage.events, next = kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /**

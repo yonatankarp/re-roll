@@ -35,6 +35,19 @@ class RestedTest {
     }
 
     @Test
+    fun `a long rest a disease hampers keeps the hit points lost and the Exhaustion, and still clears temporary hit points`() {
+        // Given
+        val creature = hero(hp = 3, tempHp = 4, exhaustion = 2, spent = spent(HIT_DICE to 1, SECOND_WIND to 1))
+        val expected = hero(hp = 3, tempHp = 0, exhaustion = 2, spent = STILL_SPENT)
+
+        // When
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, STILL_SPENT, keepHp = true, keepExhaustion = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a long rest gets a dying creature up with its death saving throws cleared`() {
         // Given
         val creature = aDyingHero(successes = 2, failures = 1)
