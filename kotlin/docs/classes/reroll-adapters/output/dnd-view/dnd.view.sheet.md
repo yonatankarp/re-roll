@@ -14,6 +14,7 @@ classDiagram
     }
     class `Sheets` {
         +of(state: DndState) List#lt;Sheet#gt;
+        +standing(actor: Actor) List#lt;String#gt;
     }
     `Sections` --> `EquipmentRows` : equipment
     `Sheets` --> `Sections` : sections

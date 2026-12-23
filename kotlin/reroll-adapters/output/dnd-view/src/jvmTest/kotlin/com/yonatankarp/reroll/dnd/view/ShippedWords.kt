@@ -1,13 +1,14 @@
 package com.yonatankarp.reroll.dnd.view
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.InPlay
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * Content that names its entries by [names] and gives its entries' rules [texts], how much of each feature is in play
- * ([inPlay]), each species' [sizes], how each spell is cast ([castings]) and each item's [weights], each by the entry's
- * id.
+ * ([inPlay]), each species' [sizes], how each spell is cast ([castings]), each item's [weights] and the picture of each
+ * monster's token ([tokens]), each by the entry's id.
  */
 class WordsOf(
     private val names: Map<String, String>,
@@ -16,6 +17,7 @@ class WordsOf(
     private val sizes: Map<String, String> = emptyMap(),
     private val castings: Map<String, ContentWords.Casting> = emptyMap(),
     private val weights: Map<String, Double> = emptyMap(),
+    private val tokens: Map<String, String> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
@@ -28,7 +30,15 @@ class WordsOf(
     override fun weight(entry: ContentId): Double? = weights[entry.toString()]
 
     override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
+
+    override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
 }
+
+/** The tokens the goblin ambush's art index draws its monsters with, as the index names them. */
+val SHIPPED_TOKENS = mapOf(
+    "srd52:monster/goblin-warrior" to "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
+    "goblin-ambush:monster/chief" to "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
+)
 
 /** The names the shipped SRD rules and the goblin ambush give the entries the tests read, as their files print them. */
 val SHIPPED_NAMES = mapOf(
@@ -88,4 +98,4 @@ val SHIPPED_NAMES = mapOf(
 )
 
 /** The shipped content's words. */
-val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_TEXTS)
+val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_TEXTS, tokens = SHIPPED_TOKENS)

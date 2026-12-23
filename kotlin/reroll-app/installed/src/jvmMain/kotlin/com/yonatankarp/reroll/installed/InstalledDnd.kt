@@ -38,7 +38,7 @@ object InstalledDnd : InstalledSystem<DndState, DndCheck, DndEncounter, DndFrame
         content: Content.Read<DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter>,
     ): Bound<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume> =
         when (val assembled = assembled(content.entries, adventure, content.derived)) {
-            is Assembled.Built -> assembled.rulebook.let { Bound.Ready(DndSystem(it), DndRecords(it), DndView(it, LibraryWords(content.library))) }
+            is Assembled.Built -> assembled.rulebook.let { Bound.Ready(DndSystem(it), DndRecords(it), DndView(it, LibraryWords(content.library, content.tokens))) }
             is Assembled.Refused -> Bound.Refused(assembled.issues(id))
         }
 }
