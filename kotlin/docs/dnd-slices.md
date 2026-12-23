@@ -11287,8 +11287,9 @@ origin keeps a creature out
 [mysterydicegoblin](https://mysterydicegoblin.com/blogs/dnd-spells/fireball-5e-spell-guide)).
 
 - **Before.** `Spell.Resolution.Save.Sphere` meant "the foes of the caster's choice" only. `AimFile.sphere()` built one
-  only for `choice: true` (srd52: Sleep alone) and told every other sphere, so Fireball and its kind did not play; nothing
-  played stronger than printed, but a chosen sphere caught foes behind Total Cover from its point. Cubes from the caster
+  only for `choice: true` (srd52: Sleep alone) and told every other sphere. The issue's premise was wrong: a party
+  Fireball did not play at all, so it never spared the party. What did play stronger than printed was Sleep's sphere,
+  which caught foes behind Total Cover from its point; that is fixed here. Cubes from the caster
   (Thunderwave) and cubes of rough ground (Entangle) already caught both sides and scored a friend 2 against. Up to N foes
   in a cube (Slow) are of the caster's choice as printed. Cones, lines and emanations are told by the reader and play
   nowhere.
@@ -11308,7 +11309,9 @@ origin keeps a creature out
   every square offered to the player, the rules turning back or catching a friend with three goblins, the party policy
   not casting it); `SpellCastTest` (a sphere without `choice`, shipped Fireball and Sleep, a line and an emanation told,
   a `seen` sphere of every creature told); `SleepCastTest` (a friend in Sleep's sphere is spared). Cubes keep `ThunderwaveCastTest`/`ThunderwaveAimTest` and
-  `EntangleAimTest`; cones keep `SpellCastTest`'s cone row.
+  `EntangleAimTest`; cones keep `SpellCastTest`'s cone row. `RecordedHeroBuiltTest` (reroll-app, owner-approved
+  through the coordinator, as R4's Chromatic Orb): Acid Splash leaves the story-only list of the recorded wizard's
+  sheet, since it plays now.
 - **Owed.** Circle of Death's 500 GP pearl is not consumed, so #343 does not charge it, and no spell's components gate a
   cast: it plays without the pearl. Party levels do not reach 6 yet.
   shortcut: a material component with a cost that is not consumed is not required, until #343 or a follow-up reads it.
