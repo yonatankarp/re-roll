@@ -712,6 +712,7 @@ flowchart BT
             package_dnd_feature --> package_dnd_dice
             package_dnd_feature --> package_dnd_equipment
             package_dnd_feature --> package_dnd_formula
+            package_dnd_feature --> package_dnd_grid_ground
             package_dnd_feature --> package_dnd_rest
             package_dnd_feature --> package_dnd_spellcasting
             package_dnd_fog --> package_dnd_grid
@@ -735,6 +736,7 @@ flowchart BT
             package_dnd_monster --> package_dnd_damage
             package_dnd_monster --> package_dnd_dice
             package_dnd_monster --> package_dnd_feature
+            package_dnd_monster --> package_dnd_grid_ground
             package_dnd_shop --> package_dnd_equipment
             package_dnd_shop --> package_dnd_treasure
             package_dnd_sight --> package_dnd_condition
@@ -1616,8 +1618,8 @@ dnd.disease -> dnd.ability, dnd.check, dnd.creature.type, dnd.damage, dnd.dice, 
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure, kernel.content
-dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, dnd.spellcasting,
-               kernel.content
+dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground, dnd.rest,
+               dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
@@ -1625,7 +1627,7 @@ dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
-               dnd.damage, dnd.dice, dnd.feature, kernel.content
+               dnd.damage, dnd.dice, dnd.feature, dnd.grid.ground, kernel.content
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
                 kernel.content, kernel.plugin, story.adventure
@@ -1675,10 +1677,10 @@ dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.c
                   dnd.equipment, dnd.fog, dnd.formula, dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.size, dnd.creature.type,
             dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula,
-            dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state,
-            dnd.system, dnd.treasure, kernel.content, kernel.encounter, kernel.library, kernel.plugin, kernel.selection,
-            kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.library, yaml.plugin, yaml.run,
-            yaml.system
+            dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
+            dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter, kernel.library,
+            kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.library,
+            yaml.plugin, yaml.run, yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,

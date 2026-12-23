@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 
 /** What a stat block's passive gives the monster, as far as the rules play it. */
 internal sealed interface MonsterTrait {
@@ -24,6 +25,9 @@ internal sealed interface MonsterTrait {
 
     /** Immunity to a condition. */
     data class ImmuneToCondition(val condition: Condition) : MonsterTrait
+
+    /** Disadvantage on some rolls while in the light that harms it. */
+    data class LightSensitive(val sensitivity: LightSensitivity) : MonsterTrait
 
     /** Immunity to Exhaustion. */
     data object ImmuneToExhaustion : MonsterTrait
