@@ -34,7 +34,7 @@ class NarrationTest {
         .writeText("- id: a\n  text: $first\n- id: b\n  text: Second.\n  textVariants:\n    - when: { kind: flag, flag: f }\n      text: Third.\n")
 
     private fun narrate(vararg args: String, encoder: ClipEncoder = stub) =
-        runNarrate(args.toList(), repository, { _, _ -> FloatArray(24000) }, encoder, said::add, said::add)
+        runNarrate(args.toList(), repository, { _, _ -> FloatArray(24000) { 0.5f } }, encoder, said::add, said::add)
 
     private fun clips() = readNarrationIndex(folder.resolve("index.yaml"))
 

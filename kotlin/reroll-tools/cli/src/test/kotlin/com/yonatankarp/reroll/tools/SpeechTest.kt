@@ -28,10 +28,15 @@ class SpeechTest {
     }
 
     @Test
+    fun `espeak-ng reads to the last letter, where it is installed`() {
+        if (!installed("espeak-ng")) return
+
+        assertEquals("ˈoʊld ɹˈoʊzᵻz", espeak("old roses", "en-us"))
+    }
+
+    @Test
     fun `ffmpeg writes Ogg Opus, where it is installed`() {
-        val installed = System.getenv("PATH").split(File.pathSeparator)
-            .any { File(it, "ffmpeg").canExecute() || File(it, "ffmpeg.exe").canExecute() }
-        if (!installed) return
+        if (!installed("ffmpeg")) return
         val clip = createTempDirectory("opus").resolve("a.ogg")
 
         FfmpegOpusEncoder().encode(FloatArray(SAMPLE_RATE), clip)
@@ -39,4 +44,7 @@ class SpeechTest {
         val written = clip.readBytes().decodeToString()
         assertTrue(written.startsWith("OggS") && "OpusHead" in written)
     }
+
+    private fun installed(program: String) = System.getenv("PATH").split(File.pathSeparator)
+        .any { File(it, program).canExecute() || File(it, "$program.exe").canExecute() }
 }

@@ -725,9 +725,8 @@ Jetpack DataStore; neither checked yet). They never enter a save.
   with d6's silent view; the D&D root for D&D).
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
   track's call, as a recorded deliberate difference if it changes.
-- **A Kotlin narration tool**, since narration stays clip-only (decision 11): it makes an adventure's recorded clips
-  ahead of time, as `npm run narrate` does today, before the old app is deleted (#240). The Later list's "Tooling" holds
-  it.
+- ~~**A Kotlin narration tool**, since narration stays clip-only (decision 11)~~: built, `./gradlew :reroll-tools:cli:narrate` (`reroll-tools/cli`,
+  `tools.narration`), writing Ogg Opus and reading as `npm run narrate` reads ("The narration tool in detail").
 
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndRecords`, the D&D `SystemRecords` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
@@ -1847,7 +1846,7 @@ Owed:
   moment ("U12c in detail").
 - ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
   followed since gap C32; an in-game setting is still open.
-- **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
+- ~~**A Kotlin narration tool** (#240), writing Ogg Opus from the start~~: built, `./gradlew :reroll-tools:cli:narrate` ("The narration tool in detail").
 
 Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
 the sound, preferences and scheme code, and `Preferences.read`'s `limit = 2` split is the one left, equivalent, since
@@ -4338,7 +4337,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
 | The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About`, the run's content's credit first (`Session.credits`) | U12b | `about-credits`, `about-licences`, `drawer` | at parity (U12b); in the Menu's About during a run, none off a run ("U12b in detail") |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
-| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
+| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the clips made ahead by the Kotlin narration tool, `./gradlew :reroll-tools:cli:narrate` |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
 | The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
@@ -4407,7 +4406,48 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
-- A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+- ~~A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app~~: built (below).
+
+### The narration tool in detail
+
+`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma]"` (`reroll-tools/cli`,
+package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
+and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
+folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
+`narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
+old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
+the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
+
+- **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
+  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
+  hashes as `engine/shell/kokoro-files.ts`, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
+  hash before each use; espeak-ng turns the words into phonemes; ffmpeg's libopus encodes. All three run on macOS,
+  Windows and Linux; no system voice is used.
+- **Read as the TypeScript narrator read** (`engine/shell/read-aloud.ts`, ported in `ReadAloud.kt`): game shorthand
+  said as words ("2d6", "DC", "30 ft."), a paragraph at a time, short sentences read together, the first piece kept
+  under 100 characters, each piece trimmed of the voice's own silence and faded at the cuts, then paused 0.35 s
+  after a sentence and 0.7 s after a paragraph. kokoro-js's own sentence splitter and its text normalisation
+  (titles, times, years, money, initials) are ported too (`Sentences.kt`, `normalisedText`), and held to what
+  kokoro-js 1.2.1 makes of a set of hard cases (`KokoroTextTest`).
+- **The clips U5 converted once**: the shipped adventures' Ogg clips sit beside the `.mp3`s their index lists. Run on
+  them, the tool lists each `.ogg` with its `.mp3`'s length and reads nothing (`ShippedNarrationTest`).
+
+Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
+adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the
+same token ids (espeak-ng 1.51 against kokoro-js's own WebAssembly build). That check found espeak-ng dropping the last
+letter of what it reads from stdin with no line end ("roses" read as "rose"), which the tool's first version did;
+`espeak` now ends its input with one. A real reading of a short trial text came out 16.07 s long against kokoro-js's
+16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
+the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
+run from Python to the Opus round trip's own 0.985.
+
+Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
+is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
+and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made (the ONNX Runtime's
+version above).
+
+Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
+them, or phonemes and Opus in Kotlin, would spare that.
 
 ### U12b in detail
 
@@ -5429,8 +5469,8 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
-`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; a Kotlin narration tool is owed before #240, since
-narration stays clip-only.
+`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool #240 waited on is built
+(`./gradlew :reroll-tools:cli:narrate`).
 
 Constraints carried over from the current app: it must not depend on any one OS (Android and iOS included, for the
 port); the look stays a Player's Handbook
