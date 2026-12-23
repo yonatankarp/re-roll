@@ -278,21 +278,6 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * A Reaction offer stands only while every Reaction it offers is one the one asked could take to its trigger
-     * ([canTake]), whose attacker is there; every other decision a save leaves waiting stands as read.
-     */
-    override fun stands(decision: Decision<DndFrame, DndResume>, state: DndState): Boolean = when (val asked = decision.resume) {
-        is ReactionOffer -> {
-            val reactor = state.actors[asked.reactor]
-            val source = asked.trigger.source
-            reactor != null && (source == null || source in state.actors) && asked.reactions.all { reactor.canTake(it, rulebook) }
-        }
-        is ChooseCharacter, is ShopChoice, is ChooseHindrance, is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap,
-        is PickTargets, is AimArea, is ChooseCommand, is GearChoice, is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
-        -> true
-    }
-
-    /**
      * Until the player has a character, choosing one, a pregen or a hero the content makes, is all there is to do. In a fight, whoever's turn it is acts: a
      * dying creature rolls its Death Saving Throw, and any other chooses what its turn offers ([turnChoices]) or ends its turn.
      */

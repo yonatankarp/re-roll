@@ -12229,7 +12229,8 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
   question as `asked-48`), additions only; the first golden is byte-identical.
 - **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
-  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. Nothing in the
+  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
+  `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
   live feed (`DndView`, `Rolls.kt`) changes. Screenshots (scratch harness, not committed), of a real goblin ambush run
   asking on a goblin's turn: `coord/shots/310-d31a/shield-offer-{desktop,phone}.png`.
 - **Overlap with #359 (lane28).** Both change `AttackSteps.kt`, `EveryFrame`, `EveryResume` and the golden: #359 gives
@@ -12237,13 +12238,13 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
   the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
   #359's `again != null` kept, and the golden is recorded again (additions only; `asked-48` may move).
-- **A save's offer checked where it is taken up.** A save is read before its state is known, so a Reaction offer naming
+- **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
   a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
-  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and the kernel's
-  `GameSystem.stands(decision, state)` (default true) is asked of the decision a resumed save waits on; `resume`
-  refuses the save as damaged when it says no. `DndSystem.stands` holds a `ReactionOffer` only while its reactor and its
-  trigger's attacker are in the state and the reactor `canTake` each reaction: it knows the spell, the spell raises
-  Armor Class cast with the Reaction, and the slot is of its level or higher (`Wards.kt`).
+  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
+  reaction only while it is still what `wardFor(total, armorClass, critical)` would offer at that hit; otherwise the hit
+  is dealt as if let pass (nothing when its attacker or target is gone). It never throws. `shortcut:` a damaged save's
+  impossible offer plays as let pass rather than refused as damaged, until the kernel gains a state-aware resume check
+  (owner decision; a `GameSystem.stands` hook was tried and dropped, no kernel change in this slice).
 - **Tests.** `ShieldAskedTest` (9: the question after the roll is reported, the roll's sap spent at the roll, the
   offer's hit, total, Armor Class and lowest slot, a hit Shield can't turn is dealt unasked, taking Shield spends and
   wards and deals nothing, letting it pass deals the hit and spends nothing, a greatsword hit turned is followed by
@@ -12253,10 +12254,10 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest` (round trip and golden).
   After the validator: `ShieldAskedTest` +3 (Shield's +5 still turns a second goblin's attack that round; asked again
   at the next hit after taking one; either answer at an Opportunity Attack and the walk away finishes),
-  `ReactionOfferStandsTest` (shield as offered and upcast stand; Fire Bolt `{"is":"cast","spell":"srd52:spell/fire-bolt",
-  "slot":0}`, Shield unknown to the reactor, a slot below its level, a reactor or attacker not in the fight don't; other
-  decisions stand; an empty offer refused), `ResumeDamagedTest` (a save waiting on a decision the rules disown is
-  damaged), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, for `stands` to refuse).
+  `ReactionTakenCheckedTest` (Shield as offered is cast; Shield unknown to the wizard, Fire Bolt
+  `{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}`, a slot below its level, no slot left, the Reaction spent,
+  Incapacitated, a reactor not in the fight all let the hit pass; an attacker not in the fight, nothing; an empty offer
+  refused), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, to be let pass when taken).
 - **Mutation** (`<scratchpad>/s310a-impl/mutants.py`, `mutants.log`): 28 mutants, each run alone with a control
   before each round, kills counted by failing result files. Round 1 killed 25; the 3 survivors (the roll's events
   dropped from the ask; a saved slot and a `letPass` reactor read back as the sample's values) were killed in round 2

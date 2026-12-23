@@ -117,14 +117,26 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
 
 /**
  * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does. The
- * Reaction is spent only now.
+ * Reaction is spent only now. Taken only while it is still the ward the rules would offer at that hit; otherwise the
+ * hit is dealt as if let pass, and nothing happens when its attacker or target is gone.
+ * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
+ * kernel gains a state-aware resume check (owner decision).
  */
 internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook): Stepped = when (val trigger = frame.trigger) {
-    is Trigger.Hit -> when (val reaction = frame.reaction) {
-        is Reaction.Cast -> SystemResult(
-            events = state.actors.getValue(frame.reactor).wardCast(reaction, rulebook).map { Occurrence.Own(it) },
-            next = missFollowUps(state.actors.getValue(trigger.hit.attacker), trigger.hit, rulebook),
-        )
+    is Trigger.Hit -> {
+        val attacker = state.actors[trigger.hit.attacker]
+        val reactor = state.actors[frame.reactor]
+        when {
+            attacker == null || trigger.hit.target !in state.actors -> SystemResult()
+            reactor == null || reactor.wardFor(trigger.total, trigger.armorClass, trigger.hit.critical, rulebook) != frame.reaction ->
+                letPass(DndFrame.LetPass(frame.reactor, trigger))
+            else -> when (val reaction = frame.reaction) {
+                is Reaction.Cast -> SystemResult(
+                    events = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, trigger.hit, rulebook),
+                )
+            }
+        }
     }
 }
 

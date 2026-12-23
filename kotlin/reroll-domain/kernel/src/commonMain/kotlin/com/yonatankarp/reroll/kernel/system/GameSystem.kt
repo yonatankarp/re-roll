@@ -82,13 +82,6 @@ abstract class GameSystem<
     open fun nextDecision(state: State): Decision<OwnFrame, OwnResume>? = null
 
     /**
-     * Whether [decision], left waiting by a save taken up at [state], is one the system could have asked there: a save
-     * is read before its state is known, so only here can what it offers be checked against who is asked. Every
-     * decision stands for a system with nothing to check.
-     */
-    open fun stands(decision: Decision<OwnFrame, OwnResume>, state: State): Boolean = true
-
-    /**
      * The rests the party may take between a scene's choices in [state], in the order offered; none while resting is
      * not possible, as in a fight, and none for a system with no rests.
      */

@@ -51,15 +51,6 @@ internal fun Actor.wardCast(ward: Reaction.Cast, rulebook: Rulebook): List<DndEv
     )
 }
 
-/**
- * Whether [this] creature could take [reaction] as offered: it knows the spell, the spell raises Armor Class cast with
- * the Reaction, and the slot is of the spell's level or higher.
- */
-internal fun Actor.canTake(reaction: Reaction, rulebook: Rulebook): Boolean = when (reaction) {
-    is Reaction.Cast -> spells(rulebook).find { it.id == reaction.spell }
-        ?.let { spell -> raisedBy(spell) != null && reaction.slot >= spell.level } == true
-}
-
 /** Whether [this] creature knows a spell it casts with its Reaction, which it keeps its Reaction for. */
 internal fun Actor.keepsItsReaction(rulebook: Rulebook): Boolean =
     spells(rulebook).any { it.castingTime == Spell.CastingTime.Reaction }

@@ -22,7 +22,6 @@ classDiagram
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
         +sceneEntered(state: State) List#lt;OwnEvent#gt;
-        +stands(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State) Boolean
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }

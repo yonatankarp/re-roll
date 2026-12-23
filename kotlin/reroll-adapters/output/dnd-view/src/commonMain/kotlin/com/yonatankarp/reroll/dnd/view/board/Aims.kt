@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnChoice
@@ -56,7 +57,7 @@ internal object Aims {
                     AimArea.Aimed.Back -> asked to it.option.id
                 }
             }
-            is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is InitiativeSwap, is MissedAttack, is ReactionOffer, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
             -> decision.options.map { asked to it.id }
         }
@@ -66,7 +67,7 @@ internal object Aims {
     /** Whom the turn [decision] asks could strike at or study, any of the creatures it names; none for any other decision. */
     fun targets(decision: Decision<DndFrame, DndResume>): Set<ActorId> = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> emptySet()
@@ -75,7 +76,7 @@ internal object Aims {
     /** The option that ends the turn [decision] asks, none for any other decision. */
     fun endTurn(decision: Decision<DndFrame, DndResume>): Option.Id? = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> null

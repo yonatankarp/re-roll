@@ -316,10 +316,10 @@ class DamagedDndSaveTest {
         assertEquals(expected, actual)
     }
 
-    // Reading a save knows no state, so a Reaction its reactor could not take reads, and the rules refuse the save as
-    // it is taken up (ReactionOfferStandsTest): fire bolt is no Reaction.
+    // Reading a save knows no state, so a Reaction its reactor could not take reads; taken, the rules let the hit pass
+    // (ReactionTakenCheckedTest): fire bolt is no Reaction.
     @Test
-    fun `a reaction offer casting fire bolt reads as saved, for the rules to refuse where it is taken up`() {
+    fun `a reaction offer casting fire bolt reads as saved, for the rules to let the hit pass when it is taken`() {
         // Given
         val fireBolt = """{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}"""
         val expected = listOf(Reaction.Cast(Spell.Id(checkNotNull(ContentId.parse("srd52:spell/fire-bolt"))), Spell.Level.of(0)))
