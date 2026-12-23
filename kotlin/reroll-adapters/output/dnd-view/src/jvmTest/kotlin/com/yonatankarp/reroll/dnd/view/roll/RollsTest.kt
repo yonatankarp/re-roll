@@ -28,7 +28,8 @@ private const val D20 = 20
 
 private fun face(value: Int) = requireNotNull(D20Face.parse(value))
 
-private fun rolled(event: DndEvent) = THE_VIEW.roll(event, THE_ROADSIDE)
+// Whose roll it is to throw on the table is ThrownTest's; here each is the journal's row alone.
+private fun rolled(event: DndEvent) = THE_VIEW.roll(event, THE_ROADSIDE)?.copy(mine = false)
 
 class RollsTest {
     @Test
