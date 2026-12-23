@@ -47,6 +47,7 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
@@ -259,7 +260,9 @@ val EVERY_RESUME: List<DndResume> =
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN)) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Check, ESCAPING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Save, CONCENTRATING_LUCKY, 2) +
         LuckOffer(THE_ROGUE, Passive.Lucky.Test.Save, SAVING_LUCKY, 1) +
-        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3)
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Attack, ATTACKING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Attacked, ATTACKED_LUCKY, 1) +
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(9), luck = Luck.Spent)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

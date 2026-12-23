@@ -23,6 +23,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * to it: warding itself, when it misses after all, or making the attacker roll again ([rollAgainFor]). The player is
  * asked whether to ([ReactionOffer]), anyone else takes the first unasked. The player missing with Heroic Inspiration
  * is asked whether to spend it on a reroll. A roll made [again], the reroll itself, is asked nothing.
+ *
+ * Before the d20 is drawn, a Luck Point may be asked about ([luckBefore]): the answer runs this step again with what was
+ * chosen, the point spent with the roll it changes, and kept on its reroll, which neither asks nor spends it again.
  */
 internal fun attackRolled(
     state: DndState,
@@ -31,14 +34,19 @@ internal fun attackRolled(
     dice: Dice,
     again: D20Test.Again? = null,
 ): Stepped {
+    if (again == null && frame.luck == null) {
+        val aimed = state.attackAimed(frame, rulebook) ?: return SystemResult()
+        state.luckBefore(frame, aimed, rulebook)?.let { return SystemResult(next = listOf(it)) }
+    }
     val rolled = state.attackRoll(
         frame.attacker, frame.action, frame.target, rulebook, dice, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
-        again,
+        again, frame.luck,
     )
         ?: return SystemResult()
     val report = rolled.report
+    val lucky = if (again == null) state.luckSpentOn(frame.luck, frame.attacker, rolled.target, rulebook) else emptyList()
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
-    val reported = (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val reported = lucky + (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
@@ -84,7 +92,7 @@ internal fun attackRolled(
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
     val missed = MissedAttack(
         frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
-        frame.provokedFrom, rolled.held.kept, rolled.held.added,
+        frame.provokedFrom, rolled.held.kept, rolled.held.added, frame.luck,
     )
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
@@ -186,7 +194,7 @@ internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = fra
 internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val again = DndFrame.AttackRoll(
         frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
-        frame.opportunity, frame.provokedFrom,
+        frame.opportunity, frame.provokedFrom, frame.luck,
     )
     val rolled = attackRolled(state, again, rulebook, dice, D20Test.Again(frame.kept, frame.added))
     return SystemResult(events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))) + rolled.events, next = rolled.next)

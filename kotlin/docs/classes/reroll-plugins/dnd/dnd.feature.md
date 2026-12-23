@@ -240,6 +240,8 @@ classDiagram
         <<enum>>
         Save
         Check
+        Attack
+        Attacked
     }
     class `Passive.MartialTraining` {
         <<data object>>

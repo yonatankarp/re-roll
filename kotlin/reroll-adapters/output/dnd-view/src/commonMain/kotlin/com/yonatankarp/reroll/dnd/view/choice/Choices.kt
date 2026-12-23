@@ -91,8 +91,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
             is ReactionOffer -> asked.of(resume)
-            // A Luck Point's two answers read as the rules word them: spending one, or rolling as it is.
-            is LuckOffer -> resume.options.associate { it.id to it.label }
+            is LuckOffer -> asked.of(resume)
         }
     }
 

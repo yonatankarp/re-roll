@@ -12629,6 +12629,58 @@ Saving Throw is a saving throw and so a D20 Test, and Lucky is spent on it while
   a trigger not written `before`) were killed in round 2 by new tests, as were the two on breaking free added then.
 - **Parity.** No seed moved (nothing shipped has Lucky).
 
+## #310 L1: Lucky on attack rolls
+
+From #310's design (§3 L1, §4's luck row, §5, Q11, Q12), unblocked by #359. Lucky (books-only,
+`phb:feature/feat-lucky`) spends a Luck Point for Advantage on the bearer's own attack roll, or, the 2024 use, for
+Disadvantage on a creature's attack roll against the bearer. The points refresh on a Long Rest, as L2 counts them. The
+2024 text leaves the timing open, unlike the 2014 one; declaring before the roll is the common reading for Advantage
+and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.org/feats/lucky),
+[GiantITP](https://forums.giantitp.com/showthread.php?p=26397139)), so the point is decided before the d20 (D13).
+
+- **Before.** An `attack` among Lucky's rolls was told at `trigger`, and the `attacked: true` activation was told.
+- **Data.** `ActivationFile` reads `attack` among the rolls as `Passive.Lucky.Test.Attack`, and `{cost: [{resource:
+  <pool>}], trigger: {attacked: true}, targeting: {self: true}, resolution: {kind: automatic, effects: []}}` as
+  `Test.Attacked`. Only a trigger of `attacked: true` alone, and a cost of one pool's use alone, read so: a Reaction's
+  cost (Shadowy Dodge, Redirect Attack) or any other trigger key stays told as before; any other reach or effect is
+  told at its key.
+- **Rule as built.** `AttackRoll` is a `DndFrame.Lucked`. Before its d20 is drawn (`attackRolled`, no `again`, no mark
+  yet), `attackAimed` works out whom the roll goes to and its edge rules, drawing nothing (`attackRoll` makes the roll
+  from the same), and `luckBefore`: where the attacker has a point for `Attack` and no rule gives it Advantage, it is
+  asked (`dnd5.5e:luck:player:attack`, "Spend a Luck Point for Advantage on this attack roll? <k> left.", `luck`
+  "Spend a Luck Point" and `decline` "Roll as it is"); where it has none, its target, a foe of the attacker, not
+  Incapacitated, the roll not under Disadvantage already, with a point for `Attacked`, is asked
+  (`dnd5.5e:luck:player:attacked`, "A foe makes an attack roll against you. Spend a Luck Point to give it
+  Disadvantage? <k> left.", `luck` and `decline` "Let it roll"). Spent, the mark is `Luck.Spent` or `Luck.Imposed`;
+  the point is spent as the first event of the roll (`luckSpentOn`), and the edge has Advantage or Disadvantage added
+  to what the rules give (`EdgeRule.exact(roll, plus)`). A miss keeps the mark on `MissedAttack` and its `Reroll`, so
+  Heroic Inspiration rerolls one die of the two and keeps the one print says (#359), and neither asks nor spends again.
+  An unasked roll draws the same dice in the same order as before.
+- **Companions.** A companion never spends on its own attack roll; on a foe's attack against it, it spends once it is
+  at half its Hit Points or fewer, or the attacker has Advantage on it (`worthImposing`), else lets it roll. A monster
+  has none.
+- **Policy.** `decidePolicy` and `tactical` (the smart bot): never on the hero's own attack roll; on a foe's, as a
+  companion does. The random bot draws.
+- **Saves.** `attackRoll`, `reroll` and resume `missedAttack` gain an optional `luck` (`Spent`/`Declined`/`Imposed`),
+  left out when null, so the first golden is byte-identical; `luckOffer`'s `roll` may be an `attackRoll`, and its
+  `test` `Attack` or `Attacked`. `EveryFrame` gains four marked steps, `EveryResume` two offers and a marked miss;
+  `every-dnd-kind.json` +154 lines, additions only. **Needs owner approval:** the `Imposed` value, and `Attack` and
+  `Attacked` as `test` names (the design named `luck` on `attackRoll`, `reroll` and `missedAttack`).
+- **View (additions only).** `AskedWords.of(LuckOffer)`: on a foe's attack roll the spend option names the foe ("Spend
+  a Luck Point: Goblin Warrior 1 rolls with Disadvantage"); otherwise the rules' own words, as L2.
+- **Deviations.** `shortcut:` one point is asked about for one roll: where the attacker has a point to spend, its
+  target is not asked as well (weaker; no fight has Lucky on both sides of a roll). `shortcut:` a roll made again by
+  Second Chance is a new attack roll and is asked about again, its first point not carried (weaker than keeping
+  Disadvantage through the reroll).
+- **Owed.** L2's census of the other saves and checks.
+- **Tests.** `LuckyAttackTest` (11), `LuckyAttackedTest` (17), `FeatureLuckyTest` (15, six new, five changed from
+  L2's "attack told"), `LuckChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`m9`): 22 mutants, each run alone after a control (rules, reader, records, view). Round 1 killed 19
+  of 22. Round 2 killed the other three with new tests: the half-Hit-Points edge of a companion's worth (exactly half
+  spends, one over does not), the player's answer marking `Imposed` and not `Spent`, and a cost that is not one pool's
+  use (a price in gold) read as a Luck Point and not told at its trigger.
+- **Parity.** No seed moved (nothing shipped has Lucky).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

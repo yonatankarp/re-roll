@@ -143,6 +143,7 @@ internal class ResumeRecords(
             "provokedFrom" to resume.provokedFrom?.stored,
             "kept" to resume.kept?.value?.stored,
             "added" to resume.added.takeIf { it != 0 }?.stored,
+            "luck" to resume.luck?.name?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -274,6 +275,7 @@ internal class ResumeRecords(
                 fields.recordOrNull("provokedFrom") { it.square() },
                 fields.wholeOrNull("kept")?.let(D20Face::of),
                 fields.wholeOrNull("added") ?: 0,
+                fields.luck(),
             )
         },
         "chooseOrbType" to { fields ->

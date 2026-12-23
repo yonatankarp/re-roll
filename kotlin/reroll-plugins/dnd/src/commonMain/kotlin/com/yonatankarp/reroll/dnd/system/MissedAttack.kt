@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.system.Refusal
  * [target] that missed, a levelled spell's with the [slot] it was cast with, one that [leapt] to it from the creatures
  * it struck before, of the damage [type] picked for it, an [opportunity] attack the Opportunity Attack [target]
  * provoked from [provokedFrom]; the higher of its two d20s under Advantage or Disadvantage ([kept], null for one die) and
- * what its effects' dice [added], which a reroll keeps.
+ * what its effects' dice [added], which a reroll keeps, as it keeps the Luck Point chosen before the roll ([luck]).
  */
 data class MissedAttack(
     val attacker: ActorId,
@@ -28,6 +28,7 @@ data class MissedAttack(
     val provokedFrom: Square? = null,
     val kept: D20Face? = null,
     val added: Int = 0,
+    val luck: Luck? = null,
 ) : DndResume {
     /** Rerolling first, then keeping the miss. */
     val offered: List<Offering<Answer>> get() = listOf(Offering(Answer.Reroll, REROLL), Offering(Answer.Keep, KEEP))
@@ -36,7 +37,7 @@ data class MissedAttack(
 
     override fun answered(answer: Option.Id): DndFrame =
         when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not an answer to a reroll: $answer")) {
-            Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot, leapt, type, opportunity, provokedFrom, kept, added)
+            Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot, leapt, type, opportunity, provokedFrom, kept, added, luck)
             Answer.Keep -> DndFrame.KeepTheMiss(attacker, target)
         }
 
