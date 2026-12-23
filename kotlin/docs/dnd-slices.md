@@ -9828,7 +9828,7 @@ the save, view or kernel changes.
   and killed in round 2.
 - Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
   and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
-  262 kinds of passive (`lightSensitive`).
+  262 kinds of passive (`lightSensitive`), and to 20 with #307's `noExhaustion` once merged with main.
 - Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
   (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
 - Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
