@@ -4430,7 +4430,9 @@ the adventure under `plugins/adventures` or `books/adventures`, so a book's run 
   (titles, times, years, money, initials) are ported too (`Sentences.kt`, `normalisedText`), and held to what
   kokoro-js 1.2.1 makes of a set of hard cases (`KokoroTextTest`).
 - **The clips U5 converted once**: the shipped adventures' Ogg clips sit beside the `.mp3`s their index lists. Run on
-  them, the tool lists each `.ogg` with its `.mp3`'s length and reads nothing (`ShippedNarrationTest`).
+  them, the tool lists each `.ogg` with its `.mp3`'s length and reads nothing (`ShippedNarrationTest`). An `.mp3`
+  listed with no `.ogg` beside it is read like any new text, and once a text changes, the unlisted `.ogg` made of
+  its old words is removed with the other stale clips while the `.mp3` stays (`NarrationTest`).
 
 Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
 adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the

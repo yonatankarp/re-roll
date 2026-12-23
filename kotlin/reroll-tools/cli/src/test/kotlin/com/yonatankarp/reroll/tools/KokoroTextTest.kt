@@ -6,9 +6,8 @@ import com.yonatankarp.reroll.tools.narration.sentences
 import com.yonatankarp.reroll.yaml.document.documentOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-// What kokoro-js 1.2.1, the TypeScript narrator's library, made of each text in narration/kokoro-js-1.2.1.jsonl:
+// What kokoro-js 1.2.1 made of each text in narration/kokoro-js-1.2.1.jsonl:
 // its sentences (TextSplitterStream) and the text it hands espeak-ng (its normalize_text), the latter read by
 // running kokoro-js with a stand-in espeak that gave each piece back hex-encoded.
 class KokoroTextTest {
@@ -19,23 +18,46 @@ class KokoroTextTest {
         Case(case["text"] as String, case["normalised"] as String, (case["sentences"] as List<*>).map { s -> s as String })
     }
 
+    // The table's fifteen texts, so a file read short cannot pass.
+    private val casesInTheTable = 15
+
     @Test
     fun `sentences end where kokoro-js ends them`() {
-        assertTrue(cases.size >= 10)
-        for (case in cases) assertEquals(case.sentences, sentences(case.text), case.text)
+        // Given
+        val expected = cases.associate { it.text to it.sentences }
+
+        // When
+        val actual = cases.associate { it.text to sentences(it.text) }
+
+        // Then
+        assertEquals(casesInTheTable, actual.size)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `titles, times, years, money and initials are said as kokoro-js says them`() {
-        for (case in cases) assertEquals(case.normalised, normalisedText(case.text), case.text)
+        // Given
+        val expected = cases.associate { it.text to it.normalised }
+
+        // When
+        val actual = cases.associate { it.text to normalisedText(it.text) }
+
+        // Then
+        assertEquals(casesInTheTable, actual.size)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `espeak-ng is handed the normalised words between the punctuation`() {
-        val asked = mutableListOf<String>()
+        // Given
+        val text = "Mr. Smith (aged 30) paid $5."
+        val expected = listOf("en:Mister Smith", "en:aged 30", "en:paid 5 dollars")
+        val actual = mutableListOf<String>()
 
-        phonemes("Mr. Smith (aged 30) paid $5.", american = false) { words, language -> asked += "$language:$words"; "x" }
+        // When
+        phonemes(text, american = false) { words, language -> actual += "$language:$words"; "x" }
 
-        assertEquals(listOf("en:Mister Smith", "en:aged 30", "en:paid 5 dollars"), asked)
+        // Then
+        assertEquals(expected, actual)
     }
 }

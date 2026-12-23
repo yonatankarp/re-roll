@@ -15,34 +15,59 @@ import kotlin.test.assertTrue
 class SpeechTest {
     @Test
     fun `punctuation is kept, and the sounds are written as the model knows them`() {
-        val actual = phonemes("Red, one.", american = true) { words, _ -> if (words == "Red") "rˈɛd" else "wˈʌn" }
+        // Given
+        val expected = "ɹˈɛd, wˈʌn."
+        val espeak = { words: String, _: String -> if (words == "Red") "rˈɛd" else "wˈʌn" }
 
-        assertEquals("ɹˈɛd, wˈʌn.", actual)
+        // When
+        val actual = phonemes("Red, one.", american = true, espeak)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `a missing espeak-ng is named`() {
-        val failed = assertFailsWith<ToolError> { espeak("a", "en", "no-such-espeak") }
+        // Given
+        val expected = "espeak-ng is needed"
 
-        assertTrue(failed.message.orEmpty().startsWith("espeak-ng is needed"))
+        // When
+        val actual = assertFailsWith<ToolError> { espeak("a", "en", "no-such-espeak") }.message.orEmpty().take(expected.length)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `espeak-ng reads to the last letter, where it is installed`() {
+        // Given
         if (!installed("espeak-ng")) return
+        val expected = "ˈoʊld ɹˈoʊzᵻz"
 
-        assertEquals("ˈoʊld ɹˈoʊzᵻz", espeak("old roses", "en-us"))
+        // When
+        val actual = espeak("old roses", "en-us")
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `ffmpeg writes Ogg Opus, where it is installed`() {
+        // Given
         if (!installed("ffmpeg")) return
         val clip = createTempDirectory("opus").resolve("a.ogg")
+        val expectedStart = "OggS"
+        val expectedHeader = "OpusHead"
 
+        // When
         FfmpegOpusEncoder().encode(FloatArray(SAMPLE_RATE), clip)
+        val actual = clip.readBytes().decodeToString()
+        val actualStart = actual.take(expectedStart.length)
+        val actualHasHeader = expectedHeader in actual
 
-        val written = clip.readBytes().decodeToString()
-        assertTrue(written.startsWith("OggS") && "OpusHead" in written)
+        // Then
+        assertEquals(expectedStart, actualStart)
+        assertTrue(actualHasHeader)
     }
 
     private fun installed(program: String) = System.getenv("PATH").split(File.pathSeparator)

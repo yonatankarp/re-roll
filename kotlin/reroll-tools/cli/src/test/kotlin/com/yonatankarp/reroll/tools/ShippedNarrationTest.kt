@@ -13,9 +13,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.fail
 
 // The shipped adventures, copied, so the tool runs on what ships and changes nothing in the repository.
@@ -24,29 +22,85 @@ class ShippedNarrationTest {
     private val shipped = Path.of(System.getProperty("user.dir")).toAbsolutePath().let { generateSequence(it) { p -> p.parent } }
         .first { it.resolve("plugins/adventures").toFile().isDirectory }.resolve("plugins/adventures")
 
+    private val adventures = listOf("haunted-house", "goblin-ambush")
+
+    /** A copy of a shipped [adventure] in a repository of its own, and what its narration folder holds. */
+    private class Copy(val adventure: String, val repository: Path, val root: Path) {
+        val folder: Path = root.resolve("narration")
+        fun index() = readNarrationIndex(folder.resolve("index.yaml"))
+        fun oggs() = folder.resolve("af_heart").listDirectoryEntries("*.ogg").associate { it.name to it.readBytes().toList() }
+        fun textsTheGameLooksUp() = narratedTexts(root).map { it.text }
+    }
+
+    private class Run(val code: Int, val said: List<String>)
+
+    private fun copyOf(adventure: String): Copy {
+        val repository = createTempDirectory("shipped")
+        val root = repository.resolve("plugins/adventures/$adventure").also { it.parent.createDirectories() }
+        shipped.resolve(adventure).copyToRecursively(root, followLinks = false)
+        return Copy(adventure, repository, root)
+    }
+
+    private fun narrated(copy: Copy): Run {
+        val said = mutableListOf<String>()
+        val nothingRead = { _: String, _: String -> fail("Nothing is read again") }
+        val code = runNarrate(listOf(copy.adventure), copy.repository, nothingRead, { _, _ -> fail("Nothing is encoded") }, said::add, said::add)
+        return Run(code, said)
+    }
+
     @Test
-    fun `the Ogg clips U5 made of the shipped adventures are listed with their lengths and never read again`() {
-        for (adventure in listOf("haunted-house", "goblin-ambush")) {
-            val repository = createTempDirectory("shipped")
-            val root = repository.resolve("plugins/adventures/$adventure").also { it.parent.createDirectories() }
-            shipped.resolve(adventure).copyToRecursively(root, followLinks = false)
-            val folder = root.resolve("narration")
-            val before = folder.resolve("af_heart").listDirectoryEntries("*.ogg").associate { it.name to it.readBytes() }
-            val mp3s = readNarrationIndex(folder.resolve("index.yaml"))
-            val said = mutableListOf<String>()
+    fun `none of the shipped adventures' Ogg clips is read again`() {
+        // Given
+        val copies = adventures.map(::copyOf)
+        val expected = mapOf(
+            "haunted-house" to listOf("haunted-house, af_heart: 0 to read, 7 unchanged, 0 stale", "7 already made as Ogg Opus, listed now"),
+            "goblin-ambush" to listOf("goblin-ambush, af_heart: 0 to read, 6 unchanged, 0 stale", "6 already made as Ogg Opus, listed now"),
+        )
+        val expectedCodes = adventures.associateWith { 0 }
 
-            val code = runNarrate(listOf(adventure), repository, { _, _ -> fail("Nothing is read again") }, { _, _ -> fail("Nothing is encoded") }, said::add, said::add)
+        // When
+        val runs = copies.associate { it.adventure to narrated(it) }
+        val actual = runs.mapValues { (_, run) -> run.said.take(2) }
+        val actualCodes = runs.mapValues { (_, run) -> run.code }
 
-            assertEquals(0, code, "$said")
-            assertTrue("$adventure, af_heart: 0 to read, ${before.size} unchanged, 0 stale" in said, "$said")
-            val clips = readNarrationIndex(folder.resolve("index.yaml"))
-            // Each text the game would look a reading up for, under the name it would look for.
-            val wanted = narratedTexts(root).map { "af_heart/${textHash(it.text)}.ogg" }.toSet()
-            assertEquals(wanted, clips.keys.filter { it.endsWith(".ogg") }.toSet())
-            assertEquals(wanted.map { it.removePrefix("af_heart/") }.toSet(), before.keys)
-            for (ogg in wanted) assertEquals(mp3s.getValue(ogg.replace(".ogg", ".mp3")).seconds, clips.getValue(ogg).seconds)
-            for ((name, bytes) in before) assertContentEquals(bytes, folder.resolve("af_heart/$name").readBytes())
-            assertEquals(mp3s, clips.filterKeys { it.endsWith(".mp3") })
+        // Then
+        assertEquals(expectedCodes, actualCodes)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each is listed under the name the game looks its reading up by, with its mp3's length`() {
+        // Given
+        val copies = adventures.map(::copyOf)
+        val expected = copies.associate { copy ->
+            val mp3s = copy.index()
+            copy.adventure to copy.textsTheGameLooksUp().map { textHash(it) }.associate { hash ->
+                "af_heart/$hash.ogg" to mp3s.getValue("af_heart/$hash.mp3").seconds
+            }
         }
+
+        // When
+        copies.forEach { narrated(it) }
+        val actual = copies.associate { copy -> copy.adventure to copy.index().filterKeys { it.endsWith(".ogg") }.mapValues { it.value.seconds } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `their bytes and the mp3 entries are left as they were`() {
+        // Given
+        val copies = adventures.map(::copyOf)
+        val expectedOgg = copies.associate { it.adventure to it.oggs() }
+        val expectedMp3s = copies.associate { it.adventure to it.index() }
+
+        // When
+        copies.forEach { narrated(it) }
+        val actualOgg = copies.associate { it.adventure to it.oggs() }
+        val actualMp3s = copies.associate { copy -> copy.adventure to copy.index().filterKeys { it.endsWith(".mp3") } }
+
+        // Then
+        assertEquals(expectedOgg, actualOgg)
+        assertEquals(expectedMp3s, actualMp3s)
     }
 }

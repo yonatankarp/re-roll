@@ -8,3 +8,8 @@
 {"text":"The goblin's KC's and JS's things. It costs 2.5 gold, about .75 of it.","normalised":"The goblin's KC'S and JS'S things. It costs 2 point 5 gold, about  point 7 5 of it.","sentences":["The goblin's KC's and JS's things.","It costs 2.5 gold, about .75 of it."]}
 {"text":"Wait... what? It was 2000, or 1105, or 1209.","normalised":"Wait... what? It was 2000, or 11 oh 5, or 12 oh 9.","sentences":["Wait... what?","It was 2000, or 1105, or 1209."]}
 {"text":"etc. And etc. more. Mrs. Brown and MR. Green met MS. White.","normalised":"etc. And etc. more. Mrs Brown and Mister Green met Miss White.","sentences":["etc. And etc. more.","Mrs. Brown and MR. Green met MS. White."]}
+{"text":"Wait... what? Yes... no.","normalised":"Wait... what? Yes... no.","sentences":["Wait... what?","Yes... no."]}
+{"text":"Two  spaces here  and there.","normalised":"Two spaces here  and there.","sentences":["Two  spaces here  and there."]}
+{"text":"It cost £3.01 in all.","normalised":"It cost 3 pounds and 1 penny in all.","sentences":["It cost £3.01 in all."]}
+{"text":"He paused. ... Then he spoke.","normalised":"He paused. ... Then he spoke.","sentences":["He paused.","... Then he spoke."]}
+{"text":"She waited. … Nothing came.","normalised":"She waited. … Nothing came.","sentences":["She waited.","… Nothing came."]}

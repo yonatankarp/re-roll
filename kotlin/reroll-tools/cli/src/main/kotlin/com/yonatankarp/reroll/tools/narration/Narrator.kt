@@ -33,7 +33,8 @@ data class NarrationClip(val scene: String, val voice: String, val seconds: Doub
 data class NarratedText(val scene: String, val text: String)
 
 /**
- * What a run for one voice does: the clips to [make], those to [keep], those [stale] and to be removed, and those
+ * What a run for one voice does: the clips to [make], those to [keep], those [stale] and to be removed (with
+ * an unlisted Ogg clip beside an `.mp3` whose text changed), and those
  * [listed]: clips already made as Ogg Opus beside a listed `.mp3` of the same text (U5 converted the shipped ones
  * once), listed now with that entry's length rather than read again.
  */
@@ -88,7 +89,11 @@ fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, 
     }.toMap()
     val (keep, make) = wanted.keys.partition { (it in index || it in listed) && exists(it) }
     // npm run narrate keeps writing .mp3 clips until it goes (#240), so they and their entries stay.
-    val stale = index.filter { (file, clip) -> clip.voice == voice && file !in wanted && !file.endsWith(".mp3") }.keys.toList()
+    val unwanted = index.filter { (file, clip) -> clip.voice == voice && file !in wanted }.keys
+    // An Ogg clip made beside an mp3 is listed by the mp3 alone; once its text changes it is stale with it.
+    val unlisted = unwanted.filter { it.endsWith(".mp3") }.map { it.removeSuffix(".mp3") + ".ogg" }
+        .filter { it !in wanted && it !in index && exists(it) }
+    val stale = unwanted.filterNot { it.endsWith(".mp3") } + unlisted
     return NarrationPlan(make.associateWith(wanted::getValue), keep, stale, listed)
 }
 
