@@ -163,6 +163,18 @@ class BattlemapsTest {
     }
 
     @Test
+    fun `a map whose lights are written wrongly is not built, so nothing else is found wrong on it`() {
+        // Given
+        val expected = listOf("0.battlemap.lights: expected a list, found text")
+
+        // When
+        val actual = onTheMap(aMap("lights" to "lamp", "monsters" to "[[9, 9]]")).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a light off the map's columns or its rows, or one shedding less than no feet, is refused`() {
         // Given
         val expected = listOf(

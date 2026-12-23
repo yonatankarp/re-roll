@@ -12105,7 +12105,11 @@ turn, lost once the creature can breathe).
   `UnderwaterStartTest` (8), `SuffocationTest` (9), `BreathingAgainTest` (4), `MonsterBreathReadTest` (7), and rows in
   `EncountersTest`, `FeaturePassivesTest`, `PlayedKindsTest`, `UnderwaterSavedTest`, the golden saves and `FightsTest`.
 - **Seeds.** No shipped adventure writes `underwater`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
-- **Mutation pass:** see below.
+- **Mutation pass:** 54 planted defects and a control (the control survived) over the breath, suffocation and
+  breathing again, the underwater edges, reach and Fire resistance, the fight's start and end, the readers and the save.
+  The first run killed 52. One mutant would not compile and was rewritten (then killed by `SuffocationTest`). One lived:
+  no test turned ground that already had shallow water wholly underwater; `UnderwaterGroundTest` now does. 54 of 54
+  killed.
 
 ## #363 L2: a map's own light
 
@@ -12150,7 +12154,11 @@ sunlight is kept apart from any other light.
   sky the light is left out), `BattlemapsTest` (the reader, none written, refusals), `StoryPartsNotPlayedTest` (told in
   sunlight, not otherwise).
 - **Seeds.** No shipped map writes `lights`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
-- **Mutation pass:** see below.
+- **Mutation pass:** 33 planted defects and a control (the control survived) over `Terrain.litBy`, `LightSource`, the
+  map's check, the fight's start and the readers. The first run killed 29. Four lived, each now killed by a new test: a
+  light's dim light written over another's bright light (two lights overlapping, one's dim reaching past the other's
+  bright), a light shedding less than no feet of dim light, a light off the map's rows but not its columns, and a map
+  built though its `lights` were written wrongly. 33 of 33 killed.
 
 ## Tools
 
