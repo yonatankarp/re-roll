@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.feetBetween

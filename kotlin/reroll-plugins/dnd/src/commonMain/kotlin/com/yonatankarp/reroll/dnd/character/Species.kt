@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.dnd.character
 
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.monster.Monster

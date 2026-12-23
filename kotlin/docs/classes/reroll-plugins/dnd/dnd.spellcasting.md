@@ -228,6 +228,7 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway` {
         <<data>>
         +feet: Int
+        +largest: Size?
     }
     class `Spell.Resolution.Save.Together` {
         <<sealed interface>>
