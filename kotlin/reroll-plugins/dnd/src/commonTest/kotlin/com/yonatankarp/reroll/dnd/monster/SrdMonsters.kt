@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
@@ -30,7 +31,7 @@ private fun immuneTo(vararg types: DamageType) =
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
 // warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the condition immunities, the ape's Rock
-// that recharges, the creature type (other passives, speeds, size and the rest arrive with the slices that read them; the
+// that recharges, the creature type, the size (other passives, speeds and the rest arrive with the slices that read them; the
 // xorn's Charge, a move straight toward an enemy it senses, is left out of the YAML until such a move plays).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
@@ -47,6 +48,7 @@ object SrdMonsters {
         text,
         initiative = 2,
         speed = 30,
+        size = Size.Small,
         damageResponse = DamageResponse.None,
         advantageDamage = DiceExpression.of("1d4"),
         bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
@@ -58,6 +60,7 @@ object SrdMonsters {
         null,
         initiative = 2,
         speed = 30,
+        size = Size.Small,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
@@ -69,34 +72,41 @@ object SrdMonsters {
         null,
         initiative = 0,
         speed = 30,
+        size = Size.Medium,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
         creatureType = CreatureType.Humanoid,
     )
     val giantFly =
-        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = CreatureType.Beast)
+        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = CreatureType.Beast, size = Size.Large)
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
         listOf(action("Claw", 8, 5, printed("2d6", null, DamageType.Bludgeoning))),
         null,
         initiative = 0,
         speed = 30,
+        size = Size.Large,
         damageResponse = immuneTo(DamageType.Poison, DamageType.Psychic),
         advantageDamage = null,
         bonusTactics = emptySet(),
         creatureType = CreatureType.Construct,
     )
     val avatarOfDeath = Monster(
-        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 3, 1,
+        20, 1, abilityScores(16, 16, 16, 16, 16, 16), 2, 1,
         listOf(
-            action(
-                "Reaping Scythe", 30, 5, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
+            Monster.Action(
+                "Reaping Scythe",
+                Attack(
+                    30, listOf(printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic)),
+                    Attack.Range(5, normal = null), canCrit = false,
+                ),
             ),
         ),
         null,
         initiative = 3,
         speed = 60,
+        size = Size.Medium,
         damageResponse = immuneTo(DamageType.Necrotic, DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
@@ -117,6 +127,7 @@ object SrdMonsters {
             "straight toward an enemy it can sense.",
         initiative = 0,
         speed = 20,
+        size = Size.Medium,
         damageResponse = immuneTo(DamageType.Poison),
         advantageDamage = null,
         bonusTactics = emptySet(),
@@ -138,6 +149,7 @@ object SrdMonsters {
             "Bludgeoning damage.",
         initiative = 2,
         speed = 30,
+        size = Size.Medium,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),
@@ -155,6 +167,7 @@ object SrdMonsters {
             "damage. Longsword. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Slashing damage.",
         initiative = 4,
         speed = 30,
+        size = Size.Medium,
         damageResponse = DamageResponse.None,
         advantageDamage = null,
         bonusTactics = emptySet(),

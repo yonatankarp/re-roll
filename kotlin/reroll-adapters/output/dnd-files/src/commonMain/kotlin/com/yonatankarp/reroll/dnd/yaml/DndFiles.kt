@@ -50,6 +50,7 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "conditions" -> readCondition(item)
         "dungeon-features" -> readDungeonFeature(item)
         "environmental-effects" -> readEnvironmentalEffect(item)
+        "diseases" -> readDisease(item)
         "supernatural-gifts" -> readSupernaturalGift(item)
         // Kinds the rules do not play.
         else -> readUnplayed(item)

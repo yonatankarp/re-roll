@@ -4,7 +4,7 @@
     abilities: [str, dex, con],
     feat: "srd52:feat/savage-attacker",
     skills: [athletics, intimidation],
-    tool: Gaming Set,
+    tool: "srd52:item/gaming-set",
   }
 - {
     id: "srd52:background/criminal",
@@ -12,7 +12,7 @@
     abilities: [dex, con, int],
     feat: "srd52:feat/alert",
     skills: [sleightOfHand, stealth],
-    tool: Thieves' Tools,
+    tool: "srd52:item/thieves-tools",
   }
 - {
     id: "srd52:background/acolyte",
@@ -20,7 +20,7 @@
     abilities: [int, wis, cha],
     feat: "srd52:feat/magic-initiate-cleric",
     skills: [insight, religion],
-    tool: Calligrapher's Supplies,
+    tool: "srd52:item/calligrapher-s-supplies",
   }
 - {
     id: "srd52:background/sage",
@@ -28,5 +28,5 @@
     abilities: [con, int, wis],
     feat: "srd52:feat/magic-initiate-wizard",
     skills: [arcana, history],
-    tool: Calligrapher's Supplies,
+    tool: "srd52:item/calligrapher-s-supplies",
   }

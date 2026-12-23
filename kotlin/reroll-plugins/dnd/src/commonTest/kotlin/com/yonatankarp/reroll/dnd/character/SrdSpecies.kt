@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
 import com.yonatankarp.reroll.dnd.ability.Ability.Intelligence
 import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
@@ -49,6 +50,7 @@ val DRAGONBORN = Species(
             ),
         ),
     ),
+    size = Size.Medium,
 )
 
 /** A dwarf, who sees 120 feet in the dark, resists Poison, has a Hit Point more at each level and chooses nothing. */
@@ -61,6 +63,7 @@ val DWARF = Species(
             Passive.HitPointPerLevel,
         ),
     ),
+    size = Size.Medium,
 )
 
 /** The drow's lineage, which sees 120 feet in the dark. */
@@ -83,6 +86,7 @@ val ELF = Species(
         OriginChoice.Skills("keen-senses", 1, listOf(Skill.Insight, Skill.Perception, Skill.Survival)),
         MENTAL_SPELLCASTING,
     ),
+    size = Size.Medium,
 )
 
 val FOREST_GNOME = trait("gnome-forest-gnome-lineage", "Forest Gnome")
@@ -93,6 +97,7 @@ val GNOME = Species(
     30,
     listOf(trait("gnome-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(OriginChoice.Lineage("gnomish-lineage", listOf(FOREST_GNOME, trait("gnome-rock-gnome-lineage", "Rock Gnome"))), MENTAL_SPELLCASTING),
+    size = Size.Small,
 )
 
 val FIRE_GIANT_ANCESTRY = trait("goliath-fire-giant-ancestry", "Fire’s Burn")
@@ -114,6 +119,7 @@ val GOLIATH = Species(
             ),
         ),
     ),
+    size = Size.Medium,
 )
 
 /** The chthonic legacy, which resists Necrotic damage. */
@@ -143,4 +149,5 @@ val TIEFLING = Species(
         ),
         MENTAL_SPELLCASTING,
     ),
+    size = Size.Medium,
 )

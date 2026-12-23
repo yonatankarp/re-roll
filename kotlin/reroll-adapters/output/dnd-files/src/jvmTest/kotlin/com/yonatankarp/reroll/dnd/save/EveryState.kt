@@ -4,40 +4,42 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
-import com.yonatankarp.reroll.dnd.character.CharacterBuild
-import com.yonatankarp.reroll.dnd.character.ELF
-import com.yonatankarp.reroll.dnd.character.Pregen
-import com.yonatankarp.reroll.dnd.character.ROGUE
-import com.yonatankarp.reroll.dnd.character.SORCERER
-import com.yonatankarp.reroll.dnd.character.THIEF
-import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.expertise
 import com.yonatankarp.reroll.dnd.character.feats
 import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.lineage
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.skills
+import com.yonatankarp.reroll.dnd.character.SORCERER
 import com.yonatankarp.reroll.dnd.character.spellAbility
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.subclass
+import com.yonatankarp.reroll.dnd.character.THIEF
 import com.yonatankarp.reroll.dnd.character.weaponMastery
+import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
-import com.yonatankarp.reroll.dnd.grid.GridSize
-import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -99,13 +101,20 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
+/** A disease that blinds at once those it catches, a story exposing them to it. */
+val A_DISEASE = Disease(
+    requireNotNull(ContentId.parse("test:disease/eye-rot")), setOf(CreatureType.Humanoid), emptySet(),
+    Disease.Save(Ability.Constitution, Dc.of(15)), 0, Disease.Symptoms(blinded = true), null,
+)
+
 /**
  * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
  * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now, then Innate
  * Sorcery's, then Hideous Laughter's Prone, saved against again with no worse condition and on damage, then a mark held
  * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
- * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere.
+ * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
+ * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -153,6 +162,12 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/entangle"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.RoughGround(Square(3, 4), 15)),
     ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 12),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/blindness-deafness"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Blinded),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Hours(3),
+) + ActiveEffect(
+    ActiveEffect.Source.ofDisease(A_DISEASE.id), ActorId.PLAYER, ActiveEffect.What.Has(Condition.Blinded),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.UntilCured,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -164,7 +179,7 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases].
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -172,6 +187,7 @@ fun theDyingCleric(
     attuned: List<ContentId> = emptyList(),
     name: String? = null,
     granted: List<ContentId> = emptyList(),
+    diseases: List<Actor.Infection> = emptyList(),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -179,16 +195,16 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name, granted = granted,
+    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift.
+ * granted a gift, and sick with a disease a Long Rest from its symptoms.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
-    "Dara Wynn", listOf(A_GIFT),
+    "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)),
 )
 
 /** The wood elf thief beside the cleric. */

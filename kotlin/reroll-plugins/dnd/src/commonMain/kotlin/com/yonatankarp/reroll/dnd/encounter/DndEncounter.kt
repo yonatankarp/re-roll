@@ -32,10 +32,23 @@ class DndEncounter private constructor(
         override fun toString(): String = "Loot(gold=$gold, items=$items)"
     }
 
-    /** So many of one [monster]: 1 or more. */
-    data class Fielded(val monster: ContentId, val count: Int) {
+    /**
+     * So many of one [monster]: 1 or more, there from the start or [arrives] as that round, 2 or later, begins. Each
+     * [flees] or [surrenders] once its break is met, and the fight is won once [endsFight] of them, 1 to all of them,
+     * have fallen.
+     */
+    data class Fielded(
+        val monster: ContentId,
+        val count: Int,
+        val arrives: Int? = null,
+        val flees: Break? = null,
+        val surrenders: Break? = null,
+        val endsFight: Int? = null,
+    ) {
         init {
             require(count >= 1) { "An encounter fields at least 1 of $monster, not $count" }
+            require(arrives == null || arrives >= 2) { "Monsters arrive in round 2 or later, not $arrives" }
+            require(endsFight == null || endsFight in 1..count) { "A fight ends once 1 to $count of $monster fall, not $endsFight" }
         }
     }
 
@@ -52,6 +65,9 @@ class DndEncounter private constructor(
 
         /** Its map has [starts] start squares for the [monsters] it fields. */
         data class TooFewStarts(val starts: Int, val monsters: Long) : Finding
+
+        /** A monster breaks once more creatures of [monster] fall than it fields, or any when it fields none. */
+        data class FallsBeyondFielded(val monster: ContentId) : Finding
     }
 
     sealed interface Result {
@@ -64,7 +80,8 @@ class DndEncounter private constructor(
     companion object {
         /**
          * The encounter, or what is wrong with it: no monster, then each name fielded on more than one line, once, in
-         * the order first fielded, then a map with fewer monster starts than monsters.
+         * the order first fielded, then a map with fewer monster starts than monsters, then each monster a break
+         * waits on more of a monster falling than it fields, each monster once, in the order written.
          */
         fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
             val count = fielded.sumOf { it.count.toLong() }
@@ -74,6 +91,10 @@ class DndEncounter private constructor(
                 fielded.groupBy { it.monster.name }.filterValues { it.size > 1 }.keys
                     .forEach { add(Finding.NameFieldedTwice(it)) }
                 if (starts != null && starts < count) add(Finding.TooFewStarts(starts, count))
+                val fieldedOf = fielded.groupBy { it.monster }.mapValues { (_, lines) -> lines.sumOf { it.count } }
+                fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Falls>()
+                    .flatMap { falls -> falls.monsters.filter { falls.count > (fieldedOf[it] ?: 0) } }.distinct()
+                    .forEach { add(Finding.FallsBeyondFielded(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
             return Result.Built(DndEncounter(id, fielded, battlemap, loot))

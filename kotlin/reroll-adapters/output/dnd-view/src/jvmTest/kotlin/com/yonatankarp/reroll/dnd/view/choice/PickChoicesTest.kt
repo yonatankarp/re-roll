@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -9,11 +10,14 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
+import com.yonatankarp.reroll.dnd.system.after
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.turn.Pending
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,11 +30,15 @@ private const val MAGIC_MISSILE = "spell:srd52:spell/magic-missile|pick"
 private const val GOBLIN_1 = "roadside:goblin-warrior-1"
 private const val GOBLIN_2 = "roadside:goblin-warrior-2"
 
+// Bless needs a Holy Symbol worth 5 GP, had while the party holds that much.
+private val THE_CLERIC_WITH_A_HOLY_SYMBOLS_WORTH =
+    aRunAs(SRD_CLERIC).after(listOf(Occurrence.Own(DndEvent.TreasureFound(ActorId.PLAYER, Coins.of(500), emptyList(), emptyList()))))
+
 class PickChoicesTest {
     @Test
     fun `before anyone is blessed each creature in reach is offered by name with its hit points`() {
         // Given
-        val (playing, turn) = atThePlayersFirstTurn(aRunAs(SRD_CLERIC), ROADSIDE_FIGHT, "replay-0")
+        val (playing, turn) = atThePlayersFirstTurn(THE_CLERIC_WITH_A_HOLY_SYMBOLS_WORTH, ROADSIDE_FIGHT, "replay-0")
         val expected = listOf("+player" to "Add Dara Wynn (10 HP)", "back" to "Choose something else")
 
         // When
@@ -43,7 +51,7 @@ class PickChoicesTest {
     @Test
     fun `once one is blessed the spell may be cast at those so far or one taken back`() {
         // Given
-        val (playing, turn) = atThePlayersFirstTurn(aRunAs(SRD_CLERIC), ROADSIDE_FIGHT, "replay-0")
+        val (playing, turn) = atThePlayersFirstTurn(THE_CLERIC_WITH_A_HOLY_SYMBOLS_WORTH, ROADSIDE_FIGHT, "replay-0")
         val (picking, _) = playing.after(turn, BLESS)
         val expected = listOf(
             "cast" to "Cast Bless (1 of 3)",

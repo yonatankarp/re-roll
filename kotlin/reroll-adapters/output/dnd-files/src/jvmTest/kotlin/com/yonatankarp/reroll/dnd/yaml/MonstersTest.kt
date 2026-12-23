@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.creature.Senses
-import com.yonatankarp.reroll.dnd.creature.Size
+import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -90,6 +92,34 @@ class MonstersTest {
         val sizes = read.mapNotNull { it.monster.size }.filter { it in counts }.groupingBy { it }.eachCount()
         val told = read.flatMap { it.notPlayed }.filter { it.at == "size" }.groupingBy { it.piece }.eachCount()
         val actual = sizes to told
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each action the srd ships whose hit only grapples plays at the escape DC and up to the size written beside it, the ones printed`() {
+        // Given: the actions with a rider besides the grapple (a restrained one, or a blinding one) play without it
+        val large = Size.Large
+        val medium = Size.Medium
+        val expected = mapOf(
+            "aboleth: Tentacle" to (14 to large), "ankheg: Bite" to (13 to large), "barbed-devil: Claws" to (13 to large),
+            "bugbear-warrior: Grab" to (12 to medium), "chuul: Pincer" to (14 to large), "giant-crab: Claw" to (11 to medium),
+            "giant-frog: Bite" to (11 to medium), "giant-scorpion: Claw" to (13 to large), "giant-toad: Bite" to (12 to medium),
+            "glabrezu: Pincer" to (15 to medium), "grick: Tentacles" to (12 to medium), "griffon: Rend" to (14 to medium),
+            "mimic: Pseudopod" to (13 to large), "otyugh: Tentacle" to (13 to medium), "vampire: Grave Strike" to (14 to large),
+            "vampire-spawn: Claw" to (13 to medium),
+        ).mapValues { (_, printed) -> Monster.Action.Grapple(Dc.of(printed.first), printed.second) }
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .flatMap { entry ->
+                entry.monster.actions.mapNotNull { action ->
+                    action.grapple?.let { "${entry.id.toString().substringAfter("/")}: ${action.name}" to it }
+                }
+            }
+            .sortedBy { it.first }
+            .toMap()
 
         // Then
         assertEquals(expected, actual)

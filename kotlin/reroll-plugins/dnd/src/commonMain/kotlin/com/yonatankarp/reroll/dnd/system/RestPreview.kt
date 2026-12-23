@@ -24,7 +24,8 @@ data class RestStanding(
 
 /**
  * Each living member of the party with a character, the player first, as a [rest] finds it: at its start for a Short
- * Rest, whose Hit Dice heal by their rolls as it goes; for a Long Rest, as the same end the rest itself takes leaves it.
+ * Rest, whose Hit Dice heal by their rolls as it goes; for a Long Rest, as the same end the rest itself takes leaves it,
+ * but for the saves against its diseases, rolled only once it is taken.
  */
 fun DndState.restPreview(rest: Rest, rulebook: Rulebook): List<RestStanding> {
     val rested = when (rest) {

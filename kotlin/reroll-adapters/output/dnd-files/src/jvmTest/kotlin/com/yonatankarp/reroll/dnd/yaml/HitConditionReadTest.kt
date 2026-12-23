@@ -47,6 +47,10 @@ class HitConditionReadTest {
                 "{ kind: applyCondition, condition: unconscious, duration: { until: yourNextTurnEnd }, immuneWith: poisoned }" to
                     listOf(NotPlayedYet("activation.resolution.onHit.0.immuneWith", "immuneWith"))
                 ),
+            "a grapple with its escape DC written is told at the escape DC" to (
+                "{ kind: applyCondition, condition: grappled, duration: { until: yourNextTurnEnd }, escapeDc: 13 }" to
+                    listOf(NotPlayedYet("activation.resolution.onHit.0.escapeDc", "escapeDc"))
+                ),
         )
         val expected = rows.mapValues { (_, row) -> Triple(row.second, true, null) }
 
