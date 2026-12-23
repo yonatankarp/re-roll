@@ -14,7 +14,6 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // The extra attack with a Light weapon in the other hand, after an attack with a Light weapon.
 
-
 private val OFF_HAND_USED = Actor.TurnMark.of("offhand")
 
 private val NICK_USED = Actor.TurnMark.of("mastery:nick")
@@ -26,10 +25,11 @@ private fun weaponOf(action: KnownAction.Id, rulebook: Rulebook): Weapon? = when
     is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
 }
 
-/** The item [action] wields in hand; null for any other action. */
-private fun wielded(action: KnownAction.Id): ContentId? = when (action) {
+/** The item [action] wields in hand or throws; null for any other action. */
+private fun itemOf(action: KnownAction.Id): ContentId? = when (action) {
     is KnownAction.Id.Wielded -> action.weapon
-    is KnownAction.Id.Thrown, is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
+    is KnownAction.Id.Thrown -> action.weapon
+    is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
 }
 
 /** What [this] creature's attack with [action] marks on its turn: that it attacked with a Light weapon, if it did. */
@@ -42,9 +42,10 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
 
 /**
  * The off-hand attacks [this] creature may make: once it attacked with a Light weapon this turn and has made no off-hand
- * attack, an attack with each Light melee weapon it knows (another than the one it attacked with, or a second of the
- * same at hand) at each foe in its reach it may attack ([foesOf]), in the order. It costs the Bonus Action, or nothing once a turn
- * with a weapon whose Nick it has mastered.
+ * attack, an attack with each Light weapon it knows, swung in melee at each foe in its reach it may attack ([foesOf]),
+ * or thrown at each foe its throw reaches ([foesInReach]), in the order. The weapon is another than the one it attacked
+ * with: another item, or a copy of it still at hand besides each it swung (one it threw has left its hand). It costs the
+ * Bonus Action, or nothing once a turn with a weapon whose Nick it has mastered.
  */
 internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val used = usedThisTurn.mapNotNull { it.lightAttack }
@@ -54,12 +55,15 @@ internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<Tur
         val action = known.id
         val weapon = weaponOf(action, rulebook)
         val reach = known.attack.range
-        if (weapon == null || !reach.isMelee || Weapon.Property.Light !in weapon.properties) return@flatMap emptyList()
-        val another = used.any { it != action } || atHand().count { it == wielded(action) } > 1
+        val thrown = action is KnownAction.Id.Thrown
+        if (weapon == null || !(reach.isMelee || thrown) || Weapon.Property.Light !in weapon.properties) return@flatMap emptyList()
+        val item = itemOf(action)
+        val swung = used.count { it is KnownAction.Id.Wielded && it.weapon == item }
+        val another = used.any { itemOf(it) != item } || atHand().count { it == item } > swung
         val nick = masteryOf(action, rulebook) == Weapon.Mastery.Nick && NICK_USED !in usedThisTurn
         if (!another || (!nick && !budget.bonusAction)) return@flatMap emptyList()
-        foes.filter { state.feetBetween(this, it) <= reach.feet }
-            .map { TurnChoice.OffHand(action, it.id, it.looks(rulebook), nick) }
+        val targets = if (thrown) foesInReach(known, state, rulebook) else foes.filter { state.feetBetween(this, it) <= reach.feet }
+        targets.map { TurnChoice.OffHand(action, it.id, it.looks(rulebook), nick) }
     }
 }
 

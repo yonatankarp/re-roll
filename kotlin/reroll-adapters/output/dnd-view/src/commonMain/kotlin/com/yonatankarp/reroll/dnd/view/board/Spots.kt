@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -43,7 +44,7 @@ internal object Spots {
             }
         }
         is TurnOf, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> emptyList()
     }
@@ -57,7 +58,7 @@ internal object Spots {
         )
         is AimArea -> Combat.Picking("Choose where it lands", null, resume.offered.first { it.what == AimArea.Aimed.Back }.option.id)
         is TurnOf, is MoveTo, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> null
     }
@@ -66,7 +67,7 @@ internal object Spots {
     fun chosen(resume: DndResume, fighter: ActorId): Int = when (resume) {
         is PickTargets -> resume.picked.count { it == fighter }
         is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> 0
     }

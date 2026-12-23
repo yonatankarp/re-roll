@@ -5,7 +5,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the board plays of the goblin ambush's fight, as its views were recorded: the cues each answer brought about in
-// the live run are those recorded at the moment it reaches, but for what waits on something named.
+// the live run are those recorded at the moment it reaches, but for what waits on something named. u8a and bot-6 leave
+// the recording at the hero's Heroic Inspiration reroll, which rolls one d20 here and two there; what plays after it is
+// compared with this game's own recording in RecordedAfterTheRerollTest.
 class RecordedCuesTest {
     @Test
     fun `the fight beginning plays as recorded`() {
@@ -18,28 +20,13 @@ class RecordedCuesTest {
     }
 
     @Test
-    fun `the hero's dagger striking plays as recorded`() {
-        assertPlayedAsRecorded("combat-struck", u8a.waitingOn("dnd5.5e:turn:player:1:b0"))
-    }
-
-    @Test
-    fun `the second round up to the hero's turn plays as recorded`() {
-        assertPlayedAsRecorded("combat-round-two", u8a.waitingOn("dnd5.5e:turn:player:2"))
-    }
-
-    @Test
-    fun `the fight won plays as recorded`() {
-        assertPlayedAsRecorded("combat-won", u8a.waitingOn("dnd5.5e:found:5"))
-    }
-
-    @Test
     fun `the goblin warrior falling asleep from seed u8d plays as first recorded`() {
         assertPlayedAsRecorded("combat-gained", u8d.waitingOn("dnd5.5e:turn:player"), FIRST_CUES)
     }
 
     @Test
-    fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded, up to tobin's first turn`() {
-        assertPlayedAsRecorded("combat-dying", bot6.waitingOn("dnd5.5e:turn:player:2"), upTo = TOBINS_TURN)
+    fun `the second round from seed bot-6 plays as recorded up to its first die, the first drawn after the reroll`() {
+        assertPlayedAsRecorded("combat-dying", bot6.waitingOn("dnd5.5e:turn:player:2"), upTo = BOT_6_BEFORE_THE_REROLLS_DICE)
     }
 
     /** The cues of [session] are those recorded at [name], of the [kinds] recorded when given, the first [upTo] when given. */

@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A thrown weapon leaves the hand once the attack is rolled and lands where its target stands, hit or miss: on the
+// A thrown weapon leaves the hand once the attack is rolled and lands where its target stands, hit or miss, once the hit
+// or the miss is dealt: on the
 // thrower's own square when the target has none, and on the grid's first with neither. The wizard (dagger and shortbow)
 // on 5,5 and a goblin warrior 20 feet off on 5,9.
 
@@ -37,12 +38,11 @@ private fun landed(at: Square) = listOf(Occurrence.Own(DndEvent.WeaponThrown(PLA
 
 class ThrowTest {
     @Test
-    fun `throwing the dagger spends the action and marks a light weapon thrown, rolls, then lets the dagger go`() {
+    fun `throwing the dagger spends the action, then rolls, which lets the dagger go`() {
         // Given
         val choice = TurnChoice.Use(THROWN_DAGGER, GOBLIN, UNHURT)
-        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)), THREW_A_LIGHT_WEAPON) to listOf(
+        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action))) to listOf(
             Next.Run(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, GOBLIN)),
-            Next.Run(DndFrame.ThrowWeapon(PLAYER, THE_DAGGER, GOBLIN)),
             Next.Run(DndFrame.CheckCombatEnd),
             Next.Run(DndFrame.AfterAction(PLAYER)),
         )
@@ -143,8 +143,11 @@ class ThrowTest {
         val choice = TurnChoice.Use(THROWN_DAGGER, GOBLIN, UNHURT)
         val threw = DndFrame.TakeAction(PLAYER, choice)
         val expected = listOf(
-            FrameRun(threw, listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)), THREW_A_LIGHT_WEAPON)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, GOBLIN), listOf(reported(PLAYER, THROWN_DAGGER, 15, 19, GOBLIN, 15, A_HIT))),
+            FrameRun(threw, listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)))),
+            FrameRun(
+                DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, GOBLIN),
+                listOf(THREW_A_LIGHT_WEAPON, reported(PLAYER, THROWN_DAGGER, 15, 19, GOBLIN, 15, A_HIT)),
+            ),
             FrameRun(
                 DndFrame.ApplyHit(PLAYER, THROWN_DAGGER, GOBLIN, critical = false, edge = Edge.None),
                 listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 5, critical = false, massive = false, type = DamageType.Piercing))),

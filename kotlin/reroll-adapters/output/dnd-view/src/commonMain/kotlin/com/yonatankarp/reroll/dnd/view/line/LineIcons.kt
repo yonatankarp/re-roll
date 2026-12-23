@@ -26,6 +26,10 @@ internal object LineIcons {
                 is AttackOutcome.Hit -> Icon.Hit
             }
         }
+        is DndEvent.RollReported.Against.Object -> when (against.outcome) {
+            AttackOutcome.Miss -> Icon.Miss
+            is AttackOutcome.Hit -> Icon.Hit
+        }
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save -> if (event.success) Icon.Success else Icon.Failure
     }
 }

@@ -13,6 +13,7 @@ classDiagram
         +of(resume: ChooseHindrance) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseLeap) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseOrbType) Map#lt;Option.Id, String#gt;
+        +of(resume: ChooseRetarget) Map#lt;Option.Id, String#gt;
         +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
         +of(resume: InitiativeSwap) Map#lt;Option.Id, String#gt;
         +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;

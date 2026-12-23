@@ -1500,6 +1500,32 @@ again, both print the committed reads byte for byte (`shapes.json`, `monsters/pr
 of the 27 scripts' strings and comments against the books' `sources/` and `library/` (the SRD left out, the PDFs and
 pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose shingles the SRD 5.2.1 also prints.
 
+## Several rules plugins required (#387)
+
+A book's manifest can require several rules plugins (a book of monsters that casts spells only the Player's Handbook
+prints, beside the SRD; a book of spells whose classes include one only an add-on book holds). `parse`, `draft` and
+`approve` take `--requires` as a comma-separated list, as `approve`'s `--slugs` is (`--requires srd52,phb`); one id
+alone reads as before. `parse` and `draft` read each plugin named through `RulesRead.of`, with all it requires
+(`RequiredRules`), and rank the ids of them all as D&D ranks plugins (`precedence`: the Player's Handbook, the Monster
+Manual and the Dungeon Master's Guide first, every other book alike, the SRD last), then in the order named, each
+plugin's in its own rank, an id met again left where first met; each entry as written comes from the first plugin read
+that holds it. So `srd52,phb` resolves as the game does: a class, spell or feat looked up among the ids is the
+Player's Handbook's where both hold it, and of two books ranked alike the first named's. A monster's spell is the
+first printing with an activation in that order, or the first where none has one (`RulesSpells`, unchanged), so a
+better-ranked printing without an activation gives way to a lower one with one. What the plugins that cannot be read
+find is told once each, in the order named (a broken requirement two of them share told once), exit 1; an item that
+is no plugin id, or a plugin named twice, prints the usage, exit 2, for `approve` too, which writes each plugin named
+into a manifest it writes, in order. `eval` still takes one plugin, the one its spells encoded by hand are compared
+with.
+
+A deliberate difference: the old importer took one plugin, so a spell or class only another required book holds went
+missing from the drafts. Tests: `ParseCommandTest` (a monster's spells only the second plugin named holds; a spell
+and a feat the SRD named first and the book named after both hold, the book's; a feat two books ranked alike hold,
+the first named's; plugins not installed told in order; a shared broken requirement told once; an item that is no id
+or a plugin twice), `DraftCommandTest` (a spell's class only the second plugin named holds), `ApproveCommandTest` (the
+manifest's requires in order, a bad list refused writing nothing), `ApproveTest` (the manifest's requires in order).
+The single-plugin tests are unchanged.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's

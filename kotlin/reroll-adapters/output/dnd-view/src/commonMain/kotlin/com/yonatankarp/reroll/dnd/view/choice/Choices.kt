@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -62,7 +63,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
             is PrepareChoice,
             -> plain(options)
         }
@@ -94,6 +95,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
             is PrepareChoice -> asked.of(resume, options)
+            is ChooseRetarget -> asked.of(resume)
         }
     }
 
@@ -107,7 +109,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         if (turn.choices.none(Heading::isAction)) return null
         val levels = actor.spells(rulebook).associate { it.id to it.level }
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
-        val print = SmallPrint(rulebook, words, actor)
+        val print = SmallPrint(rulebook, words, actor, state.combat)
         val details = turn.choices.associate { it.option.id to print.of(it) }
         return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
             ChoiceGroup(heading.title, chosen.map { (id, label) -> ChoiceGroup.Choice(id, label, details.getValue(id)) })

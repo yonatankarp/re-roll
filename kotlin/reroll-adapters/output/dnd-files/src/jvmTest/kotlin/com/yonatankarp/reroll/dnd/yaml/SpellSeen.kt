@@ -77,7 +77,7 @@ private fun seen(gift: Spell.Resolution.Automatic.Gift): Any = when (gift) {
     is Spell.Resolution.Automatic.Healing -> (0..HIGHER).map(gift::diceAbove)
     is Spell.Resolution.Automatic.Cure -> gift.conditions
     is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Mark,
-    is Spell.Resolution.Automatic.Favor,
+    is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
     -> gift
 }
 

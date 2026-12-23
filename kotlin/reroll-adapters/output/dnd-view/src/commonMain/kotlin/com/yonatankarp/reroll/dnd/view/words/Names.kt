@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.fog.unseenFoe
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -55,6 +56,11 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
     /** What [build] is: its species and the class it began in, "Human Fighter". */
     fun kindOf(build: CharacterBuild): String =
         "${nameOf(build.species.id)} ${nameOf(build.levels.first().characterClass.id.content)}"
+
+    // shortcut: an object is named by its id, its words spaced ("the line north"), since the encounter's content does not
+    // reach the view; upgrade with a lookup of the map's object names by encounter and id, before S3e draws them.
+    /** What the object [id] on a fight's map is called, as a sentence names it after a verb: "the line north". */
+    fun objectOf(id: MapObject.Id): String = "the ${id.value.replace('-', ' ').replace('_', ' ')}"
 
     /** What content calls [entry], or its id when it has no such entry. */
     fun nameOf(entry: ContentId): String = words.name(entry) ?: entry.toString()

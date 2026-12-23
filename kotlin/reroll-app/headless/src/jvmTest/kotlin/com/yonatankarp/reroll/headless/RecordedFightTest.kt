@@ -5,6 +5,8 @@ import kotlin.test.assertEquals
 
 // The goblin ambush's fight played from seed u8a, as its views were recorded: what the live board shows at each moment
 // the run reaches as recorded is what the recorded view shows, field by field, but for what waits on something named.
+// The run leaves the recording at the hero's Heroic Inspiration reroll, which rolls one d20 here and two there; the
+// moments after it are compared with this game's own recording in RecordedAfterTheRerollTest.
 class RecordedFightTest {
     @Test
     fun `the board on the hero's first turn is shown as recorded, but for what waits on something named`() {
@@ -26,32 +28,6 @@ class RecordedFightTest {
 
         // When
         val shown = withoutFighters(u8a.waitingOn("dnd5.5e:turn:player").combat.recorded(), setOf("dying"))
-        val (expected, actual) = comparableFights(recorded, shown)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Test
-    fun `the board once the hero's dagger struck is shown as recorded, but for what waits on something named`() {
-        // Given
-        val recorded = recordedView("combat-struck").at("combat")
-
-        // When
-        val shown = u8a.waitingOn("dnd5.5e:turn:player:1:b0").combat.recorded()
-        val (expected, actual) = comparableFights(recorded, shown)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Test
-    fun `the board on the hero's second turn is shown as recorded, but for what waits on something named`() {
-        // Given
-        val recorded = recordedView("combat-round-two").at("combat")
-
-        // When
-        val shown = u8a.waitingOn("dnd5.5e:turn:player:2").combat.recorded()
         val (expected, actual) = comparableFights(recorded, shown)
 
         // Then
@@ -166,14 +142,14 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the hero's own rolls are thrown as the hero's, every other roll as another's`() {
+    fun `the hero's own rolls up to the reroll are thrown as the hero's, every other roll as another's`() {
         // Given
-        val expected = recordedView("rolls").at("rolls").items().map { rolls ->
+        val expected = recordedView("rolls").at("rolls").items().take(BEFORE_THE_REROLL).map { rolls ->
             rolls.items().map { it.at("actor") == HERO && it.at("label") != DAMAGE_TAKEN }
         }
 
         // When
-        val actual = u8aRollsAsRecorded().recordedMine()
+        val actual = u8a.last.rolls.recordedMine().take(BEFORE_THE_REROLL)
 
         // Then
         assertEquals(expected, actual)
