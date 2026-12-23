@@ -734,7 +734,8 @@
                                             "failed": 1,
                                             "streak": 1
                                         }
-                                    ]
+                                    ],
+                                    "ordeal": 3
                                 },
                                 {
                                     "id": "ally",
@@ -862,6 +863,108 @@
                                     },
                                     "heroicInspiration": false,
                                     "monster": "srd52:monster/goblin-warrior"
+                                },
+                                {
+                                    "id": "fallen",
+                                    "side": "Party",
+                                    "hp": 0,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 3
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 10,
+                                            "Dexterity": 10,
+                                            "Constitution": 10,
+                                            "Intelligence": 10,
+                                            "Wisdom": 10,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/elf",
+                                        "background": "srd52:background/soldier",
+                                        "backgroundIncrease": {},
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "lineage",
+                                                        "lineage": "srd52:feature/elf-wood-elf-lineage"
+                                                    },
+                                                    {
+                                                        "is": "spellAbility",
+                                                        "ability": "Wisdom"
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "expertise",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "weaponMastery",
+                                                        "weapons": [
+                                                            "srd52:item/dagger"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/defense"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "subclass",
+                                                        "subclass": "srd52:subclass/thief"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "abilities",
+                                                        "increases": {
+                                                            "Dexterity": 2
+                                                        },
+                                                        "cap": "Thirty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false
                                 }
                             ],
                             "gold": 12345,
@@ -1062,6 +1165,12 @@
                                         "resists": [],
                                         "vulnerable": [],
                                         "fills": false
+                                    }
+                                ],
+                                "died": [
+                                    {
+                                        "actor": "fallen",
+                                        "round": 1
                                     }
                                 ]
                             },
@@ -8131,6 +8240,16 @@
                     "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
+                },
+                {
+                    "kind": "dnd5.5e:ordealChanged",
+                    "actor": "ally",
+                    "penalty": 3
+                },
+                {
+                    "kind": "dnd5.5e:revived",
+                    "actor": "ally",
+                    "hp": 2
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

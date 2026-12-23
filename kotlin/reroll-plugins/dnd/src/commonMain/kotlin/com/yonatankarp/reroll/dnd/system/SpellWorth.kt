@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.AN_ITEM
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.A_USE
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HALF
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
+import com.yonatankarp.reroll.dnd.system.Judge.Companion.MOST_ROUNDS
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.QUARTER
 import kotlin.math.ceil
 
@@ -316,6 +317,13 @@ private fun Judge.worthOn(
                 hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
             }
             is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
+            // A death undone is undone for good, and the chance closes with the fight the death is kept for: worth the
+            // ally's round (an average foe's at least) twice over in a long fight, up to five times as it may end now.
+            is Spell.Resolution.Automatic.Revival -> if (target.cannotHeal) {
+                0.0
+            } else {
+                maxOf(threat(target), meanFoeThreat) * (1 + MOST_ROUNDS / horizon)
+            }
         }
     }
 }

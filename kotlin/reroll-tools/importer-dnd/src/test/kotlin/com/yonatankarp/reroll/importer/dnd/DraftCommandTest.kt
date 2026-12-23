@@ -84,6 +84,28 @@ class DraftCommandTest {
         assertEquals(expected, actual)
     }
 
+    // A class only a second rules plugin the book requires holds, as an add-on class is, is named among a spell's classes.
+    @Test
+    fun `a spell's class only the second of the rules plugins a book requires holds is named from it`() {
+        // Given
+        val shelf = aShelf()
+        val classes = shelf.resolve("plugins/rules/fixture/classes/core.yaml")
+        val cleric = classes.readLines().single { "fixture:class/cleric" in it }
+        classes.writeText(classes.readLines().filterNot { it == cleric }.joinToString("\n", postfix = "\n"))
+        shelf.resolve("plugins/rules/tinker").apply { mkdirs() }.let { tinker ->
+            tinker.resolve("plugin.yaml").writeText("id: tinker\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n")
+            tinker.resolve("classes").apply { mkdirs() }.resolve("core.yaml").writeText(cleric.replace("fixture:class/cleric", "tinker:class/cleric") + "\n")
+        }
+        val expected = Triple(0, told("drafted.out.txt", shelf), filesIn(fixtures.resolve("drafted")).mapValues { (_, text) -> text.replace("fixture:class/cleric", "tinker:class/cleric") })
+
+        // When
+        val drafted = draft(shelf, *encodings(), "--requires", "fixture,tinker")
+        val actual = Triple(drafted.code, drafted.out, drafted.files)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a spell d&d does not read is left out as invalid with what its reader found`() {
         // Given

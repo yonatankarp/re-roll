@@ -155,6 +155,34 @@ class DamagedFightSaveTest {
     }
 
     @Test
+    fun `a fight keeping a death for a living member of the party is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+        val text = dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text
+            .replace("""{"actor":"fallen","round":1}""", """{"actor":"ally","round":1}""")
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight keeping two deaths for one member of the party is malformed, not merged`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_STATE.combat"))
+        val text = dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text
+            .replace("""{"actor":"fallen","round":1}""", """{"actor":"fallen","round":1},{"actor":"fallen","round":1}""")
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fight on the largest battlemap's grid reads as saved`() {
         // Given
         val save = aSaveHolding(state = aFightOnAGridOf(THE_LARGEST_BATTLEMAPS_GRID))
