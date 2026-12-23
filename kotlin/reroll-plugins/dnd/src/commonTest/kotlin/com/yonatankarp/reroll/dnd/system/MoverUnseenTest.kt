@@ -17,10 +17,10 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-/** What a walk to [to] of [feet] gives once [attacks], each a foe and its action, are provoked from [mover]. */
-private fun provoking(mover: ActorId, to: Square, feet: Int, vararg attacks: Pair<ActorId, KnownAction.Id>) =
+/** What a walk to [to] of [feet] gives once [attacks], each a foe and its action, are provoked from [mover] on [from]. */
+private fun provoking(mover: ActorId, to: Square, feet: Int, vararg attacks: Pair<ActorId, KnownAction.Id>, from: Square = Square(5, 5)) =
     attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
-        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, mover)) } +
+        attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, mover, opportunity = true, provokedFrom = from)) } +
         Next.Run(DndFrame.FinishMove(mover, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
 
 class MoverUnseenTest {
@@ -41,7 +41,7 @@ class MoverUnseenTest {
     fun `the fighter stepping away in the light from a goblin in the darkness provokes it`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 14), aGoblin() to Square(5, 15))
-        val expected = provoking(PLAYER, Square(5, 12), 10, GOBLIN to SCIMITAR)
+        val expected = provoking(PLAYER, Square(5, 12), 10, GOBLIN to SCIMITAR, from = Square(5, 14))
 
         // When
         val actual = fight.walkingTo(PLAYER, Square(5, 12))
@@ -54,7 +54,7 @@ class MoverUnseenTest {
     fun `the fighter stepping away in the darkness from a darkvision goblin provokes it`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 16), aDarkvisionGoblin() to Square(5, 15))
-        val expected = provoking(PLAYER, Square(5, 18), 10, GOBLIN to SCIMITAR)
+        val expected = provoking(PLAYER, Square(5, 18), 10, GOBLIN to SCIMITAR, from = Square(5, 16))
 
         // When
         val actual = fight.walkingTo(PLAYER, Square(5, 18))

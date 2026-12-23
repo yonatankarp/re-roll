@@ -77,7 +77,7 @@ internal fun DndState.givingUpAsTheTurnEnds(combat: Combat, rulebook: Rulebook):
     val attacks = after.provokedByFleeing(after.actors.getValue(runner.id), rulebook)
     return SystemResult(
         events = surrendered + attacks.map { reactionSpent(it) },
-        next = attacks.map { Next.Run(DndFrame.AttackRoll(it.foe.id, it.action, runner.id)) } +
+        next = attacks.map { Next.Run(after.rollOf(it, runner.id)) } +
             Next.Run(DndFrame.Escape(runner.id)) + looked,
     )
 }
