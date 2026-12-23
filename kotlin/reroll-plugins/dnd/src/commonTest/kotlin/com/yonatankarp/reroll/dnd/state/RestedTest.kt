@@ -15,7 +15,7 @@ class RestedTest {
         val expected = hero(hp = 3, tempHp = 4, exhaustion = 2, spent = STILL_SPENT)
 
         // When
-        val actual = creature.after(DndEvent.Rested(HERO, Rest.Short, 12, STILL_SPENT))
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Short, 12, STILL_SPENT, 0, 0))
 
         // Then
         assertEquals(expected, actual)
@@ -28,7 +28,7 @@ class RestedTest {
         val expected = hero(hp = 12, tempHp = 0, exhaustion = 1, spent = STILL_SPENT)
 
         // When
-        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, STILL_SPENT))
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, STILL_SPENT, 0, 0))
 
         // Then
         assertEquals(expected, actual)
@@ -41,7 +41,7 @@ class RestedTest {
         val expected = hero(hp = 3, tempHp = 0, exhaustion = 2, spent = STILL_SPENT)
 
         // When
-        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, STILL_SPENT, keepHp = true, keepExhaustion = true))
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, STILL_SPENT, 0, 0, keepHp = true, keepExhaustion = true))
 
         // Then
         assertEquals(expected, actual)
@@ -54,7 +54,7 @@ class RestedTest {
         val expected = hero(hp = 12)
 
         // When
-        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, Actor.Spent.Nothing))
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, Actor.Spent.Nothing, 0, 0))
 
         // Then
         assertEquals(expected, actual)
@@ -67,7 +67,7 @@ class RestedTest {
         val expected = Actor.Exhaustion.of(0)
 
         // When
-        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, Actor.Spent.Nothing)).exhaustion
+        val actual = creature.after(DndEvent.Rested(HERO, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)).exhaustion
 
         // Then
         assertEquals(expected, actual)
@@ -80,7 +80,7 @@ class RestedTest {
 
         // When
         val actual =
-            assertFailsWith<IllegalArgumentException> { DndEvent.Rested(HERO, Rest.Long, 0, Actor.Spent.Nothing) }.message
+            assertFailsWith<IllegalArgumentException> { DndEvent.Rested(HERO, Rest.Long, 0, Actor.Spent.Nothing, 0, 0) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -93,6 +93,21 @@ class RestedTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { DndEvent.RestFinished(Rest.Short, 0) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest healing or spending less than nothing is refused`() {
+        // Given
+        val expected = listOf("A rest heals 0 or more Hit Points, not -1", "A rest spends 0 or more Hit Dice, not -1")
+
+        // When
+        val actual = listOf(
+            assertFailsWith<IllegalArgumentException> { DndEvent.Rested(HERO, Rest.Short, 12, Actor.Spent.Nothing, -1, 0) }.message,
+            assertFailsWith<IllegalArgumentException> { DndEvent.Rested(HERO, Rest.Short, 12, Actor.Spent.Nothing, 0, -1) }.message,
+        )
 
         // Then
         assertEquals(expected, actual)

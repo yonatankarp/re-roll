@@ -1628,6 +1628,7 @@ dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
                dnd.damage, dnd.dice, dnd.feature, dnd.grid.ground, kernel.content
+dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
                 kernel.content, kernel.plugin, story.adventure
@@ -1797,8 +1798,8 @@ yaml.run -> application.port.input.content, application.port.input.play, applica
 yaml.sound -> application.port.input.sound, application.port.output, yaml.plugin
 yaml.system -> kernel.content, yaml.plugin
 application.port.input.library, application.port.input.picture, application.port.input.sound, dnd.ability, dnd.condition,
-dnd.creature.size, dnd.difficulty, dnd.grid, dnd.progression, dnd.rest, dnd.treasure, importer.page, importer.value,
-kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look, yaml.document -> (none)
+dnd.creature.size, dnd.difficulty, dnd.grid, dnd.progression, dnd.treasure, importer.page, importer.value, kernel.actor,
+kernel.dice, kernel.frame, kernel.version, ui.look, yaml.document -> (none)
 ```
 <!-- end generated: baseline -->
 
