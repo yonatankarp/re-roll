@@ -70,10 +70,20 @@ internal fun Fields.terrain(): Terrain = Terrain(
     truthOrNull("sunlight") ?: false,
 )
 
-internal val Picture.stored: Stored.Record get() = fieldsOf("id" to id.toString().stored, "corner" to corner.stored)
+internal val Picture.stored: Stored.Record
+    get() = fieldsOf(
+        "image" to image.stored,
+        "crop" to fieldsOf("x" to crop.x.stored, "y" to crop.y.stored, "width" to crop.width.stored, "height" to crop.height.stored),
+        "columns" to columns.stored,
+        "rows" to rows.stored,
+    )
 
-internal fun Fields.picture(): Picture =
-    Picture(value("id") { it.takeIf(String::isNotBlank)?.let(Picture::Id) }, record("corner") { it.square() })
+internal fun Fields.picture(): Picture = Picture.of(
+    text("image"),
+    record("crop") { Picture.Crop(it.whole("x"), it.whole("y"), it.whole("width"), it.whole("height")) },
+    whole("columns"),
+    whole("rows"),
+)
 
 internal val Encounter.Options.stored: Stored.Record
     get() = fieldsOf(

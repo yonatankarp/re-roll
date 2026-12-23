@@ -1,9 +1,12 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.fog.partySight
+import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -22,8 +25,13 @@ internal class RulesFightReads(private val rulebook: Rulebook) : FightReads {
 
     override fun coverAgainst(state: DndState, from: Actor, target: Actor): Cover = state.coverAgainst(from, target)
 
-    override fun areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square): Set<Square> =
-        state.areaSquares(caster, caster.areaSpell(spell).area, square)
+    override fun areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square): Set<Square> {
+        val origin = state.squareOf(caster) ?: return emptySet()
+        val save = caster.spellOf(KnownAction.Id.Cast(spell))?.resolves as? Spell.Resolution.Save
+        val area = save?.area ?: return emptySet()
+        if (area is Spell.Resolution.Save.Cube && Direction.between(origin, square) == null) return emptySet()
+        return state.areaSquares(caster, area, square)
+    }
 
     override fun meleeReach(actor: Actor): Int? = actor.opportunityActions(rulebook).maxOfOrNull { it.attack.range.feet }
 }

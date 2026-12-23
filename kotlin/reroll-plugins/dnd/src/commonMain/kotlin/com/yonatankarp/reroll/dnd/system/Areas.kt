@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Direction
+import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.area.Area
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -83,8 +84,16 @@ internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Are
             Area.fromSelf(Area.Shape.Cube(area.side), origin, toward)::contains
         }
     }
+    // Only the squares round the one aimed at, a square past the area's size each way, are looked at, never the whole map.
     val grid = checkNotNull(combat).placement.grid
-    return (0 until grid.height).flatMap { y -> (0 until grid.width).map { x -> Square(x, y) } }.filterTo(mutableSetOf(), within)
+    val span = when (area) {
+        is Spell.Resolution.Save.Sphere -> area.radius
+        is Spell.Resolution.Save.RoughCube -> area.side
+        is Spell.Resolution.Save.Cube -> area.side
+    } / SQUARE_FEET + 1
+    val rows = maxOf(0, square.y - span)..minOf(grid.height - 1, square.y + span)
+    val columns = maxOf(0, square.x - span)..minOf(grid.width - 1, square.x + span)
+    return rows.flatMap { y -> columns.map { x -> Square(x, y) } }.filterTo(mutableSetOf(), within)
 }
 
 /** Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from. */
