@@ -4077,6 +4077,37 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   feet and of the fallback; the one planted since, an area's squares answering on the board again, is killed.
 - **Goldens**: none move.
 
+### U10d in detail: Rested and Level up! (#284)
+
+The cards shown after a rest and after a level-up (owner's A1b, A2a, A3a, A4a; mocks `u-rested*`, `u-levelup*`). Each
+is the built `MomentCard`, above the choices, until the next answer.
+
+- **Seam, all additive**: `SystemView.moment(said, state)`, a card from what the last answer told, defaulting to
+  none; `Session.card` gives it where `SystemView.card` gives none (no new `Session` member). `Card` gains `aside` (the
+  rest's hours), `members` (`Card.Member`: name, heading, figure, gain, note, mark) and `fanfare`, made by `Card.of`;
+  `Card.Icon` gains `ShortRest` and `LongRest`. The old `Card(title, icon, lines, footer)` is unchanged.
+- **D&D** (`dnd-view` `card/Moments.kt`): a level gained wins over a rest in the same answer. "Level up!" (a fanfare
+  where the answer awarded the level) has a row per `CharacterAdvanced`: "Ash reaches level 2" (the class's level), then the class, the Hit Point maximum,
+  the features the level added (class and subclass alike, from the build before and after), what was picked
+  (companions' picks are the policy's, A3a), and each level of spell slot gained, with the class's mark. A rest's
+  card is "Short rest" or "Long rest" with its hours from `RestFinished`, a row per `Rested`: Hit Points now and of the
+  maximum, what a Long Rest healed as "+N" in the colour of success, a Short Rest's Hit Dice left, and what came back
+  (Hit Dice, spell slots, each feature's uses, by name). The player's row is first. `OwnLines` is not touched: the
+  card needs no journal line.
+- **Left out, with `shortcut:`**: a Short Rest's "+N HP, N Hit Die spent" (A1b) waits on `Rested` carrying each
+  member's Hit Points and Hit Dice spent at the rest's start (rules change); `Sting.LevelUp` plays the ending's CC0
+  jingle until a `level-up.ogg` is fetched with the owner's yes and credited. The level-up pick mock
+  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
+  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
+  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
+  heard once.
+- **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
+  heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
+  as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
+  whatever the motion setting; the coins now ring only for a card of money.
+- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
+  and its party.
+
 ### S10. What the UI owes for rests and the camp's gear
 
 The engine and D&D sides of S10 are built (`engine-slices.md` section 53, `dnd-slices.md` "S10 in D&D"); the UI was
