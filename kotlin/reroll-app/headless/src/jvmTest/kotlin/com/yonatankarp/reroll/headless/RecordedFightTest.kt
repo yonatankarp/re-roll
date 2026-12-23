@@ -127,16 +127,30 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board as the hero aims sleep is shown as first recorded, each square to aim at answering it`() {
+    fun `the board as the hero aims sleep is shown as first recorded, but for the squares to aim at`() {
         // Given
         val recorded = recordedView("combat-aiming").at("combat")
 
         // When
         val shown = withoutFighters(firstTurn.given(SLEEP).combat.recorded(), setOf(DYING))
-        val (expected, actual) = comparableFights(recorded, shown, onSquares = true)
+        val (expected, actual) = comparableFights(recorded, shown)
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `as the hero aims sleep nothing on the board casts it, so a click on the chief or a dropped token turns nothing loose`() {
+        // Given
+        val expected = listOf(BACK)
+
+        // When
+        val board = firstTurn.given(SLEEP).combat
+        val actual = board?.board?.spots.orEmpty().flatMap { it.answers }.map { it.value } +
+            board?.fighters.orEmpty().flatMap { it.aimedAt }.map { it.value }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -175,6 +189,8 @@ class RecordedFightTest {
         const val MISSILES = "spell:srd52:spell/magic-missile|pick"
         const val ONE_AT_THE_CHIEF = "+rearguard:chief-1"
         const val SLEEP = "spell:srd52:spell/sleep|aim"
+        /** Turning back from aiming an area, the one answer on its board until the rules show where it lands (#284 R1). */
+        const val BACK = "back"
         const val HERO = "Corin Vale"
         const val DAMAGE_TAKEN = "Damage taken"
     }

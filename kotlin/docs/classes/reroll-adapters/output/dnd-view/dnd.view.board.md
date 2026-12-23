@@ -14,7 +14,6 @@ classDiagram
     }
     class `Fights` {
         +of(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Combat?
-        +of(state: DndState) Combat?
     }
     class `Grounds` {
         <<object>>

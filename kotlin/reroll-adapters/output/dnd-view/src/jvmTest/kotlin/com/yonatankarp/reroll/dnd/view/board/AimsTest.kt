@@ -147,7 +147,7 @@ class AimsTest {
         val expected = null
 
         // When
-        val actual = THE_VIEW.combat(THE_ROADSIDE).of(ROADSIDE_GOBLIN_1).whyNot
+        val actual = theFightAt(THE_ROADSIDE).of(ROADSIDE_GOBLIN_1).whyNot
 
         // Then
         assertEquals(expected, actual)

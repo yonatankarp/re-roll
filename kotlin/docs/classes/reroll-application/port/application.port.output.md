@@ -144,7 +144,6 @@ classDiagram
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
         +clue(text: String) String?
         +combat(pending: Pending#lt;F, R#gt;, state: S) Combat?
-        +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?

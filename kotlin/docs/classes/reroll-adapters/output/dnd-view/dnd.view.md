@@ -11,7 +11,6 @@ classDiagram
         +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
         +clue(text: String) String
         +combat(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Combat?
-        +combat(state: DndState) Combat?
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
         +cue(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Cue?
         +icon(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Icon?

@@ -24,14 +24,16 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The squares a decision asked in a fight is answered on, and how far picking targets or aiming an area has got: where
- * to walk, each square with what it costs; where to aim an area; and while targets are picked, how many are chosen,
+ * to walk, each square with what it costs; and while targets are picked, how many are chosen,
  * casting once it can be, and turning back.
  */
 internal object Spots {
     /** The squares [resume] is answered on, each said in the words its option is listed in ([listed]), in the order offered. */
-    // shortcut: no squares on the turn itself (Move, then the square), no share of the turn's movement a walk spends,
-    // no Opportunity Attack in its cost, and no squares an area lands on, as the walkable squares, the turn's whole
-    // speed, the walks' provokers and the areas' shapes are the rules' own; read them once the rules show them (#284 R1).
+    // shortcut: no squares on the turn itself (Move, then the square), no share of the turn's movement a walk spends and
+    // no Opportunity Attack in its cost, as the walkable squares, the turn's whole speed and the walks' provokers are the
+    // rules' own; and no squares to aim an area at, as the board takes a square as aimed only with the squares the area
+    // lands on, whose shapes are the rules' own too, so an area is aimed from the list. Read them once the rules show
+    // them (#284 R1).
     fun of(resume: DndResume, listed: (Option.Id) -> String): List<Combat.Board.Spot> = when (resume) {
         is MoveTo -> resume.offered.mapNotNull { offering ->
             when (val step = offering.what) {
@@ -39,13 +41,7 @@ internal object Spots {
                 MoveTo.Step.Stay -> null
             }
         }
-        is AimArea -> resume.offered.mapNotNull { offering ->
-            when (val aimed = offering.what) {
-                is AimArea.Aimed.At -> spot(aimed.aim.square, offering.option.id, listed, cost = null)
-                AimArea.Aimed.Back -> null
-            }
-        }
-        is TurnOf, is PickTargets, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
+        is TurnOf, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> emptyList()

@@ -78,8 +78,6 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     override fun creation(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? =
         creations.of(pending, state)
 
-    override fun combat(state: DndState): Combat? = fights.of(state)
-
     override fun combat(pending: Pending<DndFrame, DndResume>, state: DndState): Combat? = fights.of(pending, state)
 
     override fun roll(event: DndEvent, before: DndState): Roll? = rolls.of(event, before)?.let { Thrown.of(event, it) }

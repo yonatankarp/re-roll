@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Corin Vale at the roadside, asked where to walk, where to aim Sleep, and where Magic Missile's darts go: the squares
-// that answer on the board, the picking bar, and how often each goblin is chosen.
+// that answer on the board (none for an area, aimed from the list), the picking bar, and how often each goblin is chosen.
 
 private const val MOVE = "move"
 private const val SLEEP = "spell:srd52:spell/sleep|aim"
@@ -75,13 +75,12 @@ class SpotsTest {
     }
 
     @Test
-    fun `aiming sleep, each square listed answers it on the board, said as listed and costing nothing`() {
+    fun `aiming sleep, no square answers it on the board until the board can show where it lands`() {
         // Given
-        val (board, listed) = theBoardAfter(SLEEP)
-        val expected = listed.filterNot { it.first == BACK }.map { Triple(it.first, it.second, null) }
+        val expected = emptyList<Combat.Board.Spot>()
 
         // When
-        val actual = board?.board?.spots.orEmpty().map { Triple(it.answers.single().value, it.said, it.cost) }
+        val actual = theBoardAfter(SLEEP).first?.board?.spots
 
         // Then
         assertEquals(expected, actual)

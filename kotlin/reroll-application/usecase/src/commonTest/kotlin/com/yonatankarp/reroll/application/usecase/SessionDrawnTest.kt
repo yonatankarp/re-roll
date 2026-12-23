@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.application.usecase
 
-import com.yonatankarp.reroll.application.fixtures.Duelling
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.Pointing
 import com.yonatankarp.reroll.application.fixtures.Shelf
@@ -79,19 +78,6 @@ class SessionDrawnTest {
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = pointing).answering("0").combat
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the fight a view draws from the state alone is the sessions whatever is asked`() {
-        // Given
-        val duelling = Shelf(GOBLIN_AMBUSH to Opened.Ready(theAmbush(view = Duelling)))
-        val expected = theDuel(luck = 0)
-
-        // When
-        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = duelling).answering("0").combat
 
         // Then
         assertEquals(expected, actual)

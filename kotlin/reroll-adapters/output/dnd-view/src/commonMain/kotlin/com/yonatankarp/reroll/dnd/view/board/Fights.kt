@@ -35,9 +35,6 @@ internal class Fights(
     private val words: ContentWords,
     private val choices: Choices,
 ) {
-    /** The fight at [state] with nothing asked of the player in it. */
-    fun of(state: DndState): Combat? = of(state, asked = null)
-
     /**
      * The fight at [state] while [pending] is asked, which its board answers: the options aimed at each fighter and,
      * where none is, why not, the squares that answer it, how far picking targets has got, what the turn has left and the
