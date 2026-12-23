@@ -13,6 +13,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.net.http.HttpTimeoutException
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
@@ -94,7 +95,12 @@ class GitHubStore(
         future.cancel(true)
         throw IOException("took too long")
     } catch (failed: ExecutionException) {
-        throw IOException(failed.cause?.message ?: "failed", failed.cause)
+        // A connection that took too long to open is told as any other wait that ran out (on Windows the loopback's
+        // silent store times out connecting before the fetch's own time is up).
+        when (val cause = failed.cause) {
+            is HttpTimeoutException -> throw IOException("took too long", cause)
+            else -> throw IOException(cause?.message ?: "failed", cause)
+        }
     }
 
     private fun left(ends: Long): Duration {
