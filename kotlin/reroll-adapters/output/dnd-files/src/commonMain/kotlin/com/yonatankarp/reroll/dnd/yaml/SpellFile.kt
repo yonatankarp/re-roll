@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit)
 
+private val SCHOOLS = Words.spellSchools.associateWith { it }
+
 private val LEVEL: Reads<Spell.Level> = { value, at, found ->
     Values.whole(least = 0, most = 9)(value, at, found)?.let(Spell.Level::of)
 }
@@ -18,22 +20,20 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
 /**
  * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
- * Its school, casting time and range are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read where
- * it says it moves what the spell left.
- * Its components, casting it as a ritual and every other thing a spell may do (any
+ * Its school, casting time, range and components are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read
+ * where it says it moves what the spell left. Casting it as a ritual is not offered and not told, as that only plays
+ * weaker than printed (no spell cast without a slot).
+ * Its components (kept, but no caster needs a free hand or a voice yet) and every other thing a spell may do (any
  * other action while it lasts, its use between fights, a companion it gives, and more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val level = required("level", LEVEL)
-    // The school is told as not played, and kept as written to be read.
-    required("school", Values.oneOf(emptyMap<String, Unit>(), Words.spellSchools.toSet()))
-    val school = writtenText("school")
+    val school = required("school", Values.oneOf(SCHOOLS))
     val classes = required("classes", Values.list(Values.contentId))
     val castingTime = required("castingTime", Values.words)
     val ritual = optional("ritual", Values.trueOrFalse) == true
-    if (ritual) tellAt("ritual", "ritual")
     val range = required("range", Values.words)
     val components = required("components", Values.words)
     notPlayed("components")
@@ -62,10 +62,11 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     }
     steps.tellUntaken(this)
     if (id != null && name != null && level != null && classes != null && text != null && school != null &&
-        castingTime != null && range != null
+        castingTime != null && range != null && components != null
     ) {
         SpellEntry(
             id, replaces, name, level, classes, spell, text, acts(written("activation")), ritual, school, castingTime, range,
+            components,
         )
     } else {
         null
