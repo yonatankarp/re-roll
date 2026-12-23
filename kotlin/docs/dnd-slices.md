@@ -11969,6 +11969,10 @@ what the fog counts by, are worked out from them as before, so they can never di
   `EveryKindSavedTest`), `FightPlanSavedTest`, `StateSavedTest`, `ContinuedFightTest`, `FogStateTest` and
   `PictureTest`. The 3 survivors (the corner's row counted in the cells' width, equality ignoring the crop or the image)
   were killed by the 3 `PictureTest` cases above.
+- **Checks** (R2 with R1's review fixes) on the merge with main 35b8476c: full check (`check --rerun-tasks --continue`,
+  fresh result files only) exit 0, 12135 tests, 0 failed, 7 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass with no seed moved (49.7 s for SmartPlayParityTest, within other lanes' range). checkPack over a `cp -c -R` copy
+  of the books at 3952d158 (= origin/main): 0 issues, 18657 not played yet. `test:books`: 580 passed, 0 failed.
 
 ## #313 B1 to B3: the balance measurement's tools
 
