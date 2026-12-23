@@ -167,8 +167,8 @@ class DndState(
         }
         is DndEvent.ObjectDestroyed -> {
             val thing = combat?.thing(event.thing)
-            if (thing == null || !thing.of.at.containsAll(event.opened)) {
-                throw Refusal("Only an object on the fight's map is destroyed, opening only its own squares")
+            if (thing == null || event.opened != (if (thing.of.fills) thing.of.at else emptySet())) {
+                throw Refusal("Only an object on the fight's map is destroyed, opening only the squares it filled")
             }
             copy(combat = combat.destroyed(event.thing, event.opened))
         }

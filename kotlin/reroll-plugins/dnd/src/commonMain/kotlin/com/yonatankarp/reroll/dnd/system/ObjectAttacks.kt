@@ -55,7 +55,8 @@ internal fun Actor.smashes(state: DndState, rulebook: Rulebook): List<TurnChoice
  * Making the roll spends each effect on the attacker's next attack and gives it away if it hid.
  */
 // shortcut: an attack on an object sets off none of the attacker's riders (Heroic Inspiration, reactions, masteries,
-// leaps, Rampage, Savage Attacker, Sneak Attack); upgrade per rider when a book needs one.
+// leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors from `favorsOn`, the Light off-hand follow-up), all weaker;
+// upgrade per rider when a book needs one.
 internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val attacking = actors.getValue(attacker)
     val known = checkNotNull(attacking.knownActions(rulebook).find { it.id == choice.action }) {
