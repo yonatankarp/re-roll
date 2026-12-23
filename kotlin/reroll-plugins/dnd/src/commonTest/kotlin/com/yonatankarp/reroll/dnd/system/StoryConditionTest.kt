@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
@@ -99,6 +100,36 @@ class StoryConditionTest {
 
         // When
         val actual = theParty().leaving(effect, 19).let { pendingOf(it) to it.size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save failed leaves the condition, its roll told`() {
+        // Given
+        val effect = fearOfTheWarriors(save = Disease.Save(Ability.Wisdom, Dc.of(15)))
+        val expected = listOf(PendingCondition(PLAYER, Condition.Frightened, THE_WARRIORS)) to 2
+
+        // When
+        val actual = theParty().leaving(effect, 2).let { pendingOf(it) to it.size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature on the party's side, not a character, is passed over`() {
+        // Given
+        val summoned = Actor(
+            ActorId("summoned"), Actor.Side.Party, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0),
+            Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
+            build = null, heroicInspiration = false, monster = THE_WARRIORS,
+        )
+        val expected = listOf(PendingCondition(PLAYER, Condition.Poisoned))
+
+        // When
+        val actual = theParty().joinedBy(summoned).left(DndEffect.StoryCondition(Condition.Poisoned, who = DndEffect.Contagion.Who.Party)).pending
 
         // Then
         assertEquals(expected, actual)
@@ -222,6 +253,21 @@ class StoryConditionTest {
     }
 
     @Test
+    fun `a fear of a creature that arrives only later in the fight is dropped as it starts`() {
+        // Given: the chief arrives in round 2
+        val encounter = encounterOf(
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Round(2)),
+        )
+        val expected = emptyList<Pair<ActorId, ActiveEffect>>()
+
+        // When
+        val actual = theParty().left(DndEffect.StoryCondition(Condition.Frightened, THE_CHIEF)).beginning(encounter).storyEffects()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a charm takes hold given by its source`() {
         // Given
         val expected = listOf(story(Condition.Charmed, ROADSIDE_GOBLIN_1))
@@ -295,6 +341,18 @@ class StoryConditionTest {
 
         // When
         val actual = theParty().left(DndEffect.StoryCondition(Condition.Stunned)).begun().combat?.order
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear or a poison the story left, which do not incapacitate, leave Initiative as it was`() {
+        // Given
+        val expected = theParty().begun().combat?.order
+
+        // When
+        val actual = theParty().left(fearOfTheWarriors()).left(DndEffect.StoryCondition(Condition.Poisoned)).begun().combat?.order
 
         // Then
         assertEquals(expected, actual)

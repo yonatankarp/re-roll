@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 internal fun DndState.leftWith(effect: DndEffect.StoryCondition, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     if (!effect.plays) return emptyList()
     return actors.values
-        .filter { it.side == Actor.Side.Party && !it.isDead }
+        .filter { it.side == Actor.Side.Party && it.monster == null && !it.isDead }
         .filter { effect.who.reaches(it.id) && !it.immuneTo(effect.condition, rulebook) }
         .flatMap { member ->
             val save = effect.save?.let { member.rollSave(it.ability, it.dc, this, rulebook, dice) }

@@ -53,7 +53,7 @@ private val contagion: Reads<DndEffect.Contagion> = Keys.map {
 // One the rules do not play from a story is told.
 private val storyCondition: Reads<DndEffect.StoryCondition> = Keys.map {
     val condition = required("condition", Values.oneOf(Words.conditions))
-    val sourced = condition == Condition.Frightened || condition == Condition.Charmed
+    val sourced = condition?.sourced == true
     val of = when {
         sourced -> required("of", Values.contentId)
         condition == null -> optional("of", Values.contentId)

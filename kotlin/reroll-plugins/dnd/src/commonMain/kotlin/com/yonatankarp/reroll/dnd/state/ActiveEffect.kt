@@ -159,7 +159,7 @@ data class ActiveEffect(
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
             private const val PLACE = "@"
-            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE)")
+            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE|$STORY)")
             private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }

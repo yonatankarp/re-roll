@@ -52,4 +52,30 @@ class StoryConditionSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a fear left for the next fight without its source is malformed`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_EVENT.pending"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith("""{"kind":"dnd5.5e:conditionPending","actor":"player","pending":{"condition":"Frightened"}}"""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a poison left for the next fight with a source is malformed`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_EVENT.pending"))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith("""{"kind":"dnd5.5e:conditionPending","actor":"player","pending":{"condition":"Poisoned","of":"srd52:monster/goblin-warrior"}}"""),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

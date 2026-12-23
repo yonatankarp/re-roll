@@ -17,6 +17,7 @@ data class PendingCondition(
     val repeats: ActiveEffect.RepeatedSave? = null,
 ) {
     init {
+        require((of != null) == condition.sourced) { "Only a fear or a charm, and each of them, has a source: $condition of $of" }
         require(rounds == null || rounds >= 1) { "A condition lasts a round or more, not $rounds" }
     }
 }

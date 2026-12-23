@@ -198,7 +198,7 @@ sealed interface DndEffect : SystemEffect {
         val repeats: ActiveEffect.RepeatedSave? = null,
     ) : DndEffect {
         init {
-            require((of != null) == (condition in SOURCED)) { "Only a fear or a charm, and each of them, has a source: $condition of $of" }
+            require((of != null) == condition.sourced) { "Only a fear or a charm, and each of them, has a source: $condition of $of" }
             require(rounds == null || rounds >= 1) { "A condition lasts a round or more, not $rounds" }
         }
 
@@ -208,7 +208,6 @@ sealed interface DndEffect : SystemEffect {
         val plays: Boolean get() = condition !in TOLD
 
         private companion object {
-            val SOURCED = setOf(Condition.Frightened, Condition.Charmed)
 
             // Grappled needs a grappler and its escape DC, Invisible would end on nothing, and nothing in a fight reads Deafened.
             val TOLD = setOf(Condition.Grappled, Condition.Invisible, Condition.Deafened)
