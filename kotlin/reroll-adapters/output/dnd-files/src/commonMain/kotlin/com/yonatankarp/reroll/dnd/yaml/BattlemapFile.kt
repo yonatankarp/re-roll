@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.grid.ground.LightSource
@@ -14,10 +16,11 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * The map a fight is fought on: the part of its `image` it shows, cropped (`crop`) from a picture `imageWidth` by
  * `imageHeight` pixels; `columns` by `rows` squares; one row of codes for each row of squares (`walls`); and the squares
- * the party and the monsters start on. Its own `light`, bright as it is without one, dim or dark, lights every square
- * its codes do not ([MapRows]), and the `lights` fixed on it, each `at` a square with the feet of `bright` and of `dim`
- * light it sheds, light it further as the fight starts. Once its keys read well, the map as a whole is checked: first what is wrong with a
- * key's value, then a crop past the picture's edge, then how the rows, the squares and the starts fit together.
+ * the party and the monsters start on, and the `objects` on it that can be broken. Its own `light`, bright as it is
+ * without one, dim or dark, lights every square its codes do not ([MapRows]), and the `lights` fixed on it, each `at` a
+ * square with the feet of `bright` and of `dim` light it sheds, light it further as the fight starts. Once its keys read
+ * well, the map as a whole is checked: first what is wrong with a key's value, then a crop past the picture's edge, then
+ * how the rows, the squares and the starts fit together.
  */
 // The light a map may be lit by everywhere its codes do not light otherwise.
 private val LIGHTS = mapOf("bright" to Light.Bright, "dim" to Light.Dim, "dark" to Light.Dark)
@@ -34,13 +37,14 @@ internal val battlemap: Reads<Battlemap> = Keys.map {
     val party = required("party", Values.list(square))
     val monsters = required("monsters", Values.list(square))
     val lights = optional("lights", Values.list(lightSource))
+    val objects = optional("objects", Values.list(mapObject)).orEmpty()
     if (image != null && width != null && height != null && crop != null && columns != null && rows != null &&
         codes != null && party != null && monsters != null && (lights != null || !has("lights"))
     ) {
         val picture = if (columns >= 1 && rows >= 1) Picture.of(image, crop, columns, rows) else null
         val pastTheEdge = crop.x.toLong() + crop.width > width || crop.y.toLong() + crop.height > height
         val written = MapRows.of(codes, columns, rows, light)
-        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture, lights.orEmpty())) {
+        val (battlemap, found) = when (val result = Battlemap.of(columns, rows, written.marks, party, monsters, picture, objects, lights.orEmpty())) {
             is Battlemap.Result.Built -> result.battlemap to emptyList()
             is Battlemap.Result.Refused -> null to result.findings
         }
@@ -75,6 +79,34 @@ private val cropped: Reads<Picture.Crop> = Keys.map {
     if (x != null && y != null && width != null && height != null) Picture.Crop(x, y, width, height) else null
 }
 
+/**
+ * An object on the map that can be broken: its `id`, the squares it stands `at`, its Armor Class (`ac`) and Hit Points
+ * (`hp`), the damage types it is `immune` to, `resists` and is `vulnerable` to, its damage `threshold`, and whether it
+ * `fills` its squares. One that `bursts` when destroyed is told, and left off the map (null), until bursts play.
+ */
+private val mapObject: Reads<MapObject> = Keys.map {
+    val id = required("id", Values.words)
+    val at = required("at", Values.list(square, atLeastOne = true))
+    val ac = required("ac", Values.whole(least = 1))
+    val hp = required("hp", Values.whole(least = 1))
+    val immune = optional("immune", damageTypes).orEmpty()
+    val resists = optional("resists", damageTypes).orEmpty()
+    val vulnerable = optional("vulnerable", damageTypes).orEmpty()
+    val threshold = optional("threshold", Values.whole(least = 1))
+    val fills = optional("fills", Values.trueOrFalse) ?: false
+    val bursts = has("bursts")
+    notPlayed("bursts")
+    if (id != null && at != null && ac != null && hp != null && !bursts) {
+        MapObject(MapObject.Id(id), at.toSet(), ac, hp, immune, resists, vulnerable, threshold, fills)
+    } else {
+        null
+    }
+}
+
+private val damageTypes: Reads<Set<DamageType>> = { value, at, found ->
+    Values.list(Values.oneOf(Words.damageTypes))(value, at, found)?.toSet()
+}
+
 // A square as its column and row, each counted from 0.
 private val square: Reads<Square> = { value, at, found ->
     Values.list(Values.whole(least = 0))(value, at, found)?.let { xy ->
@@ -91,7 +123,10 @@ private fun isOfAKey(finding: Battlemap.Finding): Boolean = when (finding) {
     is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange, is Battlemap.Finding.NoStarts,
     is Battlemap.Finding.LightOffTheMap,
     -> true
-    is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> false
+    is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach, is Battlemap.Finding.ObjectIdTwice,
+    is Battlemap.Finding.ObjectNotOpen, is Battlemap.Finding.ObjectTooBig, is Battlemap.Finding.ObjectsOverlap,
+    is Battlemap.Finding.ObjectOnStart,
+    -> false
 }
 
 // Whether a finding is about the map's size, which is told before its rows' codes.
@@ -99,6 +134,8 @@ private fun isOfTheSize(finding: Battlemap.Finding): Boolean = when (finding) {
     is Battlemap.Finding.ColumnsOutOfRange, is Battlemap.Finding.RowsOutOfRange -> true
     is Battlemap.Finding.NoStarts, is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach,
     is Battlemap.Finding.LightOffTheMap,
+    is Battlemap.Finding.ObjectIdTwice, is Battlemap.Finding.ObjectNotOpen, is Battlemap.Finding.ObjectTooBig,
+    is Battlemap.Finding.ObjectsOverlap, is Battlemap.Finding.ObjectOnStart,
     -> false
 }
 
@@ -108,7 +145,10 @@ private fun Keys.refuse(finding: Battlemap.Finding) {
         is Battlemap.Finding.RowsOutOfRange -> refuse("rows", sizeProblem(finding.rows))
         is Battlemap.Finding.NoStarts -> refuse(sideKey(finding.side), Problem.TooFew(1))
         is Battlemap.Finding.LightOffTheMap -> refuse("lights.${finding.light}", Problem.InvalidInput)
-        is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach -> refuseWhole(Problem.InvalidInput)
+        is Battlemap.Finding.StartNotOpen, Battlemap.Finding.MonstersOutOfReach, is Battlemap.Finding.ObjectIdTwice,
+        is Battlemap.Finding.ObjectNotOpen, is Battlemap.Finding.ObjectTooBig, is Battlemap.Finding.ObjectsOverlap,
+        is Battlemap.Finding.ObjectOnStart,
+        -> refuseWhole(Problem.InvalidInput)
     }
 }
 

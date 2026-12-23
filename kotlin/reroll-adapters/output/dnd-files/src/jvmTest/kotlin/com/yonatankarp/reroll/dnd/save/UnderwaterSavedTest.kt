@@ -33,7 +33,7 @@ private val A_GOBLIN_UNDERWATER = Actor(
 
 private fun aFight(underwater: Boolean) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 0, 1, THE_PLACEMENT, THE_GROUND.underwater(), SOMEWHERE_TO_FLEE,
-    null, 0, emptyMap(), null, emptyList(), null, FightPlan.NONE, underwater,
+    null, 0, emptyMap(), null, emptyList(), null, FightPlan.NONE, underwater = underwater,
 )
 
 class UnderwaterSavedTest {

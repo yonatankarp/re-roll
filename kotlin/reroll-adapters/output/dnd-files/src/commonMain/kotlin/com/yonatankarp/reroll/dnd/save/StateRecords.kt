@@ -77,6 +77,7 @@ private val Combat.stored: Stored.Record
         },
         "picture" to picture?.stored,
         "plan" to plan.stored,
+        "objects" to objects(objects) { it.stored },
         "underwater" to true.stored.takeIf { underwater },
     )
 
@@ -98,5 +99,6 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     }),
     recordOrNull("picture") { it.picture() },
     recordOrNull("plan") { it.plan(monster) } ?: FightPlan.NONE,
+    list("objects", Item.record { it.thing() }),
     truthOrNull("underwater") ?: false,
 )

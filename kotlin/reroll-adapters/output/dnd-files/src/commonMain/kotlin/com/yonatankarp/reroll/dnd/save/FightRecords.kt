@@ -1,15 +1,18 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.save.record.Fields
@@ -75,6 +78,41 @@ internal fun Fields.terrain(): Terrain = Terrain(
     listOrNull("shallow", Item.record { it.square() }).orEmpty().toSet(),
     listOrNull("deep", Item.record { it.square() }).orEmpty().toSet(),
 )
+
+/** An object on a fight's map as it began the fight: what it is, with no Hit Points lost. */
+internal val MapObject.stored: Stored.Record get() = storedWith(hp = null)
+
+/** An object on a fight's map going on, with the Hit Points it has left. */
+internal val Combat.Thing.stored: Stored.Record get() = of.storedWith(hp)
+
+private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
+    "id" to id.value.stored,
+    "at" to squares(at),
+    "ac" to ac.stored,
+    "hp" to hp?.stored,
+    "maxHp" to maxHp.stored,
+    "immune" to texts(immune.map { it.name }),
+    "resists" to texts(resists.map { it.name }),
+    "vulnerable" to texts(vulnerable.map { it.name }),
+    "threshold" to threshold?.stored,
+    "fills" to fills.stored,
+)
+
+internal fun Fields.mapObject(): MapObject = MapObject(
+    value("id") { it.takeIf(String::isNotBlank)?.let(MapObject::Id) },
+    squares("at").toSet(),
+    whole("ac"),
+    whole("maxHp"),
+    damageTypes("immune"),
+    damageTypes("resists"),
+    damageTypes("vulnerable"),
+    wholeOrNull("threshold"),
+    truth("fills"),
+)
+
+internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))
+
+private fun Fields.damageTypes(key: String): Set<DamageType> = list(key, Item.value { named(DamageType.entries, it) }).toSet()
 
 internal val Picture.stored: Stored.Record
     get() = fieldsOf(
