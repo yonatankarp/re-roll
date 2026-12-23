@@ -57,7 +57,7 @@ class SpellStepsTest {
         val expected = NotPlayedYet("upcast.perSlotLevel", "addDice")
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/fireball").notPlayed.last()
+        val actual = shipped<SpellEntry>("srd52:spell/burning-hands").notPlayed.last()
 
         // Then
         assertEquals(expected, actual)
