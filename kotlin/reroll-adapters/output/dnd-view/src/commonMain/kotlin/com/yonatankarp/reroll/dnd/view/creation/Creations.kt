@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -41,7 +42,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
             is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap,
+            is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
             -> null
         }
     }

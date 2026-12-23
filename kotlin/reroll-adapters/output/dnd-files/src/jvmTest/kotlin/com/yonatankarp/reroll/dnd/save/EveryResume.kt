@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -255,7 +256,8 @@ val EVERY_RESUME: List<DndResume> =
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
         MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
-        SMASHING
+        SMASHING +
+        ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

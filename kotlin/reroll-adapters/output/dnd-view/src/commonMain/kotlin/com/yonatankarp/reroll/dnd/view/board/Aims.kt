@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -56,6 +57,7 @@ internal object Aims {
                     AimArea.Aimed.Back -> asked to it.option.id
                 }
             }
+            is ChooseRetarget -> resume.offered.map { it.what to it.option.id }
             is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
             -> decision.options.map { asked to it.id }
@@ -67,7 +69,7 @@ internal object Aims {
     fun targets(decision: Decision<DndFrame, DndResume>): Set<ActorId> = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> emptySet()
     }
@@ -76,7 +78,7 @@ internal object Aims {
     fun endTurn(decision: Decision<DndFrame, DndResume>): Option.Id? = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> null
     }
