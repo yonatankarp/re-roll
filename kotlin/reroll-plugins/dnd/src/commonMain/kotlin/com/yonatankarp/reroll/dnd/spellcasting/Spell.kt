@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -314,8 +315,11 @@ class Spell(
                         /** Its next attack roll before the end of its own next turn has Disadvantage. */
                         data object DisadvantageOnItsNextAttack : Rider
 
-                        /** It is pushed [feet] straight away from the caster, as far as walls and other creatures let it. */
-                        data class PushedAway(val feet: Int) : Rider {
+                        /**
+                         * It is pushed [feet] straight away from the caster, as far as walls and other creatures let it,
+                         * only where it is no larger than the [largest] size the spell prints, if it prints one.
+                         */
+                        data class PushedAway(val feet: Int, val largest: Size? = null) : Rider {
                             init {
                                 require(feet >= TOUCH) { "A push moves a creature at least $TOUCH feet, not $feet" }
                             }
