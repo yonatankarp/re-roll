@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -229,10 +230,13 @@ fun given(condition: Condition, by: ActorId) =
         ActiveEffect.Lasts.UntilEnded,
     )
 
+/** The party's gold in an arena: enough for any costly component the fixtures' spells name. */
+val ARENA_PURSE: Coins = Coins.of(100_000)
+
 /**
  * A fight between the creatures [standing], each on its square, the first one's turn unless [index] says whose, on
  * [terrain] (open ground of 30 by 30 unless the test draws some), with no way out unless [options] give one, under the
- * [plan] its encounter set out.
+ * [plan] its encounter set out, the party holding [ARENA_PURSE].
  */
 fun anArena(
     vararg standing: Pair<Actor, Square>,
@@ -247,7 +251,7 @@ fun anArena(
         terrain, options, null, 0, emptyMap(), null,
         emptyList(), plan = plan,
     )
-    return DndState(standing.map { it.first }, combat = combat)
+    return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }
 
 /** The same fight with [actor] in it but not in the Initiative order, on [square]. */
