@@ -20,7 +20,7 @@ import kotlin.jvm.JvmInline
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
  * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
  * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
- * Heroic Inspiration, the spell it is concentrating on, and the name it goes by.
+ * Heroic Inspiration, the spell it is concentrating on, the name it goes by, and the diseases it has caught.
  */
 class Actor(
     val id: ActorId,
@@ -47,6 +47,7 @@ class Actor(
     /** What the party calls it: a character's name, a companion's from the party it joined; null for a monster. */
     val name: String? = null,
     granted: List<ContentId> = emptyList(),
+    diseases: List<Infection> = emptyList(),
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -55,6 +56,9 @@ class Actor(
 
     /** The character options a story granted it, as a supernatural gift, in the order granted. */
     val granted: List<ContentId> = granted.toList()
+
+    /** The diseases it has caught, each once, in the order caught. */
+    val diseases: List<Infection> = diseases.toList()
 
     /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
@@ -82,6 +86,7 @@ class Actor(
         attuned: List<ContentId> = this.attuned,
         name: String? = this.name,
         granted: List<ContentId> = this.granted,
+        diseases: List<Infection> = this.diseases,
     ) = Actor(
         id = id,
         side = side,
@@ -102,9 +107,21 @@ class Actor(
         attuned = attuned,
         name = name,
         granted = granted,
+        diseases = diseases,
     )
 
     enum class Side { Party, Enemy }
+
+    /**
+     * A [disease] caught: the Long Rests before its symptoms set in ([onset]), and the saves made against it since they
+     * did: those [saved] and [failed], and the successes in a row ([streak]).
+     */
+    data class Infection(val disease: ContentId, val onset: Int, val saved: Int = 0, val failed: Int = 0, val streak: Int = 0) {
+        init {
+            require(onset >= 0 && saved >= 0 && failed >= 0) { "A disease's onset and saves are 0 or more" }
+            require(streak in 0..saved) { "Successes in a row are 0 to the $saved made, not $streak" }
+        }
+    }
 
     /** Successes and failures of Death Saving Throws: 0 to 3 of each. */
     data class DeathSaves(val successes: Int, val failures: Int) {
@@ -375,18 +392,19 @@ class Actor(
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
-        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted
+        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted &&
+        other.diseases == diseases
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name, granted,
+        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted)"
+            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

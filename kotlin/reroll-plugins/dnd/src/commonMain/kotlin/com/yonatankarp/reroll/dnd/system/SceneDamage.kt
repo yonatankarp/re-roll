@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.damage.halved
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -15,8 +16,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * [damage] dealt: its hits rolled first, then the dice of each hit with its bonus, each at least 0, once for all it
  * catches. Each one caught, in turn, makes the save, if there is one, and takes what its defences and its share of
- * the damage leave of the whole, the half, or none, kept to its Hit Points and Temporary Hit Points less 1. Damage it
- * absorbs heals nothing.
+ * the damage leave of the whole, the half, or none, kept to its Hit Points and Temporary Hit Points less 1, and then
+ * the fits of laughter that sets off. Damage it absorbs heals nothing.
  */
 internal fun DndState.sceneDamaged(damage: DndEffect.SceneDamage, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val hits = damage.hits.count(dice)
@@ -28,14 +29,34 @@ internal fun DndState.sceneDamaged(damage: DndEffect.SceneDamage, rulebook: Rule
             damage.save.half -> halved(rolled)
             else -> 0
         }
-        val defended = when (val after = target.damageResponse(rulebook).taken(taken, damage.type)) {
-            is DamageTaken.Hurt -> after.amount
-            is DamageTaken.Healed -> 0
-        }
-        val amount = minOf(partyShare(target, defended), target.tempHp + target.hp - 1)
-        val damaged = DndEvent.Damaged(target.id, amount, critical = false, massive = false, type = damage.type)
-        listOfNotNull(save?.rolled, damaged.takeIf { amount > 0 }).map { Occurrence.Own(it) }
+        val damaged = sceneHurt(target, taken, damage.type, rulebook)
+        listOfNotNull(save?.rolled, damaged).map { Occurrence.Own(it) } +
+            damaged?.let { afterOwn(listOf(Occurrence.Own(it))).laughedOutOfAFight(target.id, damage.type, rulebook, dice) }.orEmpty()
     }
+}
+
+// What [taken] of [type] does to [target]: what its defences and its share leave of it, kept to its Hit Points and
+// Temporary Hit Points less 1; none when that is nothing.
+private fun DndState.sceneHurt(target: Actor, taken: Int, type: DamageType, rulebook: Rulebook): DndEvent.Damaged? {
+    val defended = when (val after = target.damageResponse(rulebook).taken(taken, type)) {
+        is DamageTaken.Hurt -> after.amount
+        is DamageTaken.Healed -> 0
+    }
+    val amount = minOf(partyShare(target, defended), target.tempHp + target.hp - 1)
+    return DndEvent.Damaged(target.id, amount, critical = false, massive = false, type = type).takeIf { amount > 0 }
+}
+
+// [target]'s fits of laughter at damage of [type] outside a fight: each its save, and on a failure the laughter's
+// damage, as a trap's is kept; the minute it is Incapacitated passes with the scene.
+private fun DndState.laughedOutOfAFight(target: ActorId, type: DamageType, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    actors.getValue(target).laughters(setOf(type), rulebook).forEach { (_, laughter) ->
+        val laughing = afterOwn(events).actors.getValue(target)
+        val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, rulebook, dice)
+        val hurt = if (save.saved) null else afterOwn(events).sceneHurt(laughing, laughter.damage.roll(dice, 1), laughter.type, rulebook)
+        events += listOfNotNull(save.rolled, hurt).map { Occurrence.Own(it) }
+    }
+    return events
 }
 
 // The player's character, or every living character of the party, in the order they joined it.

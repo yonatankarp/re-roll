@@ -109,6 +109,13 @@ classDiagram
         +type: DamageType
         +types: List#lt;DamageType#gt;
     }
+    class `DiseaseEntry` {
+        +disease: Disease
+        +id: ContentId
+        +name: String
+        +references: List#lt;ContentId#gt;
+        +replaces: ContentId?
+    }
     class `DndEntry` {
         <<sealed interface>>
     }
@@ -714,6 +721,7 @@ classDiagram
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`
+    `DndEntry` <|.. `DiseaseEntry`
     `DndEntry` <|.. `DungeonFeatureEntry`
     `DndEntry` <|.. `EnvironmentalEffectEntry`
     `DndEntry` <|.. `EquipmentEntry`

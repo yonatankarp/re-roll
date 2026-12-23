@@ -6,6 +6,6 @@ val DndEntry.asSpell: SpellEntry?
         is SpellEntry -> this
         is BackgroundEntry, is ClassEntry, is EquipmentEntry, is FeatEntry, is FeatureEntry, is MonsterEntry,
         is PregenEntry, is SpeciesEntry, is SubclassEntry, is DungeonFeatureEntry,
-        is EnvironmentalEffectEntry, is SupernaturalGiftEntry, is UnplayedEntry,
+        is EnvironmentalEffectEntry, is DiseaseEntry, is SupernaturalGiftEntry, is UnplayedEntry,
         -> null
     }
