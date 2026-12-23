@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.GridSize
@@ -121,7 +122,7 @@ internal val FightPlan.stored: Stored.Record?
         fieldsOf(
             "arrivals" to objects(arrivals) {
                 fieldsOf(
-                    "round" to it.round.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
+                    "arrives" to it.arrives.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
                     "at" to it.at?.stored,
                 )
             },
@@ -135,12 +136,24 @@ internal val FightPlan.stored: Stored.Record?
 /** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
 internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
     list("arrivals", Item.record {
-        FightPlan.Arrival(it.whole("round"), it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
+        FightPlan.Arrival(it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
     }),
     list("breaks", Item.record {
         it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
     }).toMap(),
     list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
+)
+
+// An arrival in a round writes the round; one once a creature is Bloodied, that creature's monster.
+private val Arrives.stored: Stored.Record
+    get() = when (this) {
+        is Arrives.Round -> tagged("round", "round" to round.stored)
+        is Arrives.Bloodied -> tagged("bloodied", "monster" to monster.toString().stored)
+    }
+
+private val ARRIVES: Map<String, (Fields) -> Arrives> = mapOf(
+    "round" to { fields -> Arrives.Round(fields.whole("round")) },
+    "bloodied" to { fields -> Arrives.Bloodied(fields.value("monster", ContentId::parse)) },
 )
 
 // A break kept for a whole line writes so; one kept for each monster alone writes nothing of it.
