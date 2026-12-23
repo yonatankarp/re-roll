@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,16 +29,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.ui.frame.LocalWidthClass
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalStill
+import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
- * A moment drawn above the choices, such as treasure found: its title, with its icon beside it, its lines one under
- * the other, and its footer under a rule. It is news, so a screen reader reads it out as it comes. It comes in each
+ * A moment drawn above the choices, such as treasure found or a rest taken: its title, with its icon beside it and its
+ * aside at the far end, its lines one under the other, a row for each of the party it tells of, and its footer under a
+ * rule; a moment to celebrate, such as a level reached, with a broader rule along its top and its title centred. It is news, so a screen reader reads it out as it comes. It comes in each
  * time what it says changes: it rises into place as it fades in, its lines follow one by one, and a glint sweeps across
  * it once. Where the system asks for less motion ([LocalStill]), it is whole from the first frame, with no glint.
  */
@@ -77,27 +87,41 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
         shadowElevation = Sizes.cardLift,
     ) {
         Column {
-            HorizontalDivider(thickness = Sizes.ring, color = Palette.accent)
+            HorizontalDivider(thickness = if (card.fanfare) Sizes.fanfareRule else Sizes.ring, color = Palette.accent)
             Column(Modifier.padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (card.fanfare) Arrangement.Center else Arrangement.spacedBy(Sizes.near),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     card.icon?.let { icon ->
                         when (icon) {
                             Card.Icon.Coin -> Coin()
+                            Card.Icon.ShortRest -> Icon(Glyph.ShortRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
+                            Card.Icon.LongRest -> Icon(Glyph.LongRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
                         }
                     }
-                    Text(card.title, style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        card.title,
+                        if (card.fanfare) Modifier else Modifier.weight(1f),
+                        style = if (card.fanfare) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
+                    )
+                    card.aside?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+                }
+                val arriving = { place: Int ->
+                    Modifier.graphicsLayer {
+                        val came = lineArrival(place).at(clock.value)
+                        alpha = came
+                        translationY = (1 - came) * rise
+                    }
                 }
                 card.lines.forEachIndexed { place, line ->
                     if (place > 0) HorizontalDivider(thickness = Sizes.line, color = Palette.gold)
-                    Text(
-                        line,
-                        Modifier.graphicsLayer {
-                            val came = lineArrival(place).at(clock.value)
-                            alpha = came
-                            translationY = (1 - came) * rise
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    Text(line, arriving(place), style = MaterialTheme.typography.bodyLarge)
+                }
+                card.members.forEachIndexed { place, member ->
+                    HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
+                    MemberRow(member, arriving(card.lines.size + place))
                 }
                 card.footer?.let {
                     HorizontalDivider(thickness = Sizes.rule, color = Palette.gold)
@@ -105,6 +129,46 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+/**
+ * One of the party as a card tells of them: their medallion, their heading with their figure beside it and its gain
+ * in the colour of success after it (under it on a phone, so nothing collides), the note under them, and their mark
+ * at the end; read out as one.
+ */
+@Composable
+private fun MemberRow(member: Card.Member, modifier: Modifier) {
+    val gain = member.gain?.let { "+$it" }
+    val said = listOfNotNull(member.heading, member.figure, gain, member.note).joinToString(", ")
+    Row(
+        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
+        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Medallion(member.name, Sizes.medallion)
+        Column(Modifier.weight(1f)) {
+            val heading: @Composable () -> Unit = { Text(member.heading, style = MaterialTheme.typography.titleSmall) }
+            val figure: @Composable () -> Unit = {
+                member.figure?.let {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                        gain?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.success) }
+                    }
+                }
+            }
+            if (LocalWidthClass.current == WidthClass.Phone) {
+                heading()
+                figure()
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    heading()
+                    figure()
+                }
+            }
+            member.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+        }
+        member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
     }
 }
 
@@ -125,5 +189,5 @@ private val GLINT = Arrival(300, 900)
 /** The card's line at [place] rising into place, each a little after the one above it. */
 private fun lineArrival(place: Int) = Arrival(250 + place * 140, 350)
 
-/** How long [card] takes to come in wholly, its last line and its glint included, in milliseconds. */
-private fun arrivalOf(card: Card): Int = maxOf(CARD_RISE.end, GLINT.end, lineArrival(card.lines.size - 1).end)
+/** How long [card] takes to come in wholly, its last line or row and its glint included, in milliseconds. */
+private fun arrivalOf(card: Card): Int = maxOf(CARD_RISE.end, GLINT.end, lineArrival(card.lines.size + card.members.size - 1).end)

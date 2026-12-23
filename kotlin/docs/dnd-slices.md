@@ -11358,6 +11358,103 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 
 ---
 
+**#361 slices 1 and 2: `endsWith`, a tie to another condition, and a hit's grapple with the conditions tied to it (2026-12-23).**
+From #361 (queue #238) and its design comment (issuecomment-7985057684), with the owner's answers relayed by the
+coordinator: Q1 two keys, Q2 (cures) left to slice 3, Q3 the rug's Smother grapples in place of its damage. Plugin
+`monster/Monster.kt` (`Grapple.whileHeld`, the attack invariant), `action/Attack.kt`, `system/Grappling.kt`; dnd-files
+`MonsterActionFile.kt`, `AfflictionFile.kt`, `KnownKeys.kt`, `OnHitFile.kt`, `CommandFile.kt`; srd52 data
+(`monsters/srd.yaml`, `spells/core.yaml`, `features/paladin.yaml`, ids and keys only). No engine, kernel, content-yaml,
+view, save-record, importer, books or TypeScript change.
+- Keys (Q1, owner): `endsWith: <condition>` is the tie: the effect lasts only while the target has that condition from
+  the same application, so a creature immune to that condition never gets it either. `immuneWith: <condition>` stays a
+  pure gate, "not given to a creature immune to it" (the books' neogi pair). Both are read wherever `immuneWith` was:
+  a spell's failed-save affliction (`AfflictionFile`, both feed `Afflicts.immuneWith`, the gate, as before), and
+  told as before on a spell's hit, a command and a lasting modifier. Slice 1 (the rename) is folded in here: srd52's
+  42 tie uses in 33 entries move from `immuneWith` to `endsWith` (the books session's census, all real ties: 1 in
+  `features/paladin.yaml`, 17 in `spells/core.yaml`, 24 in `monsters/srd.yaml`, plus the two comments naming the key).
+  srd52 has no `immuneWith` left. The books' 175 tie rows move in the books session's own batch.
+- Nine srd52 Restrained conditions printed "until the grapple ends" (SRD 5.2.1 `11-monsters-and-animals.txt`: behir
+  1453-1456, chain-devil 2816-2819, couatl 3477-3480, kraken 7057-7060, marilith 7520-7523, purple-worm 9008-9011,
+  remorhaz 9390-9393, roc 9451-9454, salamander 9660-9664) gain `endsWith: grappled`. Not the Swallows' Restrained,
+  nor the chain devil's Conjure Infernal Chain. The other eight srd52 grapple ties (crocodile, giant-crocodile,
+  giant-octopus, tyrannosaurus-rex, tarrasque, water-elemental, animated-rug-of-smothering, shambling-mound) were among
+  the 42 moved.
+- The rule (`08-rules-glossary.txt` 1043-1050 Grappled, 1068-1073 Ending a Grapple): a condition held "until the
+  grapple ends" ends however the grapple ends. `Grapple.whileHeld` holds those conditions; `grappledOnAHit` adds each
+  with the grapple's own source, caster and `Lasts.UntilEnded`, skipping one the target is immune to. So the one
+  `EffectEnded(source, caster)` that ends the grapple ends them too: an escape, the grappler gone, down or
+  Incapacitated, the creature out of the grapple's reach, and the action grappling another creature. No new ending
+  code and no save change: the effect record already stores any condition with its source.
+  - The tied conditions are given only where the grapple holds (#351's size check, immunity to Grappled, not held
+    already), so the merge condition **Sized grapples (#305, #351)** holds: a Large heroes'-side creature beyond the
+    printed size gets neither.
+  - Common practice: tables treat the tied Restrained as ending with the grapple, by any route
+    (https://www.rollfortwo.com/articles/restrained-condition-5e/, https://loreify.ai/guides/rules/grappled-5e); the
+    design comment's research stands, and this slice adds no new ruling.
+- What the reader plays (`grapplesHolding`, `heldWith`): an attack's `onHit` of exactly one grapple as #305 reads it
+  (written anywhere in the list), and any number of other `applyCondition`s of any condition, each with `endsWith:
+  grappled`, the grapple's `maxSize` (or none where it has none), no `duration` or the grapple's minutes, no
+  repeated save, not ended by damage, and no other key. Stays told, the whole `onHit` as before: a sibling with no
+  tie, or `immuneWith` only; a tie to any other condition (a cure could end that one and leave this one, so no curable
+  tie plays before slice 3: merge condition met); another size or time; any other key; a second grapple; a
+  condition that is no condition; any other kind.
+  - `shortcut:` a tied Blinded on a hit that deals damage stays told, as the one printed (a Smother) grapples in place
+    of its damage; upgrade when such data writes the hit without damage.
+- A hit with no damage (books session's finding): an attack may write `damage: []` when its `onHit` has effects; it
+  plays only for the grapple it leaves, and otherwise its `onHit` is told (never refused). With no damage and no
+  `onHit` effects it is refused as before ("must list at least 1 item"). `Attack` no longer requires damage;
+  `Monster.Action` requires damage or a grapple ("An attack deals damage or grapples on a hit"). A hit with no damage
+  deals nothing and adds no damage bonus or Advantage dice (weaker). Not checked in the view: a party member that
+  knows such an action (none can today) would read "+5, " in its small print; owed to the view if one ever can.
+- The srd52 rug (Q3; SRD 876-880, read and confirmed): Smother's hit grapples a Medium or smaller target in place of
+  its damage, Blinded and Restrained until the grapple ends; its `damage` is now `[]`. `shortcut:` (in the data) a
+  larger target takes nothing (weaker; no hero is larger); one creature at a time, where the printed rug can't take
+  the action while it grapples; the damage at the start of each held creature's turn, suffocation and the shared
+  damage are left out (weaker); upgrade when a tied damage at the start of a turn plays. No played shape carries
+  recurring damage tied to a condition (no `lingeringDamage` plays anywhere), so it was not cheap here.
+- srd52 rows that play now (11): crocodile, giant-crocodile, giant-octopus, tyrannosaurus-rex, tarrasque (Bite),
+  animated-rug-of-smothering (Smother), chain-devil (Chain), kraken (Tentacle), purple-worm (Bite), remorhaz (Bite),
+  roc (Talons). Their save-action twins (behir, couatl, marilith, salamander, shambling-mound, water-elemental,
+  chuul) wait on #277, which reuses this reader.
+- Tests: `GrappledWhileHeldTest` (10: a hit gives both from one source; an escape ends both, a failed one keeps both;
+  the grappler Incapacitated, out of reach (and within reach kept), grappling another; a Large target gets neither,
+  a Medium one both; immune to Grappled neither, immune to Restrained Grappled only; the SRD roc's Talons restrain and
+  an escape ends both), `MonsterGrappleHeldReadTest` (8 rows: a tied Restrained; any condition, before or after the
+  grapple, several; time left out, size not; each told case; a tied Blinded on a damaging hit; a curable tie without a
+  grapple; a hit with no damage that grapples; one whose effects don't play told, one with none refused),
+  `SpellAfflictionReadTest`, `HitConditionReadTest`, `CommandReadTest` and `SharedKeysToldTest` (`endsWith` read
+  beside `immuneWith`), `AttackTest` (the moved invariant), `MonstersTest` (the census of srd52 grapples: 16 alone and
+  11 holding, with their DCs, sizes and tied conditions; the SRD roc fixture matches the shipped roc, grapples
+  included). Fixtures: `CrocodileFixture.kt`'s made-up constrictor (Crush, any size; Squeeze, Medium or smaller), the
+  SRD roc in `SrdMonsters`, a Restrained-immune goblin in `ConditionImmuneFixture`.
+- Integration tests (the validator's gaps): `GrappledWhileHeldTest` +3 (the grappler at 0 Hit Points, and gone from
+  the fight, ends the Restrained with the grapple, a second foe on the map; an attack at the held creature has
+  Advantage from the tied Restrained, at one only Grappled none), `ShippedSaveTiesTest` (no srd52 Swallow, a
+  save-resolved action that removes the Grappled, carries `endsWith: grappled`; the census reads all five Swallows).
+  The save-resolved Constricts, Engulf and Whelm keep their tie and wait on #277. Mutants (`<scratchpad>/int361/`):
+  4 planted, 4 killed (Restrained gives no Advantage; a downed or a gone grappler holds; the behir's Swallow tied).
+- Mutation (`<scratchpad>/s361-impl/mutants.py`, `run.py`, `mutants.log`; failing classes read from fresh result
+  files): 30 planted, 28 killed, the control (a comment changed) passing. Killing classes: `GrappledWhileHeldTest`
+  (immunity skipped, own source, tied dropped, size unchecked, with `SizeLimitTest`), `MonsterGrappleHeldReadTest`
+  (each reader check), `MonstersTest` (the Blinded guard always on, the roc untied in the data), `AttackTest` (the
+  invariant), `SpellAfflictionReadTest` (either key ignored), `HitConditionReadTest`, `CommandReadTest` and
+  `SharedKeysToldTest` (`endsWith` unknown), `MonsterFlawsTest` (no damage never refused or always refused). One first
+  survived, a Grappled tied to the grapple, killed by the row added for it. Two survive as equivalent: reading
+  `immuneWith: grappled` as a tie (the piece check refuses `immuneWith` anyway), and the first grapple taken where
+  two are written (the second fails the tie check, which refuses Grappled).
+- Checks: full `check --rerun-tasks --continue` after merging `origin/main` (fresh result files only): 12049 tests,
+  1 failed, 8 skipped; the failure was this slice's new `CommandReadTest` row, written before main's #278 S1 dropped
+  one told line from that helper's result; fixed, and `dnd-files` rerun: 1303 passed, 0 failed.
+  `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass; no seed moved. checkPack (books 3952d158, a `cp -c -R`
+  copy): 0 issues, not played 18657 -> 18641 (main at fb11e9b5 measured on the same books). The 16 lines gone are the
+  11 actions that now play (their `onHit` and, for five, `oneTarget`). Two srd52 spells and the phb contagion that
+  plays as one stay told, now at `endsWith` in place of `immuneWith`. The books' own `immuneWith` lines told: 11 in 6
+  entries, before and after; the rest read as the immunity gate, as before. test:books: 580 passed, 0 failed.
+- Owed: #361 slice 3 (cures end tied effects, `ActiveEffect.endsWith` and its save field); a tied condition that also
+  ends on damage or on being woken (an Unconscious while Poisoned, a books row) waits on slice 3, since its root is
+  curable; a tied recurring damage (the rug's turn-start damage, the shambling mound's); the view's small print of an
+  attack with no damage; the books' 175 `immuneWith` ties (books session).
+
 ## 4. Dependency graph
 
 ```
@@ -11954,6 +12051,92 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
 - **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
+
+## #359 Heroic Inspiration rerolls one die
+
+The Heroic Inspiration reroll rolled the whole attack again, both d20s under Advantage and the added dice (Bless's d4)
+too. That plays stronger than printed. It builds on slice A's reroll (#331/#334), which keeps an Opportunity Attack and
+its square through the reroll.
+
+- **Rule (sources/srd52).** `08-rules-glossary.txt:1113-1115`: Heroic Inspiration rerolls "any die", and the new roll
+  stands. `01-playing-the-game.txt:537-545` ("Interactions with Rerolls"): under Advantage or Disadvantage only one die
+  is rerolled, and you choose which. `01-playing-the-game.txt:517-522`, glossary `192-196` and `924-928`: the higher
+  d20 counts under Advantage, the lower under Disadvantage.
+- **Which die (no new question).** The lower d20 is rerolled and the higher one kept, under either edge. With dice
+  lo <= hi and a fresh x, Advantage gives max(x, hi) >= max(x, lo), and Disadvantage gives min(x, hi) >= min(x, lo).
+  So rerolling the lower die is never worse than rerolling the higher, and since everything an attack reads from its
+  d20 only gets better as the die goes up, no player would choose the other. The choice is equal to printed, not a
+  shortcut, and no `Next.Ask` is added. Only the player rerolls (`AttackSteps.kt` asks only `ActorId.PLAYER`); the
+  bot answers the existing reroll question, and companions never reroll. Common practice agrees: guides reroll the
+  low die under Disadvantage, and under Advantage the die that isn't counting is the low one
+  (https://www.rollfortwo.com/articles/heroic-inspiration-5e/,
+  https://www.dnddiceroller.com/blog/dnd-2024-heroic-inspiration/, https://5e24srd.com/playing-the-game/d20-tests.html).
+- **Added dice.** What the effects' dice added to the roll (Bless's d4 and the like) is kept, not rolled again: the
+  reroll is of the d20. Rerolling the d4 instead is printed too; always picking the d20 is a choice among printed
+  ones, so never stronger.
+- **Built.** `dice/D20Roll.kt`: `D20Rolled` (the face that counts, and the higher of two dice), `d20Rolled`, and
+  `d20Again(edge, kept)`, one fresh d20 combined with the kept one by the edge. `D20Test` keeps `kept` and `added`;
+  `rollD20Test(..., again)` rerolls one die and adds what was added. `AttackRolled.held`, `MissedAttack` and
+  `DndFrame.Reroll` carry `kept: D20Face?` (null on a plain roll) and `added: Int` (0 when nothing was added). The
+  reroll is now rolled in the `Reroll` step itself, after the spent inspiration, and asks nothing more. Draw order is
+  unchanged on every roll that is not such a reroll.
+- **Saves (approved shape, 2026-12-23).** `missedAttack` (ResumeRecords) and `reroll` (FrameRecords) write `kept` when
+  set and `added` when not 0; absent means none. `every-dnd-kind.json` gains one `missedAttack` and one `reroll`
+  sample with both (additions only); the first golden is byte-identical.
+- **Tests.** `InspirationRerollOneDieTest` (13: the kept higher die under each edge, one d20 rerolled under Advantage
+  and under Disadvantage with the kept die counting or not, a plain roll unchanged, a blessed miss keeping its d4 and
+  its reroll rolling no d4, the answer carrying both to the reroll, no second question), `D20AgainTest` (4: every pair and fresh face under each edge equal to
+  the best one-die reroll, never better, exactly one die drawn; a kept die unused with no edge), `D20TestRollTest` (6 new), `InspirationRerollTest`
+  (the reroll now rolls in its step).
+- **Seeds moved (SmartPlayParityTest), traced.** Lost: story 117, 191; normal 117, 191; hard 20, 117, 191. Each is a run
+  whose player rerolled a miss rolled with an edge (kept die 12 at seed 117, 3 at 191, 8 at
+  hard 20); the reroll now draws one d20, not two, so the dice after it differ. No seed that still plays alike
+  rerolled under an edge, and no shipped run rerolled a roll with added dice. Re-pinned: story 125 to 123, normal 124
+  to 122, hard 126 to 123. `DndBlackBoxPartsTest` pins the same.
+- **Mutation** (`<scratchpad>/s359-impl/`): 29 mutants and a control, all killed, the control surviving both runs.
+  First run: 26 killed, one failed to build (rewritten as a kept die dropped before the reroll, then killed), and two
+  survived until tests were added for them (a kept die used with no edge; the answer dropping the kept die).
+- **Deviation from the approved shape:** `added` is `Int`, 0 when nothing was added, not `Int?` (accepted
+  2026-12-23): on the resume and the frame a null would be a state the game never makes.
+- **Openings (Vex, Help).** The miss asked about spends nothing; the reroll, rolled in its step on the state before
+  the question's answer, spends the target's openings (Help, and Vex, a `Modifier.Vexed` on the vexed creature since
+  #358) once, and the kept die rolled with their Advantage leaves neither behind. Keeping the miss spends them through
+  `missKept`. Two tests in `InspirationRerollOneDieTest` (13 now): a reroll at a goblin the attacker vexed and a reroll
+  at a helped goblin.
+- **Deliberate difference from the old game's recordings (u8a, bot-6).** The old game rerolled both d20s of a roll
+  with Advantage. Traced per answer against main 9f4db626, every die before the reroll is identical, and the first
+  divergence is the reroll answer itself: u8a's `20:19 20:12 4:1 / 4:1` becomes `20:19 / 4:0` (one d20, Bless's d4
+  kept), bot-6's `20:4 20:19` becomes `20:4`. Every later die moves. In u8a the rerolled 20 wins the fight in the
+  first round, so the shortbow shot at the chief is no longer offered and there is no second round.
+  - `testing/dnd-views` and every UI golden are untouched. The headless tests compare the old recordings only up to
+    the reroll: `RecordedFightTest`'s hero's own rolls and `RecordedMomentsTest`'s rolls take the first 7 answers'
+    rolls (`BEFORE_THE_REROLL`); bot-6's second-round cues take the first 2, the moves before the first die drawn after
+    the reroll (`BOT_6_BEFORE_THE_REROLLS_DICE`, replacing Tobin's cast at 15). Moments before the reroll compare
+    with the old files as before; those after it that still match the old files (the camp's choices, the hero's own
+    sheets, the stall, the level's picks, the spoils) still compare with them.
+  - Dropped from the old-recording tests: u8a's board and cues once the dagger struck, its second round's board and
+    cues (gone, u8a only), the fight won's cues, the count of rolls, and the companions' sheets at the camp, while the
+    gear is changed and after the rest (with their unplayed list), all now compared with this game's recording.
+  - New, read only by headless (`RecordedAfterTheReroll.kt`, `RecordedAfterTheRerollTest`, 8 tests), recorded by
+    running the game with a one-off recorder test (not kept): `reroll-app/headless/src/jvmTest/resources/kotlin-after-359/goblin-ambush/`
+    `combat-struck.json` (board and cues), `combat-won.json` (cues), `rolls.json`, `camp.json`,
+    `sheet-changing-gear.json`, `camp-after-the-rest.json` (the party's sheets) for u8a, and `combat-dying.json`
+    (bot-6's second-round cues).
+    Re-recorded on the merge with main 35b8476c, the same one-off way, for two slices that landed meanwhile and change
+    no die: #313 B3's Tobin carries a light crossbow (his Carrying and crossbow rows in the three sheet files), and
+    #284 S0/S3 gives the board its decision (`combat-struck.json`'s turn marks, End turn, why-nots and the hero's
+    flee and pass). Nothing else in the files moved.
+  - `DiceRolledOnDndTest` re-pinned from the reroll on: the new dice, the shortbow answer dropped, `CAMP` 12 to 11,
+    and the companions' level-2 fighting styles as the new dice draw them (Defense for the paladin, Archery for the
+    ranger).
+- **Checks** on the merge with main fb11e9b5:
+  - `:reroll-tools:architecture:generate`: no further doc change (`dnd.dice` and `dnd.system` updated earlier).
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): 12052 tests, 0 failed, 8 skipped;
+    `SmartPlayParityTest` (3), `DndBlackBoxPartsTest` (5), `RecordedAfterTheRerollTest` (8),
+    `InspirationRerollOneDieTest` (13) and `DiceRolledOnDndTest` (4) among them, all passed.
+  - `git diff --stat` against main: nothing under `kotlin/testing` or `reroll-adapters/input/ui-compose`.
+  - checkPack over a `cp -c -R` books copy at 3952d158 (= origin/main): 48 plugins, 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
 
 ## #313 B1 to B3: the balance measurement's tools
 

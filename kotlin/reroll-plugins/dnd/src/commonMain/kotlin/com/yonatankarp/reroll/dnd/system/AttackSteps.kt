@@ -21,11 +21,19 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
  * from it with its Reaction, when it misses after all: the player is asked whether to ([ReactionOffer]), anyone else
- * wards itself unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll.
+ * wards itself unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll
+ * made [again], the reroll itself, is asked nothing.
  */
-internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
+internal fun attackRolled(
+    state: DndState,
+    frame: DndFrame.AttackRoll,
+    rulebook: Rulebook,
+    dice: Dice,
+    again: D20Test.Again? = null,
+): Stepped {
     val rolled = state.attackRoll(
         frame.attacker, frame.action, frame.target, rulebook, dice, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
+        again,
     )
         ?: return SystemResult()
     val report = rolled.report
@@ -66,14 +74,14 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
         }
         AttackOutcome.Miss -> Unit
     }
-    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
+    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null) {
         return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook))
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
     val missed = MissedAttack(
         frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
-        frame.provokedFrom,
+        frame.provokedFrom, rolled.held.kept, rolled.held.added,
     )
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
@@ -145,18 +153,18 @@ internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = fra
     is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)))
 }
 
-/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */
-internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
-    events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
-    next = listOf(
-        Next.Run(
-            DndFrame.AttackRoll(
-                frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
-                frame.opportunity, frame.provokedFrom,
-            ),
-        ),
-    ),
-)
+/**
+ * The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one:
+ * one d20 only, the lower, beside the higher one [DndFrame.Reroll.kept], what its effects' dice added kept as well.
+ */
+internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val again = DndFrame.AttackRoll(
+        frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
+        frame.opportunity, frame.provokedFrom,
+    )
+    val rolled = attackRolled(state, again, rulebook, dice, D20Test.Again(frame.kept, frame.added))
+    return SystemResult(events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))) + rolled.events, next = rolled.next)
+}
 
 /**
  * Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's

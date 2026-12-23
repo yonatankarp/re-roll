@@ -211,6 +211,7 @@ classDiagram
         FightOver
         Rest
         Shop
+        LevelUp
         Coins
         +between(before: Session?, after: Session, begun: Boolean)$ List#lt;Sting#gt;
         +gain: Float
