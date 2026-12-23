@@ -414,6 +414,10 @@ classDiagram
     class `MonsterTrait.ImmuneToExhaustion` {
         <<data object>>
     }
+    class `MonsterTrait.LightSensitive` {
+        <<data>>
+        +sensitivity: LightSensitivity
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
