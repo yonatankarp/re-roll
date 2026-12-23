@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * revive it defeats it.
  */
 internal fun Actor.deathSaving(dice: Dice, rulebook: Rulebook): List<Occurrence<DndEvent>> {
-    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - exhaustion.d20Penalty
+    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - d20Penalty
     val (natural, total) = rollD20Test(Edge.None, bonus, RollBonus.Roll.SavingThrows, dice)
     val failures = when (val outcome = DeathSave.of(natural, total)) {
         DeathSave.Revived, DeathSave.Success -> 0

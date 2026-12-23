@@ -21,7 +21,7 @@ private val PLAYER = ActorId.PLAYER
 
 /** What fleeing gives once [foes] are each provoked to slash at the player, provoked [from] its square. */
 private fun fleeingPast(foes: List<ActorId>, from: Square? = Square(5, 5)) =
-    foes.map { Occurrence.Own(DndEvent.BudgetSpent(it, Actor.Budget.Part.Reaction)) } to
+    emptyList<Occurrence<DndEvent>>() to
         foes.map { Next.Run(DndFrame.AttackRoll(it, SCIMITAR, PLAYER, opportunity = true, provokedFrom = from)) } +
         Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(PLAYER))
 

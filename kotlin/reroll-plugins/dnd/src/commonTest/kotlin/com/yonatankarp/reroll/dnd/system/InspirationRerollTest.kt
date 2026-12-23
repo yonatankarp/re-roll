@@ -89,11 +89,11 @@ class InspirationRerollTest {
     }
 
     @Test
-    fun `keeping the miss changes nothing and keeps the inspiration`() {
+    fun `keeping the miss keeps the inspiration and goes on to the longsword's mastery on a miss`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
         val asked = fight.swingAt(GOBLIN, 2).asked()
-        val expected = nothingNext()
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
         val actual = ARENA_RULES.runFrame(asked.answered(KEEP.id), fight, noDice()).shown()
@@ -187,6 +187,19 @@ class InspirationRerollTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { asked.resume.answered(Option.Id("pass")) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reroll whose goblin is down by then, with no foe in reach, is lost and spends no heroic inspiration`() {
+        // Given: the goblin rerolled at down, none other standing
+        val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin(hp = 0) to Square(5, 4))
+        val expected = listOf(Occurrence.Own(DndEvent.AttackLost(PLAYER, LONGSWORD, GOBLIN, DndEvent.AttackLost.Why.Down)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(15))).events
 
         // Then
         assertEquals(expected, actual)

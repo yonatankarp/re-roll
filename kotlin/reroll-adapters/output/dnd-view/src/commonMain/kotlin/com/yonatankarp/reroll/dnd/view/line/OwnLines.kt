@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.line
 
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -32,6 +33,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."
         is DndEvent.ExhaustionChanged -> exhaustion(event)
         is DndEvent.ExhaustedToDeath -> "${name(event.actor)} dies of Exhaustion."
+        is DndEvent.Revived -> "${name(event.actor)} is revived."
         is DndEvent.ConditionRemoved -> "${name(event.actor)} is no longer ${event.condition.reads}."
         is DndEvent.ConcentrationStarted ->
             "${name(event.actor)} is concentrating on ${names.sourceOf(event.source)}."
@@ -48,7 +50,14 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        is DndEvent.AttackLost -> lost(event)
         is DndEvent.MonstersArrived -> arrived(event)
+        is DndEvent.ObjectDamaged -> if (event.amount == 0) {
+            "${thing(event.thing)} shrugs it off."
+        } else {
+            "${thing(event.thing)} takes ${event.amount} damage."
+        }
+        is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
         is DndEvent.LeftFight -> when (event.way) {
             DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
             DndEvent.LeftFight.Way.Surrendered -> "${name(event.actor)} surrenders."
@@ -66,10 +75,25 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         // An environment entered and an option granted are silent, as the story tells them; a disease nearer to its
         // symptoms or fought is told by its save and what the save did.
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
+        // An ordeal is kept off the lines and the sheet; the rolls it lowers show it.
+        is DndEvent.OrdealChanged,
         -> null
     }
 
     private fun name(id: ActorId): String = names.of(id, before)
+
+    /** "Fighter's attack with Longsword is lost: Goblin Warrior 2 is down." */
+    private fun lost(event: DndEvent.AttackLost): String {
+        val why = when (event.why) {
+            DndEvent.AttackLost.Why.Down -> "is down"
+            DndEvent.AttackLost.Why.OutOfReach -> "is out of reach"
+            DndEvent.AttackLost.Why.Moved -> "was moved out of reach"
+        }
+        return "${name(event.attacker)}'s attack with ${names.actionOf(event.attacker, event.action, before)} is lost: ${name(event.target)} $why."
+    }
+
+    // An object as a sentence begins with it: "The line north".
+    private fun thing(id: MapObject.Id): String = names.objectOf(id).replaceFirstChar(Char::uppercaseChar)
 
     // Each numbered among its kind as the run knows them once they are in it.
     private fun arrived(event: DndEvent.MonstersArrived): String {
@@ -107,6 +131,9 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
                 "${name(event.actor)} $attacks ${name(against.target)}: $rolled against AC ${against.armorClass}, " +
                     "${if (event.success) "hit" else "miss"}."
             }
+            is DndEvent.RollReported.Against.Object ->
+                "${name(event.actor)} uses ${names.actionOf(event.actor, against.action, before)} on ${names.objectOf(against.thing)}: " +
+                    "$rolled against AC ${against.armorClass}, ${if (event.success) "hit" else "miss"}."
             is DndEvent.RollReported.Against.Save -> null
         }
     }
