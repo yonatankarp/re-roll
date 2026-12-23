@@ -19,10 +19,10 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-/** What fleeing gives once [foes] are each provoked to slash at the player. */
-private fun fleeingPast(foes: List<ActorId>) =
+/** What fleeing gives once [foes] are each provoked to slash at the player, provoked [from] its square. */
+private fun fleeingPast(foes: List<ActorId>, from: Square? = Square(5, 5)) =
     foes.map { Occurrence.Own(DndEvent.BudgetSpent(it, Actor.Budget.Part.Reaction)) } to
-        foes.map { Next.Run(DndFrame.AttackRoll(it, SCIMITAR, PLAYER)) } +
+        foes.map { Next.Run(DndFrame.AttackRoll(it, SCIMITAR, PLAYER, opportunity = true, provokedFrom = from)) } +
         Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(PLAYER))
 
 private fun DndState.escaping() = TACTIC_RULES.runFrame(DndFrame.Escape(PLAYER), this, noDice()).let { it.events to it.next }
@@ -80,7 +80,7 @@ class FleeTest {
     fun `a fighter with no square flees past every goblin that has a square`() {
         // Given
         val fight = theFighterBesideAGoblin().withoutSquare(PLAYER)
-        val expected = fleeingPast(listOf(GOBLIN))
+        val expected = fleeingPast(listOf(GOBLIN), from = null)
 
         // When
         val actual = fight.taking(PLAYER, TurnChoice.Flee(1))
