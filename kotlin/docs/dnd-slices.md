@@ -11930,6 +11930,13 @@ books' bands in a JSON file in the books repository.
   `BandsFileTest` (7), `BandsFileOnDndTest` (2), `StartingGearTest` (4, one kept at Dexterity 13). Mutation
   (`<scratchpad>/313/mut`): 28 planted defects, all killed by the slices' own test classes, controls green.
 - **Owed.** The books session writes the bands file (B4); B4's baseline waits on #313's hard gate.
+- **Validator's findings fixed.** Before any band plays, `--check` refuses (2) a band whose difficulty is not one of
+  its adventure's rule system's difficulty options (`SettingsFor`, `Band 2: bogus is not a difficulty of …; the
+  difficulties are story, normal, hard`), and a band of a bands file whose adventure is not listed (`<file>: Band 1: …
+  is not listed`); a band set in the code whose adventure is not listed still exits 1 and the rest play. A key written
+  twice in a band is a `shortcut:` in `BandsFile.kt`: kotlinx.serialization's JSON reader keeps the last value and
+  cannot tell. `comparable` refuses an `Unplayed` whose `shown` row is not on the sheets shown. Tests:
+  `CommandLineBandsTest` (2), `BandsFileOnDndTest` (1), `RecordedMomentsTest` (1).
 
 ## #358 Vex counts only against the vexed creature
 

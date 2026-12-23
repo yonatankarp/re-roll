@@ -18,12 +18,16 @@ internal class Unplayed(
 
 /**
  * The party's sheets, [recorded] and [shown], each without the rows and tags [unplayed] names, once each of them is
- * checked to name exactly its own rows or tag of the recorded sheets, so none hides more.
+ * checked to name exactly its own rows or tag of the recorded sheets, so none hides more, and each row it names shown in
+ * its place to be on the sheets shown, so none hides a row that is not there.
  */
 internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): Pair<Any?, Any?> {
     val named = unplayed.associateWith { entry -> rowsOf(recorded).count { (title, heading, label) -> entry.names(title, heading, label) } }
     val wrong = named.filter { (entry, count) -> count != entry.rows }
     check(wrong.isEmpty()) { "Each set-aside row must name its own recorded rows: $wrong" }
+    val inItsPlace = unplayed.filter { it.shown != it.label }.map { Unplayed(it.sheet, it.section, it.shown, it.rows) }
+    val missing = inItsPlace.filter { entry -> rowsOf(shown).none { (title, heading, label) -> entry.names(title, heading, label) } }
+    check(missing.isEmpty()) { "Each row shown in a set-aside row's place must be on the sheets shown: $missing" }
     return without(recorded, unplayed) to without(shown, unplayed.map { Unplayed(it.sheet, it.section, it.shown, it.rows) })
 }
 

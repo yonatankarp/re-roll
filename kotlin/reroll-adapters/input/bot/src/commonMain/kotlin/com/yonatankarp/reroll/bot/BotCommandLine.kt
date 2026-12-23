@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.bot
 
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
+import com.yonatankarp.reroll.application.port.input.content.Offered
+import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
@@ -62,7 +64,9 @@ private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
  * the bands file [readBands] reads at that path lists in their place, each at its difficulty with the tactics and seeds
  * after `bot`, resting wherever a scene allows under `--rests`, the difficulty and seeds' prefix written beside it
  * changing nothing, and tells of each whether it passed: no run failed and its defeats fall within the band. With no
- * bands it is refused, and so is `--bands=` where no bands file can be read, or anywhere but under `--check`.
+ * bands it is refused, and so is `--bands=` where no bands file can be read, or anywhere but under `--check`. Before
+ * any is played, a band whose difficulty is not one of the options [settingsFor] gives its adventure's rule system, or
+ * one of a bands file whose adventure is not listed, is refused, each named by its place in the bands, counted from 1.
  */
 class BotCommandLine(
     private val listAdventures: ListAdventures,
@@ -73,13 +77,15 @@ class BotCommandLine(
     private val bands: List<DefeatBand> = emptyList(),
     private val tryChoice: TryChoice? = null,
     private val readBands: ((String) -> String?)? = null,
+    private val settingsFor: SettingsFor? = null,
 ) {
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err], an adventure's refusals after its id. Gives the
      * exit code: 0 when every run played well, 1 when one failed, an adventure could not be opened or, under `--check`,
-     * a band was missed or its adventure is not listed, and 2 when the arguments are refused, an adventure named that is
-     * not listed among them or, under `--check`, has no band, or the bands file is missing or refused, so a name written
-     * wrong never passes having played nothing.
+     * a band was missed or the adventure of a band set is not listed, and 2 when the arguments are refused, an adventure
+     * named that is not listed among them or, under `--check`, has no band, the bands file is missing or refused, or a
+     * band has a difficulty its rule system does not offer or, read from a bands file, an adventure not listed, so a
+     * name written wrong never passes having played nothing.
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
@@ -106,7 +112,7 @@ class BotCommandLine(
             err("No adventure is named ${words[1]}; the adventures are ${listed.joinToString(", ").ifEmpty { "none" }}")
             return 2
         }
-        if (CHECK in flags) return checked(checking, runs, listed, words.getOrNull(1), RESTS in flags, out, err)
+        if (CHECK in flags) return checked(checking, bandsFile, runs, listed, words.getOrNull(1), RESTS in flags, out, err)
         var code = 0
         for (adventure in chosen) {
             val tactics = suggestAnswer.takeIf { SMART in flags }
@@ -131,6 +137,7 @@ class BotCommandLine(
 
     private fun checked(
         bands: List<DefeatBand>,
+        bandsFile: String?,
         runs: Int,
         listed: List<PluginId>,
         named: String?,
@@ -138,13 +145,18 @@ class BotCommandLine(
         out: (String) -> Unit,
         err: (String) -> Unit,
     ): Int {
-        val chosen = bands.filter { named == null || it.adventure.value == named }
-        if (chosen.isEmpty()) {
+        val numbered = bands.withIndex().filter { (_, band) -> named == null || band.adventure.value == named }
+        if (numbered.isEmpty()) {
             err("No defeat bands are set for $named")
             return 2
         }
+        val refused = numbered.mapNotNull { (at, band) -> refusal(band, listed, bandsFile)?.let { "${bandsFile?.let { "$it: " }.orEmpty()}Band ${at + 1}: $it" } }
+        if (refused.isNotEmpty()) {
+            refused.forEach(err)
+            return 2
+        }
         var code = 0
-        for (band in chosen) {
+        for (band in numbered.map { it.value }) {
             val adventure = band.adventure.value
             if (band.adventure !in listed) {
                 err("$adventure is not listed, so its defeat band is not checked")
@@ -170,6 +182,19 @@ class BotCommandLine(
             }
         }
         return code
+    }
+
+    /**
+     * Why [band] cannot be checked as written, or none: its adventure not [listed] where it is read from [bandsFile], or
+     * its difficulty not one its adventure's rule system offers, where the adventure opens to say.
+     */
+    private fun refusal(band: DefeatBand, listed: List<PluginId>, bandsFile: String?): String? {
+        val adventure = band.adventure.value
+        if (band.adventure !in listed) return "$adventure is not listed".takeIf { bandsFile != null }
+        val offered = settingsFor?.invoke(band.adventure) as? Offered.Settings ?: return null
+        val difficulties = offered.settings.firstOrNull { it.id == DIFFICULTY_SETTING }?.options.orEmpty().map { it.id.value }
+        return "${band.difficulty.value} is not a difficulty of $adventure; the difficulties are ${difficulties.joinToString(", ").ifEmpty { "none" }}"
+            .takeIf { band.difficulty.value !in difficulties }
     }
 
     private fun refusedRuns(written: String, err: (String) -> Unit): Int {

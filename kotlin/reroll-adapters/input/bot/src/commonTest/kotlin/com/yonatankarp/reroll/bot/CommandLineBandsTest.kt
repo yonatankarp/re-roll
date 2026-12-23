@@ -133,4 +133,30 @@ class CommandLineBandsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a band whose difficulty its rule system does not offer is refused by its place and nothing is played`() {
+        // Given
+        val bands = houseNormal + DefeatBand(house, Option.Id("bogus"), 0, 5)
+        val expected = Ran(emptyList(), listOf("Band 2: bogus is not a difficulty of haunted-house; the difficulties are story, normal, hard"), 2)
+
+        // When
+        val actual = ranWith("2", "--check", trails = camps, tactics = tactics, bands = bands, difficulties = listOf("story", "normal", "hard"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a band of a bands file whose adventure is not listed is refused with its path and place and nothing is played`() {
+        // Given
+        val files = mapOf("bands.json" to """[{"adventure": "goblin-ambush", "difficulty": "normal", "low": 0, "high": 5}]""")
+        val expected = Ran(emptyList(), listOf("bands.json: Band 1: goblin-ambush is not listed"), 2)
+
+        // When
+        val actual = ranWith("2", "--check", "--bands=bands.json", trails = camps, tactics = tactics, bandsFiles = files)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

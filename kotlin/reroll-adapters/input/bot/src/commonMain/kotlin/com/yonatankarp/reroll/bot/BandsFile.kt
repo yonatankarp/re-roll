@@ -35,6 +35,8 @@ internal fun bandsOf(written: String): List<DefeatBand> {
 }
 
 private fun bandOf(band: JsonElement): DefeatBand {
+    // shortcut: kotlinx.serialization's JSON reader keeps the last of a key written twice and tells no one, so such a band
+    // reads as its last value; upgrade to a reader that sees duplicate keys if a bands file is ever written by hand at scale.
     require(band is JsonObject && band.keys == KEYS) { "a band has exactly the keys ${KEYS.joinToString(", ")}" }
     val adventure = band.text("adventure")
     return DefeatBand(

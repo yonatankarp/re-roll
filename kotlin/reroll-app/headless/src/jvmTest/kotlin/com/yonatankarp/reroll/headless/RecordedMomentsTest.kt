@@ -255,6 +255,20 @@ class RecordedMomentsTest {
     }
 
     @Test
+    fun `a row set aside whose row shown in its place is not on the sheets shown is refused`() {
+        // Given
+        val recorded = recordedView("sheet-in-a-fight").at("party")
+        val unplayed = listOf(Unplayed("Oren", "Attacks and actions", "Hunter\u2019s Mark", shown = "A Mark Never Shown"))
+        val expected = "Each row shown in a set-aside row's place must be on the sheets shown: [Oren: Attacks and actions: A Mark Never Shown]"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { comparable(recorded, recorded, unplayed) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `tam's stall is shown as recorded`() {
         // Given
         val expected = recordedView("shop").at("shop")

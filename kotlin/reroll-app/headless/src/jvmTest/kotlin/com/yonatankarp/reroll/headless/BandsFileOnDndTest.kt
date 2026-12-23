@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.installed.DND_PLUGINS
+import kotlin.io.path.createTempFile
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,6 +36,24 @@ class BandsFileOnDndTest {
         // When
         val code = dndBot(repository, DND_PLUGINS, listOf("5", "--check", "--bands=kotlin/testing/bot/bands"), out::add) { out += "err $it" }
         val actual = out.toList() to code
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a band whose difficulty d&d does not offer is refused by its place and nothing is played`() {
+        // Given
+        val file = createTempFile("bands", ".json").apply {
+            writeText("""[{"adventure": "haunted-house", "difficulty": "bogus", "low": 0, "high": 5}]""")
+        }
+        val out = mutableListOf<String>()
+        val expected = listOf("err $file: Band 1: bogus is not a difficulty of haunted-house; the difficulties are story, normal, hard") to 2
+
+        // When
+        val code = dndBot(repository, DND_PLUGINS, listOf("5", "--check", "--bands=$file"), out::add) { out += "err $it" }
+        val actual = out.toList() to code
+        file.deleteExisting()
 
         // Then
         assertEquals(expected, actual)
