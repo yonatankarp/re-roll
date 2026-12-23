@@ -9769,6 +9769,81 @@ change.
 - Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
   from the pushed square (#332's Owed).
 
+**#307 (R3b): Sleep's edges and creature-type targeting played; a failure's modifier and a condition picked wait on
+approval (2026-12-22).** From #307 (queue #238), R3's "Queued for R3b". `creature/type/CreatureType.kt` (moved out of
+`monster`), `character/Species.kt`, `spellcasting/Spell.kt`, `system/ConditionImmunity.kt`, `Casting.kt`,
+`SpellWorth.kt`; dnd-files `SpeciesFile.kt`, `SpeciesEntry.kt`, `rulebook/Origins.kt`, `SpellResolutionFile.kt`,
+`AfflictionFile.kt`, `AimFile.kt`, `SpellMaking.kt`, `MonsterFile.kt`, `Words.kt`. One import line in `reroll-app/installed`
+`DndCoverage.kt` and one in a dnd-view test follow the type's move (no behaviour). No engine, kernel, content-yaml, view,
+save or importer change; srd52 Sleep's edges are rewritten as printed.
+- The creature type is `creature.type.CreatureType` (was `Monster.CreatureType`), so a spell can name it without a package
+  cycle. A character is of its species' type: the species reader reads `creatureType` (Humanoid where none is written,
+  as the schema defaults), no longer told. `Actor.creatureType`: the species' for a character, the stat block's
+  otherwise (null where it prints none).
+- Sleep's edges (SRD 5.2.1 Sleep: creatures that don't sleep, such as elves, succeed automatically): a save's `edges`
+  that `succeed` for creatures named by `creatureTypes` play where the failure afflicts: a creature of one of the types,
+  or a character whose species id is named by one of the other words (a people: `elf`), succeeds without a roll and
+  nothing is logged for it (`OnFail.Afflicts.sparedTypes`, `sparedPeoples`, `sparedBy`). Before: told, and the spared
+  rolled like anyone (stronger than printed). Sleep now plays whole. srd52 Sleep spared constructs and undead besides,
+  which the SRD does not print (a homunculus, a vampire and its spawn spared with no basis, weaker); its edge now names
+  the elf alone, with those immune to Exhaustion below. The type edge plays for any spell that writes one.
+- Other edges: one that only hampers the target (`fail`, `disadvantage`: Blight's plants, Shatter's constructs) is told
+  and left off, the spell weaker, as before. One that would play the spell stronger if left off (`advantage`, `immune`,
+  or a success that also names a size, a score, an immunity or the caster's charm, or names no creature) is told and
+  keeps the spell from playing; so is a success spared a damaging or commanding save. No shipped spell that played
+  before stops.
+- Creature-type targeting (SRD 5.2.1 Hold Person: choose a Humanoid): `creatureTypes` on a spell's creatures targeting
+  plays: `Spell.creatureTypes`, read in `inReachOf`, so the offer, the targets chosen one by one or kept together, the
+  scrolls and the judge all see only creatures of those types; a stat block that prints none is of none. Hold Person
+  plays whole. A spell attack limited to some types is told and does not play (its attack reaches any foe through its
+  known action, not `inReachOf`); in an area the types stay told. Charm Person, Animal Friendship, Dominate Person and
+  the rest stay unplayed for their other pieces (Advantage, modifiers).
+- Sleep's creatures immune to Exhaustion succeed too (SRD 5.2.1 Sleep): srd52 Sleep writes the edge
+  `{ immuneTo: exhaustion, roll: succeed }`, which plays (`OnFail.Afflicts.sparesExhaustionImmune`); a stat block's
+  `noExhaustion` passive is read as `Monster.immuneToExhaustion` (nothing gives a monster Exhaustion, so it changes
+  nothing else). An edge naming creatures and an immunity both, or an immunity to a condition, is told and keeps the
+  spell from playing. The frozen TypeScript schema rejects the key, which the owner does not hold as a gate.
+- Deliberate difference (the judge): a foe the affliction spares is worth nothing to the party's judge (single target
+  and area). The old judge weighed the save as rolled.
+- An aim's `creatureTypes` naming a type the rules don't know, or none, refuses the content, so the reader needs no
+  check of its own for it.
+- Oracle: the rule text and the old resolution's edge check (`exemptFrom`: the creature type or the last part of a
+  character's species id; `succeed` skips the roll and reports none); no value needed a run.
+- Census (`SpellCensusTest`): 28 whole, 13 in part, 298 not played before; 30, 12, 297 after (Sleep to whole, Hold
+  Person played). Check-pack counts move by the species' `creatureType` no longer told, Sleep's edges and Hold Person's
+  targeting.
+- Tests: `SleepSparedTest` (7: the undead and a human roll; the elf and a goblin immune to Exhaustion are spared; a
+  made-up sleep sparing constructs and undead spares an undead goblin and a foe of a people of constructs),
+  `HoldTest` (a goblin immune to Exhaustion held all the same), `AfflictsEqualityTest`, `SparedWorthTest` (3),
+  `CreatureTypeTargetsTest` (2), `SaveEdgesReadTest` (4, one a table of 9), `MonsterConditionImmunityTest`
+  (`noExhaustion`), `SpeciesCreatureTypeTest`, `PlayedKindsTest` (19 of 262), `CreatureTypeTargetingReadTest` (5, one
+  the refusals), `SpeciesTest` (the type read, Humanoid by default),
+  `SpellSaveReadTest` (its edges case moved), `SpellCastTest`, `SharedKeysToldTest`, `ShippedSpellListsTest`,
+  `SpellCensusTest`; `CreatureTypeTest` moved with the type.
+- Mutation: 29 defects and a control (control passed), then 5 more for the Exhaustion edge (all killed:
+  `SparedWorthTest`, `SaveEdgesReadTest` 3, `MonsterConditionImmunityTest`); 28 killed in the first pass, the 29th (Origins dropping the
+  species' type) survived until `SpeciesCreatureTypeTest` was added, then killed. The validator's survivors, now
+  killed: dropping `sparesExhaustionImmune` from `sparedBy` (`HoldTest`), dropping its `build == null`
+  (`SleepSparedTest`), dropping `sparedTypes` from `Afflicts.equals` (`AfflictsEqualityTest`); the aim's `typed` set
+  true was equivalent, the check now gone. Killing classes per mutant in the lane report.
+- Parity seeds: none moved (`SmartPlayParityTest` 3, `DndBlackBoxPartsTest` 5, all passing on the final tree, Sleep's
+  edge narrowed to the elf and the tireless): no recorded seed casts Sleep at a creature it spares or spared, nor Hold
+  Person.
+- Full check (`check --rerun-tasks --continue`, fresh result files only, on the final tree): 1615 files, 11401 tests,
+  4 skipped, 0 failed. (`PlayedKindsTest` went 18 to 19 of 262 passives with `noExhaustion`, its count raised.)
+- Owed, needing the owner's approval (STOPPED, not built):
+  - A failure's `modifier` (Bane and some 30 more): Bane's 1d4 taken off attack rolls and saves needs a bonus that
+    subtracts. `RollBonus` has no sign and its save record (`ActiveEffectRecords` `adds`: `to`, `dice`) none either, so
+    it needs a save-record change: `RollBonus(to, dice, subtracts: Boolean = false)`, the `adds` record writing
+    `subtracts: true` only when set (old saves read unchanged), plus a new `OnFail.Modifies(bonuses)` held with
+    Concentration (EffectAdded of `Modifier.Adds`, no new event or frame). The other ~30 each need modifier kinds of
+    their own.
+  - A condition picked as an option (Blindness/Deafness, Eyebite): the caster picks Blinded or Deafened, a new question:
+    a `ChooseCondition` resume and `GiveCondition` frame beside `ChooseCommand`/`GiveCommand`, new `FrameRecords` and
+    `ResumeRecords` tags, every-dnd-kind additions, and dnd-view's `Choices.kt` and `Stalls.kt` cases for it.
+  - A character immune to Exhaustion is not spared by Sleep (`shortcut:` in `sparedBy`): nothing the rules play gives a
+    character that immunity yet.
+
 **#335: a spell aimed at "a creature you can see" is offered only at creatures its caster sees (2026-12-22).** From #335
 (queue #238), found by #333's validator. `spellcasting/Spell.kt` (`seen`), `sight/Sight.kt` (`seesCreature`),
 `system/Casting.kt` (`inReachOf`, `choosableBy`), `system/Areas.kt` (a sphere's chosen foes), the dnd-files reader

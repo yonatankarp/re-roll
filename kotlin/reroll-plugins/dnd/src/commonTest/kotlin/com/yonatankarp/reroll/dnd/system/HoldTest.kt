@@ -21,8 +21,8 @@ import kotlin.test.assertEquals
 
 // A hold, as Hold Person's and Hold Monster's, made up at level 1 so the wizard pregen at level 1 knows it: a foe within
 // 90 feet makes a Wisdom save against DC 13 (a goblin warrior adds -1) or is Paralyzed while the wizard concentrates, a
-// minute at most, saving again at the end of each of its turns, a success ending it; nothing else ends it. The wizard on
-// 5,5, a goblin on 5,1 and another on 9,1.
+// minute at most, saving again at the end of each of its turns, a success ending it; nothing else ends it. It spares
+// no one: a goblin immune to Exhaustion is held as any other. The wizard on 5,5, a goblin on 5,1 and another on 9,1.
 
 private val A_HOLD = Spell(
     spellId("made-up-hold"), Spell.Level.of(1), 90,
@@ -59,6 +59,18 @@ private val THE_TURN_PASSES: Occurrence<DndEvent> = Occurrence.Own(DndEvent.Turn
 private val HOLDING_THE_GOBLIN = TurnChoice.Cast(A_HOLD.id, TurnChoice.Cast.Aim.At(GOBLIN, TurnChoice.Use.Looks.HitPoints(0)))
 
 class HoldTest {
+    @Test
+    fun `a goblin immune to exhaustion failing its save is paralyzed all the same`() {
+        // Given
+        val expected = SLEEP_PAID + CONCENTRATING + theGoblinSaving(2, 1) + Occurrence.Own(DndEvent.EffectAdded(GOBLIN, PARALYZED))
+
+        // When
+        val actual = theHolderFacing(aGoblin(statBlock = testMonster("tireless"))).played(castingAt(A_HOLD.id, GOBLIN), 2).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a goblin failing its save is paralyzed while the wizard concentrates`() {
         // Given

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -82,9 +83,10 @@ private val ESCAPE: Reads<Skill> = Keys.map {
 /**
  * The conditions a failed save gives, [pieces] read one by one, as one affliction: each held and ended the same way
  * and, with more than one, with no worse condition. Prone the creature cannot end by standing plays only beside
- * Incapacitated from the same save, which ends with it and keeps it from standing anyway. Anything else is told.
+ * Incapacitated from the same save, which ends with it and keeps it from standing anyway. The creatures [spared] the
+ * save succeed on it without a roll. Anything else is told.
  */
-internal fun Keys.afflictionOf(pieces: List<Afflicted>): Afflicts? {
+internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = emptyList()): Afflicts? {
     val first = pieces.firstOrNull() ?: return null
     val alike = pieces.all {
         it.worse == first.worse && it.endsOnDamage == first.endsOnDamage && it.shaken == first.shaken &&
@@ -96,7 +98,10 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>): Afflicts? {
     val worseAlone = first.worse == null || pieces.size == 1
     if (!alike || !distinct || !standing || !worseAlone) return tellAt("onFail", "onFail")
     val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
-    return Afflicts(conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith)
+    return Afflicts(
+        conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
+        spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
+    )
 }
 
 // A save again when damage hurts, with Advantage; one without it is told.
@@ -123,3 +128,9 @@ private fun heldWithConcentration(lasts: Lasts): Lasts.Concentration? = when (la
     is Lasts.Concentration -> lasts
     Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
 }
+
+/**
+ * The creatures a save spares, succeeding without a roll: those of [types], characters of [peoples] (by species), and
+ * those immune to Exhaustion where it spares the [exhaustionImmune].
+ */
+internal class Spared(val types: Set<CreatureType>, val peoples: Set<String>, val exhaustionImmune: Boolean = false)

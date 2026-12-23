@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -103,7 +104,7 @@ private fun aGoblinWarriorWho(
     damageResponse = DamageResponse.None,
     advantageDamage = DiceExpression.of("1d4"),
     bonusTactics = bonusTactics,
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 private val SCIMITAR_AND_SHORTBOW = listOf(
@@ -124,7 +125,7 @@ private fun aBiter(spit: Int = 5) = Monster(
     damageResponse = DamageResponse.None,
     advantageDamage = null,
     bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Fey,
+    creatureType = CreatureType.Fey,
 )
 
 /** Goblin warriors made up to take other tactics, move slower, or fight otherwise, under their test ids. */

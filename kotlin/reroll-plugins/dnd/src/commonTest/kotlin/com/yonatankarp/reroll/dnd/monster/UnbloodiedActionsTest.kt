@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -20,7 +21,7 @@ private val A_SWARM_OF_FIFTEEN = Monster(
     ),
     null,
     initiative = 0, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
-    creatureType = Monster.CreatureType.Beast,
+    creatureType = CreatureType.Beast,
 )
 
 /** How many dice [this] stat block's first attack rolls at [hp] Hit Points. */
