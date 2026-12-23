@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,8 +13,10 @@ import kotlin.test.assertEquals
 // (Dexterity +2, Strength -1, Wisdom -1) saving against DC 13 on a d20 showing 10.
 
 /** The goblin's save of [ability] behind [cover], as the log keeps it. */
-private fun theGoblinSaving(ability: Ability, cover: Cover) = anArena(aGoblin() to Square(5, 5)).actors.getValue(GOBLIN)
-    .rollSave(ability, Dc.of(13), rulebookOf(SRD_FIGHTER), ScriptedDice(listOf(10)), cover).rolled
+private fun theGoblinSaving(ability: Ability, cover: Cover): DndEvent.RollReported? {
+    val state = anArena(aGoblin() to Square(5, 5))
+    return state.actors.getValue(GOBLIN).rollSave(ability, Dc.of(13), state, rulebookOf(SRD_FIGHTER), ScriptedDice(listOf(10)), cover).rolled
+}
 
 class SaveCoverTest {
     @Test

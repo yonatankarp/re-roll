@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Camp in the Pines: a term explained</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only: a-play, with a rules term on a choice explained in place */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:56% 72%}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.page--right .choices{margin-top:var(--s5)}
+
+/* a term: a dotted underline in the label colour, so it reads as a link without colour alone */
+.term{text-decoration:underline dotted var(--label);text-decoration-thickness:var(--b-control);text-underline-offset:var(--s1);border-radius:var(--r-s)}
+.term.is-open{background:var(--band);color:var(--accent);box-shadow:0 0 0 var(--s1) var(--band)}
+
+/* the term's slip: a popover (elevation 2) beside the term, pointing at it */
+.term-slip{position:absolute;z-index:30;width:384px;padding:var(--s5);background:var(--page-fibre),linear-gradient(var(--vellum),var(--panel));
+  border:var(--b-hair) solid var(--border);border-radius:var(--r-s);box-shadow:var(--e2)}
+.term-slip::after{content:"";position:absolute;width:var(--s4);height:var(--s4);background:var(--panel);border:var(--b-hair) solid var(--border);border-top:0;border-left:0;
+  transform:rotate(45deg);bottom:calc(var(--s2) * -1 - var(--b-hair));right:var(--arrow-x)}
+.term-slip__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.term-slip .t-label{color:var(--label)}
+.term-slip .t-body{margin-top:var(--s3)}
+.term-slip__from{margin-top:var(--s3);color:var(--muted)}
+.term-slip__foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--s4)}
+.term-slip__foot .btn{min-width:0}
+.term-slip__foot .btn.is-focus{outline:var(--focus-w) solid var(--ring);outline-offset:var(--focus-w)}
+.term-slip .keycap{font-family:var(--f-sans);font-size:var(--fs-label);padding:0 var(--s1)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire throws sparks under the pines beside a lean-to shelter."></figure>
+    <ul class="party" aria-label="Party">
+      <li class="party__who" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion medallion--party" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></li>
+      <li class="party__who" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion medallion--party" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></li>
+    </ul>
+  </section>
+
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler&#8217;s mule is tethered by the fire.</p>
+    <div class="choices" role="group" aria-label="What next">
+      <button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour&#8217;s rest and move on</span></button>
+      <button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button>
+      <button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button>
+      <button class="choice" aria-describedby="slip"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta"><span class="term is-open" role="button" aria-expanded="true" aria-controls="slip">Persuasion</span></span></button>
+    </div>
+  </section>
+</main>
+
+<aside class="term-slip" id="slip" role="dialog" aria-labelledby="slip-term" style="right:92px;bottom:292px;--arrow-x:44px">
+  <div class="term-slip__head">
+    <h2 class="t-heading" id="slip-term">Persuasion</h2>
+    <span class="t-label">Skill &#183; Charisma</span>
+  </div>
+  <p class="t-body">Most ability checks involve using a skill, which represents a category of things creatures try to do with an ability check.</p>
+  <p class="t-meta term-slip__from">System Reference Document 5.2.1, Skill Proficiencies</p>
+  <div class="term-slip__foot">
+    <span class="hint"><span class="keycap">Esc</span>close</span>
+    <button class="btn btn--secondary is-focus"><svg class="icon"><use href="icons.svg#book"/></svg>Read more</button>
+  </div>
+</aside>
+</body></html>

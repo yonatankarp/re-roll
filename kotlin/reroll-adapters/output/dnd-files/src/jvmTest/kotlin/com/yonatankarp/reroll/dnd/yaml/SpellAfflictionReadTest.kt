@@ -49,7 +49,7 @@ class SpellAfflictionReadTest {
         ) to null
 
         // When
-        val actual = aSpellFailing(laughing("incapacitated").replace("advantage", "true")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing(laughing("incapacitated").replace("advantage", "true")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -61,7 +61,7 @@ class SpellAfflictionReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.cantStand", "cantStand")) to null
 
         // When
-        val actual = aSpellFailing(laughing("incapacitated", ", cantStand: true")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing(laughing("incapacitated", ", cantStand: true")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -73,7 +73,7 @@ class SpellAfflictionReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
 
         // When
-        val actual = aSpellFailing(laughing("prone", ", cantStand: true")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing(laughing("prone", ", cantStand: true")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -86,7 +86,7 @@ class SpellAfflictionReadTest {
         val asleep = "{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }"
 
         // When
-        val actual = aSpellFailing("${laughing("prone")}, $asleep").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing("${laughing("prone")}, $asleep").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -98,7 +98,7 @@ class SpellAfflictionReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
 
         // When
-        val actual = aSpellFailing("${laughing("prone")}, ${laughing("prone")}").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing("${laughing("prone")}, ${laughing("prone")}").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -111,7 +111,7 @@ class SpellAfflictionReadTest {
 
         // When
         val actual = aSpellFailing(laughing("paralyzed").replace(", saveOnDamage: advantage", ""))
-            .let { it.notPlayed.drop(2) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+            .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
 
         // Then
         assertEquals(expected, actual)
@@ -129,7 +129,7 @@ class SpellAfflictionReadTest {
         val expected = rows.mapValues { listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null }
 
         // When
-        val actual = rows.eachRead { row -> aSpellFailing(row).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellFailing(row).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -142,7 +142,7 @@ class SpellAfflictionReadTest {
 
         // When
         val actual = aSpellFailing(laughing("prone", ", shake: true").replace(", saveOnDamage: advantage", ""))
-            .let { it.notPlayed.drop(2) to it.spell }
+            .let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -154,7 +154,7 @@ class SpellAfflictionReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
 
         // When
-        val actual = aSpellFailing(laughing("prone", ", shake: true")).let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing(laughing("prone", ", shake: true")).let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -169,7 +169,7 @@ class SpellAfflictionReadTest {
         }
 
         // When
-        val actual = aSpellFailing("${asleep("incapacitated")}, ${asleep("prone")}").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aSpellFailing("${asleep("incapacitated")}, ${asleep("prone")}").let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -185,7 +185,23 @@ class SpellAfflictionReadTest {
 
         // When
         val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", immuneWith: poisoned")}")
-            .let { it.notPlayed.drop(2) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+            .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition that ends with another is kept off by immunity to that one, as one kept off alone is`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Poisoned, Condition.Unconscious), immuneWith = mapOf(Condition.Unconscious to Condition.Poisoned),
+        )
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", endsWith: poisoned")}")
+            .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
 
         // Then
         assertEquals(expected, actual)

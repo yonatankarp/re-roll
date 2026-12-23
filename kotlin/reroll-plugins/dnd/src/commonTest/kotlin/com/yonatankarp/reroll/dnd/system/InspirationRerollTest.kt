@@ -62,11 +62,11 @@ class InspirationRerollTest {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
         val asked = fight.swingAt(GOBLIN, 2).asked()
-        val expected = listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER))) to
-            listOf(Next.Run(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN)))
+        val expected = listOf(Occurrence.Own(DndEvent.InspirationSpent(PLAYER)), reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to
+            listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
-        val result = ARENA_RULES.runFrame(asked.answered(REROLL.id), fight, noDice())
+        val result = ARENA_RULES.runFrame(asked.answered(REROLL.id), fight, ScriptedDice(listOf(3)))
         val actual = result.events to result.next
 
         // Then
@@ -187,6 +187,19 @@ class InspirationRerollTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { asked.resume.answered(Option.Id("pass")) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reroll whose goblin is down by then, with no foe in reach, is lost and spends no heroic inspiration`() {
+        // Given: the goblin rerolled at down, none other standing
+        val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin(hp = 0) to Square(5, 4))
+        val expected = listOf(Occurrence.Own(DndEvent.AttackLost(PLAYER, LONGSWORD, GOBLIN, DndEvent.AttackLost.Why.Down)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(15))).events
 
         // Then
         assertEquals(expected, actual)

@@ -88,16 +88,25 @@ private fun Actor.known(action: KnownAction.Id, rulebook: Rulebook): KnownAction
  * d20, the attack's bonus, what effects on the attacker add to its attack rolls (rolled after the d20), and 2 less for
  * each level of Exhaustion; it hits at the target's Armor Class with its cover added. A natural 1 misses, and a d20 the
  * attacker lands Critical Hits on (a natural 20 for most) hits as one; so does any hit from within 5 feet on a target that is
- * Paralyzed or Unconscious. An attack that can't crit lands none.
+ * Paralyzed or Unconscious. An attack that can't crit lands none. An attack rolled [again] (a Heroic Inspiration
+ * reroll) rerolls one d20 only, the lower beside the higher it kept, and adds what its effects' dice added before.
  */
-internal fun DndState.attackRoll(attacker: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice): AttackRolled {
+internal fun DndState.attackRoll(
+    attacker: ActorId,
+    action: KnownAction.Id,
+    target: ActorId,
+    rulebook: Rulebook,
+    dice: Dice,
+    again: D20Test.Again? = null,
+): AttackRolled {
     val attacking = actors.getValue(attacker)
     val aimed = actors.getValue(target)
     val known = attacking.known(action, rulebook)
     val attack = known.attack
     val roll = EdgeRule.Roll(this, attacking, aimed, known, rulebook)
     val edge = EdgeRule.exact(roll)
-    val (natural, total) = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice)
+    val made = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice, again)
+    val (natural, total) = made
     val armorClass = aimed.armorClass(rulebook) + coverAgainst(attacking, aimed).acBonus
     val critical = attack.canCrit && natural >= attacking.criticalFrom
     val hits = critical || (natural != D20Face.ONE && total >= armorClass)
@@ -108,7 +117,10 @@ internal fun DndState.attackRoll(attacker: ActorId, action: KnownAction.Id, targ
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
     val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
-    return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
+    return AttackRolled(
+        DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent,
+        D20Test.Again(made.kept, made.added),
+    )
 }
 
 // shortcut: an Opportunity Attack at a mover moved since it provoked it (an earlier one's Push) is lost wherever the mover
@@ -120,15 +132,16 @@ private fun DndState.movedSinceItProvoked(mover: ActorId, provokedFrom: Square?)
     provokedFrom != null && combat?.placement?.positions?.get(mover) != provokedFrom
 
 /**
- * An attack roll made: its [report], the creature it went to, the edge it was rolled with, and what making it [spent]:
+ * An attack roll made: its [report], the creature it went to, the edge it was rolled with, what making it [spent]:
  * each effect on the attacker's next attack, each effect that opened the target to the next attack, and the attacker's
- * hiding.
+ * hiding; and what a reroll of it keeps ([held]): the higher of two d20s, and what its effects' dice added.
  */
 internal class AttackRolled(
     val report: DndEvent.RollReported,
     val target: ActorId,
     val edge: Edge,
     val spent: List<DndEvent>,
+    val held: D20Test.Again,
 )
 
 /** What [this] creature adds to an attack roll with [attack]: its bonus, 2 less for each level of Exhaustion. */

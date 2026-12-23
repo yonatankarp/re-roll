@@ -132,7 +132,7 @@ class CharacterLinesTest {
     @Test
     fun `a short rest finished is told`() {
         // Given
-        val rest = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent.Nothing)
+        val rest = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent.Nothing, 0, 0)
         val expected = "Hollis Brand finishes a short rest."
 
         // When
@@ -145,7 +145,7 @@ class CharacterLinesTest {
     @Test
     fun `a long rest finished is told`() {
         // Given
-        val rest = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing)
+        val rest = DndEvent.Rested(ActorId.PLAYER, Rest.Long, 12, Actor.Spent.Nothing, 0, 0)
         val expected = "Hollis Brand finishes a long rest."
 
         // When

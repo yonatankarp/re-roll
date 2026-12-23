@@ -23,10 +23,16 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * whose target is gone with two or more foes in reach is asked where it goes ([ChooseRetarget]). An Opportunity Attack
  * spends its attacker's Reaction as it is made, not again when it is rolled once more. A hit is dealt next, at whoever
  * the attack went to, unless the target wards itself from it with its Reaction, when it misses after all; the player
- * missing with Heroic Inspiration is asked whether to spend it on a reroll. A thrown weapon lands by whoever the attack
- * went to once the hit or the miss is dealt.
+ * missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again], the reroll itself, is
+ * asked nothing. A thrown weapon lands by whoever the attack went to once the hit or the miss is dealt.
  */
-internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
+internal fun attackRolled(
+    state: DndState,
+    frame: DndFrame.AttackRoll,
+    rulebook: Rulebook,
+    dice: Dice,
+    again: D20Test.Again? = null,
+): Stepped {
     val aim = state.aimOf(
         frame.attacker, frame.action, frame.target, rulebook, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
     )
@@ -44,7 +50,7 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
             return SystemResult(next = listOf(Next.Ask(asked)))
         }
     }
-    val rolled = state.attackRoll(frame.attacker, frame.action, target, rulebook, dice)
+    val rolled = state.attackRoll(frame.attacker, frame.action, target, rulebook, dice, again)
     val report = rolled.report
     val attacker = state.actors.getValue(frame.attacker)
     val reaction = listOfNotNull(
@@ -81,14 +87,14 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
         }
         AttackOutcome.Miss -> Unit
     }
-    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
+    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null) {
         return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown)
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet, and a thrown weapon is still in hand.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
     val missed = MissedAttack(
         frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
-        frame.provokedFrom,
+        frame.provokedFrom, rolled.held.kept, rolled.held.added,
     )
     val asked = Decision(
         "dnd5.5e:inspiration:${attacker.id.value}",
@@ -130,18 +136,22 @@ private fun missFollowUps(
     return halved + mastery
 }
 
-/** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */
-internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
-    events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))),
-    next = listOf(
-        Next.Run(
-            DndFrame.AttackRoll(
-                frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
-                frame.opportunity, frame.provokedFrom,
-            ),
-        ),
-    ),
-)
+/**
+ * The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one:
+ * one d20 only, the lower, beside the higher one [DndFrame.Reroll.kept], what its effects' dice added kept as well.
+ */
+internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val again = DndFrame.AttackRoll(
+        frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
+        frame.opportunity, frame.provokedFrom,
+    )
+    val rolled = attackRolled(state, again, rulebook, dice, D20Test.Again(frame.kept, frame.added))
+    // shortcut: a reroll not made (lost, or its target gone) spends no Heroic Inspiration and is told lost, the miss's
+    // follow-ups dropped (weaker than printed), which no fight reaches: nothing moves between the miss and its reroll.
+    // Upgrade if anything comes to act between them.
+    if (rolled.events.none { (it as? Occurrence.Own)?.event is DndEvent.RollReported }) return SystemResult(events = rolled.events)
+    return SystemResult(events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))) + rolled.events, next = rolled.next)
+}
 
 // shortcut: a kept miss of a levelled spell deals its half as cast with its own level, of the type it deals the target
 // the most of (weaker than printed for a higher slot, as Acid Arrow's): the frame carries no slot or type. Upgrade with

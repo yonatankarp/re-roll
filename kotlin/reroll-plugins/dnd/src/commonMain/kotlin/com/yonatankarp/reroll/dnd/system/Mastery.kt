@@ -37,9 +37,9 @@ private val NOTHING = MasteryPlayed(emptyList(), emptyList())
 /**
  * What [attacker]'s hit with its [action] on [target], having [dealt] that much damage, adds by its weapon's mastery,
  * each only once the fight is over: nothing.
- * - Sap gives a target still up Disadvantage on its next attack, until the attacker's next turn; Vex, when the hit dealt
- *   damage, gives the attacker Advantage on its next attack, until the end of its next turn; neither again while one
- *   from the same mastery is still unused.
+ * - Sap gives a target still up Disadvantage on its next attack, until the attacker's next turn; not again while one is
+ *   still unused. Vex, when the hit dealt damage, gives the attacker Advantage on its next attack against the target,
+ *   until the end of its next turn, by marking the target ([Modifier.Vexed]); not again while the attacker's is unused.
  * - Slow, when the hit dealt damage, takes 10 feet off a target's speed while it is up and not Slowed already, until the
  *   attacker's next turn.
  * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone,
@@ -73,8 +73,8 @@ internal fun DndState.masteryHit(
         } else {
             NOTHING
         }
-        Weapon.Mastery.Vex -> if (dealt > 0 && unused(hitting)) {
-            effect(attacker, ActiveEffect.What.Changes(Modifier.AdvantageOnItsNextAttack), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
+        Weapon.Mastery.Vex -> if (dealt > 0 && hit.effects.none { it.source == source && it.caster == attacker }) {
+            effect(target, ActiveEffect.What.Changes(Modifier.Vexed), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
         } else {
             NOTHING
         }
@@ -84,7 +84,7 @@ internal fun DndState.masteryHit(
             NOTHING
         }
         Weapon.Mastery.Topple -> if (!hit.isDown && !hit.has(Condition.Prone)) {
-            val save = hit.rollSave(Ability.Constitution, hitting.masteryDc(action, rulebook), rulebook, dice)
+            val save = hit.rollSave(Ability.Constitution, hitting.masteryDc(action, rulebook), this, rulebook, dice)
             val toppled = if (save.saved || hit.immuneTo(Condition.Prone, rulebook)) {
                 emptyList()
             } else {

@@ -172,8 +172,8 @@ class SharedKeysToldTest {
     fun `each other way a lasting modifier ends and each of its options is told`() {
         // Given
         val rows = keys(
-            "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
-            "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
+            "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "endsWith",
+            "gone", "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
             "pick",
         )
         val expected = rows.toldAt(effect)
@@ -278,7 +278,7 @@ class SharedKeysToldTest {
                 "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], " +
                     "targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, " +
                     "modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 }, $key: true }, duration: { concentration: true, minutes: 1 } }] } }",
-            ).notPlayed.drop(2)
+            ).notPlayed.drop(1)
         }
 
         // Then

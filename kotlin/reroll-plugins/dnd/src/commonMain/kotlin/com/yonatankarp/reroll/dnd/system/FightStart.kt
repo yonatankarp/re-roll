@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -20,7 +21,7 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * The start of [encounter] in [state]: its monsters join, each fresh at its stat block's Hit Points under
+ * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn), each fresh at its stat block's Hit Points under
  * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
  * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
@@ -39,17 +40,14 @@ internal fun startFight(
     val fielded = encounter.fielded.flatMap { line ->
         val id = Monster.Id(line.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
+        // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
+        // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
+        if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
         (1..line.count).map { number ->
             Fielded(line, freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster), monster)
         }
     }
     val monsters = fielded.filter { it.line.arrives == null }
-    val fighters =
-        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
-    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
-    val order = fighters.mapIndexed { place, (actor, initiative) ->
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, dice))
-    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val partyIds = party.map { it.id }
     // Those still to arrive are set out with the rest, so each has its start square kept for it.
     val everyMonster = fielded.map { it.actor.id }
@@ -60,7 +58,16 @@ internal fun startFight(
     val terrain = encounter.battlemap?.terrain?.opening(
         partyIds.mapNotNull { placement.positions[it] },
         monsters.mapNotNull { placement.positions[it.actor.id] },
-    ) ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet())
+    )?.withSunlight(encounter.sunlight)
+        ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
+    val fighters =
+        party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
+    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
+    // Dexterity check, so the light that harms a creature where it starts hampers it.
+    val order = fighters.mapIndexed { place, (actor, initiative) ->
+        val inHarmfulLight = actor.hamperedByLight(LightSensitivity.Roll.Checks, terrain, placement.positions[actor.id], rulebook)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
+    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
         encounter.battlemap?.picture, planOf(fielded, setOut),
@@ -76,8 +83,8 @@ private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val mons
 // What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut].
 private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
-        each.line.arrives?.let { round ->
-            FightPlan.Arrival(round, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
+        each.line.arrives?.let { arrives ->
+            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
         }
     },
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }
@@ -89,11 +96,12 @@ private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = Fight
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
- * as Remarkable Athlete, and Disadvantage while Incapacitated or on the side the story [caught] unaware.
+ * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or in the light
+ * that harms it ([inHarmfulLight]).
  */
-private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, inHarmfulLight: Boolean, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    val disadvantage = actor.isIncapacitated || actor.side == caught
+    val disadvantage = actor.isIncapacitated || actor.side == caught || inHarmfulLight
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 
