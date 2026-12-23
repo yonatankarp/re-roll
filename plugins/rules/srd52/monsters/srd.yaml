@@ -542,22 +542,8 @@
               repeatSave: false
               endsOnDamage: false
               maxSize: medium
-            - kind: applyCondition
-              condition: blinded
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-              maxSize: medium
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-              maxSize: medium
+            # shortcut: ends-with-condition: blinded lasts only while grappled, no field ties one condition's end to another's
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
   text: |-
     Large Construct, Unaligned
@@ -5800,13 +5786,7 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: false
-            - kind: applyCondition
-              condition: paralyzed
-              immuneWith: poisoned
-              duration:
-                minutes: 1
-              repeatSave: true
-              endsOnDamage: false
+            # shortcut: ends-with-condition: paralyzed lasts only while poisoned, no field ties one condition's end to another's
           onSuccess: []
   text: |-
     Large Aberration, Chaotic Evil
@@ -13095,15 +13075,7 @@
               repeatSave: false
               endsOnDamage: true
               endsOnSpell: true
-            - kind: applyCondition
-              condition: incapacitated
-              immuneWith: charmed
-              duration:
-                concentration: true
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: true
-              endsOnSpell: true
+            # shortcut: ends-with-condition: incapacitated lasts only while charmed, no field ties one condition's end to another's
           onSuccess: []
   legendaryResistance:
     perDay: 4
@@ -15346,15 +15318,7 @@
               repeatSave: false
               endsOnDamage: true
               shake: true
-            - kind: applyCondition
-              condition: incapacitated
-              immuneWith: charmed
-              duration:
-                concentration: true
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: true
-              shake: true
+            # shortcut: ends-with-condition: incapacitated lasts only while charmed, no field ties one condition's end to another's
             - kind: modifier
               modifier:
                 kind: actionLimit
@@ -23897,22 +23861,8 @@
               casterIncapacitated: true
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: blinded
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              casterIncapacitated: true
-              repeatSave: false
-              endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              casterIncapacitated: true
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: blinded lasts only while grappled, no field ties one condition's end to another's
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
             - kind: modifier
               modifier:
                 kind: lingeringDamage
@@ -26965,13 +26915,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
     - name: Claw
       activation:
@@ -28856,14 +28800,7 @@
               repeatSave: false
               endsOnDamage: false
               maxSize: large
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
-              maxSize: large
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onSuccess: []
   text: |-
     Large Elemental, Neutral
@@ -32282,14 +32219,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              maxSize: medium
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
   text: |-
     Large Beast, Unaligned
@@ -33315,14 +33245,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              maxSize: large
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
     - name: Tail
       activation:
@@ -33867,14 +33790,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              maxSize: medium
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
     # shortcut: Ink Cloud left out (weaker): it works only after damage taken underwater, and no fight plays as
     # underwater (no encounter sets it, #216), so a fog reaction would fire on land (stronger); no field gates it on water.
@@ -37074,14 +36990,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-            - kind: applyCondition
-              condition: restrained
-              immuneWith: grappled
-              maxSize: large
-              duration:
-                minutes: 1
-              repeatSave: false
-              endsOnDamage: false
+            # shortcut: ends-with-condition: restrained lasts only while grappled, no field ties one condition's end to another's
           onMiss: []
     - name: Tail
       activation:
