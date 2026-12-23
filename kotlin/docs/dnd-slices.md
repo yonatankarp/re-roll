@@ -12410,7 +12410,7 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
   `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
   `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
-  question as `asked-48`), additions only; the first golden is byte-identical.
+  question as `asked-49` after #359's reroll), additions only; the first golden is byte-identical.
 - **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
   `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
   `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
@@ -12420,7 +12420,8 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   `rerolled` the state, rulebook and dice (`rerolled(frame, state, rulebook, dice)`), D31a adds `reacted` and `letPass`
   and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
   the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
-  #359's `again != null` kept, and the golden is recorded again (additions only; `asked-48` may move).
+  #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-49`).
 - **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
   a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
   (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
