@@ -74,6 +74,8 @@ private val ActiveEffect.What.stored: Stored.Record
         is ActiveEffect.What.Changes -> tagged("changes", "modifier" to modifier.stored)
         is ActiveEffect.What.Took -> tagged("took", "tactic" to tactic.name.stored)
         is ActiveEffect.What.Hidden -> tagged("hidden", "stealth" to stealth.value.stored)
+        ActiveEffect.What.HoldingBreath -> tagged("holdingBreath")
+        ActiveEffect.What.Suffocated -> tagged("suffocated")
     }
 
 private val WHAT: Map<String, (Fields) -> ActiveEffect.What> = mapOf(
@@ -81,6 +83,8 @@ private val WHAT: Map<String, (Fields) -> ActiveEffect.What> = mapOf(
     "changes" to { fields -> ActiveEffect.What.Changes(fields.record("modifier") { it.oneOf(MODIFIERS) }) },
     "took" to { fields -> ActiveEffect.What.Took(fields.value("tactic") { named(Tactic.entries, it) }) },
     "hidden" to { fields -> ActiveEffect.What.Hidden(fields.dc("stealth")) },
+    "holdingBreath" to { _ -> ActiveEffect.What.HoldingBreath },
+    "suffocated" to { _ -> ActiveEffect.What.Suffocated },
 )
 
 private val Modifier.stored: Stored.Record

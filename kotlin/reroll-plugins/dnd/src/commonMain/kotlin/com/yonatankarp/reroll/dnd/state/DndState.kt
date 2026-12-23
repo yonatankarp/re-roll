@@ -121,6 +121,7 @@ class DndState(
                     dropped = emptyList(),
                     picture = event.picture,
                     plan = event.plan,
+                    underwater = event.underwater,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")

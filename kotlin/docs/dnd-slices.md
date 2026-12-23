@@ -12057,6 +12057,55 @@ Speed and Speed (a creature with several speeds may switch mid-move, subtracting
   `stepToward`'s estimate not swimming) got `WaterLeapsTest` and `ClimbingSwimmerTest`, and the second run killed all
   of them: 34 of 34.
 
+## #363 W2: a fight wholly underwater
+
+The design is the #363 comment of 2026-12-23 (section 5, W2), with the owner's decisions: W2 ships whole, the guard
+covers only `waterSusceptible`, D6 is a shortcut, and breath gets no view field of its own. Rules text:
+`01-playing-the-game.txt` Underwater Combat (a melee attack roll with a weapon has Disadvantage for a creature with no
+Swim Speed unless the weapon deals Piercing damage; a ranged attack roll with a weapon misses past its normal range and
+has Disadvantage within it; anything underwater has Resistance to Fire damage) and `08-rules-glossary.txt` Suffocation
+(breath held 1 plus the Constitution modifier minutes, at least 30 seconds; then a level of Exhaustion at the end of each
+turn, lost once the creature can breathe).
+
+- **Encounter.** `underwater: true` (written only as true, like `sunlight`) makes `DndEncounter.underwater`. Its fight
+  is fought on `Terrain.underwater()`, every square deep water, so every square costs swimming movement (W1), and
+  `Combat.underwater` and `CombatStarted.underwater` keep it.
+- **Attacks.** `EdgeRule.Underwater` gives Disadvantage through `hamperedUnderwater`; `reachOf` cuts a ranged weapon
+  attack's reach to its normal range, read by the attack's reach, the options aimed at foes, `Approach` and
+  `stepToward`. `attacksWithAWeapon`: wielded and thrown weapons count; a stat block's printed attack counts unless it is
+  a spell's (shortcut, weaker); an Unarmed Strike and a cast spell do not.
+- **Fire.** `damageResponseOf` adds Fire Resistance underwater to how a creature takes damage (`Hit`'s `dealt`) and to
+  the estimates that read fight state (`Threat`, `ChooseOrbType`, `SpellWorth`). The estimates with no state
+  (`castDamage`, `likelySaveDamage`) still leave it out, which changes only how well a foe picks.
+- **Breath.** `breathesUnderwater`: a character's `Passive.WaterBreathing` (`waterBreathing` modifier, Gift of the
+  Depths) or a stat block's `breathes` naming water. Everyone else holds its breath from the moment it is in the water
+  (`breathRounds`: the stat block's `holdBreath.minutes`, or 1 plus its Constitution modifier minutes, at least 5
+  rounds; 10 rounds a minute), as an `ActiveEffect.What.HoldingBreath` running out at its turn in that round: the party
+  as the fight starts (`EffectAdded`), the monsters fielded and arriving with it on them.
+- **Suffocation.** At the end of its turn, a living creature underwater that breathes only air and holds no breath gets
+  an `ActiveEffect.What.Suffocated` mark and a level of Exhaustion (`exhaustionEvents`, so the sixth kills it), then a
+  look at the fight, then its turn-end damage; a stat block immune to Exhaustion never suffocates. As the fight ends,
+  each living party member loses the levels its marks count, no more than it has (`breathingAgain`). D6, shortcut: no
+  air pockets mid-fight, so levels come off only as the fight ends (weaker).
+- **Guard.** A stat block with `waterSusceptible: true` (the fire elemental) is not fielded underwater (shortcut: its
+  harm is not played, so fielding it would play stronger).
+- **Data (srd52).** `breathes: [air, water]` on the 31 Amphibious stat blocks, `breathes: [water]` on the 8 that breathe
+  only water, `holdBreath: {minutes}` on the 7 that print it, and `waterSusceptible: true` on the fire elemental. The
+  TypeScript check-pack, which is not CI's, reports these new keys as unrecognized, as it does the other Kotlin-only
+  keys.
+- **Save (owner-approved).** `"underwater": true` on a fight and on `combatStarted`, written only when true, and the
+  effect tags `holdingBreath` and `suffocated`. The first golden save is unchanged; the golden every-kind save gains the
+  two effects on the cleric, after the effects added since.
+- **View.** No new field (owner): the marks read "holding its breath" and "suffocating" in a fighter's details. A breath
+  running out is told by the line every unnamed effect's end gets.
+- **Not taken.** Spells that grant water breathing (Water Breathing, Alter Self) stay told (weaker). A creature that
+  breathes only water out of the water is not played. Breath is not tracked out of a fight.
+- **Tests.** `UnderwaterEdgesTest` (8), `UnderwaterReachTest` (6), `UnderwaterFireTest` (3), `BreathTest` (6),
+  `UnderwaterStartTest` (8), `SuffocationTest` (9), `BreathingAgainTest` (4), `MonsterBreathReadTest` (7), and rows in
+  `EncountersTest`, `FeaturePassivesTest`, `PlayedKindsTest`, `UnderwaterSavedTest`, the golden saves and `FightsTest`.
+- **Seeds.** No shipped adventure writes `underwater`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** see below.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

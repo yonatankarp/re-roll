@@ -247,6 +247,32 @@ class FightsTest {
     }
 
     @Test
+    fun `a goblin holding its breath is told so but under no condition`() {
+        // Given
+        val goblin = aGoblin(effects = listOf(anEffect("breath", ActiveEffect.What.HoldingBreath)))
+        val expected = Pair(emptyList<Combat.Condition>(), listOf("Unhurt", "holding its breath"))
+
+        // When
+        val actual = theGoblinIn(aGoblinFirst(goblin)).let { Pair(it.conditions, it.details) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin that has suffocated is told so but under no condition`() {
+        // Given
+        val goblin = aGoblin(effects = listOf(anEffect("suffocation", ActiveEffect.What.Suffocated)))
+        val expected = Pair(emptyList<Combat.Condition>(), listOf("Unhurt", "suffocating"))
+
+        // When
+        val actual = theGoblinIn(aGoblinFirst(goblin)).let { Pair(it.conditions, it.details) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin dodging is told so but under no condition`() {
         // Given
         val goblin = aGoblin(effects = listOf(anEffect("tactic:dodge", ActiveEffect.What.Took(Tactic.Dodge))))

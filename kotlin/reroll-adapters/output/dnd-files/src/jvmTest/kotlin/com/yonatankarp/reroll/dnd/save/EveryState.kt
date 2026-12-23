@@ -115,7 +115,8 @@ val A_DISEASE = Disease(
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
- * player's hit left on the cleric, until the end of the player's next turn.
+ * player's hit left on the cleric, until the end of the player's next turn, then the breath the cleric holds underwater,
+ * running out in round 31, and a level of Exhaustion it gained suffocating.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -172,7 +173,10 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("mastery:vex"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Vexed),
     ActiveEffect.Lasts.UntilCastersNextTurnEnds,
-)
+) + ActiveEffect(
+    ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 31),
+) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded)
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
 val EXTREME_COLD = requireNotNull(ContentId.parse("test:environmental-effect/extreme-cold"))

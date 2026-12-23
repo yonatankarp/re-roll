@@ -95,6 +95,12 @@ class Terrain(
     /** This ground, under the sky in daylight ([sunlit]) or not. */
     fun withSunlight(sunlit: Boolean): Terrain = copy(sunlit = sunlit)
 
+    /** This ground wholly underwater: every square deep water, swum through, and none shallow. */
+    fun underwater(): Terrain = copy(
+        shallow = emptySet(),
+        deep = (0 until grid.width).flatMap { x -> (0 until grid.height).map { y -> Square(x, y) } }.toSet(),
+    )
+
     /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
     class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
         val path: List<Square> = path.toList()
@@ -287,6 +293,8 @@ class Terrain(
         walls: Walls = this.walls,
         difficult: Set<Square> = this.difficult,
         sunlit: Boolean = this.sunlit,
+        shallow: Set<Square> = this.shallow,
+        deep: Set<Square> = this.deep,
     ) = Terrain(
         grid = grid,
         walls = walls,

@@ -27,7 +27,7 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
     val reach = toward?.reach ?: actor.knownActions(rulebook).filter { actor.hasUseOf(it.id, rulebook) }
-        .maxOfOrNull { it.attack.range.feet } ?: return null
+        .maxOfOrNull { reachOf(actor, it, rulebook) } ?: return null
     val meant = toward?.let { listOf(it.foe) } ?: knownFoes(actor.side, rulebook)
     val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     // With no foe in sight, a party member goes looking for one.

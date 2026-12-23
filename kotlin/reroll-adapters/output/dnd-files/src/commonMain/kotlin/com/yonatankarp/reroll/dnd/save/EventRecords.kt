@@ -115,6 +115,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "partyShare" to event.partyShare?.stored,
                 "picture" to event.picture?.stored,
                 "plan" to event.plan.stored,
+                "underwater" to true.stored.takeIf { event.underwater },
             ).fields,
         )
         is DndEvent.MonstersArrived -> Kinded(
@@ -273,6 +274,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
                 fields.recordOrNull("plan") { it.plan(actors::monster) } ?: FightPlan.NONE,
+                fields.truthOrNull("underwater") ?: false,
             )
         },
         "monstersArrived" to { fields ->

@@ -69,7 +69,8 @@ internal fun standOff(state: DndState, rulebook: Rulebook): List<Occurrence<DndE
 /** The fight in [state] ending as the party runs from it. */
 internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)
 
-// The fight ends, and each who stays with more Hit Points than its maximum once what raised it is gone falls to it.
+// The fight ends, each who stays with more Hit Points than its maximum once what raised it is gone falls to it, and each
+// who suffocated breathes again.
 private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> {
     val combat = checkNotNull(combat) { "A fight's end outside a fight" }
     val lowered = apply(DndEvent.CombatEnded).actors.values.mapNotNull { actor ->
@@ -78,5 +79,5 @@ private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List
     return listOf(
         Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
         Occurrence.Own(DndEvent.CombatEnded),
-    ) + lowered
+    ) + lowered + breathingAgain().map { Occurrence.Own(it) }
 }

@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
@@ -123,6 +125,12 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
     } ?: statBlock(rulebook).damageResponse
     val affected = own.resisting(effects.mapNotNull { it.modifier?.summary?.resists }.toSet())
     return if (has(Condition.Petrified)) affected.resistingAll() else affected
+}
+
+/** How [actor] takes damage in [this] state: as it always does, and with Resistance to Fire in a fight underwater. */
+internal fun DndState.damageResponseOf(actor: Actor, rulebook: Rulebook): DamageResponse {
+    val own = actor.damageResponse(rulebook)
+    return if (combat?.underwater == true) own.resisting(setOf(DamageType.Fire)) else own
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */

@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 /**
  * A modifier a feature has all the time, by its `kind`, as the passives the rules play: Resistance to a damage type,
  * Advantage on checks with some skills (one passive for each), a Climb Speed, a base Armor Class without armour (as
- * Unarmored Defense's), and a bonus to Armor Class in armour, to
+ * Unarmored Defense's), breathing underwater, and a bonus to Armor Class in armour, to
  * Initiative by the Proficiency Bonus, to Speed, to the Hit Point maximum by the character level, or to checks with a
  * skill, and Darkvision. A modifier with any piece the rules do not play is left out whole, and each piece told.
  */
@@ -20,6 +20,7 @@ internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
         "resistance" to { required("damage", Values.oneOf(Words.damageTypes))?.let { listOf(Passive.Resistance(it)) } },
         "advantage" to { advantage() },
         "movementMode" to { movementMode() },
+        "waterBreathing" to { listOf(Passive.WaterBreathing) },
         "sense" to { sense() },
         "acFormula" to { unarmoredDefense() },
     ),

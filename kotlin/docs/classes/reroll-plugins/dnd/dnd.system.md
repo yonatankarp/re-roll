@@ -616,6 +616,7 @@ classDiagram
         FavouredSpell
         Crowded
         LongRange
+        Underwater
         ProneAway
         TooHeavy
         GrappledElsewhere
@@ -703,6 +704,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TooHeavy` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Underwater` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -1643,6 +1647,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
+    `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;

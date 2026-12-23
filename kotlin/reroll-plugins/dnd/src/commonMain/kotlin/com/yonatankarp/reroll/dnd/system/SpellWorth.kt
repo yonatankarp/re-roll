@@ -39,7 +39,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
         is Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd -> {
             val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(level) { "${action.id} is cast with a slot" })))
             val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
-            hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
+            hurtWorth(target, LINGERING * state.damageResponseOf(target, rulebook).takenOnAverage(average, later.type))
         }
         Spell.Resolution.Attack.OnHit.NoHealing, Spell.Resolution.Attack.OnHit.NoOpportunityAttacks -> 0.0
         is Spell.Resolution.Attack.OnHit.Afflicts -> if (target.has(onHit.condition) || target.immuneTo(onHit.condition, rulebook)) {
@@ -313,7 +313,7 @@ private fun Judge.worthOn(
                 0.0
             } else {
                 val hindered = if (gift.hinders.isEmpty()) 0.0 else HINDERED * threat(target)
-                hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
+                hurtWorth(target, state.damageResponseOf(target, rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
             }
             is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
         }
@@ -323,7 +323,7 @@ private fun Judge.worthOn(
 /** A dart of [darts]' damage on average as [target] takes it. */
 private fun Judge.dartDamage(actor: Actor, target: Actor, darts: Spell.Resolution.Automatic.Darts): Double {
     val damage = darts.damage
-    return target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
+    return state.damageResponseOf(target, rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
 }
 
 /** How much [condition] hampers a creature, as a share of its round. */

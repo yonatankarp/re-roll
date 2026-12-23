@@ -372,7 +372,9 @@ class Actor(
         get() = effects.firstNotNullOfOrNull { effect ->
             when (val what = effect.what) {
                 is ActiveEffect.What.Hidden -> what.stealth
-                is ActiveEffect.What.Has, is ActiveEffect.What.Changes, is ActiveEffect.What.Took -> null
+                is ActiveEffect.What.Has, is ActiveEffect.What.Changes, is ActiveEffect.What.Took,
+                ActiveEffect.What.HoldingBreath, ActiveEffect.What.Suffocated,
+                -> null
             }
         }
 
@@ -383,7 +385,9 @@ class Actor(
         get() = effects.mapNotNull { effect ->
             when (val what = effect.what) {
                 is ActiveEffect.What.Has -> what.condition
-                is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
+                is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden,
+                ActiveEffect.What.HoldingBreath, ActiveEffect.What.Suffocated,
+                -> null
             }
         }
 

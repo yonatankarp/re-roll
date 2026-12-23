@@ -17,7 +17,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * ([calmRounds]), the feet each creature has moved this turn of its own, the share of damage the party takes in
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
- * party what it has not seen (null: nothing is hidden), and what the encounter said of how it goes on ([plan]).
+ * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), and whether
+ * it is fought wholly [underwater].
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -34,6 +35,7 @@ class Combat(
     dropped: List<Dropped>,
     val picture: Picture? = null,
     val plan: FightPlan = FightPlan.NONE,
+    val underwater: Boolean = false,
 ) {
     val order: List<ActorId> = order.toList()
 
@@ -154,6 +156,7 @@ class Combat(
         dropped = dropped,
         picture = picture,
         plan = plan,
+        underwater = underwater,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -161,15 +164,16 @@ class Combat(
         other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
-        other.dropped == dropped && other.picture == picture && other.plan == plan
+        other.dropped == dropped && other.picture == picture && other.plan == plan && other.underwater == underwater
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan,
+        partyShare, dropped, picture, plan, underwater,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan)"
+            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
+            "underwater=$underwater)"
 }

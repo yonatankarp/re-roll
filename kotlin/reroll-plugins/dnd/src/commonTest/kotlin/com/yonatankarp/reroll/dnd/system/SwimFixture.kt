@@ -29,9 +29,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Fights in and by deep water: a strip of squares one deep, drawn as a row of codes, W deep water, ~ difficult terrain
-// and . the shore; the
-// SRD's hunter shark made up with its 5-foot walk and 40-foot Swim Speed and its Bite; and a human made up with a Swim
-// Speed equal to its Speed.
+// and . the shore; the SRD's hunter shark made up with its 5-foot walk and 40-foot Swim Speed and its Bite; and a human
+// made up with a Swim Speed equal to its Speed.
 
 /** The id of the hunter shark made up for these tests. */
 val HUNTER_SHARK: ContentId = requireNotNull(ContentId.parse("test:monster/hunter-shark"))

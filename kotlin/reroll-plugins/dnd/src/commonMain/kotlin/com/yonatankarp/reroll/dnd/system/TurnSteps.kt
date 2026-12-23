@@ -58,15 +58,19 @@ internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
 }
 
 /**
- * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then what the
- * effects on it deal it, one source at a time with a look at the fight after each, then the rest of the turn's end.
+ * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then, underwater,
+ * its suffocating once it is out of breath, with a look at the fight after it, then what the effects on it deal it,
+ * one source at a time with a look at the fight after each, then the rest of the turn's end.
  */
 internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     state.givingUpAsTheTurnEnds(combat, rulebook)?.let { return it }
-    val ticks = state.actors.getValue(combat.current).turnEndDamage()
-    if (ticks.isEmpty()) return finishTurn(state, rulebook, dice)
-    return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
+    val ending = state.actors.getValue(combat.current)
+    val suffocated = state.suffocating(ending, rulebook)
+    val looked = if (suffocated.isEmpty()) emptyList() else listOf(Next.Run(DndFrame.CheckCombatEnd))
+    val ticks = ending.turnEndDamage()
+    if (suffocated.isEmpty() && ticks.isEmpty()) return finishTurn(state, rulebook, dice)
+    return SystemResult(suffocated, looked + ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
 }
 
 /** What one source of [frame]'s damage deals as the turn ends, then a look at the fight when it dealt any. */

@@ -182,7 +182,7 @@ internal fun DndState.likelyDamage(
     val times = if (certain) CRITICAL else 1
     val weight = if (certain) 1.0 else CRITICAL_WEIGHT
     val numbers = attacker.numbers(rulebook)
-    val response = target.damageResponse(rulebook)
+    val response = damageResponseOf(target, rulebook)
     val savage = SavageDamage.strikes(attacker, action.id)
     // Damage whose type its dealer picks (a spell attack's or a stat block's) is of the one the target takes the most from, as the hit does.
     val dealt = attacker.typedAgainst(action.id, target, attack.damage, rulebook).foldIndexed(0.0) { index, total, damage ->

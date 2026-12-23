@@ -298,6 +298,10 @@ classDiagram
         +summary: PassiveSummary
         +withShield: Boolean
     }
+    class `Passive.WaterBreathing` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `PassiveSummary` {
         <<data>>
         +NOTHING: PassiveSummary$
@@ -369,6 +373,7 @@ classDiagram
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
+    `Passive` <|.. `Passive.WaterBreathing`
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes
@@ -419,5 +424,6 @@ classDiagram
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
+    `Passive.WaterBreathing` --> `PassiveSummary` : summary
     `Passive` --> `PassiveSummary` : summary
 ```

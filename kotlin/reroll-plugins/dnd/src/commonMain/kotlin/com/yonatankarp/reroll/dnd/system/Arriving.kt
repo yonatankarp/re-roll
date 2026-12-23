@@ -7,7 +7,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The monsters the fight keeps for the round that has just begun, after [round], coming into it fresh, each on its kept
- * square, or the open square nearest it when someone stands there, and last in the order; then the fight's share of
+ * square, or the open square nearest it when someone stands there, and last in the order, underwater holding its
+ * breath from this round where it breathes only air; then the fight's share of
  * damage weighed again on the foes the party sees, kept only if lower. None while the round goes on.
  */
 internal fun DndState.arrivingAsTheRoundBegins(round: Int, rulebook: Rulebook): List<DndEvent> {
@@ -27,7 +28,8 @@ internal fun DndState.arrivingAsTheRoundBegins(round: Int, rulebook: Rulebook): 
     }
     val monsters = due.map { arrival ->
         val statBlock = checkNotNull(rulebook.monster(arrival.monster)) { "No stat block for ${arrival.monster}" }
-        freshMonster(arrival.actor, arrival.monster, statBlock)
+        val fresh = freshMonster(arrival.actor, arrival.monster, statBlock)
+        if (combat.underwater) fresh.underwaterFrom(combat.round, rulebook) else fresh
     }
     val arrived = DndEvent.MonstersArrived(monsters, at)
     return listOfNotNull(arrived, reweighed(apply(arrived), rulebook))

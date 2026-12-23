@@ -61,7 +61,9 @@ internal class Fights(
 private val ActiveEffect.condition: Condition?
     get() = when (val what = what) {
         is ActiveEffect.What.Has -> what.condition
-        is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
+        is ActiveEffect.What.Changes, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden, ActiveEffect.What.HoldingBreath,
+        ActiveEffect.What.Suffocated,
+        -> null
     }
 
 /** A condition's two letters on a token, told apart from every other's: Incapacitated "In", Invisible "Iv". */

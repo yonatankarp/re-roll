@@ -91,6 +91,12 @@ classDiagram
         <<data>>
         +stealth: Dc
     }
+    class `ActiveEffect.What.HoldingBreath` {
+        <<data object>>
+    }
+    class `ActiveEffect.What.Suffocated` {
+        <<data object>>
+    }
     class `ActiveEffect.What.Took` {
         <<data>>
         +tactic: Tactic
@@ -237,6 +243,7 @@ classDiagram
         ~sharing(share: PartyShare?) Combat
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
+        +underwater: Boolean
         ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
@@ -286,6 +293,7 @@ classDiagram
         +placement: Placement
         +plan: FightPlan
         +terrain: Terrain
+        +underwater: Boolean
     }
     class `DndEvent.ConcentrationEnded` {
         <<data>>
@@ -790,6 +798,8 @@ classDiagram
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.HoldingBreath`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Suffocated`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`

@@ -18,13 +18,15 @@ internal val Tactic.reads: String
     }
 
 /**
- * The word an effect marks its creature with: a tactic taken, having hidden, being slowed, or a condition; null for
- * any other change, which is told by where it came from.
+ * The word an effect marks its creature with: a tactic taken, having hidden, holding its breath or suffocating, being
+ * slowed, or a condition; null for any other change, which is told by where it came from.
  */
 internal val ActiveEffect.mark: String?
     get() = when (val what = what) {
         is ActiveEffect.What.Took -> what.tactic.reads
         is ActiveEffect.What.Hidden -> HIDDEN
+        ActiveEffect.What.HoldingBreath -> "holding its breath"
+        ActiveEffect.What.Suffocated -> "suffocating"
         is ActiveEffect.What.Has -> what.condition.reads
         is ActiveEffect.What.Changes -> when (what.modifier) {
             Modifier.Slowed -> "slowed"

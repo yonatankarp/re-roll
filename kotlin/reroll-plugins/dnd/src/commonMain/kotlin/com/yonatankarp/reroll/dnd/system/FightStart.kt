@@ -21,13 +21,14 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn), each fresh at its stat block's Hit Points under
- * `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
+ * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn, and underwater, all
+ * but those water harms), each fresh at its stat block's Hit Points under `<encounter>:<monster>-<n>`, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
  * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
  * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
- * wins it early.
+ * wins it early. Underwater, every square is deep water, and each creature that breathes only air holds its breath
+ * from the start.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -43,8 +44,12 @@ internal fun startFight(
         // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
         // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
         if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
+        // shortcut: a stat block that water harms is not fielded underwater, as without the harm it would play stronger
+        // than printed; field it when the harm plays.
+        if (encounter.underwater && monster.waterSusceptible) return@flatMap emptyList()
         (1..line.count).map { number ->
-            Fielded(line, freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster), monster)
+            val fresh = freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster)
+            Fielded(line, if (encounter.underwater) fresh.underwaterFrom(1, rulebook) else fresh, monster)
         }
     }
     val monsters = fielded.filter { it.line.arrives == null }
@@ -55,11 +60,12 @@ internal fun startFight(
     val arriving = fielded.filter { it.line.arrives != null }.map { it.actor.id }.toSet()
     val placement = Placement(setOut.grid, setOut.positions - arriving)
     // The map's walls with the corners opened that keep the party from being shut in where it starts.
-    val terrain = encounter.battlemap?.terrain?.opening(
+    val ground = encounter.battlemap?.terrain?.opening(
         partyIds.mapNotNull { placement.positions[it] },
         monsters.mapNotNull { placement.positions[it.actor.id] },
     )?.withSunlight(encounter.sunlight)
         ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
+    val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
         party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
@@ -70,11 +76,13 @@ internal fun startFight(
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture, planOf(fielded, setOut),
+        encounter.battlemap?.picture, planOf(fielded, setOut), encounter.underwater,
     )
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
-    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share)))
+    val breath = party.takeIf { encounter.underwater }.orEmpty()
+        .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share))) + breath
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.

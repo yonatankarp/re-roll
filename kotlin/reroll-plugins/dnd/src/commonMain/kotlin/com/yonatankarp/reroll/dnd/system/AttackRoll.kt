@@ -53,7 +53,7 @@ internal fun DndState.attackRoll(
     if (opportunity && movedSinceItProvoked(target, provokedFrom)) return null
     val ownAttack = !opportunity && combat.current == attacker
     val checksReach = ownAttack && !leapt
-    val aimed = actors.getValue(target).takeUnless { it.isDown || (checksReach && !attacking.reaches(known, it, this)) }
+    val aimed = actors.getValue(target).takeUnless { it.isDown || (checksReach && !attacking.reaches(known, it, this, rulebook)) }
         ?: attacking.takeIf { ownAttack }?.foesInReach(known, this, rulebook)?.firstOrNull()
         ?: return null
     if (attacking.spares(action, aimed, rulebook)) return null

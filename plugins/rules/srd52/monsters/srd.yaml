@@ -8,6 +8,7 @@
   speeds:
     walk: 10
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 21
     dex: 9
@@ -1947,6 +1948,7 @@
     walk: 30
     fly: 60
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 15
     dex: 14
@@ -2041,6 +2043,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 19
     dex: 14
@@ -2135,6 +2138,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 23
     dex: 14
@@ -2408,6 +2412,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 27
     dex: 14
@@ -4267,6 +4272,7 @@
     walk: 30
     fly: 60
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 17
     dex: 10
@@ -4388,6 +4394,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 21
     dex: 10
@@ -4509,6 +4516,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 25
     dex: 10
@@ -4738,6 +4746,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 29
     dex: 10
@@ -5735,6 +5744,7 @@
   speeds:
     walk: 30
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 19
     dex: 10
@@ -8285,6 +8295,7 @@
   speeds:
     walk: 20
     swim: 50
+  breathes: [air, water]
   abilities:
     str: 25
     dex: 10
@@ -9791,6 +9802,7 @@
   ac: 13
   hp: 93
   speed: 50
+  waterSusceptible: true
   abilities:
     str: 10
     dex: 17
@@ -11548,6 +11560,7 @@
     walk: 30
     fly: 60
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 19
     dex: 14
@@ -11693,6 +11706,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 23
     dex: 14
@@ -11838,6 +11852,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 27
     dex: 14
@@ -12121,6 +12136,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 30
     dex: 14
@@ -12613,6 +12629,7 @@
     walk: 30
     fly: 60
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 15
     dex: 12
@@ -12709,6 +12726,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 19
     dex: 12
@@ -12805,6 +12823,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 23
     dex: 12
@@ -13000,6 +13019,7 @@
     walk: 40
     fly: 80
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 27
     dex: 12
@@ -13231,6 +13251,7 @@
   speeds:
     walk: 30
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 18
     dex: 12
@@ -14835,6 +14856,7 @@
   speeds:
     walk: 40
     swim: 40
+  holdBreath: { minutes: 60 }
   abilities:
     str: 20
     dex: 12
@@ -15909,6 +15931,7 @@
   speeds:
     walk: 30
     swim: 120
+  breathes: [air, water]
   abilities:
     str: 30
     dex: 11
@@ -18235,6 +18258,7 @@
   speeds:
     walk: 10
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 10
     dex: 13
@@ -18317,6 +18341,7 @@
   speeds:
     walk: 10
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 18
     dex: 15
@@ -23626,6 +23651,7 @@
   speeds:
     walk: 30
     swim: 40
+  breathes: [air, water]
   abilities:
     str: 16
     dex: 13
@@ -26581,6 +26607,7 @@
     walk: 50
     fly: 25
     swim: 50
+  breathes: [air, water]
   abilities:
     str: 29
     dex: 14
@@ -31548,6 +31575,7 @@
   speeds:
     walk: 20
     swim: 80
+  breathes: [air, water]
   abilities:
     str: 18
     dex: 16
@@ -32228,6 +32256,7 @@
   speeds:
     walk: 20
     swim: 20
+  breathes: [air, water]
   abilities:
     str: 6
     dex: 11
@@ -32283,6 +32312,7 @@
   speeds:
     walk: 20
     swim: 30
+  holdBreath: { minutes: 60 }
   abilities:
     str: 15
     dex: 10
@@ -32770,6 +32800,7 @@
   speeds:
     walk: 20
     swim: 20
+  breathes: [air, water]
   abilities:
     str: 1
     dex: 13
@@ -33254,6 +33285,7 @@
   speeds:
     walk: 30
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 13
     dex: 13
@@ -33320,6 +33352,7 @@
   speeds:
     walk: 30
     swim: 50
+  holdBreath: { minutes: 60 }
   abilities:
     str: 21
     dex: 9
@@ -33628,6 +33661,7 @@
   speeds:
     walk: 30
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 12
     dex: 13
@@ -33882,6 +33916,8 @@
   speeds:
     walk: 10
     swim: 60
+  breathes: [water]
+  holdBreath: { minutes: 60 }
   abilities:
     str: 17
     dex: 13
@@ -34177,6 +34213,7 @@
   speeds:
     walk: 5
     swim: 40
+  breathes: [water]
   abilities:
     str: 15
     dex: 12
@@ -34247,6 +34284,7 @@
   speeds:
     walk: 5
     swim: 60
+  breathes: [water]
   abilities:
     str: 23
     dex: 11
@@ -34400,6 +34438,7 @@
   speeds:
     walk: 30
     swim: 30
+  breathes: [air, water]
   abilities:
     str: 15
     dex: 13
@@ -34888,6 +34927,7 @@
   speeds:
     walk: 30
     swim: 30
+  holdBreath: { minutes: 10 }
   abilities:
     str: 21
     dex: 7
@@ -34946,6 +34986,7 @@
   speeds:
     walk: 5
     swim: 40
+  breathes: [water]
   abilities:
     str: 18
     dex: 14
@@ -35106,6 +35147,7 @@
   speeds:
     walk: 5
     swim: 60
+  holdBreath: { minutes: 30 }
   abilities:
     str: 19
     dex: 14
@@ -35559,6 +35601,7 @@
   speeds:
     walk: 5
     swim: 40
+  breathes: [water]
   abilities:
     str: 2
     dex: 16
@@ -35615,6 +35658,7 @@
   speeds:
     walk: 20
     swim: 40
+  holdBreath: { minutes: 60 }
   abilities:
     str: 18
     dex: 15
@@ -35953,6 +35997,7 @@
   speeds:
     walk: 5
     swim: 30
+  breathes: [water]
   abilities:
     str: 14
     dex: 15
@@ -36235,6 +36280,7 @@
   speeds:
     walk: 5
     swim: 20
+  breathes: [water]
   abilities:
     str: 1
     dex: 12
@@ -36536,6 +36582,7 @@
   speeds:
     walk: 5
     swim: 40
+  breathes: [water]
   abilities:
     str: 13
     dex: 16
