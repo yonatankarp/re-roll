@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.CopyActionResult
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
@@ -48,8 +49,12 @@ private fun aShelf(): Path {
     val storage = Files.createTempDirectory("installed-dnd").toRealPath()
     Runtime.getRuntime().addShutdownHook(Thread { storage.deleteRecursively() })
     val repository = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
-    repository.resolve("plugins/rules/srd52")
-        .copyToRecursively(storage.resolve("plugins/rules/srd52").createParentDirectories(), followLinks = false, overwrite = false)
+    val srd = repository.resolve("plugins/rules/srd52")
+    // Its book library is no content, and copying its many files would slow the tests.
+    srd.copyToRecursively(storage.resolve("plugins/rules/srd52").createParentDirectories(), followLinks = false) { source, target ->
+        if (source == srd.resolve("library")) CopyActionResult.SKIP_SUBTREE
+        else source.copyToIgnoringExistingDirectory(target, followLinks = false)
+    }
     for ((name, text) in ADVENTURE) {
         val file = storage.resolve("plugins/adventures/a/$name")
         file.parent.createDirectories()
