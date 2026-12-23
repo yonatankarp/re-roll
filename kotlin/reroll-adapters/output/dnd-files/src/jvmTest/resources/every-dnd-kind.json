@@ -604,6 +604,19 @@
                                             "lingers": {
                                                 "is": "untilCured"
                                             }
+                                        },
+                                        {
+                                            "source": "mastery:vex",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "vexed"
+                                                }
+                                            },
+                                            "lasts": "UntilCastersNextTurnEnds",
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -975,6 +988,32 @@
                                         "x": 2,
                                         "y": 1
                                     }
+                                },
+                                "plan": {
+                                    "arrivals": [
+                                        {
+                                            "arrives": {
+                                                "is": "round",
+                                                "round": 3
+                                            },
+                                            "actor": "rearguard:chief-1",
+                                            "monster": "goblin-ambush:monster/chief",
+                                            "at": {
+                                                "x": 10,
+                                                "y": 7
+                                            }
+                                        },
+                                        {
+                                            "arrives": {
+                                                "is": "bloodied",
+                                                "monster": "srd52:monster/goblin-warrior"
+                                            },
+                                            "actor": "rearguard:goblin-warrior-2",
+                                            "monster": "srd52:monster/goblin-warrior"
+                                        }
+                                    ],
+                                    "breaks": [],
+                                    "endings": []
                                 },
                                 "objects": [
                                     {
@@ -2625,32 +2664,92 @@
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:shortRestStep"
+                        "kind": "dnd5.5e:shortRestStep",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:spendHitDie"
+                        "kind": "dnd5.5e:spendHitDie",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:gearWhileResting"
+                        "kind": "dnd5.5e:gearWhileResting",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
-                        "kind": "dnd5.5e:companionsSpend"
+                        "kind": "dnd5.5e:companionsSpend",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
                     "kind": "framePushed",
                     "frame": {
                         "kind": "dnd5.5e:finishRest",
-                        "rest": "Long"
+                        "rest": "Long",
+                        "start": [
+                            {
+                                "actor": "player",
+                                "hp": 7,
+                                "hitDiceSpent": 0
+                            },
+                            {
+                                "actor": "ally",
+                                "hp": 3,
+                                "hitDiceSpent": 1
+                            }
+                        ]
                     }
                 },
                 {
@@ -3281,6 +3380,21 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "kept": 14,
+                        "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -3360,7 +3474,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D8",
-                                "gear": true
+                                "gear": true,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -3381,7 +3507,19 @@
                             ],
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5906,7 +6044,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D6",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5928,7 +6078,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D8",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5950,7 +6112,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D10",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -5972,7 +6146,19 @@
                             "resume": {
                                 "kind": "dnd5.5e:shortRestChoice",
                                 "die": "D12",
-                                "gear": false
+                                "gear": false,
+                                "start": [
+                                    {
+                                        "actor": "player",
+                                        "hp": 7,
+                                        "hitDiceSpent": 0
+                                    },
+                                    {
+                                        "actor": "ally",
+                                        "hp": 3,
+                                        "hitDiceSpent": 1
+                                    }
+                                ]
                             }
                         }
                     }
@@ -6614,6 +6800,35 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "wielded",
+                                    "weapon": "srd52:item/dagger"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "kept": 14,
+                                "added": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-49",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:turnOf",
                                 "actor": "player",
                                 "choices": [
@@ -7076,7 +7291,9 @@
                     "maxHp": 10,
                     "spent": {
                         "channel-divinity": 1
-                    }
+                    },
+                    "healed": 6,
+                    "hitDiceSpent": 0
                 },
                 {
                     "kind": "dnd5.5e:restFinished",
@@ -7866,6 +8083,8 @@
                     "rest": "Long",
                     "maxHp": 10,
                     "spent": {},
+                    "healed": 0,
+                    "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
                 },
@@ -7897,6 +8116,169 @@
                             "tool": "srd52:item/gaming-set"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:combatStarted",
+                    "encounter": "rearguard",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "order": [
+                        "rearguard:goblin-warrior-1",
+                        "player",
+                        "ally"
+                    ],
+                    "placement": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "positions": [
+                            {
+                                "actor": "player",
+                                "square": {
+                                    "x": 2,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "ally",
+                                "square": {
+                                    "x": 3,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "square": {
+                                    "x": 9,
+                                    "y": 1
+                                }
+                            }
+                        ]
+                    },
+                    "terrain": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "walls": [
+                            {
+                                "x": 0,
+                                "y": 0
+                            },
+                            {
+                                "x": 1,
+                                "y": 0
+                            }
+                        ],
+                        "openCorners": [
+                            {
+                                "x": 3,
+                                "y": 3
+                            }
+                        ],
+                        "difficult": [
+                            {
+                                "x": 4,
+                                "y": 4
+                            }
+                        ],
+                        "half": [
+                            {
+                                "x": 5,
+                                "y": 5
+                            }
+                        ],
+                        "threeQuarters": [
+                            {
+                                "x": 6,
+                                "y": 6
+                            }
+                        ],
+                        "dim": [
+                            {
+                                "x": 7,
+                                "y": 7
+                            }
+                        ],
+                        "dark": [
+                            {
+                                "x": 8,
+                                "y": 8
+                            }
+                        ]
+                    },
+                    "options": {
+                        "canFlee": true,
+                        "standOffWins": true,
+                        "defeatContinues": false
+                    },
+                    "loot": {
+                        "gold": 1500,
+                        "items": [
+                            "srd52:item/shortbow"
+                        ]
+                    },
+                    "partyShare": "1.5",
+                    "picture": {
+                        "id": "maps/rearguard.png@70x70",
+                        "corner": {
+                            "x": 2,
+                            "y": 1
+                        }
+                    },
+                    "plan": {
+                        "arrivals": [
+                            {
+                                "arrives": {
+                                    "is": "round",
+                                    "round": 3
+                                },
+                                "actor": "rearguard:chief-1",
+                                "monster": "goblin-ambush:monster/chief",
+                                "at": {
+                                    "x": 10,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "arrives": {
+                                    "is": "bloodied",
+                                    "monster": "srd52:monster/goblin-warrior"
+                                },
+                                "actor": "rearguard:goblin-warrior-2",
+                                "monster": "srd52:monster/goblin-warrior"
+                            }
+                        ],
+                        "breaks": [],
+                        "endings": []
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",

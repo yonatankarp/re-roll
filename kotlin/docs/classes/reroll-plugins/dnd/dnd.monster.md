@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
@@ -30,7 +31,9 @@ classDiagram
         +attack: Attack
         +grapple: Monster.Action.Grapple?
         +name: String
+        +projectiles: Int
         +sparesItsGrappled: Boolean
+        +spell: Boolean
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
@@ -39,6 +42,7 @@ classDiagram
         <<data>>
         +escape: Dc
         +largest: Size?
+        +whileHeld: Set#lt;Condition#gt;
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
@@ -19,12 +20,12 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * otherwise.
  */
 internal enum class EdgeRule(val gives: Edge) {
-    /** Help, given by another than the attacker, or a spell opened the target to the next attack. */
+    /** Help, given by another than the attacker, a spell, or the attacker's own Vex opened the target to the next attack. */
     Opened(Edge.Advantage) {
         override fun exact(roll: Roll): Boolean = roll.target.openingsFor(roll.attacker.id).isNotEmpty()
     },
 
-    /** An effect gives the attacker's next attack Advantage, as Vex does. */
+    /** An effect gives the attacker's next attack Advantage, as Steady Aim does. */
     Emboldened(Edge.Advantage) {
         override fun exact(roll: Roll): Boolean = roll.attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack)
     },
@@ -112,6 +113,12 @@ internal enum class EdgeRule(val gives: Edge) {
     /** A condition on the attacker hampers its attacks. */
     Hampered(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.attacker.isHamperedInAttacks
+    },
+
+    /** The attacker is in the light that harms it, as sunlight does a creature with Sunlight Sensitivity. */
+    InHarmfulLight(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean =
+            roll.state.hamperedByLight(roll.attacker, LightSensitivity.Roll.Attacks, roll.rulebook)
     },
 
     /** The attacker is Frightened of something it can see. */

@@ -7,14 +7,15 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /**
  * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
- * fought on, if it has one (without one the two sides face each other in rows), and the [loot] the party finds if it
- * wins. Built only by [DndEncounter.of].
+ * fought on, if it has one (without one the two sides face each other in rows), the [loot] the party finds if it
+ * wins, and whether it is fought under the sky in daylight ([sunlight]). Built only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
     fielded: List<Fielded>,
     val battlemap: Battlemap?,
     val loot: Loot?,
+    val sunlight: Boolean,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
@@ -33,21 +34,20 @@ class DndEncounter private constructor(
     }
 
     /**
-     * So many of one [monster]: 1 or more, there from the start or [arrives] as that round, 2 or later, begins. Each
+     * So many of one [monster]: 1 or more, there from the start or kept out until it [arrives]. Each
      * [flees] or [surrenders] once its break is met, and the fight is won once [endsFight] of them, 1 to all of them,
      * have fallen.
      */
     data class Fielded(
         val monster: ContentId,
         val count: Int,
-        val arrives: Int? = null,
+        val arrives: Arrives? = null,
         val flees: Break? = null,
         val surrenders: Break? = null,
         val endsFight: Int? = null,
     ) {
         init {
             require(count >= 1) { "An encounter fields at least 1 of $monster, not $count" }
-            require(arrives == null || arrives >= 2) { "Monsters arrive in round 2 or later, not $arrives" }
             require(endsFight == null || endsFight in 1..count) { "A fight ends once 1 to $count of $monster fall, not $endsFight" }
         }
     }
@@ -68,6 +68,9 @@ class DndEncounter private constructor(
 
         /** A monster breaks once more creatures of [monster] fall than it fields, or any when it fields none. */
         data class FallsBeyondFielded(val monster: ContentId) : Finding
+
+        /** A line arrives once a creature of [monster] is Bloodied, and no other line fields it. */
+        data class WatchesUnfielded(val monster: ContentId) : Finding
     }
 
     sealed interface Result {
@@ -81,9 +84,16 @@ class DndEncounter private constructor(
         /**
          * The encounter, or what is wrong with it: no monster, then each name fielded on more than one line, once, in
          * the order first fielded, then a map with fewer monster starts than monsters, then each monster a break
-         * waits on more of a monster falling than it fields, each monster once, in the order written.
+         * waits on more of a monster falling than it fields, each monster once, in the order written, then each monster a
+         * line arrives on the Bloodying of that no other line fields, each once, in the order written.
          */
-        fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
+        fun of(
+            id: Encounter.Id,
+            fielded: List<Fielded>,
+            battlemap: Battlemap?,
+            loot: Loot?,
+            sunlight: Boolean = false,
+        ): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
             val findings = buildList {
@@ -95,9 +105,11 @@ class DndEncounter private constructor(
                 fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Falls>()
                     .flatMap { falls -> falls.monsters.filter { falls.count > (fieldedOf[it] ?: 0) } }.distinct()
                     .forEach { add(Finding.FallsBeyondFielded(it)) }
+                fielded.mapNotNull { line -> (line.arrives as? Arrives.Bloodied)?.monster?.takeIf { watched -> fielded.none { it !== line && it.monster == watched } } }
+                    .distinct().forEach { add(Finding.WatchesUnfielded(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap, loot))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight))
         }
     }
 }

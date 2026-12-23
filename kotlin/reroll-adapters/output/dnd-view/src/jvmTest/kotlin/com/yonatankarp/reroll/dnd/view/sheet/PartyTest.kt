@@ -105,7 +105,7 @@ class PartyTest {
             anEffect("tactic:dodge", ActiveEffect.What.Took(Tactic.Dodge)),
             anEffect("spell:srd52:spell/bless", ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)),
             anEffect("spell:srd52:spell/bless", ActiveEffect.What.Changes(Modifier.AdvantageOnItsNextAttack)),
-            anEffect("mastery:vex", ActiveEffect.What.Changes(Modifier.AdvantageOnItsNextAttack)),
+            anEffect("mastery:vex", ActiveEffect.What.Changes(Modifier.Vexed)),
         )
         val marked = HOLLIS_CHOSEN.withHollis(
             exhaustion = 2, effects = effects, concentratingOn = "spell:srd52:spell/bless",

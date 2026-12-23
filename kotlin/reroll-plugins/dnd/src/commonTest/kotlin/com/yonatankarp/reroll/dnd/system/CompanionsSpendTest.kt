@@ -21,7 +21,7 @@ private fun healed(id: String, vararg amounts: Int) = amounts.flatMap {
 /** The hurt fighter's Short Rest with [companions], the others spending on dice showing [faces]. */
 private fun spentBy(vararg companions: Actor, faces: List<Int>): List<Occurrence<DndEvent>> {
     val run: DndState = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 3).joinedBy(*companions)
-    return run.running(DndFrame.CompanionsSpend, ScriptedDice(faces)).events
+    return run.running(DndFrame.CompanionsSpend(run.restStart()), ScriptedDice(faces)).events
 }
 
 class CompanionsSpendTest {
@@ -129,10 +129,10 @@ class CompanionsSpendTest {
     fun `once the companions have spent theirs the short rest ends`() {
         // Given
         val run = aRunAs(SRD_FIGHTER)
-        val expected = listOf(DndFrame.FinishRest(Rest.Short))
+        val expected = listOf(DndFrame.FinishRest(Rest.Short, run.restStart()))
 
         // When
-        val actual = run.running(DndFrame.CompanionsSpend).framesRun()
+        val actual = run.running(DndFrame.CompanionsSpend(run.restStart())).framesRun()
 
         // Then
         assertEquals(expected, actual)
