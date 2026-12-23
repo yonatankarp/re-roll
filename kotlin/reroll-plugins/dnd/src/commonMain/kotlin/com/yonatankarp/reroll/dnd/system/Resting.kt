@@ -63,7 +63,8 @@ internal fun companionsSpent(state: DndState, rulebook: Rulebook, dice: Dice): S
 }
 
 /**
- * The [rest] ends for each living member of the party, with what it gives back, its features' uses among them and, after a
+ * The [rest] ends for each living member of the party, with what it gives back, but what a disease keeps of a Long
+ * Rest's, its features' uses among them and, after a
  * Short Rest, the slots its features recover, then
  * Heroic Inspiration for each member a feature gives it to as that rest ends, and the hours it took pass: a Short Rest's hour, a Long Rest's eight.
  */
@@ -76,12 +77,31 @@ internal fun restFinished(rest: Rest, state: DndState, rulebook: Rulebook): List
             Rest.Short -> member.slotsRecovered(recharged, rulebook)
             Rest.Long -> recharged
         }
-        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), spent))
+        val kept = if (rest == Rest.Long) member.keptOfLongRest(rulebook) else Kept(hp = false, exhaustion = false)
+        Occurrence.Own(DndEvent.Rested(member.id, rest, member.maxHp(rulebook), spent, kept.hp, kept.exhaustion))
     }
     val inspired = members
         .filter { member -> member.build?.passives.orEmpty().any { it == Passive.InspirationAfterRest(rest) } }
         .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }
     return rested + inspired + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours))
+}
+
+/**
+ * The [rest] ends as [restFinished] ends it, and after a Long Rest each member's diseases come a rest nearer to their
+ * symptoms or are fought, one member after another, each as the rest and the members before it left it, before the
+ * hours pass.
+ */
+internal fun restEnded(rest: Rest, state: DndState, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val finished = restFinished(rest, state, rulebook)
+    if (rest != Rest.Long) return finished
+    val ended = finished.dropLast(1)
+    var after = state.afterOwn(ended)
+    val fought = after.actors.keys.flatMap { id ->
+        val member = after.actors.getValue(id)
+        if (member.side != Actor.Side.Party || member.isDead) return@flatMap emptyList()
+        after.diseasesAfterLongRest(id, rulebook, dice).also { after = after.afterOwn(it) }
+    }
+    return ended + fought + finished.last()
 }
 
 /** This creature's Hit Dice spent one by one, from its next, until it is healed or has none left. */
@@ -100,12 +120,13 @@ private fun Actor.spentUntilHealed(build: CharacterBuild, rulebook: Rulebook, di
 
 /**
  * What the Hit Die of its level after [spent] heals this creature at [hp]: the die and its Constitution modifier, at
- * least 1, and no more than it has room for.
+ * least 1, halved, rounded down, while a disease halves it, and no more than it has room for.
  */
 private fun Actor.healedByHitDie(build: CharacterBuild, spent: Int, hp: Int, rulebook: Rulebook, dice: Dice): Int {
     val die = checkNotNull(build.hitDice.getOrNull(spent)) { "${id.value} has no Hit Die left" }
     val rolled = dice.roll(die.die.sides) + build.abilities[Ability.Constitution].modifier
-    return minOf(maxOf(1, rolled), maxHp(rulebook) - hp)
+    val healed = maxOf(1, rolled).let { if (halvesHitDice(rulebook)) it / 2 else it }
+    return minOf(healed, maxHp(rulebook) - hp)
 }
 
 private fun Actor.spentHitDie(healed: Int): List<Occurrence<DndEvent>> = listOf(
