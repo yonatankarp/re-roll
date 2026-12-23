@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.Role
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
 import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
-import com.yonatankarp.reroll.application.port.input.store.TokenKept
 import com.yonatankarp.reroll.ui.frame.movedByArrows
 import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Glyph
@@ -64,7 +63,10 @@ internal fun StoreRows(
     }
 }
 
-/** A store's row: the seal of its [number], its name, and what it offers or that it couldn't be read; deep oxblood where [chosen]. */
+/**
+ * A store's row: the seal of its [number], its name, and what it offers, then its token kept behind a lock, or that it
+ * couldn't be read; deep oxblood where [chosen].
+ */
 @Composable
 private fun StoreRow(store: ListedStore, number: Int, chosen: Boolean, onOpen: (StoreRepo) -> Unit, modifier: Modifier) {
     BookCard({ onOpen(store.repo) }, modifier.fillMaxWidth(), chosen = chosen) {
@@ -78,11 +80,13 @@ private fun StoreRow(store: ListedStore, number: Int, chosen: Boolean, onOpen: (
                 Text(store.repo.value, style = MaterialTheme.typography.titleMedium, color = if (chosen) Palette.foil else Color.Unspecified)
                 Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
                     val ink = if (chosen) Palette.accentInk else Palette.muted
-                    val unread = store.offer is StoreOffer.Unread
-                    if (unread || store.token != TokenKept.None) {
-                        Icon(if (unread) Glyph.Info.vector else Glyph.Lock.vector, null, Modifier.size(Sizes.keyGlyph), tint = ink)
+                    if (store.offer is StoreOffer.Unread) Icon(Glyph.Info.vector, null, Modifier.size(Sizes.keyGlyph), tint = ink)
+                    Text(store.offered(), style = MaterialTheme.typography.bodyMedium, color = ink)
+                    store.kept()?.let { kept ->
+                        Text("·", style = MaterialTheme.typography.bodyMedium, color = ink)
+                        Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.keyGlyph), tint = ink)
+                        Text(kept, style = MaterialTheme.typography.bodyMedium, color = ink)
                     }
-                    Text(store.summary(), style = MaterialTheme.typography.bodyMedium, color = ink)
                 }
             }
         }

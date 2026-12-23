@@ -10,10 +10,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
@@ -21,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.yonatankarp.reroll.ui.creation.WithoutSuggestions
+import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -45,6 +49,8 @@ internal fun StoreField(
     secret: Boolean = false,
     enabled: Boolean = true,
 ) = WithoutSuggestions {
+    // A digit is the field's to write: its key goes no further, to open a store.
+    val numbers = remember { NumberKeys() }
     OutlinedTextField(
         text,
         onText,
@@ -56,17 +62,18 @@ internal fun StoreField(
                 }
                 else -> false
             }
-        },
+        }.onKeyEvent { numbers.picked(it) != null },
         enabled = enabled,
         textStyle = MaterialTheme.typography.bodyLarge,
-        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        // The field's own colours tell a refusal: the styles' colours are left out so they do.
+        label = { Text(label, style = MaterialTheme.typography.labelMedium.copy(color = Color.Unspecified)) },
         placeholder = hint?.let { { Text(it, style = MaterialTheme.typography.bodyLarge) } },
         leadingIcon = if (secret) {
             { Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.label) }
         } else {
             null
         },
-        supportingText = (refusal?.words ?: help)?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+        supportingText = (refusal?.words ?: help)?.let { { Text(it, style = MaterialTheme.typography.bodyMedium.copy(color = Color.Unspecified)) } },
         isError = refusal != null,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(

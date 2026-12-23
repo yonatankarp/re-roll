@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The stores' tokens, kept in [keychain]; where it fails to keep one (the system has no keychain the game can use, or
  * it refuses), held in memory until the game closes instead. A token held so is the one read, until it is kept in the
  * keychain or forgotten. Forgetting one forgets it in both; one the keychain cannot forget, and still holds, is thrown.
+ * A keychain whose native library cannot be loaded (a `LinkageError`) is taken as none.
  */
 class KeptTokens(private val keychain: Keychain) : StoreTokens {
     private val held = ConcurrentHashMap<StoreRepo, String>()
@@ -18,6 +19,8 @@ class KeptTokens(private val keychain: Keychain) : StoreTokens {
             keychain.write(repo.value, token)
             true
         } catch (_: Exception) {
+            false
+        } catch (_: LinkageError) {
             false
         }
         return if (inKeychain) {
@@ -36,6 +39,8 @@ class KeptTokens(private val keychain: Keychain) : StoreTokens {
         } catch (failed: Exception) {
             // A keychain with nothing kept under the name, or none at all, has nothing to forget.
             if (fromKeychain(repo) != null) throw failed
+        } catch (_: LinkageError) {
+            // A keychain that cannot be loaded holds nothing to forget.
         }
     }
 
@@ -50,6 +55,8 @@ class KeptTokens(private val keychain: Keychain) : StoreTokens {
     private fun fromKeychain(repo: StoreRepo): String? = try {
         keychain.read(repo.value)
     } catch (_: Exception) {
+        null
+    } catch (_: LinkageError) {
         null
     }
 }

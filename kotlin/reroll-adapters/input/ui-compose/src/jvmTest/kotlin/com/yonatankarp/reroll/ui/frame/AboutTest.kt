@@ -21,7 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // About, in the bar's Menu: the credits the licences of what the game carries ask for in so many words, and the
-// licence texts the native code it draws with asks to be carried with it, each folded under its name.
+// licence texts the native code it draws with and the libraries the Store's keychain is reached through ask to be
+// carried with it, each folded under its name.
 @OptIn(ExperimentalTestApi::class)
 class AboutTest {
     @Test
@@ -113,6 +114,7 @@ class AboutTest {
                 "rights reserved.",
             "This software is based in part on the work of the Independent JPEG Group.",
             "This product includes DNG technology under license by Adobe Systems Incorporated.",
+            KEYCHAIN_CREDIT,
         )
 
         /** Each name About lists, and a line of the licence text it opens: a copyright holder's or the licence's title. */
@@ -130,6 +132,11 @@ class AboutTest {
             "Piex" to APACHE_TITLE,
             "DNG SDK" to "DNG SDK License Agreement",
             "Spider Symbol, a font Skia embeds" to "Copyright (c) 2015, Google.",
+            "java-keyring" to "Copyright (c) 2016-2023, Rex Hoffman and contributors",
+            "jkeychain" to "Copyright (c) 2011, Conor McDermottroe",
+            "dbus-java" to "Copyright (c) 2005-2006 Matthew Johnson",
+            "secret-service" to "Copyright (c) 2019 Sebastian Wiesendahl",
+            "SLF4J" to "Copyright (c) 2004-2023 QOS.ch",
             APACHE_LICENCE to APACHE_TITLE,
         )
 

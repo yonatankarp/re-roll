@@ -11,11 +11,11 @@ import com.yonatankarp.reroll.ui.fixtures.privateTalesListed
 import com.yonatankarp.reroll.ui.fixtures.talesListed
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.SOMETHING_WRONG
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // The Store's holder over the player's stores: the tales', the maps', and a private one whose token is refused.
 class StoreHolderTest {
@@ -144,13 +144,13 @@ class StoreHolderTest {
     }
 
     @Test
-    fun `a token kept only until the game closes is told so`() {
+    fun `a token kept only until the game closes is told so of the device the store runs on`() {
         // Given
-        val holder = theStore(Storeroom(keptAs = TokenKept.UntilClosed))
+        val holder = StoreHolder(Storeroom(keptAs = TokenKept.UntilClosed).cases, table, worker, device = "device")
         holder.listed()
         holder.writeRepo("mere-press/private-tales")
         holder.writeToken("ghp_secret")
-        val expected = NO_KEYCHAIN
+        val expected = "This device has no keychain the game can use, so the token is kept only until the game closes."
 
         // When
         holder.add()

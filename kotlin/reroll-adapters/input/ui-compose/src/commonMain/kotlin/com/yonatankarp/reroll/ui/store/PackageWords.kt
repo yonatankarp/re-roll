@@ -9,10 +9,19 @@ import com.yonatankarp.reroll.application.port.input.store.TokenKept
 /** What a package brings and its size, as its row says under its title: "Adventure, Art · 14 MB". */
 internal fun OfferedPackage.words(): String = (listOf(kinds.joinToString(", ") { it.word }).filter(String::isNotEmpty) + megabytes(size)).joinToString(" · ")
 
-/** What a store's row says under its name: how many packages it offers and its token kept, or that it couldn't be read. */
-internal fun ListedStore.summary(): String = when (val offer = offer) {
-    is StoreOffer.Read -> listOfNotNull(packages(offer.packages.size), token.short).joinToString(" · ")
+/**
+ * What a store's row says first under its name: how many packages it offers, or that it couldn't be read. Its token
+ * kept, where it offers packages and has one, follows it behind a lock ([kept]).
+ */
+internal fun ListedStore.offered(): String = when (val offer = offer) {
+    is StoreOffer.Read -> packages(offer.packages.size)
     is StoreOffer.Unread -> UNREAD
+}
+
+/** How a store's token is kept, as its row says after what it offers, where it was read and has one. */
+internal fun ListedStore.kept(): String? = when (offer) {
+    is StoreOffer.Read -> token.short
+    is StoreOffer.Unread -> null
 }
 
 /** The words for a store that couldn't be read, on its row. */

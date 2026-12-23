@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.store
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
 import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
 import com.yonatankarp.reroll.application.port.input.store.StoreOffer
@@ -31,11 +36,17 @@ import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
  * A store's page: its name, how its token is kept, said of this [device] ("computer" or "device"), then what it offers,
- * a package a row; or, where it couldn't be read, why, with a field for a new token and Use this token. A store with a
- * token offers to forget it.
+ * a package a row; or, where it couldn't be read, why, in a tinted panel, with a field for a new token and Use this
+ * token, across the page on a [phone]. A store with a token offers to forget it.
  */
 @Composable
-internal fun ColumnScope.OpenedStore(screen: StoreScreen.Listed, store: ListedStore, device: String, intents: StoreIntents) {
+internal fun ColumnScope.OpenedStore(
+    screen: StoreScreen.Listed,
+    store: ListedStore,
+    device: String,
+    intents: StoreIntents,
+    phone: Boolean = false,
+) {
     Heading(store.repo.value)
     tokenWords(store.token, device)?.let { words ->
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
@@ -46,7 +57,7 @@ internal fun ColumnScope.OpenedStore(screen: StoreScreen.Listed, store: ListedSt
     when (val offer = store.offer) {
         is StoreOffer.Read -> Packages(offer.packages)
         is StoreOffer.Unread -> {
-            NoticeLine(Notice(if (offer.tokenRefused) TOKEN_REFUSED else CANT_READ_STORE, listOf(offer.said)))
+            Unread(Notice(if (offer.tokenRefused) TOKEN_REFUSED else CANT_READ_STORE, listOf(offer.said)))
             StoreField(
                 if (store.token == TokenKept.None) TOKEN else NEW_TOKEN,
                 screen.token,
@@ -59,10 +70,28 @@ internal fun ColumnScope.OpenedStore(screen: StoreScreen.Listed, store: ListedSt
                 enabled = !screen.busy,
             )
             Row(Modifier.fillMaxWidth()) {
-                Spacer(Modifier.weight(1f))
-                BookButton(USE_TOKEN, { intents.useToken(store.repo) }, look = ButtonLook.Filled, enabled = !screen.busy && screen.token.isNotBlank())
+                if (!phone) Spacer(Modifier.weight(1f))
+                BookButton(
+                    USE_TOKEN, { intents.useToken(store.repo) }, if (phone) Modifier.weight(1f) else Modifier,
+                    look = ButtonLook.Filled, enabled = !screen.busy && screen.token.isNotBlank(),
+                )
             }
         }
+    }
+}
+
+/** Why a store couldn't be read, on a band's tint behind a danger-red edge, an info glyph in red before it. */
+@Composable
+private fun Unread(notice: Notice) {
+    val edge = Palette.danger
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Sizes.near / 2)).background(Palette.band)
+            .drawBehind { drawRect(edge, size = Size(Sizes.near.toPx() / 2, size.height)) }
+            .padding(start = Sizes.margin + Sizes.near / 2, top = Sizes.margin, end = Sizes.margin, bottom = Sizes.margin),
+        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+    ) {
+        Icon(Glyph.Info.vector, null, Modifier.size(Sizes.icon), tint = edge)
+        NoticeLine(notice)
     }
 }
 
@@ -80,18 +109,34 @@ private fun Packages(packages: List<OfferedPackage>) {
     }
 }
 
-/** Forget its token, where the store has one, then Remove store, which asks first. */
+/**
+ * Forget its token, where the store has one, then Remove store, which asks first: on a row, Remove at its end, or on a
+ * [phone] one over the other at the page's start.
+ */
 @Composable
-internal fun StoreFoot(store: ListedStore, busy: Boolean, intents: StoreIntents, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+internal fun StoreFoot(store: ListedStore, busy: Boolean, intents: StoreIntents, modifier: Modifier = Modifier, phone: Boolean = false) {
+    val forget = @Composable {
         if (store.token != TokenKept.None) {
             BookButton(FORGET_TOKEN, { intents.forgetToken(store.repo) }, look = ButtonLook.Text, enabled = !busy, description = "Forget the token of ${store.repo}")
         }
-        Spacer(Modifier.weight(1f))
+    }
+    val remove = @Composable {
         BookButton(
             REMOVE_STORE, { intents.askToRemove(store.repo) },
             look = ButtonLook.Destructive, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}",
         )
+    }
+    if (phone) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart), horizontalAlignment = Alignment.Start) {
+            forget()
+            remove()
+        }
+    } else {
+        Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+            forget()
+            Spacer(Modifier.weight(1f))
+            remove()
+        }
     }
 }
 
@@ -101,8 +146,12 @@ private fun tokenWords(token: TokenKept, device: String): String? = when (token)
     TokenKept.UntilClosed -> "Private. Its token is kept only until the game closes: this $device has no keychain the game can use."
 }
 
-/** Where a token written is kept, under its field. */
-internal fun keptIn(device: String): String = "Kept in this $device's keychain, never in a save."
+/**
+ * Where a token written is kept, under its field: in the keychain where this [device] has one the game can use, which
+ * is known only once it is kept (C6a).
+ */
+internal fun keptIn(device: String): String =
+    "Kept in this $device's keychain if it has one the game can use, or else until the game closes; never in a save."
 
 /** The field a token is written in, its label for a store with none and for one with a token, and what it holds while empty. */
 internal const val TOKEN = "Token, for a private store"

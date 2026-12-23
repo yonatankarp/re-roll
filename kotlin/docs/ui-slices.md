@@ -4289,7 +4289,14 @@ old game.
   token is kept only until the game closes." The store's line says "Token kept until the game closes".
 - **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
   there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
-  names the token only when one is kept. The built screens are in `ui-mocks/screens/built/` beside a note.
+  names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
+  packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
+  Remove store stand one over the other and Use this token runs across the page. The built screens are in
+  `ui-mocks/screens/built/` beside a note.
+- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
+  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+  requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
+  and anything else is a list the game can't read.
 - **Owed.** Installing and updating a package from its page (Install, Update, Installed in the mocks): telling which
   packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the
   owner's approval first; until then a package shows its kinds and size only. The Book library button. The phones'

@@ -30,7 +30,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | at.favre.lib:hkdf | 1.1.0 | Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | com.github.hypfvieh:dbus-java-core | 4.2.1 | MIT License | https://github.com/hypfvieh/dbus-java/blob/master/LICENSE |
 | com.github.hypfvieh:dbus-java-transport-native-unixsocket | 4.2.1 | MIT License | https://github.com/hypfvieh/dbus-java/blob/master/LICENSE |
-| com.github.javakeyring:java-keyring | 1.0.4 | BSD-3 |  |
+| com.github.javakeyring:java-keyring | 1.0.4 | BSD-3 | https://opensource.org/licenses/BSD-3-Clause |
 | com.squareup.okio:okio-jvm | 3.18.2 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | de.swiesend:secret-service | 1.8.1-jdk17 | MIT License | https://opensource.org/licenses/MIT |
 | it.krzeminski:snakeyaml-engine-kmp-jvm | 5.0.0 | Apache-2.0 | https://opensource.org/licenses/Apache-2.0 |

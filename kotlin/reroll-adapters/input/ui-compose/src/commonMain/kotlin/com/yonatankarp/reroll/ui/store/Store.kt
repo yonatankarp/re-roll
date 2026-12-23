@@ -111,8 +111,8 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
                     }
                     is StorePage.Opened -> listed.opened?.let { store ->
                         Told(listed)
-                        OpenedStore(listed, store, DEVICE, intents)
-                        StoreFoot(store, listed.busy, intents, Modifier.padding(top = Sizes.wide))
+                        OpenedStore(listed, store, DEVICE, intents, phone = true)
+                        StoreFoot(store, listed.busy, intents, Modifier.padding(top = Sizes.wide), phone = true)
                     }
                 }
             }
@@ -154,7 +154,7 @@ private fun ColumnScope.DesktopPage(screen: StoreScreen.Listed, intents: StoreIn
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
         when (screen.shown) {
             StorePage.Adding -> {
-                AddingForm(screen, DEVICE_DESKTOP, intents, heading = true)
+                AddingForm(screen, COMPUTER, intents, heading = true)
                 Told(screen)
                 Row(Modifier.fillMaxWidth()) {
                     Spacer(Modifier.weight(1f))
@@ -162,7 +162,7 @@ private fun ColumnScope.DesktopPage(screen: StoreScreen.Listed, intents: StoreIn
                 }
             }
             is StorePage.Opened -> screen.opened?.let { store ->
-                OpenedStore(screen, store, DEVICE_DESKTOP, intents)
+                OpenedStore(screen, store, COMPUTER, intents)
                 Told(screen)
             }
         }
@@ -190,5 +190,13 @@ private const val YOUR_STORES = "Your stores"
 private const val ROWS_SAID = "Arrow keys move between stores and open the one reached; each store's number key opens it directly"
 
 /** What a token's keychain is said to be on: a desktop is a computer, a tablet or a phone a device. */
-private const val DEVICE_DESKTOP = "computer"
+
+/** What the Store calls the machine it runs on at the [width] it is drawn at: a desktop's computer, else a device. */
+internal fun deviceAt(width: WidthClass): String = when (width) {
+    WidthClass.Desktop -> COMPUTER
+    WidthClass.Tablet, WidthClass.Phone -> DEVICE
+}
+
+/** The machine the Store runs on, said of a desktop and of a phone or tablet. */
+internal const val COMPUTER = "computer"
 private const val DEVICE = "device"

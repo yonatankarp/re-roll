@@ -13,7 +13,10 @@ import kotlin.test.assertEquals
 // Stores read from GitHub on this machine: a public one, a private one read with its token, and lines that go wrong.
 @Timeout(60)
 class GitHubStoreTest {
-    private val listing = """{"format": 1, "packages": [{"title": "The Lantern Road", "size": 14, "parts": ["adventures/lantern-road"]}]}"""
+    private val listing = """
+        {"format": 1, "packages": [{"id": "lantern-road", "title": "The Lantern Road", "file": "lantern-road.zip", "size": 14,
+          "sha256": "${"a".repeat(64)}", "parts": ["adventures/lantern-road"], "plugins": []}]}
+    """.trimIndent()
     private val host = StoreHost(listing.encodeToByteArray(), token = "ghp_secret")
     private val offered = StoreOffer.Read(listOf(OfferedPackage("The Lantern Road", listOf(PackageKind.Adventure), 14)))
     private val tales = StoreRepo.of("oldroad-press/tales")
@@ -117,4 +120,5 @@ class GitHubStoreTest {
         GitHubStore(host.site, host.api, trusted = { it.scheme == "http" && it.host in LOOPBACK }, idle = idle)
 }
 
-private val LOOPBACK = setOf("127.0.0.1", "localhost")
+/** The hosts GitHub on this machine answers at. */
+internal val LOOPBACK = setOf("127.0.0.1", "localhost")

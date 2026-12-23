@@ -13,7 +13,8 @@ import java.util.concurrent.Executors
  * `oldroad-press/tales` is public: its [listing] under its "store" release's download link, which redirects to the
  * file as GitHub's does. The store `mere-press/private-tales` is private: its release is described by the API only to
  * [token], listing its store.json as asset 7, which redirects to the file on the site; [authorized] records whether a
- * token reached the file. The store `oldroad-press/silent` never answers until [close]. Anything else answers 404.
+ * token reached the file. The store `oldroad-press/silent` never answers until [close], and `oldroad-press/astray`'s
+ * download link redirects away from GitHub, to `elsewhere.invalid`. Anything else answers 404.
  */
 internal class StoreHost(private val listing: ByteArray, private val token: String) : AutoCloseable {
     @Volatile
@@ -49,6 +50,7 @@ internal class StoreHost(private val listing: ByteArray, private val token: Stri
             }
             "/repos/mere-press/private-tales/releases/assets/7" -> exchange.privately(bearer) { redirect("$site/files/store.json") }
             "/oldroad-press/silent/releases/download/store/store.json" -> closing.await()
+            "/oldroad-press/astray/releases/download/store/store.json" -> exchange.redirect("http://elsewhere.invalid/store.json")
             else -> exchange.sendResponseHeaders(NOT_FOUND, -1)
         }
     }
