@@ -7,14 +7,15 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 
 /**
  * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
- * fought on, if it has one (without one the two sides face each other in rows), and the [loot] the party finds if it
- * wins. Built only by [DndEncounter.of].
+ * fought on, if it has one (without one the two sides face each other in rows), the [loot] the party finds if it
+ * wins, and whether it is fought under the sky in daylight ([sunlight]). Built only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
     fielded: List<Fielded>,
     val battlemap: Battlemap?,
     val loot: Loot?,
+    val sunlight: Boolean,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
@@ -86,7 +87,13 @@ class DndEncounter private constructor(
          * waits on more of a monster falling than it fields, each monster once, in the order written, then each monster a
          * line arrives on the Bloodying of that no other line fields, each once, in the order written.
          */
-        fun of(id: Encounter.Id, fielded: List<Fielded>, battlemap: Battlemap?, loot: Loot?): Result {
+        fun of(
+            id: Encounter.Id,
+            fielded: List<Fielded>,
+            battlemap: Battlemap?,
+            loot: Loot?,
+            sunlight: Boolean = false,
+        ): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
             val findings = buildList {
@@ -102,7 +109,7 @@ class DndEncounter private constructor(
                     .distinct().forEach { add(Finding.WatchesUnfielded(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap, loot))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight))
         }
     }
 }

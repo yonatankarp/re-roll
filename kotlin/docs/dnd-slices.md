@@ -10008,6 +10008,71 @@ From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-f
 - Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
   mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
+**#349: Sunlight Sensitivity plays, from the encounter's sunlight and the light on each square (2026-12-22).** From
+#349 (queue #238), found by the book reviews: `lightSensitive` was known and never played, for monsters or
+characters, and an encounter's `sunlight: true` was told and dropped. Owner-approved save change (comment on #349):
+`Terrain.sunlit: Boolean = false`, written in `FightRecords` as an optional `"sunlight": true` only when true, so the
+goldens stay byte-identical; `DndEncounter.sunlight` and `Monster.lightSensitivity` ride with it. Nothing else in
+the save, view or kernel changes.
+- The rule (SRD 5.2, `sources/srd52/text/11-monsters-and-animals.txt`, the drider's, kobold warrior's, specter's,
+  wight's and wraith's Sunlight Sensitivity): while in sunlight, Disadvantage on ability checks and attack rolls. Each
+  entry's own `disadvantage` list decides which rolls (`attacks`, `checks`, and `saves` where written, as the srd52
+  shadow's D20 Tests); `light: bright` (the cloaker's) is any Bright Light.
+- Where sunlight is: a fight whose encounter is in sunlight (`DndEncounter.sunlight`, read by `EncounterFile`, and no
+  longer told) is fought on `Terrain.withSunlight(true)`; a square is in sunlight when the ground is sunlit and the
+  square is in Bright Light (`Terrain.inSunlight`), so the map's Dim Light and Darkness are shade. A fight with no map
+  has every square in Bright Light, so in a sunlit one everyone is in sunlight. Only in a fight and only on a square:
+  out of one, or with no square, nothing hampers.
+- Model: `grid/ground/LightSensitivity` (the light that harms, the rolls), on `Monster.lightSensitivity` (read by
+  `MonsterPassiveFile`, kept by `MonsterFile`) and as `Passive.LightSensitive` on a feature (read by `PassiveFile`),
+  read once in `LightSensitiveFile.kt`.
+- Played in `system/HarmfulLight.kt`: attack rolls by the new `EdgeRule.InHarmfulLight` (the judge sees it too, as it
+  sees the light on the attacker's own square), ability checks in `rollCheck` (Perception's search among them), saves
+  in `rollSave` (which now takes the state; every caller passes its own), and Initiative, a Dexterity check, in
+  `startFight`, which now places everyone before rolling Initiative so the light where each starts is known (placing
+  rolls no dice, so no seed's dice move).
+- Deliberate difference: the old engine never asked a character for light sensitivity; here a feature's plays as a
+  stat block's does (the census below has one, a 2014 species with no 2024 version). It also never hampered
+  Initiative in harmful light; here a creature rolls Initiative with Disadvantage in the light that harms it, where its
+  sensitivity hampers checks (`FightStart.kt` `rolledInitiative`), since Initiative is a Dexterity check (SRD 5.2).
+- Told and left out: the damage a creature takes starting its turn in sunlight (`damage`, srd52 vampire's 20
+  Radiant), at `passives.N.damage`, with the rest of the trait playing. Left out, the burn would make such a creature
+  play stronger than printed in sunlight, so it is guarded: the reader marks the sensitivity as burning
+  (`LightSensitivity.burns`), and a sunlit fight does not field that stat block's line (`startFight`), which plays
+  weaker. `shortcut:` in `LightSensitiveFile.kt` and `FightStart.kt`. No sunlit encounter fields one today (srd52
+  vampire and vampire-spawn, and some book vampires, burn). The reader cannot tell the encounter itself, as no reader
+  sees both an encounter and the stat blocks it fields; the burn is told on the stat block.
+  Spells' sunlight zones (Daylight's, Sunbeam's) stay told in `RoughGroundFile`, so they light nothing.
+- Census (ids only, read-only): srd52 monsters with `lightSensitive`: cloaker (`bright`), drider, kobold-warrior,
+  shadow (saves too), specter, vampire-spawn, vampire, wight, wraith; no srd52 species or feature. Books
+  (origin/main, rules/): 38 stat blocks (coord/349-sunlight-census.txt lists them) and one feature,
+  sword-coast-guide `duergar-sunlight-sensitivity` (species `duergar`). Encounters with `sunlight: true`: only
+  red-wizards-gambit `plaza-statues` (darkenbeast). The books session decides which other daytime encounters
+  fielding these need the key, and may now restore the darkenbeast's Multiattack.
+- Tests: `SunlightAttackTest` (9: a sun-shy goblin in sunlight, under no sky, in the shade of a dim square on a sunlit
+  day, hampered by its own square's light and not its target's; a bright-shy goblin on Bright and Dim squares; an
+  unsensitive goblin in sunlight; a sun-shy fighter in sunlight and under no sky), `SunlightRollsTest` (13: a goblin sunlight burns left out of a sunlit fight and fielded under no sky, Perception
+  in sunlight, out of a fight and with no square, saves with and without `saves` listed, Initiative in a sunlit fight
+  with no map, in one under no sky, and for a goblin hampered only on its attacks, the no-map and the map ground
+  sunlit, an attack in the no-map sunlit fight), `LightSensitiveReadTest` (6), `SunlitGroundSavedTest` (5: the fight
+  and the event that began it read back sunlit, a fight under no sky reads back so, sunlit ground written with
+  `sunlight`, unlit without), one more in `GroundSamenessTest` (ground apart only in its sunlight is not the same),
+  and `EncountersTest` (one more) and `StoryPartsNotPlayedTest` changed for sunlight now kept.
+- Mutation (`<scratchpad>/s349-impl/mut.py`, `mut.round1.out`, `mut.round2.out`): 38 and a control, each run alone,
+  kills counted in `SunlightAttackTest`, `SunlightRollsTest`, `GroundSamenessTest` (plugin) and
+  `LightSensitiveReadTest`, `SunlitGroundSavedTest`, `EncountersTest`, `StoryPartsNotPlayedTest` (dnd-files); the
+  control passed in both rounds. All 38 killed. Round 1 left five (Terrain's equals blind to sunlight, a missing key
+  read as sunlit, a map's ground not lit, Initiative hampered by an attacks-only sensitivity, a creature with no
+  square hampered), killed by the tests added for them; one ran out of time and one failed to compile, both rerun
+  and killed in round 2.
+- Parity: no shipped adventure fields a light-sensitive monster or fights in sunlight (goblin ambush: goblin warriors
+  and the chief), so `SmartPlayParityTest` and `DndBlackBoxPartsTest` cannot move. Both pass unchanged, as do the censuses; `PlayedKindsTest` moves 18 to 19 of the
+  262 kinds of passive (`lightSensitive`), and to 21 with #307's `noExhaustion` and R9g's `toolProficiency` once merged with main.
+- Full check (`check --rerun-tasks --continue`) on main a6c64e67 with this change: 11411 tests, 4 skipped, 0 failed
+  (fresh result files only; reroll-plugins:dnd 5080, dnd-files 1109, dnd-view 310).
+- Owed: the sunlight burn at the start of a turn (above); spells' and features' sunlight (Daylight, Sunbeam, Holy Nimbus) as
+  zones that make sunlight on the squares they cover; a monster's preference for shade when it moves.
+
 **#345: Action Surge's action not the Magic action, the Magic action in srd52 data, and Innate Sorcery's Sorcerer
 spells (2026-12-22).** From #345 (queue #238), found by the PHB class review. `notSelf` ("another creature") is #355's,
 on main before this slice landed (`Spell.Side.OtherAllies`, `Reach.Ally.notSelf`, `BloodiedAllies.notSelf`; see "#345
@@ -10625,12 +10690,46 @@ properties); no engine, kernel, content-yaml, view or save change, nothing plays
   with this change: 11406 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5059, dnd-files
   1125, dnd-view 310).
 - Owed: sizes and the feat's increase and `requires` played (above); weight feeding encumbrance (D45); the
-  spell metadata after #335.
+  spell metadata after #335 (done in "#295 spells" below).
 - Validation (owner ruling 2026-12-22, unplayed content stays a typed finding): a Tiny, Huge or Gargantuan size (a
   stat block's, and a species' Tiny) are kept on the model and told as well (`Words.toldFor`), until push and shove
   use size (D40). #340 landed first and plays Heavy as `Weapon.Property.Heavy`, so at the merge #295 dropped its Heavy
   tell, `Weapon.heavy` and their Owed entry; `ItemKeptReadTest`'s longbow asserts `Weapon.Property.Heavy`. Pinned by `MonsterSpeedsAndSizeReadTest`,
   `MonstersTest` (the SRD's 25 Tiny, 34 Huge and 15 Gargantuan told), `SpeciesTest` and `ItemKeptReadTest`.
+
+**#295 spells: the spell reader keeps its metadata (2026-12-23).** The spell part of #295, after #335. dnd-files
+`SpellFile` and `SpellEntry` only (a new defaulted `SpellEntry.components`); no engine, kernel, content-yaml, view, save
+or data change, nothing plays the values.
+- Kept, no longer told: a spell's school, one of the eight (`SpellEntry.school`, read through `Words.spellSchools`, a
+  school outside them still refused with the eight named), and its Ritual tag (`SpellEntry.ritual`, already kept and
+  used by ritual picks). Casting a spell as a ritual (no slot, ten minutes more) is not offered, which only plays
+  weaker than printed; owed with ritual casting.
+- Kept and still told (unplayed content stays a typed finding): a spell's `components` as written
+  (`SpellEntry.components`). No caster needs a voice or a free hand yet, so a caster in Silence or with both hands full
+  casts as if it had them, stronger than printed; told until verbal and somatic components play. `material` (costly
+  components) is #343's.
+- Left told: `outOfCombat: castingTime` (79). It is the record that the spell's use between fights does not play, and
+  such a spell is read with no spell, so it is not cast in a fight either. `castingTime` itself was already kept.
+- Probe (`:reroll-app:headless:checkPack` with books at 78c63783 copied in, on main 8a6995c5): pieces told 20716
+  before, 19354 after (-1362), 0 issues: school 1272 (evocation 242, transmutation 230, conjuration 209, abjuration
+  167, enchantment 119, necromancy 114, divination 99, illusion 92) and ritual 90 went to 0; components 1272 and
+  `outOfCombat: castingTime` 79 unchanged; no other line moved.
+- Tests: `SpellEntryTest` (each school kept and not told; components kept and told; the ritual tests now expect no
+  tell). Every spell test that dropped the two always-told pieces (`notPlayed.drop(2)`) now drops one (components);
+  a test added on another lane with `drop(2)` needs the same change. `SpellCensusTest` sets only components aside; its
+  counts did not move (no shipped spell that plays told only its ritual).
+- Mutation (`<scratchpad>/s295s-impl/mutants.py`, `mutants2.py`, `mutants3.py`, `mutants.log`): a control and 26
+  mutants in `SpellFile`, `SpellEntry` and `Words`, each alone, kills counted in twelve spell test classes; the control
+  passed in all three rounds. Round 1: three patterns missed and one mutant did not compile; rewritten in round 2.
+  One equivalent: the schools written as both read and told (`oneOf(SCHOOLS, schools)`) never tells, as a read option
+  wins. One survivor, `components` read as optional, was killed by the test added (`a spell with no components is
+  refused`). 25 of 25 non-equivalent mutants killed.
+- Parity: no seed moves (reader only; no spell plays differently).
+- Full check (`check --rerun-tasks --continue` in eight module batches, then `verifyTestCounts`, all exit 0) on main
+  8a6995c5 with this change: 11490 tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5113,
+  dnd-files 1150, dnd-view 312). The dnd-files floor is raised to 1150.
+- Owed: ritual casting; verbal and somatic components (then `components` stops being told); casting between fights
+  (`outOfCombat`).
 
 **#340: the Heavy property's Disadvantage, and Loading, which nothing fires twice yet (2026-12-22).** From #340 (queue
 #238), found by the books reviews. `equipment/Weapon.kt`, `system/EdgeRule.kt`, dnd-files `Words.kt`; no engine,

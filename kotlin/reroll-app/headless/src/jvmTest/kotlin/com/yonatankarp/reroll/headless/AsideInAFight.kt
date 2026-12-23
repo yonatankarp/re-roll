@@ -81,3 +81,39 @@ private const val WITH_COVER = ", with "
 
 /** What holds a fight's parts, kept whatever is left out of them. */
 private val PARTS = setOf("fighters", "board")
+
+/**
+ * A step's route, which waits on the rules keeping a walk's path on Moved (#284 R4), and a blow's dice, which no event
+ * of the rules carries (#284): left out of each cue, recorded and shown.
+ */
+private val CUES_AWAITED = setOf("route", "dice")
+
+/** The fields of a cue recorded only from U9d-2 and U9d-3 on: an older recording has none, so the shown cue keeps none. */
+private val CUES_RECORDED_LATER = setOf("attack", "critical", "health", "said")
+
+/**
+ * The kinds of cue the first recordings kept, at U9d, before the heals, the falls, the start and end, the spells, the
+ * turns, the steps and the saves resisted were recorded.
+ */
+internal val FIRST_CUES = setOf("Rolled", "Hurt", "Gained")
+
+/**
+ * The cues [recorded] and [shown], of the [kinds] recorded when given, each without what waits on something named and
+ * the shown one without the fields recorded only later where its recorded one has none, the shares to four places.
+ */
+internal fun comparableCues(recorded: Any?, shown: List<Map<String, Any?>>, kinds: Set<String>? = null): Pair<Any?, Any?> {
+    val expected = sharesRounded(recorded).items().map { (it as Map<*, *>).filterKeys { key -> key !in CUES_AWAITED } }
+    val actual = shown.filter { kinds == null || it["kind"] in kinds }.mapIndexed { place, cue ->
+        val old = expected.getOrNull(place).orEmpty()
+        cue.filterKeys { it !in CUES_AWAITED && (it in old || it !in CUES_RECORDED_LATER) }
+    }
+    return expected to actual
+}
+
+/**
+ * How many of bot-6's cues play as recorded: those up to Tobin's first cast, the 15th cue recorded. There bot-6 leaves
+ * the old recording on purpose (D30l2, Command as built): the old game's Tobin cast Command on the Goblin Chief, whose
+ * save drew a die, and this one prices only the command it would pick, so Tobin casts Bless, which draws none, and
+ * every later draw moves back one. The whole is awaited in RecordedFightAwaitedTest.
+ */
+internal const val TOBINS_CAST = 15

@@ -56,6 +56,8 @@ internal val Terrain.stored: Stored.Record
         "threeQuarters" to squares(threeQuarters),
         "dim" to squares(dim),
         "dark" to squares(dark),
+        // Written only under the sky in daylight, so a save of ground fought on otherwise reads as it always did.
+        "sunlight" to true.stored.takeIf { sunlit },
     )
 
 internal fun Fields.terrain(): Terrain = Terrain(
@@ -66,6 +68,7 @@ internal fun Fields.terrain(): Terrain = Terrain(
     squares("threeQuarters").toSet(),
     squares("dim").toSet(),
     squares("dark").toSet(),
+    truthOrNull("sunlight") ?: false,
 )
 
 internal val Picture.stored: Stored.Record get() = fieldsOf("id" to id.toString().stored, "corner" to corner.stored)

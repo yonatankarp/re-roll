@@ -41,6 +41,7 @@ Every screen must agree with this sheet. Shipped facts come from `~/Projects/re-
   - The Goblin Chief is at 15 of 15.
 - **Death saves:** Wren is at 0 of 9, with 1 success and 1 failure.
 - **Camp state:** Ash is at 14 of 20 and Wren at 11 of 15, each with 2 Hit Dice.
+  - At camp Ash has used 1 of 2 Second Wind, and Wren 1 of 3 level 1 spell slots.
 
 ## The hero in creation (mock facts)
 - **Bruni Ironhold:** dwarf fighter, soldier, level 1.

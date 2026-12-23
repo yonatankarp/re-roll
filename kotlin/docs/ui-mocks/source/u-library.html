@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Book library: Prone [Condition]</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+@font-face{font-family:"Bookinsanity";font-weight:700;font-style:italic;src:url(assets/bookinsanity-bold-italic.otf)}
+.page{display:flex;flex-direction:column}
+.page .t-display{text-box:trim-start cap alphabetic}
+
+/* left: the player's books, the open one's search and headings */
+.books{margin-top:var(--s5)}
+.books .row-link .icon:first-child{width:var(--icon);height:var(--icon)}
+.unread{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--danger)}
+.unread .btn--text{height:var(--hit);font-size:var(--fs-meta)}
+.search{position:relative;display:flex;align-items:center;gap:var(--s3);height:var(--hit);margin-top:var(--s4);padding:0 var(--s1) 0 var(--s4);
+  background:var(--panel);border:var(--b-control) solid var(--label);border-radius:var(--r-s);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--ink)}
+.search > .icon{color:var(--label);flex:none}
+.search__text{flex:1}
+.search__text i{display:inline-block;width:var(--b-control);height:var(--s5);margin-left:var(--b-hair);vertical-align:middle;background:var(--ink)}
+.search.is-focus{outline:var(--focus-w) solid var(--ring);outline-offset:var(--focus-w)}
+.found{margin-top:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+.heads{flex:1;min-height:0;overflow:hidden;margin-top:var(--s3);-webkit-mask-image:linear-gradient(var(--ink) 80%,transparent);mask-image:linear-gradient(var(--ink) 80%,transparent)}
+.heads .group-head{margin:var(--s3) 0 var(--s1)}
+.heads .group-head:first-child{margin-top:0}
+.heads .row-link{min-height:var(--hit);padding-left:var(--s3)}
+.heads .row-link__text{font-family:var(--f-book);font-size:var(--fs-body);line-height:var(--lh-body)}
+.heads .row-link__text .t-meta{font-size:var(--fs-meta)}
+.heads mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:var(--b-control);text-underline-offset:var(--s1);text-decoration-color:var(--label)}
+
+/* right: the section read on the page */
+.where{color:var(--label)}
+.page--right .t-display{margin-top:var(--s3)}
+.section{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.section b{font-weight:700;font-style:italic}
+.rulings{margin-top:var(--s5)}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.foot .btn--text{gap:var(--s2)}
+.foot .keycap{color:var(--muted);font-family:var(--f-sans);font-size:var(--fs-label);padding:0 var(--s1)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 9 of 12 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:75%"><i></i></span>
+      <span>9 / 12</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" aria-disabled="true" title="There's no resting in a fight."><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-labelledby="library">
+    <h1 class="t-display" id="library">Book library</h1>
+
+    <ul class="row-links books" aria-label="Your books">
+      <li><button class="row-link" aria-current="step" aria-expanded="true"><svg class="icon"><use href="icons.svg#book"/></svg><span class="row-link__text"><span class="t-body">System Reference Document 5.2.1</span><span class="t-meta">Rules, CC BY 4.0</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-down"/></svg></button></li>
+      <li><button class="row-link" aria-expanded="false"><svg class="icon"><use href="icons.svg#book"/></svg><span class="row-link__text"><span class="t-body">Player&#8217;s Handbook</span><span class="t-meta">Your book</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-right"/></svg></button></li>
+    </ul>
+    <p class="unread" role="status">my-homebrew couldn&#8217;t be opened.<button class="btn btn--text">Details</button></p>
+
+    <div class="search is-focus" role="searchbox" aria-label="Search headings in System Reference Document 5.2.1">
+      <svg class="icon"><use href="icons.svg#search"/></svg>
+      <span class="search__text">prone<i aria-hidden="true"></i></span>
+      <button class="icon-btn" aria-label="Clear the search" title="Clear"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+    </div>
+    <p class="found" role="status">2 headings</p>
+
+    <nav class="heads" aria-label="Headings">
+      <h2 class="group-head">Playing the Game</h2>
+      <ul class="row-links">
+        <li><button class="row-link"><span class="row-link__text"><span>Dropping <mark>Prone</mark></span><span class="t-meta">Combat</span></span></button></li>
+      </ul>
+      <h2 class="group-head">Rules Glossary</h2>
+      <ul class="row-links">
+        <li><button class="row-link" aria-current="step"><span class="row-link__text"><span><mark>Prone</mark> [Condition]</span></span></button></li>
+      </ul>
+    </nav>
+  </section>
+
+  <section class="page page--right" aria-labelledby="section">
+    <p class="t-label where">System Reference Document 5.2.1 &#183; Rules Glossary</p>
+    <h1 class="t-display" id="section">Prone [Condition]</h1>
+    <div class="section t-body">
+      <p>While you have the Prone condition, you experience the following effects.</p>
+      <p><b>Restricted Movement.</b> Your only movement options are to crawl or to spend an amount of movement equal to half your Speed (round down) to right yourself and thereby end the condition. If your Speed is 0, you can&#8217;t right yourself.</p>
+      <p><b>Attacks Affected.</b> You have Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet of you. Otherwise, that attack roll has Disadvantage.</p>
+    </div>
+    <ul class="row-links rulings">
+      <li><button class="row-link" aria-expanded="false"><svg class="icon"><use href="icons.svg#document"/></svg><span class="row-link__text"><span class="t-body">Rulings on this section (1)</span><span class="t-meta">From your other books</span></span><svg class="icon row-link__chevron"><use href="icons.svg#chevron-down"/></svg></button></li>
+    </ul>
+    <div class="foot">
+      <button class="btn btn--text"><svg class="icon"><use href="icons.svg#back"/></svg>Back to the game<span class="keycap">Esc</span></button>
+    </div>
+  </section>
+</main>
+</body></html>

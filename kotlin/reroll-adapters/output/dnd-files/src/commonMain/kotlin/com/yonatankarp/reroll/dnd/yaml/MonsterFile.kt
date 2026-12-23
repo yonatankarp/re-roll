@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
@@ -22,7 +23,8 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
  * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
- * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, Multiattack, actions, the
+ * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, its sensitivity to light,
+ * Multiattack, actions, the
  * Rampage it prints ([rampageOf]) and printed text. A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
  * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds are kept to be read, and play nothing yet. Its features, shapes, legendary and lair actions, and every passive
@@ -70,6 +72,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             creatureType = creatureType,
             saves = saves.toSet(),
             conditionImmunities = defences.conditionImmunities,
+            lightSensitivity = defences.lightSensitivity,
             rampage = rampage,
             immuneToExhaustion = defences.immuneToExhaustion,
             speeds = speeds,
@@ -115,6 +118,7 @@ private class Defences {
     var immuneToExhaustion = false
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
+    var lightSensitivity: LightSensitivity? = null
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -126,6 +130,7 @@ private class Defences {
             MonsterTrait.ImmuneToExhaustion -> immuneToExhaustion = true
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
+            is MonsterTrait.LightSensitive -> lightSensitivity = trait.sensitivity
         }
     }
 
