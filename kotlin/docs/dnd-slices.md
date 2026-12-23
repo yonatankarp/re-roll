@@ -12120,6 +12120,20 @@ at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
   so this needs a kernel seam or a new save shape (options in the lane report). Until then such a damaged save loads
   and that member gains nothing from the rest (weaker, no throw).
 - **Not changed.** No kernel, engine, save shape, golden or view change.
+- **Tests.** `RestAtZeroHitPointsTest` (4: the start leaves out a member at 0 and keeps one at 1; `RestStart.Member`
+  refuses 0; a player at 0 fights none of its diseases after the Long Rest; its disease's onset still counts down).
+  `FinishRestTest` now has an ally at 1 Hit Point who rests and a dying one at 0 who gains nothing (no `Rested`, no
+  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest` and `CompanionsSpendTest`: the two tests that
+  had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where it stands);
+  `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`).
+- **Mutation pass** (`<scratchpad>/impl372/`): 10 mutants and a control, one at a time in a copy, counted by the
+  failing test classes in fresh result files. Control clean; all 10 killed (start at 0 or above 1, the player asked at
+  0, every living member resting, companions at 0 spending, Inspiration for all, diseases fought by all or always,
+  onset only for resters, `Member` at 0).
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- **Checks** on the merge with main e9a7d76b: full check (`check --rerun-tasks --continue`, 1702 fresh result files):
+  exit 0, 12080 tests, 0 failed, 8 skipped. checkPack over a `cp -c -R` copy of the books at 15c49dea (= origin/main):
+  0 issues. `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
 
 ## Tools
 
