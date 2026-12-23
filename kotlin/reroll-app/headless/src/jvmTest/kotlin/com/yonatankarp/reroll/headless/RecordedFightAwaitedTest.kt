@@ -60,6 +60,21 @@ class RecordedFightAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
+    @Ignore // bot-6 leaves the old recording at Tobin's first turn on purpose (D30l2, Command as built): the old game's
+    // Tobin cast Command, whose save drew a die, this one casts Bless, which draws none, so every later draw moves back
+    // one. Every cue up to Tobin's cast plays as recorded (RecordedCuesTest).
+    @Test
+    fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded to the hero's turn, once seed bot-6 casts as the old game did`() {
+        // Given
+        val recorded = recordedView("combat-dying").at("cues")
+
+        // When
+        val (expected, actual) = comparableCues(recorded, bot6.waitingOn("dnd5.5e:turn:player:2").cues.recorded())
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
     private companion object {
         /** A fighter's Armor Class, which counts its cover in when recorded with it. */
         val ARMOUR = AsideInAFight(fighter = setOf("armour"))
