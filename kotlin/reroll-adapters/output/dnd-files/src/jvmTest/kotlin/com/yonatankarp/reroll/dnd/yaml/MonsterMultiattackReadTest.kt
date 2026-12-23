@@ -15,9 +15,13 @@ private const val A_ROLLED_RAKE = "{ name: Rake, recharge: 5, rolled: true, acti
     "targeting: { creatures: 1, range: 5, side: enemy }, resolution: " +
     "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } } }"
 
-// A Fire Bolt, a spell attack with the action, which the rules do not play yet.
+// A Fire Bolt, a spell attack with the action, its bonus worked out from Intelligence, which the rules do not play yet.
 private const val A_FIRE_BOLT = "{ name: Fire Bolt, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, " +
-    "resolution: { kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }"
+    "resolution: { kind: attack, attack: { type: spell, ability: int }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }"
+
+// An Ice Knife, a spell attack with the action at its printed +4, which plays.
+private const val AN_ICE_KNIFE = "{ name: Ice Knife, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, " +
+    "resolution: { kind: attack, attack: { type: spell, flatBonus: 4 }, damage: [{ amount: { dice: 1d10 }, type: piercing }] } } }"
 
 // A Ray Volley, which costs the action and shoots three rays, each picked by a roll among the stat block's rays.
 private const val RAY_VOLLEY = "{ name: Ray Volley, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, " +
@@ -39,6 +43,19 @@ class MonsterMultiattackReadTest {
 
         // When
         val actual = routinesOf(2, "one Claw attack and one Fire Bolt attack.", A_CLAW, A_FIRE_BOLT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a multiattack naming a spell attack that plays makes it beside the claw`() {
+        // Given
+        val iceKnife = KnownAction.Id.Printed(1)
+        val expected = mapOf(CLAW to listOf(CLAW, iceKnife), iceKnife to listOf(CLAW, iceKnife))
+
+        // When
+        val actual = routinesOf(2, "one Claw attack and one Ice Knife attack.", A_CLAW, AN_ICE_KNIFE)
 
         // Then
         assertEquals(expected, actual)

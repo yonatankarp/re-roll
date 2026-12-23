@@ -24,7 +24,7 @@ private const val LOWEST_RECHARGE = 2
 /**
  * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
- * action, at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
+ * action, a weapon attack or a spell attack (`type: spell`, which casts a spell), at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
  * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
  * at the escape DC written beside it (`escapeDc` on the hit's `applyCondition: grappled`), holding one creature at a time where it is
@@ -78,7 +78,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -89,7 +89,7 @@ internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampag
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
-// it spares a creature its monster grapples, and the grapple its hit leaves, if it grapples.
+// it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, and whether it casts a spell.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -98,6 +98,7 @@ private class ReadAttack(
     val stabilizes: Boolean,
     val sparesItsGrappled: Boolean,
     val grapple: Monster.Action.Grapple?,
+    val spell: Boolean,
 )
 
 // The name of a printed action or shape, which may be anything but empty.
@@ -139,7 +140,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple,
+            attack.grapple, attack.spell,
         )
     } else {
         null
@@ -148,7 +149,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether it
-// can land a Critical Hit, and the escape DC of the grapple its hit leaves, if it grapples.
+// can land a Critical Hit, the escape DC of the grapple its hit leaves, if it grapples, and whether it casts a spell.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -158,6 +159,7 @@ private class UnrangedAttack(
     val stabilizes: Boolean,
     private val canCrit: Boolean,
     val grapple: Monster.Action.Grapple?,
+    val spell: Boolean,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
 }
@@ -209,7 +211,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             // A hit written with no damage plays only for the grapple it leaves; with none that plays, the hit is told.
             val idle = leaves(written("damage")).isEmpty() && grapple == null
             if (idle && onHit.all(::stabilizes)) tellAt("onHit", "onHit")
-            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple) else null
+            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
         },
     ),
     KnownKinds.resolutions,
@@ -357,20 +359,20 @@ private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = w
 
 private fun List<Damage>.hasARepeatedType(): Boolean = map { it.type }.distinct().size < size
 
-// The printed bonus of a weapon attack, the normal range past which it has Disadvantage where one is printed, and
-// whether it can land a Critical Hit (`noCritical: true` says not, a Kotlin-only key); one worked out from an ability,
-// and a spell attack, are not played yet.
-private class AttackRoll(val bonus: Int, val normal: Int?, val canCrit: Boolean)
+// The printed bonus of a weapon or spell attack, the normal range past which it has Disadvantage where one is printed,
+// whether it can land a Critical Hit (`noCritical: true` says not, a Kotlin-only key), and whether it is a spell attack,
+// which casts a spell, as a stat block's Spellcasting does; one worked out from an ability is not played yet.
+private class AttackRoll(val bonus: Int, val normal: Int?, val canCrit: Boolean, val spell: Boolean)
 
 private val ATTACK_ROLL: Reads<AttackRoll> = Keys.map {
-    required("type", Values.oneOf(mapOf("weapon" to Unit), setOf("spell")))
+    val spell = required("type", Values.oneOf(mapOf("weapon" to false, "spell" to true)))
     notPlayed("ability")
     val bonus = optional("flatBonus", Values.whole())
     val normal = optional("normalRange", Values.whole(least = NEAREST))
     val noCritical = optional("noCritical", Values.trueOrFalse)
     notPlayed("proficient", "itemBonus", "bypassCover", "unarmed", "finesse", "shadowAdvantage")
     if (!has("flatBonus") && !has("ability")) tellWhole("ability")
-    bonus?.takeIf { allPlayed }?.let { AttackRoll(it, normal, canCrit = noCritical != true) }
+    bonus?.takeIf { allPlayed && spell != null }?.let { AttackRoll(it, normal, canCrit = noCritical != true, spell = spell == true) }
 }
 
 // Whether an action as written is an attack that costs the action alone, read from its activation as it stands.
