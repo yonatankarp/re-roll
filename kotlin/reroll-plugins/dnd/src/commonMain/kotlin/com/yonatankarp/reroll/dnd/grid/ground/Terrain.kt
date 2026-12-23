@@ -10,7 +10,7 @@ import kotlin.math.sign
 /**
  * The ground a fight is on: its grid, its [walls], the squares of difficult terrain, the squares that give half
  * or three-quarters cover to whatever is aimed across them, and the squares in Dim Light and in Darkness (the rest are
- * in Bright Light).
+ * in Bright Light). Fought under the sky in daylight ([sunlit]), its Bright Light is sunlight.
  */
 class Terrain(
     val grid: GridSize,
@@ -20,6 +20,7 @@ class Terrain(
     threeQuarters: Set<Square>,
     dim: Set<Square> = emptySet(),
     dark: Set<Square> = emptySet(),
+    val sunlit: Boolean = false,
 ) {
     /** The squares of Difficult Terrain. */
     val difficult: Set<Square> = difficult.toSet()
@@ -78,6 +79,12 @@ class Terrain(
         in dim -> Light.Dim
         else -> Light.Bright
     }
+
+    /** Whether [square] is in sunlight: in Bright Light on ground fought on under the sky in daylight. */
+    fun inSunlight(square: Square): Boolean = sunlit && light(square) == Light.Bright
+
+    /** This ground, under the sky in daylight ([sunlit]) or not. */
+    fun withSunlight(sunlit: Boolean): Terrain = copy(sunlit = sunlit)
 
     /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
     class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
@@ -254,7 +261,11 @@ class Terrain(
      */
     fun withDifficultOnly(squares: Set<Square>): Terrain = copy(difficult = squares)
 
-    private fun copy(walls: Walls = this.walls, difficult: Set<Square> = this.difficult) = Terrain(
+    private fun copy(
+        walls: Walls = this.walls,
+        difficult: Set<Square> = this.difficult,
+        sunlit: Boolean = this.sunlit,
+    ) = Terrain(
         grid = grid,
         walls = walls,
         difficult = difficult,
@@ -262,17 +273,18 @@ class Terrain(
         threeQuarters = threeQuarters,
         dim = dim,
         dark = dark,
+        sunlit = sunlit,
     )
 
     override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
         other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters &&
-        other.dim == dim && other.dark == dark
+        other.dim == dim && other.dark == dark && other.sunlit == sunlit
 
-    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters, dim, dark).hashCode()
+    override fun hashCode(): Int = listOf(grid, walls, difficult, half, threeQuarters, dim, dark, sunlit).hashCode()
 
     override fun toString(): String =
         "Terrain(grid=$grid, walls=$walls, difficult=$difficult, half=$half, threeQuarters=$threeQuarters, " +
-            "dim=$dim, dark=$dark)"
+            "dim=$dim, dark=$dark, sunlit=$sunlit)"
 
     /**
      * Where a creature on [start] ends up pushed [feet] straight away from [from], 5 feet at a step, stopping before

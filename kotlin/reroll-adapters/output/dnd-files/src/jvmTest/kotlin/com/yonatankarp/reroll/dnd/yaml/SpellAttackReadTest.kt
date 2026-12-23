@@ -24,7 +24,7 @@ class SpellAttackReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(1) to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -42,7 +42,7 @@ class SpellAttackReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellCast(row.first).let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { Triple(it.notPlayed.drop(1), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) } }
 
         // Then
         assertRows(expected, actual)
@@ -79,7 +79,7 @@ class SpellAttackReadTest {
 
         // When
         val actual = aSpellWith("level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }], leap: { feet: 30, max: slotLevel } } }")
-            .let { it.notPlayed.drop(2) to it.spell }
+            .let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)

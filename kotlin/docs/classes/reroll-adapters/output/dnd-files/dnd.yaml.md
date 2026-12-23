@@ -430,6 +430,10 @@ classDiagram
     class `MonsterTrait.ImmuneToExhaustion` {
         <<data object>>
     }
+    class `MonsterTrait.LightSensitive` {
+        <<data>>
+        +sensitivity: LightSensitivity
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -606,6 +610,7 @@ classDiagram
         +acts: Boolean
         +castingTime: String
         +classes: List#lt;ContentId#gt;
+        +components: String
         +id: ContentId
         +level: Spell.Level
         +name: String
@@ -786,6 +791,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
+    `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`

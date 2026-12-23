@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import kotlin.math.roundToLong
 
@@ -63,6 +64,37 @@ internal fun sharesRounded(recorded: Any?): Any? = when (recorded) {
     }
     is List<*> -> recorded.map(::sharesRounded)
     else -> recorded
+}
+
+/** The cues of a fight as the recorded views lay them out: each by its kind, then its fields under their recorded names. */
+internal fun List<Cue>.recorded(): List<Map<String, Any?>> = map { cue -> mapOf("kind" to cue::class.simpleName) + cue.fields() }
+
+private fun Cue.fields(): Map<String, Any?> = when (this) {
+    is Cue.Rolled -> mapOf(
+        "by" to by.value, "at" to at?.value, "attack" to attack?.let { mapOf("with" to it.name, "style" to it.style.name) },
+        "roll" to roll.let {
+            mapOf(
+                "actor" to it.actor, "label" to it.label, "math" to it.math, "outcome" to it.outcome.name,
+                "kept" to it.kept?.let { kept -> mapOf("sides" to kept.sides, "face" to kept.face) }, "foe" to it.foe, "mine" to it.mine,
+            )
+        },
+    )
+    is Cue.Hurt -> mapOf(
+        "fighter" to fighter.value, "amount" to amount, "said" to said, "dice" to dice, "critical" to critical,
+        "health" to health?.let(::share),
+    )
+    is Cue.Gained -> mapOf("fighter" to fighter.value, "condition" to condition, "said" to said)
+    is Cue.Healed -> mapOf("fighter" to fighter.value, "amount" to amount, "said" to said, "health" to health?.let(::share))
+    is Cue.Down -> mapOf("fighter" to fighter.value, "said" to said)
+    is Cue.Began -> mapOf("surprised" to surprised?.name)
+    is Cue.Ended -> mapOf("outcome" to outcome.name)
+    is Cue.Cast -> mapOf("fighter" to fighter.value, "said" to said)
+    is Cue.Turned -> mapOf("fighter" to fighter.value)
+    is Cue.Moved -> mapOf("fighter" to fighter.value, "to" to to.recorded(), "route" to route.map { it.recorded() })
+    is Cue.Resisted -> mapOf("fighter" to fighter.value, "what" to what, "said" to said)
+    is Cue.Legendary -> mapOf("fighter" to fighter.value, "action" to action, "said" to said)
+    is Cue.LegendaryResistance -> mapOf("fighter" to fighter.value, "left" to left, "said" to said)
+    is Cue.Lair -> mapOf("action" to action, "said" to said)
 }
 
 /** Whether each roll of the run was the player's own to throw, by the answer it came in, in the order rolled. */

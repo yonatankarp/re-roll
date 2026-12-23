@@ -18,6 +18,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +saveModifier(ability: Ability) Int
         +senses() Senses
