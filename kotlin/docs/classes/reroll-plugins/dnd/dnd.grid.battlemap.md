@@ -106,11 +106,14 @@ classDiagram
         +type: DamageType
     }
     class `Picture` {
-        <<data>>
         value Id(name: String)
+        +columns: Int
         +corner: Square
+        +crop: Picture.Crop
         +id: Picture.Id
+        +image: String
         +of(image: String, crop: Picture.Crop, columns: Int, rows: Int)$ Picture
+        +rows: Int
     }
     class `Picture.Crop` {
         <<data>>
@@ -150,4 +153,5 @@ classDiagram
     `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
     `MapObject` *-- `MapObject.Burst` : burst
+    `Picture` *-- `Picture.Crop` : crop
 ```

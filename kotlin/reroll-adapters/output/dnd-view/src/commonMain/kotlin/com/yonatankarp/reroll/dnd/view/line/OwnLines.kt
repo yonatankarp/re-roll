@@ -49,6 +49,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        is DndEvent.AttackLost -> lost(event)
         is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.ObjectDamaged -> if (event.amount == 0) {
             "${thing(event.thing)} shrugs it off."
@@ -76,6 +77,16 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     }
 
     private fun name(id: ActorId): String = names.of(id, before)
+
+    /** "Fighter's attack with Longsword is lost: Goblin Warrior 2 is down." */
+    private fun lost(event: DndEvent.AttackLost): String {
+        val why = when (event.why) {
+            DndEvent.AttackLost.Why.Down -> "is down"
+            DndEvent.AttackLost.Why.OutOfReach -> "is out of reach"
+            DndEvent.AttackLost.Why.Moved -> "was moved out of reach"
+        }
+        return "${name(event.attacker)}'s attack with ${names.actionOf(event.attacker, event.action, before)} is lost: ${name(event.target)} $why."
+    }
 
     // An object as a sentence begins with it: "The line north".
     private fun thing(id: MapObject.Id): String = names.objectOf(id, before).replaceFirstChar(Char::uppercaseChar)

@@ -231,7 +231,7 @@ val THE_GOBLIN_WARRIOR = Actor(
 
 val THE_REARGUARD = Encounter.Id("rearguard")
 
-val THE_PICTURE = Picture(Picture.Id("maps/rearguard.png@70x70"), Square(2, 1))
+val THE_PICTURE = Picture.of("maps/rearguard.png", Picture.Crop(140, 70, 840, 630), 12, 9)
 
 val THE_GROUND = Terrain(
     GridSize(12, 9),
@@ -252,8 +252,8 @@ val THE_LOOT = DndEncounter.Loot(Coins.of(1500), listOf(srdItem("shortbow")))
 val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, defeatContinues = false)
 
 /**
- * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan], among
- * [objects].
+ * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan],
+ * with the [objects] on its map.
  */
 private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList()) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,

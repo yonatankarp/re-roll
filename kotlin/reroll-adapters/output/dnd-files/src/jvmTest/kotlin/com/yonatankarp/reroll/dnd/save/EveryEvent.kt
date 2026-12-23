@@ -140,8 +140,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
- * Rest a disease hampered, a fight begun under a plan keeping monsters out, a fight begun among objects, attacks on
- * them, and one damaged and destroyed.
+ * Rest a disease hampered, a fight begun under a plan keeping monsters out, a fight begun among objects, attacks
+ * on them, and one damaged and destroyed.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -184,7 +184,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
-)
+) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) }
 
 
 /**

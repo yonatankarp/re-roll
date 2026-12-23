@@ -31,14 +31,14 @@ class TerrainClearedTest {
     }
 
     @Test
-    fun `ground in sunlight cleared is still in sunlight`() {
+    fun `a sunlit square stays sunlit once the barricade on it is cleared`() {
         // Given
-        val one = Square(1, 0)
-        val terrain = Terrain(GridSize(5, 1), Walls(setOf(one), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = true)
-        val expected = Terrain(GridSize(5, 1), Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = true)
+        val barricade = Square(1, 0)
+        val terrain = Terrain(GridSize(3, 1), Walls(setOf(barricade), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = true)
+        val expected = true
 
         // When
-        val actual = terrain.cleared(setOf(one))
+        val actual = terrain.cleared(setOf(barricade)).inSunlight(barricade)
 
         // Then
         assertEquals(expected, actual)

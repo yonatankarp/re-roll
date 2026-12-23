@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 
 // An attack whose target is already down goes, on the attacker's own turn, to the first foe in the Initiative order
 // its action reaches: within the action's reach or range, not behind Total Cover, and not one it spares. With none, or
-// for an Opportunity Attack, on the attacker's turn or off it, or any other attack off its turn, the attack is lost. The goblin
+// for an Opportunity Attack, on the attacker's turn or off it, or any other attack off its turn, the attack is lost, and told so. The goblin
 // warrior on 5,4 with its Scimitar (5 feet) and its Shortbow (80 feet, 320 long), the downed player beside it on 5,5,
 // the goblin's turn unless the test says otherwise.
 
@@ -26,7 +26,9 @@ private val CROCODILE = ActorId("crocodile")
 private val BITE = KnownAction.Id.Printed(0)
 private val TAIL = KnownAction.Id.Printed(1)
 
-private val NOTHING = Attacked(emptyList(), emptyList())
+/** The goblin's attack with [action] at the downed player, lost, nothing rolled. */
+private fun lostWith(action: KnownAction.Id) =
+    Attacked(listOf(Occurrence.Own(DndEvent.AttackLost(GOBLIN, action, PLAYER, DndEvent.AttackLost.Why.Down))), emptyList())
 
 private fun theGoblinBesideTheDownedPlayer(vararg others: Pair<Actor, Square>): DndState =
     anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), *others)
@@ -85,7 +87,7 @@ class AttackRetargetTest {
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15)
 
         // Then
-        assertEquals(NOTHING, actual)
+        assertEquals(lostWith(SCIMITAR), actual)
     }
 
     @Test
@@ -113,7 +115,7 @@ class AttackRetargetTest {
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15, 15)
 
         // Then
-        assertEquals(NOTHING, actual)
+        assertEquals(lostWith(GOBLIN_SHORTBOW), actual)
     }
 
     @Test
@@ -146,7 +148,7 @@ class AttackRetargetTest {
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 15, 15)
 
         // Then
-        assertEquals(NOTHING, actual)
+        assertEquals(lostWith(GOBLIN_SHORTBOW), actual)
     }
 
     @Test
@@ -174,7 +176,7 @@ class AttackRetargetTest {
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 15)
 
         // Then
-        assertEquals(NOTHING, actual)
+        assertEquals(lostWith(SCIMITAR), actual)
     }
 
     @Test
@@ -188,7 +190,7 @@ class AttackRetargetTest {
         ).events
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(lostWith(SCIMITAR).events, actual)
     }
 
     @Test
