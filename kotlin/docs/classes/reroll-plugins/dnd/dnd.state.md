@@ -216,6 +216,8 @@ classDiagram
         ~at(index: Int, round: Int) Combat
         +calmRounds: Int
         +current: ActorId
+        ~damaged(id: MapObject.Id, amount: Int) Combat
+        ~destroyed(id: MapObject.Id, opened: Set#lt;Square#gt;) Combat
         +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
@@ -226,6 +228,7 @@ classDiagram
         +moved(actor: ActorId) Int
         +moved: Map#lt;ActorId, Int#gt;
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
+        +objects: List#lt;Combat.Thing#gt;
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
@@ -237,6 +240,7 @@ classDiagram
         ~sharing(share: PartyShare?) Combat
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
+        +thing(id: MapObject.Id) Combat.Thing?
         ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
@@ -244,6 +248,12 @@ classDiagram
         +at: Square
         +by: ActorId
         +item: ContentId
+    }
+    class `Combat.Thing` {
+        <<data>>
+        +destroyed: Boolean
+        +hp: Int
+        +of: MapObject
     }
     class `DndEvent` {
         <<sealed interface>>
@@ -279,6 +289,7 @@ classDiagram
         +encounter: Encounter.Id
         +loot: DndEncounter.Loot?
         +monsters: List#lt;Actor#gt;
+        +objects: List#lt;MapObject#gt;
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
@@ -442,6 +453,16 @@ classDiagram
         +feet: Int
         +to: Square
     }
+    class `DndEvent.ObjectDamaged` {
+        <<data>>
+        +amount: Int
+        +by: ActorId
+        +thing: MapObject.Id
+    }
+    class `DndEvent.ObjectDestroyed` {
+        +opened: Set#lt;Square#gt;
+        +thing: MapObject.Id
+    }
     class `DndEvent.OncePerTurnUsed` {
         <<data>>
         +actor: ActorId
@@ -541,6 +562,13 @@ classDiagram
         <<data>>
         +skill: Skill?
         +tool: ContentId
+    }
+    class `DndEvent.RollReported.Against.Object` {
+        <<data>>
+        +action: KnownAction.Id
+        +armorClass: Int
+        +outcome: AttackOutcome
+        +thing: MapObject.Id
     }
     class `DndEvent.RollReported.Against.Save` {
         <<data>>
@@ -808,6 +836,7 @@ classDiagram
     `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithTool`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Object`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
@@ -856,6 +885,8 @@ classDiagram
     `DndEvent` <|.. `DndEvent.LeftFight`
     `DndEvent` <|.. `DndEvent.MonstersArrived`
     `DndEvent` <|.. `DndEvent.Moved`
+    `DndEvent` <|.. `DndEvent.ObjectDamaged`
+    `DndEvent` <|.. `DndEvent.ObjectDestroyed`
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
@@ -912,6 +943,7 @@ classDiagram
     `Actor` --> `ActiveEffect` : effects
     `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
+    `Combat` *-- `Combat.Thing` : objects
     `Combat` --> `FightPlan` : plan
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
@@ -934,6 +966,7 @@ classDiagram
     `DndEvent.Rested` --> `Actor.Spent` : spent
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
     `DndEvent.RollReported.Against.Check` *-- `DndEvent.RollReported.Against.Check.Made` : made
+    `DndEvent.RollReported.Against.Object` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
     `DndState` --> `Actor.Side` : surprise

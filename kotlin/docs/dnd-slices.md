@@ -12052,6 +12052,88 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #284 R1: the fight's reads for the battle board
+
+The board (#284 S2, S3) shows what the rules would do, so it reads the rules' own answers through one port, never a
+copy: `FightReads` in the plugin's `system` package, built by `FightReads.of(rulebook)`. Nothing internal turned public;
+`RulesFightReads` (internal) calls the function each rule plays by. No state, event or save changes.
+
+- **The port.** `seenNow(state): Set<Square>` (`partySight(...).squares`), `feetLeft(state, actor): Int`,
+  `squaresToMove(state, actor): List<Walk>`, `provokedBy(state, mover, walk): List<ActorId>` (the foes of
+  `provokedByWalking`, in the order they strike), `coverAgainst(state, from, target): Cover`,
+  `areaSquares(state, caster, spell, square): Set<Square>` (none out of a fight, for a caster with no square, a spell it
+  doesn't know as an area save, or a cube from it aimed at a square not beside it, so a board hovering any square never
+  throws), `meleeReach(actor): Int?` (feet).
+- **`meleeReach` is plain reach, not a threat.** It is the longest reach of the creature's melee attacks of the kind it
+  makes Opportunity Attacks with, and reads no state: not its Reaction, being down or Incapacitated, a bar on
+  Opportunity Attacks, Charmed by the mover, sight of the mover, the mover's Disengage or hiding. Nor which attack
+  strikes: a walk from 5 to 10 feet of a goblin with a scimitar and a glaive provokes the scimitar. `provokedBy` is the
+  only read that judges a walk, so a board must not draw `meleeReach` as a threat ring (review of 99788252).
+- **Shared, not copied.** Two reads had no function of their own, so the rule was split out and both sides call it:
+  `areaSquares` (Areas.kt), the squares an area aimed at a square spans, which `caughtBy` now catches in (it replaced
+  the three private `covers`); and `opportunityActions` (OpportunityAttacks.kt), the actions an Opportunity Attack is
+  made with, which `provoked` picks from and `meleeReach` takes the farthest of (a bare Unarmed Strike left out while
+  the creature keeps its Reaction for a spell). `areaSquares` looks only at the squares within the area's size, and a
+  square more, of the one aimed at, not the whole map. SmartPlayParityTest took 41.0 s in R1's full check (the whole map
+  walked), against 37.8 to 59.1 s in other lanes' checks on main the same days: no slowdown beyond the machine's load.
+- **Not wired.** dnd-view reads none of it yet: the view's `shortcut:` notes in `board/Fights.kt` and `board/Grounds.kt`
+  (#284 R1) are turned on by the S6 view slice. The turn's whole speed with Dashes (for `turn.movement`'s share) is
+  not a read: the view gets it as `feetLeft` plus what the fighter has moved.
+- **Tests.** `FightReadsTest` (11), every expected value written out: what the fighter in the room's corner sees,
+  20 of 30 feet left, the walks along a corridor, a goblin provoked, two goblins striking in the walk's order against
+  the Initiative order, half cover from a goblin between, cover past a wall's corner that is not the same both ways,
+  Thunderwave's and Sleep's squares, a glaive's 10 feet and a shortbow's none. `FightReadsAreaTest` (7): Sleep at the
+  map's last corner (its squares, and `caughtBy` catching the goblin there), an area spanning nothing out of a fight,
+  for a spell not known, for a spell attack and for Thunderwave aimed away from the wizard, and no Opportunity Attack
+  with a spell (an empty-handed wizard keeping its Reaction for Shield, with touch cantrips, lets a goblin walk off). The area and Opportunity Attack refactors keep `FireballAreaTest`, `Thunderwave*`, `Sleep*`, `Entangle*`,
+  `KeptInACubeTest` and `OpportunityAttack*` unchanged.
+- **Mutation pass.** 17 defects plus a control (clean): 16 killed, by `FightReadsTest`, `FireballAreaTest`, `Sleep*`,
+  `Entangle*`, `Thunderwave*`, `OpportunityAttack*` and `OpportunityAttackerTest`. The survivor is equivalent: leaving
+  the caster out of a cube from itself changes nothing, as that cube lies just past the caster. After the review, 11
+  more plus a control (clean), each against the tests written for it: the walk's strike order, cover's arguments
+  swapped, the last row and the last column, the area's box one square short of the area (`- 1` for `+ 1`; dropping the `+ 1` alone is equivalent, since the span
+  already reaches the area's edge, and the `+ 1` stays as slack), each of the three guards, the walks, the
+  squares seen, and spells taking Opportunity Attacks: all 11 killed (the spell mutant after the test was rewritten
+  with an empty-handed wizard, whose dagger had struck first).
+- **Checks** on the merge with main 9f4db626: full check (`check --rerun-tasks --continue`, fresh result files only)
+  exit 0, 11985 tests, 0 failed, 8 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved
+  (the refactors play the same). checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues,
+  18887 not played yet. `test:books`: 580 passed, 0 failed.
+
+## #284 R2: the fight keeps its map's picture and crop
+
+The board draws a fight's map from the part of the picture the battlemap names, so the fight keeps it. Shape A,
+approved by the coordinator (2026-12-23): `Picture` holds what it is built from, the `image` as the battlemap writes
+it (relative to its plugin), the `crop` in the picture's pixels and the map's `columns` and `rows`; `id` and `corner`,
+what the fog counts by, are worked out from them as before, so they can never disagree with the crop. Built only by
+`Picture.of`, which now also refuses a blank image.
+
+- **Saves.** The picture record, in the fight's state and in `CombatStarted`, is `{image, crop: {x, y, width, height},
+  columns, rows}` in place of `{id, corner}`; the reader rebuilds it through `Picture.of`, and a crop or size the rules
+  can't hold is malformed where it stands. No old-record path (no Kotlin saves exist). `squaresSeen` and `revealed`
+  still name the picture by its id, unchanged.
+- **Goldens (approved by the coordinator, 2026-12-23, first golden included).** `every-dnd-kind-as-first-saved.json`
+  and `every-dnd-kind.json` each change their two picture records (the fight's state and `CombatStarted`) from
+  `{"id": "maps/rearguard.png@70x70", "corner": {"x": 2, "y": 1}}` to `{"image": "maps/rearguard.png", "crop": {"x":
+  140, "y": 70, "width": 840, "height": 630}, "columns": 12, "rows": 9}`. Their two `squaresSeen` entries are
+  byte-identical. The test fixture `THE_PICTURE` is that crop, and `PictureSavedTest` proves it derives exactly the
+  `@70x70` id and the corner 2, 1.
+- **Not wired.** The image's file under the plugin's root, and `Board.map`, are the S6 view slice's (the
+  `shortcut:` in dnd-view `board/Grounds.kt`).
+- **Tests.** `PictureSavedTest` (6): the rearguard picture's id and corner; the fight's state and `CombatStarted` read
+  back with another crop; a crop of no width, a picture of no rows and one naming no image are malformed.
+  `BattlemapsTest` builds its expected picture through `Picture.of`. `PictureTest` (3 more): a corner counted in cells
+  taller than they are wide, and two pictures differing only in crop, or only in image, are not the same.
+- **Mutation pass.** 12 defects plus a control (clean) on the record's writer and reader, `Picture.of`'s checks, the
+  derived id and corner and equality: 9 killed at first, by `PictureSavedTest`, the golden tests (`DndSavedAsJsonTest`,
+  `EveryKindSavedTest`), `FightPlanSavedTest`, `StateSavedTest`, `ContinuedFightTest`, `FogStateTest` and
+  `PictureTest`. The 3 survivors (the corner's row counted in the cells' width, equality ignoring the crop or the image)
+  were killed by the 3 `PictureTest` cases above.
+- **Checks** (R2 with R1's review fixes) on the merge with main 35b8476c: full check (`check --rerun-tasks --continue`,
+  fresh result files only) exit 0, 12135 tests, 0 failed, 7 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass with no seed moved (49.7 s for SmartPlayParityTest, within other lanes' range). checkPack over a `cp -c -R` copy
+  of the books at 3952d158 (= origin/main): 0 issues, 18657 not played yet. `test:books`: 580 passed, 0 failed.
+
 ## #359 Heroic Inspiration rerolls one die
 
 The Heroic Inspiration reroll rolled the whole attack again, both d20s under Advantage and the added dice (Bless's d4)
@@ -12378,6 +12460,63 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
 - **Checks.** The validator, on the merge with main a2f650cc: 12048 tests, 0 failed; `checkPack` over `books/` 0
   issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
   commit.
+
+## #356 S3a: objects on the map, and the player attacks them
+
+Rules text: `sources/srd52/text` (Breaking Objects: Armor Class and Hit Points by material and size, Immunity to Poison and
+Psychic damage, destroyed at 0 Hit Points, and a damage threshold: damage equal to or above it is taken in full, below it
+none). Common practice for when monsters target objects is in the report for the coordinator; S3a lets no monster do so.
+
+- **Content.** A battle map's `objects`: each an `id`, the squares it stands on (`at`, at most a 2 by 2 block), `ac`,
+  `hp`, `immune`, `resists`, `vulnerable` (damage types), `threshold` and `fills` (a barricade: its squares are walls
+  until it is destroyed). An object that `bursts` is told and left off the map until bursts play (S3c). `Battlemap.of`
+  refuses, as a whole: an id twice, an object on a wall or off the map, one bigger than a 2 by 2 block, objects that
+  overlap, and a filled square a side starts on. The walk from the party to the monsters ignores objects, as a
+  barricade can be broken.
+- **State and saves (owner-approved).** `Combat.objects` (`Combat.Thing`: the object and its Hit Points left);
+  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening exactly the
+  squares it filled, none for an object that fills none), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
+  `combatStarted` always write `"objects"`; the first golden gains only empty `objects` lists.
+- **Played.** The player's turn offers `TurnChoice.Smash` with each wielded weapon it can afford and with Unarmed Strike
+  (Q2), on its action, against each object not destroyed that the party has seen (no fog, or a square of it revealed)
+  and that is in reach or range at a square without Total cover; the square aimed at is the one with least cover, then
+  nearest. The attack roll uses the attacker's own edge (next-attack Advantage or Disadvantage, a ranged attack with a
+  foe beside, long range, an unseen square, Heavy too heavy, Blinded, Grappled, Frightened in sight, hampered), its
+  attack bonus and roll bonuses; AC is the object's plus the cover it has. A natural 1 misses, a critical doubles the dice.
+  Damage goes through the object's defences, then the threshold (`>=`, Q5); at 0 Hit Points it is destroyed and a
+  barricade's squares open. Choice words: "Attack the x with W" under Attacks, the small print "AC n" and its wounds
+  (Q3, wound words, no Hit Points).
+- **Shortcuts** (`shortcut:` in code): the player only (companions and monsters never target objects); one attack a
+  choice (no Extra Attack against objects); no thrown weapons, spells or features against objects; no riders (Heroic
+  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors, the Light off-hand
+  follow-up); Blinded ignores Blindsight. Object
+  names come from their id (`Names.objectOf`): the view reads no encounter content, so a `name` key is not read yet.
+- **Deviations from the design.** No SmashRoll or SmashHit frames: the smash resolves in one step, so no frame records.
+  No burst (S3c). The roll comes from the attacker's state as listed, with the cover bonus to AC.
+- **Owed.** Rolls.kt (UI session) words `Against.Object` (now no roll shown). Monsters attacking objects when the
+  encounter gives them a reason: a later slice, its trigger rule to the coordinator first. S3e `Board.things` last.
+- **Tests.** `ObjectAttackTest` (hit, miss, a natural 1, a critical, effects' damage bonus, immunity, resistance,
+  vulnerability, the threshold either side, destroyed at 0 and not above, a barricade opening its squares),
+  `ObjectOfferedTest` (weapons and Unarmed Strike offered, reach and range, a large object's nearest square, Total cover,
+  destroyed, action spent, a goblin and a companion never, fog unseen and seen, prone and a foe beside give
+  Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
+  barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
+  `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
+  goldens. After validation: `ObjectFogTest` (a crate seen by its cells on a cropped picture; a destroyed barricade
+  shows the party what lay beyond it), `TerrainClearedTest`, and in `ObjectOfferedTest` a dead creature gives no cover
+  and a barricade's own squares cover none of its squares; in `ObjectBrokenTest` a refused `opened` on an object that
+  fills nothing and a destroyed object at 0 Hit Points.
+- **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
+  the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
+  once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
+  added for them. Validator: 5 of 26 run, all killed. Integrated on main 9e2f1dd3 (after #356 S1+S2): `Terrain.cleared`
+  keeps `sunlit`; `Aims.targetOf` (#284's board) names no creature for `Smash`, so the option list offers it until S3e;
+  full check exit 0, 12256 tests, 0 failed, 7 skipped; check-pack over a `cp -c -R` books copy at e4673d53 (= origin/main)
+  exit 0, 0 refused; `test:books` 580 passed, 0 failed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
+  files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
+  (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
+  refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
 
 ## Tools
 

@@ -33,7 +33,7 @@ class BattlemapsTest {
             MapSeen(
                 GridSize(4, 3), Walls(squares(0 to 0), emptySet()), difficult = squares(2 to 0), half = squares(3 to 0),
                 threeQuarters = squares(0 to 1), dim = squares(2 to 1), dark = squares(3 to 1),
-                picture = Picture(Picture.Id("assets/m.webp@100x100"), Square(2, 1)),
+                picture = Picture.of("assets/m.webp", Picture.Crop(200, 100, 400, 300), 4, 3),
                 starts = mapOf(ActorId("party-1") to Square(1, 0), ActorId("monster-1") to Square(3, 2)),
             ),
         )
