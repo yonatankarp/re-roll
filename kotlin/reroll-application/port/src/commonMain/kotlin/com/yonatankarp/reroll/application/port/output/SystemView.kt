@@ -68,6 +68,13 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     fun combat(state: S): Combat? = null
 
     /**
+     * The fight going on at [state] as the board shows it while [pending] is asked, so the board can answer it: the
+     * options aimed at each fighter, the squares that answer it and the option that ends the turn; the fight as [combat]
+     * shows it from the state alone for a system that answers nothing on its board.
+     */
+    fun combat(pending: Pending<F, R>, state: S): Combat? = combat(state)
+
+    /**
      * [event], one of the system's own, as a roll of the dice for the journal, read against the state [before] it; none
      * when it rolled nothing. An event every system shares is never a roll: the dice are the system's.
      */

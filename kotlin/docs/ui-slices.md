@@ -3949,8 +3949,9 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1 and S2, on `claude/ui-284a`, and S4, on `claude/ui-284c`. Neither adds or changes a `shown` type, `SystemView`
-or `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
+track's R1 to R4). Built so far: S1 and S2, on `claude/ui-284a`, S4, on `claude/ui-284c`, and S0 and S3, on `claude/ui-284s`. Only S0 adds
+a member, `SystemView.combat(pending, state)`; none adds or changes a `shown` type or `Session` member, and `ui-compose`
+is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
@@ -4026,6 +4027,41 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   attack or a throw not told so, melee and ranged swapped, an attack at no one, a failed save resisted, an unseen foe's
   attack on the party hidden, a foe stepping into sight hidden, a step's x and y swapped, a foe defeated not down, a
   death save or a check not rolled, an attack unnamed, a creature that hid gaining Invisible. All 24 killed.
+- **Goldens**: none move.
+- **S0, the seam** (owner-approved, Q1 A): `SystemView.combat(pending, state)`, a new member beside `combat(state)` that
+  answers as it does unless a system overrides it, so the fight's view is given the decision waited on, as `card`,
+  `shop` and `creation` are. `BoundSession.combat` asks it. No `shown` or `Session` member changes; d6 compiles
+  unchanged. A view that delegates to another (`by`) must override the new member, since the delegate answers it from
+  its own `combat(state)`: the use-case `Showcase` does. `SessionDrawnTest` checks that a view drawing the decision's
+  first option on a square reaches `Session.combat` (`Pointing`).
+- **S3, acting on the board** (`board/Aims.kt`, `Spots.kt`, `TurnHead.kt`, `DndView.combat(pending, state)`): each
+  fighter's `aimedAt` is the options aimed at it, in the order offered, an exhaustive `when` over the turn's choices
+  (a spell or feature at one creature on it, at many or an area on the one asked, Help and Grapple on whom they name);
+  those aimed at no one in particular are on the hero's own token. Walking and the squares to walk or aim at are
+  answered on the board, casting or turning back from picking targets in the picking bar, so neither is on a token,
+  and Study stays in the list, as on the old board. A foe with nothing aimed at it says why (`whyNot`): out of reach
+  while the turn can strike at or study another foe, else "You have no attack left this turn."; a party member and a
+  fight with nothing asked say nothing. `endTurn` is the turn's Pass. While asked where to walk, each square is a spot
+  answering it, said as the list says it, costing its feet; while aiming an area, each square, costing nothing.
+  Picking targets fills `picking` ("1 of 3 chosen", Cast once it can be cast, Back) and each fighter's `chosen`; an
+  area aimed shows "Choose where it lands" and Back. `turn.marks` (Action, Bonus action, Reaction, each spent or not)
+  shows while the hero is asked about its own turn: the turn, a walk, targets or an area. A scene's decision is
+  answered in its list alone. So the hero walks, attacks and casts from the board, every press an answer offered.
+- **Left empty until R1, each with a `shortcut:` comment**: the turn's own squares (Move, then the square), a walk's
+  share of the turn's movement (`spends`) and the Opportunity Attack in its cost, the squares an area lands on
+  (`area`), `turn.movement`, and, as before, reach, cover, `risky` and `fog.seen`. A covered foe shows its plain Armor
+  Class until then (Q3 A).
+- **Token art** (owner): an adventure's own art index draws a monster in place of a rules plugin's. content-yaml's
+  `tokens()` lets the last plugin to load name a monster, the adventure loading after the rules it requires; in one
+  index the first entry still keeps it.
+- **Compared live** (`RecordedFightTest`): the decision's fields are no longer set aside, so the five boards compared
+  before compare them too, and five more from seed u8a's first turn: asked where to move (`combat-moving`), walked to
+  7,4 (`combat-walked`), one and three Magic Missile darts at the chief (`combat-picking`, `combat-picked`), and Sleep
+  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`): `turn.movement`, a spot's `spends` and `area`, and
+  the spots of a decision not answered on squares, the turn's walks. `RecordedFightAwaitedTest`'s S0/S3 test runs.
+- **Tests**: `AimsTest` (12), `SpotsTest` (11) and `TurnHeadTest` (4) in `dnd-view`; `TokensTest`'s precedence row
+  flipped.
+- **Mutation pass**: MUTANTS.
 - **Goldens**: none move.
 
 ### S10. What the UI owes for rests and the camp's gear

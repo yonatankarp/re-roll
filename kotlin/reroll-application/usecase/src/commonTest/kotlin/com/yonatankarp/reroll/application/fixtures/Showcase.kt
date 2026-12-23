@@ -39,7 +39,8 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
         is Pending.OfSystem -> theCostAsAStep(pending.decision.options)
     }
 
-    override fun combat(state: D6State): Combat = theDuel(state.luckOfTheHero())
+    // The session asks for the fight with the decision waited on, which the chronicle delegated to would answer itself.
+    override fun combat(pending: Pending<D6Frame, ChooseCost>, state: D6State): Combat = theDuel(state.luckOfTheHero())
 
     override fun cue(occurrence: Occurrence<LuckChanged>, before: D6State): Cue? = when (occurrence) {
         is Occurrence.Own -> occurrence.event.let { if (it.by < 0) theLuckSpent(it.actor, -it.by) else theLuckGained(it.actor) }
