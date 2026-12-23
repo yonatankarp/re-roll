@@ -2285,6 +2285,10 @@
                     "frame": {
                         "kind": "dnd5.5e:keepTheMiss",
                         "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
                         "target": "rearguard:goblin-warrior-1"
                     }
                 },
@@ -6557,6 +6561,38 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-48",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseRetarget",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "slot": 1,
+                                "type": "Fire",
+                                "withoutModifier": true,
+                                "candidates": [
+                                    "rearguard:goblin-warrior-1",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7816,6 +7852,36 @@
                             "tool": "srd52:item/gaming-set"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Down"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "OutOfReach"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Moved"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

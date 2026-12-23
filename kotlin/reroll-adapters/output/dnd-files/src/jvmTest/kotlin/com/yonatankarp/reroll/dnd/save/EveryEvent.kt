@@ -165,7 +165,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.RollReported(
         PLAYER, D20Face.of(6), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.WithTool(srdItem("gaming-set"), null)),
     ),
-)
+) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) }
 
 
 /**

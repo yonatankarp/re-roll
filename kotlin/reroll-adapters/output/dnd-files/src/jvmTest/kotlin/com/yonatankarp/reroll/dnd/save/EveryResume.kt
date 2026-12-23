@@ -57,6 +57,7 @@ import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
@@ -250,7 +251,8 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, slot = FIRST_LEVEL, type = DamageType.Cold) +
         ChooseOrbType(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, FIRST_LEVEL, DamageType.entries) +
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
-        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6))
+        MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
+        ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

@@ -28,7 +28,7 @@ private fun swinging(fighter: Actor, goblin: Actor = aGoblin(), vararg faces: In
     attacked(anArena(fighter to Square(5, 5), goblin to Square(5, 4)), PLAYER, LONGSWORD, GOBLIN, *faces)
 
 private fun keeping(fighter: Actor, goblin: Actor = aGoblin()) = TACTIC_RULES.runFrame(
-    DndFrame.KeepTheMiss(PLAYER, GOBLIN), anArena(fighter to Square(5, 5), goblin to Square(5, 4)), noDice(),
+    DndFrame.KeepTheMiss(PLAYER, LONGSWORD, GOBLIN), anArena(fighter to Square(5, 5), goblin to Square(5, 4)), noDice(),
 ).events
 
 class NextAttackTest {

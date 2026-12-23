@@ -33,7 +33,7 @@ data class MissedAttack(
     override fun answered(answer: Option.Id): DndFrame =
         when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not an answer to a reroll: $answer")) {
             Answer.Reroll -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot, leapt, type, opportunity, provokedFrom)
-            Answer.Keep -> DndFrame.KeepTheMiss(attacker, target)
+            Answer.Keep -> DndFrame.KeepTheMiss(attacker, action, target)
         }
 
     /** Spending Heroic Inspiration to roll again, or keeping the miss. */

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -61,7 +62,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
             -> plain(options)
         }
     }
@@ -88,6 +89,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseHindrance -> asked.of(resume)
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
+            is ChooseRetarget -> asked.of(resume)
         }
     }
 

@@ -252,6 +252,19 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.AttackLost` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+        +why: DndEvent.AttackLost.Why
+    }
+    class `DndEvent.AttackLost.Why` {
+        <<enum>>
+        Down
+        OutOfReach
+        Moved
+    }
     class `DndEvent.BudgetSpent` {
         <<data>>
         +actor: ActorId
@@ -839,6 +852,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
@@ -906,6 +920,7 @@ classDiagram
     `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
     `Combat` --> `FightPlan` : plan
+    `DndEvent.AttackLost` *-- `DndEvent.AttackLost.Why` : why
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.CombatStarted` --> `FightPlan` : plan

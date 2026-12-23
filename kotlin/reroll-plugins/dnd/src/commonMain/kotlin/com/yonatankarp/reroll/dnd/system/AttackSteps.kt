@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -16,44 +19,68 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // it, and a thrown weapon landing.
 
 /**
- * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target wards itself
- * from it with its Reaction, when it misses after all; the player missing with Heroic Inspiration is asked whether
- * to spend it on a reroll.
+ * The attack roll, reported, where it goes ([aimOf]): lost, it is told and nothing is rolled, spent or thrown; the player
+ * whose target is gone with two or more foes in reach is asked where it goes ([ChooseRetarget]). An Opportunity Attack
+ * spends its attacker's Reaction as it is made, not again when it is rolled once more. A hit is dealt next, at whoever
+ * the attack went to, unless the target wards itself from it with its Reaction, when it misses after all; the player
+ * missing with Heroic Inspiration is asked whether to spend it on a reroll. A thrown weapon lands by whoever the attack
+ * went to once the hit or the miss is dealt.
  */
 internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook: Rulebook, dice: Dice): Stepped {
-    val rolled = state.attackRoll(
-        frame.attacker, frame.action, frame.target, rulebook, dice, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
+    val aim = state.aimOf(
+        frame.attacker, frame.action, frame.target, rulebook, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
     )
-        ?: return SystemResult()
+    val target = when (aim) {
+        is AttackAim.At -> aim.target
+        AttackAim.Unmade -> return SystemResult()
+        is AttackAim.Lost -> return SystemResult(
+            events = listOf(Occurrence.Own(DndEvent.AttackLost(frame.attacker, frame.action, frame.target, aim.why))),
+        )
+        is AttackAim.Among -> {
+            val choice = ChooseRetarget(frame.attacker, frame.action, frame.slot, frame.type, frame.withoutModifier, aim.foes)
+            val asked = Decision(
+                "dnd5.5e:retarget:${frame.attacker.value}", frame.attacker, "Where does the attack go now?", choice.options, choice,
+            )
+            return SystemResult(next = listOf(Next.Ask(asked)))
+        }
+    }
+    val rolled = state.attackRoll(frame.attacker, frame.action, target, rulebook, dice)
     val report = rolled.report
+    val attacker = state.actors.getValue(frame.attacker)
+    val reaction = listOfNotNull(
+        DndEvent.BudgetSpent(frame.attacker, Actor.Budget.Part.Reaction).takeIf { frame.opportunity && attacker.budget.reaction },
+    )
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
-    val reported = (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val reported = (reaction + report + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
             error("An attack roll is reported against its target")
     }
     val spent = reported + rolled.spent.map { Occurrence.Own(it) }
-    val attacker = state.actors.getValue(frame.attacker)
+    val thrown = throwOf(frame.attacker, frame.action, rolled.target)
     when (val outcome = against.outcome) {
         is AttackOutcome.Hit -> {
             val warded = state.actors.getValue(rolled.target)
                 .wardedFrom(report.total, against.armorClass, outcome.critical, rulebook)
             if (warded.isNotEmpty()) {
-                return SystemResult(events = spent + warded.map { Occurrence.Own(it) }, next = missFollowUps(attacker, frame, rolled.target, rulebook))
+                return SystemResult(
+                    events = spent + warded.map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown,
+                )
             }
             val hit = DndFrame.ApplyHit(
                 frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
                 frame.slot, frame.leapt, frame.type,
             )
-            return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            return SystemResult(events = spent, next = listOf(Next.Run(hit)) + thrown)
         }
         AttackOutcome.Miss -> Unit
     }
     if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration) {
-        return SystemResult(events = spent, next = missFollowUps(attacker, frame, rolled.target, rulebook))
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown)
     }
-    // Asked whether to reroll, nothing the roll would spend is spent yet.
+    // Asked whether to reroll, nothing the roll would spend is spent yet, and a thrown weapon is still in hand.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
     val missed = MissedAttack(
         frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
@@ -69,18 +96,30 @@ internal fun attackRolled(state: DndState, frame: DndFrame.AttackRoll, rulebook:
     return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
 }
 
+/** [attacker]'s weapon landing by [target] when its [action] throws one. */
+private fun throwOf(attacker: ActorId, action: KnownAction.Id, target: ActorId): List<Next.Run<DndFrame>> =
+    listOfNotNull(action.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(attacker, it, target)) })
+
 /**
- * What [attacker]'s miss at [target] still sets off: half its damage when a miss deals that, then a mastered
- * weapon's mastery, as Graze's.
+ * What [attacker]'s miss with its [action] at [target] still sets off: half its damage when a miss deals that, a
+ * levelled spell's cast with a [slot] of that level, of the damage [type] picked for it, then a mastered weapon's
+ * mastery, as Graze's.
  */
-private fun missFollowUps(attacker: Actor, frame: DndFrame.AttackRoll, target: ActorId, rulebook: Rulebook): List<Next.Run<DndFrame>> {
-    val halved = if (attacker.halvesItsMiss(frame.action)) {
-        listOf(Next.Run(DndFrame.ApplyMiss(frame.attacker, frame.action, target, frame.slot, frame.type)))
+private fun missFollowUps(
+    attacker: Actor,
+    action: KnownAction.Id,
+    target: ActorId,
+    slot: Spell.Level?,
+    type: DamageType?,
+    rulebook: Rulebook,
+): List<Next.Run<DndFrame>> {
+    val halved = if (attacker.halvesItsMiss(action)) {
+        listOf(Next.Run(DndFrame.ApplyMiss(attacker.id, action, target, slot, type)))
     } else {
         emptyList()
     }
-    val mastery = if (attacker.masteryOf(frame.action, rulebook) != null) {
-        listOf(Next.Run(DndFrame.MasteryMiss(frame.attacker, frame.action, target)))
+    val mastery = if (attacker.masteryOf(action, rulebook) != null) {
+        listOf(Next.Run(DndFrame.MasteryMiss(attacker.id, action, target)))
     } else {
         emptyList()
     }
@@ -100,14 +139,20 @@ internal fun rerolled(frame: DndFrame.Reroll): Stepped = SystemResult(
     ),
 )
 
+// shortcut: a kept miss of a levelled spell deals its half as cast with its own level, of the type it deals the target
+// the most of (weaker than printed for a higher slot, as Acid Arrow's): the frame carries no slot or type. Upgrade with
+// both on DndFrame.KeepTheMiss (a save change).
 /**
  * Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
- * openings, though not the attacker's hiding.
+ * openings, though not the attacker's hiding. Then the miss still sets off what a miss does, and a thrown weapon lands.
  */
-internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
-    val spent = state.actors[frame.attacker]?.nextAttackSpent().orEmpty() +
-        state.actors[frame.target]?.openingsSpent(frame.attacker).orEmpty()
-    return SystemResult(events = spent.map { Occurrence.Own(it) })
+internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState, rulebook: Rulebook): Stepped {
+    val attacker = state.actors[frame.attacker] ?: return SystemResult()
+    val spent = attacker.nextAttackSpent() + state.actors[frame.target]?.openingsSpent(frame.attacker).orEmpty()
+    return SystemResult(
+        events = spent.map { Occurrence.Own(it) },
+        next = missFollowUps(attacker, frame.action, frame.target, null, null, rulebook) + throwOf(frame.attacker, frame.action, frame.target),
+    )
 }
 
 /**

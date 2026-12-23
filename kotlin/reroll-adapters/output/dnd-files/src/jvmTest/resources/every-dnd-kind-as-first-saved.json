@@ -1916,6 +1916,10 @@
                     "frame": {
                         "kind": "dnd5.5e:keepTheMiss",
                         "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
                         "target": "rearguard:goblin-warrior-1"
                     }
                 },

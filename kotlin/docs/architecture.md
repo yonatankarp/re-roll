@@ -1651,8 +1651,8 @@ dnd.view.board -> application.port.input.picture, application.port.input.shown, 
                   dnd.grid.battlemap, dnd.health, dnd.state, dnd.system, dnd.view.sheet, dnd.view.words
 dnd.view.card -> application.port.input.shown, dnd.state, dnd.system, dnd.treasure, dnd.view.words, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
-                   dnd.feature, dnd.formula, dnd.grid, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words,
-                   kernel.actor, kernel.content, kernel.decision, run.turn
+                   dnd.feature, dnd.formula, dnd.grid, dnd.health, dnd.spellcasting, dnd.state, dnd.system,
+                   dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn

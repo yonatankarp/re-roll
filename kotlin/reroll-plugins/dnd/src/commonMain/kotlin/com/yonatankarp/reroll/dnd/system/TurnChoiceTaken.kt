@@ -90,7 +90,6 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     is TurnChoice.Flee -> {
         val attacks = state.provokedByFleeing(state.actors.getValue(frame.actor), rulebook)
         SystemResult(
-            events = attacks.map { reactionSpent(it) },
             next = attacks.map { Next.Run(state.rollOf(it, frame.actor)) } +
                 Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
         )
@@ -150,7 +149,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
 /**
  * [actor]'s attacks with [action] as one choice makes them ([routineOf]), with the [chosen] slot or else the lowest that
  * will do, each at its own one of [targets], in order: the slot and a use of limited use spent first, then each attack
- * roll, then each thrown weapon landing. The player casting a spell attack whose caster picks its damage type is asked
+ * roll. The player casting a spell attack whose caster picks its damage type is asked
  * the type first ([ChooseOrbType]); anyone else's deals the type its target takes the most from.
  */
 internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: Spell.Level?, targets: List<ActorId>, rulebook: Rulebook): Stepped {
@@ -168,15 +167,9 @@ internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: S
     } else {
         routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
     }
-    // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
-    val throws = routine.zip(targets).mapNotNull { (step, target) -> step.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(actor, it, target)) } }
     val marked = attacker.lightAttackMarks(action, rulebook).map { Occurrence.Own(it) }
-    return SystemResult(events = paid + marked, next = rolls + throws + doneActing(actor))
+    return SystemResult(events = paid + marked, next = rolls + doneActing(actor))
 }
-
-/** The Reaction a foe spends on its Opportunity [attack]. */
-internal fun reactionSpent(attack: OpportunityAttack) =
-    Occurrence.Own(DndEvent.BudgetSpent(attack.foe.id, Actor.Budget.Part.Reaction))
 
 /** What [this] did, then what follows [actor] doing what it chose with its action ([doneActing]). */
 internal fun Stepped.thenDoneActing(actor: ActorId): Stepped = SystemResult(events = events, next = next + doneActing(actor))

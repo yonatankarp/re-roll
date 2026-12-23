@@ -468,6 +468,15 @@ sealed interface DndEvent : SystemEvent {
     data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
 
     /**
+     * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
+     * for it. It changes nothing.
+     */
+    data class AttackLost(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val why: Why) : DndEvent {
+        /** Why an attack was lost: its target [Down], standing [OutOfReach] of it, or [Moved] off where it provoked it. */
+        enum class Why { Down, OutOfReach, Moved }
+    }
+
+    /**
      * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
      * [against] what it was rolled against. It changes nothing.
      */

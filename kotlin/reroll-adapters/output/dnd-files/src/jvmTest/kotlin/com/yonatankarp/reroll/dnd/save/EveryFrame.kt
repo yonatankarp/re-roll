@@ -86,7 +86,7 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.Disadvantage, withoutModifier = true, slot = FIRST_LEVEL),
     DndFrame.ThrowWeapon(THE_ROGUE, srdItem("javelin"), THE_GOBLIN),
     DndFrame.Reroll(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
-    DndFrame.KeepTheMiss(PLAYER, THE_GOBLIN),
+    DndFrame.KeepTheMiss(PLAYER, A_DAGGER, THE_GOBLIN),
     DndFrame.ApplyMiss(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, FIRST_LEVEL),
     DndFrame.MasteryMiss(PLAYER, A_DAGGER, THE_GOBLIN),
     DndFrame.MasteryHit(PLAYER, A_DAGGER, THE_GOBLIN, 4),

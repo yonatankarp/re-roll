@@ -89,11 +89,11 @@ class InspirationRerollTest {
     }
 
     @Test
-    fun `keeping the miss changes nothing and keeps the inspiration`() {
+    fun `keeping the miss keeps the inspiration and goes on to the longsword's mastery on a miss`() {
         // Given
         val fight = anArena(anInspiredFighter() to Square(5, 5), aGoblin() to Square(5, 4))
         val asked = fight.swingAt(GOBLIN, 2).asked()
-        val expected = nothingNext()
+        val expected = emptyList<Occurrence<DndEvent>>() to listOf(Next.Run(DndFrame.MasteryMiss(PLAYER, LONGSWORD, GOBLIN)))
 
         // When
         val actual = ARENA_RULES.runFrame(asked.answered(KEEP.id), fight, noDice()).shown()

@@ -135,6 +135,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
         )
+        is DndEvent.AttackLost -> Kinded(
+            "attackLost",
+            fieldsOf(
+                "actor" to event.attacker.value.stored, "action" to event.action.stored, "target" to event.target.value.stored,
+                "why" to event.why.name.stored,
+            ).fields,
+        )
         is DndEvent.ItemPickedUp ->
             Kinded("itemPickedUp", fieldsOf("actor" to event.actor.value.stored, "place" to event.place.stored).fields)
         DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
@@ -293,6 +300,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "weaponThrown" to { fields ->
             DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", actors::item), fields.record("at") { it.square() })
+        },
+        "attackLost" to { fields ->
+            DndEvent.AttackLost(
+                fields.actor(), fields.record("action") { it.knownAction() }, fields.value("target", ::storedActorId),
+                fields.value("why") { named(DndEvent.AttackLost.Why.entries, it) },
+            )
         },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
