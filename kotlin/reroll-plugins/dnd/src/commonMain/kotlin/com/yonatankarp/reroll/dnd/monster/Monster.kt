@@ -173,7 +173,8 @@ class Monster(
      * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
      * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
      * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
-     * from spells makes it.
+     * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
+     * Ray's rays are (1 for one attack).
      */
     class Action(
         override val name: String,
@@ -184,6 +185,7 @@ class Monster(
         val sparesItsGrappled: Boolean = false,
         val grapple: Grapple? = null,
         val spell: Boolean = false,
+        val projectiles: Int = 1,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -192,6 +194,8 @@ class Monster(
             require(this.unbloodiedDamage == null || this.unbloodiedDamage.isNotEmpty()) {
                 "An attack deals at least one kind of damage while its monster is not Bloodied"
             }
+            require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
+            require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
         }
 
         /**

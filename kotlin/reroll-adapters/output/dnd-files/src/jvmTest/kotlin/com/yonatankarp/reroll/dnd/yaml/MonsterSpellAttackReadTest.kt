@@ -77,9 +77,11 @@ class MonsterSpellAttackReadTest {
     fun `each spell attack the srd ships that plays is one its stat block casts with the action`() {
         // Given
         val expected = listOf(
-            "adult-black-dragon: Melf’s Acid Arrow", "adult-bronze-dragon: Guiding Bolt", "adult-gold-dragon: Guiding Bolt",
-            "adult-silver-dragon: Ice Knife", "ancient-black-dragon: Melf’s Acid Arrow", "ancient-bronze-dragon: Guiding Bolt",
-            "ancient-gold-dragon: Guiding Bolt", "ancient-silver-dragon: Ice Knife", "green-hag: Ray of Sickness",
+            "adult-black-dragon: Melf’s Acid Arrow", "adult-brass-dragon: Scorching Ray", "adult-bronze-dragon: Guiding Bolt",
+            "adult-gold-dragon: Guiding Bolt", "adult-red-dragon: Scorching Ray", "adult-silver-dragon: Ice Knife",
+            "ancient-black-dragon: Melf’s Acid Arrow", "ancient-brass-dragon: Scorching Ray", "ancient-bronze-dragon: Guiding Bolt",
+            "ancient-gold-dragon: Guiding Bolt", "ancient-red-dragon: Scorching Ray", "ancient-silver-dragon: Ice Knife",
+            "green-hag: Ray of Sickness",
         )
 
         // When
