@@ -1,0 +1,83 @@
+package com.yonatankarp.reroll.headless
+
+/**
+ * Fields of a recorded fight the live board leaves empty until what turns them on lands, so they are left out of the
+ * comparison on both sides: those named of the fight itself ([fight]), of each fighter ([fighter]), of the board
+ * ([board]) and of its fog ([fog]).
+ */
+internal class AsideInAFight(
+    val fight: Set<String> = emptySet(),
+    val fighter: Set<String> = emptySet(),
+    val board: Set<String> = emptySet(),
+    val fog: Set<String> = emptySet(),
+) {
+    operator fun plus(other: AsideInAFight) =
+        AsideInAFight(fight + other.fight, fighter + other.fighter, board + other.board, fog + other.fog)
+}
+
+/** What answers the decision waited on, which the view of a fight is not given yet (#284 S0, S3). */
+internal val DECIDING = AsideInAFight(
+    fight = setOf("picking", "turn", "endTurn"), fighter = setOf("aimedAt", "whyNot", "chosen"), board = setOf("spots"),
+)
+
+/** The tokens' pictures and the kinds of foe, which wait on the content's token pictures being read (#284 S5). */
+internal val TOKENS = AsideInAFight(fighter = setOf("picture", "kind"))
+
+/** What the rules keep to themselves yet: reach, cover and the walks that give Opportunity Attacks (#284 R1). */
+internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"))
+
+/** The battle map's picture and crop, which the rules do not keep yet (#284 R2). */
+internal val MAP = AsideInAFight(board = setOf("map"))
+
+private val AWAITED = DECIDING + TOKENS + RULES_READS + MAP
+
+/**
+ * A fight [recorded] and [shown], each without what waits on something named, its shares to four places, and without
+ * the Armor Class of a fighter recorded with cover, which counts the cover in and so waits on it with [RULES_READS].
+ */
+internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> {
+    val covered = recorded.at("fighters").items().filter { it.at("armour").toString().contains(WITH_COVER) }.map { it.at("id") }.toSet()
+    fun comparable(fight: Any?) = without(withoutArmourOf(fight, covered), AWAITED)
+    return comparable(sharesRounded(recorded)) to comparable(shown)
+}
+
+/** Only what [aside] names of a fight [recorded] and [shown], its shares to four places, each fighter by its id. */
+internal fun onlyAside(recorded: Any?, shown: Any?, aside: AsideInAFight): Pair<Any?, Any?> =
+    only(sharesRounded(recorded), aside) to only(shown, aside)
+
+/** [fight] with [keys] left out of each of its fighters. */
+internal fun withoutFighters(fight: Any?, keys: Set<String>): Any? = without(fight, AsideInAFight(fighter = keys))
+
+private fun without(fight: Any?, aside: AsideInAFight): Any? = picked(fight, aside) { key, keys -> key !in keys }
+
+private fun only(fight: Any?, aside: AsideInAFight): Any? =
+    picked(fight, AsideInAFight(aside.fight, aside.fighter + "id", aside.board, aside.fog)) { key, keys -> key in keys }
+
+/**
+ * [fight] with the entries of it, of its fighters, of its board and of its fog that [keep] holds for, by key and the
+ * keys [aside] names there; the entries that hold the fighters, the board and the fog are kept whatever.
+ */
+private fun picked(fight: Any?, aside: AsideInAFight, keep: (Any?, Set<String>) -> Boolean): Any? =
+    entries(fight, aside.fight, keep)?.mapValues { (key, value) ->
+        when (key) {
+            "fighters" -> value.items().map { entries(it, aside.fighter, keep) }
+            "board" -> entries(value, aside.board, keep)?.mapValues { (part, fog) -> if (part == "fog") entries(fog, aside.fog, keep) else fog }
+            else -> value
+        }
+    }
+
+private fun entries(map: Any?, keys: Set<String>, keep: (Any?, Set<String>) -> Boolean): Map<Any?, Any?>? = when (map) {
+    is Map<*, *> -> map.filterKeys { it in PARTS || it == "fog" || keep(it, keys) }
+    else -> null
+}
+
+/** [fight] with no Armor Class for the fighters [ids] names. */
+private fun withoutArmourOf(fight: Any?, ids: Set<Any?>): Any? = relabelled(fight, "fighters") { fighter ->
+    if (fighter.at("id") in ids) replaced(fighter, "armour", null) else fighter
+}
+
+/** How the old game told an Armor Class that counts a fighter's cover. */
+private const val WITH_COVER = ", with "
+
+/** What holds a fight's parts, kept whatever is left out of them. */
+private val PARTS = setOf("fighters", "board")

@@ -6,4 +6,11 @@ The classes of `com.yonatankarp.reroll.dnd.view.board`, in `reroll-adapters/outp
 
 ```mermaid
 classDiagram
+    class `Fights` {
+        +of(state: DndState) Combat?
+    }
+    class `Grounds` {
+        <<object>>
+        +of(fight: Combat, state: DndState) Combat.Board
+    }
 ```

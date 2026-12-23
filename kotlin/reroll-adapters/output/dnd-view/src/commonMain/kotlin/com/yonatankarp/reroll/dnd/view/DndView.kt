@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Rest
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.view.board.Fights
 import com.yonatankarp.reroll.dnd.view.card.Cards
 import com.yonatankarp.reroll.dnd.view.choice.Choices
 import com.yonatankarp.reroll.dnd.view.creation.Creations
@@ -22,6 +24,7 @@ import com.yonatankarp.reroll.dnd.view.line.LineIcons
 import com.yonatankarp.reroll.dnd.view.line.Lines
 import com.yonatankarp.reroll.dnd.view.rest.RestPlans
 import com.yonatankarp.reroll.dnd.view.roll.Rolls
+import com.yonatankarp.reroll.dnd.view.roll.Thrown
 import com.yonatankarp.reroll.dnd.view.sheet.Sheets
 import com.yonatankarp.reroll.dnd.view.shop.Stalls
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
@@ -35,7 +38,7 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * What a D&D run shows the player, worked out from its [rulebook] and named in the [words] of its content: a line for
  * each thing that happens, with its picture and the fight's round, each decision's options in the words of what they do, the party's sheets, and whether the
- * hero died; the rests at the camp in full; treasure found as a card, a merchant's stall, each roll of the dice for the journal, a clue found as it
+ * hero died; the rests at the camp in full; treasure found as a card, a merchant's stall, the fight on its board, each roll of the dice for the journal, the hero's own thrown, a clue found as it
  * reads, and what the ending counts.
  */
 class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, DndFrame, DndResume, DndEvent> {
@@ -48,6 +51,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val rolls = Rolls(names)
     private val restPlans = RestPlans(rulebook, names)
     private val creations = Creations(rulebook, names, words)
+    private val fights = Fights(rulebook, names, sheets)
 
     override fun line(occurrence: Occurrence<DndEvent>, before: DndState): String? = lines.of(occurrence, before)
 
@@ -71,7 +75,9 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     override fun creation(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? =
         creations.of(pending, state)
 
-    override fun roll(event: DndEvent, before: DndState): Roll? = rolls.of(event, before)
+    override fun combat(state: DndState): Combat? = fights.of(state)
+
+    override fun roll(event: DndEvent, before: DndState): Roll? = rolls.of(event, before)?.let { Thrown.of(event, it) }
 
     override fun tally(said: List<Telling.Said<DndState, DndEvent>>): List<String> = Tally.of(said)
 
