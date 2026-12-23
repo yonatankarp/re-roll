@@ -94,6 +94,18 @@ class EncountersTest {
     }
 
     @Test
+    fun `an encounter written with no sunlight is fought under no sky`() {
+        // Given
+        val expected = listOf(false)
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR] }").parts().encounters.map { it.sunlight }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `sunlight is written only as true`() {
         // Given
         val expected = listOf("0.sunlight: not written in any way allowed here")
