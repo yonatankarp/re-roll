@@ -14,7 +14,8 @@ private enum class Side { Ally, Foe }
 
 /**
  * Whom an activation reaches, as the rules play it: the one using it, one creature of its side or one foe within a
- * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet. An area, a range of 0 feet
+ * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet, each of them only one its
+ * user sees where it says `seen`. An area, a range of 0 feet
  * or of a word, and every other way of picking creatures, is told as not played.
  */
 internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
@@ -75,20 +76,22 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
     val notSelf = optional("notSelf", Values.trueOrFalse) == true
+    // Only the creatures its user can see, as Divine Spark's "another creature you can see".
+    val seen = optional("seen", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
     notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
-    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf) else null
+    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf, seen) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     return reach?.takeIf { allPlayed }
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
 
-private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean): Feature.Activation.Reach? = when {
-    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf).takeIf { side == Side.Ally }
+private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean, seen: Boolean): Feature.Activation.Reach? = when {
+    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf, seen).takeIf { side == Side.Ally }
     count != 1 -> null
     else -> when (side) {
-        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf)
-        Side.Foe -> Feature.Activation.Reach.Foe(feet)
+        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf, seen)
+        Side.Foe -> Feature.Activation.Reach.Foe(feet, seen)
     }
 }
