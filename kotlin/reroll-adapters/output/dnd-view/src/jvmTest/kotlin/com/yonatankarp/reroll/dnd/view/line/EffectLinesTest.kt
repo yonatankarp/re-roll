@@ -204,8 +204,8 @@ class EffectLinesTest {
     @Test
     fun `a weapon's mastery is told by its own word`() {
         // Given
-        val event = effectOnHollis("mastery:vex", ADVANTAGE)
-        val expected = "Hollis Brand is affected by Vex."
+        val event = effectOnTheGoblin("mastery:vex", ActiveEffect.What.Changes(Modifier.Vexed))
+        val expected = "Goblin Warrior 1 is affected by Vex."
 
         // When
         val actual = told(event)
