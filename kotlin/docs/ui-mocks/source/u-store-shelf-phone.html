@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Re-roll: shelf with the Store, phone</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.page{display:flex;flex-direction:column}
+.page .t-title,.page .t-display{text-box:trim-both cap alphabetic}
+.meta{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+/* a text field on paper: the built NameField's look (outlined, vellum, label on the edge) */
+.field{position:relative;display:block;margin-top:var(--s4)}
+.field__box{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);border:var(--b-hair) solid var(--border);border-radius:var(--r-s);background:var(--vellum);font-family:var(--f-book);font-size:var(--fs-body);color:var(--ink)}
+.field__box .icon{color:var(--label)}
+.field__label{position:absolute;top:calc(var(--s2) * -1);left:var(--s3);padding:0 var(--s1);background:var(--vellum);font-family:var(--f-sans);font-size:var(--fs-label);line-height:var(--s4);color:var(--label)}
+.field__value{flex:1}
+.field__value.is-empty{color:var(--muted)}
+.field.is-active .field__box{border:var(--focus-w) solid var(--ink)}
+.field.is-wrong .field__box{border:var(--focus-w) solid var(--danger)}
+.field__help{margin-top:var(--s1);padding-left:var(--s4)}
+.field.is-wrong .field__help{color:var(--danger);display:flex;gap:var(--s2);align-items:flex-start}
+.field.is-wrong .field__help .icon{color:var(--danger);margin-top:2px}
+.dots{letter-spacing:.18em}
+/* a store in the list: a row the player picks, its seal inline as on saves */
+.stores{display:flex;flex-direction:column;gap:var(--s2)}
+.store{gap:var(--s4);padding:var(--s3) var(--s6) var(--s3) var(--s4);text-align:left;width:100%}
+.store .seal{position:static;box-shadow:var(--sh-wax),var(--sh-drop-s)}
+.store .tile__name{font-size:var(--fs-heading);text-transform:none}
+.store .tile__meta{margin-top:var(--s1);display:flex;align-items:center;gap:var(--s2)}
+.store .tile__meta .icon{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+.store .is-bad{color:var(--danger)}
+.tile.is-selected .is-bad{color:var(--foil)}
+/* packages: information rows on hairlines, each with its one action */
+.pkgs{list-style:none}
+.pkg{display:flex;align-items:center;gap:var(--s4);min-height:var(--row-min);padding:var(--s3) 0}
+.pkg__text{flex:1;min-width:0}
+.pkg__text .t-body{display:block}
+.pkg .btn{min-width:0;padding:0 var(--s5)}
+.pkg__done{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--success);padding-right:var(--s3)}
+.pkg__done .icon{width:var(--icon-s);height:var(--icon-s)}
+.keyline{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.keyline .icon{color:var(--label)}
+.notice{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border-left:var(--s1) solid var(--danger);background:var(--band);border-radius:var(--r-s)}
+.notice .icon{color:var(--danger);flex:none}
+.notice .t-body{margin:0}
+.notice details{margin-top:var(--s2)}
+.notice summary{font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--accent);min-height:var(--s5);display:flex;align-items:center;gap:var(--s1)}
+.notice summary .icon{color:var(--accent);width:var(--icon-s);height:var(--icon-s)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);margin-top:auto}
+.foot .btn--text:first-child{margin-left:calc(var(--s3) * -1)}
+.foot__group{display:flex;gap:var(--s3);align-items:center}
+.lede{margin-top:var(--s4)}
+
+.cover{flex-direction:column;align-items:stretch;gap:0;padding:var(--s2);color:var(--ink)}
+.cover__art{display:block;aspect-ratio:5/6;border-radius:var(--b-hair);overflow:hidden;box-shadow:var(--sh-inner-edge)}
+.cover__art img{display:block;width:100%;height:100%;object-fit:cover}
+.cover__art img.is-trim{scale:1.04}
+.cover__text{padding:var(--s4) var(--s2) var(--s2)}
+.cover .tile__name{display:block;color:var(--accent)}
+.cover .tile__meta{margin-top:var(--s2)}
+.content-row{display:flex;flex-wrap:wrap;gap:var(--s4);margin-top:auto}
+
+.phone-page{bottom:0}
+.phone-page__scroll{padding-bottom:calc(var(--inset-bottom) + var(--s5))}
+.covers{display:flex;flex-direction:column;gap:var(--s4)}
+.cover{flex-direction:row;align-items:flex-start;gap:var(--s4);padding:var(--s2) var(--s4) var(--s2) var(--s2)}
+.cover__art{width:calc(var(--s7) * 2);aspect-ratio:4/5;flex:none}
+.cover__text{padding:var(--s2) 0 0}
+.content-row{flex-direction:column;align-items:flex-start;margin-top:var(--s5);gap:var(--s3)}
+.phone-page .t-display{margin-top:var(--s5)}
+</style></head>
+<body class="phone">
+<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__island"></span><span class="statusbar__glyphs">
+<svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/></svg></span></div><header class="phone-bar" aria-label="Re-roll" style="padding-left:var(--phone-margin)">
+  <span class="logo" style="flex:1">Re-roll</span>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+</header>
+<main class="phone-page"><div class="phone-page__scroll">
+  <h1 class="t-display">Choose an adventure</h1>
+  <div class="divider" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#ornament-fleuron"/></svg></div>
+  <div class="tiles tiles--2 covers" role="list">
+  <button class="tile cover" role="listitem"><span class="seal seal--s">1</span><span class="cover__art"><img src="assets/cover-goblin.webp" alt=""></span>
+    <span class="cover__text"><span class="tile__name">Ambush on the Old Road</span><span class="tile__meta">Something is wrong on the old road through the pines. A short first adventure, with a fight, for a new character.</span></span></button>
+  <button class="tile cover" role="listitem"><span class="seal seal--s">2</span><span class="cover__art"><img src="assets/cover-house.webp" alt="" class="is-trim" style="object-position:72% 50%"></span>
+    <span class="cover__text"><span class="tile__name">The House on Mere Lane</span><span class="tile__meta">The house on Mere Lane has a caretaker, a cellar door and footsteps where there should be none. A short tale of dread and secrets.</span></span></button>
+</div>
+  <div class="content-row">
+    <button class="btn btn--secondary">Open content folder</button>
+    <button class="btn btn--secondary">Install from a zip</button>
+    <button class="btn btn--secondary is-focus">Store</button>
+  </div>
+</div></main>
+<div class="home-indicator" aria-hidden="true" style="background:var(--ink)"></div>
+</body></html>

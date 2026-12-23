@@ -12,6 +12,7 @@ classDiagram
         +clue(text: String) String
         +combat(state: DndState) Combat?
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
+        +cue(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Cue?
         +icon(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Icon?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
         +moment(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;, state: DndState) Card?

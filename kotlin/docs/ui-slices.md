@@ -3949,7 +3949,7 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`. None adds or changes a `shown` type, `SystemView`
+track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, and S4, on `claude/ui-284c`. None adds or changes a `shown` type, `SystemView`
 or `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
@@ -3994,6 +3994,38 @@ or `Session` member, and `ui-compose` is untouched: it already draws every field
   the turn passed on.
 - **Goldens**: none move; every board picture is drawn from `testing/dnd-views`. In the window a fight now shows the
   board.
+- **S4, the cues** (`dnd-view` `cue/Cues.kt`): `DndView.cue` gives what the board plays of each thing that happens
+  in a fight, from the event and the run before and after it. An attack rolled at its target, named by what it is made
+  with and styled as a spell, a shot or throw, or a melee blow by the action's reach; a check and a Death Saving Throw
+  rolled at no one; each with the journal's roll. A save made is `Resisted`, told by the ability saved with, since the
+  event does not name the spell; a save failed plays nothing, as on the old board. Damage taken is `Hurt` and Hit
+  Points regained `Healed`, each with the journal's line and the share of Hit Points left after it, a critical hit
+  marked. A condition gained is `Gained`; tactics and effects told by their source are not. A fighter downed or
+  defeated is `Down`, and the fight's start (`Began`, with the side the story caught unaware) and end (`Ended`: won,
+  lost, or run from as over) play too. A spell slot spent is `Cast` with its line. The turn passing is `Turned`, to
+  the one whose turn it is after it, and a step is `Moved`. Nothing plays out of a fight. Nothing plays of a foe the
+  party sees neither before nor after, but its attack on the party, as the old board had it.
+- **Left empty, each with a `shortcut:` comment**: legendary and lair actions and Legendary Resistance (not modelled,
+  Q2); a step's `route` (R4, `Moved.path`), so a token jumps; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
+  `Cue` kind exists, so the board shows it once the moment's cues have played.
+- **Differences from the old board, on purpose**: a tactic taken (such as dodging) and Help, Sap and Vex, which the
+  old board floated as a status, play nothing, as U9d's recorder mapped only conditions to `Gained`. A creature that
+  hides plays nothing either, as on the old board, not the Invisible its hiding gives.
+- **Compared live** (`RecordedCuesTest` in `reroll-app/headless`): the cues of `combat-begun`, `combat-first-round`,
+  `combat-struck`, `combat-round-two` and `combat-won` from seed u8a, whole; `combat-gained` from seed u8d, of the kinds
+  first recorded (rolls, blows and conditions); `combat-dying` from seed bot-6 up to Tobin's first cast, where bot-6
+  leaves the old recording on purpose (D30l2, Command as built: the old game's Tobin cast Command, whose save drew a
+  die, and this one casts Bless, which draws none, so every later draw moves back one), the whole awaited in
+  `RecordedFightAwaitedTest`. Set aside by name in `AsideInAFight`: `route` and `dice`, and in the older recordings the
+  fields recorded only later.
+- **Tests**: `CuesTest` (17) in `dnd-view`, over the roadside and a room with a goblin behind the wall.
+- **Mutation pass** (24 planted defects, with a control, counted by `CuesTest` and `RecordedCuesTest`): cues out of a
+  fight, a flight or the party's defeat played as won, the wrong side surprised or none, the turn to the one before,
+  health read before the blow or the heal, no critical hit, a condition in lower case, a cast for any resource, a spell
+  attack or a throw not told so, melee and ranged swapped, an attack at no one, a failed save resisted, an unseen foe's
+  attack on the party hidden, a foe stepping into sight hidden, a step's x and y swapped, a foe defeated not down, a
+  death save or a check not rolled, an attack unnamed, a creature that hid gaining Invisible. All 24 killed.
+- **Goldens**: none move.
 
 ### U10d in detail: Rested and Level up! (#284)
 

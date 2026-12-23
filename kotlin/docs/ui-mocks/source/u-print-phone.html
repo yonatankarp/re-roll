@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Party: share or print Ash's sheet, phone</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.page{display:flex;flex-direction:column}
+.page .t-title,.page .t-display{text-box:trim-both cap alphabetic}
+.meta{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--muted)}
+/* a text field on paper: the built NameField's look (outlined, vellum, label on the edge) */
+.field{position:relative;display:block;margin-top:var(--s4)}
+.field__box{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);border:var(--b-hair) solid var(--border);border-radius:var(--r-s);background:var(--vellum);font-family:var(--f-book);font-size:var(--fs-body);color:var(--ink)}
+.field__box .icon{color:var(--label)}
+.field__label{position:absolute;top:calc(var(--s2) * -1);left:var(--s3);padding:0 var(--s1);background:var(--vellum);font-family:var(--f-sans);font-size:var(--fs-label);line-height:var(--s4);color:var(--label)}
+.field__value{flex:1}
+.field__value.is-empty{color:var(--muted)}
+.field.is-active .field__box{border:var(--focus-w) solid var(--ink)}
+.field.is-wrong .field__box{border:var(--focus-w) solid var(--danger)}
+.field__help{margin-top:var(--s1);padding-left:var(--s4)}
+.field.is-wrong .field__help{color:var(--danger);display:flex;gap:var(--s2);align-items:flex-start}
+.field.is-wrong .field__help .icon{color:var(--danger);margin-top:2px}
+.dots{letter-spacing:.18em}
+/* a store in the list: a row the player picks, its seal inline as on saves */
+.stores{display:flex;flex-direction:column;gap:var(--s2)}
+.store{gap:var(--s4);padding:var(--s3) var(--s6) var(--s3) var(--s4);text-align:left;width:100%}
+.store .seal{position:static;box-shadow:var(--sh-wax),var(--sh-drop-s)}
+.store .tile__name{font-size:var(--fs-heading);text-transform:none}
+.store .tile__meta{margin-top:var(--s1);display:flex;align-items:center;gap:var(--s2)}
+.store .tile__meta .icon{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+.store .is-bad{color:var(--danger)}
+.tile.is-selected .is-bad{color:var(--foil)}
+/* packages: information rows on hairlines, each with its one action */
+.pkgs{list-style:none}
+.pkg{display:flex;align-items:center;gap:var(--s4);min-height:var(--row-min);padding:var(--s3) 0}
+.pkg__text{flex:1;min-width:0}
+.pkg__text .t-body{display:block}
+.pkg .btn{min-width:0;padding:0 var(--s5)}
+.pkg__done{display:flex;align-items:center;gap:var(--s2);font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--success);padding-right:var(--s3)}
+.pkg__done .icon{width:var(--icon-s);height:var(--icon-s)}
+.keyline{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.keyline .icon{color:var(--label)}
+.notice{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border-left:var(--s1) solid var(--danger);background:var(--band);border-radius:var(--r-s)}
+.notice .icon{color:var(--danger);flex:none}
+.notice .t-body{margin:0}
+.notice details{margin-top:var(--s2)}
+.notice summary{font-family:var(--f-sans);font-size:var(--fs-meta);color:var(--accent);min-height:var(--s5);display:flex;align-items:center;gap:var(--s1)}
+.notice summary .icon{color:var(--accent);width:var(--icon-s);height:var(--icon-s)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);margin-top:auto}
+.foot .btn--text:first-child{margin-left:calc(var(--s3) * -1)}
+.foot__group{display:flex;gap:var(--s3);align-items:center}
+.lede{margin-top:var(--s4)}
+
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+.folio__body{display:flex;flex-direction:column;gap:var(--s4)}
+.who{display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
+.who .t-body{font-style:italic;color:var(--muted)}
+.paper{display:flex;gap:var(--s3);flex-wrap:wrap}
+.paper .btn{min-width:0;padding:0 var(--s4)}
+.strips{display:flex;flex-direction:column;gap:var(--s2)}
+.stats .stat__label{white-space:nowrap}
+.lower .group-head{margin-bottom:0}
+.facts-list{display:grid;grid-template-columns:1fr}
+.facts-list dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label);padding-top:var(--s2);border-top:var(--b-hair) solid var(--border)}
+.facts-list dd{font-family:var(--f-sans);font-size:var(--fs-meta);line-height:var(--lh-meta);padding-bottom:var(--s2)}
+.notice{margin-top:0}
+
+.bottom-sheet{display:flex;flex-direction:column;gap:var(--s4);overflow:hidden}
+.sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet-head .ribbons{display:flex}
+.paper{flex-direction:column;align-items:stretch}
+.stats{gap:var(--s2)}
+.strips .stats:first-child{grid-auto-flow:row!important;display:grid!important;grid-template-columns:repeat(2,1fr)!important}
+.stats:last-child{display:grid;grid-template-columns:repeat(3,1fr)}
+.notice .t-body{overflow-wrap:anywhere;font-size:var(--fs-meta);line-height:var(--lh-meta);font-family:var(--f-sans)}
+</style></head>
+<body class="phone">
+<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__island"></span><span class="statusbar__glyphs">
+<svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/></svg></span></div>
+<header class="phone-bar" aria-label="Game" style="justify-content:space-between;padding:0 var(--s2) 0 var(--phone-margin)">
+  <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16."><span class="medallion medallion--s" aria-hidden="true">A</span><span class="vitals__name">Ash</span><span class="hpbar" style="--hp-value:70%"><i></i></span><span>14 / 20</span></button>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+</header>
+<div class="scrim" style="z-index:20"></div>
+<section class="bottom-sheet bottom-sheet--large" role="dialog" aria-label="Party">
+  <div class="sheet-head"><h2 class="t-title">Party</h2><button class="icon-btn" aria-label="Close the party"><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <div class="ribbons" role="tablist" aria-label="Party members"><button class="ribbon" role="tab" aria-selected="true">Ash</button><button class="ribbon" role="tab" aria-selected="false">Wren</button></div>
+  <p class="t-body" style="font-style:italic;color:var(--muted)">Level 2 human fighter, soldier</p>
+  <div class="paper">
+    <button class="btn btn--secondary is-focus" aria-label="Share or print Ash’s sheet"><svg class="icon" aria-hidden="true"><use href="icons.svg#print"/></svg>Share or print</button>
+    <button class="btn btn--secondary" aria-label="Fill the official sheet with Ash’s numbers"><svg class="icon" aria-hidden="true"><use href="icons.svg#document"/></svg>Fill official sheet</button>
+  </div>
+  
+  <div class="strips">
+      <div class="stats">
+        <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value stat__value--focal">14</span><span class="stat__meta">of 20</span></div>
+        <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">16</span></div>
+        <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+        <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+2</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat stat--shield"><span class="stat__label">Str</span><span class="stat__value">+1</span><span class="stat__meta">13</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Dex</span><span class="stat__value">+2</span><span class="stat__meta">15</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Con</span><span class="stat__value">+2</span><span class="stat__meta">14</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Int</span><span class="stat__value">+0</span><span class="stat__meta">10</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Wis</span><span class="stat__value">+1</span><span class="stat__meta">12</span></div>
+        <div class="stat stat--shield"><span class="stat__label">Cha</span><span class="stat__value">−1</span><span class="stat__meta">8</span></div>
+      </div>
+    </div>
+</section>
+<div class="home-indicator" aria-hidden="true" style="z-index:30;background:var(--ink)"></div>
+</body></html>
