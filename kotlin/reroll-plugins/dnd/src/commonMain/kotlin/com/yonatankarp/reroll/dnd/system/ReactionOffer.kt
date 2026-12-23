@@ -47,6 +47,11 @@ sealed interface Trigger {
         override val source: ActorId get() = hit.attacker
         override val letPass: String get() = "Take the hit"
     }
+
+    /** [bearer] taking [amount] damage from [source], which a Reaction may strike back at. */
+    data class Damaged(val bearer: ActorId, override val source: ActorId, val amount: Int) : Trigger {
+        override val letPass: String get() = "Let it pass"
+    }
 }
 
 /** What a creature does with its Reaction, told apart from the others offered with it by its [key]. */

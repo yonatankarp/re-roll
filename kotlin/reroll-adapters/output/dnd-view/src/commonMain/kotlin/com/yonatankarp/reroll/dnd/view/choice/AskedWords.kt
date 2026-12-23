@@ -141,14 +141,24 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         "Leap to ${names.of(id, state)} (${state.actors[id]?.hp ?: 0} HP)"
     }
 
-    /** Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)"), then letting it pass. */
+    /**
+     * Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)") and, striking back, the
+     * creature it strikes ("Cast Hellish Rebuke at Goblin (level 1 slot)"), then letting it pass.
+     */
     fun of(resume: ReactionOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
         when (answer) {
             is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {
-                is Reaction.Cast -> "Cast ${names.nameOf(reaction.spell.content)} (level ${reaction.slot.value} slot)"
+                is Reaction.Cast -> {
+                    val at = when (val trigger = resume.trigger) {
+                        is Trigger.Hit -> ""
+                        is Trigger.Damaged -> " at ${names.of(trigger.source, state)}"
+                    }
+                    "Cast ${names.nameOf(reaction.spell.content)}$at (level ${reaction.slot.value} slot)"
+                }
             }
             ReactionOffer.Answer.Decline -> when (resume.trigger) {
                 is Trigger.Hit -> "Take the hit"
+                is Trigger.Damaged -> "Let it pass"
             }
         }
     }

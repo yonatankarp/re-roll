@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -168,6 +169,18 @@ internal val SHIELD_CAST: Reaction = Reaction.Cast(SHIELD.id, Spell.Level.of(2))
 /** The player's Reaction to that hit taken, and a hit let pass by another, since D31a. */
 private val REACTING: List<DndFrame> = listOf(DndFrame.React(PLAYER, SHIELD_CAST, A_HIT_OFFERED), DndFrame.LetPass(THE_ROGUE, A_HIT_OFFERED))
 
+/** A goblin's 7 damage to the player, as the player is offered a strike back at it, since D31c1. */
+internal val A_DAMAGE_OFFERED: Trigger.Damaged = Trigger.Damaged(PLAYER, THE_GOBLIN, 7)
+
+/** Hellish Rebuke cast with a level 1 slot, as offered and taken since D31c1. */
+internal val REBUKE_CAST: Reaction = Reaction.Cast(HELLISH_REBUKE.id, Spell.Level.of(1))
+
+/** The offer of a strike back, the player's taken, and another's let pass, since D31c1. */
+private val STRIKING_BACK: List<DndFrame> = listOf(
+    DndFrame.OfferReaction(A_DAMAGE_OFFERED), DndFrame.React(PLAYER, REBUKE_CAST, A_DAMAGE_OFFERED),
+    DndFrame.LetPass(THE_ROGUE, Trigger.Damaged(THE_ROGUE, PLAYER, 3)),
+)
+
 /**
  * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
  * kind of origin pick.
@@ -183,6 +196,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REACTING
+        REACTING + STRIKING_BACK
 
 

@@ -11950,6 +11950,50 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
   issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
 
+## #310 D31c1: striking back at whoever damaged you
+
+From #310's design (issuecomment-7973325744, §3 D31c1 and §4's `damaged` row, Q9 to Q11). Rules:
+`sources/srd52/text/07-spells.txt` (Hellish Rebuke: a Reaction taken on taking damage from a creature the caster can
+see within 60 feet; that creature makes a Dexterity save, 2d10 Fire, half on a success, 1d10 more a slot level) and
+`01-playing-the-game.txt` (a Reaction takes place immediately after its trigger). Common practice: any damage from a
+creature triggers it, a save effect's included, not a miss; the target must be seen and within 60 feet
+([roll20](https://roll20.net/compendium/dnd5e/Hellish%20Rebuke),
+[dnd2024.wikidot](https://dnd2024.wikidot.com/spell:hellish-rebuke),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)).
+
+- **Before.** Hellish Rebuke was told (its `damaged` trigger not played) and never cast.
+- **Data.** `Spell.trigger: Spell.Trigger?` (`on: Hit | Damaged`, `seen`), set exactly when the casting time is a
+  Reaction, defaulting to `Hit` so Shield is unchanged. `CastFile`'s `REACTION_TRIGGER` reads `hitByAttack`, `damaged`
+  and `seen` (both `hitByAttack` and `damaged` told whole); every other trigger key stays told. `srd52`'s Hellish
+  Rebuke gains `seen: true` beside its `damaged: true` (a key only, §6/Q10).
+- **Rule as built.** `ApplyHit`'s damage is followed first by `OfferReaction(Damaged(bearer, source, amount))` where
+  the bearer knows a `Damaged` spell (`strikeBackOffer`). Run once the damage has landed, `reactionOffered` looks
+  again (`strikeBackFor`): not down or Incapacitated, the Reaction unspent, not barred from spells, on its own turn no
+  slot spent yet this turn, the lowest slot left, the attacker seen where `seen`, and within the spell's reach on the
+  side it strikes. The player is asked `Decision("dnd5.5e:reaction:player:damaged", "You take <n> damage. Use your
+  Reaction?")`; a companion or monster takes it at once (`React` inline). `React` spends the Reaction, then casts the
+  spell at the source alone (`struckBack`); `LetPass` does nothing.
+- **Seam.** `Trigger.Damaged(bearer, source, amount)`, `DndFrame.OfferReaction(trigger)`.
+- **Policy.** As D31a: `decidePolicy` takes the first offered, `isTactical` true.
+- **Saves (approved shapes, Q2).** `FrameRecords`: `offerReaction {trigger}`; trigger `damaged {bearer, source,
+  amount}`. `EveryFrame` gains `OfferReaction`, a `React` and a `LetPass` of `Damaged`; `EveryResume` a
+  `ReactionOffer` of `Damaged`; `every-dnd-kind.json` additions only; the first golden byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Hellish Rebuke at <creature> (level n slot)", "Let
+  it pass". The prompt frame is D31a's; no UI file changes, so no screenshot changes.
+- **Deviations.** `shortcut:` a `Damaged` spell resolved by a spell attack, or cast free through a feature, is not
+  offered (none ships). Only an attack's damage (`ApplyHit`, an Opportunity Attack's included) and a save spell's
+  (D31c2) offer it; other damage (a fall, a hazard, a feature's save) does not.
+- **Owed.** Retaliation, Storm's Thunder and a monster's Riposte (features and monster reactions whose effects do not
+  play yet) stay told; `within` and `struck` triggers stay told.
+- **Tests.** `StrikeBackTest` (20), `SpellTriggerReadTest` (7), `ReactionChoicesTest` (+1), `SpellCastTest`,
+  `StrikingBackToldTest`, `SpellCensusTest` (34 played / 15 told / 290), `ShippedSpellListsTest` (the warlock list
+  gains Hellish Rebuke), `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`<scratchpad>/mut/run.py`, `m1`, `m2`): 28 mutants, each run alone after a control, kills counted by
+  failing result files. Round 1 killed 24. Of the 4 survivors, one was dead code (a strike back at itself, which the
+  spell's side already refuses) and was removed; the other three (barred from spells, the offer's place before a
+  mastery, letting it pass doing nothing at all) were killed in round 2 by new tests.
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

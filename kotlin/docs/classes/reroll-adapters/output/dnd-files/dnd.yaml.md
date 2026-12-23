@@ -77,6 +77,7 @@ classDiagram
         +roughGround: Boolean
         +slot: Boolean
         +time: Spell.CastingTime
+        +trigger: Spell.Trigger?
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining

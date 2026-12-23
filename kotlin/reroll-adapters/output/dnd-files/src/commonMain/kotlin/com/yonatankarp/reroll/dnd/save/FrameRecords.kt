@@ -116,6 +116,7 @@ internal class FrameRecords(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
         is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
+        is DndFrame.OfferReaction -> kinded("offerReaction", "trigger" to trigger(frame.trigger))
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -253,6 +254,7 @@ internal class FrameRecords(
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
+        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -298,6 +300,9 @@ internal class FrameRecords(
             "hit", "hit" to fieldsOf(*applyHitFields(trigger.hit)), "total" to trigger.total.stored,
             "armorClass" to trigger.armorClass.stored,
         )
+        is Trigger.Damaged -> tagged(
+            "damaged", "bearer" to trigger.bearer.stored, "source" to trigger.source.stored, "amount" to trigger.amount.stored,
+        )
     }
 
     fun Fields.trigger(): Trigger = oneOf(TRIGGERS)
@@ -309,7 +314,11 @@ internal class FrameRecords(
 
     fun Fields.reaction(): Reaction = oneOf(REACTIONS)
 
-    private val TRIGGERS: Map<String, (Fields) -> Trigger> = mapOf(
+    private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
+        "damaged" to { fields -> Trigger.Damaged(fields.actor("bearer"), fields.actor("source"), fields.whole("amount")) },
+    )
+
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + mapOf(
         "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
     )
 

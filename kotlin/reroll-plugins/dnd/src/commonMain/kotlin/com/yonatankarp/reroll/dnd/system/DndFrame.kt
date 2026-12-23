@@ -145,6 +145,9 @@ sealed interface DndFrame : SystemFrame {
     /** [reactor] lets what [trigger] tells of pass, keeping its Reaction. */
     data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
 
+    /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
+    data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
+
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
      * itself gives, a levelled spell's cast with a slot of [slot], of the damage [type] picked for it.

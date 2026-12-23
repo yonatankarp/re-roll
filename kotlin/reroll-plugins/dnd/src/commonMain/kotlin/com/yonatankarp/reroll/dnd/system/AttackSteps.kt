@@ -116,21 +116,25 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
     missFollowUps(attacker, hit.action, hit.target, hit.slot, hit.type, rulebook)
 
 /**
- * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does. The
- * Reaction is spent only now.
+ * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a spell
+ * cast at the creature that dealt the damage strikes back at it ([struckBack]). The Reaction is spent only now.
  */
-internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook): Stepped = when (val trigger = frame.trigger) {
+internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Hit -> when (val reaction = frame.reaction) {
         is Reaction.Cast -> SystemResult(
             events = state.actors.getValue(frame.reactor).wardCast(reaction, rulebook).map { Occurrence.Own(it) },
             next = missFollowUps(state.actors.getValue(trigger.hit.attacker), trigger.hit, rulebook),
         )
     }
+    is Trigger.Damaged -> when (val reaction = frame.reaction) {
+        is Reaction.Cast -> state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice)
+    }
 }
 
-/** [frame]'s trigger let pass: a hit is dealt. */
+/** [frame]'s trigger let pass: a hit is dealt; damage taken is taken. */
 internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)))
+    is Trigger.Damaged -> SystemResult()
 }
 
 /** The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one. */
@@ -157,7 +161,8 @@ internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
 }
 
 /**
- * The hit dealt, then keeping Concentration through it, which comes before the hit's mastery, then the attack leaping
+ * The hit dealt, then the target striking back at the attacker where it may ([strikeBackOffer]), then keeping
+ * Concentration through it, which comes before the hit's mastery, then the attack leaping
  * on where it does, keeping the damage type it dealt, then the attacker's Rampage where the hit sets it off ([rampaged]),
  * then a look at the fight.
  */
@@ -174,13 +179,15 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     } else {
         emptyList()
     }
+    // Striking back at the attacker comes right after the damage, before Concentration and the mastery.
+    val struckBack = listOfNotNull(state.strikeBackOffer(frame.target, frame.attacker, damage, rulebook)).map { Next.Run(it) }
     // Keeping Concentration through the hit comes before the hit's mastery.
     val kept = listOfNotNull(state.concentrationTested(frame.target, damage)).map { Next.Run(it) }
     // The orb leaps on with the type it dealt here.
     val type = frame.type ?: state.actors.getValue(frame.attacker).typeAgainst(frame.action, state.actors.getValue(frame.target), rulebook)
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt, type))) else emptyList()
     val rampage = state.rampaged(frame.attacker, frame.target, dealt, rulebook)
-    return SystemResult(events = dealt + rampage.events, next = kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
+    return SystemResult(events = dealt + rampage.events, next = struckBack + kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
 }
 
 /**

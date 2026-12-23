@@ -143,8 +143,9 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
         DndFrame.KeepPlace -> SystemResult()
-        is DndFrame.React -> reacted(frame, state, rulebook)
+        is DndFrame.React -> reacted(frame, state, rulebook, dice)
         is DndFrame.LetPass -> letPass(frame)
+        is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)

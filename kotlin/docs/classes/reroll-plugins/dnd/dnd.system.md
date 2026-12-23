@@ -485,6 +485,10 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    class `DndFrame.OfferReaction` {
+        <<data>>
+        +trigger: Trigger.Damaged
+    }
     class `DndFrame.React` {
         <<data>>
         +reaction: Reaction
@@ -1276,6 +1280,13 @@ classDiagram
         +letPass: String
         +source: ActorId?
     }
+    class `Trigger.Damaged` {
+        <<data>>
+        +amount: Int
+        +bearer: ActorId
+        +letPass: String
+        +source: ActorId
+    }
     class `Trigger.Hit` {
         <<data>>
         +armorClass: Int
@@ -1640,6 +1651,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.OfferReaction`
     `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
@@ -1745,6 +1757,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `Trigger` <|.. `Trigger.Damaged`
     `Trigger` <|.. `Trigger.Hit`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Area`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
@@ -1811,6 +1824,7 @@ classDiagram
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
     `DndFrame.LetPass` --> `Trigger` : trigger
+    `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
