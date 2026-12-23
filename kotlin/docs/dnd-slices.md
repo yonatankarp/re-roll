@@ -9838,8 +9838,8 @@ engine, kernel, content-yaml, view, frame, resume or save change.
 - Parity: no shipped adventure fields a gnoll warrior or giant hyena, so `SmartPlayParityTest` and
   `DndBlackBoxPartsTest` seeds are unchanged; `MonstersTest`'s census keeps both among the stat blocks playing all
   their actions (the Rampage tells nothing).
-- Full check (`check --rerun-tasks --continue`) on this change merged with origin/main 2d300cc3: 11529 tests,
-  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5136, dnd-files 1166, dnd-view 312).
+- Full check (`check --rerun-tasks --continue`) on this change merged with origin/main 09783de2: 11564 tests,
+  4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5164, dnd-files 1170, dnd-view 315).
 - Owed: the shortcuts above, and the books' stat blocks (the books session writes them with this shape); the second
   Rampage form, set off when the monster reduces a creature to 0 Hit Points with a melee attack (`trigger: { afterKill:
   melee }`, no `perDay`), told and not built: when built it fires only on the monster's own turn (a kill by an Opportunity Attack on a
