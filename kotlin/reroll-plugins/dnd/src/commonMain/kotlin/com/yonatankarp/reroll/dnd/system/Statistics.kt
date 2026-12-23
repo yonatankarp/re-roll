@@ -134,14 +134,16 @@ internal fun Actor.ownSpellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int =
 
 /**
  * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
- * for it, or its Multiattack's count of it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
+ * for it, or its Multiattack's count of it, a spell attack's once, as a Multiattack repeats a spell only where it names
+ * it so, each spell attack left out while the creature is barred from spells and not made up ([barredFrom]); a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
  * one target, those a higher [slot] adds among them.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: Spell.Level? = null): List<KnownAction.Id> {
     if (build != null) return List(beamsOf(action, slot)) { action }
     limitedRoutineOf(action, rulebook)?.let { return it }
     val stats = statBlock(rulebook).stats()
-    return stats.routines?.get(action) ?: List(stats.multiattack) { action }
+    val routine = stats.routines?.get(action) ?: List(if (castsAPrintedSpell(action, rulebook)) 1 else stats.multiattack) { action }
+    return routine.filterNot { barredFrom(it, rulebook) }
 }
 
 /**

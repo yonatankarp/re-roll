@@ -84,7 +84,7 @@ internal fun DndState.masteryHit(
             NOTHING
         }
         Weapon.Mastery.Topple -> if (!hit.isDown && !hit.has(Condition.Prone)) {
-            val save = hit.rollSave(Ability.Constitution, hitting.masteryDc(action, rulebook), rulebook, dice)
+            val save = hit.rollSave(Ability.Constitution, hitting.masteryDc(action, rulebook), this, rulebook, dice)
             val toppled = if (save.saved || hit.immuneTo(Condition.Prone, rulebook)) {
                 emptyList()
             } else {
