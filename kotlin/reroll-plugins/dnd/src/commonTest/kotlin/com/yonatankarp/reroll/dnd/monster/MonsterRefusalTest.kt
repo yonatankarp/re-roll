@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -86,6 +87,43 @@ class MonsterRefusalTest {
 
         // When
         val actual = action(" ", 2, 5, printed("1d4", null, DamageType.Bludgeoning)).name
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an action throwing no projectile cannot be built, even as a spell`() {
+        // Given
+        val attack = Attack(7, listOf(printed("2d6", null, DamageType.Fire)), Attack.Range(120, normal = null))
+        val table = listOf(
+            0 to "An attack throws at least one projectile, not 0",
+            -1 to "An attack throws at least one projectile, not -1",
+        )
+        val expected = table.map { (_, message) -> message }
+
+        // When
+        val actual = table.map { (count, _) ->
+            assertFailsWith<IllegalArgumentException> {
+                Monster.Action("Scorching Ray", attack, spell = true, projectiles = count)
+            }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `only a spell attack throws several projectiles`() {
+        // Given
+        val attack = Attack(7, listOf(printed("2d6", null, DamageType.Fire)), Attack.Range(120, normal = null))
+        val expected = listOf("Only a spell attack throws several projectiles", null)
+
+        // When
+        val actual = listOf(
+            runCatching { Monster.Action("Ray", attack, spell = false, projectiles = 3) }.exceptionOrNull()?.message,
+            runCatching { Monster.Action("Ray", attack, spell = true, projectiles = 3) }.exceptionOrNull()?.message,
+        )
 
         // Then
         assertEquals(expected, actual)

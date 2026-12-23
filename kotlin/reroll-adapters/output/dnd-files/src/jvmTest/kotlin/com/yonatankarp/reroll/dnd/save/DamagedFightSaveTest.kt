@@ -25,12 +25,12 @@ private const val THE_STATE = "save.log.0.events.0.state.system"
 /** The rearguard fight's order as a save of every kind of state writes it: the player, the goblin, then the ally. */
 private const val THE_ORDER = """"order":["player","rearguard:goblin-warrior-1","ally"]"""
 
-/** The rearguard goblin's stat block as a save of every kind of state writes it. */
+/** The rearguard goblin's stat block as a save of every kind of state writes it, first of all, before its fight's plan. */
 private const val THE_GOBLINS_STAT_BLOCK = """"monster":"srd52:monster/goblin-warrior""""
 
 /** A save of every kind of state whose rearguard goblin has no stat block: neither a character nor a monster. */
 private fun aFightWithAGoblinThatHasNoStatBlock() =
-    SavedText(dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text.replace(THE_GOBLINS_STAT_BLOCK, """"monster":null"""))
+    SavedText(dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text.replaceFirst(THE_GOBLINS_STAT_BLOCK, """"monster":null"""))
 
 /** A save of every kind of state whose fight has [order] for its Initiative order, written as JSON. */
 private fun aFightSavedWithTheOrder(order: String) =
