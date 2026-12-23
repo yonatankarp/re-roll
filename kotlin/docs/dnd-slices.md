@@ -12769,8 +12769,8 @@ No reader path here exists to keep old files readable.
     no `spell` key (`MonsterEntry.unmarked`) whose name is a spell's in the content (any case, a typeset apostrophe as
     a plain one) is left out, told by `Monster.leavingOut`, so it never plays as a plain save that slips past NoSpells.
     `shortcut: a save action named like a spell without spell: true stays told, upgrade once every book marks its cast
-    save actions.` It leaves out nothing in srd52, and 12 book save actions in the runs checkPack binds (books
-    13d6b8c3). checkPack's not-played count does not show them, since they are left out where the run is put together,
+    save actions.` It leaves out nothing in srd52, and 11 book save actions in the runs checkPack binds (books
+    cae28468). checkPack's not-played count does not show them, since they are left out where the run is put together,
     not as the file is read. The books session's list of the book save actions named like spells is kept privately.
   - Tests: `SaveAdvantageAndAuraTest` (+4: walls on row 6 from 3 to 7 stop the aura and an open field does not; an
     owner at 0 HP gives none, its own included; a dying ally's death save gets it within 10 feet and not at 20; a
@@ -12786,14 +12786,15 @@ No reader path here exists to keep old files readable.
     `spell: true`, never or always unmarked, `spell` beside an attack not told, the guard off, case-sensitive, without
     the apostrophe, leaving out every save action, and matching spell ids instead of names. One pattern first matched
     twice (skipped) and was re-planted at the save action, then killed.
-  - Checks, on the branch merged with origin/main bec1f1a5: full check (`check --rerun-tasks --continue`) exit 0,
-    12429 tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5646, dnd-files 1359);
-    `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved and no pin changed;
-    `:reroll-tools:architecture:generate` drops `Spellcasting` and adds `MonsterEntry.unmarked`, `PrintedRead.unmarked`
-    and `Monster.leavingOut`; `test:books` 580 passed, 0 failed. checkPack over the same `cp -c -R` books copy at
-    cae28468 (= origin/main): 0 issues both; not played 18654 on origin/main and 19049 here. The 395 are S1's reader
-    telling a save action's unplayed pieces one by one (1679 pieces) where main tells 1272 save actions whole and 12
-    save passives (now played); none come from these fixes.
+  - Checks, on the branch merged with origin/main 88b1b40f (#312 B1 and B2; the death save keeps main's `d20Penalty`):
+    full check (`check --rerun-tasks --continue`) exit 0, 12464 tests, 7 skipped, 0 failed (fresh result files only;
+    reroll-plugins:dnd 5668, dnd-files 1368); `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass, no seed
+    moved and no pin changed; `:reroll-tools:architecture:generate` drops `Spellcasting` and adds
+    `MonsterEntry.unmarked`, `PrintedRead.unmarked` and `Monster.leavingOut`; `test:books` 580 passed, 0 failed.
+    checkPack over the same `cp -c -R` books copy at cae28468 (= origin/main): 0 issues both; not played 18646 on
+    origin/main 34c0c00b (importer and UI past the merge) and 19041 here. The 395 are S1's reader telling a save
+    action's unplayed pieces one by one (1680 pieces) where main tells 1272 save actions whole, 12 save passives (now
+    played) and one area; none come from these fixes. The guard leaves out 11 book save actions in checkPack's runs.
 - **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
   riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
   party-side stat block's save actions; the action's name in the log.
