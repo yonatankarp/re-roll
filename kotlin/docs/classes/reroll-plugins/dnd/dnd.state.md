@@ -630,9 +630,9 @@ classDiagram
     class `FightPlan.Arrival` {
         <<data>>
         +actor: ActorId
+        +arrives: Arrives
         +at: Square?
         +monster: Monster.Id
-        +round: Int
     }
     class `FightPlan.Breaks` {
         <<data>>

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -21,14 +22,10 @@ class FightPlan(arrivals: List<Arrival>, breaks: Map<ActorId, Breaks>, endings: 
     }
 
     /**
-     * The monster [actor], of the stat block [monster], arriving on [at] as [round], 2 or later, begins; with no square
-     * where the map had no room left for it as the fight began.
+     * The monster [actor], of the stat block [monster], arriving on [at] when it [arrives]; with no square where the map
+     * had no room left for it as the fight began.
      */
-    data class Arrival(val round: Int, val actor: ActorId, val monster: Monster.Id, val at: Square?) {
-        init {
-            require(round >= 2) { "A monster arrives in round 2 or later, not $round" }
-        }
-    }
+    data class Arrival(val arrives: Arrives, val actor: ActorId, val monster: Monster.Id, val at: Square?)
 
     /** When a monster flees ([flees]) and when it surrenders ([surrenders]): one of them at least. */
     data class Breaks(val flees: Break?, val surrenders: Break?) {
