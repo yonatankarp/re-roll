@@ -254,6 +254,17 @@ class Terrain(
      */
     fun withDifficultOnly(squares: Set<Square>): Terrain = copy(difficult = squares)
 
+    /** This ground with [squares] opened: no wall, cover or difficult terrain on them, as when what filled them is gone. */
+    fun cleared(squares: Set<Square>): Terrain = Terrain(
+        grid = grid,
+        walls = Walls(walls.squares - squares, walls.openCorners),
+        difficult = difficult - squares,
+        half = half - squares,
+        threeQuarters = threeQuarters - squares,
+        dim = dim,
+        dark = dark,
+    )
+
     private fun copy(walls: Walls = this.walls, difficult: Set<Square> = this.difficult) = Terrain(
         grid = grid,
         walls = walls,

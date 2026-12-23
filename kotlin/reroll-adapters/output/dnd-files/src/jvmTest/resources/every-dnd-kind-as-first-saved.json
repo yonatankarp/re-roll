@@ -609,7 +609,8 @@
                                         "x": 2,
                                         "y": 1
                                     }
-                                }
+                                },
+                                "objects": []
                             },
                             "shopBought": [
                                 {
@@ -5232,7 +5233,8 @@
                             "x": 2,
                             "y": 1
                         }
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
@@ -5326,7 +5328,8 @@
                         "canFlee": true,
                         "standOffWins": true,
                         "defeatContinues": false
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:squaresSeen",

@@ -103,6 +103,9 @@ internal class Cues(
             // shortcut: a foe arriving or leaving plays nothing, as no Cue tells either, so the board shows it only once
             // the moment's cues have played; add a cue for each if the board should play them (#348).
             is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
+            // shortcut: an object damaged or destroyed plays nothing, as the board draws no objects yet; add cues with
+            // the board's things (#356 S3e).
+            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
         }
     }
 
@@ -123,6 +126,8 @@ internal class Cues(
         } else {
             null
         }
+        // shortcut: an attack on an object plays no roll on the board, which draws no objects yet (#356 S3e).
+        is DndEvent.RollReported.Against.Object -> null
     }
 
     /** An attack by its name, made as a spell, as a throw or by how far the action reaches. */

@@ -8,7 +8,8 @@ The classes of `com.yonatankarp.reroll.dnd.grid.battlemap`, in `reroll-plugins/d
 classDiagram
     class `Battlemap` {
         ~monsterStarts: List#lt;Square#gt;
-        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?)$ Battlemap.Result
+        +objects: List#lt;MapObject#gt;
+        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?, objects: List#lt;MapObject#gt;)$ Battlemap.Result
         +picture: Picture?
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain
@@ -26,6 +27,28 @@ classDiagram
     class `Battlemap.Finding.NoStarts` {
         <<data>>
         +side: Battlemap.Side
+    }
+    class `Battlemap.Finding.ObjectIdTwice` {
+        <<data>>
+        +id: MapObject.Id
+    }
+    class `Battlemap.Finding.ObjectNotOpen` {
+        <<data>>
+        +id: MapObject.Id
+        +square: Square
+    }
+    class `Battlemap.Finding.ObjectOnStart` {
+        <<data>>
+        +id: MapObject.Id
+        +square: Square
+    }
+    class `Battlemap.Finding.ObjectTooBig` {
+        <<data>>
+        +id: MapObject.Id
+    }
+    class `Battlemap.Finding.ObjectsOverlap` {
+        <<data>>
+        +id: MapObject.Id
     }
     class `Battlemap.Finding.RowsOutOfRange` {
         <<data>>
@@ -58,6 +81,19 @@ classDiagram
         Party
         Monsters
     }
+    class `MapObject` {
+        value Id(value: String)
+        +ac: Int
+        +at: Set#lt;Square#gt;
+        +defences: DamageResponse
+        +fills: Boolean
+        +id: MapObject.Id
+        +immune: Set#lt;DamageType#gt;
+        +maxHp: Int
+        +resists: Set#lt;DamageType#gt;
+        +threshold: Int?
+        +vulnerable: Set#lt;DamageType#gt;
+    }
     class `Picture` {
         <<data>>
         value Id(name: String)
@@ -82,13 +118,24 @@ classDiagram
     `Battlemap.Finding` <|.. `Battlemap.Finding.ColumnsOutOfRange`
     `Battlemap.Finding` <|.. `Battlemap.Finding.MonstersOutOfReach`
     `Battlemap.Finding` <|.. `Battlemap.Finding.NoStarts`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectIdTwice`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectNotOpen`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectOnStart`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectTooBig`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectsOverlap`
     `Battlemap.Finding` <|.. `Battlemap.Finding.RowsOutOfRange`
     `Battlemap.Finding` <|.. `Battlemap.Finding.StartNotOpen`
     `Battlemap.Result` <|.. `Battlemap.Result.Built`
     `Battlemap.Result` <|.. `Battlemap.Result.Refused`
     `Battlemap.Finding.NoStarts` --> `Battlemap.Side` : side
+    `Battlemap.Finding.ObjectIdTwice` ..> `MapObject` : id
+    `Battlemap.Finding.ObjectNotOpen` ..> `MapObject` : id
+    `Battlemap.Finding.ObjectOnStart` ..> `MapObject` : id
+    `Battlemap.Finding.ObjectTooBig` ..> `MapObject` : id
+    `Battlemap.Finding.ObjectsOverlap` ..> `MapObject` : id
     `Battlemap.Finding.StartNotOpen` --> `Battlemap.Side` : side
     `Battlemap.Result.Built` --> `Battlemap` : battlemap
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
+    `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
 ```

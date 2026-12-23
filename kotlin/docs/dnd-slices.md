@@ -11828,6 +11828,53 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #356 S3a: objects on the map, and the player attacks them
+
+Rules text: `sources/srd52/text` (Breaking Objects: Armor Class and Hit Points by material and size, Immunity to Poison and
+Psychic damage, destroyed at 0 Hit Points, and a damage threshold: damage equal to or above it is taken in full, below it
+none). Common practice for when monsters target objects is in the report for the coordinator; S3a lets no monster do so.
+
+- **Content.** A battle map's `objects`: each an `id`, the squares it stands on (`at`, at most a 2 by 2 block), `ac`,
+  `hp`, `immune`, `resists`, `vulnerable` (damage types), `threshold` and `fills` (a barricade: its squares are walls
+  until it is destroyed). An object that `bursts` is told and left off the map until bursts play (S3c). `Battlemap.of`
+  refuses, as a whole: an id twice, an object on a wall or off the map, one bigger than a 2 by 2 block, objects that
+  overlap, and a filled square a side starts on. The walk from the party to the monsters ignores objects, as a
+  barricade can be broken.
+- **State and saves (owner-approved).** `Combat.objects` (`Combat.Thing`: the object and its Hit Points left);
+  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening only its own
+  squares), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
+  `combatStarted` always write `"objects"`; the first golden gains only empty `objects` lists.
+- **Played.** The player's turn offers `TurnChoice.Smash` with each wielded weapon it can afford and with Unarmed Strike
+  (Q2), on its action, against each object not destroyed that the party has seen (no fog, or a square of it revealed)
+  and that is in reach or range at a square without Total cover; the square aimed at is the one with least cover, then
+  nearest. The attack roll uses the attacker's own edge (next-attack Advantage or Disadvantage, a ranged attack with a
+  foe beside, long range, an unseen square, Heavy too heavy, Blinded, Grappled, Frightened in sight, hampered), its
+  attack bonus and roll bonuses; AC is the object's plus the cover it has. A natural 1 misses, a critical doubles the dice.
+  Damage goes through the object's defences, then the threshold (`>=`, Q5); at 0 Hit Points it is destroyed and a
+  barricade's squares open. Choice words: "Attack the x with W" under Attacks, the small print "AC n" and its wounds
+  (Q3, wound words, no Hit Points).
+- **Shortcuts** (`shortcut:` in code): the player only (companions and monsters never target objects); one attack a
+  choice (no Extra Attack against objects); no thrown weapons, spells or features against objects; no riders (Heroic
+  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack); Blinded ignores Blindsight. Object
+  names come from their id (`Names.objectOf`): the view reads no encounter content, so a `name` key is not read yet.
+- **Deviations from the design.** No SmashRoll or SmashHit frames: the smash resolves in one step, so no frame records.
+  No burst (S3c). The roll comes from the attacker's state as listed, with the cover bonus to AC.
+- **Owed.** Rolls.kt (UI session) words `Against.Object` (now no roll shown). Monsters attacking objects when the
+  encounter gives them a reason: a later slice, its trigger rule to the coordinator first. S3e `Board.things` last.
+- **Tests.** `ObjectAttackTest` (hit, miss, a natural 1, a critical, effects' damage bonus, immunity, resistance,
+  vulnerability, the threshold either side, destroyed at 0 and not above, a barricade opening its squares),
+  `ObjectOfferedTest` (weapons and Unarmed Strike offered, reach and range, a large object's nearest square, Total cover,
+  destroyed, action spent, a goblin and a companion never, fog unseen and seen, prone and a foe beside give
+  Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
+  barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
+  `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
+  goldens.
+- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
+  files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
+  (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
+  refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

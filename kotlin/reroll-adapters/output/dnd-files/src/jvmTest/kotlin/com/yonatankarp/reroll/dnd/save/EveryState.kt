@@ -34,6 +34,7 @@ import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
@@ -248,12 +249,32 @@ val THE_FIGHT = Combat(
     listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
 )
 
-/** A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient]. */
-private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList()) = DndState(
+/** A barricade on the rearguard's map, with all an object can be written with. */
+val A_BARRICADE = MapObject(
+    MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
+    setOf(DamageType.Thunder), 5, fills = true,
+)
+
+/** A crate on the rearguard's map, with nothing written of its defences. */
+val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
+
+/** The rearguard fight with the barricade half broken and the crate destroyed. */
+val THE_FIGHT_AMONG_OBJECTS = Combat(
+    THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
+    THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE,
+    objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)),
+)
+
+/**
+ * A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient],
+ * in [fight].
+ */
+private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList(), fight: Combat = THE_FIGHT) = DndState(
     actors,
     Coins.of(12345),
     Difficulty.Hard,
-    THE_FIGHT,
+    fight,
     mapOf(Merchant.of("Elmar Barthen") to listOf(srdItem("dagger"), srdItem("dagger"))),
     sinceLongRest = 9,
     surprise = Actor.Side.Enemy,
@@ -263,7 +284,7 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 )
 
 /** A state holding something of every kind it keeps. */
-val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD))
+val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD), THE_FIGHT_AMONG_OBJECTS)
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))
