@@ -23,7 +23,8 @@ private const val LOWEST_RECHARGE = 2
 /**
  * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
- * action, a weapon attack or a spell attack (`type: spell`, which casts a spell), at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
+ * action, a weapon attack or a spell attack (`type: spell`, which casts a spell, each of its `projectiles` its own attack
+ * roll), at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
  * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
  * at the escape DC written beside it (`escapeDc` on the hit's `applyCondition: grappled`), holding one creature at a time where it is
@@ -77,7 +78,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -88,7 +89,8 @@ internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampag
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
-// it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, and whether it casts a spell.
+// it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, and
+// how many projectiles it throws.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -98,6 +100,7 @@ private class ReadAttack(
     val sparesItsGrappled: Boolean,
     val grapple: Monster.Action.Grapple?,
     val spell: Boolean,
+    val projectiles: Int,
 )
 
 // The name of a printed action or shape, which may be anything but empty.
@@ -115,7 +118,10 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val toldBefore = told
     if (attack?.grapple != null) optional("oneTarget", Values.trueOrFalse) else notPlayed("oneTarget")
     val oneTarget = told - toldBefore
-    notPlayed(*KnownKeys.activation.without("oneTarget"))
+    // A spell attack's projectiles are each its own attack roll at the one target; any other attack's are left out.
+    val spell = attack?.spell == true
+    val projectiles = if (spell) optional("projectiles", Values.whole(least = 1)) else null
+    notPlayed(*KnownKeys.activation.without(*if (spell) arrayOf("oneTarget", "projectiles") else arrayOf("oneTarget")))
     // Every attack a stat block prints that the rules play costs the action, and a use of one pool besides where it is
     // of limited use.
     val pools = cost?.mapNotNull { it.pool }.orEmpty()
@@ -139,7 +145,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple, attack.spell,
+            attack.grapple, attack.spell, projectiles ?: 1,
         )
     } else {
         null

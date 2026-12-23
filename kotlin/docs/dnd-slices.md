@@ -12096,6 +12096,44 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #278 S1b: a stat block's spell attack throws its projectiles
+
+The design is S1b of the #278 design comment
+(https://github.com/yonatankarp/re-roll/issues/278#issuecomment-7973291695), whose section 8 recommends S1b as a small
+follow-up within #278; it builds on S1, on main at fb11e9b5. Rules text:
+Scorching Ray (`07-spells.txt`) makes three rays, each its own ranged spell attack, at one target or several; a stat
+block casts it through its Spellcasting, and the brass and red dragons' Multiattack can replace one Rend with that cast
+(`11-monsters-and-animals.txt`). Throwing every ray at the one target is within the spell.
+
+- **Read** (`MonsterActionFile.ATTACK_ACTIVATION`). A spell attack's `projectiles` (a whole number, at least 1) is read
+  into `Monster.Action.projectiles`; any other attack printing `projectiles` tells them and is left out, as before.
+  `Monster.Action` requires at least one projectile, and several only on a spell attack.
+- **Played** (`Statistics.routineOf`). A routine of the action alone (no Multiattack naming it, a sentence naming it
+  once alone, or one of limited use) makes each projectile, every one its own attack roll at the one target. S1's guard
+  stays: a Multiattack never repeats a spell attack it doesn't name, so Scorching Ray alone is three rolls, not
+  `multiattack` times three. As one step of a Multiattack beside others (the dragons' "replace one attack" swap) it
+  throws one ray (`shortcut:` on `made`, weaker than printed). Barred from spells (`Modifier.NoSpells`, Befuddlement),
+  the ray is not offered, and a routine drops it, as S1 does.
+- **Not changed.** No kernel, engine, save-record, view or prompt change. Saves keep `KnownAction.Id.Printed(place)`;
+  each ray queues the same `DndFrame.AttackRoll` a Multiattack's attacks do.
+- **Unlocked, srd52 (4 actions on 4 stat blocks, each already playing in part):** adult and ancient brass and red dragon
+  `Scorching Ray` (3 rays at the adult's +8, 4 at the ancient's level 3 version). Each dragon chooses it as its
+  Multiattack swap, two Rends and one ray, since the routine read keys the action to that swap; the cast alone, three
+  or four rays without the Rends, is not offered (weaker; the choice between both would need a second option per
+  action). MonstersTest's all/some counts stay 172/160. Books: the design's estimate is 5 actions (monster-manual brass
+  and red dragons, `fiend-cultist`), left to the books check.
+- **Tests.** `MonsterProjectilesReadTest` (5: three rays read; a weapon attack's projectiles told; 0 refused; the srd52
+  dragons' 3 and 4 rays; the adult red dragon's swap routine), `MonsterSpellAttackReadTest`'s srd52 list now 13,
+  `MonsterRayAttackTest` (5: alone three rolls, not repeated by the Multiattack; one ray as a swap step; limited use
+  throws all three; offered beside the Rend and not while barred; each ray rolls its own attack, a miss between two
+  hits), `MonsterRefusalTest` (2: no projectile refused, even on a spell; several only on a spell attack, each killing
+  the mutant that drops its `require`). A separate validator (code read, no Gradle) passed it; its finding that two barred tests repeated S1's path
+  folded them into the one with its unbarred contrast. Mutation: 4 mutants on `routineOf` (the fallback repeating it,
+  every step throwing all rays, no barred filter, limited use throwing one), all killed.
+- **Checks.** The validator, on the merge with main a2f650cc: 12048 tests, 0 failed; `checkPack` over `books/` 0
+  issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
+  commit.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
