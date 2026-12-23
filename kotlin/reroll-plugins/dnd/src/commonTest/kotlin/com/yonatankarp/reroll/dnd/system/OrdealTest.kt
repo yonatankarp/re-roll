@@ -53,7 +53,7 @@ class OrdealTest {
         val expected = Occurrence.Own(DndEvent.OrdealChanged(ActorId.PLAYER, 3)) to 3
 
         // When
-        val events = party.running(DndFrame.FinishRest(Rest.Long)).events
+        val events = party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events
         val actual = events.single { (it as? Occurrence.Own)?.event is DndEvent.OrdealChanged } to party.after(events).player.ordeal
 
         // Then
@@ -68,7 +68,7 @@ class OrdealTest {
         // When
         val actual = listOf(1, 0).map { ordeal ->
             val party = aFighterUnderAnOrdealOf(ordeal)
-            party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).player.ordeal
+            party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).player.ordeal
         }
 
         // Then
@@ -82,7 +82,7 @@ class OrdealTest {
         val expected = 4
 
         // When
-        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Short)).events).player.ordeal
+        val actual = party.after(party.running(DndFrame.FinishRest(Rest.Short, party.restStart())).events).player.ordeal
 
         // Then
         assertEquals(expected, actual)

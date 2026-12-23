@@ -161,6 +161,20 @@ class CuesTest {
     }
 
     @Test
+    fun `hollis revived plays as a heal to the one hit point`() {
+        // Given
+        val maxHp = THE_ROADSIDE.actors.getValue(ActorId.PLAYER).hp
+        val down = THE_ROADSIDE.apply(DndEvent.Damaged(ActorId.PLAYER, maxHp, critical = false, massive = false))
+        val expected = Cue.Healed(ActorId.PLAYER, 1, "Hollis Brand is revived.", 1f / maxHp)
+
+        // When
+        val actual = cued(DndEvent.Revived(ActorId.PLAYER, 1), down)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin knocked prone gains the condition, a goblin dodging gains none`() {
         // Given
         val prone = anEffect("srd52:item/longsword", ActiveEffect.What.Has(Condition.Prone))

@@ -11077,7 +11077,7 @@ importer, data or TypeScript change.
 
 **#312 B1 and B2: the ordeal of coming back, and Revivify in the fight the creature died in (2026-12-23).** From the
 D43 design, update 1 (#312, §B), owner-approved B1 and B2 as recommended, the save shapes approved by the coordinator.
-D&D plugin, dnd-files readers and records, two dnd-view lines; no engine, kernel, content-yaml, importer or
+D&D plugin, dnd-files readers and records, a dnd-view line and cue; no engine, kernel, content-yaml, importer or
 TypeScript change.
 - Rules text (SRD 5.2.1): Revivify (`sources/srd52/text/07-spells.txt` 6919-6932: a creature that died within the last
   minute revives with 1 Hit Point; not one dead of old age; no missing body parts restored; a diamond worth 300+ GP,
@@ -11115,7 +11115,7 @@ TypeScript change.
   used). Monsters never revive: only party members' deaths are kept (weaker for the foes; the book monsters' own
   dead-targeting actions stay told by their readers).
 - What reviving does, each side effect with its print (validator check): `DndEvent.Revived(actor, hp)`, line
-  "<Name> is revived.":
+  "<Name> is revived.", played on the board as a heal to its Hit Points (`Cues.kt`):
   - the Hit Points: Revivify's "revives with 1 Hit Point" (`07-spells.txt` 6929-6930), carried by the event;
   - Death Saving Throws reset: "The number of both is reset to zero when you regain any Hit Points"
     (`01-playing-the-game.txt` 1884-1885);
@@ -11143,7 +11143,7 @@ TypeScript change.
   attunement ended, a member's death kept with its round and a foe's not); `RevivifyReadTest` (7, dnd-files: shipped
   revivify, hours told, no rounds or the foes' side told, a flat heal for the living told, dice for the dead told,
   another cause of death refused, the other shipped spells for the dead still told); `DamagedFightSaveTest` (a death
-  kept for a living member refused); `EffectLinesTest` (2: the revived line, the ordeal silent). `SpellCensusTest`:
+  kept for a living member refused); `EffectLinesTest` (2: the revived line, the ordeal silent), `CuesTest` (the revived heal cue). `SpellCensusTest`:
   34 played whole (Revivify), 15 in part, 290 not played.
 - Mutation pass (33 mutants and a control, the control passing): all 33 killed. The first round left four alive and
   one not compiling (the reach and the no-healing filters, dice healing for the dead built as healing, a revived
@@ -11152,7 +11152,10 @@ TypeScript change.
 - Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves. In srd52 Revivify comes
   only with the Life Domain's spells at cleric level 5 (`plugins/rules/srd52/features/cleric.yaml` 109) or a 3rd-level
   slot's own choice, and no run reaches it with 300 GP in hand; nothing produces an ordeal.
-CHECKS_LINE
+- Checks, after merging `origin/main`: `check --rerun-tasks --continue` green, 12137 tests in 1707 fresh result files,
+  0 failures, 7 skipped (`reroll-plugins:dnd` 5451, dnd-files 1302, dnd-view 412, headless 213); `checkPack` over a
+  copy of the books at `origin/main` (3952d158): 48 plugins, every manifest 0 not played, 0 missing, 0 unmapped;
+  `test:books`: 580 passed, 0 failed.
 - Owed: B3 (Raise Dead, Resurrection, Reincarnate between fights) stays blocked, see the report on #312; a death's
   time after its fight (the minute running on); monsters reviving their own; the `ordeal` effect kind (with B3).
 
