@@ -9660,7 +9660,7 @@ change.
     the middle of a routine: a new resume in `system/` (as `MissedAttack`) holding the attacker, action, slot,
     `withoutModifier`, `leapt` and the foes in reach as options; its save record in dnd-files `ResumeRecords.kt` (with an
     `EveryResume` sample, an addition); its words and choice in dnd-view (`AskedWords.kt`, `Choices.kt`, `Cards.kt`).
-  - an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
+  - (done by the #331 and #334 follow-up below) an exact mark of an Opportunity Attack in place of the spent-Reaction shortcut: a saved field on
     `DndFrame.AttackRoll` (say `opportunity: Boolean = false`) set at its three call sites (`MoveSteps.moveStarted`,
     `TurnChoice.Flee`, `SpellSave.fledFrom`), with its key in dnd-files `FrameRecords.kt` and an `EveryFrame` sample (an
     addition); needs the owner's approval as a save change.
@@ -9864,8 +9864,149 @@ change.
 - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
 - Full check (`check --rerun-tasks --continue`) on #332's tip 8e70771d with this change: 11318 tests,
   4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5053, dnd-files 1094, dnd-view 310).
-- Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark; the walk going on
-  from the pushed square (#332's Owed).
+- Owed: the provoking square on `DndFrame.AttackRoll` (above), which also drops the shortcut's mark (done by the #331
+  and #334 follow-up below); the walk going on from the pushed square (#332's Owed).
+
+**#331 and #334 follow-up: an Opportunity Attack marked on its frame, with the square it was provoked from (2026-12-22).**
+From the owner's batch of 2026-12-22 (#331's fourth Owed item, #334's provoked-from square). `system/DndFrame.kt`,
+`AttackRoll.kt`, `AttackSteps.kt`, `OpportunityAttacks.kt`, `MoveSteps.kt`, `TurnChoiceTaken.kt`, `SpellSave.kt`,
+`Mastery.kt`; dnd-files `FrameRecords.kt` (owner-approved save change); no engine, kernel, content-yaml or view change.
+- Rule (SRD 5.2.1 "Opportunity Attacks": a creature can make one when a creature it can see leaves its reach using its
+  action, Bonus Action, Reaction or one of its speeds, as one melee attack against the provoking creature, made right
+  before it leaves that reach; "Push": the hit pushes the creature 10 feet straight away, which is none of those, so a
+  push out of a foe's reach provokes nothing and takes the mover out of it before the walk leaves it): every
+  Opportunity Attack's frame now says so (`DndFrame.AttackRoll.opportunity`) and carries the square the mover stood on as
+  it provoked it (`provokedFrom`: the square it sets out from, as a walk's, a flight's and a forced flight's
+  Opportunity Attacks come before it moves; none for a mover with no square), set at the three places they are queued
+  (`moveStarted`, `TurnChoice.Flee`, `fledFrom`, through `rollOf`). As it is rolled, an Opportunity Attack:
+  - is made only at the creature that provoked it, never retargeted, and lost once that creature is down (#331);
+  - is lost when the mover stands off its provoked-from square (an earlier one's Push moved it), wherever it stands,
+    even within the attacker's reach (fixer's second change, below; weaker than printed).
+  - is made, unchecked, when the mover still stands where it provoked it, though the attacker did not reach that
+    square: the walk enters the attacker's reach from outside, and it still goes on to its chosen square
+    (`FinishMove`) through that reach, so it still leaves it.
+  - keeps its mark and square through a Heroic Inspiration reroll (`MissedAttack` and `DndFrame.Reroll` carry both, fixer's
+    change, below), so a rerolled one is judged as above and never retargeted.
+- An attack that is not an Opportunity Attack and comes on the attacker's own turn is its own (#331's and #332's rule:
+  checked for reach, retargeted to the first foe in reach). Any other attack off its turn (Cleave from an Opportunity
+  Attack, a reroll of an attack that was not one) is made at its standing target as it is, as before.
+- Before: an Opportunity Attack was told apart by the attacker's spent Reaction (`Actor.attacksOnItsTurn`, #331's
+  shortcut), so an attacker whose Reaction went earlier in its own turn (Shield) neither retargeted nor checked reach on
+  its own attacks (weaker); and a Push marked the mover `mastery:pushed` until its next turn, after which every
+  Opportunity Attack at it checked reach from where it stood (#334's shortcut): one whose walk entered the attacker's
+  reach from outside was lost (weaker), and a later walk the same turn was judged the same way. The mark, its
+  `PUSHED` name and `attacksOnItsTurn` are gone. A save holding a `mastery:pushed` mark still reads (named marks are
+  free text) and the mark now does nothing; it ends at the mover's next turn.
+- Kept as `shortcut:`s: an Opportunity Attack at a mover moved since it provoked it is lost wherever the mover stands
+  (`AttackRoll.kt`, above `movedSinceItProvoked`): in print the rest of the walk starts from the pushed square, and an
+  attacker that still reaches it is owed its attack only if the walk then leaves that reach; without the walk's end
+  square on the frame that can't be told, so it is always lost (weaker than printed). Opportunity Attacks whose
+  reaches the walk leaves on the same step come in the Initiative order (`OpportunityAttacks.kt`), where in print
+  (Simultaneous Effects) the creature whose turn it is chooses their order. The pushed mover still goes on to its
+  chosen square, not from where it was pushed. All three upgrade with #332's step-by-step walk (or, for the first, the
+  walk's end square on the frame, a save change).
+- Save changes (owner-approved 2026-12-22, additions only): `FrameRecords` writes `opportunity: true` only on an
+  Opportunity Attack and `provokedFrom: {x, y}` only when it has a square, and reads both as absent (false, none)
+  otherwise, so every frame saved before reads as before. `EveryFrame` gains two samples (`OPPORTUNITY_ATTACKS`: one
+  provoked from 3,6, one with no square); `every-dnd-kind.json` gains their two `framePushed` entries after the leaping
+  frames (after #306 part 2's typed frames once merged with it), nothing else; the first golden (`every-dnd-kind-as-first-saved.json`) is byte-identical.
+- Tests: `OpportunityAttackPushTest` (12): its nine cases kept (the two mark cases now check the push alone), plus the
+  walk west to 0,4 that enters the ally's reach from outside, attacked by both though the warhammer pushed the goblin
+  15 feet from the ally (lost under the mark); a second walk the same turn, from 5,3 to 0,3 through the ally's reach,
+  attacked after the first walk's push (lost under the mark); and the walk's two Opportunity Attacks marked and
+  provoked from 5,4. `AttackRetargetTest` (15): an Opportunity Attack on the goblin's own turn at the downed player is
+  lost; on its own turn with its Reaction spent its attack at the downed player goes to the ally (lost under the
+  spent-Reaction test). `AttackReachTest` (14): on the fighter's own turn with its Reaction spent its own attack at a
+  goblin 10 feet off is lost (made under the spent-Reaction test), and its Opportunity Attack is made; the
+  off-the-turn case is now an Opportunity Attack; off its turn the fighter's reroll (no mark) at a goblin 10 feet off
+  is made; and the glaive's Opportunity Attack at a goblin still on 3,2, where it provoked it, is made though a wall
+  gives it Total Cover from 1,2 (the attack comes as it leaves the reach later on its walk). The frame lists of `OpportunityAttackTest`, `OpportunityAttackerTest`,
+  `OpportunityAttackPlayedTest`, `FleeTest`, `DraggedMoveTest`, `MoverUnseenTest` and `ShockingGraspTest` now carry the
+  mark and square (the player's with no square in `FleeTest`: none).
+- Mutation (`<scratchpad>/sA-impl/mutants.py`, `mutants.round1.log`, `mutants.log`): 30 planted, each run alone, kills
+  counted in 17 dnd test classes (the ones named above, `ScorchingRayRetargetTest`, `AttackRollTargetTest`,
+  `ShieldReactionTest`, `PushTest`, `DissonantWhispersOpportunityTest`, `ChromaticOrbLeapTest`, `CleaveTest`) and for
+  the save's mutants in `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest`, `EveryNameSavedTest`; a
+  control passed in both rounds. In `AttackRoll.kt` (the own-attack gate without the turn, without the mark, as the
+  spent-Reaction test, or-ed; an Opportunity Attack's reach never or always checked; other off-turn attacks checked;
+  the leap check always or never; an Opportunity Attack retargeted; the moved test dropped or inverted; the
+  provoked-from reach test dropped, strict, inverted, measured from the mover; no square counted as moved),
+  `AttackSteps.kt` (the mark or the square not passed on), `OpportunityAttacks.kt` (`rollOf` unmarked, with no square,
+  with the attacker's square), the three queues unmarked (`MoveSteps`, `TurnChoiceTaken`, `SpellSave`) and
+  `FrameRecords.kt` (each field not written, the mark always written, each read as absent). 29 killed. Round 1 left
+  three: other off-turn attacks checked and the moved test dropped, killed by the reroll and wall tests added for them;
+  no square counted as moved is equivalent: a mover with no square stands 0 feet from every creature, so the attacker
+  reaches it all the same.
+- Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` and the censuses pass unchanged.
+- Full check (`check --rerun-tasks --continue`) on this change with main at 2c862863 merged: 11383 tests, 4 skipped,
+  0 failed (fresh result files only; reroll-plugins:dnd 5067, dnd-files 1094; floors unchanged).
+- Fixer's change after the validator's FIX (slice B folded in, owner-approved 2026-12-22): a reroll was unmarked, so a
+  rerolled Opportunity Attack on the attacker's own turn (during a Dissonant Whispers flight) counted as its own attack
+  and could be retargeted to a creature that never provoked (stronger than printed). `MissedAttack` and
+  `DndFrame.Reroll` now carry `opportunity` and `provokedFrom`, passed from the missed roll to the rerolled one. And an
+  Opportunity Attack at a mover moved off its provoked-from square is now lost whenever it stands out of the
+  attacker's reach; before, an attacker that did not reach the provoked-from square made it unchecked at a mover
+  pushed out of its reach (stronger). The provoked-from reach test (`pushedOffItsSquare`) is gone.
+  - Save changes (additions only, like the frame's): `FrameRecords` writes the two fields on `reroll` and
+    `ResumeRecords` on `missedAttack` only when set, read as absent otherwise. `EveryFrame` gains a marked `Reroll`,
+    `EveryResume` a marked `MissedAttack`; `every-dnd-kind.json` gains their two entries (the frame after the
+    Opportunity Attacks, the question as `asked-47` after the last, after #306 part 2's three), nothing else; the first golden is byte-identical.
+  - Tests: `OpportunityAttackPushTest` (14): the walk west to 0,4 entering the ally's reach from outside now loses the
+    ally's attack once pushed out of it (made before); the same with the ally on 3,3, its provoked-from square one square
+    beyond the ally's reach; and that walk with the warhammer missing, both made. `AttackReachTest` (15): on the
+    fighter's own turn its rerolled Opportunity Attack at a goblin since moved 15 feet off is lost, not sent to a second
+    goblin beside it; the off-turn unmarked attack case renamed. `InspirationRerollTest`: the reroll of a missed
+    Opportunity Attack is a marked `Reroll` from the same square.
+  - Mutation (`<scratchpad>/sA-fix/mutants.py`, `mutants.log`): 21 planted, each run alone, kills counted in 10 dnd
+    test classes and the save tests; a control passed before each round (the run was restarted once after an outside
+    kill). In `AttackRoll.kt` the moved test never, always, inverted; `AttackSteps.kt` and `MissedAttack.kt` the mark
+    or square dropped from the question, its answer or the rerolled roll; `FrameRecords.kt` and `ResumeRecords.kt`
+    each field unwritten, the mark always written, each read as absent. 19 killed. Two are equivalent: no square
+    counted as moved (a mover with no square stands 0 feet from every creature) and the moved test without the
+    `opportunity` gate (only an Opportunity Attack has a provoked-from square).
+  - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+  - Full check (`check --rerun-tasks --continue`) at b44ffe53: 11387 tests, 4 skipped, 0 failed (fresh result files
+    only; reroll-plugins:dnd 5071, dnd-files 1094, dnd-view 310).
+  - The two `MissedAttack` resume fields (`opportunity`, `provokedFrom` in `ResumeRecords`) were approved by the owner
+    on 2026-12-22, with the `Reroll` frame's.
+- Fixer's second change, after the slice A validator found two cases that could play stronger than printed:
+  - A pushed mover still within a later attacker's reach: in print, after the push the rest of the walk starts from the
+    pushed square, and when that square and the chosen end both lie in the attacker's reach the mover never leaves it
+    and the attacker gets no attack. Kotlin made it. Now any Opportunity Attack at a mover moved since it provoked it is
+    lost (weaker than printed, the `shortcut:` above); no save change.
+  - The Initiative order (from before this slice): a walk's Opportunity Attacks were queued in the Initiative order, so
+    an attacker earlier in it made its attack before one whose reach the walk leaves first, whose attack in print comes
+    first and may drop or push the mover. `provokedByWalking` (walks, and Dissonant Whispers' forced flights) now
+    queues them in the order the walk leaves each reach, from the path known at `moveStarted`: the step on which it
+    first leaves the reach of the attack's action; ties keep the Initiative order (the `shortcut:` above). Running from
+    the fight (`provokedByFleeing`) leaves every reach at once, so it keeps the Initiative order as the same tie.
+  - Tests: `OpportunityAttackPushTest` (16): the ally's glaive attack at the goblin pushed 10 feet from it is now lost
+    (made before; weaker than printed); a goblin on 5,5 walking to 7,5 by 6,4 leaves the reach of the ally on 5,6
+    first and of the fighter's glaive on 4,3, earlier in the Initiative order, second, and the attacks come in that
+    order; and when the ally's warhammer hits first and pushes the goblin, the fighter's is lost.
+    `OpportunityAttackTest`: the player walking to 7,5 by 6,4 between two goblins provokes the one on 5,6 first (it
+    was the Initiative order before).
+  - Mutation (`<scratchpad>/sA-fix/mutants3.py`, `mutants3.out`): 4 planted, each alone, after a passing control: the
+    moved-mover loss dropped, or kept only out of reach (the first fix's rule); the walk order dropped, or reversed.
+    All 4 killed (`OpportunityAttackPushTest`, with `AttackReachTest` or `OpportunityAttackTest`).
+  - Parity: `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+    `:reroll-tools:architecture:generate` changes no doc.
+  - Full check (`check --rerun-tasks --continue`) at 5dedfc4a: 11389 tests, 4 skipped, 0 failed (fresh result files
+    only; reroll-plugins:dnd 5073, dnd-files 1094, dnd-view 310).
+- Integrator's change (the validator's one test gap): taking the walk's last leaving of a reach in place of its
+  first survived every test. `OpportunityAttackPushTest` (17) adds a walk that leaves a reach, comes back into it and
+  leaves again: a wall on 4,5 and rough ground on 3,4 send the goblin on 4,6 to 4,3 by 3,5 and 4,4, out of the reach of
+  the ally on 5,5 first, of the fighter on 2,5 (earlier in the Initiative order) second, and out of the ally's again
+  third; the ally attacks first. With the last leaving the fighter attacks first: that mutant is now killed by this
+  test alone. The same-step tie's `shortcut:` now says how it compares with print: weaker than printed for the player
+  (the mover's choice not offered); for a monster mover, one order the DM could pick.
+  Merged with #336, whose Rampage move goes through the same walk (`DndState.walked`): its Opportunity Attacks are now
+  marked and provoked from the square the monster sets out from; `RampageTest`'s provoking case says so.
+  Merged with #348 too: a creature fleeing as another's turn ends (`Morale.kt`) has its Opportunity Attacks marked
+  and provoked from its square, through `rollOf`, as every other flight's.
+  Merged with #351: Push keeps #351's size check (Large or smaller) and no longer sets the `mastery:pushed` mark.
+- Owed: #332's step-by-step walk (the walk going on from the pushed square, which brings back an attack at a pushed
+  mover the walk still leaves the reach of), and the mover's choice of order for same-step ties.
 
 **#336: a monster's Rampage, set off by damaging a creature already Bloodied (2026-12-22).** From #336 (queue #238),
 asked for by the books session. D&D plugin (`monster/Rampage.kt`, `Monster.rampage`, `system/Rampaging.kt`, the hook in
@@ -10820,6 +10961,67 @@ when empty, `MonstersArrived` and `LeftFight` with their event records, and thre
     as "Goblin 2"); a creature's number should stay as it was first told.
   - Full check: 11443 tests, 4 skipped, 0 failed (fresh result files only).
 
+**#351: Push, Shove, grapples and spell pushes check the creature's size (2026-12-22).** From #351 (queue #238), the
+merge condition #305 left. Plugin `system/Grappling.kt` (`Actor.size`, `noLargerThan`, the Unarmed Strike's offers and
+`grappledOnAHit`), `Mastery.kt` (Push), `SpellSave.kt` (the push rider), `monster/Monster.kt` (`Grapple.largest`),
+`spellcasting/Spell.kt` (`PushedAway.largest`); dnd-files `MonsterActionFile.kt`, `SaveRiderFile.kt` and comments in
+`MonsterFile.kt`, `SpeciesFile.kt`, `Words.kt`. No engine, kernel, content-yaml, view, save-record, importer, data or
+TypeScript change. Built on #305 (claude/dnd-lane7, not yet on main when this was cut).
+- #295's `Size` moves from `dnd.creature` to its own package, `dnd.creature.size`: the spell's push reading it would
+  otherwise close a package cycle (`dnd.action` to `dnd.creature` to `dnd.spellcasting`), which the architecture test refuses.
+- A creature's size: its species' for a character (`Species.size`), its stat block's for a monster (`Monster.size`),
+  both as #295 reads them; none where neither is written. Sizes above Large (and Tiny) stay told as #295 tells them:
+  their space, moving through and dragging still play as Medium (D40); only the size limits below read the size.
+- Push mastery (SRD 5.2.1 `06-equipment.txt` 205-207): only a target Large or smaller is pushed.
+- Unarmed Strike's Grapple and Shove (`08-rules-glossary.txt` 2080-2088): offered only at a foe no more than one size
+  larger than the striker, both shoves and the grapple. A Gargantuan striker may take any size.
+- A spell's push rider (`forcedMove` on a damaging save's failure): `maxSize` is now read and checked (`PushedAway.largest`);
+  `largerBy` (a limit by the caster's size), `option` and `fromObject` stay told. The SRD's pushing spells: Thunderwave
+  (`07-spells.txt` 8236-8240) and Gust of Wind (4357-4360) print no size limit and push any size, as before; Arcane
+  Hand's Forceful Hand (831-832, Huge or smaller) and Telekinesis (8003-8004, Huge or smaller) carry a limit, read
+  now, but both spells stay told for their other parts (a zone, a Restrained rider), so nothing new plays from them.
+- A stat block's grapple (`11-monsters-and-animals.txt`, e.g. 921 "a Large or smaller creature"): `maxSize`, any of
+  the six sizes, is kept (`Grapple.largest`) and checked against the target; none written holds any size. #305's
+  `shortcut:` (a limit of Medium or larger not checked) and its told case (a limit below Medium) are gone; a `maxSize`
+  that is no size is still told. The SRD's Grappling entry (`08-rules-glossary.txt` 1052-1076) prints no grappler-size
+  rule for a stat block's grapple, and the one-size rule belongs to the Unarmed Strike only, so a stat block's grapple
+  checks only its own printed limit. Common practice agrees: a monster's grapple carries its own size text
+  (https://dd2024.fr/rules/lutte, https://www.awesomedice.com/blogs/news/5e-grapple-rules); Thunderwave pushes any
+  size (https://play5e.net/spells/thunderwave, https://dungeonmister.com/guides/rules/push-dnd-2024/).
+- `shortcut:` none new. A creature of no known size is never moved, shoved, grappled by the Unarmed Strike or held by
+  a size-limited grapple, and a striker of no known size grapples and shoves nothing: weaker than printed. Every srd52
+  and shipped-adventure stat block and species writes a size; at books origin/main 78c63783, 4 of 2733 monster files
+  write none (a derived entry and a swarm's file among them).
+- Merge condition (IMPL-COMMON, #305): met by the real check, not by a guard. A heroes'-side creature that is Large or
+  larger is now checked like any other, so a sized grapple against it plays as printed (a Large character is not held by
+  a "Medium or smaller" grapple). The reader keeps accepting a Large species. Pinned by `SizeLimitTest`'s grapple test
+  with a character of a Large (and Huge, Gargantuan) species. No srd52 or book species is Large today.
+- Tests: `SizeLimitTest` (10: Push at every size and none; a Medium character's offers at every size; a Small
+  character's at Medium and Large; a Small stat block's at a Medium and a Large character; a striker of no size; a
+  Gargantuan striker at every size; a spell's Huge limit and no limit at every size; a stat block's Medium limit and no
+  limit at every size), `SizeFixture.kt` (goblin warriors made up at each size and none, a Large grappler with a Medium
+  limit and none), `MonsterGrappleReadTest` (each of the six sizes kept, none where none is written; a limit that is no
+  size told), `ThunderwaveReadTest` (a Huge limit plays with it; `largerBy` told), and `MonstersTest`'s census of the 16
+  srd52 grapples that play, now with their printed limits (7 Large, 9 Medium). Fixtures: `SrdMonsters` and the srd52
+  species fixtures carry their srd52 sizes.
+- Mutation (`<scratchpad>/s351-impl/mutate.py`, `mutants.log`): 29 planted, all killed; the control (a comment changed)
+  passed. Five first planted forms did not compile (`-Werror`) and were re-planted in a compiling form (the `v2` rows),
+  each then killed. Killing classes: `SizeLimitTest` for every plugin mutant, with `PushTest`,
+  `OpportunityAttackPushTest`, `GrappleChoiceTest`, `MonsterGrappleTest` and `ThunderwavePushTest` beside it on some;
+  `MonsterGrappleReadTest`, `MonstersTest` and `ThunderwaveReadTest` for the reader's.
+- Parity: `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass with no seed moved and no pin changed: the
+  shipped fights put no creature beyond a limit in reach of a push, shove or sized grapple on those seeds.
+- Full check (`check --rerun-tasks --continue`, on 9c5a5f45: #305's branch and origin/main b45227f0 merged): 11564
+  tests, 4 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5171, dnd-files 1163, dnd-view 315).
+  `:reroll-tools:architecture:generate` adds the `dnd.creature.size` package to the generated docs.
+- checkPack over a `cp -c -R` books copy (books origin/main ae0b75d1), against the same run without this slice: the
+  not-played report is unchanged, 20711 lines both. No book grapple prints a limit below Medium in a form that plays,
+  and the two SRD spells whose push prints a limit stay told for their other parts.
+- Owed: a push limited by the caster's size (`largerBy`); the size limits written on targeting (`targeting.maxSize`,
+  told in srd52 features and books); a Large or larger creature's space, moving through and dragging (D40); a
+  heroes'-side creature growing (Enlarge, Goliath Large Form, Wild Shape: D38), which these limits now read correctly
+  once its size changes.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
@@ -11406,6 +11608,41 @@ origin keeps a creature out
   `SleepCastTest`, `SeenTargetsTest`, `SpellCastTest`, `SpellCensusTest`, `Thunderwave*` and `Sleep*`.
 - **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: no shipped hero knows a newly played sphere
   spell, and no area the party cast before (Sleep, Thunderwave, Entangle) is aimed or scored differently there.
+
+## #308 R9g: tool checks, the bonus side
+
+After D42 (#311), which keeps the gate (a check with a tool fails without it, `ToolMissing`). Rules text:
+`sources/srd52/text/06-equipment.txt` (Tools: a tool's Ability is the one a check with it uses; Tool Proficiency: the
+Proficiency Bonus on a check that uses the tool, Advantage with a proficient skill too) and `01-playing-the-game.txt`
+(Equipment Proficiencies; The Bonus Doesn't Stack). Common practice (2024 tool rules as tables read them, Roll20's Tools
+compendium page and a thieves'-tools explainer at geektogeekmedia.com): the tool's listed ability, the bonus once,
+Advantage when tool and skill are both proficient; nothing plays stronger than the text.
+
+- **Read.** A tool's `ability` (`Item.toolAbility`), no longer told. A feature's `toolProficiency` passive
+  (`Passive.ToolProficiency(tools)`, by item id). A background's `tool` is an item id (`BackgroundEntry.tool:
+  ContentId?`, named among its references); a name is told at `tool` and gives no tool. srd52's four backgrounds now
+  write ids (the Soldier `srd52:item/gaming-set`, the one gaming set the content holds).
+- **Played** (`AbilityCheck.rollCheck`, `ToolUse.proficientWith`). A check made with a tool uses the tool's ability where
+  the tool has one, else the ability the feature names; proficiency with the tool comes from the first class's tools,
+  the background's tool and the features' `toolProficiency`; the bonus is added once whether from the tool, the skill or
+  both (expertise still doubles it), with Advantage when both are proficient.
+- **Shortcut:** a background's tool written as a kind (Gaming Set) gives none (`BackgroundFile`, `shortcut:`): the
+  books' "choose one kind" tools stay names, told, until the player can choose the kind.
+- **Saves and view (A11, owner-approved).** `RollReported.Against.Check.Made.WithTool(tool, skill?)`, tag `withTool`
+  (`tool`, `skill` when there is one), told "{Tool} check" and "{Tool} ({Skill}) check" in the story and the rolls.
+  `every-dnd-kind.json` gains two samples (additions only); the first golden is byte-identical.
+- **Tests.** `ToolBonusTest` (6: not proficient, tool only, tool without the skill, skill without the tool, both at
+  Advantage with the bonus once, a tool with no ability), `ToolCheckTest` (reports now `WithTool`), `BackgroundToolsTest`
+  (by id, a name gives none, an item that is no tool), `BackgroundsTest` (by id, a kind told), `ItemKeptReadTest` (2),
+  `FeaturePassiveKindsTest` (one row), `PlayedKindsTest` (20 of 262 passive kinds, with #307's noExhaustion), `RolledLinesTest` (2), `RollsTest`
+  (2).
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on the merge with main b8a869e0: exit 0, 11753 tests, 0 failed, 4 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pin the same seeds (no shipped check is made with a tool). Mutation (`<scratchpad>/r9g/mut/`): 28 mutants and a control; all killed, the control survived; one (a feature's second tool) survived the first run and was killed by the test added for it.
+- **Check-pack** over a `cp -c -R` copy of the books at 799c9a50 (= origin/main): exit 0, 0 refused. New told lines:
+  the 76 book backgrounds' `tool`, written as names (until the books write ids); the books' `toolProficiency` passives
+  now play and are no longer told.
+- **Books keys owed (books session):** every background `tool` as an item id (76 background files name a tool: phb,
+  heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
+  `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
 ## Tools
 

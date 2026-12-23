@@ -42,7 +42,7 @@ private fun DndState.walkingTo(to: Square) = ARENA_RULES.runFrame(DndFrame.Move(
 private fun walkingOff(slashing: Boolean): Pair<List<Occurrence<DndEvent>>, List<Next<DndFrame, DndResume>>> {
     val provoked = if (slashing) listOf(GOBLIN to SCIMITAR) else emptyList<Pair<ActorId, KnownAction.Id>>()
     return provoked.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
-        provoked.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, PLAYER)) } +
+        provoked.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, PLAYER, opportunity = true, provokedFrom = Square(5, 5))) } +
         Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10)) + Next.Run(DndFrame.CheckCombatEnd)
 }
 

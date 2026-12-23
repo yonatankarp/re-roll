@@ -3186,6 +3186,56 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:attackRoll",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "withoutModifier": false,
+                        "opportunity": true,
+                        "provokedFrom": {
+                            "x": 3,
+                            "y": 6
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:attackRoll",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "withoutModifier": false,
+                        "opportunity": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "opportunity": true,
+                        "provokedFrom": {
+                            "x": 3,
+                            "y": 6
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6475,6 +6525,38 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-47",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "opportunity": true,
+                                "provokedFrom": {
+                                    "x": 3,
+                                    "y": 6
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7705,6 +7787,35 @@
                     "spent": {},
                     "keepHp": true,
                     "keepExhaustion": true
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 11,
+                    "total": 15,
+                    "against": {
+                        "is": "check",
+                        "dc": 15,
+                        "made": {
+                            "is": "withTool",
+                            "tool": "srd52:item/thieves-tools",
+                            "skill": "SleightOfHand"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 6,
+                    "total": 8,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withTool",
+                            "tool": "srd52:item/gaming-set"
+                        }
+                    }
                 },
                 {
                     "kind": "dnd5.5e:rollReported",
