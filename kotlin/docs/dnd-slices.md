@@ -11374,6 +11374,14 @@ view, save-record, importer, books or TypeScript change.
   survived, a Grappled tied to the grapple, killed by the row added for it. Two survive as equivalent: reading
   `immuneWith: grappled` as a tie (the piece check refuses `immuneWith` anyway), and the first grapple taken where
   two are written (the second fails the tie check, which refuses Grappled).
+- Checks: full `check --rerun-tasks --continue` after merging `origin/main` (fresh result files only): 12049 tests,
+  1 failed, 8 skipped; the failure was this slice's new `CommandReadTest` row, written before main's #278 S1 dropped
+  one told line from that helper's result; fixed, and `dnd-files` rerun: 1303 passed, 0 failed.
+  `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass; no seed moved. checkPack (books 3952d158, a `cp -c -R`
+  copy): 0 issues, not played 18657 -> 18641 (main at fb11e9b5 measured on the same books). The 16 lines gone are the
+  11 actions that now play (their `onHit` and, for five, `oneTarget`). Two srd52 spells and the phb contagion that
+  plays as one stay told, now at `endsWith` in place of `immuneWith`. The books' own `immuneWith` lines told: 11 in 6
+  entries, before and after; the rest read as the immunity gate, as before. test:books: 580 passed, 0 failed.
 - Owed: #361 slice 3 (cures end tied effects, `ActiveEffect.endsWith` and its save field); a tied condition that also
   ends on damage or on being woken (an Unconscious while Poisoned, a books row) waits on slice 3, since its root is
   curable; a tied recurring damage (the rug's turn-start damage, the shambling mound's); the view's small print of an

@@ -89,7 +89,7 @@ class CommandReadTest {
         // When
         val actual = aSpellCommanding(
             "${noTurn("Halt")}, ${prone("Grovel").replace(" }", ", endsWith: incapacitated }")}, ${noTurn("Grovel")}",
-        ).let { entry -> entry.notPlayed.drop(2) to entry.spell?.let { seen(it).resolves[3] } }
+        ).let { entry -> entry.notPlayed.drop(1) to entry.spell?.let { seen(it).resolves[3] } }
 
         // Then
         assertEquals(expected, actual)

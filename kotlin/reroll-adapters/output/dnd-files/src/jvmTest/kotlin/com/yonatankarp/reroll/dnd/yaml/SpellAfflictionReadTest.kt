@@ -201,7 +201,7 @@ class SpellAfflictionReadTest {
 
         // When
         val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", endsWith: poisoned")}")
-            .let { it.notPlayed.drop(2) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+            .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
 
         // Then
         assertEquals(expected, actual)
