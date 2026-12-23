@@ -1,9 +1,12 @@
 package com.yonatankarp.reroll.github.store
 
-import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
+import com.yonatankarp.reroll.application.port.input.store.PackageId
 import com.yonatankarp.reroll.application.port.input.store.PackageKind
-import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
+import com.yonatankarp.reroll.application.port.output.IndexedPackage
+import com.yonatankarp.reroll.application.port.output.IndexedPlugin
+import com.yonatankarp.reroll.application.port.output.StoreIndex
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -11,13 +14,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * What the store [repo] offers as its store.json lists it: `{"format": 1, "packages": [{"title": …, "size": <bytes>,
- * "parts": ["adventures/<id>", "rules/<id>", "worlds/<id>", "assets/<id>", "library/<file>", …]}, …]}`, each package's
- * kinds read from the folders of its parts, each once, in the order first met. Anything else, a part of another folder
- * among it, is not a list this game can read, told so, never thrown.
+ * The packages the store [repo] lists in its store.json: `{"format": 1, "packages": [{"id": …, "title": …, "file":
+ * "<id>.zip", "size": <bytes>, "sha256": <64 hex digits>, "parts": ["adventures/<id>", "rules/<id>", "worlds/<id>",
+ * "assets/<id>", "library/<file>", …], "plugins": [{"id": …, "requires": [<plugin id>, …]}, …]}, …]}`, each package's
+ * kinds read from the folders of its parts, each once, in the order first met. Anything else, a part of another
+ * folder, a zip named other than for its package or a package listed twice among it, is not a list this game can
+ * read, told so, never thrown.
  */
-fun offerOf(repo: StoreRepo, text: String): StoreOffer {
-    val unread = StoreOffer.Unread("$repo's $STORE_INDEX isn't one this game can read.", tokenRefused = false)
+fun indexOf(repo: StoreRepo, text: String): StoreIndex {
+    val unread = StoreIndex.Unread("$repo's $STORE_INDEX isn't one this game can read.", tokenRefused = false)
     val json = try {
         Json.parseToJsonElement(text)
     } catch (_: IllegalArgumentException) {
@@ -26,16 +31,29 @@ fun offerOf(repo: StoreRepo, text: String): StoreOffer {
     val index = json.asObject() ?: return unread
     if (index.count("format") != FORMAT) return unread
     val listed = index["packages"] as? JsonArray ?: return unread
-    return StoreOffer.Read(listed.map { packageOf(it) ?: return unread })
+    val packages = listed.map { packageOf(it) ?: return unread }
+    if (packages.distinctBy { it.id }.size != packages.size) return unread
+    return StoreIndex.Read(packages)
 }
 
-private fun packageOf(listed: JsonElement): OfferedPackage? {
+private fun packageOf(listed: JsonElement): IndexedPackage? {
     val entry = listed.asObject() ?: return null
+    val id = entry.text("id")?.let(PackageId::parse) ?: return null
     val title = entry.text("title")?.takeIf(String::isNotBlank) ?: return null
+    val file = entry.text("file")?.takeIf { it == "${id.value}.zip" } ?: return null
     val size = entry.count("size") ?: return null
+    val sha256 = entry.text("sha256")?.takeIf(SHA256::matches) ?: return null
     val parts = entry["parts"] as? JsonArray ?: return null
     val kinds = parts.map { part -> (part as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(::kindOf) ?: return null }
-    return OfferedPackage(title, kinds.distinct(), size)
+    val plugins = entry["plugins"] as? JsonArray ?: return null
+    return IndexedPackage(id, title, kinds.distinct(), file, size, sha256, plugins.map { pluginOf(it) ?: return null })
+}
+
+private fun pluginOf(listed: JsonElement): IndexedPlugin? {
+    val entry = listed.asObject() ?: return null
+    val id = entry.text("id")?.let(PluginId::parse) ?: return null
+    val requires = entry["requires"] as? JsonArray ?: return null
+    return IndexedPlugin(id, requires.map { needed -> (needed as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(PluginId::parse) ?: return null })
 }
 
 // A part is "<folder>/<name>", its folder one of the content folder's.
@@ -52,6 +70,9 @@ private fun kindOf(part: String): PackageKind? = when (part.substringBefore('/',
 const val STORE_INDEX = "store.json"
 
 private const val FORMAT = 1L
+
+// A zip's SHA-256 as the packer writes it: 64 hex digits, lower case.
+private val SHA256 = Regex("[0-9a-f]{64}")
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {
     is JsonObject -> this

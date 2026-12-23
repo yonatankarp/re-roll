@@ -1,51 +1,67 @@
 package com.yonatankarp.reroll.github.store
 
-import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
+import com.yonatankarp.reroll.application.port.input.store.PackageId
 import com.yonatankarp.reroll.application.port.input.store.PackageKind
-import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
+import com.yonatankarp.reroll.application.port.output.IndexedPackage
+import com.yonatankarp.reroll.application.port.output.IndexedPlugin
+import com.yonatankarp.reroll.application.port.output.StoreIndex
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A store's store.json, as the store's packer writes it, read into what the store offers.
+// A store's store.json, as the store's packer writes it, read into the packages it lists.
 class StoreJsonTest {
     private val tales = StoreRepo.of("oldroad-press/tales")
-    private val unread = StoreOffer.Unread("oldroad-press/tales's store.json isn't one this game can read.", tokenRefused = false)
+    private val unread = StoreIndex.Unread("oldroad-press/tales's store.json isn't one this game can read.", tokenRefused = false)
+
+    // The Lantern Road as the packer lists it: one adventure needing the store's road rules, with its art.
+    private val road = """
+        {"id": "lantern-road", "title": "The Lantern Road", "file": "lantern-road.zip", "size": 3,
+         "sha256": "${"a".repeat(64)}", "parts": ["adventures/lantern-road", "assets/lantern-road", "assets/maps"],
+         "plugins": [{"id": "lantern-road", "kind": "adventure", "version": "1.0.0", "distribution": "public",
+                      "requires": ["road-rules"]}]}
+    """.trimIndent()
+
+    private fun listing(vararg packages: String) = """{"format": 1, "packages": [${packages.joinToString(",")}]}"""
 
     @Test
-    fun `each package is offered with its title its size and the kinds of its parts each once`() {
+    fun `each package is listed with its zip and the kinds of its parts each once`() {
         // Given
-        val listing = """
-            {"format": 1, "packages": [
-              {"id": "lantern-road", "title": "The Lantern Road", "file": "lantern-road.zip", "size": 14000000,
-               "sha256": "${"a".repeat(64)}", "parts": ["adventures/lantern-road", "assets/lantern-road", "assets/maps"],
-               "plugins": []},
-              {"id": "old-road-rules", "title": "Old Road Rules", "file": "old-road-rules.zip", "size": 1200000,
-               "sha256": "${"b".repeat(64)}", "parts": ["rules/old-road", "worlds/old-road", "library/glossary.json"],
-               "plugins": []}
-            ]}
+        val rules = """
+            {"id": "road-rules", "title": "Road Rules", "file": "road-rules.zip", "size": 1200000,
+             "sha256": "${"b".repeat(64)}", "parts": ["rules/road-rules", "worlds/old-road", "library/glossary.json"],
+             "plugins": [{"id": "road-rules", "kind": "rules", "version": "2.1.0", "distribution": "public", "requires": []},
+                         {"id": "old-road", "kind": "world", "version": "1.0.0", "distribution": "public", "requires": []}]}
         """.trimIndent()
-        val expected = StoreOffer.Read(
+        val expected = StoreIndex.Read(
             listOf(
-                OfferedPackage("The Lantern Road", listOf(PackageKind.Adventure, PackageKind.Art), 14000000),
-                OfferedPackage("Old Road Rules", listOf(PackageKind.Rules, PackageKind.World, PackageKind.Library), 1200000),
+                IndexedPackage(
+                    PackageId.of("lantern-road"), "The Lantern Road", listOf(PackageKind.Adventure, PackageKind.Art),
+                    "lantern-road.zip", 3, "a".repeat(64), listOf(IndexedPlugin(PluginId.of("lantern-road"), listOf(PluginId.of("road-rules")))),
+                ),
+                IndexedPackage(
+                    PackageId.of("road-rules"), "Road Rules", listOf(PackageKind.Rules, PackageKind.World, PackageKind.Library),
+                    "road-rules.zip", 1200000, "b".repeat(64),
+                    listOf(IndexedPlugin(PluginId.of("road-rules"), emptyList()), IndexedPlugin(PluginId.of("old-road"), emptyList())),
+                ),
             ),
         )
 
         // When
-        val actual = offerOf(tales, listing)
+        val actual = indexOf(tales, listing(road, rules))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a store offering nothing yet offers no package`() {
+    fun `a store offering nothing yet lists no package`() {
         // Given
-        val expected = StoreOffer.Read(emptyList())
+        val expected = StoreIndex.Read(emptyList())
 
         // When
-        val actual = offerOf(tales, """{"format": 1, "packages": []}""")
+        val actual = indexOf(tales, listing())
 
         // Then
         assertEquals(expected, actual)
@@ -57,7 +73,7 @@ class StoreJsonTest {
         val expected = unread
 
         // When
-        val actual = offerOf(tales, "<html>Not Found</html>")
+        val actual = indexOf(tales, "<html>Not Found</html>")
 
         // Then
         assertEquals(expected, actual)
@@ -69,7 +85,7 @@ class StoreJsonTest {
         val expected = unread
 
         // When
-        val actual = offerOf(tales, """{"format": 2, "packages": []}""")
+        val actual = indexOf(tales, """{"format": 2, "packages": []}""")
 
         // Then
         assertEquals(expected, actual)
@@ -81,7 +97,7 @@ class StoreJsonTest {
         val expected = unread
 
         // When
-        val actual = offerOf(tales, """{"format": 1, "packages": [{"title": "Maps", "size": "3", "parts": []}]}""")
+        val actual = indexOf(tales, listing(road.replace("\"size\": 3", "\"size\": \"3\"")))
 
         // Then
         assertEquals(expected, actual)
@@ -93,7 +109,7 @@ class StoreJsonTest {
         val expected = unread
 
         // When
-        val actual = offerOf(tales, """{"format": 1, "packages": [{"title": " ", "size": 3, "parts": []}]}""")
+        val actual = indexOf(tales, listing(road.replace("\"The Lantern Road\"", "\" \"")))
 
         // Then
         assertEquals(expected, actual)
@@ -105,7 +121,67 @@ class StoreJsonTest {
         val expected = unread
 
         // When
-        val actual = offerOf(tales, """{"format": 1, "packages": [{"title": "Maps", "size": 3, "parts": ["saves/x"]}]}""")
+        val actual = indexOf(tales, listing(road.replace("assets/maps", "saves/x")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package whose id is not an id is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"id\": \"lantern-road\"", "\"id\": \"Lantern Road\"")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package whose zip is named for another is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("lantern-road.zip", "other.zip")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package whose sha256 is not 64 hex digits is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("a".repeat(64), "A".repeat(64))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin requiring something that is not a plugin id is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("[\"road-rules\"]", "[\"Road Rules\"]")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package listed twice is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road, road))
 
         // Then
         assertEquals(expected, actual)

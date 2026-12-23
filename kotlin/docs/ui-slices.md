@@ -4290,9 +4290,14 @@ old game.
 - **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
   there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
   names the token only when one is kept. The built screens are in `ui-mocks/screens/built/` beside a note.
-- **Owed.** Installing and updating a package from its page (Install, Update, Installed in the mocks): telling which
-  packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the
-  owner's approval first; until then a package shows its kinds and size only. The Book library button. The phones'
+- **Installing (built, `store-install-design.md`).** Each package's row has Install, Update or Installed beside it:
+  installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
+  Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
+  (`ContentSource.plugins`), else Install. Installing puts in first the packages giving what it needs, looked for in
+  its own store first and then the others, each once; a plugin no store holds refuses it before anything downloads, and
+  a package that fails stops the rest, those before it staying in. The row says Installing while it goes in, and what
+  came of it is told under the page; the shelf lists its adventures again when the player comes back.
+- **Owed.** The Book library button. The phones'
   keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
 
 ### U12. Parity sweep and the gate

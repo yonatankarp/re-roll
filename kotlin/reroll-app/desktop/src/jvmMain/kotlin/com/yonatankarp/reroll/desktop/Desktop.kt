@@ -110,7 +110,9 @@ fun Desktop(
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
             },
-            store = remember(saves) { storeCases(saves.resolveSibling("stores")) },
+            store = remember(saves, folders, content, books) {
+                books?.let { storeCases(saves.resolveSibling("stores"), saves.resolveSibling("store-installs"), ZipInstaller(folders, CONTENT_ROOTS, it), content) }
+            },
             backTakesSteps = false,
         )
     }

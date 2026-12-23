@@ -225,4 +225,38 @@ class StoreTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each package's row offers what it needs by name`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        waitFor("The Lantern Road")
+        val expected = listOf(1, 1, 1)
+
+        // When
+        val actual = listOf("Install The Lantern Road", "Update Old Road Rules").map {
+            onAllNodesWithContentDescription(it).fetchSemanticsNodes().size
+        } + onAllNodesWithText(INSTALLED).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package installed by its button is told and then shown installed`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        waitFor("The Lantern Road")
+        val expected = 2
+
+        // When
+        onNodeWithContentDescription("Install The Lantern Road").performClick()
+        waitFor("The Lantern Road installed.")
+        val actual = onAllNodesWithText(INSTALLED).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

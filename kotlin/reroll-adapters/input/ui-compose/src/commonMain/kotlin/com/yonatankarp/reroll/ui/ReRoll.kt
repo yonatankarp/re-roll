@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -86,6 +88,9 @@ fun ReRoll(
     var game by remember { mutableStateOf<GameBar?>(null) }
     // Whether the saves were opened from a run, and the run they were opened from, as the game gave it last.
     var fromARun by remember { mutableStateOf(false) }
+    // How many times the Store has been left, so the shelf lists the adventures again once for each: it may have
+    // installed some.
+    var storeLeft by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf<Session?>(null) }
     val pictures = remember(runs.readPicture) { PictureCache(runs.readPicture) }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
@@ -113,11 +118,15 @@ fun ReRoll(
                     },
                     content = content,
                     onStore = store?.let { { navigation.navigate(Route.Store) { launchSingleTop = true } } },
+                    storeLeft = storeLeft,
                 )
                 updates?.let { UpdateRoute(it, worker) }
             }
             store?.let { cases ->
-                composable<Route.Store> { StoreRoute(cases, worker, onBack = { navigation.navigateUp() }) }
+                composable<Route.Store> {
+                    DisposableEffect(Unit) { onDispose { storeLeft++ } }
+                    StoreRoute(cases, worker, onBack = { navigation.navigateUp() })
+                }
             }
             composable<Route.Saves> {
                 SavesRoute(

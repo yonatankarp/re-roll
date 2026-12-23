@@ -89,6 +89,26 @@ classDiagram
     class `ForgetTokenService` {
         +invoke(repo: StoreRepo) Unit
     }
+    class `InstallOrder` {
+        <<sealed interface>>
+    }
+    class `InstallOrder.Missing` {
+        <<data>>
+        +plugin: PluginId
+        +title: String
+    }
+    class `InstallOrder.Steps` {
+        <<data>>
+        +steps: List#lt;InstallStep#gt;
+    }
+    class `InstallPackageService` {
+        +invoke(repo: StoreRepo, pkg: PackageId) PackageInstalled
+    }
+    class `InstallStep` {
+        <<data>>
+        +pkg: IndexedPackage
+        +repo: StoreRepo
+    }
     class `InstallUpdateService` {
         +invoke(update: Update) Installed
     }
@@ -158,6 +178,9 @@ classDiagram
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
     `ForgetToken` <|.. `ForgetTokenService`
+    `InstallOrder` <|.. `InstallOrder.Missing`
+    `InstallOrder` <|.. `InstallOrder.Steps`
+    `InstallPackage` <|.. `InstallPackageService`
     `InstallUpdate` <|.. `InstallUpdateService`
     `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
@@ -180,4 +203,5 @@ classDiagram
     `TryChoice` <|.. `TryChoiceService`
     `UndoAnswer` <|.. `UndoAnswerService`
     `BoundSession` --> `BoundTable` : table
+    `InstallOrder.Steps` --> `InstallStep` : steps
 ```

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.store
 
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
+import com.yonatankarp.reroll.application.port.input.store.PackageId
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
 import com.yonatankarp.reroll.ui.frame.Notice
 
@@ -19,7 +20,8 @@ sealed interface StoreScreen {
      * The player's [stores], in the order added; the [page] the player opened, none on a phone's list; what is written
      * in the repository's field ([repo]) and the token's ([token]), and why the last of them added nothing ([refusal]);
      * what the player is told of the last thing done ([told]), or why it went wrong ([failure]); the store the player is
-     * asked whether to remove ([removing]); and whether a change is being made now ([busy]), while none other is.
+     * asked whether to remove ([removing]); the package being installed ([installing]); and whether a change is being
+     * made now ([busy]), while none other is.
      */
     data class Listed(
         val stores: List<ListedStore>,
@@ -30,6 +32,7 @@ sealed interface StoreScreen {
         val told: String? = null,
         val failure: Notice? = null,
         val removing: StoreRepo? = null,
+        val installing: PackageId? = null,
         val busy: Boolean = false,
     ) : StoreScreen {
         /** The page a desktop shows beside the list: the one opened, else the first store, else the form to add one. */

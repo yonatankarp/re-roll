@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.ui.store
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
+import com.yonatankarp.reroll.application.port.input.store.PackageId
+import com.yonatankarp.reroll.application.port.input.store.PackageInstalled
 import com.yonatankarp.reroll.application.port.input.store.StoreAdded
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
 import com.yonatankarp.reroll.application.port.input.store.TokenKept
@@ -22,8 +24,8 @@ import kotlin.coroutines.CoroutineContext
 /**
  * Holds the Store's [screen]: [StoreScreen.Listing] at first, then the stores [cases] lists, each with what it offers.
  * The player opens a store's page or the form to add one, writes a repository and a token, and adds the store; adds a
- * new token to a store that has one refused or none; forgets a store's token; and removes a store once a letter has
- * asked. After each change the stores are listed again, the page following it (the store added, or the list once one
+ * new token to a store that has one refused or none; forgets a store's token; removes a store once a letter has
+ * asked; and installs a package, with what it needs, telling what went in or why it stopped. After each change the stores are listed again, the page following it (the store added, or the list once one
  * is removed), and the player told what came of it where the page does not show it. While a change is made, no other
  * is taken. Each call is in [scope], on [worker], off the thread that draws; where listing throws, the Store has failed
  * until the player tries again ([retry]); where a change throws, it is told as gone wrong and the stores are kept.
@@ -117,6 +119,20 @@ class StoreHolder(
         }
     }
 
+    /** Installs the package [pkg] of the store [repo], with the packages it needs, and tells what came of it. */
+    fun install(repo: StoreRepo, pkg: PackageId) {
+        idle() ?: return
+        listed { it.copy(installing = pkg) }
+        working {
+            when (val installed = cases.install(repo, pkg)) {
+                is PackageInstalled.Installed -> "${installed.titles.joinToString(", ")} installed."
+                is PackageInstalled.Refused ->
+                    if (installed.titles.isEmpty()) installed.said
+                    else "${installed.said} ${installed.titles.joinToString(", ")} installed before it stopped."
+            }
+        }
+    }
+
     private fun adding(repo: String, token: String) {
         listed { it.copy(busy = true, told = null, failure = null) }
         viewModelScope.launch {
@@ -146,7 +162,7 @@ class StoreHolder(
     }
 
     private fun gaveUp(said: String) {
-        listed { it.copy(failure = Notice(SOMETHING_WRONG, listOf(said)), busy = false) }
+        listed { it.copy(failure = Notice(SOMETHING_WRONG, listOf(said)), installing = null, busy = false) }
     }
 
     /** Lists the stores, keeping the page opened while its store is still listed, and tells the player [said]. */
@@ -157,7 +173,7 @@ class StoreHolder(
         shown.update { screen ->
             when (screen) {
                 StoreScreen.Listing, is StoreScreen.Failed -> StoreScreen.Listed(stores)
-                is StoreScreen.Listed -> screen.copy(stores = stores, page = screen.page.keptAmong(stores), told = said, busy = false)
+                is StoreScreen.Listed -> screen.copy(stores = stores, page = screen.page.keptAmong(stores), told = said, installing = null, busy = false)
             }
         }
     }
