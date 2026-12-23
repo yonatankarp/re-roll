@@ -11955,6 +11955,92 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #359 Heroic Inspiration rerolls one die
+
+The Heroic Inspiration reroll rolled the whole attack again, both d20s under Advantage and the added dice (Bless's d4)
+too. That plays stronger than printed. It builds on slice A's reroll (#331/#334), which keeps an Opportunity Attack and
+its square through the reroll.
+
+- **Rule (sources/srd52).** `08-rules-glossary.txt:1113-1115`: Heroic Inspiration rerolls "any die", and the new roll
+  stands. `01-playing-the-game.txt:537-545` ("Interactions with Rerolls"): under Advantage or Disadvantage only one die
+  is rerolled, and you choose which. `01-playing-the-game.txt:517-522`, glossary `192-196` and `924-928`: the higher
+  d20 counts under Advantage, the lower under Disadvantage.
+- **Which die (no new question).** The lower d20 is rerolled and the higher one kept, under either edge. With dice
+  lo <= hi and a fresh x, Advantage gives max(x, hi) >= max(x, lo), and Disadvantage gives min(x, hi) >= min(x, lo).
+  So rerolling the lower die is never worse than rerolling the higher, and since everything an attack reads from its
+  d20 only gets better as the die goes up, no player would choose the other. The choice is equal to printed, not a
+  shortcut, and no `Next.Ask` is added. Only the player rerolls (`AttackSteps.kt` asks only `ActorId.PLAYER`); the
+  bot answers the existing reroll question, and companions never reroll. Common practice agrees: guides reroll the
+  low die under Disadvantage, and under Advantage the die that isn't counting is the low one
+  (https://www.rollfortwo.com/articles/heroic-inspiration-5e/,
+  https://www.dnddiceroller.com/blog/dnd-2024-heroic-inspiration/, https://5e24srd.com/playing-the-game/d20-tests.html).
+- **Added dice.** What the effects' dice added to the roll (Bless's d4 and the like) is kept, not rolled again: the
+  reroll is of the d20. Rerolling the d4 instead is printed too; always picking the d20 is a choice among printed
+  ones, so never stronger.
+- **Built.** `dice/D20Roll.kt`: `D20Rolled` (the face that counts, and the higher of two dice), `d20Rolled`, and
+  `d20Again(edge, kept)`, one fresh d20 combined with the kept one by the edge. `D20Test` keeps `kept` and `added`;
+  `rollD20Test(..., again)` rerolls one die and adds what was added. `AttackRolled.held`, `MissedAttack` and
+  `DndFrame.Reroll` carry `kept: D20Face?` (null on a plain roll) and `added: Int` (0 when nothing was added). The
+  reroll is now rolled in the `Reroll` step itself, after the spent inspiration, and asks nothing more. Draw order is
+  unchanged on every roll that is not such a reroll.
+- **Saves (approved shape, 2026-12-23).** `missedAttack` (ResumeRecords) and `reroll` (FrameRecords) write `kept` when
+  set and `added` when not 0; absent means none. `every-dnd-kind.json` gains one `missedAttack` and one `reroll`
+  sample with both (additions only); the first golden is byte-identical.
+- **Tests.** `InspirationRerollOneDieTest` (13: the kept higher die under each edge, one d20 rerolled under Advantage
+  and under Disadvantage with the kept die counting or not, a plain roll unchanged, a blessed miss keeping its d4 and
+  its reroll rolling no d4, the answer carrying both to the reroll, no second question), `D20AgainTest` (4: every pair and fresh face under each edge equal to
+  the best one-die reroll, never better, exactly one die drawn; a kept die unused with no edge), `D20TestRollTest` (6 new), `InspirationRerollTest`
+  (the reroll now rolls in its step).
+- **Seeds moved (SmartPlayParityTest), traced.** Lost: story 117, 191; normal 117, 191; hard 20, 117, 191. Each is a run
+  whose player rerolled a miss rolled with an edge (kept die 12 at seed 117, 3 at 191, 8 at
+  hard 20); the reroll now draws one d20, not two, so the dice after it differ. No seed that still plays alike
+  rerolled under an edge, and no shipped run rerolled a roll with added dice. Re-pinned: story 125 to 123, normal 124
+  to 122, hard 126 to 123. `DndBlackBoxPartsTest` pins the same.
+- **Mutation** (`<scratchpad>/s359-impl/`): 29 mutants and a control, all killed, the control surviving both runs.
+  First run: 26 killed, one failed to build (rewritten as a kept die dropped before the reroll, then killed), and two
+  survived until tests were added for them (a kept die used with no edge; the answer dropping the kept die).
+- **Deviation from the approved shape:** `added` is `Int`, 0 when nothing was added, not `Int?` (accepted
+  2026-12-23): on the resume and the frame a null would be a state the game never makes.
+- **Openings (Vex, Help).** The miss asked about spends nothing; the reroll, rolled in its step on the state before
+  the question's answer, spends the target's openings (Help, and Vex, a `Modifier.Vexed` on the vexed creature since
+  #358) once, and the kept die rolled with their Advantage leaves neither behind. Keeping the miss spends them through
+  `missKept`. Two tests in `InspirationRerollOneDieTest` (13 now): a reroll at a goblin the attacker vexed and a reroll
+  at a helped goblin.
+- **Deliberate difference from the old game's recordings (u8a, bot-6).** The old game rerolled both d20s of a roll
+  with Advantage. Traced per answer against main 9f4db626, every die before the reroll is identical, and the first
+  divergence is the reroll answer itself: u8a's `20:19 20:12 4:1 / 4:1` becomes `20:19 / 4:0` (one d20, Bless's d4
+  kept), bot-6's `20:4 20:19` becomes `20:4`. Every later die moves. In u8a the rerolled 20 wins the fight in the
+  first round, so the shortbow shot at the chief is no longer offered and there is no second round.
+  - `testing/dnd-views` and every UI golden are untouched. The headless tests compare the old recordings only up to
+    the reroll: `RecordedFightTest`'s hero's own rolls and `RecordedMomentsTest`'s rolls take the first 7 answers'
+    rolls (`BEFORE_THE_REROLL`); bot-6's second-round cues take the first 2, the moves before the first die drawn after
+    the reroll (`BOT_6_BEFORE_THE_REROLLS_DICE`, replacing Tobin's cast at 15). Moments before the reroll compare
+    with the old files as before; those after it that still match the old files (the camp's choices, the hero's own
+    sheets, the stall, the level's picks, the spoils) still compare with them.
+  - Dropped from the old-recording tests: u8a's board and cues once the dagger struck, its second round's board and
+    cues (gone, u8a only), the fight won's cues, the count of rolls, and the companions' sheets at the camp, while the
+    gear is changed and after the rest (with their unplayed list), all now compared with this game's recording.
+  - New, read only by headless (`RecordedAfterTheReroll.kt`, `RecordedAfterTheRerollTest`, 8 tests), recorded by
+    running the game with a one-off recorder test (not kept): `reroll-app/headless/src/jvmTest/resources/kotlin-after-359/goblin-ambush/`
+    `combat-struck.json` (board and cues), `combat-won.json` (cues), `rolls.json`, `camp.json`,
+    `sheet-changing-gear.json`, `camp-after-the-rest.json` (the party's sheets) for u8a, and `combat-dying.json`
+    (bot-6's second-round cues).
+    Re-recorded on the merge with main 35b8476c, the same one-off way, for two slices that landed meanwhile and change
+    no die: #313 B3's Tobin carries a light crossbow (his Carrying and crossbow rows in the three sheet files), and
+    #284 S0/S3 gives the board its decision (`combat-struck.json`'s turn marks, End turn, why-nots and the hero's
+    flee and pass). Nothing else in the files moved.
+  - `DiceRolledOnDndTest` re-pinned from the reroll on: the new dice, the shortbow answer dropped, `CAMP` 12 to 11,
+    and the companions' level-2 fighting styles as the new dice draw them (Defense for the paladin, Archery for the
+    ranger).
+- **Checks** on the merge with main fb11e9b5:
+  - `:reroll-tools:architecture:generate`: no further doc change (`dnd.dice` and `dnd.system` updated earlier).
+  - Full check (`check --rerun-tasks --continue`, fresh result files only): 12052 tests, 0 failed, 8 skipped;
+    `SmartPlayParityTest` (3), `DndBlackBoxPartsTest` (5), `RecordedAfterTheRerollTest` (8),
+    `InspirationRerollOneDieTest` (13) and `DiceRolledOnDndTest` (4) among them, all passed.
+  - `git diff --stat` against main: nothing under `kotlin/testing` or `reroll-adapters/input/ui-compose`.
+  - checkPack over a `cp -c -R` books copy at 3952d158 (= origin/main): 48 plugins, 0 issues.
+  - `npm run test:books`: 580 passed, 0 failed.
+
 ## #313 B1 to B3: the balance measurement's tools
 
 From the design comment on #313 (B1 to B3). Owner answers in force: Story 0 to 10% and Hard 35 to 70% defeats, with
