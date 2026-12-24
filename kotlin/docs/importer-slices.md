@@ -1612,7 +1612,77 @@ poisons, 2 budgets), the 448 files of reads and drafts identical byte for byte.
 The rest of slices 9 and 10 is done: the kit and the skills reader landed with R5 (above), and what is left of them,
 the family links' and the SRD originals' reader in main code, is the world step's (slice 11).
 
+## Slice 8: the rulings index
+
+`importer.rulings` in `reroll-tools/importer` finds what each Sage Advice answer or erratum rules on and builds the
+reader's index of rulings beside each section they rule on, as `engine/tools/rulings.ts` did. It names no rule system:
+D&D's rules terms, glossary kinds, lower-case kinds and words come from the caller as `RulesTerms`. It reads library
+coverage through `content-yaml`'s `Entity`, `EntityIndex` (its `match`), `Verdict`, `Heading`, `slug` and `singular`,
+now a dependency of the importer (`api`). Its caller is the world step (slice 11), still to port; until then its
+readers are its tests.
+
+- `mentions(index, text, edition, terms)`: the entities of an edition a question names: a run of capitalized words up
+  to six (joiners inside), any words before a kind word (`spell`, `feat`, `weapon`, …), lower-case words that are a
+  whole name, one lower-case spell of five letters or more after a word that introduces one, one lower-case word of a
+  kind the glossary says books print that way (or a term the glossary's `words` list). A possessive ends a name; one
+  capitalized word before another, or a sentence's first word, names nothing alone; a rules term's name names the
+  term's entity, unless the next word says otherwise; a thing itself wins over its variants. Lore, tables, lookups,
+  budgets, Bastion orders and rulings are no subjects. Every pattern goes through `JsRegex`.
+- `subjectsOf(verdicts, at, edition, index, bookOf, terms)`: an erratum, under a top heading `bookOf` reads as a
+  `TopHeading.Book`, rules on its entry in that book (`index.match`, by name, never a ruling or another book's entry; a
+  rules term's erratum on its glossary entity, other lore only where nothing else has its name); under one the library
+  lacks (`Unheld`) on nothing; a question (`NotABook`) on its linked section's class, subclass, feat, species or
+  background and on what it mentions.
+- `rulingIndex(rulings, verdicts, same)`: for each ruling book, the sections (`<book>/<file>`) linked to what its
+  `Ruling`s are about, or to a copy `same` gives, never the ruling books' own; rulings in reading order, sections
+  sorted; `rulingsJson` writes one book's `rulings.json` as `JSON.stringify` with two spaces and a line break after, the
+  entries the game's `RulingRef`.
+
+The old `localeCompare` order of section keys is code-unit order here, the same for the lower-case ASCII book ids and
+file names a library has (a `shortcut:` comment marks it).
+
+**Deliberate differences**, both where the old finder throws or caches wrongly and the port follows a fresh,
+well-formed read; the books reach neither (the parity below):
+
+- A word after a name that is a built-in member of a JavaScript object (`constructor`, `__proto__`) was read as a kind
+  hint and threw. It names no kind here, so the name reads as with no word after it. The oracle cannot record a throw:
+  `MentionsTest`'s Kotlin-only case expects the oracle's read of the same question without the word.
+- The old finder cached an edition's term names per index in a `WeakMap` under one key for no kinds and an empty set
+  of kinds, so after a read with every lore kind as terms, a read with none still took the first's names. The port
+  reads them on each call. The oracle records the empty set's read on an index of its own (`fresh` in
+  `cases.json`), and the Kotlin test expects it after a read with no kinds on the shared index.
+
+Made public in `content-yaml` for it: `EntityIndex.bySlug` (the entities each key names) and `WORLD_KINDS`.
+
+Tests: `MentionsTest` (21), `SubjectsOfTest` (10), `RulingIndexTest` (4) over invented entities, questions and headings
+(`testing/importer/rulings/cases.json`: the old tests' cases and more for each branch), expected values the oracle's
+(`recorded.json`, `oracle/rulings.ts`), the index compared as the files written, byte for byte.
+
+**Checked over the books.** The old `subjectsOf` and `rulingIndex`, called as `import-world` calls them over the old
+coverage of `plugins` and `books`, against the port over the Kotlin coverage (`dndCoverage`), with the old run's rules
+terms, book titles and SRD copies as inputs: all 1,073 ruling entities' subjects equal (473 rule on something), and
+both `rulings.json` files byte for byte (`sage-advice-2014`, 193 sections; `sage-advice-errata`, 513).
+
+Mutation pass: all 38 planted defects killed, 12 of them only once the cases gained what they lacked (an item before
+`weapon`, the cue `for`, a six-word name, lower-case words ending in a joiner or in the plural, a capitalized name of
+other lore, a listed word of no term, a name that starts with `+`, two words parted by a no-break space, a question
+under a feat's section, other lore's erratum outside the glossary's kinds, two subjects in one section). The others:
+each subject kind left out, the hints and term hints, the cue length, the first word, the possessive's reach, the
+clause marks, the term checks, the edition of the glossary names, the heading depth, the section kinds, the erratum's
+book, ruling and label, the unheld book, the own books, the copies, the reading order and the sections' order.
+
+The validator's review re-ran the parity on the books (12,821 entities, 19,594 verdicts, 1,073 subjects, 19,594
+mentions, both `rulings.json` files, byte-identical) and its own 38 mutants, 30 killed. The 8 left were closed with
+new invented cases, each recorded through the oracle, failing with its mutant and passing reverted: `of` dropped from
+the joiners (other lore with `of` in its capitalized name), the possessive check inside a run dropped (a possessive
+before a capitalized word), the rules-term filter after a word that allows terms dropped (a weapon property outside
+the glossary's kinds before `weapon`), the `trait` hint (a name of a species and a spell before `trait`), the
+one-lower-case-word check without `kinds == null` (a cued lower-case spell with the lower-case kinds set), the
+erratum's lore-name check (other lore found by another name), the subjects' `distinct` (a question in a class's
+section naming the class) and the erratum's two matches swapped (a spell and other lore of one name). Test names
+that claimed more than their cases now have the cases or say less.
+
 ## Next
 
-- The world step (11), then the rulings index (8).
+- The world step (11), which calls the rulings index (8).
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).
