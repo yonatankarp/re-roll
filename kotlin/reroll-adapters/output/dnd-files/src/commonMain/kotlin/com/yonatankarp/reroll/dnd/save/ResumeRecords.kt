@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -17,6 +18,7 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
@@ -160,6 +162,19 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
+        is LuckOffer -> kinded(
+            "luckOffer",
+            "bearer" to resume.bearer.stored,
+            "test" to resume.test.name.stored,
+            "roll" to frames.lucked(resume.roll),
+            "left" to resume.left.stored,
+        )
+        is ReactionOffer -> kinded(
+            "reactionOffer",
+            "reactor" to resume.reactor.stored,
+            "trigger" to frames.trigger(resume.trigger),
+            "reactions" to objects(resume.reactions, frames::reaction),
+        )
         is ChooseRetarget -> kinded(
             "chooseRetarget",
             "attacker" to resume.attacker.stored,
@@ -168,12 +183,6 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "withoutModifier" to resume.withoutModifier.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
-        )
-        is ReactionOffer -> kinded(
-            "reactionOffer",
-            "reactor" to resume.reactor.stored,
-            "trigger" to frames.trigger(resume.trigger),
-            "reactions" to objects(resume.reactions, frames::reaction),
         )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
@@ -296,6 +305,23 @@ internal class ResumeRecords(
                 fields.list("candidates", Item.value(::storedActorId)),
             )
         },
+        "reactionOffer" to { fields ->
+            with(frames) {
+                ReactionOffer(
+                    fields.actor("reactor"),
+                    fields.record("trigger") { it.trigger() },
+                    fields.list("reactions", Item.record { it.reaction() }),
+                )
+            }
+        },
+        "luckOffer" to { fields ->
+            with(frames) {
+                LuckOffer(
+                    fields.actor("bearer"), fields.value("test") { named(Passive.Lucky.Test.entries, it) },
+                    fields.record("roll") { it.lucked() }, fields.whole("left"),
+                )
+            }
+        },
         "chooseRetarget" to { fields ->
             ChooseRetarget(
                 fields.actor("attacker"),
@@ -305,15 +331,6 @@ internal class ResumeRecords(
                 fields.truth("withoutModifier"),
                 fields.list("candidates", Item.value(::storedActorId)),
             )
-        },
-        "reactionOffer" to { fields ->
-            with(frames) {
-                ReactionOffer(
-                    fields.actor("reactor"),
-                    fields.record("trigger") { it.trigger() },
-                    fields.list("reactions", Item.record { it.reaction() }),
-                )
-            }
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
     )
