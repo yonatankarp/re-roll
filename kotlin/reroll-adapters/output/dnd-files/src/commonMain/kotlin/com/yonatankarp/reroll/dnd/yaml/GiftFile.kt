@@ -106,8 +106,8 @@ private fun heldRoll(part: Part): RollBonus? = when (part) {
 }
 
 private fun wardOf(given: Given, lasts: Lasts): Automatic.Ward? = when (given) {
-    is Given.BaseArmor -> given.base.takeIf { it >= LEAST_BASE_ARMOR && lasts is Lasts.Minutes }
-        ?.let(Automatic.Ward::BaseArmorClass)
+    is Given.BaseArmor -> (lasts as? Lasts.Minutes)?.let { wholeMinutes(it.minutes) }?.takeIf { given.base >= LEAST_BASE_ARMOR }
+        ?.let { Automatic.Ward.BaseArmorClass(given.base, it) }
     is Given.ArmorBonus -> when {
         given.bonus < 1 -> null
         lasts == UNTIL_NEXT_TURN_STARTS -> Automatic.Ward.RaisedArmorClass(given.bonus)

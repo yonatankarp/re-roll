@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
@@ -190,6 +191,13 @@ internal class ResumeRecords(
             "actor" to resume.actor.stored,
             "allies" to texts(resume.allies.map { it.value }),
         )
+        is CastOn -> kinded(
+            "castOn",
+            "caster" to resume.caster.stored,
+            "spell" to resume.spell.content.toString().stored,
+            "ritual" to resume.ritual.stored,
+            "targets" to texts(resume.targets.map { it.value }),
+        )
     }
 
     fun read(name: String, fields: Fields): DndResume? = readers[name]?.invoke(fields)
@@ -335,6 +343,9 @@ internal class ResumeRecords(
             )
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
+        "castOn" to { fields ->
+            CastOn(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.list("targets", Item.value(::storedActorId)))
+        },
     )
 
     private fun write(choice: CharacterClass.Choice): Stored.Record = when (choice) {

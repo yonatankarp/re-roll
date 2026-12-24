@@ -67,6 +67,7 @@ internal fun Keys.spellOf(
     steps: Steps,
     moved: Cast? = null,
     material: Spell.Material? = null,
+    ritual: Boolean = false,
 ): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
@@ -98,7 +99,7 @@ internal fun Keys.spellOf(
     }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
-    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger) else null
+    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, ritual) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {

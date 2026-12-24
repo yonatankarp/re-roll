@@ -124,6 +124,11 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.CastBetween -> kinded(
+            "castBetween",
+            "caster" to frame.caster.stored, "spell" to frame.spell.content.toString().stored, "ritual" to frame.ritual.stored,
+            "target" to frame.target.stored,
+        )
         is DndFrame.React -> kinded(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
@@ -264,6 +269,9 @@ internal class FrameRecords(
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "castBetween" to { fields ->
+            DndFrame.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.actor("target"))
+        },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
         "react" to { fields ->
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
