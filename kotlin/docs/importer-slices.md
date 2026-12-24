@@ -1517,9 +1517,10 @@ first printing with an activation in that order, or the first where none has one
 better-ranked printing without an activation gives way to a lower one with one. An SRD monster that printing names
 (`monster:`, as a creature it raises) is named as the one monster of its slug the other plugins read hold (the book's
 own, or one it requires through its manifest or `--requires`; a plugin not required is never read), where its name is
-the SRD's but for case and punctuation and the CR its text prints is no higher. Otherwise the SRD's, the weaker, is
+the SRD's but for case and punctuation and the CR its text prints is no higher, or, where either prints no CR (the
+SRD's monsters print none), where the two have the same AC, HP and six abilities, the same printed creature. Otherwise the SRD's, the weaker, is
 kept, and where another plugin holds one of that slug `parse` tells why on a line of its own (two share the name, the
-name differs, the CR is higher or one prints none), exit 0. Any other monster id is left as written. What the plugins that cannot be read
+name differs, the CR is higher, or one prints none and their AC, HP or abilities differ), exit 0. Any other monster id is left as written. What the plugins that cannot be read
 find is told once each, in the order named (a broken requirement two of them share told once), exit 1; an item that
 is no plugin id, or a plugin named twice, prints the usage, exit 2, for `approve` too, which writes each plugin named
 into a manifest it writes, in order. `eval` still takes one plugin, the one its spells encoded by hand are compared
@@ -1535,7 +1536,8 @@ beside a plugin the book does not require; the book's own rules named too read
 once to the same drafts, and their broken requirement told once; a book with no rules of its own yet drafted as
 before, telling nothing), `DraftCommandTest` (a spell's class only the second plugin named holds; a spell's class only
 the book's own rules hold, named in `--requires` or not), `RulesSpellsTest` (an SRD monster a spell names is another
-plugin's at a lower or the same CR; kept and told where two share the name, the CR is higher or the name differs; a
+plugin's at a lower or the same CR; kept and told where two share the name, the CR is higher or the name differs; with no CR, the other's where AC, HP
+and abilities are the same, kept and told where HP differs; a
 monster not the SRD's left as written), `ApproveCommandTest` (the
 manifest's requires in order, a bad list refused writing nothing), `ApproveTest` (the manifest's requires in order).
 The single-plugin tests are unchanged.

@@ -275,18 +275,54 @@ class RulesSpellsTest {
 
     // An invented spell raising [raised], read beside the SRD's thrall (CR 1/4) and the [others] monsters, each as
     // its id, name and CR; what it names it raises, and what was told of it.
-    private fun raising(vararg others: Triple<String, String, String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> {
+    private fun raising(vararg others: Triple<String, String, String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> =
+        raisingAmong(
+            (listOf(Triple("srd52:monster/thrall", "Thrall", "1/4")) + others).map { (id, name, cr) ->
+                """{"id": "$id", "name": "$name", "text": "An invented monster. CR $cr (XP 0)"}"""
+            },
+            raised,
+        )
+
+    // An invented thrall of [plugin]'s printing no CR, with AC 8, [hp] and its six abilities.
+    private fun uncounted(plugin: String, hp: Int) =
+        """{"id": "$plugin:monster/thrall", "name": "Thrall", "ac": 8, "hp": $hp, "abilities": {"str": 13, "dex": 6, "con": 16, "int": 3, "wis": 6, "cha": 5}}"""
+
+    // An invented spell raising [raised], read beside the [monsters] written as JSON; what it names it raises, and what
+    // was told of it.
+    private fun raisingAmong(monsters: List<String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> {
         val spell = readYamlValue(
             """{"id": "a-book:spell/raise-thrall", "name": "Raise Thrall", "level": 3, "activation": {"cost": ["action"], """ +
                 """"targeting": {"self": true}, "resolution": {"kind": "automatic", "effects": [{"kind": "animate", "monster": "$raised"}]}}}""",
         ) as Value.Mapping
-        val monsters = (listOf(Triple("srd52:monster/thrall", "Thrall", "1/4")) + others).map { (id, name, cr) ->
-            readYamlValue("""{"id": "$id", "name": "$name", "text": "An invented monster. CR $cr (XP 0)"}""") as Value.Mapping
-        }
-        val entries = listOf(spell) + monsters
+        val entries = listOf(spell) + monsters.map { readYamlValue(it) as Value.Mapping }
         val lookup = RulesSpells(entries.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }) { id -> entries.firstOrNull { it["id"] == Value.Text("$id") }?.let(::yamlOf) }
         val named = Regex(""""monster": "([^"]+)"""").find(jsonText(lookup.spell("Raise Thrall") ?: Value.Null))?.groupValues?.get(1).orEmpty()
         return named to lookup.kept
+    }
+
+    @Test
+    fun `an srd monster printing no cr is the other plugin's where their ac hp and abilities are the same`() {
+        // Given
+        val expected = "a-book:monster/thrall" to emptyList<String>()
+
+        // When
+        val actual = raisingAmong(listOf(uncounted("srd52", 15), uncounted("a-book", 15)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster printing no cr is kept and told where the other's hp differs`() {
+        // Given
+        val expected = "srd52:monster/thrall" to
+            listOf("srd52:monster/thrall kept: a-book:monster/thrall or the SRD's prints no CR, and their AC, HP or abilities differ")
+
+        // When
+        val actual = raisingAmong(listOf(uncounted("srd52", 15), uncounted("a-book", 22)))
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

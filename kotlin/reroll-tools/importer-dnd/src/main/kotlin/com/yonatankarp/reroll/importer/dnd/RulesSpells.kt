@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  *
  * An SRD monster the spell names (`monster:`, as a raised corpse) is named as the one monster of its slug the other
  * plugins read hold, the book's own or one it requires, where its name is the SRD's but for case and punctuation and its
- * CR, as its text prints it, is no higher. Otherwise the SRD's is kept, the weaker, and, where another plugin holds one
+ * CR, as its text prints it, is no higher; where either prints no CR (the SRD's never do), where the two have the same
+ * AC, HP and six abilities, the same printed creature. Otherwise the SRD's is kept, the weaker, and, where another plugin holds one
  * of that slug, why is told in [kept]. Any other monster id is left as written.
  */
 internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId) -> Yaml.Mapping?) : SpellRules {
@@ -57,7 +58,8 @@ internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId
             else -> {
                 val (srdCr, otherCr) = crOf(srd) to crOf(other)
                 when {
-                    srdCr == null || otherCr == null -> "$candidate or the SRD's prints no CR"
+                    srdCr == null || otherCr == null ->
+                        if (sameCore(srd, other)) return Value.Text("$candidate") else "$candidate or the SRD's prints no CR, and their AC, HP or abilities differ"
                     otherCr > srdCr -> "$candidate has a higher CR"
                     else -> return Value.Text("$candidate")
                 }
@@ -78,6 +80,15 @@ private const val MONSTER = "monster"
 
 // A name in lower case with only its letters and digits, or null where there is none.
 private fun plain(name: Value?): String? = (name as? Value.Text)?.text?.lowercase()?.filter(Char::isLetterOrDigit)
+
+// Whether two monsters have the same AC, HP and six ability scores, each written.
+private fun sameCore(a: Value.Mapping, b: Value.Mapping): Boolean {
+    val abilities = { monster: Value.Mapping -> monster["abilities"] as? Value.Mapping }
+    val core = { monster: Value.Mapping -> listOf(monster["ac"], monster["hp"]) + ABILITIES.map { abilities(monster)?.get(it) } }
+    return core(a).none { it == null } && core(a) == core(b)
+}
+
+private val ABILITIES = listOf("str", "dex", "con", "int", "wis", "cha")
 
 // The challenge rating a monster's text prints ("CR 1/4"), or null where it prints none.
 private fun crOf(monster: Value.Mapping): Double? {
