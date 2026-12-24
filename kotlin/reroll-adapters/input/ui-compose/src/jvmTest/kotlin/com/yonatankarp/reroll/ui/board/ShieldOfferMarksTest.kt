@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -28,7 +29,8 @@ import kotlin.test.assertEquals
 
 // The goblin chief's attack on the road hitting the wizard Corin Vale while the player is asked whether to cast Shield:
 // the chief's token read out as attacking and Corin's as being hit, the board drawn with the marks, and once the offer is
-// answered neither read out so nor drawn; the wizard ringed as a target chosen is, and the attack drawn beside the ring.
+// answered neither read out so nor drawn; the wizard ringed as a target chosen is, and the attack drawn beside the ring;
+// and the marks kept while the cues of the answer before the offer play.
 @OptIn(ExperimentalTestApi::class)
 class ShieldOfferMarksTest {
     @Test
@@ -118,6 +120,20 @@ class ShieldOfferMarksTest {
         hit = false
         val chosen = theBoardDrawn()
         val actual = struck != chosen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `while the attack's cues play before shield is asked, the marks stand as the offer has them`() {
+        // Given
+        val asked = theChiefsHitOn(ActorId.PLAYER)
+        val cues = RecordedView.of("combat-round-two").cues
+        val expected = asked.fighters.map { it.strike }
+
+        // When
+        val actual = standing(theChiefsHitOn(null), asked, cues, NONE_PLAYED).map { it.strike }
 
         // Then
         assertEquals(expected, actual)

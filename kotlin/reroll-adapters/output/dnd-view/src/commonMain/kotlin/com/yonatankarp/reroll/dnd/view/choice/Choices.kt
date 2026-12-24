@@ -65,8 +65,8 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                     },
                 ),
             )
-            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
             is ReactionOffer -> reaction(resume, options, state)
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer,
             -> plain(options)
         }
