@@ -136,6 +136,21 @@
     "a listed lower-case word of no term": [],
     "a plus starts a name": [
       "hb:item/1-ring"
+    ],
+    "other lore with of in its name": [
+      "hb:variant-rule/tides-of-dusk"
+    ],
+    "a possessive before a capitalized word": [],
+    "a property outside the glossary's kinds before weapon": [],
+    "a name before trait": [
+      "hb:species/duskborn"
+    ],
+    "a spell after a cue with lower-case kinds": [
+      "hb:spell/stillness"
+    ],
+    "a term's name with an empty set of kinds": [
+      "hb:spell/muffle",
+      "hb:rule-term/muffle"
     ]
   },
   "subjects": {
@@ -185,7 +200,20 @@
       "hb:item/scroll"
     ],
     "no ruling there": [],
-    "past the last heading": []
+    "past the last heading": [],
+    "other lore's erratum by another name": [],
+    "an erratum of a spell and other lore of one name": [
+      "hb:spell/dimming"
+    ],
+    "a question in a class's section": [
+      "hb:class/warden",
+      "hb:item/scroll",
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a question in a class's section naming the class": [
+      "hb:class/warden"
+    ]
   },
   "index": {
     "a ruling beside the section of what it rules on": {

@@ -158,6 +158,32 @@
     {
       "id": "hb:item/1-ring",
       "name": "+1 Ring"
+    },
+    {
+      "id": "hb:variant-rule/tides-of-dusk",
+      "name": "Tides of Dusk",
+      "lore": true
+    },
+    {
+      "id": "hb:feat/ember-ward",
+      "name": "Ember Ward"
+    },
+    {
+      "id": "hb:species/duskborn",
+      "name": "Duskborn"
+    },
+    {
+      "id": "hb:spell/duskborn",
+      "name": "Duskborn"
+    },
+    {
+      "id": "hb:spell/dimming",
+      "name": "Dimming"
+    },
+    {
+      "id": "hb:variant-rule/dimming",
+      "name": "Dimming",
+      "lore": true
     }
   ],
   "mentions": [
@@ -518,6 +544,61 @@
       "name": "a plus starts a name",
       "text": "Do +1 Rings glow?",
       "edition": "new"
+    },
+    {
+      "name": "other lore with of in its name",
+      "text": "Do Tides of Dusk rise?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ]
+      }
+    },
+    {
+      "name": "a possessive before a capitalized word",
+      "text": "Is the Ember’s Ward hot?",
+      "edition": "new"
+    },
+    {
+      "name": "a property outside the glossary's kinds before weapon",
+      "text": "Is a Keen weapon sharp?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ]
+      }
+    },
+    {
+      "name": "a name before trait",
+      "text": "Is the Duskborn trait dim?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell after a cue with lower-case kinds",
+      "text": "Is a warden transformed by stillness still?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a term's name with an empty set of kinds",
+      "text": "Is a Muffle loud?",
+      "edition": "new",
+      "glossary": {
+        "kinds": []
+      },
+      "fresh": true
     }
   ],
   "subjects": {
@@ -669,6 +750,49 @@
         "Is a Scroll loud?",
         "missing",
         "ruling"
+      ],
+      [
+        1,
+        "Handbook",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "The Loud Rooms (p. 6)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Dimming (p. 5)",
+        "missing",
+        "ruling"
+      ],
+      [
+        1,
+        "Compendium",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Warden",
+        "linked",
+        "class",
+        "hb:class/warden"
+      ],
+      [
+        3,
+        "Is a Scroll of Hush loud?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a Warden hush twice?",
+        "missing",
+        "ruling"
       ]
     ],
     "cases": [
@@ -770,7 +894,35 @@
       },
       {
         "name": "past the last heading",
-        "at": 23
+        "at": 30
+      },
+      {
+        "name": "other lore's erratum by another name",
+        "at": 24,
+        "glossary": {
+          "kinds": [
+            "condition",
+            "rule-term"
+          ]
+        }
+      },
+      {
+        "name": "an erratum of a spell and other lore of one name",
+        "at": 25,
+        "glossary": {
+          "kinds": [
+            "condition",
+            "rule-term"
+          ]
+        }
+      },
+      {
+        "name": "a question in a class's section",
+        "at": 28
+      },
+      {
+        "name": "a question in a class's section naming the class",
+        "at": 29
       }
     ]
   },

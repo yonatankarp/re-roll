@@ -36,7 +36,7 @@ class MentionsTest {
     @Test
     fun `the word after a name picks its kind`() {
         // Given
-        val cases = listOf("the word after a name picks its kind", "a feat and a background", "an item before weapon")
+        val cases = listOf("the word after a name picks its kind", "a feat and a background", "an item before weapon", "a name before trait")
         val expected = cases.map(RulingCases::mentioned)
 
         // When
@@ -112,9 +112,9 @@ class MentionsTest {
     }
 
     @Test
-    fun `a possessive ends a name`() {
+    fun `a possessive ends a name, and one word before a possessive names nothing alone`() {
         // Given
-        val cases = listOf("a possessive ends a name", "a possessive inside a run")
+        val cases = listOf("a possessive ends a name", "a possessive inside a run", "a possessive before a capitalized word")
         val expected = cases.map(RulingCases::mentioned)
 
         // When
@@ -140,7 +140,7 @@ class MentionsTest {
     @Test
     fun `a lower-case spell is named only after a word that introduces one`() {
         // Given
-        val cases = listOf("a spell after a cue", "a spell with no cue", "a short word after a cue", "a spell after for", "a spell named by a cue in capitals")
+        val cases = listOf("a spell after a cue", "a spell with no cue", "a short word after a cue", "a spell after for", "a spell named by a cue in capitals", "a spell after a cue with lower-case kinds")
         val expected = cases.map(RulingCases::mentioned)
 
         // When
@@ -179,7 +179,7 @@ class MentionsTest {
     @Test
     fun `lower-case words name a rules term in either number, other lore only by its capitalized name`() {
         // Given
-        val cases = listOf("a lower-case term in either number", "lower-case lore that is no term", "a capitalized name of other lore", "a lower-case term with a joiner edge", "a lower-case term by every lore kind")
+        val cases = listOf("a lower-case term in either number", "lower-case lore that is no term", "a capitalized name of other lore", "other lore with of in its name", "a lower-case term with a joiner edge", "a lower-case term by every lore kind")
         val expected = cases.map(RulingCases::mentioned)
 
         // When
@@ -190,9 +190,9 @@ class MentionsTest {
     }
 
     @Test
-    fun `a rules term before a kind word naming nothing of that name is the term`() {
+    fun `a rules term of the glossary's kinds before a kind word naming nothing of that name is the term`() {
         // Given
-        val cases = listOf("a term before a kind word naming nothing", "a weapon property before weapon", "a spell before weapon")
+        val cases = listOf("a term before a kind word naming nothing", "a weapon property before weapon", "a spell before weapon", "a property outside the glossary's kinds before weapon")
         val expected = cases.map(RulingCases::mentioned)
 
         // When
@@ -249,6 +249,37 @@ class MentionsTest {
 
         // When
         val actual = cases.map(::mentioned)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The old finder threw on a word after a name that is an object's built-in member: such a word names no kind, so
+    // the name reads as it does with no word after it.
+    @Test
+    fun `a word after a name that names no kind leaves the name as it is`() {
+        // Given
+        val questions = listOf("Is a Hush constructor loud?", "Is a Hush __proto__ loud?")
+        val expected = questions.map { RulingCases.mentioned("a name of two kinds") }
+
+        // When
+        val actual = questions.map { mentions(RulingCases.index, it, "new") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The old finder cached an edition's term names under one key for no kinds and an empty set of kinds, so the
+    // second read the first's names; each read here is its own.
+    @Test
+    fun `an empty set of kinds reads no rules terms after a read with every lore kind`() {
+        // Given
+        val question = RulingCases.question("a term's name with an empty set of kinds")
+        val expected = RulingCases.mentioned("a term's name with an empty set of kinds")
+        mentions(RulingCases.index, question.text, question.edition)
+
+        // When
+        val actual = mentions(RulingCases.index, question.text, question.edition, question.glossary)
 
         // Then
         assertEquals(expected, actual)
