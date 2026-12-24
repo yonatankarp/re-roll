@@ -112,6 +112,22 @@ class LightFuelTest {
     }
 
     @Test
+    fun `a hero whose shuttered lamp burns in dim light lights nothing more, as the fight starts or with a bonus action`() {
+        // Given: its own light leaves its square in Dim Light, where a hero holding none would light one
+        val rogue = theRogueCarrying(SHUTTERED_LAMP, OIL, effects = listOf(burning(glow = SHUTTERED_GLOW, fuelLeft = 3)))
+        val expected = listOf(emptyList<Any>(), emptyList())
+
+        // When
+        val actual = listOf(
+            lightingAsTheFightStarts(rogue, aPassage('x')),
+            requireNotNull(TORCH_RULES.nextDecision(theDarkWith(rogue))).options.map { it.id.value }.filter { it == "tactic:light" },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fight underwater puts out the lamp burning from before`() {
         // Given
         val expected = listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER))
@@ -143,6 +159,7 @@ class LightFuelTest {
         // Given: the oil left before, what passes, and the oil left after, none once the lamp has gone out
         val rows = listOf(
             Triple(6, DndEvent.TimePassed(1), listOf<Int?>(5)),
+            Triple(6, DndEvent.TimePassed(4), listOf<Int?>(2)),
             Triple(2, DndEvent.RestFinished(Rest.Short, Rest.Short.hours), listOf<Int?>(1)),
             Triple(3, DndEvent.TimePassed(3), emptyList()),
             Triple(OIL_HOURS, DndEvent.RestFinished(Rest.Long, Rest.Long.hours), emptyList()),

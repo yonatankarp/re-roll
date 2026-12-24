@@ -156,7 +156,6 @@ private val SHEDS: Reads<Shedding> = Keys.map {
         optional("cone", Values.trueOrFalse) == true -> null.also { tellAt("cone", "cone") }
         bright == null || dim == null -> null
         bright + dim == 0 -> refuse("dim", Problem.TooSmall(1))
-        fuel != null && burns == null -> null
         else -> Shedding(Glow.Shining(bright, dim), burns)
     }
 }

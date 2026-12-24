@@ -14517,7 +14517,7 @@ Tinderbox, Oil and the oil-burners by srd52 id.
   a light. srd52: the Lamp and both Lanterns burn `srd52:item/oil`, six hours to a flask (SRD 5.2.1, Oil); the
   Tinderbox kindles. The bullseye lantern's cone is still told, so it sheds nothing and burns nothing.
 - **Play.** A light is lit only by a hero carrying an item that kindles, and one that burns fuel only with a flask of
-  it, a carried item with the fuel's kind and name from any plugin, so a book's Oil fills an SRD lamp and a book's
+  it, a carried item with the fuel's name from any plugin, so a book's Oil fills an SRD lamp and a book's
   lamp burns the SRD's Oil. Lighting one pours the flask into it (`itemUsed`) and fills it for the flask's hours:
   `Modifier.Lit.fuelLeft`. A light burning fuel outlasts the fight (`DndState.outlasts`); the hours that pass (a scene
   gone on to, a Short or Long Rest) spend its fuel, and it goes out when the last hour burns (`lingeredLess`), and
@@ -14537,10 +14537,18 @@ Tinderbox, Oil and the oil-burners by srd52 id.
 - **View** (needs the owner's approval). "Light your <item> (Bonus Action)" in place of "(Utilize)", and a light that
   burns fuel has its own small print: "You fill it from a flask of its fuel. It burns in your hand, shedding its light
   round you, for <hours> hours or until you put it out."
-- **Tests.** `LightFuelTest` (13), `CarriedLightTest` (changed for the Bonus Action and the fuel), `SheddingReadTest`
+- **Tests.** `LightFuelTest` (14), `CarriedLightTest` (changed for the Bonus Action and the fuel), `SheddingReadTest`
   (+3, one changed), `DamagedLightSaveTest` (+2), `TacticSmallPrintTest` (+1), `TurnWordsTest` (one changed), and the
   saved samples of `EveryState`.
-- **Mutation pass:** to come in the next commit.
+- **Mutation pass:** 24 planted defects and a control (a reworded comment, which survived), over `CarriedLight`, the
+  fight's start, the turn's cost and choices, `DndState`'s fight end and hours, `ActiveEffect`, `DndSystem`'s scene
+  entered, `Modifier.Lit`, the gear reader, the save records, the small print and the words. The first run killed 17.
+  Two did not compile and were planted again, both killed. Five lived. Three are now killed by new tests: a burning
+  light lit again as the fight starts, and offered again with a Bonus Action (a hero's own light leaves its square
+  bright, so only a lamp shedding Dim Light alone reaches the check), and the hours spent read as one whatever passed
+  (six hours less four). Two showed code that nothing reads, now gone: the reader's refusal of a `fuel` with no
+  `hours`, which the missing key's flaw refuses already, and the flask's kind, since what a hero carries is all items.
+  22 of 22 killed.
 
 ## Tools
 

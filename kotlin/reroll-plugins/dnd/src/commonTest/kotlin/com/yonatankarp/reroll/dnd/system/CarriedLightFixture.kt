@@ -29,7 +29,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 // Lights a hero carries: a torch shedding Bright Light 20 feet and Dim Light 20 feet past that, and a lamp shedding 15
 // and 30 and a hooded lantern 30 and 30, each burning Oil, six hours to a flask, and the Tinderbox that lights them, in
 // rules that know them beside the SRD's pregens and gear; and a made-up book's own copies of the Tinderbox, the Lamp
-// and Oil, and a flask of something else. A fight in a passage of 9 by 3 squares, the party starting on 0,1 and a
+// and Oil, a lamp of its own shuttered to Dim Light alone, and a flask of something else. A fight in a passage of 9 by 3 squares, the party starting on 0,1 and a
 // goblin warrior on 8,1, in Darkness, in Dim Light or in Bright Light.
 
 val TORCH: ContentId = srdItem("torch")
@@ -50,6 +50,12 @@ val BOOK_LAMP: ContentId = bookItem("lamp")
 
 /** A book's copy of Oil, under the SRD's name. */
 val BOOK_OIL: ContentId = bookItem("oil")
+
+/** A book's lamp shuttered to shed Dim Light alone, 10 feet round it, burning Oil. */
+val SHUTTERED_LAMP: ContentId = bookItem("shuttered-lamp")
+
+/** What a shuttered lamp sheds while it burns. */
+val SHUTTERED_GLOW = Glow.Shining(0, 10)
 
 /** A flask of something that is not Oil. */
 val LAMP_SPIRIT: ContentId = bookItem("lamp-spirit")
@@ -83,6 +89,7 @@ private val LIGHTS = mapOf(
     BOOK_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = BURNS_OIL),
     BOOK_OIL to Item("Oil", Coins.of(10), null),
     LAMP_SPIRIT to Item("Lamp Spirit", Coins.of(10), null),
+    SHUTTERED_LAMP to Item("Shuttered Lamp", Coins.of(50), null, sheds = SHUTTERED_GLOW, fuel = BURNS_OIL),
 )
 
 /** Rules that know the lights, their fuel and what lights them, the SRD's gear and [items] over them. */

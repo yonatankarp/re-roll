@@ -39,10 +39,9 @@ private fun Actor.carriesKindling(rulebook: Rulebook): Boolean = inventory.items
 
 /**
  * The flask of [fuel] it carries, at hand or stowed: an item of the same name as the fuel, whichever plugin it comes
- * from, so a book's copy of it burns alike; null with none.
+ * from, so a book's copy of it burns alike (what it carries is all items); null with none.
  */
-private fun Actor.flaskOf(fuel: Item.Fuel): ContentId? =
-    inventory.items.firstOrNull { it.kind == fuel.item.kind && it.name == fuel.item.name }
+private fun Actor.flaskOf(fuel: Item.Fuel): ContentId? = inventory.items.firstOrNull { it.name == fuel.item.name }
 
 /**
  * The light it lights first: the first item it carries that sheds light and that it can light, with something to light
