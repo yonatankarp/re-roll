@@ -217,17 +217,4 @@ class OriginsTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `a feat raises the abilities its increase names or any of them`() {
-        // Given
-        val texts = listOf("Ability Score Increase. Increase your Dexterity or Charisma score by 1.", "Ability Score Increase. Increase one ability score of your choice by 1.", "No increase here.")
-        val expected = listOf(listOf("dex", "cha"), listOf("str", "dex", "con", "int", "wis", "cha"), null)
-
-        // When
-        val actual = texts.map(::abilityIncreaseOf)
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

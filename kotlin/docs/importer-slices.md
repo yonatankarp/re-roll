@@ -150,6 +150,14 @@ letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/l
 `index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
 again from a library's sections, for `--library`, which `parse` takes.
 
+**Deliberate difference: a bold line above a table stays a paragraph as well as the table's caption (#384).** The
+oracle turns a paragraph that is only bold text, right above a table, into the table's `<caption>` alone. The parsers
+read a feature's (or any entry's) text by its paragraphs, list items and rows, never a caption, so an entry drafted
+from a library lost that line, which a book's own import kept: three Sword Coast features in the book import audit.
+Kotlin writes the line as its paragraph and also as the caption, so the text keeps it just before the table's rows
+and a caption is still read where a parser looks for one (a class's tables, the equipment's). Only a page made again
+from a library changes; a saved page is read as before. The two `*.rebuilt.html` fixtures each gain that paragraph.
+
 D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
 class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
 600 characters names an item's type then its rarity. Another `--system` gives no word, as before.
@@ -956,6 +964,15 @@ carry their line); the review's own left two more alive, killed since (see the r
 **Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
 259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
+
+**Deliberate difference: a feat's ability increase keeps its listed subset (#384).** The oracle reads the increase only
+up to "by 1" and, finding no ability named there, writes all six, so an increase offering a few abilities listed after
+"by 1" played as any of them, stronger than printed. `abilityIncreaseOf` reads the rest of that sentence too and keeps
+the abilities it names; all six only where it offers one "of your choice", "any one" ability score, or one "in which you
+lack saving throw proficiency". A sentence naming no ability and offering none of those writes no `abilityIncrease` and
+is noted on the draft ("ability score increase names no ability it can be read as"), never all six. A subset is written
+as srd52's feats write one, the abilities' keys in order (`[int, wis, cha]`). The fixture page's feats read as before.
+Tested on invented feats (`FeatAbilityIncreaseTest`).
 
 ## Slice 17: classes, subclasses and features
 

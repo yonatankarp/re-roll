@@ -236,7 +236,7 @@ class SearchInTheDimTest {
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden in darkness it can't see`() {
+    fun `the fighter's search finds no goblin warrior hidden in darkness it can't see and is told it saw nothing`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(5) to Square(5, 20))
 
@@ -244,11 +244,11 @@ class SearchInTheDimTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the blinded fighter's search finds no goblin warrior even in bright light`() {
+    fun `the blinded fighter's search finds no goblin warrior even in bright light and is told it saw nothing`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Blinded) to Square(5, 5), aGoblinHiddenAt(5) to Square(5, 8))
 
@@ -256,7 +256,7 @@ class SearchInTheDimTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test

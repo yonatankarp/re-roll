@@ -9721,6 +9721,10 @@
                     }
                 },
                 {
+                    "kind": "dnd5.5e:searchedBlind",
+                    "searcher": "player"
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,
