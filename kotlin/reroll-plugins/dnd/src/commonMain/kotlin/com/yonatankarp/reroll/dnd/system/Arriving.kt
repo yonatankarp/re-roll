@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
-import com.yonatankarp.reroll.dnd.state.asLeft
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
@@ -51,7 +50,7 @@ private fun DndState.arriving(due: List<FightPlan.Arrival>, rulebook: Rulebook):
     val monsters = due.map { arrival ->
         val statBlock = checkNotNull(rulebook.monster(arrival.monster)) { "No stat block for ${arrival.monster}" }
         val fresh = freshMonster(arrival.actor, arrival.monster, statBlock)
-        retreat?.standing?.get(arrival.actor)?.let(fresh::asLeft) ?: fresh
+        retreat?.standing?.get(arrival.actor)?.let { fresh.asLeft(it, rulebook) } ?: fresh
     }
     val arrived = DndEvent.MonstersArrived(monsters, at)
     return listOfNotNull(arrived, reweighed(apply(arrived), rulebook))

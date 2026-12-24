@@ -3,9 +3,10 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
- * What an encounter's monsters were as the party ran from its fight, kept until a Long Rest or until that fight ends
- * another way: each still [standing], by its id, and each still to arrive ([toArrive]), which arrives fresh. Any other
- * monster the encounter fields is gone, dead or having left the fight, and is not fielded again.
+ * What an encounter's monsters were as the party ran from its fight, kept until that fight ends another way: each still
+ * [standing], by its id, and each that comes to it fresh ([toArrive]): still to arrive as the party ran, or standing
+ * then and rested since with a Long Rest. Any other monster the encounter fields is gone, dead or having left the fight,
+ * and is not fielded again.
  */
 class Retreat(standing: Map<ActorId, Foe>, toArrive: Set<ActorId>) {
     val standing: Map<ActorId, Foe> = standing.toMap()
@@ -51,7 +52,3 @@ class Retreat(standing: Map<ActorId, Foe>, toArrive: Set<ActorId>) {
 
     override fun toString(): String = "Retreat(standing=$standing, toArrive=$toArrive)"
 }
-
-/** [this] monster as fielded fresh, but as [foe] left it: its Hit Points, what it spent, its lasting effects and Exhaustion. */
-internal fun Actor.asLeft(foe: Retreat.Foe): Actor =
-    copy(hp = foe.hp, tempHp = foe.tempHp, spent = foe.spent, effects = foe.effects, exhaustion = foe.exhaustion)

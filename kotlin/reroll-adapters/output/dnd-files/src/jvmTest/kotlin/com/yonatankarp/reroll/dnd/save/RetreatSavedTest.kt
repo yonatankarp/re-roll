@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -91,6 +92,19 @@ class RetreatSavedTest {
 
         // When
         val actual = dndJsonSaves.read(theRetreatWith("\"toArrive\":[\"${THE_CHIEF.value}\"]", "\"toArrive\":[\"${THE_CHIEF.value}\",\"${THE_CHIEF.value}\"]"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the party running from the roadside reads back as run from the roadside`() {
+        // Given
+        val save = aSaveHolding(events = listOf(DndEvent.Retreated(Encounter.Id("roadside"), THE_RETREAT)))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = storedAndRead(save)
 
         // Then
         assertEquals(expected, actual)

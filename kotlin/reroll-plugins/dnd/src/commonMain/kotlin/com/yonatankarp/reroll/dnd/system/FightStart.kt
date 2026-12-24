@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
@@ -15,8 +16,8 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.state.Retreat
-import com.yonatankarp.reroll.dnd.state.asLeft
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -41,6 +42,7 @@ internal fun startFight(
 ): List<Occurrence<DndEvent>> {
     val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
     val retreat = state.retreats[encounter.id]
+    val gone = mutableListOf<ContentId>()
     val fielded = encounter.fielded.flatMap { line ->
         val id = Monster.Id(line.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
@@ -49,7 +51,7 @@ internal fun startFight(
         if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
         (1..line.count).mapNotNull { number ->
             val fresh = freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster)
-            fresh.asRetreatLeftIt(retreat)?.let { Fielded(line, it, monster) }
+            fresh.asRetreatLeftIt(retreat, rulebook)?.let { Fielded(line, it, monster) } ?: null.also { gone += line.monster }
         }
     }
     val monsters = fielded.filter { it.line.arrives == null }
@@ -75,7 +77,7 @@ internal fun startFight(
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture, planOf(fielded, setOut), encounter.battlemap?.objects.orEmpty(),
+        encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount()), encounter.battlemap?.objects.orEmpty(),
     )
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
@@ -86,21 +88,36 @@ internal fun startFight(
 private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val monster: Monster)
 
 // What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut]. A
-// line's creatures gone since the party last ran from its fight have fallen already, so fewer of those fielded need fall.
-private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = FightPlan(
+// line's creatures gone since the party last ran from its fight have fallen already, so fewer of those fielded need fall,
+// and the creatures of each stat block [gone] count as fallen to the breaks that wait on them.
+private fun planOf(fielded: List<Fielded>, setOut: Placement, gone: Map<ContentId, Int>): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
         each.line.arrives?.let { arrives ->
             FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
         }
     },
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }
-        .associate { it.actor.id to FightPlan.Breaks(it.line.flees, it.line.surrenders) },
+        .associate { it.actor.id to FightPlan.Breaks(it.line.flees?.lessGone(gone), it.line.surrenders?.lessGone(gone)) },
     endings = fielded.groupBy { it.line }.mapNotNull { (line, each) ->
         // As many gone as win the fight would have won it before the party ran, so at least one of those fielded falls.
         val gone = line.count - each.size
         line.endsFight?.let { falls -> FightPlan.Ending(each.map { it.actor.id }, (falls - gone).coerceAtLeast(1)) }
     },
 )
+
+/**
+ * [this] break with the creatures [gone] since the party last ran from the fight counted as fallen: a stat block with as
+ * many gone as it waits on is met already, and the rest need that many fewer to fall. One met on every stat block is met
+ * while the monster stands, at any Hit Points.
+ */
+private fun Break.lessGone(gone: Map<ContentId, Int>): Break {
+    if (this !is Break.Falls) return this
+    val waiting = monsters.filter { (gone[it] ?: 0) < count }
+    if (waiting.isEmpty()) return Break.AtHp(Int.MAX_VALUE, group)
+    // shortcut: a break on several stat blocks with different numbers gone needs the fewest more to fall on each (weaker
+    // than printed, sooner), as a break keeps one count; until a break keeps a count for each.
+    return Break.Falls(waiting, count - waiting.maxOf { gone[it] ?: 0 }, group)
+}
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
@@ -121,10 +138,18 @@ private fun partyInitiative(actor: Actor): Int =
  * [this] fresh monster as the party left it when it last ran from the fight, kept as it was; fresh when there is no
  * [retreat] or it was still to arrive; null, not fielded, when it is gone: dead, or having left the fight.
  */
-internal fun Actor.asRetreatLeftIt(retreat: Retreat?): Actor? {
+internal fun Actor.asRetreatLeftIt(retreat: Retreat?, rulebook: Rulebook): Actor? {
     if (retreat == null || id in retreat.toArrive) return this
-    return retreat.standing[id]?.let(::asLeft)
+    return retreat.standing[id]?.let { asLeft(it, rulebook) }
 }
+
+/**
+ * [this] monster as fielded fresh, but as [foe] left it: its Hit Points, kept to the maximum it has as left, what it
+ * spent, its lasting effects and Exhaustion.
+ */
+internal fun Actor.asLeft(foe: Retreat.Foe, rulebook: Rulebook): Actor =
+    copy(tempHp = foe.tempHp, spent = foe.spent, effects = foe.effects, exhaustion = foe.exhaustion)
+        .let { it.copy(hp = minOf(foe.hp, it.maxHp(rulebook))) }
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
 internal fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(

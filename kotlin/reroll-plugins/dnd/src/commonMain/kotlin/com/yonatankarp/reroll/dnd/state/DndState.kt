@@ -44,7 +44,7 @@ class DndState(
     /** The environmental effects the story last put the party in, which it stays in until the story says otherwise. */
     val ambient: List<ContentId> = ambient.toList()
 
-    /** What each encounter's monsters were as the party ran from its fight, until a Long Rest or that fight ends another way. */
+    /** What each encounter's monsters were as the party ran from its fight, until that fight ends another way; a Long Rest freshens those standing. */
     val retreats: Map<Encounter.Id, Retreat> = retreats.toMap()
 
     /** The cells of each battle map picture the party has ever seen, kept from fight to fight. */
@@ -108,8 +108,13 @@ class DndState(
         // Rests are all that passes time, so they are the clock a Long Rest a day is counted by; what lingers runs down
         // by the rest's hours.
         is DndEvent.RestFinished -> when (event.rest) {
-            // A Long Rest is the monsters' too: every fight the party ran from is met afresh.
-            Rest.Long -> copy(sinceLongRest = event.hours, actors = lingeredLess(event.hours), retreats = emptyMap())
+            // A Long Rest is the monsters' too: those still standing in each fight the party ran from come to it fresh,
+            // and the gone stay gone.
+            Rest.Long -> copy(
+                sinceLongRest = event.hours,
+                actors = lingeredLess(event.hours),
+                retreats = retreats.mapValues { (_, it) -> Retreat(emptyMap(), it.toArrive + it.standing.keys) },
+            )
             Rest.Short -> copy(
                 sinceLongRest = sinceLongRest?.plus(Rest.Short.hours),
                 actors = lingeredLess(event.hours),

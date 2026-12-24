@@ -12693,7 +12693,7 @@ none). Common practice for when monsters target objects is in the report for the
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
   refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
 
-## #385 An encounter keeps its monsters across a retreat until a Long Rest
+## #385 An encounter keeps its monsters across a retreat; a Long Rest freshens the survivors
 
 Owner decision (2026-12-23, option a): the party that runs from a fight finds its monsters as it left them when it
 comes back, until a Long Rest. The new saved per-encounter record is owner-approved. SRD 5.2 sets no rule for a fight
@@ -12724,15 +12724,26 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
 - **The fight met again.** `startFight` builds each line's creature as before, then: with no retreat, fresh; one
   still to arrive, fresh; one standing, as the record left it (`asRetreatLeftIt`); any other, not fielded. A line's
   `endsFight` counts its gone creatures as fallen already (`falls - gone`, at least 1; as many gone as win the fight
-  would have won it before the party ran). Fewer fielded take the first start squares of the map, as a smaller
-  encounter does.
+  would have won it before the party ran). A `Falls` break (`flees`/`surrenders`) counts the creatures of each stat
+  block gone as fallen too (`lessGone`): one with as many gone as it waits on is met already (kept as `AtHp` at the
+  largest whole number, met by any monster standing), so goblins whose chief was slain before the retreat surrender as
+  the fight is met again; the rest wait on that many fewer. One break on several stat blocks with different numbers
+  gone waits on the fewest more on each (`shortcut:`, weaker than printed, as a break keeps one count). A kept monster's
+  Hit Points are kept to the maximum it has as fielded (`asLeft`), so a record never fields one above its stat block.
+  Fewer fielded take the first start squares of the map, as a smaller encounter does.
 - **Arrivals (#356).** Each creature keeps its line, so one that arrives still arrives on its trigger: one still to
   arrive comes fresh, one that had arrived and still stood comes in again as the party left it (`Arriving.kt` reads
   the record), and one that died after arriving is gone. A kept monster already Bloodied lets a Bloodied arrival in
-  at the fight's first check, as print says.
+  at the fight's first check, as print says. Run from again before it came back in, a hurt arrival keeps its
+  `standing` entry from the record before, so it stays hurt into the third fight; only arrivals with no entry are
+  `toArrive`.
 - **Clearing.** `CombatEnded` drops the record of its encounter, so a fight that ends any other way (won, lost with
   `defeatContinues`, every foe surrendering or fleeing) leaves none; a retreat writes a new one right after. A Long Rest
-  (`RestFinished(Long)`) clears every record. A Short Rest and `TimePassed` keep them, running down what lingers for
+  (`RestFinished(Long)`) keeps every record but moves each `standing` monster into `toArrive`, so it is fielded fresh
+  (full Hit Points, no Temporary Hit Points, nothing spent, no effects or Exhaustion) and the gone stay gone, as the
+  slain stay slain at the table (coordinator's call on the validator's question, 2026-12-24; fresh dead would play
+  stronger than printed). `toArrive` thus means "fielded fresh": still to arrive, or rested since. A record with no
+  one left fields no monster, and the fight is won at its first check with its loot found once. A Short Rest and `TimePassed` keep them, running down what lingers for
   hours on the kept monsters as on the party.
 - **Saves (owner-approved shape).** The state writes `retreats` only when there is one: an object keyed by encounter
   id, each `{standing: {<actor id>: {hp, tempHp, spent, effects, exhaustion}}, toArrive: [<actor id>]}`. The event is
@@ -12744,8 +12755,14 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
   dnd-view's exhaustive `when`s over events (the new event is told nowhere).
 - **Tests.** `RetreatTest` (met again with the same Hit Points, Temporary Hit Points, use spent and Exhaustion; the
   lingering curse kept and Prone dropped; the slain and the fled not fielded; a raised maximum lost; a Long Rest
-  meets both fresh; a Short Rest gives nothing back; hours run the curse down; a second retreat keeps the slain gone;
-  a win forgets the record). `RetreatArrivalTest` (one still to arrive kept to arrive, arriving fresh; one that arrived
+  meets the survivor fresh and keeps the slain gone; a record with no one left won at once with its loot once; a
+  500-HP record fielded at 10; a lost fight with `defeatContinues` keeping no record; a win and a retreat touching only
+  their own encounter's record among two; a Short Rest running a curse down by its hour; equality over `retreats`;
+  a Short Rest gives nothing back; hours run the curse down; a second retreat keeps the slain gone; a win forgets the
+  record). `RetreatArrivalTest` also: a hurt chief run from twice arriving hurt the third time; an arrival read from
+  its own encounter's record, not another's; a goblin slain before the retreat counting to `Falls(goblin-warrior, 2)`;
+  the chief slain before the retreat leaving the goblins surrendering; after a Long Rest the hurt chief and the one
+  still to arrive both arriving fresh. dnd-files `RetreatSavedTest` also reads the event back with its own encounter. `RetreatArrivalTest` (one still to arrive kept to arrive, arriving fresh; one that arrived
   hurt arriving again hurt; one slain after arriving not arriving; the line's ending counting the gone). dnd-files
   `RetreatSavedTest` (round trip, no field when empty, the malformed refusals); the golden's new sample in
   `DndSavedAsJsonTest`, `EveryKindSavedTest`, `EveryKindSampledTest`.

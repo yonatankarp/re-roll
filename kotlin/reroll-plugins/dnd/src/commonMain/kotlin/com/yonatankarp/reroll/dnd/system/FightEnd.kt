@@ -100,13 +100,18 @@ private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List
 
 /**
  * The monsters the party leaves behind as it runs from [combat]: each still alive as it is, with only the effects on it
- * that outlast the fight and its Hit Points kept to the maximum it has without the rest, and each still to arrive.
+ * that outlast the fight and its Hit Points kept to the maximum it has without the rest, and each still to arrive: as
+ * the party left it when it last ran from the fight, if it had arrived then, or fresh.
  */
-private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat = Retreat(
-    standing = actors.values.filter { it.side == Actor.Side.Enemy && !it.isDead }.associate { foe ->
-        val lasting = foe.effects.filter { outlasts(it, foe) }
-        val hp = minOf(foe.hp, foe.copy(effects = lasting).maxHp(rulebook))
-        foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion)
-    },
-    toArrive = combat.plan.arrivals.map { it.actor }.toSet(),
-)
+private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat {
+    val before = retreats[combat.encounter]?.standing.orEmpty()
+    val (leftAsBefore, fresh) = combat.plan.arrivals.map { it.actor }.partition { it in before }
+    return Retreat(
+        standing = actors.values.filter { it.side == Actor.Side.Enemy && !it.isDead }.associate { foe ->
+            val lasting = foe.effects.filter { outlasts(it, foe) }
+            val hp = minOf(foe.hp, foe.copy(effects = lasting).maxHp(rulebook))
+            foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion)
+        } + leftAsBefore.associateWith { before.getValue(it) },
+        toArrive = fresh.toSet(),
+    )
+}
