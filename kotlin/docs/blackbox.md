@@ -198,6 +198,10 @@ and either its commands or `bot` for a run of the old bot. Every case file repea
   end; the first content that can dead-end adds a case.
 - Book content is never read for this corpus.
 
+> The recorder below ran in the TypeScript game, which is deleted (tag `ts-final` for the recorder, `ts-last` for the
+> last TypeScript): recording again, checking drift and the book recipe need a worktree of that tag with Node 26. The
+> goldens no longer drift; they change only on purpose.
+
 ## 4. Recording
 
 `npm run blackbox:record` (the old game's `app/cli/record-blackbox.ts`, deleted with it) plays every case of
@@ -214,15 +218,8 @@ then `diff -r`).
 
 ## 5. Drift on `main`
 
-The old game still changes on `main`. `npm run blackbox:check` records the corpus again into a temporary folder and
-compares each case file with its golden, ignoring `recordedAt`. It prints each case that differs and the first line
-that does, keeps the new recording for reading, and exits 1; with no drift it says so and exits 0.
-
-It is not in CI yet. On `main` it would run as one job after the unit tests, on Linux, with the same Node as the
-rest: `npm ci`, then `npm run blackbox:check`. A failure there means the old game's rules or texts changed what a
-player sees: that change is a port obligation. The session that made it either records the goldens again in the
-same branch (`npm run blackbox:record`) and names the Kotlin slice that owes the change, or adds an entry to
-`differences.json` when the old game's change is not to be ported.
+The old game is deleted, so the goldens no longer drift: they change only when a case is recorded again on purpose,
+in a worktree of the tag `ts-final` with Node 26, as section 4 says.
 
 ## 6. Book adventures (recipe; not run here)
 
