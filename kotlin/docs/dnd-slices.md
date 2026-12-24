@@ -11075,6 +11075,100 @@ importer, data or TypeScript change.
   only: a companion's or the policy's spell draw takes story spells that act yet are never cast (Grease, Jump), so a
   companion may learn spells it can't use; whether the draws should skip uncastable story spells is the owner's call.
 
+**#312 B1 and B2: the ordeal of coming back, and Revivify in the fight the creature died in (2026-12-23).** From the
+D43 design, update 1 (#312, §B), owner-approved B1 and B2 as recommended, the save shapes approved by the coordinator.
+D&D plugin, dnd-files readers and records, a dnd-view line and cue; no engine, kernel, content-yaml, importer or
+TypeScript change.
+- Rules text (SRD 5.2.1): Revivify (`sources/srd52/text/07-spells.txt` 6919-6932: a creature that died within the last
+  minute revives with 1 Hit Point; not one dead of old age; no missing body parts restored; a diamond worth 300+ GP,
+  consumed); a round is about 6 seconds (`01-playing-the-game.txt` 1259), so the minute is ten rounds; Dead
+  (`08-rules-glossary.txt` 823-838); Death Saving Throws (`01-playing-the-game.txt` 1871-1885); Raise Dead's ordeal
+  (`07-spells.txt` 6674-6676: −4 to D20 Tests, 1 less at each Long Rest finished, until 0).
+- Common practice (dndbeyond.com left out): the minute is counted as ten rounds from the death, not from dropping to
+  0 (loreify.ai/guides/spells/revivify, mysterydicegoblin.com/blogs/dnd-spells/revivify-5e-spell-guide,
+  dnd2024.wikidot.com/spell:revivify, play5e.net/spells/revivify). One guide's "died on round 2, cast by round 12"
+  can run past the minute by up to a round, which is stronger, so print wins: fewer than ten rounds (below).
+- B1, the ordeal: `Actor.ordeal` (0 for none). `Actor.d20Penalty` is Exhaustion's penalty plus the ordeal, read at
+  the six D20 Test sites (`AttackRoll`, `AbilityCheck`, `SavingThrow`, `DeathSaving`, `InitiativeBonus`, with
+  `D20Test`'s doc), so it reaches death saves too (common practice in the design: they are saving throws, so D20
+  Tests). `DndEvent.OrdealChanged(actor, penalty)` sets it; the fold only applies it. Each Long Rest finished
+  (`Resting.kt` `restFinished`) emits it at 1 less for each living member with an ordeal above 0; a Short Rest
+  leaves it. Kept off the lines and the sheet (the rolls it lowers show it). Nothing produces an ordeal yet: the
+  `ordeal` effect kind stays told, as Raise Dead and Resurrection don't play (B3), so no seed moves for it.
+- B2, Revivify: the reader plays `targeting.dead: true` with `diedWithinRounds: N` for `side: ally` only, with
+  `diedWithin` 0 or not written (no hours after the fight), and a single flat `heal` as the Hit Points revived with
+  (`Spell.Resolution.Automatic.Revival(hp, withinRounds)`, reader gift `Gift.Revives`). Any other way of reaching
+  the dead is told (`dead`): hours after death, another side, dice of healing; a flat heal for the living is told
+  as before (`effects`). `targeting.notDiedOf` (Kotlin-only key) is read, only `oldAge`, any
+  other value refused; srd52 revivify carries `notDiedOf: [oldAge]`. Nothing is checked for it (`shortcut:` in the
+  `Revival` doc: nothing in play dies of old age).
+- The death: `Combat.died`, the round each member of the party died in, in this fight. The fold keeps it (as a fact,
+  not a rule): a `ToActor` event that leaves a party member dead in a fight records `combat.round`, one that leaves
+  it alive again drops it; foes are not kept. It goes with the fight (`combat = null` at the end), so Revivify is
+  offered only in the fight the creature died in (`shortcut:` in `Casting.kt` `revivable`, owner decision B2; weaker,
+  the minute may run on after the fight; revisit with B3's clock).
+- Offer: a dead ally is a target while `combat.round − died < withinRounds` (fewer than ten rounds: through the ninth
+  round after the round it died; a creature dying in round 1 can be revived up to round 10, never past the minute),
+  within reach and not behind Total Cover, and not one an effect keeps from regaining Hit Points (weaker). Paid
+  through #343's gate: `hasMaterialFor` offers it only while the party's 300 GP covers it, and `paidFor` spends the
+  300 consumed with `GoldSpent` (no srd52 item is a diamond, so the carried-component `material.items` path isn't
+  used). Monsters never revive: only party members' deaths are kept (weaker for the foes; the book monsters' own
+  dead-targeting actions stay told by their readers).
+- What reviving does, each side effect with its print (validator check): `DndEvent.Revived(actor, hp)`, line
+  "<Name> is revived.", played on the board as a heal to its Hit Points (`Cues.kt`):
+  - the Hit Points: Revivify's "revives with 1 Hit Point" (`07-spells.txt` 6929-6930), carried by the event;
+  - Death Saving Throws reset: "The number of both is reset to zero when you regain any Hit Points"
+    (`01-playing-the-game.txt` 1884-1885);
+  - attunement ended: "If the creature had Attunement to one or more magic items, it is no longer attuned to them"
+    (`08-rules-glossary.txt` 837-838);
+  - a level of Exhaustion fewer when it died with any: "If the creature died with any Exhaustion levels, it returns
+    with 1 fewer level" (`08-rules-glossary.txt` 835-837), as the existing `ExhaustionChanged(−1)` after it, so a
+    creature Exhausted to death comes back alive at five levels;
+  - conditions and effects on it stay (`08-rules-glossary.txt` 832-835: it returns with those still running), so the
+    fold leaves them. Nothing else is changed.
+- Merge condition (IMPL-COMMON, raising the dead and lost body parts): `behead` is still told (`KnownKinds.kt`) and
+  nothing in play removes a body part, so Revivify needs no check yet; the slice that plays a body part's loss must
+  check it here or keep Revivify told against that target.
+- Saves (shapes approved by the coordinator; no compatibility shims): actor record `ordeal`, written only while above
+  0; fight record `died` as `[{actor, round}]`, written only when not empty, a death kept for anyone but a dead
+  member of the party refused (`DndState.diedOnlyTheDead`); event records `ordealChanged {actor, penalty}` and
+  `revived {actor, hp}`. The first golden save is byte-identical. `every-dnd-kind.json` gains only additions: the
+  cleric's `ordeal: 3`, a fallen party member (`fallen`, dead, out of the order) and the fight's `died`, and the
+  two events (`EveryState.kt`, `EveryEvent.kt`).
+- Tests: `OrdealTest` (5: a save, an attack on top of Exhaustion, a Long Rest's 1 less, ending at none, a Short Rest
+  leaving it), `DeathSavingTest` and `HideTakenTest` one each (a death save and a check), `RevivifyTest` (11: offered
+  nine rounds on, not ten, not for one dead before the fight or dying, not out of reach, not one kept from regaining
+  Hit Points, not a copper short, cast paying the diamond once
+  and reviving with 1 HP and saves reset and the death dropped, Exhaustion one fewer, Exhausted to death back at five,
+  attunement ended, a member's death kept with its round and a foe's not); `RevivifyReadTest` (7, dnd-files: shipped
+  revivify, hours told, no rounds or the foes' side told, a flat heal for the living told, dice for the dead told,
+  another cause of death refused, the other shipped spells for the dead still told); `DamagedFightSaveTest` (a death
+  kept for a living member refused); `EffectLinesTest` (2: the revived line, the ordeal silent), `CuesTest` (the revived heal cue). `SpellCensusTest`:
+  34 played whole (Revivify), 15 in part, 290 not played.
+- Mutation pass (33 mutants and a control, the control passing): all 33 killed. The first round left four alive and
+  one not compiling (the reach and the no-healing filters, dice healing for the dead built as healing, a revived
+  record read at 1 HP); the two `RevivifyTest` offers, the upcast in `RevivifyReadTest`'s dice case, the revived
+  sample at 2 HP and a compiling flat-heal-for-the-living mutant killed them.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves. In srd52 Revivify comes
+  only with the Life Domain's spells at cleric level 5 (`plugins/rules/srd52/features/cleric.yaml` 109) or a 3rd-level
+  slot's own choice, and no run reaches it with 300 GP in hand; nothing produces an ordeal.
+- Checks, after merging `origin/main`: `check --rerun-tasks --continue` green, 12137 tests in 1707 fresh result files,
+  0 failures, 7 skipped (`reroll-plugins:dnd` 5451, dnd-files 1302, dnd-view 412, headless 213); `checkPack` over a
+  copy of the books at `origin/main` (3952d158): 48 plugins, every manifest 0 not played, 0 missing, 0 unmapped;
+  `test:books`: 580 passed, 0 failed.
+- Integration fixes (validator's FIX): the bot weighs a revival as permanent with a closing window (`SpellWorth.kt`):
+  the ally's round, an average foe's at least, times `1 + 4 / horizon`, twice over in a long fight and up to five
+  times as it may end now, instead of a dying ally's pick-up. A caster offered a revival no longer walks to a better
+  attack first (`PartyPolicy.kt` `chosen`), since the walk could take the dead ally out of reach. A saved fight
+  keeping two deaths for one member is refused as malformed (`StateRecords.kt`), not merged. New tests: the bot
+  revives rather than call down Sacred Flame (`RevivifyTest`, the setup above), an ally behind a wall not offered
+  (with a 30-foot revival, as no square within 5 feet can be behind Total Cover on the grid), a later event on the
+  dead keeping its round (`RevivifyTest`), the ordeal at Initiative (`OrdealTest`), a revived dead fighter's heal
+  cue above none (`CuesTest`), the duplicate death refused (`DamagedFightSaveTest`); `EveryEvent`'s `ordealChanged`
+  sample moved to the rogue (`every-dnd-kind.json` stays additions only). No parity seed moves.
+- Owed: B3 (Raise Dead, Resurrection, Reincarnate between fights) stays blocked, see the report on #312; a death's
+  time after its fight (the minute running on); monsters reviving their own; the `ordeal` effect kind (with B3).
+
 **#308: three cases stronger than printed, fixed weaker or as printed (2026-12-22).** From #308's design (§0.1 to
 §0.3, slices R9c and R6h). D&D plugin only (`system/Helping.kt`, `EdgeRule.kt`, `AttackRoll.kt`, `AttackSteps.kt`,
 `ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's Help small print (A1's words, approved);
@@ -12052,6 +12146,87 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
+
+From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
+slice A (#331/#334). `system/AttackRoll.kt`, `AttackSteps.kt`, `ChooseRetarget.kt` (new), `DndFrame.kt`
+(`KeepTheMiss.action`), `MissedAttack.kt`, `TurnChoiceTaken.kt`, `MoveSteps.kt`, `SpellSave.kt`, `Morale.kt`,
+`PickingUp.kt`, `OffHand.kt`, `DndSystem.kt`, `Hit.kt`, `Revealing.kt`, `state/DndEvent.kt` (`AttackLost`),
+`DndState.kt`; dnd-files `EventRecords.kt`, `ResumeRecords.kt`, `FrameRecords.kt`; dnd-view (additions only):
+`OwnLines.kt`, `Lines.kt`, `Rolls.kt`, `AskedWords.kt`, `Choices.kt`, `Cards.kt`, `Stalls.kt`, `Creations.kt`. No engine,
+kernel or content-yaml change. B0 (Vex against that creature) is #358, not here (D5).
+- Rule (SRD 5.2.1: "Making an Attack", choose a target as each attack is made; Extra Attack, Multiattack and a spell's
+  separate attack rolls, each its own attack; "Opportunity Attacks"; "Thrown", "Light", "Nick", "Graze"):
+  - **Where an attack goes** (`aimOf`, `AttackAim`): on the attacker's own turn an attack whose target is down, or
+    standing out of its action's reach, goes to a foe the action reaches (#331's `foesInReach`). The player with two or
+    more is asked "Where does the attack go now?" (`ChooseRetarget`, through `Next.Ask` with a resume, as `ChooseLeap`);
+    with one it is taken unasked; companions and monsters take the first in the Initiative order, and so does the
+    policy's answer (D3). Nothing is rolled or spent before the question, so the dice order is unchanged. Scorching Ray
+    and Eldritch Blast keep choosing ray by ray (D7); Magic Missile's darts are not attack rolls and stay as #332 has them.
+  - **A lost attack is told** (`DndEvent.AttackLost`, with why: `Down`, `OutOfReach`, `Moved`): on its own turn with no
+    foe in reach, an Opportunity Attack at a mover since moved off its square or down, any other off-turn attack at a
+    target down. Nothing is rolled or spent for it: no next-attack effect, no opening, no hiding given away, no
+    Reaction, and nothing thrown. The line reads "Fighter's attack with Longsword is lost: Goblin Warrior 2 is down."
+    (or "is out of reach", "was moved out of reach"). An attack not made at a creature its action spares, at a
+    downed attacker, or outside a fight stays silent.
+  - **A thrown weapon follows the roll** (B3, D1): `attacked` no longer queues throws; the roll queues
+    `ThrowWeapon` after the hit or the miss is dealt, by the creature it went to. A lost throw stays in hand (D1, which
+    reverses 12-22's "a lost throw is still thrown"). Asked whether to reroll, nothing is thrown yet: the reroll's roll
+    throws, and a kept miss (`KeepTheMiss`, now with its `action`) lands it. A throw once the fight is over throws
+    nothing, so a throw that drops the last foe leaves the weapon with its thrower (before, it landed off the fight,
+    left the inventory and was never returned).
+  - **A kept miss is still a miss** (D4): keeping it rather than rerolling runs a miss's follow-ups, half damage where a
+    miss deals that (Acid Arrow, Potent Cantrip) and a mastered weapon's miss (Graze).
+  - **Off-hand throws** (B4): the off-hand attack offers each Light weapon thrown at each foe its throw reaches
+    (`foesInReach`), as well as swung in melee. "A different Light weapon" is judged by the item: another item, or a
+    copy at hand beyond each the creature swung this turn (one thrown has left its hand), so the one dagger stabbed
+    with is not thrown off-hand. Nick makes it free as before.
+  - **A Light weapon's attack marks the turn as it is made** (the validator's fix): `attackRolled`, not
+    `TurnChoiceTaken.attacked`, marks `LightAttack` on the attacker's own turn, once, so a lost Light attack opens no
+    off-hand attack (it would play stronger than printed) and a reroll marks nothing more (`LostLightAttackTest`).
+  - **An Opportunity Attack spends its Reaction when it is made** (B5): not when it is queued (walks, flights, a
+    forced flight, a flight as a turn ends). A lost one keeps it; a reroll finds it spent and spends nothing more.
+- Kept as `shortcut:`s:
+  - the player's choice offers no "hold the attack", and nobody moves between a routine's attacks before choosing
+    (D2; weaker than printed; upgrade when Extra Attack plays) (`AttackRoll.kt`);
+  - a kept miss of a levelled spell deals its half as cast with its own level and of the type it deals the target the
+    most of (weaker than printed for a higher slot): `KeepTheMiss` carries no slot or type; upgrade with both on the
+    frame, a save change (`AttackSteps.kt`, above `missKept`);
+- Save changes (approved shape, under the owner's no-old-saves rule of 2026-12-23): event `attackLost` (`actor`,
+  `action`, `target`, `why`); resume `chooseRetarget` (`attacker`, `action`, `slot` and `type` when set,
+  `withoutModifier`, `candidates`; the design's `target` is left out, as nothing reads it); frame `keepTheMiss` gains a
+  required `action`. Both goldens change: `every-dnd-kind.json` gains the three `attackLost` events, the
+  `chooseRetarget` question (`asked-48`) and `keepTheMiss`'s `action`; the first golden gains `keepTheMiss`'s `action`
+  only (the clean shape: no defaulted read for old files).
+- Rules text: `sources/srd52/text/01-playing-the-game.txt` (Making an Attack, Opportunity Attacks) and
+  `06-equipment.txt` (Thrown, Light, Nick, Graze). Common practice, the web only for how tables play it (never
+  dndbeyond.com): each attack of an Extra Attack or a multi-ray spell picks its target as it is made, and one whose
+  target dropped goes to another or is wasted, never held for later (GiantITP, sageadvice.eu, EN World and
+  terraintale threads cited in the design); a thrown dagger is a Light weapon for the off-hand attack and Nick applies
+  once a turn, with "a different Light weapon" between two identical daggers unsettled at tables (EN World,
+  terraintale); a Reaction is spent as the Opportunity Attack is made (artificerpg, rollfortwo), and nothing was found
+  on one whose target dropped first, so it keeps the Reaction, as nothing is made.
+- **Tests.** `AttackLostTest` (7: down, out of reach, moved, an OA at a downed player keeps the Reaction, one made
+  spends it before its roll, a reroll spends nothing more, a hidden goblin stays hidden), `RetargetChoiceTest` (8:
+  asked in Initiative order, the prompt, both later rays at the answer, nothing rolled before, an ally unasked, a
+  refusal, the answered frame with its slot, the policy), `ThrowFollowsTheRollTest` (6: lands by the creature it went
+  to, a lost throw kept, the last foe dropped keeps the dagger, kept while asked to reroll, a kept miss lands, a kept
+  greatsword miss Grazes), `OffHandThrowTest` (6: a throw beyond reach, not the one dagger stabbed with, a second
+  dagger, the last at hand after one thrown, Nick, the landing); view `LostAttackLinesTest` (3), `RetargetChoicesTest`
+  (1). Changed to the new rule: `AttackRetargetTest`, `AttackRollTargetTest`, `AttackRollCoverTest` (a lost attack is
+  told), `OpportunityAttackTest`, `OpportunityAttackerTest`, `OpportunityAttackPlayedTest`, `FleeTest`,
+  `MoverUnseenTest`, `DraggedMoveTest`, `RampageTest`, `ShockingGraspTest` (the Reaction spent by the roll, not the
+  walk), `ThrowTest`, `InspirationRerollTest`, `PotentCantripWhichMissesTest`, `AcidArrowMissTest`, `NextAttackTest`
+  (a kept miss is a miss), `OffHandOfferTest`, `TurnCostTest` (off-hand throws offered), `HeavyTest`.
+- **Screens** (a scratch harness, not committed, with made-up words): the question and the line, desktop and phone (the
+  line in the phone's journal), in `coord/shots/357b/`.
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on bd73d355: exit 0, 11978 tests,
+  0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass on their recorded seeds: no seed moves (not
+  traced further: the digest holds dice and answers, which none of the recorded runs changed). Mutation (`<scratchpad>/s357b-impl/mut/`): 27 mutants and a control; the
+  control survived and all 27 were killed, one (the throw queued before the reroll question) only by the test added for
+  it. Check-pack over a `cp -c -R` copy of the books at 3952d158 (= origin/main): exit 0, 0 refused.
+  `test:books`: 580 passed, 0 failed.
+
 ## #284 R1: the fight's reads for the battle board
 
 The board (#284 S2, S3) shows what the rules would do, so it reads the rules' own answers through one port, never a
@@ -12517,6 +12692,83 @@ none). Common practice for when monsters target objects is in the report for the
   files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
   refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
+
+## #310 D31a: the player asked before casting Shield
+
+From #310's design (issuecomment-7973325744, §3 D31a), the owner's Q1 (`Next.Ask` with split frames, no kernel change),
+Q2, Q4 to Q6 and Q9. Rules: `sources/srd52/text/07-spells.txt` (Shield: a Reaction when hit by an attack roll, +5 AC
+including against the triggering attack) and `01-playing-the-game.txt` (Reactions). Common practice: the caster
+decides knowing the attack roll's total, since Shield is cast after the roll and before damage; Sage Advice is quoted
+that way at tables, and a DM may keep the number back
+([EN World](https://www.enworld.org/threads/the-nature-of-the-shield-spell.595148/),
+[sageadvice.eu](https://www.sageadvice.eu/i-had-a-situation-where-a-player-cast-the-shield-spell-after-being-hit-while-blinded-2/)).
+The prompt shows the total and the Armor Class; nothing plays stronger than printed (the player only gains the choice).
+
+- **Before.** Anyone, the player too, cast Shield unasked whenever +5 turned the hit (D21e's deliberate difference).
+- **Rule as built.** In `attackRolled`'s hit branch, `Actor.wardFor(total, armorClass, critical, rulebook):
+  Reaction.Cast?` (the old `wardedFrom` test: no Critical Hit, the Reaction unspent, not Incapacitated, a Reaction
+  spell whose bonus turns the hit, the lowest slot left) and `Actor.wardCast(reaction, rulebook)` (the same three
+  events). A companion or monster is warded inline as before. The player is asked: the roll's events (its report and
+  what the roll spends: next-attack effects, openings) stay at the roll, nothing of the Reaction is spent, and
+  `Next.Ask(Decision("dnd5.5e:reaction:player:hit", player, "An attack roll of <total> hits you (AC <ac>). Use your
+  Reaction?", …))` (Q9's words; the prompt names no creature).
+- **Seam.** `DndResume` `ReactionOffer(reactor, trigger, reactions)`: one option per reaction (`cast:<spell>`), then
+  `decline`; any other answer is a `Refusal`. `Trigger` (sealed, `source`): `Hit(hit: ApplyHit, total, armorClass)`.
+  `Reaction` (sealed, `key`): `Cast(spell, slot)`, at the lowest slot (Q6, `shortcut:` in `ReactionOffer.kt`). Frames
+  `React(reactor, reaction, trigger)` (Shield's events, then the miss's follow-ups: half damage on a miss and a
+  mastered weapon's Graze, as the unasked ward gave) and `LetPass(reactor, trigger)` (the `ApplyHit` runs).
+  `missFollowUps` now takes the action, target, slot and type, so the `ApplyHit` gives them.
+- **Policy.** `decidePolicy` takes the first offered (Shield), `isTactical` is true, so the smart bot plays what the
+  unasked cast played. Asking draws no dice.
+- **Saves (owner-approved shapes, Q2).** `FrameRecords`: `react {reactor, reaction, trigger}`, `letPass {reactor,
+  trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
+  `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
+  `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
+  question as `asked-51` after #359's reroll, #356's smash and #357's retarget), additions only; the first golden is byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
+  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
+  `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
+  live feed (`DndView`, `Rolls.kt`) changes. Screenshots (scratch harness, not committed), of a real goblin ambush run
+  asking on a goblin's turn: `coord/shots/310-d31a/shield-offer-{desktop,phone}.png`.
+- **Overlap with #359 (lane28).** Both change `AttackSteps.kt`, `EveryFrame`, `EveryResume` and the golden: #359 gives
+  `rerolled` the state, rulebook and dice (`rerolled(frame, state, rulebook, dice)`), D31a adds `reacted` and `letPass`
+  and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
+  the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
+  #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-51` with #356 S3a's and #357 B's questions too). With #357 B, a
+  thrown weapon lands once the hit or the miss Shield turns it into is dealt: the ask is followed by the `ThrowWeapon` frame
+  (`ShieldAskedTest`, the rival's thrown dagger).
+- **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
+  a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
+  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
+  reaction only while it is still what `wardFor(total, armorClass, critical)` would offer at that hit; otherwise the hit
+  is dealt as if let pass (nothing when its attacker or target is gone). It never throws. `shortcut:` a damaged save's
+  impossible offer plays as let pass rather than refused as damaged, until the kernel gains a state-aware resume check
+  (owner decision; a `GameSystem.stands` hook was tried and dropped, no kernel change in this slice).
+- **Tests.** `ShieldAskedTest` (9: the question after the roll is reported, the roll's sap spent at the roll, the
+  offer's hit, total, Armor Class and lowest slot, a hit Shield can't turn is dealt unasked, taking Shield spends and
+  wards and deals nothing, letting it pass deals the hit and spends nothing, a greatsword hit turned is followed by
+  Graze, an answer not offered refused, the policy and the smart bot take Shield); `ShieldReactionTest` (the player's
+  cases now take the offer; not offered on a Critical Hit, with no slot, the Reaction spent or Incapacitated; a
+  companion still unasked); `ShieldWardTest` (the turned hit, answered); `ReactionChoicesTest` (view words);
+  `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest` (round trip and golden).
+  After the validator: `ShieldAskedTest` +3 (Shield's +5 still turns a second goblin's attack that round; asked again
+  at the next hit after taking one; either answer at an Opportunity Attack and the walk away finishes),
+  `ReactionTakenCheckedTest` (Shield as offered is cast; Shield unknown to the wizard, Fire Bolt
+  `{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}`, a slot below its level, no slot left, the Reaction spent,
+  Incapacitated, a reactor not in the fight all let the hit pass; an attacker not in the fight, nothing; an empty offer
+  refused), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, to be let pass when taken).
+- **Mutation** (`<scratchpad>/s310a-impl/mutants.py`, `mutants.log`): 28 mutants, each run alone with a control
+  before each round, kills counted by failing result files. Round 1 killed 25; the 3 survivors (the roll's events
+  dropped from the ask; a saved slot and a `letPass` reactor read back as the sample's values) were killed in round 2
+  by the sapped-goblin test and sharper save samples (slot 2, the rogue letting a hit pass).
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+- **Closes** D21e's deliberate difference (the player's Shield taken unasked) and D30g part 3's owed item. Left told:
+  Magic Missile as Shield's trigger. Next: D31b1 (Opportunity Attacks asked) and D31c1 (strike-backs).
+- **Checks**, on 8142ae12 (origin/main dbd23eb7 merged): full `check --rerun-tasks --continue`, fresh result files
+  only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
+  203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
+  issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
 
 ## Tools
 

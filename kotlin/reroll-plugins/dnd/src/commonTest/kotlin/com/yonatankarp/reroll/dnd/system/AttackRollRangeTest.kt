@@ -233,7 +233,7 @@ class AttackRollRangeTest {
     fun `a dagger thrown at a goblin beside the thrower has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(lightAttack(PLAYER, THROWN_DAGGER), reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 15, 3)
@@ -285,7 +285,7 @@ class AttackRollRangeTest {
     fun `a dagger thrown 25 feet, past its normal range of 20, has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 9), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(lightAttack(PLAYER, THROWN_DAGGER), reported(PLAYER, THROWN_DAGGER, 3, 7, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 15, 3)
