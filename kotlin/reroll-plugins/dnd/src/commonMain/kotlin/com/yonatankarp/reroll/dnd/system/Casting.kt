@@ -470,7 +470,6 @@ private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, t
             targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward)) }
     }
 
-/** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
 /**
  * [target] returns to life with [revival]'s Hit Points, its Death Saving Throws reset and its attunements ended, and
  * with a level of Exhaustion fewer if it died with any.
@@ -481,6 +480,10 @@ private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): Lis
         DndEvent.ExhaustionChanged(target, -1).takeIf { actors.getValue(target).exhaustion.levels > 0 },
     )
 
+/**
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. shortcut: the
+ * caster does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists.
+ */
 private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
     cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 

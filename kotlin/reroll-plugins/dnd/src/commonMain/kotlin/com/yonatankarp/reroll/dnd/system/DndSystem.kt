@@ -196,6 +196,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
+        is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))

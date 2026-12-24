@@ -107,6 +107,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      # The narration tool's espeak-ng test reads a real phonemizer, so a regression in how it is fed is caught here.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng
       # check also fails when THIRD_PARTY_LIBRARIES.md, which the installers ship, no longer lists the desktop game's
       # libraries (:reroll-app:desktop:checkNotices), or THIRD_PARTY_NOTICES.md today's bundled work, fonts and credits
       # (:reroll-tools:notices:checkNotices), on each OS, so a list that came out differently on one fails.

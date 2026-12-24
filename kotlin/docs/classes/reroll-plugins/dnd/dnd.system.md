@@ -204,7 +204,9 @@ classDiagram
     class `DndEffect.Contagion.Who` {
         <<enum>>
         Player
+        Companions
         Party
+        +reaches(id: ActorId) Boolean
     }
     class `DndEffect.Drink` {
         <<data>>
@@ -278,6 +280,17 @@ classDiagram
         <<data>>
         +gold: Coins
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.StoryCondition` {
+        <<data>>
+        +condition: Condition
+        +of: Monster.Id?
+        +plays: Boolean
+        +references: List#lt;ContentId#gt;
+        +repeats: ActiveEffect.RepeatedSave?
+        +rounds: Int?
+        +save: Disease.Save?
+        +who: DndEffect.Contagion.Who
     }
     class `DndEffect.Surprise` {
         <<data>>
@@ -1737,6 +1750,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.SceneDamage`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
+    `DndEffect` <|.. `DndEffect.StoryCondition`
     `DndEffect` <|.. `DndEffect.Surprise`
     `DndEffect` <|.. `DndEffect.Treasure`
     `DndEffect` <|.. `DndEffect.VisitShop`
@@ -1959,6 +1973,7 @@ classDiagram
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
+    `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step

@@ -4,8 +4,11 @@ import com.yonatankarp.reroll.tools.narration.ClipEncoder
 import com.yonatankarp.reroll.tools.narration.FfmpegOpusEncoder
 import com.yonatankarp.reroll.tools.narration.ModelFile
 import com.yonatankarp.reroll.tools.narration.ModelFiles
+import com.yonatankarp.reroll.tools.narration.NarrationClip
+import com.yonatankarp.reroll.tools.narration.SpeechSynthesizer
 import com.yonatankarp.reroll.tools.narration.readNarrationIndex
 import com.yonatankarp.reroll.tools.narration.runNarrate
+import com.yonatankarp.reroll.yaml.adventure.textHash
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
@@ -33,8 +36,24 @@ class NarrationTest {
     private fun scenes(first: String) = root.resolve("scenes.yaml")
         .writeText("- id: a\n  text: $first\n- id: b\n  text: Second.\n  textVariants:\n    - when: { kind: flag, flag: f }\n      text: Third.\n")
 
+    private val read = mutableListOf<String>()
+
     private fun narrate(vararg args: String, encoder: ClipEncoder = stub) =
-        runNarrate(args.toList(), repository, { _, _ -> FloatArray(24000) }, encoder, said::add, said::add)
+        runNarrate(args.toList(), repository, { text, voice -> read += "$voice: $text"; FloatArray(24000) { 0.5f } }, encoder, said::add, said::add)
+
+    private fun oggOf(text: String) = "af_heart/${textHash(text)}.ogg"
+
+    private fun mp3Of(text: String) = "af_heart/${textHash(text)}.mp3"
+
+    /** The index lists [text]'s `.mp3` alone, and its Ogg clip is on disk only where [withOgg] says. */
+    private fun anMp3Listed(text: String, withOgg: Boolean) {
+        folder.resolve("af_heart").createDirectories()
+        folder.resolve(mp3Of(text)).writeText("old")
+        if (withOgg) folder.resolve(oggOf(text)).writeText("OggS OpusHead")
+        folder.resolve("index.yaml").writeText("version: 1\nclips:\n  ${mp3Of(text)}: {scene: a, voice: af_heart, seconds: 9}\n")
+    }
+
+    private fun counts() = said.filter { "to read" in it || "listed now" in it }
 
     private fun clips() = readNarrationIndex(folder.resolve("index.yaml"))
 
@@ -103,5 +122,125 @@ class NarrationTest {
         assertEquals("abc", cache.resolve("m.bin").readText())
         ModelFiles(cache, said::add) { error("A good copy isn't fetched") }.ensure(file)
         assertFailsWith<ToolError> { ModelFiles(createTempDirectory("c"), said::add) { "no".toByteArray() }.ensure(file) }
+    }
+
+    @Test
+    fun `each scene goes to the voice port as it is said at the table`() {
+        // Given
+        scenes("Roll 2d6.")
+        val expected = listOf("af_heart: Roll 2 D 6.", "af_heart: Second.", "af_heart: Third.")
+
+        // When
+        narrate("x")
+        val actual = read.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an mp3 listed with no Ogg clip beside it is read, never listed`() {
+        // Given
+        anMp3Listed("First.", withOgg = false)
+        val expected = listOf("x, af_heart: 3 to read, 0 unchanged, 0 stale")
+        val expectedSeconds = 1.0
+
+        // When
+        narrate("x")
+        val actual = counts()
+        val actualSeconds = clips().getValue(oggOf("First.")).seconds
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedSeconds, actualSeconds)
+    }
+
+    @Test
+    fun `the Ogg clip beside an mp3 goes when its text changes, and the mp3 stays`() {
+        // Given
+        anMp3Listed("Old first.", withOgg = true)
+        val oldClip = folder.resolve(oggOf("Old first."))
+        val expected = listOf("x, af_heart: 3 to read, 0 unchanged, 1 stale")
+        val expectedMp3s = setOf(mp3Of("Old first."))
+
+        // When
+        narrate("x")
+        val actual = counts()
+        val actualMp3s = clips().keys.filter { it.endsWith(".mp3") }.toSet()
+        val actualKept = oldClip.exists()
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedMp3s, actualMp3s)
+        assertFalse(actualKept)
+    }
+
+    private fun files(at: Path) = at.toFile().walk().filter { it.isFile }.associate { it.path to it.readText() }
+
+    private fun readInto(log: MutableList<String>) = SpeechSynthesizer { text, voice -> FloatArray(24000) { 0.5f }.also { log += "$voice: $text" } }
+
+    private val expectedReads = listOf("af_heart: First.", "af_heart: Second.", "af_heart: Third.")
+
+    private val expectedClips = mapOf(
+        oggOf("First.") to NarrationClip("a", "af_heart", 1.0),
+        oggOf("Second.") to NarrationClip("b", "af_heart", 1.0),
+        oggOf("Third.") to NarrationClip("b", "af_heart", 1.0),
+    )
+
+    @Test
+    fun `a run with --root and --out reads the same scenes and writes nothing outside the out folder`() {
+        // Given: the tool runs somewhere else, told where the adventures are and where to write
+        val elsewhere = createTempDirectory("cwd")
+        val scratch = createTempDirectory("out")
+        val expectedCode = 0
+        val expectedFiles = files(repository) + files(elsewhere)
+        val expectedOnDisk = true
+        val actualRead = mutableListOf<String>()
+
+        // When
+        val actualCode = runNarrate(listOf("x", "--root=$repository", "--out=$scratch"), elsewhere, readInto(actualRead), stub, said::add, said::add)
+        val actualFiles = files(repository) + files(elsewhere)
+        val actualClips = readNarrationIndex(scratch.resolve("x/index.yaml"))
+        val actualOnDisk = actualClips.keys.all { scratch.resolve("x/$it").exists() }
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedReads, actualRead)
+        assertEquals(expectedFiles, actualFiles)
+        assertEquals(expectedClips, actualClips)
+        assertEquals(expectedOnDisk, actualOnDisk)
+    }
+
+    @Test
+    fun `a relative --out is taken from the repository, not the working directory`() {
+        // Given
+        val expectedCode = 0
+        val expectedIndex = repository.resolve("scratch/x/index.yaml")
+
+        // When
+        val actualCode = runNarrate(listOf("x", "--out=scratch"), repository, readInto(mutableListOf()), stub, said::add, said::add)
+        val actualClips = if (expectedIndex.exists()) readNarrationIndex(expectedIndex) else emptyMap()
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedClips, actualClips)
+    }
+
+    @Test
+    fun `an unknown flag is refused with the usage`() {
+        // Given
+        val expectedCode = 1
+        val expectedUsage = true
+        val expectedWritten = false
+
+        // When
+        val actualCode = narrate("x", "--outt=y")
+        val actualUsage = said.last().startsWith("Usage:")
+        val actualWritten = folder.exists()
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedUsage, actualUsage)
+        assertEquals(expectedWritten, actualWritten)
     }
 }

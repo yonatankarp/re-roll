@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -63,6 +64,21 @@ class StrikeBackTest {
 
         // When
         val actual = ARENA_RULES.runFrame(THE_HIT, fight, ScriptedDice(listOf(4))).next.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a concentrating wizard is offered to strike back before its concentration save`() {
+        // Given
+        val fight = theGoblinBeside(aRebukingWizard().copy(concentratingOn = BLESSING))
+        val expected = listOf(DndFrame.OfferReaction(SIX_FROM_THE_GOBLIN), DndFrame.ConcentrationSave(PLAYER, Dc.of(10)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(THE_HIT, fight, ScriptedDice(listOf(4))).next
+            .filterIsInstance<Next.Run<DndFrame>>().map { it.frame }
+            .filter { it is DndFrame.OfferReaction || it is DndFrame.ConcentrationSave }
 
         // Then
         assertEquals(expected, actual)

@@ -1203,6 +1203,12 @@
                             "xp": 450,
                             "ambient": [
                                 "test:environmental-effect/extreme-cold"
+                            ],
+                            "pending": [
+                                {
+                                    "actor": "ally",
+                                    "condition": "Poisoned"
+                                }
                             ]
                         }
                     }
@@ -3497,6 +3503,21 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "kept": 14,
+                        "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:react",
                         "reactor": "player",
                         "reaction": {
@@ -3679,21 +3700,6 @@
                         ],
                         "released": [],
                         "luck": "Spent"
-                    }
-                },
-                {
-                    "kind": "framePushed",
-                    "frame": {
-                        "kind": "dnd5.5e:reroll",
-                        "attacker": "player",
-                        "action": {
-                            "is": "printed",
-                            "index": 0
-                        },
-                        "target": "rearguard:goblin-warrior-1",
-                        "withoutModifier": false,
-                        "kept": 14,
-                        "added": 3
                     }
                 },
                 {
@@ -7162,6 +7168,101 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "wielded",
+                                    "weapon": "srd52:item/dagger"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "kept": 14,
+                                "added": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-49",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "smash",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "object": "crate"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-50",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseRetarget",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "slot": 1,
+                                "type": "Fire",
+                                "withoutModifier": true,
+                                "candidates": [
+                                    "rearguard:goblin-warrior-1",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:reactionOffer",
                                 "reactor": "player",
                                 "trigger": {
@@ -7196,7 +7297,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-49",
+                            "id": "asked-52",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7230,7 +7331,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-50",
+                            "id": "asked-53",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7278,7 +7379,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-51",
+                            "id": "asked-54",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7312,7 +7413,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-52",
+                            "id": "asked-55",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7340,7 +7441,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-53",
+                            "id": "asked-56",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7375,36 +7476,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-54",
-                            "actor": "player",
-                            "prompt": "What now?",
-                            "options": [
-                                {
-                                    "id": "on",
-                                    "label": "On"
-                                }
-                            ],
-                            "resume": {
-                                "kind": "dnd5.5e:missedAttack",
-                                "attacker": "player",
-                                "action": {
-                                    "is": "wielded",
-                                    "weapon": "srd52:item/dagger"
-                                },
-                                "target": "rearguard:goblin-warrior-1",
-                                "withoutModifier": false,
-                                "kept": 14,
-                                "added": 3
-                            }
-                        }
-                    }
-                },
-                {
-                    "kind": "framePushed",
-                    "frame": {
-                        "kind": "waiting",
-                        "decision": {
-                            "id": "asked-55",
+                            "id": "asked-57",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7437,7 +7509,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-56",
+                            "id": "asked-58",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7471,7 +7543,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-57",
+                            "id": "asked-59",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7491,72 +7563,6 @@
                                 "withoutModifier": false,
                                 "kept": 9,
                                 "luck": "Spent"
-                            }
-                        }
-                    }
-                },
-                {
-                    "kind": "framePushed",
-                    "frame": {
-                        "kind": "waiting",
-                        "decision": {
-                            "id": "asked-58",
-                            "actor": "player",
-                            "prompt": "What now?",
-                            "options": [
-                                {
-                                    "id": "on",
-                                    "label": "On"
-                                }
-                            ],
-                            "resume": {
-                                "kind": "dnd5.5e:turnOf",
-                                "actor": "player",
-                                "choices": [
-                                    {
-                                        "is": "smash",
-                                        "action": {
-                                            "is": "wielded",
-                                            "weapon": "srd52:item/dagger"
-                                        },
-                                        "object": "crate"
-                                    },
-                                    {
-                                        "is": "pass"
-                                    }
-                                ]
-                            }
-                        }
-                    }
-                },
-                {
-                    "kind": "framePushed",
-                    "frame": {
-                        "kind": "waiting",
-                        "decision": {
-                            "id": "asked-59",
-                            "actor": "player",
-                            "prompt": "What now?",
-                            "options": [
-                                {
-                                    "id": "on",
-                                    "label": "On"
-                                }
-                            ],
-                            "resume": {
-                                "kind": "dnd5.5e:chooseRetarget",
-                                "attacker": "player",
-                                "action": {
-                                    "is": "cast",
-                                    "spell": "srd52:spell/guiding-bolt"
-                                },
-                                "slot": 1,
-                                "type": "Fire",
-                                "withoutModifier": true,
-                                "candidates": [
-                                    "rearguard:goblin-warrior-1",
-                                    "ally"
-                                ]
                             }
                         }
                     }
@@ -7824,6 +7830,29 @@
                                 "save": {
                                     "ability": "Constitution",
                                     "dc": 10
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:storyCondition",
+                                "condition": "Frightened",
+                                "of": "srd52:monster/goblin-warrior",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                },
+                                "rounds": 10,
+                                "repeats": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
                                 }
                             }
                         ]
@@ -8806,6 +8835,19 @@
                     "keepExhaustion": true
                 },
                 {
+                    "kind": "dnd5.5e:conditionPending",
+                    "actor": "ally",
+                    "pending": {
+                        "condition": "Frightened",
+                        "of": "srd52:monster/goblin-warrior",
+                        "rounds": 10,
+                        "repeats": {
+                            "ability": "Wisdom",
+                            "dc": 13
+                        }
+                    }
+                },
+                {
                     "kind": "dnd5.5e:ordealChanged",
                     "actor": "ally",
                     "penalty": 3
@@ -9233,6 +9275,42 @@
                     },
                     "target": "rearguard:goblin-warrior-1",
                     "why": "Moved"
+                },
+                {
+                    "kind": "dnd5.5e:retreated",
+                    "encounter": "rearguard",
+                    "retreat": {
+                        "standing": {
+                            "rearguard:goblin-warrior-1": {
+                                "hp": 3,
+                                "tempHp": 2,
+                                "spent": {
+                                    "monster:srd52:monster/goblin-warrior:1": 1
+                                },
+                                "effects": [
+                                    {
+                                        "source": "spell:srd52:spell/blindness-deafness",
+                                        "caster": "rearguard:goblin-warrior-1",
+                                        "what": {
+                                            "is": "has",
+                                            "condition": "Blinded"
+                                        },
+                                        "lasts": "UntilEnded",
+                                        "endsOnDamage": false,
+                                        "shaken": false,
+                                        "lingers": {
+                                            "is": "hours",
+                                            "hours": 3
+                                        }
+                                    }
+                                ],
+                                "exhaustion": 1
+                            }
+                        },
+                        "toArrive": [
+                            "rearguard:chief-1"
+                        ]
+                    }
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

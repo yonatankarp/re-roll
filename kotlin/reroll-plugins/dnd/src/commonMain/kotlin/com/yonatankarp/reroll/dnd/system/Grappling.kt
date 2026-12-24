@@ -186,7 +186,7 @@ internal fun DndState.escaped(
     }
     val skill = actor.escapeSkill(rulebook)
     val escape = DndEvent.RollReported.Against.Check.Made.ToEscape(skill)
-    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, escape, lucky)
+    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, made = escape, lucky = lucky)
     val freed = Occurrence.Own(DndEvent.EffectEnded(escaper, source, grappler))
     return if (rolled.success) rolled.events + freed else rolled.events
 }

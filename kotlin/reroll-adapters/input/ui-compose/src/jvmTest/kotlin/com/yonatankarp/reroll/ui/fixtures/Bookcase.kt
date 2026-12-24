@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.run.start.Seed
 /**
  * Content held in memory: the adventures [shelved], in the order they were put there, each opening at a table whose
  * rule system asks for [settings], but those [refused], which do not open; its roots [outside] are never read. Nothing
- * is played at a table.
+ * is played at a table. The plugins it holds are its adventures.
  */
 class Bookcase(
     private val shelved: List<AdventureCard>,
@@ -25,6 +25,8 @@ class Bookcase(
     private val outside: List<String> = emptyList(),
 ) : ContentSource {
     override fun adventures(): List<AdventureCard> = shelved
+
+    override fun plugins(): Set<PluginId> = shelved.map { it.id }.toSet()
 
     override fun rootsOutside(): List<String> = outside
 

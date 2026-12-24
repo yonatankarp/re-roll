@@ -50,8 +50,8 @@ class StandOffTest {
     fun `where the story lets the party go, a stand-off ends with it withdrawing`() {
         // Given
         val withdrawn = Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Flee))
-        val ending = listOf(PASSED, withdrawn, ENDED)
-        val expected = ending
+        // The goblin still standing is kept as the party left it, the slain one is not.
+        val expected = listOf(PASSED, withdrawn, ENDED, leavingUntouched(ActorId("goblin-1")))
 
         // When
         val actual = playedOut(aStandOff(canFlee = true, standOffWins = false)).first.last()

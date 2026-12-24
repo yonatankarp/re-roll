@@ -10,11 +10,10 @@ import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import kotlin.io.path.readBytes
 
-private val SENTENCE_END = Regex("(?<=[.!?…])\\s+")
 private const val MOST_TOKENS = 510
 private const val STYLE = 256
 
-/** Kokoro-82M on the CPU, a sentence at a time. */
+/** Kokoro-82M on the CPU, reading a piece at a time as kokoro-js does. */
 class KokoroSynthesizer(private val files: ModelFiles) : SpeechSynthesizer {
     private fun file(name: String) = files.ensure(KOKORO_FILES.first { it.name == name })
 
@@ -31,12 +30,11 @@ class KokoroSynthesizer(private val files: ModelFiles) : SpeechSynthesizer {
 
     override fun read(text: String, voice: String): FloatArray {
         val styles = ByteBuffer.wrap(file("voices/$voice.bin").readBytes()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-        val parts = text.split(SENTENCE_END).filter { it.isNotBlank() }.flatMap { sentence ->
-            phonemes(sentence, voice.startsWith("a"))
-                .mapNotNull { vocabulary[it.toString()] }
-                .chunked(MOST_TOKENS)
-                .map { spoken(it, styles) }
-        }
+        // kokoro-js cuts a piece past the model's 510 tokens; the rest is read here, not dropped.
+        val parts = phonemes(text, american = voice.startsWith("a"))
+            .mapNotNull { vocabulary[it.toString()] }
+            .chunked(MOST_TOKENS)
+            .map { spoken(it, styles) }
         val all = FloatArray(parts.sumOf { it.size })
         var at = 0
         for (part in parts) {

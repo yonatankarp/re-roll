@@ -411,6 +411,7 @@ classDiagram
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +unmarked: Set#lt;Int#gt;
     }
     class `MonsterTrait` {
         <<sealed interface>>
@@ -535,6 +536,7 @@ classDiagram
     class `PrintedRead` {
         +printed: Monster.Printed
         +rampage: ReadRampage?
+        +unmarked: Boolean
     }
     class `RampageActivation` {
         +makes: String
@@ -543,6 +545,11 @@ classDiagram
     class `ReadRampage` {
         +makes: String
         +uses: Monster.Action.Uses.PerDay
+    }
+    class `ReadSave` {
+        +feet: Int
+        +pool: Pool?
+        +save: Monster.Save
     }
     class `Resolved` {
         <<sealed interface>>

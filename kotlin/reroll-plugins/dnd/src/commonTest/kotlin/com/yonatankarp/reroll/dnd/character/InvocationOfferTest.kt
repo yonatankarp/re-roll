@@ -181,4 +181,17 @@ class InvocationOfferTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a fire bolt learned at a sorcerer level meets no warlock cantrip prerequisite`() {
+        // Given
+        val build = buildOf(levels = listOf(level(SORCERER, spells(FIRE_BOLT)), level(WARLOCK))).built()
+        val expected = listOf(TAKING_ELDRITCH_MIND, TAKING_PACT_OF_THE_BLADE).map(Pick::Invocation)
+
+        // When
+        val actual = build.offered(invocations, WARLOCK, Level.of(2), emptyMap())
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

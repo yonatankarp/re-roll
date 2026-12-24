@@ -133,4 +133,67 @@ class SensesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `plain sight sees bright light as bright, dim light as dim, and darkness not at all`() {
+        // Given
+        val expected = listOf(Light.Bright, Light.Dim, null)
+
+        // When
+        val actual = Light.entries.map { Senses.NONE.seenAs(5, it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `darkvision sees dim light as bright and darkness as dim as far as it reaches, and no further`() {
+        // Given
+        val expected = listOf(Light.Bright, Light.Dim, Light.Dim, null)
+
+        // When
+        val actual = listOf(60 to Light.Dim, 60 to Light.Dark, 65 to Light.Dim, 65 to Light.Dark)
+            .map { (feet, light) -> DARKVISION_60.seenAs(feet, light) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `blindsight sees dim light and darkness as bright as far as it reaches`() {
+        // Given
+        val expected = listOf(Light.Bright, Light.Bright, Light.Dim, null)
+
+        // When
+        val actual = listOf(10 to Light.Dim, 10 to Light.Dark, 15 to Light.Dim, 15 to Light.Dark)
+            .map { (feet, light) -> Senses(0, 10, 0).seenAs(feet, light) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `truesight sees darkness as bright as far as it reaches, but leaves dim light dim`() {
+        // Given
+        val expected = listOf(Light.Bright, Light.Dim, null)
+
+        // When
+        val actual = listOf(30 to Light.Dark, 30 to Light.Dim, 35 to Light.Dark)
+            .map { (feet, light) -> Senses(0, 0, 30).seenAs(feet, light) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `truesight and darkvision together see darkness as bright`() {
+        // Given
+        val expected = Light.Bright
+
+        // When
+        val actual = Senses(60, 0, 30).seenAs(30, Light.Dark)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

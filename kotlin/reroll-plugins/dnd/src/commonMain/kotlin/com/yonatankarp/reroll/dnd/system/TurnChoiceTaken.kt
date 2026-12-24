@@ -25,7 +25,8 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
         events = state.actors.getValue(frame.actor).let {
-            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) + it.deathSaving(dice, rulebook, advantage = it.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
+            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) +
+                it.deathSaving(state, dice, rulebook, advantage = it.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
         },
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
@@ -151,7 +152,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     }
     is TurnChoice.Smash ->
         SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
-    is TurnChoice.Use -> {
+    is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice) ?: run {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
         val attacks = attacker.routineOf(action, rulebook, attacker.slotFor(action, frame.choice.slot)).size

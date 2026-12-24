@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.seesCreature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -22,7 +23,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
  * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, and for a Rage only out
  * of Heavy armour. One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
- * reach.
+ * reach, and for one of creatures it must see, at each in reach it sees itself, whatever its allies see.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
     build?.features.orEmpty().flatMap { feature ->
@@ -31,8 +32,10 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
                 val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val reached = when (val reaches = activation.reaches) {
                     Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
-                    is Feature.Activation.Reach.Ally -> state.alliesReached(this, reaches.feet, reaches.notSelf)
-                    is Feature.Activation.Reach.Foe -> state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook)
+                    is Feature.Activation.Reach.Ally ->
+                        state.alliesReached(this, reaches.feet, reaches.notSelf).filter(state.seenBy(this, reaches.seen, rulebook))
+                    is Feature.Activation.Reach.Foe ->
+                        state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook).filter(state.seenBy(this, reaches.seen, rulebook))
                     is Feature.Activation.Reach.BloodiedAllies -> {
                         val bloodied = state.bloodiedReached(this, reaches, rulebook)
                         val choose = TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Aim.Choose(reaches.count))
@@ -81,6 +84,8 @@ internal fun featureUsed(
         }
         is Feature.Activation.Effect.SaveDamage -> {
             val rolled = mapOf(effect.damage.type to effect.damage.amount.roll(user.numbers(rulebook), dice, 1))
+            // shortcut: what runs next of the save (the target's save to keep Concentration) is dropped, so a
+            // concentrating target keeps it, weaker than printed; upgrade when a feature's use returns what runs next.
             state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice).events
         }
         is Feature.Activation.Effect.SharedHeal -> error("${use.feature} is shared among creatures chosen one by one")
@@ -216,10 +221,16 @@ internal fun DndState.alliesReached(user: Actor, feet: Int, notSelf: Boolean = f
 
 /**
  * The creatures of [user]'s side that a feature reaching as [reaches] says can work on: those in reach ([alliesReached])
- * that are Bloodied, at half their Hit Point maximum or less, the dying included.
+ * that are Bloodied, at half their Hit Point maximum or less, the dying included; for one of creatures it must see, only
+ * those it sees.
  */
 internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.Reach.BloodiedAllies, rulebook: Rulebook): List<Actor> =
     alliesReached(user, reaches.feet, reaches.notSelf).filter { it.hp * 2 <= it.maxHp(rulebook) }
+        .filter(seenBy(user, reaches.seen, rulebook))
+
+/** Whether [user] may pick a creature for a feature: any, or for one of creatures it must see, itself or one it sees. */
+private fun DndState.seenBy(user: Actor, seen: Boolean, rulebook: Rulebook): (Actor) -> Boolean =
+    { !seen || it.id == user.id || seesCreature(user, it, rulebook) }
 
 /** Whether this creature has a use left of the feature it counts in [pool]; none when no feature of its counts it. */
 internal fun Actor.hasUseLeft(pool: Pool, rulebook: Rulebook): Boolean = usesLeft(pool, rulebook) > 0

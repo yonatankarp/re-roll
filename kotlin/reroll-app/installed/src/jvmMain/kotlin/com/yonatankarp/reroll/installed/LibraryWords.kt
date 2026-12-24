@@ -17,11 +17,13 @@ import com.yonatankarp.reroll.kernel.library.Library
 
 /**
  * The words of a run's content, read from its [library]: each entry by the entry playing under its id; and the picture
- * of each monster's token its art indexes draw ([tokens]), by the monster's id.
+ * of each monster's token its art indexes draw ([tokens]), by the monster's id; and the pictures the adventure played
+ * names, under its folder [root] in the content's storage.
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
     private val tokens: Map<ContentId, PicturePath>,
+    private val root: String,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 
@@ -55,6 +57,8 @@ internal class LibraryWords(
     override fun weight(entry: ContentId): Double? = library.entry(entry)?.weight
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster]
+
+    override fun picture(image: String): PicturePath? = PicturePath.parse("$root/$image")
 
     override fun casting(entry: ContentId): ContentWords.Casting? =
         library.entry(entry)?.asSpell?.let { ContentWords.Casting(it.school, it.castingTime, it.range) }

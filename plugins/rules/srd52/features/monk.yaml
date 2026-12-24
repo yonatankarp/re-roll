@@ -658,7 +658,7 @@
                 add:
                   - kind: abilityMod
                     ability: wis
-                min: 1
+              min: 1
 - id: srd52:feature/fleet-step
   name: Fleet Step
   text: When you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind immediately after that Bonus Action.
