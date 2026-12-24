@@ -4233,17 +4233,51 @@ is the built `MomentCard`, above the choices, until the next answer.
 - **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
   jingle at first, then Kenney's jingles_PIZZI02; the owner found both too small for a level reached, so it now plays
   the last flourish of Spring Spring's "Just a random fanfare" (OpenGameArt, CC0), and the ending's `victory.ogg` the
-  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock
-  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
-  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
-  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
-  heard once.
+  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock is built: see "Level up! during the
+  player's pick" below.
 - **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
 - **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
   `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
+
+### Level up! during the player's pick (#284)
+
+The "Level up!" card while the player picks what their level gives (mocks `u-levelup-pick`, `u-levelup-pick-phone`;
+owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on #284, 2026-12-24).
+
+- **Seam, additive**: `Card.Member.step: Card.Member.Step?`, defaulting to none, with `Step { Done, Choosing }`: where a
+  member stands in a moment still under way; and `SystemView.moment(said, pending, state)`, the moment as it stands
+  while a decision waits, defaulting to `moment(said, state)`, which `BoundSession.card` asks where `card` shows none.
+  No other port type changes.
+- **D&D** (`dnd-view` `card/Moments.kt`): `card` shows nothing for a `LevelChoice`; while one is pending, `moment`
+  shows "Level up!" with the player's level the last answer finished, if it did (from its `CharacterAdvanced` in what
+  the answer said), done; then the player's row choosing: "Corin Vale reaches level 2" over "Wizard · choosing a
+  spell", the level the choice's own and the pick's kind from the choice asked, with the class's mark; then each
+  companion one level above the player, who took the level being picked in this award (the party goes up together),
+  worded as their `CharacterAdvanced` row is (from their build without its last level), done. After the last pick no
+  `LevelChoice` waits, so the card is the built `moment` one, `level-up-party`'s shape, with no step.
+- **Two levels in one award**: the player's level 2 is told as a done row over their level 3's pick, on the card of
+  the answer that took it; the next pick of level 3 says what it says (`AwardMomentsTest` plays a cleric given 900
+  points through the rules).
+- **Sting**: the card is a fanfare only on the answer that awarded the points (`XpAwarded` among what it said), so
+  `Sting.LevelUp` is heard once an award, however many levels and picks it asks (`AwardMomentsTest`,
+  `LevelPickCardTest`, and `LevelUpPickOnDndTest` over the live u8a run). A level with no pick is celebrated by its
+  `moment` card as before. The pick's prompt ("Choose a spell.", "(2 of 4)") is asked over the picks beside the card.
+- **UI** (`MomentCard`, `Play`): a done row has a check in the colour of success in place of the class mark; the
+  choosing row stands on the band, its note in the accent, with a quill before the class mark; each row is read out
+  with "done" or "choosing" last, so neither rests on colour. On a desktop the card takes the party row's place under
+  the painting while a level's pick is shown on the right page; on a phone and a tablet it stays above the picks, as
+  the phone mock has it. The card comes in, and is read out, only when what it says changes, not when its fanfare look
+  goes on the next pick. The tiles keep their number keys and focus order.
+- **Differences from the mock**: the fanfare look (the broad rule, the title centred) is on the awarding answer's pick
+  only; the next picks draw the card plainly. The player's level finished on one answer of a two-level award is shown
+  done on that answer's card only, not on the further picks of the next level. The choosing row has a quill before its class mark, where the mock has the class
+  mark alone, so the row is not marked by its band's colour only. A card whose pick changes kind ("choosing a skill",
+  then "choosing a spell") comes in and is read out again with the new words. The mock's chooser is a companion; here
+  only the player is ever asked (companions pick by policy, A3a).
+- **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 
