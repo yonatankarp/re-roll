@@ -151,14 +151,16 @@ class PlayerLevelUpTest {
     }
 
     @Test
-    fun `the wizard's third level asks for its subclass, then a spell, and takes both`() {
+    fun `the wizard's third level asks for its subclass, then a spell, takes both, and asks it to prepare the spell`() {
         // Given
         val party = aPartyOf(thePlayerPlaying(wizardPregen(2).built()))
         val expected = Triple(
-            listOf("dnd5.5e:build:player:3:subclass-0", "dnd5.5e:build:player:3:spells-0"),
+            // Acid Arrow goes in its book while it prepares one more, so the level then asks it to prepare it.
+            listOf("dnd5.5e:build:player:3:subclass-0", "dnd5.5e:build:player:3:spells-0", "dnd5.5e:prepare:player:fill"),
             listOf(
                 listOf(Option(Option.Id("srd52:subclass/evoker"), "Evoker")),
                 listOf(Option(Option.Id("srd52:spell/acid-arrow"), "srd52:spell/acid-arrow (level 2)")),
+                listOf(Option(Option.Id("srd52:spell/acid-arrow"), "srd52:spell/acid-arrow")),
             ),
             listOf(DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, subclass(EVOKER), spells(ACID_ARROW)), 20)),
         )
