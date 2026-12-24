@@ -9123,6 +9123,42 @@
                     "why": "Moved"
                 },
                 {
+                    "kind": "dnd5.5e:retreated",
+                    "encounter": "rearguard",
+                    "retreat": {
+                        "standing": {
+                            "rearguard:goblin-warrior-1": {
+                                "hp": 3,
+                                "tempHp": 2,
+                                "spent": {
+                                    "monster:srd52:monster/goblin-warrior:1": 1
+                                },
+                                "effects": [
+                                    {
+                                        "source": "spell:srd52:spell/blindness-deafness",
+                                        "caster": "rearguard:goblin-warrior-1",
+                                        "what": {
+                                            "is": "has",
+                                            "condition": "Blinded"
+                                        },
+                                        "lasts": "UntilEnded",
+                                        "endsOnDamage": false,
+                                        "shaken": false,
+                                        "lingers": {
+                                            "is": "hours",
+                                            "hours": 3
+                                        }
+                                    }
+                                ],
+                                "exhaustion": 1
+                            }
+                        },
+                        "toArrive": [
+                            "rearguard:chief-1"
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,

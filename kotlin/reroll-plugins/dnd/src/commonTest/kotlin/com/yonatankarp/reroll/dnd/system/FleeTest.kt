@@ -33,6 +33,7 @@ private fun theFighterBesideAGoblin() =
 private val GOT_AWAY = listOf(
     Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Flee)),
     Occurrence.Own(DndEvent.CombatEnded),
+    leavingUntouched(GOBLIN),
 ) to emptyList<Next<DndFrame, DndResume>>()
 
 class FleeTest {

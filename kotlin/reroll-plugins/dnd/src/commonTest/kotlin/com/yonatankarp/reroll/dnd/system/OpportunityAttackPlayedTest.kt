@@ -44,6 +44,7 @@ class OpportunityAttackPlayedTest {
                 listOf(
                     Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Flee)),
                     Occurrence.Own(DndEvent.CombatEnded),
+                    leavingUntouched(GOBLIN),
                 ),
             ),
         ) to null
@@ -70,6 +71,7 @@ class OpportunityAttackPlayedTest {
                 listOf(
                     Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Flee)),
                     Occurrence.Own(DndEvent.CombatEnded),
+                    leavingUntouched(GOBLIN),
                 ),
             ),
         ) to null
