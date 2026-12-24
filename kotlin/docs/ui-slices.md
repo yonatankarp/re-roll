@@ -5843,9 +5843,11 @@ From #391's "Board terrain and light" bullets (the #390 review); ui-compose only
 - **Water and dim light told apart by pattern** (`board/Squares.kt`, `look/Battle.kt`). Both were a grey-looking wash,
   shallow water `Battle.water` and dim light `Battle.dim`, so on a phone or in greyscale they read alike. Each keeps
   its wash and gains a pattern of its own:
-  - **Shallow water** is crossed by wavy ripples in the party's deep blue (`Battle.ripple`), `Battle.hatch` apart,
-    rising and falling `Battle.rippleHeight`, each a hatch long. Their waves follow the board's own x, so a row of water
-    squares ripples as one line.
+  - **Shallow water** is crossed by wavy ripples (`Scheme.ripple`), `Battle.hatch` apart, rising and falling
+    `Battle.rippleHeight`, each a hatch long: the party's deep blue on the day's parchment, lifted halfway to the ink on
+    the night's, where the deep blue would sink. Their waves are in step from the board's left edge, so a row of water
+    squares ripples as one line and the waves stay put as the board is panned. Like the hatch, they keep their size on
+    the screen as the board zooms.
   - **Dim light** is stippled with dots (`Battle.stipple` apart, `Battle.dot` across, each row set off by half) in the
     page's ink (`Scheme.stippled`), so they read on the day's and the night's parchment.
   - Lines across for water and dots for dim tell them apart without colour, in greyscale too, on the bare parchment
@@ -5854,11 +5856,14 @@ From #391's "Board terrain and light" bullets (the #390 review); ui-compose only
 - **Bright light in the legend** (`board/Legend.kt`). A light's `Lit` squares are named "Bright light" (`LIT`), only
   while the board has them. The light is listed brightest first, so bright light stands beside dim light, then
   darkness; the other marks keep the ground's order.
-- **Tests**: `WaterAndDimSquareTest` (2) draws each square alone at 4x and reads it in greyscale: water's marks are
-  six ripples, each running the whole square; dim light's are dots, at least 72, each narrower than the space between
-  them. `LegendTest` (8, 2 more): bright light named with lit squares and not before, and the order water, bright light,
-  dim light. Mutants, each killed: no ripples, no stipple, ripples for dim, stipple for water, ripples half across,
-  bright light never named, always named, and the ground's plain order.
+- **Tests**: `WaterAndDimSquareTest` (7) draws each square alone at 4x and reads its pixels: water's marks, in
+  greyscale, are six ripples, each running the whole square and rising and falling; panned by part of a wave, the
+  square draws the same; its ripples stand out from the wash by WCAG's 3:1 for a graphical object on the day's and the
+  night's parchment. Dim light's marks are dots, at least 72, each narrower than the space between them, each row set
+  off by half from the one above, together covering under a quarter of the square, which reads as its soft shade. `LegendTest` (8, 2 more): bright light named with lit squares and not before, and the
+  order water, bright light, dim light. Mutants, each killed: no ripples, no stipple, ripples for dim, stipple for water,
+  ripples half across, waves tied to the screen, flat ripples, rows of dots aligned, fat dots, a faint ripple, the
+  night's ripple not lifted, bright light never named, always named, and the ground's plain order.
 - **Pictures** (`FightPicturesTest`): `fight-light-and-water-desktop` and `-phone`, the wizard's Light on a bare grid
   with a strip of dim light down its east edge and a pool of shallow water past it. No shipped map has water or dim
   light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. The

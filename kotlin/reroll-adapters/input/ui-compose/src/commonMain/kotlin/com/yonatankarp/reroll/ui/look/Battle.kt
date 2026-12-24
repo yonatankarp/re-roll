@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
@@ -95,8 +97,14 @@ object Battle {
     /** Water's wash. */
     val water: Color = ally.copy(alpha = 0.3f)
 
-    /** The ripples drawn over shallow water's wash, so it reads apart from dim light without its colour. */
-    val ripple: Color = ally.copy(alpha = 0.8f)
+    /**
+     * The ripples drawn over shallow water's wash, so it reads apart from dim light without its colour: the party's deep
+     * blue on the day's parchment, lifted halfway to the page's ink on the night's, where the deep blue would sink.
+     */
+    val Scheme.ripple: Color get() = lerp(ally, ink, if (ink.luminance() > parchment.luminance()) HALF else 0f).copy(alpha = 0.9f)
+
+    /** Halfway, as the night's ripple is lifted toward the ink. */
+    private const val HALF = 0.5f
 
     /** Deep water's wash, darker than the shallows'. */
     val deepWater: Color = ally.copy(alpha = 0.55f)

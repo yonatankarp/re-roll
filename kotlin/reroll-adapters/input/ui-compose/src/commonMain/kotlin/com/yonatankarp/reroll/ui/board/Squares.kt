@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.coverEdge
 import com.yonatankarp.reroll.ui.look.Battle.difficult
 import com.yonatankarp.reroll.ui.look.Battle.grid
+import com.yonatankarp.reroll.ui.look.Battle.ripple
 import com.yonatankarp.reroll.ui.look.Battle.risky
 import com.yonatankarp.reroll.ui.look.Battle.stippled
 import com.yonatankarp.reroll.ui.look.Battle.wall
@@ -53,7 +54,7 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
             Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.coverEdge, Battle.markLine.toPx() * 2)
             Combat.Board.Ground.Kind.Water -> {
                 drawRect(Battle.water, corner, view.square)
-                ripples(corner, view.side)
+                ripples(corner, view.side, view.offset.x, scheme.ripple)
             }
             Combat.Board.Ground.Kind.DeepWater -> drawRect(Battle.deepWater, corner, view.square)
             Combat.Board.Ground.Kind.Dim -> {
@@ -99,9 +100,10 @@ private fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
 
 /**
  * A square of shallow water from [corner], [side] across, crossed by wavy ripples [Battle.hatch] apart, their waves
- * a hatch long and in step across the board, so a row of water squares ripples as one.
+ * a hatch long in [colour] and in step from the board's left edge at [left], so a row of water squares ripples as one
+ * and the waves stay put on the board as it is panned.
  */
-private fun DrawScope.ripples(corner: Offset, side: Float) {
+private fun DrawScope.ripples(corner: Offset, side: Float, left: Float, colour: Color) {
     val gap = Battle.hatch.toPx()
     val height = Battle.rippleHeight.toPx()
     clipRect(corner.x, corner.y, corner.x + side, corner.y + side) {
@@ -110,12 +112,12 @@ private fun DrawScope.ripples(corner: Offset, side: Float) {
             val y = corner.y + along
             val ripple = Path()
             var x = corner.x
-            ripple.moveTo(x, y + height * sin(2 * PI.toFloat() * x / gap))
+            ripple.moveTo(x, y + height * sin(2 * PI.toFloat() * (x - left) / gap))
             while (x < corner.x + side) {
                 x += 1f
-                ripple.lineTo(x, y + height * sin(2 * PI.toFloat() * x / gap))
+                ripple.lineTo(x, y + height * sin(2 * PI.toFloat() * (x - left) / gap))
             }
-            drawPath(ripple, Battle.ripple, style = Stroke(Battle.markLine.toPx()))
+            drawPath(ripple, colour, style = Stroke(Battle.markLine.toPx()))
             along += gap
         }
     }
