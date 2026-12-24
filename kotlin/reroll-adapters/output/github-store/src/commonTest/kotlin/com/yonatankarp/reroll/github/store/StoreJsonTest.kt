@@ -164,6 +164,18 @@ class StoreJsonTest {
     }
 
     @Test
+    fun `a package with no sha256 is not one this game can read`() {
+        // Given
+        val expected = unread
+
+        // When
+        val actual = indexOf(tales, listing(road.replace("\"sha256\": \"${"a".repeat(64)}\", ", "")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a plugin requiring something that is not a plugin id is not one this game can read`() {
         // Given
         val expected = unread
