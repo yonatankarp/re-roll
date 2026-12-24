@@ -55,8 +55,10 @@ import com.yonatankarp.reroll.ui.sheet.glyph
 fun MomentCard(card: Card, modifier: Modifier = Modifier) {
     val whole = arrivalOf(card)
     val still = LocalStill.current
-    // What it says, its look aside: a level's card that is a fanfare on the first pick alone does not come in again on the next.
-    val says = listOf(card.title, card.icon, card.aside, card.lines, card.members, card.footer)
+    // What it says, its look aside: a level's card that is a fanfare on the first pick alone does not come in again on the
+    // next, nor as the one choosing goes on to another kind of pick.
+    val chooserKept = card.members.map { if (it.step == Card.Member.Step.Choosing) it.copy(note = null) else it }
+    val says = listOf(card.title, card.icon, card.aside, card.lines, chooserKept, card.footer)
     val clock = remember(says) { Animatable(if (still) whole.toFloat() else 0f) }
     LaunchedEffect(says) { clock.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing)) }
     val shape = MaterialTheme.shapes.medium
@@ -157,7 +159,10 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
     ) {
         Medallion(member.name, Sizes.medallion)
         Column(Modifier.weight(1f)) {
-            val heading: @Composable () -> Unit = { Text(member.heading, style = MaterialTheme.typography.titleSmall) }
+            val heading: @Composable () -> Unit = {
+                // Its last word kept with the one before, so "level 2" never breaks over a line on a phone.
+                Text(member.heading.replace(LAST_SPACE, "\u00A0"), style = MaterialTheme.typography.titleSmall)
+            }
             val figure: @Composable () -> Unit = {
                 member.figure?.let {
                     Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
@@ -187,6 +192,9 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
         }
     }
 }
+
+/** The last space of a heading, before its last word. */
+private val LAST_SPACE = Regex(" (?=\\S+$)")
 
 /** The word a member's [step] is read out by and its mark is labelled with. */
 internal fun wordOf(step: Card.Member.Step): String = when (step) {
