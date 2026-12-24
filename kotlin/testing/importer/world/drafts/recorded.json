@@ -146,6 +146,18 @@
         }
       },
       {
+        "file": "rulings/can-a-wizard-who-reads-a-scroll-aloud-in-a-dim-hall-cast.yaml",
+        "entry": {
+          "id": "bk:ruling/can-a-wizard-who-reads-a-scroll-aloud-in-a-dim-hall-cast",
+          "name": "Can a wizard who reads a scroll aloud in a dim hall cast once",
+          "source": "A Book",
+          "text": "About Can a wizard who reads a scroll aloud in a dim hall cast once.",
+          "library": [
+            "bk/0001-x#Can a wizard who reads a scroll aloud in a dim hall cast once"
+          ]
+        }
+      },
+      {
         "file": "rulings/can-a-wizard-who-reads-a-scroll-aloud-in-a-silent-room-still.yaml",
         "entry": {
           "id": "bk:ruling/can-a-wizard-who-reads-a-scroll-aloud-in-a-silent-room-still",

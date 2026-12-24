@@ -33,6 +33,7 @@
       { "level": 2, "text": "Can I Hide?", "status": "missing", "kind": "ruling" },
       { "level": 2, "text": "Can a creature hidden behind a wall of thick fog still be the target of a spell?", "status": "missing", "kind": "ruling" },
       { "level": 2, "text": "¿?", "status": "missing", "kind": "ruling" },
+      { "level": 2, "text": "Can a wizard who reads a scroll aloud in a dim hall cast once", "status": "missing", "kind": "ruling" },
       { "level": 2, "text": "Can a wizard who reads a scroll aloud in a silent room still cast it", "status": "missing", "kind": "ruling" },
       { "level": 2, "text": "Dizzy", "status": "missing", "kind": "condition" }
     ]

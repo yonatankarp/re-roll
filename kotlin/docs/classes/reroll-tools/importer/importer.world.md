@@ -24,7 +24,7 @@ classDiagram
         +name: String
         +pantheon: String?
         +place: String?
-        +source: String
+        +source: Value
         +text: String
         +value(more: List#lt;Pair#lt;String, Value#gt;#gt;) Value.Mapping
     }

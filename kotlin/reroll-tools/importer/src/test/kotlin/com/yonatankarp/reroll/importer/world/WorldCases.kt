@@ -22,7 +22,7 @@ object WorldCases {
     /** A case's book drafted, by its name: its book, title, verdicts, files taken, text kinds and world plugin. */
     class Case(
         val book: String,
-        val source: String,
+        val source: Value,
         val verdicts: List<Verdict>,
         val taken: Set<String>,
         val more: Map<String, String>,
@@ -46,7 +46,7 @@ object WorldCases {
         }
         val more = (item["more"] as Value.Mapping?)?.entries.orEmpty().map { (kind, folder) -> kind to text(folder) }.toMap()
         val taken = (item["taken"] as Value.Sequence).items.map(::text).toSet()
-        return Case(book, text(item["source"]), verdicts, taken, more, item["world"]?.let(::text) ?: book)
+        return Case(book, Value.Text(text(item["source"])), verdicts, taken, more, item["world"]?.let(::text) ?: book)
     }
 
     /** What the old importer drafted for the case [name], as JSON. */

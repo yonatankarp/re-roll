@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.yaml.library.ShelvedPlugin
 import com.yonatankarp.reroll.yaml.library.Verdict
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.shelf
+import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.library.singular
 import com.yonatankarp.reroll.yaml.library.slug
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -88,7 +89,9 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
     fun write(path: String, text: String) = writeWhole(File(base, path), text)
 
     val storage = Folders(base.toPath())
-    val catalog = shelf(storage, roots).associateBy { it.id }
+    // Only the plugins the game reads: one whose manifest it refuses is no plugin here either.
+    val readable = scanPlugins(storage, roots).installed.map { it.id.value }.toSet()
+    val catalog = shelf(storage, roots).filter { it.id in readable }.associateBy { it.id }
     val report = checkCoverage(storage, roots, dndCoverage)
     val index = EntityIndex(report.entities)
     // The terms the game explains stay terms in every edition, so a 2014 ruling's "Resistance" isn't the cantrip.
@@ -98,19 +101,21 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
     }.toSet()
     val editions = report.entities.associate { it.plugin to it.edition }
 
-    val titles = linkedMapOf<String, String>()
+    // A book's title as its index writes it, the book's id where it writes none; a title that is no text is written
+    // as it stands and names no book an erratum corrects.
+    val titles = linkedMapOf<String, Value>()
     val rootOf = mutableMapOf<String, String>()
     for (book in report.books.map { it.book }) {
         for (root in roots) {
             val text = read("$root/library/$book/index.json") ?: continue
-            titles[book] = ((readJsonValue(text) as? Value.Mapping)?.get("title") as? Value.Text)?.text ?: book
+            titles[book] = (readJsonValue(text) as? Value.Mapping)?.get("title")?.takeIf { it != Value.Null } ?: Value.Text(book)
             rootOf[book] = root
             break
         }
     }
     val byTitle = mutableMapOf<String, TopHeading.Book>()
     fun ref(plugin: String) = editions[plugin]?.let { TopHeading.Book(plugin, it) }
-    for ((book, title) in titles) ref(book)?.let { byTitle[plain(title)] = it }
+    for ((book, title) in titles) if (title is Value.Text) ref(book)?.let { byTitle[plain(title.text)] = it }
     for ((title, plugin) in ALIASES) ref(plugin)?.let { byTitle[title] = it }
     // A Sage Advice heading is the compendium's own; any other top heading is a book its errata correct.
     fun bookOf(title: String): TopHeading =
@@ -152,7 +157,7 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
             }
         }
         val taken = record?.files.orEmpty().toSet() + catalog[world]?.files.orEmpty()
-        val (drafts, homeless) = draftWorld(book, titles[book] ?: book, shown, taken, WORLD_TEXT_KINDS, world)
+        val (drafts, homeless) = draftWorld(book, titles[book] ?: Value.Text(book), shown, taken, WORLD_TEXT_KINDS, world)
         val drafted = drafts.associate { it.entry.library.firstOrNull() to it.entry.id }
         val placed = coverage.verdicts.map { verdict ->
             val heading = verdict.heading
@@ -251,9 +256,9 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
 
         val worldRoot = worldRoot(record, plan.world)
         if (plan.world !in catalog && plan.drafts.any { isLore(it.file.substringBefore('/')) }) {
-            val manifest = manifestOf(read("${record.root}/plugin.yaml").orEmpty())
-            write("$worldRoot/plugin.yaml", worldManifest(plan.world, manifest["distribution"]))
-            write("${record.root}/plugin.yaml", requiringWorld(manifest, plan.world))
+            val text = read("${record.root}/plugin.yaml").orEmpty()
+            write("$worldRoot/plugin.yaml", worldManifest(plan.world, manifestOf(text)["distribution"]))
+            write("${record.root}/plugin.yaml", requiringWorld(text, plan.world))
         }
         for ((file, entry) in plan.drafts) {
             if (entry.id in skipped) continue
@@ -286,7 +291,7 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
                 listOf(
                     "id" to Value.Text("$book:skill/${row.id}"),
                     "name" to Value.Text(row.name),
-                    "source" to Value.Text(titles[book] ?: book),
+                    "source" to (titles[book] ?: Value.Text(book)),
                     "text" to Value.Text(row.text),
                     "library" to Value.Sequence(listOfNotNull(table?.first).map(Value::Text)),
                 ),

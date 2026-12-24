@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.importer.world
 
 import com.yonatankarp.reroll.importer.page.JsRegex
+import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.yaml.library.Verdict
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
 import com.yonatankarp.reroll.yaml.library.slug
@@ -41,7 +42,7 @@ private fun tailOf(id: String): String = id.substring(id.indexOf('/') + 1)
  */
 fun draftWorld(
     book: String,
-    source: String,
+    source: Value,
     verdicts: List<Verdict>,
     taken: Set<String>,
     more: Map<String, String> = emptyMap(),

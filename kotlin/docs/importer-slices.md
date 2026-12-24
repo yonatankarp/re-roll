@@ -1708,28 +1708,50 @@ roots: the books folder named and `plugins` beside it.
   no grouped list on the Kotlin side, so `importer-dnd` owns them (`WORLD_TEXT_KINDS`).
 - Made public in `content-yaml` for it: `CoverageReport.Book.members`, the coverage file's members by family.
 
-**Deliberate difference: a rules manifest with no `requires`.** Making a world plugin for a book whose manifest requires
-nothing, the old step set an empty list and then failed adding to it (a plain array is not a YAML list there), so it
-stopped with an error after writing the world's manifest. The port gives the manifest `requires` with the world plugin,
-after its last field. The manifest is written again from its values (a `shortcut:` comment marks it), so a comment,
-quoting or a flow list in it would not be kept, where the old step kept them: no book's manifest needs it, since every
-book's world plugin is made already. Pinned by `WorldCommandTest`'s manifest that requires nothing.
+**The manifest edited in place.** Making a world plugin, the old step parsed the book's manifest as a YAML document,
+added the world to `requires` and wrote the document out again; the port edits the text instead, every line it does
+not add kept byte for byte. A block list gains `- plugin: <world>` and `version: ^1` after its last item (comments,
+blank lines and quoting such as `version: '1.0.0'` and `sdk: "^1"` kept, as the old step kept them); a flow list,
+`requires: []` among them, gains `{ plugin: <world>, version: ^1 }` on its line, as the old step wrote it. A
+`shortcut:` comment marks what the edit does not lay out as the old writer would (a block list indented under two
+spaces, a comment right after the list, where the old step put a blank line before the comment, and a flow list not
+written `{ plugin: id, version: ^1 }`); no book's manifest is one of them.
 
-Tests: `DraftWorldTest` (3: the old tests' cases, a long and an empty ruling's name added) over
-`testing/importer/world/drafts/cases.json`, expected as the oracle drafted them (`recorded.json`); `WorldCommandTest`
-(2) over `testing/importer/world/command/before/content` (a books folder), an invented shelf of six books: lore into a world plugin that
-exists and into two made, a text past 80 columns unfolded, a ruling book's questions, errata of a book by its title and
-by its alias and an unheld book, families with members by their stat blocks, their list or the coverage file (a book
-not required left out), a family another book owns (written before or drafted) skipped, one with none told, lairs by
-name and under a family narrowed to the in-lair stat blocks, links to another book's section, a section's kind, the
-skills of the fuller table, one written before kept, a keyed area with no place, a book with no rules plugin and the
-summary; the tree and lines are what the old command wrote over the same
-shelf (`oracle/world.ts`).
+**Deliberate difference: a rules manifest with no `requires`.** The old step set an empty list and then failed adding
+to it (a plain array is not a YAML list there), so it stopped with an error after writing the world's manifest. The
+port appends `requires:` with the world plugin at the manifest's end, the rest kept byte for byte. Pinned by
+`WorldCommandTest`'s manifest that requires nothing.
 
-**Checked over the books.** The old command (from `ts-final`) and the port, each over its own copy of the repository's
-current `plugins` and `books` (the same `plugins` both sides, not `ts-final`'s): both wrote 38 files (13 `links.json`,
-20 `kinds.json`, 2 `rulings.json`, 3 entries) with the same summary line, no warnings, exit 0, and the two trees are
-identical (`diff -r`): no difference to explain.
+**A manifest the game refuses.** A rules plugin is one the game's own manifest reader (`scanPlugins`, the one
+`checkPack` reads) accepts, as the old step's catalog was: a manifest with an unknown key or no `distribution` is no
+plugin, its book told `no rules plugin for its N entities` and nothing written for it.
+
+**Deliberate difference: a title that is no text.** A book's `index.json` title that is not text (`"title": 5`) is
+written as it stands as the entries' `source` (`source: 5`), as the old step wrote it. The old step failed reading it
+as a book's title for errata when the book had entities (it lowered the number's case); the port reads it as naming no
+book.
+
+Tests: `DraftWorldTest` (3: the old tests' cases, a long and an empty ruling's name added, a name of exactly 61
+letters among them) over `testing/importer/world/drafts/cases.json`, expected as the oracle drafted them
+(`recorded.json`); `WorldCommandTest` (11) over `testing/importer/world/command/before/content` (a books folder), an
+invented shelf of ten books, one behaviour a test over the same recorded tree: lore into a world plugin that exists and
+into four made, each manifest edited (a block list with comments and quoting, `requires: []` and a flow list with an
+item); rulings (a book's questions, errata of a book by its title and by its alias and an unheld book) and
+`rulings.json`; families with members by their stat blocks, their list or the coverage file (a book not required left
+out), a family another book owns skipped, one with none told, and lairs by name and under a family narrowed to the
+in-lair stat blocks; `links.json`, an entity's first own heading of two named; `kinds.json`; the skills of the later of
+two tables of one size, a smaller after it, one written before kept, a text past 80 columns unfolded; the other text
+kinds; nothing else written (a heading linked to the 2014 edition's place skipped as a reprint; a manifest with an
+unknown key and one with no `distribution`, both no plugin; a title that is a number); the warnings and summary; and
+a second run over what the first left, `Wrote nothing`, both sides also writing dusk's `links.json`, which the first
+run did not. The tree and lines are what the old command wrote over the same shelf, run twice
+(`oracle/world.ts`).
+
+**Checked over the books.** The old command (from `ts-final`) and the port, each over its own fresh copy of the main
+checkout's `plugins` and `books`, run twice: the first run wrote 3 entries (`Wrote rule-terms 2,
+environmental-effects 1`), the second rewrote 35 indexes (13 `links.json`, 20 `kinds.json`, 2 `rulings.json`,
+sage-advice-errata's among them, identically) and said `Wrote nothing`; no warnings, exit 0 each time, the same files
+written in each run and the two trees identical (`diff -r`).
 
 Mutation pass: 40 of 44 planted defects killed, 9 of them only once the fixtures gained what they lacked (a ruling's
 name between 61 and 70 letters, and one cut where a dash falls at the 61st, a labelled heading of a world kind, a
@@ -1737,14 +1759,22 @@ coverage member of a book not required, a lair narrowed to its in-lair stat bloc
 stat block placed in a third book, a family another book drafted, an erratum under the 2014 Player's Handbook's alias,
 a lair named for a monster outside any family, a skill's text past 80 columns). The others: the place and pantheon
 search, the numbering past a file taken, lore's owner, a label left out of a text kind only, the placed kinds,
-rulings out of lore, a part's text, the marks, another book's linked lore, the reprints, the skip and its remapping, the
-kept skill, the coverage members, the summary's kinds, the rules-plugin check, Sage Advice, an empty `about`, a world
-made only once, the warnings, the draft's own id in the links, the manifest's list, the world's distribution and
-version, another book's link, the shown kinds, the text kinds, the people a lair is named for, the drafts' folding and
-the titles' quotes. The 4 survivors cannot change what is written: the place search going on at depth 1 (no heading is
-shallower), a skipped family's heading cleared in the links index (its id is in no link once remapped), another book's
-section asked for an entity of this book (one this book places is found first), and a stat block named in another
-book's family list (the links are narrowed to the books seen anyway).
+rulings out of lore, a part's text, the marks, another book's linked lore, the skip and its remapping, the kept skill,
+the coverage members, the summary's kinds, the rules-plugin check, Sage Advice, an empty `about`, a world made only
+once, the warnings, the draft's own id in the links, the manifest's list, the world's distribution and version, another
+book's link, the shown kinds, the text kinds, the people a lair is named for, the drafts' folding and the titles'
+quotes. The reprint skip was not among the killed: no fixture had a reprint until the validator's review. The 4
+survivors cannot change what is written: the place search going on at depth 1 (no heading is shallower), a skipped
+family's heading cleared in the links index (its id is in no link once remapped), another book's section asked for an
+entity of this book (one this book places is found first), and a stat block named in another book's family list (the
+links are narrowed to the books seen anyway).
+
+Validator's review: it judged every test by name and planted 32 defects of its own, 25 killed; of the 7 that lived, 5
+were closed by the cases above (the cut at exactly 61 letters, two skills tables of one size, the summary `Wrote
+nothing`, the first of an entity's own headings, the reprint skip), each now killed and passing reverted, and 2 are
+equivalent (the place search past depth 1, and the family skip's `other != entry.id`). The findings' own defects were
+planted too, all 11 killed: the five above, the refused manifest left in, a non-text title read as none, and the
+manifest edit's flow list, block list's last item and indentation.
 
 
 ## Next

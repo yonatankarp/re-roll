@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.importer.value.Value
 data class WorldEntry(
     val id: String,
     val name: String,
-    val source: String,
+    val source: Value,
     val text: String,
     val library: List<String>,
     val place: String? = null,
@@ -22,7 +22,7 @@ data class WorldEntry(
         listOf(
             "id" to Value.Text(id),
             "name" to Value.Text(name),
-            "source" to Value.Text(source),
+            "source" to source,
             "text" to Value.Text(text),
             "library" to Value.Sequence(library.map(Value::Text)),
         ) + listOfNotNull(

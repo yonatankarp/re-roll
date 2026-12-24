@@ -103,4 +103,5 @@ features), with the same ids.
 read no content ids.
 - `world.ts` drafts each case of `world/drafts/cases.json` through the old `draftWorld` (`recorded.json`), then runs the
   old `import-world` command from a scratch folder holding `world/command/before/content` as its `books` (and no
-  `plugins`), keeping the books it leaves as `world/command/after/content` and its lines as `out.txt` and `err.txt`.
+  `plugins`), keeping the books it leaves as `world/command/after/content` and its lines as `out.txt` and `err.txt`;
+  then runs it again over what it left, kept as `world/command/second/content`, `second-out.txt` and `second-err.txt`.
