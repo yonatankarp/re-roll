@@ -13834,7 +13834,8 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
   While the gate fails the row stays, greyed, with only why and no numbers (owner, #308): "Not while wearing armour", "Not while holding a
   Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
-  `Sheet.Row.barred`).
+  `Sheet.Row.barred`). It keeps its place after the weapon rows: a list sorts a barred row with the rows that have more
+  to them (`SheetSection`).
 - **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.
 - **Deviations.** `shortcut:` the content has no melee or ranged field, so a Thrown weapon that is neither Light nor
   Versatile counts as ranged and not a Monk weapon: a Dart rightly, a Javelin too (weaker); upgrade when weapons carry

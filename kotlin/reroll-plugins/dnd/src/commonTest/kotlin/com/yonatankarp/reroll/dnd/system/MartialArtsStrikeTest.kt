@@ -162,6 +162,22 @@ class MartialArtsStrikeTest {
     }
 
     @Test
+    fun `a rogue's off-hand club keeps its strength, dexterity being only a monk's to swing it with`() {
+        // Given: Strength 8 to Dexterity 17; the club's d4 shows 3 both times Savage Attacker rolls it, and the
+        // off-hand attack keeps only a negative modifier, Strength's -1
+        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 2, critical = false, massive = false, type = DamageType.Bludgeoning)))
+        val rogue = aSkirmish(thePlayer(SRD_ROGUE).copy(inventory = Actor.Inventory(items("club", "club"), emptyList())))
+
+        // When
+        val hit = DndFrame.ApplyHit(PLAYER, swinging("club"), GOBLIN, critical = false, edge = Edge.None, withoutModifier = true)
+        val actual = MASTERY_RULES.runFrame(hit, rogue, ScriptedDice(listOf(3, 3))).events
+            .filter { it is Occurrence.Own && it.event is DndEvent.Damaged }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a monk's off-hand club leaves out its dexterity, the ability it is swung with`() {
         // Given: Dexterity 16 to Strength 10; the club's d4 rises to the d6, which shows 1 both times
         // Savage Attacker rolls it, and the off-hand attack adds no modifier

@@ -58,6 +58,18 @@ class MartialArtsRowTest {
     }
 
     @Test
+    fun `a fighter in chain mail keeps its second wind row and what it prints, only the martial arts strike being barred by armour`() {
+        // Given
+        val expected = Triple("", "No roll needed.", null)
+
+        // When
+        val actual = rowOf(HOLLIS_CHOSEN, "Second Wind").let { Triple(it.value, it.detail, it.barred) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a monk in armour sees the martial arts row greyed, not while wearing armour, before its shield`() {
         // Given
         val expected = "Not while wearing armour"
