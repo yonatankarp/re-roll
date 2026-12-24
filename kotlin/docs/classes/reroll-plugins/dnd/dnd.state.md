@@ -557,6 +557,7 @@ classDiagram
         +actor: ActorId
         +against: DndEvent.RollReported.Against
         +natural: D20Face
+        +setAside: D20Face?
         +success: Boolean
         +total: Int
     }

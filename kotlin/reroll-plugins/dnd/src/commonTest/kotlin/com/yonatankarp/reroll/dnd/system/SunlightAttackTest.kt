@@ -33,7 +33,7 @@ class SunlightAttackTest {
     fun `a sun-shy goblin in sunlight slashes with disadvantage`() {
         // Given
         val fight = fightOn(SUNLIT_GROUND, aLightShyGoblin("sun-shy") to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS)), listOf(15, 4))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS, setAside = 15)), listOf(15, 4))
 
         // When
         val actual = fight.attack(GOBLIN, SCIMITAR, PLAYER, 15, 4)
@@ -72,7 +72,7 @@ class SunlightAttackTest {
     fun `a sun-shy goblin is hampered by the light on its own square, not its target's`() {
         // Given: the goblin in sunlight beside the fighter in the dim column
         val fight = fightOn(SUNLIT_SHADED_GROUND, aLightShyGoblin("sun-shy") to Square(9, 4), thePlayer(SRD_FIGHTER) to Square(10, 4))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS)), listOf(15, 4))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS, setAside = 15)), listOf(15, 4))
 
         // When
         val actual = fight.attack(GOBLIN, SCIMITAR, PLAYER, 15, 4)
@@ -85,7 +85,7 @@ class SunlightAttackTest {
     fun `a bright-shy goblin in bright light under no sky slashes with disadvantage`() {
         // Given
         val fight = fightOn(openGround(30, 30), aLightShyGoblin("bright-shy") to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS)), listOf(15, 4))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 4, 8, PLAYER, 19, A_MISS, setAside = 15)), listOf(15, 4))
 
         // When
         val actual = fight.attack(GOBLIN, SCIMITAR, PLAYER, 15, 4)
@@ -124,7 +124,7 @@ class SunlightAttackTest {
     fun `a sun-shy fighter in sunlight swings with disadvantage`() {
         // Given
         val fight = fightOn(SUNLIT_GROUND, theSunShyFighter() to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 4, 9, GOBLIN, 15, A_MISS)), listOf(15, 4))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 4, 9, GOBLIN, 15, A_MISS, setAside = 15)), listOf(15, 4))
 
         // When
         val actual = fight.attack(PLAYER, LONGSWORD, GOBLIN, 15, 4)

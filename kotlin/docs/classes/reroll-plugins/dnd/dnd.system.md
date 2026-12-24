@@ -174,6 +174,7 @@ classDiagram
         +added: Int
         +kept: D20Face?
         +natural: D20Face
+        +setAside: D20Face?
         +total: Int
     }
     class `D20Test.Again` {

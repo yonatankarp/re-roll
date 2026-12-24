@@ -10,9 +10,16 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * A D20 Test made: the d20 that counted, and the total; the higher of its two d20s under Advantage or Disadvantage
- * ([kept], null for one die), and what the effects on the roller [added] with their dice.
+ * ([kept], null for one die), what the effects on the roller [added] with their dice, and the d20 rolled beside the one
+ * that counted and [setAside], null for one die.
  */
-internal data class D20Test(val natural: D20Face, val total: Int, val kept: D20Face? = null, val added: Int = 0) {
+internal data class D20Test(
+    val natural: D20Face,
+    val total: Int,
+    val kept: D20Face? = null,
+    val added: Int = 0,
+    val setAside: D20Face? = null,
+) {
     /** What a D20 Test rolled again keeps from its first roll: the higher d20 ([kept], null for one die), and what was [added]. */
     data class Again(val kept: D20Face?, val added: Int)
 }
@@ -29,5 +36,5 @@ internal data class D20Test(val natural: D20Face, val total: Int, val kept: D20F
 internal fun Actor.rollD20Test(edge: Edge, bonus: Int, adds: RollBonus.Roll?, dice: Dice, again: D20Test.Again? = null): D20Test {
     val die = if (again == null) dice.d20Rolled(edge) else dice.d20Again(edge, again.kept)
     val rolled = again?.added ?: adds?.let { rolledBonus(it, dice) } ?: 0
-    return D20Test(die.counts, die.counts.value + bonus + rolled, die.higher, rolled)
+    return D20Test(die.counts, die.counts.value + bonus + rolled, die.higher, rolled, die.setAside)
 }

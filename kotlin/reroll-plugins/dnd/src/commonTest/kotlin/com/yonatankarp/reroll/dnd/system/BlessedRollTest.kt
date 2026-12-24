@@ -41,7 +41,7 @@ class BlessedRollTest {
     fun `with advantage the d4 is rolled after both d20s`() {
         // Given
         val fight = theBlessedFighter(*blessedBy(ALLY).toTypedArray(), goblin = listOf(given(Condition.Prone, by = PLAYER)))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 16, GOBLIN, 15, A_HIT)), listOf(4, 9, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 16, GOBLIN, 15, A_HIT, setAside = 4)), listOf(4, 9, 2))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 4, 9, 2)

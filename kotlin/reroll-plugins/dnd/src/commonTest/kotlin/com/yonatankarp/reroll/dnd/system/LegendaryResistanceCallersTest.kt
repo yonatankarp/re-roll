@@ -30,7 +30,7 @@ private fun beside(goblin: Actor, player: Actor = thePlayer(SRD_FIGHTER)): DndSt
 private fun dice(vararg faces: Int) = ScriptedDice(faces.toList())
 
 /** [goblin]'s save of [ability] against [dc], the d20 showing [natural] for a [total]. */
-private fun save(ability: Ability, dc: Int, natural: Int, total: Int, goblin: ActorId = GOBLIN) = aSave(goblin, ability, dc, natural, total)
+private fun save(ability: Ability, dc: Int, natural: Int, total: Int, goblin: ActorId = GOBLIN, setAside: Int? = null) = aSave(goblin, ability, dc, natural, total, setAside = setAside)
 
 /** What holds a creature until it makes a Wisdom save against DC 13 at its turn's end, from [source], worse with [worse]. */
 private fun aHold(source: String, condition: Condition = Condition.Charmed, worse: Condition? = null, onDamage: Boolean = false) = ActiveEffect(
@@ -85,7 +85,7 @@ class LegendaryResistanceCallersTest {
     fun `a legendary goblin with one use failing two saves that damage gives resists only the first`() {
         // Given
         val goblin = aLegendaryGoblin().copy(effects = listOf(aHold("test:hold", onDamage = true), aHold("test:charm", onDamage = true)))
-        val expected = listOf(save(Ability.Wisdom, 13, 5, 4), aResistanceSpent(), ended("test:hold"), save(Ability.Wisdom, 13, 6, 5))
+        val expected = listOf(save(Ability.Wisdom, 13, 5, 4, setAside = 1), aResistanceSpent(), ended("test:hold"), save(Ability.Wisdom, 13, 6, 5, setAside = 1))
 
         // When
         val actual = beside(goblin).savedOnDamage(goblin, ARENA_RULEBOOK, dice(5, 1, 6, 1))
@@ -242,7 +242,7 @@ class LegendaryResistanceCallersTest {
         val goblin = aLegendaryGoblin().copy(effects = listOf(aHold("test:hold", onDamage = true)))
         val expected = listOf(
             save(Ability.Constitution, 13, 5, 5), aResistanceSpent(), DndEvent.Damaged(GOBLIN, 6, false, false, DamageType.Fire),
-            save(Ability.Wisdom, 13, 4, 3),
+            save(Ability.Wisdom, 13, 4, 3, setAside = 1),
         ).map { Occurrence.Own(it) }
 
         // When

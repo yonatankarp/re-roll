@@ -22,10 +22,11 @@ private fun theCheckOf(goblin: Actor): Occurrence<DndEvent> {
     return fight.hidden(fight.actors.getValue(GOBLIN), HEX_RULEBOOK, ScriptedDice(listOf(16, 3))).first()
 }
 
-private fun stealth(natural: Int, total: Int): Occurrence<DndEvent> = Occurrence.Own(
+private fun stealth(natural: Int, total: Int, setAside: Int? = null): Occurrence<DndEvent> = Occurrence.Own(
     DndEvent.RollReported(
         GOBLIN, face(natural), total,
         DndEvent.RollReported.Against.Check(Dc.of(15), DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth)),
+        setAside?.let(::face),
     ),
 )
 
@@ -33,7 +34,7 @@ class HexedCheckTest {
     @Test
     fun `a goblin cursed in dexterity hides with the lower of two d20s`() {
         // Given
-        val expected = stealth(3, 5)
+        val expected = stealth(3, 5, setAside = 16)
 
         // When
         val actual = theCheckOf(aGoblinHindered(Ability.Dexterity))
