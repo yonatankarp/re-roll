@@ -43,7 +43,7 @@ internal class FrameRecords(
         is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
-            "dragged" to objects(frame.dragged) { it.stored },
+            "dragged" to objects(frame.dragged) { it.stored }, "path" to frame.path.takeIf { it.isNotEmpty() }?.let(::squares),
         )
         is DndFrame.Escape -> kinded("escape", "actor" to frame.actor.stored)
         is DndFrame.Stay -> kinded("stay", "actor" to frame.actor.stored)
@@ -175,7 +175,7 @@ internal class FrameRecords(
         "finishMove" to { fields ->
             DndFrame.FinishMove(
                 fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
-                fields.list("dragged", Item.record { it.dragged() }),
+                fields.list("dragged", Item.record { it.dragged() }), fields.pathOrNone(),
             )
         },
         "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },

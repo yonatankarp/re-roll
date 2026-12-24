@@ -102,8 +102,8 @@ internal fun DndState.masteryHit(
         }
         Weapon.Mastery.Push -> {
             val pushable = !hit.isDown && hit.noLargerThan(Size.Large, rulebook)
-            val to = if (pushable) pushedTo(combat.placement.positions[attacker], hit, PUSH) else null
-            if (to == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, to, 0)), emptyList())
+            val path = if (pushable) pushedAlong(combat.placement.positions[attacker], hit, PUSH) else null
+            if (path == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, path.last(), 0, path)), emptyList())
         }
         Weapon.Mastery.Cleave -> cleaving(hitting, action, hit, rulebook)
         Weapon.Mastery.Graze, Weapon.Mastery.Nick -> NOTHING

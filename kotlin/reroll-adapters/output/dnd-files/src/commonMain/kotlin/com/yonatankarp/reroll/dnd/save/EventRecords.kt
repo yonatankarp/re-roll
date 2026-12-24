@@ -136,7 +136,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             Kinded("squaresSeen", fieldsOf("picture" to event.picture.toString().stored, "cells" to squares(event.cells)).fields)
         is DndEvent.DamageShareLowered -> Kinded("damageShareLowered", fieldsOf("share" to event.share.stored).fields)
         is DndEvent.Moved ->
-            Kinded("moved", fieldsOf("actor" to event.actor.value.stored, "to" to event.to.stored, "feet" to event.feet.stored).fields)
+            Kinded(
+                "moved",
+                fieldsOf(
+                    "actor" to event.actor.value.stored, "to" to event.to.stored, "feet" to event.feet.stored,
+                    "path" to event.path.takeIf { it.isNotEmpty() }?.let(::squares),
+                ).fields,
+            )
         is DndEvent.WeaponThrown -> Kinded(
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
@@ -316,7 +322,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.DamageShareLowered(requireNotNull(fields.partyShare("share")) { "A share lowered to none" })
         },
         "moved" to { fields ->
-            DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"))
+            DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"), fields.pathOrNone())
         },
         "weaponThrown" to { fields ->
             DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", actors::item), fields.record("at") { it.square() })

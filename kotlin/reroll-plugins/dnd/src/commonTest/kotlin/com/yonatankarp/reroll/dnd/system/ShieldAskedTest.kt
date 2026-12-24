@@ -216,7 +216,7 @@ class ShieldAskedTest {
     fun `either answer to shield at an opportunity attack lets the wizard finish walking away`() {
         // Given
         val walk = DndFrame.Move(PLAYER, Square(5, 11))
-        val moved = Occurrence.Own(DndEvent.Moved(PLAYER, Square(5, 11), 10))
+        val moved = Occurrence.Own(DndEvent.Moved(PLAYER, Square(5, 11), 10, through("5,9 4,10 5,11")))
         val expected = mapOf(
             shieldOption().id to (shieldTaken() + moved),
             TAKE_THE_HIT.id to listOf(Occurrence.Own(DndEvent.Damaged(PLAYER, 5, critical = false, massive = false, type = DamageType.Slashing)), moved),

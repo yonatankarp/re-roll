@@ -101,11 +101,8 @@ private fun entries(map: Any?, keys: Set<String>, keep: (Any?, Set<String>) -> B
 /** What holds a fight's parts, kept whatever is left out of them. */
 private val PARTS = setOf("fighters", "board")
 
-/**
- * A step's route, which waits on the rules keeping a walk's path on Moved (#284 R4), and a blow's dice, which no event
- * of the rules carries (#284): left out of each cue, recorded and shown.
- */
-private val CUES_AWAITED = setOf("route", "dice")
+/** A blow's dice, which no event of the rules carries (#284): left out of each cue, recorded and shown. */
+private val CUES_AWAITED = setOf("dice")
 
 /** The fields of a cue recorded only from U9d-2 and U9d-3 on: an older recording has none, so the shown cue keeps none. */
 private val CUES_RECORDED_LATER = setOf("attack", "critical", "health", "said")

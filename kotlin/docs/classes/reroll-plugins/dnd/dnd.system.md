@@ -464,6 +464,7 @@ classDiagram
         +actor: ActorId
         +dragged: List#lt;Walk.Dragged#gt;
         +feet: Int
+        +path: List#lt;Square#gt;
         +to: Square
     }
     class `DndFrame.FinishRest` {
@@ -1723,6 +1724,7 @@ classDiagram
     }
     class `Walk` {
         +dragged: List#lt;Walk.Dragged#gt;
+        +pathFrom(start: Square) List#lt;Square#gt;
         +reach: Terrain.Reach
     }
     class `Walk.Dragged` {
