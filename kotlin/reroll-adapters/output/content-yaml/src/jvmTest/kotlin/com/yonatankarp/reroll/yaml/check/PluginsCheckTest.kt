@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
+import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import com.yonatankarp.reroll.yaml.run.manifest
@@ -60,7 +62,7 @@ class PluginsCheckTest {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
         val expected = listOf(
             PackFinding.WorldPlugin("lore", "main/worlds/lore"),
@@ -80,12 +82,44 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
             file("main/rules/keep/foes/a.yaml", "- 3\n")
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
         val expected = listOf(PackFinding.Refused(Issue("keep", "main/rules/keep/foes/a.yaml", "0: expected a map, found a number")))
 
         // When
         val actual = storage.checked().findings.filterIsInstance<PackFinding.Broken>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a world plugin is checked by the scan and never as a run of its own`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/rules/keep", requires = listOf("lore" to "^1"))
+            world("main/worlds/lore")
+        }
+        val expected = listOf(keep)
+
+        // When
+        val actual = storage.checked().checked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what the scan finds wrong with a world plugin is told`() {
+        // Given
+        val storage = aStorage { file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\n") }
+        val expected = listOf(
+            PackFinding.Scanned(Catalog.Finding.Malformed("lore", "main/worlds/lore/plugin.yaml", Flaw("distribution", Problem.NotOneOf(listOf("shipped", "private"))))),
+            PackFinding.WorldPlugin("lore", "main/worlds/lore"),
+        )
+
+        // When
+        val actual = storage.checked().findings
 
         // Then
         assertEquals(expected, actual)

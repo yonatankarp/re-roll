@@ -11,7 +11,6 @@ class ManifestTagTest {
     private fun idOf(text: String): List<String> = when (val read = manifestOf(text)) {
         is ManifestRead.Written -> listOf("id ${read.manifest.id}")
         is ManifestRead.Refused -> read.flaws.map { it.message }
-        is ManifestRead.World -> error("A world: ${read.id}")
     }
 
     private fun received(shape: String) = listOf("id: expected text, found $shape")
