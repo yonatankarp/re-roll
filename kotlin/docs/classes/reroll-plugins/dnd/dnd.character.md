@@ -95,6 +95,7 @@ classDiagram
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
         +spellsAnsweredAt(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
+        +spellsOf(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
         +spellsWith(prepared: List#lt;Spell.Id#gt;?) List#lt;Spell#gt;
         ~then(entry: CharacterBuild.LevelEntry) CharacterBuild.Result
         +unprepared: Set#lt;Spell.Id#gt;

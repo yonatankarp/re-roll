@@ -12,10 +12,13 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.BANE
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
@@ -24,11 +27,12 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.dnd.state.PendingCondition
 
 // One of every D&D event, and of every alternative an event holds: it says nothing a run could play, only what a
 // save can hold.
@@ -207,14 +211,28 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
+    DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)), THE_ROGUE),
     DndEvent.SpellsPrepared(PLAYER, listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id)),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
     DndEvent.SearchedBlind(PLAYER)
 
+/** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
+val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
+    DndEvent.EffectAdded(
+        THE_GOBLIN,
+        ActiveEffect(
+            ActiveEffect.Source.ofSpell(BANE.id), THE_ROGUE,
+            ActiveEffect.What.Changes(Modifier.Adds(RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"), subtracts = true))),
+            ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_ROGUE, 11),
+        ),
+    ),
+)
+
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
- * those added since, then those naming every value of the closed sets they hold.
+ * those added since, then those naming every value of the closed sets they hold, then a bonus's dice that subtract.
  */
-val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME
+val EVERY_EVENT: List<DndEvent> =
+    EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME + EVERY_EVENT_SUBTRACTING
 

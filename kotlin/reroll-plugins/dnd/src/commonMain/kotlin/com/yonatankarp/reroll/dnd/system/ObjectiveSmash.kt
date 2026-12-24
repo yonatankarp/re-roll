@@ -37,7 +37,7 @@ private fun DndState.needs(actor: Actor, choice: TurnChoice): Boolean = when (ch
     TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
     is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
     is TurnChoice.Smash, is TurnChoice.BreakFree, is TurnChoice.Escape, is TurnChoice.Extend, is TurnChoice.HelpCheck,
-    is TurnChoice.Shake, is TurnChoice.Study, is TurnChoice.Drink,
+    is TurnChoice.Shake, is TurnChoice.Study, is TurnChoice.Drink, is TurnChoice.LightUp, TurnChoice.Douse,
     -> false
     is TurnChoice.HelpAttack -> needed(actor, choice.foe)
     is TurnChoice.Stabilise -> needed(actor, choice.ally)

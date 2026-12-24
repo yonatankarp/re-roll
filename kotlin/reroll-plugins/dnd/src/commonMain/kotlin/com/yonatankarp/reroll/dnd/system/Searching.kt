@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
-import com.yonatankarp.reroll.dnd.sight.lightAt
+import com.yonatankarp.reroll.dnd.sight.seenAs
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -48,16 +48,16 @@ internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice
     // No sense, Blindsight and Truesight included, sees a foe behind Total Cover, so it is unseen, as on a square in Darkness.
     // shortcut: a monster finds a hero behind Total Cover by hearing, as an unseen hero, until the owner rules on Search
     // through walls.
-    val seenAs = actor.hiddenFoes(this).map { (foe, stealth) ->
+    val sights = actor.hiddenFoes(this).map { (foe, stealth) ->
         val unseen = coverAgainst(actor, foe) == Cover.Total || blindedTo(actor, foe, rulebook)
-        Triple(foe, stealth, if (unseen) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
+        Triple(foe, stealth, if (unseen) null else seenAs(senses, feetBetween(actor, foe), squareOf(foe), squareOf(actor)))
     }
     val party = actor.side == Actor.Side.Party
-    val sought = if (party) seenAs.filter { it.third != null } else seenAs
+    val sought = if (party) sights.filter { it.third != null } else sights
     // A Search with no foe in sight fails automatically, is told, and uses up a Help as a rolled one would.
     if (sought.isEmpty()) {
         val told: List<Occurrence<DndEvent>> =
-            if (seenAs.isEmpty()) emptyList() else listOf(Occurrence.Own(DndEvent.SearchedBlind(searcher)))
+            if (sights.isEmpty()) emptyList() else listOf(Occurrence.Own(DndEvent.SearchedBlind(searcher)))
         return told + actor.helpSpent()
     }
     // shortcut: for the party one roll hampers Bright-square foes too when any is in Dim Light, and for the monsters

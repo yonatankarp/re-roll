@@ -43,7 +43,7 @@ internal fun DndState.rampaged(
     val after = afterOwn(dealt)
     val mover = after.actors.getValue(attacker)
     val attack = mover.knownActions(rulebook).single { it.id == KnownAction.Id.Printed(rampage.attack) }
-    val half = if (mover.isHeldInPlace) 0 else mover.walkSpeed(rulebook) / 2
+    val half = if (mover.isHeldInPlace) Stride(0, null) else mover.fullStride(rulebook).half()
     val walks = listOf<Walk?>(null) + mover.squaresToMove(after, rulebook, left = half)
     val order = combat.order
     val (walk, foe) = walks.flatMap { walk ->

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.ground.LightSource
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -46,12 +47,147 @@ class BattlemapsTest {
     }
 
     @Test
+    fun `a map's w squares are its shallow water and its W squares its deep water`() {
+        // Given
+        val expected = listOf(squares(1 to 1, 2 to 2) to squares(0 to 2, 1 to 2))
+
+        // When
+        val actual = onTheMap(aMap("walls" to "['#...', '.w..', 'WWw.']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.shallow to ground.deep } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a map in bright light plays as one with no light written`() {
         // Given
         val expected = onTheMap(aMap()).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
 
         // When
         val actual = onTheMap(aMap("light" to "bright")).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dim map is dim on every square but its bright and dark ones, and dark on its dark ones`() {
+        // Given
+        val expected = listOf(squares(0 to 0, 1 to 0, 2 to 0, 0 to 1, 1 to 1, 2 to 1, 1 to 2, 2 to 2, 3 to 2) to squares(3 to 1))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dim", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.dim to ground.dark } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dark map is dark on every square but its bright and dim ones, and dim on its dim ones`() {
+        // Given
+        val expected = listOf(squares(2 to 1) to squares(0 to 0, 1 to 0, 2 to 0, 0 to 1, 1 to 1, 3 to 1, 1 to 2, 2 to 2, 3 to 2))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dark", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters
+            .map { it.battlemap?.terrain?.let { ground -> ground.dim to ground.dark } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map with no light of its own is bright on its b squares as on its open ones`() {
+        // Given
+        val expected = onTheMap(aMap("walls" to "['#...', 't.dx', '....']")).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
+
+        // When
+        val actual = onTheMap(aMap("walls" to "['#.b.', 't.dx', 'b...']")).parts().encounters.map { it.battlemap?.seen(party = 1, monsters = 1) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light the rules do not know is refused`() {
+        // Given
+        val expected = listOf("0.battlemap.light: must be one of \"bright\", \"dim\", \"dark\"")
+
+        // When
+        val actual = onTheMap(aMap("light" to "moonlit")).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `under the sky in daylight a dim map is in sunlight on its bright squares alone`() {
+        // Given
+        val expected = listOf(squares(3 to 0, 0 to 2))
+
+        // When
+        val actual = onTheMap(aMap("light" to "dim", "walls" to "['#.~b', 't.dx', 'b...']")).parts().encounters.map { encounter ->
+            encounter.battlemap?.terrain?.withSunlight(true)?.let { ground ->
+                (0 until 4).flatMap { x -> (0 until 3).map { y -> Square(x, y) } }.filter(ground::inSunlight).toSet()
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map's fixed lights are each its square and the feet of bright and of dim light it sheds`() {
+        // Given
+        val expected = listOf(listOf(LightSource(Square(2, 2), 10, 5), LightSource(Square(0, 2), 0, 0)))
+
+        // When
+        val actual = onTheMap(aMap("lights" to "[{ at: [2, 2], bright: 10, dim: 5 }, { at: [0, 2], bright: 0, dim: 0 }]")).parts()
+            .encounters.map { it.battlemap?.lights }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map with no lights written has none`() {
+        // Given
+        val expected = listOf(emptyList<LightSource>())
+
+        // When
+        val actual = onTheMap(aMap()).parts().encounters.map { it.battlemap?.lights }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map whose lights are written wrongly is not built, so nothing else is found wrong on it`() {
+        // Given
+        val expected = listOf("0.battlemap.lights: expected a list, found text")
+
+        // When
+        val actual = onTheMap(aMap("lights" to "lamp", "monsters" to "[[9, 9]]")).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light off the map's columns or its rows, or one shedding less than no feet, is refused`() {
+        // Given
+        val expected = listOf(
+            "0.battlemap.lights.1.dim: must be at least 0",
+            "0.battlemap.lights.0: not written in any way allowed here",
+            "0.battlemap.lights.1: not written in any way allowed here",
+        )
+
+        // When
+        val actual = listOf(
+            onTheMap(aMap("lights" to "[{ at: [1, 1], bright: 5, dim: 5 }, { at: [1, 1], bright: 5, dim: -5 }]")),
+            onTheMap(aMap("lights" to "[{ at: [4, 0], bright: 5, dim: 5 }, { at: [0, 3], bright: 5, dim: 5 }]")),
+        ).flatMap { it.told() }
 
         // Then
         assertEquals(expected, actual)

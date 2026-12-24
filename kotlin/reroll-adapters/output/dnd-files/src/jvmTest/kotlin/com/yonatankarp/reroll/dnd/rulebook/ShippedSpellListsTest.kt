@@ -30,12 +30,12 @@ class ShippedSpellListsTest {
         // Given
         val expected = listOf(
             story("srd52:spell/astral-projection", 9, acts = false),
-            story("srd52:spell/bane", 1, acts = true),
             story("srd52:spell/banishment", 4, acts = true),
+            story("srd52:spell/charm-monster", 4, acts = true),
         )
 
         // When
-        val actual = warlock.spellList.take(3)
+        val actual = warlock.spellList.filterIsInstance<StorySpell>().take(3)
 
         // Then
         assertEquals(expected, actual)
@@ -45,8 +45,9 @@ class ShippedSpellListsTest {
     fun `the spells of a list the rules cast are those they play`() {
         // Given
         val expected = listOf(
-            "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/circle-of-death", "srd52:spell/eldritch-blast", "srd52:spell/hellish-rebuke", "srd52:spell/hex",
-            "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/hold-person", "srd52:spell/poison-spray",
+            "srd52:spell/bane", "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/circle-of-death", "srd52:spell/darkness",
+            "srd52:spell/eldritch-blast", "srd52:spell/hellish-rebuke", "srd52:spell/hex", "srd52:spell/hideous-laughter", "srd52:spell/hold-monster",
+            "srd52:spell/hold-person", "srd52:spell/poison-spray",
         )
 
         // When

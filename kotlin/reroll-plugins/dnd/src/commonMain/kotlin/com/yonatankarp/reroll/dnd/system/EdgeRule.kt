@@ -85,6 +85,14 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun exact(roll: Roll): Boolean = roll.action.attack.range.normal?.let { roll.feet > it } ?: false
     },
 
+    /**
+     * Underwater, the attack is with a weapon, ranged, or melee by a creature with no Swim Speed with a weapon that does
+     * not pierce.
+     */
+    Underwater(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.hamperedUnderwater(roll.attacker, roll.action, roll.rulebook)
+    },
+
     /** The target is Prone further off than 5 feet. The judge takes a melee attack reaching 5 feet to step beside it. */
     ProneAway(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.beside

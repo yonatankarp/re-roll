@@ -3218,10 +3218,9 @@ U9b-5, below.
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
   with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
-  last answer is left off the sheet, the system's words for what happened as well as the scene's: the board's cues play
-  the rolls, blows and conditions as they happen, and the journal's story holds every line. A difference on purpose,
-  for the owner to weigh: a line no cue plays (a foe fleeing, a spell's words) is read on a phone in a fight only in
-  the journal; the refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
+  last answer was at first left off the sheet, leaving a line no cue plays (a lost attack, a foe fleeing, a spell's
+  words) to the journal alone on a phone; #391 L-a puts the system's words for what happened back on the sheet, under
+  the turn's head (below), the scene's words still left to the journal. The refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
@@ -3792,6 +3791,31 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
   die (the validator's fix: at 800ms it sat on the die).
 - **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
   and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
+
+### #391 cues
+
+Built on `claude/ui-cues-391`, from main at 242d31ca: the two cue items of #391 the owner approved (2026-12-24), L-b
+and R-c.
+
+- **The seam: two new `Cue` cases.** `Cue.Lost(fighter, said)`, an attack lost before it was made, and
+  `Cue.Rose(fighter, said, health)`, a fighter brought back from none of its hit points. In `dnd-view`'s `cue/Cues.kt`,
+  `DndEvent.AttackLost` (off the no-cue list) gives `Lost` on the attacker in the line the journal tells, and
+  `DndEvent.Revived` gives `Rose` in place of the heal it played as, with the share of hit points it revives to. A lost
+  attack of a foe the party sees neither before nor after plays nothing, as with every other cue of an unseen fighter.
+- **L-b, the lost attack's caption** (`ui.board.Cues`): "<Name>'s attack is lost" across the board on the dark slip
+  the attack's caption uses, where that caption stands (`captionAt`), for a roll's time (900ms). The screen reader reads
+  the journal's line, which says why. No sound.
+- **R-c, the rising**: a glow in the heal's green swelling and fading round the one risen, the cast glow's size, with
+  "<Name> rises" across the board as the caption, for a heal's time (650ms); no "+N", so it reads apart from a heal. Its
+  token takes the health the cue tells as it plays (`standing`). With less motion (`LocalStill`) there is no glow, only
+  the caption. The screen reader reads the system's line once. It sounds as the heal it is (`Made.Heal`), with no sting.
+- **Tests**: `dnd-view` `CuesTest` (a goblin's attack lost is `Lost`; Hollis revived, from 0 and from dead, is `Rose`, not
+  `Healed`); `ui-compose` `RoseAndLostCuesTest` (the caption, the glow and the caption, one read-out each, and no glow
+  with less motion), `StandingTest`, `CueStingTest`, `MadeSoundsTest`.
+- **Live check: none.** No recorded run (the u8 recordings in `testing/dnd-views`) has a lost attack or a Revivify, so the
+  headless recorder only learned to write the two kinds (`RecordedFight`) and `RecordedView` to read them.
+- **Pictures** (`BoardMomentsPicturesTest`, recorded by CI): `cue-attack-lost-desktop` and `-phone`, the chief's attack
+  lost halfway; `cue-rises-desktop`, Tobin rising, and `cue-rises-phone`, Oren rising (Tobin stands at the phone board's lower edge, under the caption), each 200ms in, the glow still bright.
 
 ### U10. D&D in the window
 
@@ -5784,6 +5808,33 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
   2. A picture on a background's tile: none (built, recommended: no mock draws one), or one each, from the same set.
   3. The pictures' size: 24dp on every width (built, recommended: the drawings' own grid), or larger on a phone, as
      `a-class-phone` draws them, at the cost of the label's room in a two-column row.
+
+### #391 L-a in detail: a lost attack re-targeted on the board, and the fight's lines on a phone's sheet
+
+From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved design; no new screen.
+
+- **Re-targeting on the board** (dnd-view `board/Spots.kt`, `Aims.kt`, `Fights.kt`). Asked where a lost attack goes
+  (`ChooseRetarget`), each foe it may go to answers on the square it stands on: a spot with its option, said as the list
+  words it, costing nothing, and landing on that square alone (`area`), as an area aimed does. So the board washes the
+  candidates' squares, a click (or Enter under the cursor) on one sends the attack there at once, a first tap by touch
+  shows it with Confirm on the sheet and a second takes it, and the hero's token is not dragged onto one. The option
+  list is unchanged, for the keyboard. Each candidate's token already held its option (`Aims.of`, from #357 slice B);
+  `Aims.targets` now names the candidates too, so a foe the attack cannot go to says "<name> is out of the attack's
+  reach." rather than "You have no attack left this turn", with no word of moving closer, since nobody moves before it
+  goes. `targetOf` reads a turn's choices only, so it is not where a re-target is aimed. `ChooseLeap`, which the
+  brief named as the model, is still answered in the list alone.
+- **The fight's lines on a phone's sheet** (ui-compose `table/Play.kt`'s `Leaf`). On a phone or a tablet in a fight the
+  sheet heads with the pick bar and whose turn it is, then the system's words for what happened since the last answer
+  (a lost attack's line among them), then the refusal and the actions. The scene's own words, which the page repeats on
+  every answer of the fight and which the board's room cannot spare, stay in the journal's story, as before. The lines
+  keep at least two event lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's
+  `StoryAndChoices` as the desktop's panel is. With a line told, the lowered sheet shows the first action whole and the
+  second only in part above End turn (it scrolls, and the handle pulls the sheet up); with none, the first two show
+  whole as before.
+- Tests: dnd-view `RetargetAimsTest` (7); ui-compose `RetargetOnTheBoardTest` (5), `PlayFightHolderTest` (one more),
+  `FightSheetTest` (three more, and the scene's words still left to the journal with a line told); pictures in
+  `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
+  `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
 
 ## 7. Ownership and parallel work
 

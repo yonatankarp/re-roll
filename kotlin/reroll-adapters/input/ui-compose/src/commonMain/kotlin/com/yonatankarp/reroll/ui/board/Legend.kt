@@ -58,6 +58,7 @@ private val Combat.Board.Ground.Kind.said: String?
         Combat.Board.Ground.Kind.HalfCover -> "Half cover"
         Combat.Board.Ground.Kind.ThreeQuartersCover -> "Three-quarters cover"
         Combat.Board.Ground.Kind.Water -> "Water"
+        Combat.Board.Ground.Kind.DeepWater -> "Deep water"
         Combat.Board.Ground.Kind.Dim -> "Dim light"
         Combat.Board.Ground.Kind.Dark -> "Darkness"
         Combat.Board.Ground.Kind.Lit -> null

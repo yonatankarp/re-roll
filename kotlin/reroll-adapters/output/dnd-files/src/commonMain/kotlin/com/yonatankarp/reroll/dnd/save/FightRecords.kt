@@ -36,7 +36,10 @@ internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
 // shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
 // large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
 // past about 1,500 monsters. Raise it when a map or an encounter is larger.
-private const val MOST_SQUARES = 60 * 60
+/** The squares along a side of the largest battlemap. */
+internal const val LARGEST_MAP_SIDE = 60
+
+private const val MOST_SQUARES = LARGEST_MAP_SIDE * LARGEST_MAP_SIDE
 
 internal val Placement.stored: Stored.Record
     get() = fieldsOf(
@@ -62,6 +65,9 @@ internal val Terrain.stored: Stored.Record
         "dark" to squares(dark),
         // Written only under the sky in daylight, so a save of ground fought on otherwise reads as it always did.
         "sunlight" to true.stored.takeIf { sunlit },
+        // Written only where the map has water, so a save of dry ground reads as it always did.
+        "shallow" to squares(shallow).takeIf { shallow.isNotEmpty() },
+        "deep" to squares(deep).takeIf { deep.isNotEmpty() },
     )
 
 internal fun Fields.terrain(): Terrain = Terrain(
@@ -73,6 +79,8 @@ internal fun Fields.terrain(): Terrain = Terrain(
     squares("dim").toSet(),
     squares("dark").toSet(),
     truthOrNull("sunlight") ?: false,
+    listOrNull("shallow", Item.record { it.square() }).orEmpty().toSet(),
+    listOrNull("deep", Item.record { it.square() }).orEmpty().toSet(),
 )
 
 /** An object on a fight's map as it began the fight: what it is, with no Hit Points lost. */
@@ -186,6 +194,8 @@ internal val FightPlan.stored: Stored.Record?
                 fieldsOf(
                     "arrives" to it.arrives.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
                     "at" to it.at?.stored,
+                    // Written only for one arriving at a count, so a save of other arrivals reads as it always did.
+                    "behind" to texts(it.behind.map { actor -> actor.value }).takeIf { _ -> it.behind.isNotEmpty() },
                 )
             },
             "breaks" to objects(breaks.entries) { (actor, breaks) ->
@@ -198,7 +208,10 @@ internal val FightPlan.stored: Stored.Record?
 /** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
 internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
     list("arrivals", Item.record {
-        FightPlan.Arrival(it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
+        FightPlan.Arrival(
+            it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster),
+            it.recordOrNull("at") { at -> at.square() }, it.listOrNull("behind", Item.value(::storedActorId)).orEmpty().toSet(),
+        )
     }),
     list("breaks", Item.record {
         it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
@@ -206,15 +219,18 @@ internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPla
     list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
 )
 
-// An arrival in a round writes the round; one once a creature is Bloodied, that creature's monster.
+// An arrival in a round writes the round, at a count in one the round and the count too; one once a creature is
+// Bloodied, that creature's monster.
 private val Arrives.stored: Stored.Record
     get() = when (this) {
         is Arrives.Round -> tagged("round", "round" to round.stored)
+        is Arrives.Count -> tagged("count", "round" to round.stored, "count" to count.stored)
         is Arrives.Bloodied -> tagged("bloodied", "monster" to monster.toString().stored)
     }
 
 private val ARRIVES: Map<String, (Fields) -> Arrives> = mapOf(
     "round" to { fields -> Arrives.Round(fields.whole("round")) },
+    "count" to { fields -> Arrives.Count(fields.whole("round"), fields.whole("count")) },
     "bloodied" to { fields -> Arrives.Bloodied(fields.value("monster", ContentId::parse)) },
 )
 

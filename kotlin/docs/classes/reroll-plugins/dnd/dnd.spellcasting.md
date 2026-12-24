@@ -39,6 +39,7 @@ classDiagram
         +range: Int
         +resolves: Spell.Resolution
         +seen: Boolean
+        +takesAHand: Boolean
         +trigger: Spell.Trigger?
         +upcasts: Boolean
     }
@@ -140,6 +141,12 @@ classDiagram
         +side: Spell.Side
         +targets: Spell.Targets.Creatures
         +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
+    }
+    class `Spell.Resolution.Automatic.Glows` {
+        <<data>>
+        +follows: Boolean
+        +glow: Glow
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
@@ -248,6 +255,9 @@ classDiagram
         +feet: Int
         +largest: Size?
     }
+    class `Spell.Resolution.Save.OnFail.Modifies` {
+        +bonuses: List#lt;RollBonus#gt;
+    }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
         +chosen: Boolean
@@ -328,6 +338,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Glows`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
@@ -345,6 +356,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

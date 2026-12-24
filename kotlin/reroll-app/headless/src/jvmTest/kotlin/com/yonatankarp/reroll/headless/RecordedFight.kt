@@ -85,6 +85,8 @@ private fun Cue.fields(): Map<String, Any?> = when (this) {
     )
     is Cue.Gained -> mapOf("fighter" to fighter.value, "condition" to condition, "said" to said)
     is Cue.Healed -> mapOf("fighter" to fighter.value, "amount" to amount, "said" to said, "health" to health?.let(::share))
+    is Cue.Rose -> mapOf("fighter" to fighter.value, "said" to said, "health" to health?.let(::share))
+    is Cue.Lost -> mapOf("fighter" to fighter.value, "said" to said)
     is Cue.Down -> mapOf("fighter" to fighter.value, "said" to said)
     is Cue.Began -> mapOf("surprised" to surprised?.name)
     is Cue.Ended -> mapOf("outcome" to outcome.name)

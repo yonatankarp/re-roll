@@ -40,7 +40,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
         is Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd -> {
             val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(level) { "${action.id} is cast with a slot" })))
             val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
-            hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
+            hurtWorth(target, LINGERING * state.damageResponseOf(target, rulebook).takenOnAverage(average, later.type))
         }
         Spell.Resolution.Attack.OnHit.NoHealing, Spell.Resolution.Attack.OnHit.NoOpportunityAttacks -> 0.0
         is Spell.Resolution.Attack.OnHit.Afflicts -> if (target.has(onHit.condition) || target.immuneTo(onHit.condition, rulebook)) {
@@ -106,8 +106,8 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
 /**
  * What [target] failing or making its save against [actor]'s [spell], which [resolves] so, cast [levels] above its own
  * level, is worth: the damage it likely takes and what a failure leaves besides ([saveRiderWorth]), or the chance it
- * fails times what being afflicted takes from it (nothing where the affliction spares it, [sparedBy]), or the command
- * it would follow first.
+ * fails times what being afflicted takes from it (nothing where the affliction spares it, [sparedBy]), the command
+ * it would follow first, or the dice taken off its rolls ([modifiedWorth]).
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
     val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
@@ -118,7 +118,19 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
         ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
         is Spell.Resolution.Save.OnFail.Afflicts -> if (target.sparedBy(failed, rulebook)) 0.0 else (1 - saved) * afflictedWorth(target, failed, saved)
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
+        is Spell.Resolution.Save.OnFail.Modifies -> (1 - saved) * modifiedWorth(target, spell.id, failed)
     }
+}
+
+/**
+ * What [modifies], from [spell], takes from [foe] that fails its save: for each kind of roll it modifies, as much as a
+ * bonus gives a friend ([BLESSED]) of the foe's round. Nothing where anyone's same spell already holds it, as its dice
+ * count once however many cast it.
+ */
+private fun Judge.modifiedWorth(foe: Actor, spell: Spell.Id, modifies: Spell.Resolution.Save.OnFail.Modifies): Double {
+    val sources = setOf(ActiveEffect.Source.ofSpell(spell), ActiveEffect.Source.ofSpell(spell, free = true))
+    if (foe.effects.any { it.source in sources }) return 0.0
+    return BLESSED * threat(foe) * modifies.bonuses.size
 }
 
 /**
@@ -194,6 +206,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
                 if (creature.side == actor.side) friendHurtWorth(creature, likely) else hurtWorth(creature, likely)
             }
             is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
+            is Spell.Resolution.Save.OnFail.Modifies -> error("$spell modifies the rolls of foes chosen")
         }
     }
 }
@@ -314,7 +327,7 @@ private fun Judge.worthOn(
                 0.0
             } else {
                 val hindered = if (gift.hinders.isEmpty()) 0.0 else HINDERED * threat(target)
-                hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
+                hurtWorth(target, state.damageResponseOf(target, rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
             }
             is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
             // A death undone is undone for good, and the chance closes with the fight the death is kept for: worth the
@@ -324,6 +337,8 @@ private fun Judge.worthOn(
             } else {
                 maxOf(threat(target), meanFoeThreat) * (1 + MOST_ROUNDS / horizon)
             }
+            // shortcut: a light or a darkness is worth nothing to the tactics, which never weigh sight; upgrade when they do.
+            is Spell.Resolution.Automatic.Glows -> 0.0
         }
     }
 }
@@ -331,7 +346,7 @@ private fun Judge.worthOn(
 /** A dart of [darts]' damage on average as [target] takes it. */
 private fun Judge.dartDamage(actor: Actor, target: Actor, darts: Spell.Resolution.Automatic.Darts): Double {
     val damage = darts.damage
-    return target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
+    return state.damageResponseOf(target, rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
 }
 
 /** How much [condition] hampers a creature, as a share of its round. */

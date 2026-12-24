@@ -52,7 +52,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
  * cube from the caster, a save whose failure afflicts in a cube of rough ground
  * round a point ([roughCubeOf]), darts at a foe,
- * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
+ * or a gift to creatures of a side or the caster, as a light or a darkness it sheds. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
@@ -67,6 +67,7 @@ internal fun Keys.spellOf(
     steps: Steps,
     moved: Cast? = null,
     material: Spell.Material? = null,
+    takesAHand: Boolean = false,
 ): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
@@ -98,7 +99,7 @@ internal fun Keys.spellOf(
     }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
-    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger) else null
+    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
@@ -156,6 +157,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 else -> misaimed(false)
             }
         }
+        // Rolls modified play on foes the caster chooses, as many as it names, kept together where it says so.
+        is SpellResolved.SaveModifier -> when (val aim = cast.aim) {
+            is Aim.Creatures -> if (aim.side == Spell.Side.Foes && !darted) {
+                Save(resolved.ability, resolved.modifies, moreTargets = steps.upcastTargets(level), targets = aim.count, together = aim.kept)
+            } else {
+                misaimed(darted)
+            }
+            Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> misaimed(darted)
+        }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
@@ -176,6 +186,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         }
         // A flat number of Hit Points plays only as a return to life, and the dead are reached only for one.
         is Gift.Revives -> revivalOf(gift, cast.aim, reaches, darts)
+        is Gift.Glows -> glowsOf(gift.glows, cast.aim, darts)
         is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
             tellAt("activation.targeting.dead", "dead")
         } else if (reaches != null && darts == null) {
@@ -209,9 +220,23 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
         is Gift.Favors -> gift.favor
-        is Gift.Darts, is Gift.Revives -> return null
+        is Gift.Darts, is Gift.Revives, is Gift.Glows -> return null
     }
     return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
+}
+
+/**
+ * A light or a darkness its caster sheds: one aimed at itself, or one spread through an area round a point that does not
+ * follow it, from its caster's square. Any other aim is told. shortcut: an area's point is its caster's square, one of
+ * the points it may choose, as no point is aimed at; upgrade when a light's point is aimed.
+ */
+private fun Keys.glowsOf(glows: Automatic.Glows, aim: Aim, darts: Int?): Automatic? {
+    val fits = when (aim) {
+        Aim.Itself -> true
+        is Aim.Area -> !glows.follows
+        is Aim.Creatures, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
+    }
+    return if (fits && darts == null) Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), glows) else misaimed(darts != null)
 }
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
@@ -233,11 +258,12 @@ private fun chosenTargets(chosen: Pair<Int, Save.Together?>?, level: Spell.Level
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 
-// Whether what a spell leaves on the creatures it strikes lasts: a condition from a failed save, bonuses, or a ward held.
+// Whether what a spell leaves on the creatures it strikes lasts: a condition or dice off rolls from a failed save,
+// bonuses, or a ward held.
 private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (resolves.onFail) {
-        is Save.OnFail.Afflicts -> true
+        is Save.OnFail.Afflicts, is Save.OnFail.Modifies -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers
