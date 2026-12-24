@@ -31,7 +31,9 @@ import kotlin.jvm.JvmInline
  * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), the light that
  * hampers its rolls ([lightSensitivity]), if any, and the [rampage] its Bonus Action makes after it damages a creature
  * already Bloodied, where it prints one. Its [size], null where it prints none, limits what pushes, shoves and grapples
- * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
+ * it; its other [speeds], in feet, are kept to be read, a Swim Speed playing in deep water. Underwater, it breathes when
+ * it [breathesWater], else holds its breath for its printed [holdBreath] minutes, if it prints any, and it is not
+ * fielded at all when it is [waterSusceptible], as a fire elemental is. Each printed action keeps its place, one
  * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
  * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success. With [magicResistance] it has Advantage on saves against
@@ -58,6 +60,9 @@ class Monster(
     val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
     val size: Size? = null,
+    val breathesWater: Boolean = false,
+    val holdBreath: Int? = null,
+    val waterSusceptible: Boolean = false,
     val legendaryResistance: LegendaryResistance? = null,
     val magicResistance: Boolean = false,
 ) {
@@ -84,6 +89,7 @@ class Monster(
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
+        require(holdBreath == null || holdBreath >= 1) { "A creature holds its breath a minute or more, not $holdBreath" }
         require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
             "A Rampage makes an attack the stat block plays every turn"
         }

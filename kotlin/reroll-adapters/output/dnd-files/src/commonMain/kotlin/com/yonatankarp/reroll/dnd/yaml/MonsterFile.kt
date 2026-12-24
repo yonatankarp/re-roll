@@ -25,7 +25,8 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
  * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, its sensitivity to light,
  * Multiattack, actions, the
- * Rampage it prints ([rampageOf]) and printed text. A shape-changer plays the actions of the first shape it prints,
+ * Rampage it prints ([rampageOf]) and printed text, what it breathes (`breathes`: air, water or both, air alone unless
+ * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
  * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds are kept to be read, and play nothing yet. Its Legendary Resistance plays; its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
@@ -56,12 +57,16 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val legendaryResistance = optional("legendaryResistance", LEGENDARY_RESISTANCE)
     notPlayed("legendary", "lairActions")
     val text = optional("text", Values.text)
+    val breathes = optional("breathes", BREATHES)
+    val holdBreath = optional("holdBreath", HOLD_BREATH)
+    val waterSusceptible = optional("waterSusceptible", Values.trueOrFalse) ?: false
     if (actions.isNotEmpty() && actions.none { it is Monster.Action }) tellWhole("monster")
     val defences = Defences().apply { traits.forEach { take(it) } }
     if (defences.advantageDamage.size > 1) tellAt("passives", "extraDamage")
     if (
         id != null && name != null && armorClass != null && hp != null && speed != null && abilities != null &&
-        proficiency != null && initiative != null && (creatureType != null || !has("creatureType"))
+        proficiency != null && initiative != null && (creatureType != null || !has("creatureType")) &&
+        (breathes != null || !has("breathes")) && (holdBreath != null || !has("holdBreath"))
     ) {
         val monster = Monster(
             armorClass, hp, abilities, proficiency, multiattack, actions, text,
@@ -78,6 +83,9 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             immuneToExhaustion = defences.immuneToExhaustion,
             speeds = speeds,
             size = size,
+            breathesWater = breathes?.any { it } == true,
+            holdBreath = holdBreath,
+            waterSusceptible = waterSusceptible,
             legendaryResistance = legendaryResistance,
             magicResistance = defences.magicResistance,
         )
@@ -102,8 +110,15 @@ private val LEGENDARY_RESISTANCE: Reads<Monster.LegendaryResistance> = Keys.map 
     perDay?.let { Monster.LegendaryResistance(it) }
 }
 
-// A walking speed is the stat block's own; its other speeds are kept to be read. shortcut: a creature moves only by
-// walking, so a flier, swimmer, climber or burrower moves as a walker; upgrade with #238 D40.
+// What a stat block breathes, air, water or both, written as a list: each breath read as whether it is water's.
+private val BREATHES: Reads<List<Boolean>> =
+    Values.list(Values.oneOf(mapOf("air" to false, "water" to true)), atLeastOne = true)
+
+// The minutes a stat block holds its breath, as a crocodile's hour.
+private val HOLD_BREATH: Reads<Int> = Keys.map { required("minutes", Values.whole(least = 1)) }
+
+// A walking speed is the stat block's own; its other speeds are kept to be read, and a Swim Speed plays in deep water.
+// shortcut: a flier, climber or burrower moves as a walker; upgrade with #238 D40.
 private val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
     required("walk", Values.whole())
     Monster.Movement.entries.mapNotNull { movement ->

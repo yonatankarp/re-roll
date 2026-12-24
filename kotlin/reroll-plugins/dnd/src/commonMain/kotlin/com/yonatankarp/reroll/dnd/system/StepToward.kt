@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
  * the walls and through difficult terrain (the ground a spell roughened too), less the reach; a foe in reach but behind Total Cover counts the whole walk,
  * so the creature goes round the wall until it has a line. Of the squares that get it closest, it takes the one off
- * difficult terrain and nearest, in the order the squares are found; one that fights from farther than 10 feet first
+ * difficult terrain (shallow water among it) and nearest, in the order the squares are found; one that fights from farther than 10 feet first
  * wants the most cover from its foes.
  */
 internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Toward? = null): Square? {
@@ -27,13 +27,14 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
     val reach = toward?.reach ?: actor.knownActions(rulebook).filter { actor.hasUseOf(it.id, rulebook) }
-        .maxOfOrNull { it.attack.range.feet } ?: return null
+        .maxOfOrNull { reachOf(actor, it, rulebook) } ?: return null
     val meant = toward?.let { listOf(it.foe) } ?: knownFoes(actor.side, rulebook)
     val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     // With no foe in sight, a party member goes looking for one.
     if (foes.isEmpty()) return if (toward == null) searchStep(actor, rulebook) else null
     val terrain = ground
-    val walks = foes.associate { (foe, at) -> foe.id to lazy { terrain.walksFrom(at) } }
+    val swims = actor.swimSpeed(rulebook) != null
+    val walks = foes.associate { (foe, at) -> foe.id to lazy { terrain.walksFrom(at, swims) } }
     fun walk(from: Square, foe: Actor, at: Square): Int =
         if (terrain.walls.squares.isEmpty()) from.feetTo(at) else walks.getValue(foe.id).value[from] ?: UNREACHABLE
     fun gap(from: Square): Int = foes.minOf { (foe, at) ->

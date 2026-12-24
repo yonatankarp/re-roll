@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import kotlin.test.Test
@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 // A companion learns among the spells that act, those the rules cast and those they don't alike, over those that only
 // tell: offered Light, Mage Hand and Ray of Frost, the second face of its draw is Ray of Frost.
 class CompanionSpellPolicyTest {
-    private val offered = listOf(LIGHT, MAGE_HAND, RAY_OF_FROST).map(Pick::LearnedSpell)
+    private val offered = listOf(THAUMATURGY, MAGE_HAND, RAY_OF_FROST).map(Pick::LearnedSpell)
 
     private fun pickFor(choice: CharacterClass.Choice): Pick = THE_RULEBOOK_WITH_COMPANIONS.policyPick(
         PickAhead(Level.of(1), choice, 0, offered, buildOf().built()),

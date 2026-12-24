@@ -269,6 +269,7 @@
   category: adventuring
   costCp: 1
   weightLb: 0.5
+  sheds: { bright: 5, dim: 5, hours: 1 }
   text: For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.
 - id: srd52:item/carpenter-s-tools
   name: Carpenter’s Tools
@@ -800,6 +801,7 @@
   category: adventuring
   costCp: 50
   weightLb: 1
+  sheds: { bright: 15, dim: 30, hours: 6 }
   text: A Lamp burns Oil as fuel to cast Bright Light in a 15foot radius and Dim Light for an additional 30 feet.
 - id: srd52:item/lance
   name: Lance
@@ -821,6 +823,7 @@
   category: adventuring
   costCp: 1000
   weightLb: 2
+  sheds: { bright: 60, dim: 60, cone: true, hours: 6 }
   text: A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.
 - id: srd52:item/lantern-hooded
   name: Lantern, Hooded
@@ -828,6 +831,7 @@
   category: adventuring
   costCp: 500
   weightLb: 2
+  sheds: { bright: 30, dim: 30, hours: 6 }
   text: A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.
 - id: srd52:item/leatherworker-s-tools
   name: Leatherworker’s Tools
@@ -1428,6 +1432,7 @@
   category: adventuring
   costCp: 1
   weightLb: 1
+  sheds: { bright: 20, dim: 20, hours: 1 }
   text: A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.
 - id: srd52:item/trident
   name: Trident

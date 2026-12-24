@@ -86,6 +86,9 @@ object Battle {
     /** Water's wash. */
     val water: Color = ally.copy(alpha = 0.3f)
 
+    /** Deep water's wash, darker than the shallows'. */
+    val deepWater: Color = ally.copy(alpha = 0.55f)
+
     /** The shade of dim light. */
     val dim: Color = Color.Black.copy(alpha = 0.22f)
 
