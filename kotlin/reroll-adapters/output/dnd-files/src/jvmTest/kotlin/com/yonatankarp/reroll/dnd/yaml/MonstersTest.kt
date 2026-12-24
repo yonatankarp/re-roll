@@ -48,9 +48,10 @@ class MonstersTest {
     @Test
     fun `every stat block the srd ships plays, all its actions, some of them or none`() {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
-        // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it, and
-        // keeps the save actions it prints left out; a shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 172, "some" to 160)
+        // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
+        // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
+        // shape-changer plays the actions of the shape it starts in
+        val expected = mapOf("all" to 174, "some" to 158)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -140,6 +141,34 @@ class MonstersTest {
 
         // Then
         assertEquals(expected.toSortedMap(), actual.toSortedMap())
+    }
+
+    @Test
+    fun `each save action the srd ships that deals damage alone at one foe plays at its printed DC, reach and success`() {
+        // Given
+        val expected = mapOf(
+            "adult-copper-dragon#2" to "Wisdom DC 17, 120 feet, half", "adult-green-dragon#2" to "Wisdom DC 17, 120 feet, half",
+            "ancient-copper-dragon#2" to "Wisdom DC 21, 120 feet, half", "ancient-green-dragon#2" to "Wisdom DC 21, 120 feet, half",
+            "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
+            "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day", "satyr#1" to "Wisdom DC 12, 90 feet, none",
+            "solar#2" to "Dexterity DC 21, 600 feet, none",
+        )
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .flatMap { entry ->
+                entry.monster.saveActions.map { (place, action) ->
+                    val save = action.save
+                    val uses = (action.uses as? Monster.Action.Uses.PerDay)?.let { ", ${it.most} a day" }.orEmpty()
+                    "${entry.id.toString().substringAfter("/")}#$place" to
+                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses"
+                }
+            }
+            .sortedBy { it.first }
+            .toMap()
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
 

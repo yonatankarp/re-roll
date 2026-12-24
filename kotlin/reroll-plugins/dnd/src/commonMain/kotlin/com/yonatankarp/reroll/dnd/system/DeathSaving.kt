@@ -6,17 +6,18 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * This dying creature's Death Saving Throw: a d20, what the magic items it has at hand add to every save ([rulebook]),
- * 2 less for each level of Exhaustion, and what effects on it add to its saves, rolled after the d20. A third failure that does not
- * revive it defeats it.
+ * 2 less for each level of Exhaustion, the best aura of saves it stands in, in [state] ([auraBonus]), and what effects on
+ * it add to its saves, rolled after the d20. A third failure that does not revive it defeats it.
  */
-internal fun Actor.deathSaving(dice: Dice, rulebook: Rulebook): List<Occurrence<DndEvent>> {
-    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - d20Penalty
+internal fun Actor.deathSaving(state: DndState, dice: Dice, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val bonus = itemBonus(Item.Bonus.To.SavingThrows, rulebook) - d20Penalty + state.auraBonus(this, rulebook)
     val (natural, total) = rollD20Test(Edge.None, bonus, RollBonus.Roll.SavingThrows, dice)
     val failures = when (val outcome = DeathSave.of(natural, total)) {
         DeathSave.Revived, DeathSave.Success -> 0
