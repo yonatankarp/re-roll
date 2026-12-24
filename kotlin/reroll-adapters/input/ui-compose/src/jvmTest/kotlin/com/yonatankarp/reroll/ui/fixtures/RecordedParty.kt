@@ -43,3 +43,26 @@ fun aWalkChangingGear(seed: String = "1"): Walk {
     val road = THE_ROAD_STOPS.getValue("road")
     return Walk(THE_ROAD_STOPS + ("road" to road.copy(ways = road.ways + (STOW_THE_SHORTBOW to "fight"))), Seed(seed), "road", THE_PARTY_CHANGING_GEAR)
 }
+
+/**
+ * The party at the goblins' camp with Corin able to cast Mage Armor between choices: its row on his sheet's Spells
+ * answers Cast, offered now.
+ */
+val THE_PARTY_CASTING_AT_CAMP: List<Sheet>
+    get() = THE_PARTY_AT_CAMP.mapIndexed { place, sheet ->
+        if (place > 0) {
+            sheet
+        } else {
+            val cast = Sheet.Answer(
+                Option.Id("cast:player:srd52:spell/mage-armor"), "Cast", "Cast between choices, outside a fight, on someone it helps",
+                offered = true,
+            )
+            val sections = sheet.sections.map { section ->
+                Sheet.Section(
+                    section.title, section.layout, section.mark,
+                    section.rows.map { if (it.label == "Mage Armor (1)") it.copy(answer = cast) else it },
+                )
+            }
+            Sheet(sheet.actor, sheet.title, sheet.subtitle, sheet.summary, sheet.tags, sections, sheet.nextFight)
+        }
+    }

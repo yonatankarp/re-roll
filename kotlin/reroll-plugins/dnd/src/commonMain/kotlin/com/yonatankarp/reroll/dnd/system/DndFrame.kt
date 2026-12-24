@@ -164,6 +164,9 @@ sealed interface DndFrame : SystemFrame {
     /** The one asked to swap Initiative keeps its place in the order. */
     data object KeepPlace : DndFrame
 
+    /** Between fights, [caster] casts its [spell] on [target], as a ritual where [ritual] says. */
+    data class CastBetween(val caster: ActorId, val spell: Spell.Id, val ritual: Boolean, val target: ActorId) : DndFrame
+
     /** [reactor] takes [reaction] with its Reaction to what [trigger] tells of. */
     data class React(val reactor: ActorId, val reaction: Reaction, val trigger: Trigger) : DndFrame
 
