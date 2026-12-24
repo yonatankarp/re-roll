@@ -12505,6 +12505,8 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
 - **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
   Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
   The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+  Removed with #372: the UI's short-rest card (claude/ui-rest-gains) reads the gains itself, so `gained()` had no
+  reader in main code; `RestGains.kt` and `RestGainsTest` went with it.
 - **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
   `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
   `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
@@ -12933,9 +12935,12 @@ at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
   resting, the Hit Die step without its guard, `ShortRestChoice` without its check, a member at 0 now fighting its
   diseases.
 - **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
-- **Checks** on the merge with main e9a7d76b: full check (`check --rerun-tasks --continue`, 1702 fresh result files):
-  exit 0, 12080 tests, 0 failed, 8 skipped. checkPack over a `cp -c -R` copy of the books at 15c49dea (= origin/main):
-  0 issues. `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
+- **Checks** with the validator's fixes, on the merge with main 3e7150c0: full check (`check --rerun-tasks
+  --continue`, 1761 fresh result files): exit 0, 12587 tests, 0 failed, 7 skipped; `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass, no seed moves. On the merge with main f8fd3f07, before main took only the UI's
+  short-rest card: the same full check, 1762 fresh files, 12586 tests, 0 failed; checkPack over a `cp -c -R` copy of
+  the books at cae28468 (= origin/main): 0 issues; `npm run test:books`: 580 passed, 0 failed.
+  `:reroll-tools:architecture:generate`: no change.
 
 ## Tools
 
