@@ -12648,6 +12648,59 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #380 Stronger than printed: Fire Storm, cantrip riders by class, `seen` on feature targeting
+
+The #380 triage found three entries that played stronger than printed. Rules text: `sources/srd52/text/07-spells.txt`
+(Fire Storm, Teleportation Circle, Barkskin) and `03-classes.txt` (Agonizing Blast, Eldritch Spear, Divine Spark).
+
+- **Fire Storm (data).** Print allows up to ten joined 10-ft cubes, at most 40 squares; srd52 wrote one 40-ft cube, 64
+  squares. It is now one 30-ft cube, 36 squares, which nine of the printed cubes can always cover, so it never catches
+  a creature print couldn't. `shortcut:` note on the entry; upgrade when areas of joined cubes play. The triage read it
+  as played; on main it is told (`SpellMaking` plays a cube at a point only as rough ground, so damage on a save in one
+  is told by its targeting), so the fix guards the day it plays and no fight test can show it yet. Told-only fidelity
+  fixes beside it: Teleportation Circle lasts `until: yourNextTurnEnd`; Barkskin is `automation: partial` with a
+  `shortcut:` note (its AC is a floor of 17, which an `acFormula` can't write). Armor of Shadows keeps no `unarmored`, so
+  it stays told.
+- **Cantrip riders by class (K1).** A `cantripRider`'s `list` is read as the class whose cantrip it rides
+  (`Passive.CantripRider.list`); `Character.riders` rides exactly one cantrip, the best attack cantrip of those answered
+  at that class's levels (`CharacterBuild.spellsAnsweredAt`). A species' cantrip (the infernal legacy's Fire Bolt,
+  a prepared spell), a feat's or another class's is never ridden, and two Warlock attack cantrips still get one rider. A
+  rider with no `list` is told whole, as it would ride any source's cantrip. srd52 Agonizing Blast and Eldritch Spear
+  gain `list: srd52:class/warlock`; Repelling Blast stays told (`onHit`). An invocation's `cantrip` prerequisite now
+  counts only cantrips answered at the class's levels (`LevelChoices.offered`), so a Fire Bolt learned as a Sorcerer
+  meets no Warlock prerequisite. Side effect: the Cleric's and Druid's Potent Spellcasting riders, which already wrote
+  `list`, now play on one attack cantrip of their class (print: every cantrip of the class, so weaker); Improved Elemental
+  Fury's flat `range` and Improved Blessed Strikes' `selfEffects` stay told.
+- **`seen` on feature targeting (K2).** `ReachFile` reads `seen` beside `notSelf` and `bloodied`, and
+  `Reach.Ally`, `Reach.Foe` and `Reach.BloodiedAllies` carry it. `featureUses` and `bloodiedReached` keep only creatures
+  the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
+  companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
+  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`. The
+  `self` reach reads `seen` too and tells it (`shortcut:` note), so a stat block's action on itself that a spell's
+  targeting carried in is told, not refused whole (the reader half of #387). The user itself is always among the
+  creatures it may choose (`SeenBloodiedAlliesTest`).
+- **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
+  `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
+  issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
+  riders; the riders still told for `onHit`, `range` or `selfEffects` are told by those keys). **Owed (books
+  session):** feature copies printed "a creature you can see" (Channel Divinity, Vow of Enmity and others) can carry
+  `seen: true` again; Bardic Inspiration needs none.
+- **Merge conditions (#380):**
+  - the slice that plays `dieSize` lands #378's total floor first (Wholeness of Body's `min`), or drops the `min` with a
+    `shortcut:` note;
+  - when `inspired` plays, its target must see or hear the Bard, or the activation stays told against a Deafened target
+    that can't see the Bard;
+  - when Heroes' Feast plays, it rolls one 2d10 for each creature, and that roll drives both the Hit Point maximum's rise
+    and the heal;
+  - when Prayer of Healing plays, each creature it heals is locked out of it until that creature finishes a Long Rest;
+  - a slice that plays Persistent Rage's 10 minutes without extension still ends it on Unconscious and on donning Heavy
+    armour;
+  - when `sculptor` plays, it spares only other creatures the caster sees, never the caster;
+  - when `swapPlaces` plays, it spends the mover's printed 5 ft of movement, or stays told;
+  - when a feature or emanation area plays, a `side: enemy` area with no `choice` catches every creature in it.
+- **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
+  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
+
 ## #278 S1b: a stat block's spell attack throws its projectiles
 
 The design is S1b of the #278 design comment
