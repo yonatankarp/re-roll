@@ -71,12 +71,19 @@ val A_LAMP = srdItem("lamp")
 /** What [A_LAMP] sheds while it burns. */
 val LAMPLIGHT = Glow.Shining(15, 30)
 
-/** A rope, a Cloak of Protection, a torch and a lamp, carried in a save of every kind beside the SRD's gear. */
+/** A candle, the light the dying cleric of a save of every kind carries and holds burning. */
+val A_CANDLE = srdItem("candle")
+
+/** What [A_CANDLE] sheds while it burns. */
+val CANDLELIGHT = Glow.Shining(5, 5)
+
+/** A rope, a Cloak of Protection, a torch, a lamp and a candle, carried in a save of every kind beside the SRD's gear. */
 private val A_ROPE_AND_A_CLOAK = mapOf(
     srdItem("rope") to Item("Rope", Coins.of(100), null),
     srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
     A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
     A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT),
+    A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT),
 )
 
 /**
