@@ -110,4 +110,4 @@ private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()
 
-private val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }
+internal val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }

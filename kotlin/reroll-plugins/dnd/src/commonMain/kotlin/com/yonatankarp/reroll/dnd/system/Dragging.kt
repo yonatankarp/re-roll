@@ -41,7 +41,11 @@ internal fun DndState.dragging(walk: Terrain.Reach, from: Square, held: List<Act
     return Walk(walk, dragged)
 }
 
-/** [dragged] coming along on [grappler]'s walk, each still held by it moved to its square without spending movement. */
+/**
+ * [dragged] coming along on [grappler]'s walk, each still held by it moved to its square without spending movement.
+ * shortcut: a creature dragged along keeps no path, as no walk is worked out for it, so its token jumps to its square;
+ * give it one once the drag works out the squares it is pulled through.
+ */
 internal fun DndState.draggedAlong(dragged: List<Walk.Dragged>, grappler: ActorId): List<DndEvent> =
     dragged.filter { held -> actors[held.actor]?.grapples().orEmpty().any { it.caster == grappler } }
         .map { DndEvent.Moved(it.actor, it.to, 0) }

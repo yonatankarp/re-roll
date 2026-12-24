@@ -43,7 +43,7 @@ internal class FrameRecords(
         is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
-            "dragged" to objects(frame.dragged) { it.stored },
+            "dragged" to objects(frame.dragged) { it.stored }, "path" to frame.path.takeIf { it.isNotEmpty() }?.let(::squares),
         )
         is DndFrame.Escape -> kinded("escape", "actor" to frame.actor.stored)
         is DndFrame.Stay -> kinded("stay", "actor" to frame.actor.stored)
@@ -124,6 +124,11 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.CastBetween -> kinded(
+            "castBetween",
+            "caster" to frame.caster.stored, "spell" to frame.spell.content.toString().stored, "ritual" to frame.ritual.stored,
+            "target" to frame.target.stored,
+        )
         is DndFrame.React -> kinded(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
@@ -182,7 +187,7 @@ internal class FrameRecords(
         "finishMove" to { fields ->
             DndFrame.FinishMove(
                 fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
-                fields.list("dragged", Item.record { it.dragged() }),
+                fields.list("dragged", Item.record { it.dragged() }), fields.pathOrNone(),
             )
         },
         "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },
@@ -271,6 +276,9 @@ internal class FrameRecords(
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "castBetween" to { fields ->
+            DndFrame.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.actor("target"))
+        },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
         "react" to { fields ->
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })

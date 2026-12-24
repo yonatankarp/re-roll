@@ -322,6 +322,22 @@ class CuesTest {
     }
 
     @Test
+    fun `a goblin walking through the gap in the wall plays its walk along every square of it, in order`() {
+        // Given
+        val walked = listOf(Square(3, 1), Square(4, 2), Square(5, 3), Square(6, 3), Square(7, 3))
+        val expected = Cue.Moved(
+            GOBLIN_2, Combat.Square(7, 3),
+            listOf(Combat.Square(3, 1), Combat.Square(4, 2), Combat.Square(5, 3), Combat.Square(6, 3), Combat.Square(7, 3)),
+        )
+
+        // When
+        val actual = cued(DndEvent.Moved(GOBLIN_2, Square(7, 3), 20, walked), THE_ROOM_FIGHT)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin out of sight plays nothing but its attack on hollis`() {
         // Given
         val attack = DndEvent.RollReported(GOBLIN, D20Face.of(9), 13, Against.Attack(ActorId.PLAYER, 16, AttackOutcome.Miss))

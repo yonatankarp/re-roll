@@ -41,20 +41,25 @@ internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Ru
     }
 }
 
-/** The player's character makes [change] to its gear, then chooses again after [step]. */
+/** The player's character makes [change] to its gear ([changing]), then chooses again after [step]. */
 internal fun changedGear(
     change: GearChoice.Change,
     step: DndFrame.ChoosingGear,
     state: DndState,
     rulebook: Rulebook,
-): SystemResult<DndEvent, DndFrame, DndResume> = SystemResult(
-    events = listOf(Occurrence.Own(state.actors.getValue(ActorId.PLAYER).changed(change, rulebook))),
-    next = listOf(Next.Run(again(step))),
-)
+): SystemResult<DndEvent, DndFrame, DndResume> =
+    SystemResult(events = state.actors.getValue(ActorId.PLAYER).changing(change, rulebook), next = listOf(Next.Run(again(step))))
 
-/** The player's character makes [change] to its gear, and nothing follows. */
+/** The player's character makes [change] to its gear ([changing]), and nothing follows. */
 internal fun changedGear(change: GearChoice.Change, state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> =
-    SystemResult(events = listOf(Occurrence.Own(state.actors.getValue(ActorId.PLAYER).changed(change, rulebook))))
+    SystemResult(events = state.actors.getValue(ActorId.PLAYER).changing(change, rulebook))
+
+/** [this] creature's gear once [change] is made, and a base Armor Class a spell gave it ended when it puts on armour. */
+private fun Actor.changing(change: GearChoice.Change, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val armoured = change is GearChoice.Change.Equip && rulebook.armor(change.item) != null
+    val ended = if (armoured) wardsEndedByArmour() else emptyList()
+    return (listOf(changed(change, rulebook)) + ended).map { Occurrence.Own(it) }
+}
 
 /**
  * What this creature's gear is once [change] is made: putting on armour or a shield stows whatever of it was worn,
