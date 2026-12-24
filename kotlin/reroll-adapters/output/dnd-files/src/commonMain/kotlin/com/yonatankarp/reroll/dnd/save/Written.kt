@@ -44,6 +44,9 @@ internal fun squares(squares: Iterable<Square>): Stored.Listed = objects(squares
 /** The squares in the list under [key]. */
 internal fun Fields.squares(key: String): List<Square> = list(key, Item.record { it.square() })
 
+/** A move's path, the squares it went through: none where a save written before moves kept their paths has none. */
+internal fun Fields.pathOrNone(): List<Square> = listOrNull("path", Item.record { it.square() }).orEmpty()
+
 /** The entry of [entries] named [name], as an enum's are written: none for a name it does not have. */
 internal fun <T : Enum<T>> named(entries: List<T>, name: String): T? = entries.find { it.name == name }
 

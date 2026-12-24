@@ -25,9 +25,6 @@ class Catalog internal constructor(
     /** The first copy met of the plugin [id], the one a run reads, or null when none was. */
     internal fun plugin(id: PluginId): Plugin? = met.firstOrNull { it.manifest.id == id }
 
-    /** This catalog without the plugins met in a `worlds/` folder, its findings the same. */
-    internal fun withoutWorlds(): Catalog = Catalog(met.filter { it.folder != KindFolder.Worlds }, findings)
-
     /** This catalog with only the files of each plugin that [kept] keeps, its findings the same. */
     internal fun keeping(kept: (Plugin, String) -> Boolean): Catalog =
         Catalog(met.map { plugin -> Plugin(plugin.folder, plugin.root, plugin.manifest, plugin.files.filter { kept(plugin, it) }, plugin.precedence, plugin.attribution) }, findings)

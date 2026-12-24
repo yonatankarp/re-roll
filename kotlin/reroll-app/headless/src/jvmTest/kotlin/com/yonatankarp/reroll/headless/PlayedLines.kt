@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.readText
@@ -43,8 +44,19 @@ internal val JsonObject.recordedScreen: JsonElement
         return JsonObject(screen + ("shown" to JsonObject(screen.getValue("shown").jsonObject - "card" - "combat")))
     }
 
-/** The screen a written line shows. */
-internal val JsonObject.screen: JsonElement get() = getValue("screen")
+/**
+ * The screen a written line shows, but for the spells cast between a scene's choices, which the old game never offered
+ * (dnd-slices.md, #312 D43a; differences.json, cast-between-fights).
+ */
+internal val JsonObject.screen: JsonElement
+    get() {
+        val screen = getValue("screen").jsonObject
+        val choices = screen["choices"] as? JsonArray ?: return screen
+        return JsonObject(screen + ("choices" to JsonArray(choices.filterNot { it.jsonObject["id"]?.jsonPrimitive?.content.isCastBetweenFights() })))
+    }
+
+/** Whether this option id casts a spell between a scene's choices, with a slot or as a ritual. */
+internal fun String?.isCastBetweenFights(): Boolean = this != null && (startsWith("cast:") || startsWith("ritual:"))
 
 /** The commands of a recorded case after its start, each as one line of JSON. */
 internal val JsonObject.scriptLines: List<String> get() = steps.drop(1).map { it.getValue("command").toString() }

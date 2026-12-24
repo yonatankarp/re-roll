@@ -68,6 +68,7 @@ internal fun Keys.spellOf(
     moved: Cast? = null,
     material: Spell.Material? = null,
     takesAHand: Boolean = false,
+    ritual: Boolean = false,
 ): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
@@ -99,7 +100,7 @@ internal fun Keys.spellOf(
     }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
-    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand) else null
+    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual) else null
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
@@ -156,6 +157,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                     Save(resolved.ability, resolved.afflicts, sphere, chosenTargets(chosen, level, steps), chosen?.first ?: 1, chosen?.second)
                 else -> misaimed(false)
             }
+        }
+        // Rolls modified play on foes the caster chooses, as many as it names, kept together where it says so.
+        is SpellResolved.SaveModifier -> when (val aim = cast.aim) {
+            is Aim.Creatures -> if (aim.side == Spell.Side.Foes && !darted) {
+                Save(resolved.ability, resolved.modifies, moreTargets = steps.upcastTargets(level), targets = aim.count, together = aim.kept)
+            } else {
+                misaimed(darted)
+            }
+            Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> misaimed(darted)
         }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
@@ -249,11 +259,12 @@ private fun chosenTargets(chosen: Pair<Int, Save.Together?>?, level: Spell.Level
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 
-// Whether what a spell leaves on the creatures it strikes lasts: a condition from a failed save, bonuses, or a ward held.
+// Whether what a spell leaves on the creatures it strikes lasts: a condition or dice off rolls from a failed save,
+// bonuses, or a ward held.
 private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (resolves.onFail) {
-        is Save.OnFail.Afflicts -> true
+        is Save.OnFail.Afflicts, is Save.OnFail.Modifies -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers

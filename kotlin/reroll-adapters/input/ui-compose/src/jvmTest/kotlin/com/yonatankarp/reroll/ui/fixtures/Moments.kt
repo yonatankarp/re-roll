@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.fixtures
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -52,6 +53,35 @@ fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk {
     val creation = RecordedView.of(recorded).creation
     val picks = creation.choices.map { ChoiceGroup.Choice(it.option, it.label, null) }
     return aWalkAt(THE_FIGHT_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, picks)), prompt = RecordedView.of(recorded).decision.prompt).copy(creation = creation)
+}
+
+/**
+ * A walk standing at a spell to prepare in place of one prepared, asking what the rule system asks, the recorded level's
+ * spell cards drawn under the Spellbook heading with the words that name the spell replaced.
+ */
+fun aWalkAtTheSpellbook(): Walk {
+    val spells = RecordedView.of("level-up-spell").creation.choices
+    val creation = Creation(emptyList(), "Spellbook", PREPARING_IN_PLACE, spells, emptyList(), emptyList(), emptyList(), null, null, emptyList(), null)
+    val picks = spells.map { ChoiceGroup.Choice(it.option, it.label, null) }
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, listOf(ChoiceGroup(null, picks)), prompt = PREPARING_FROM_THE_BOOK).copy(creation = creation)
+}
+
+/** What the rule system asks of a spell to prepare from the spellbook. */
+const val PREPARING_FROM_THE_BOOK = "Prepare a spell from your spellbook."
+
+/** The words under the Spellbook heading naming the spell a replacement takes the place of. */
+const val PREPARING_IN_PLACE = "Prepare in place of Magic Missile."
+
+/** What the rule system asks once the night is slept through, whether to change the prepared spells. */
+const val CHANGING_PREPARED = "Change your prepared spells?"
+
+/** A walk at the camp once the night is slept through, asking whether to keep the prepared spells, under the rest's card. */
+fun aWalkAskingToChange(): Walk {
+    val choices = listOf(
+        ChoiceGroup.Choice(Option.Id("keep"), "Keep my prepared spells", null),
+        ChoiceGroup.Choice(Option.Id("replace:srd52:spell/magic-missile"), "Replace Magic Missile", null),
+    )
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, listOf(ChoiceGroup(null, choices)), prompt = CHANGING_PREPARED).copy(card = THE_LONG_REST_TAKEN)
 }
 
 /** A walk standing at the camp as recorded: its choices beside the party there. */
@@ -139,6 +169,24 @@ val THE_PLAYER_LEVELLED = Card.of(
 
 /** A walk standing at the camp as recorded, with [moment] above its choices. */
 fun aWalkAtTheCampAfter(moment: Card): Walk = aWalkAtTheCamp().copy(card = moment)
+
+/**
+ * The party gone up to level 2 while the player, Corin Vale, makes their level's [nth] pick, choosing [what]: the
+ * companions done. Only the first pick is a fanfare, the one that comes with the level.
+ */
+fun theLevelBeingPicked(what: String = "a skill", nth: Int = 0): Card = Card.of(
+    "Level up!", null, null,
+    listOf(
+        Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing),
+        Card.Member("Tobin", "Tobin reaches level 2", null, null, "Paladin · 20 Hit Points · Fighting Style, Paladin\u2019s Smite, Defense, Detect Magic", Icon.Helm, Card.Member.Step.Done),
+        Card.Member("Bram", "Bram reaches level 2", null, null, "Cleric · 17 Hit Points · Channel Divinity, Detect Magic, 3 level 1 spell slots", Icon.Sun, Card.Member.Step.Done),
+        Card.Member("Oren", "Oren reaches level 2", null, null, "Ranger · 20 Hit Points · Deft Explorer, Fighting Style, Archery, Goodberry", Icon.Bow, Card.Member.Step.Done),
+    ),
+    fanfare = nth == 0,
+)
+
+/** A walk at the level's recorded pick, as [recorded], with [card] beside it. */
+fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String = "level-up-skill"): Walk = aWalkAtTheLevel(recorded).copy(card = card)
 
 /** A walk at the camp after [THE_SHORT_REST_WITH_ONE_DOWN], its party showing Tobin at 0 Hit Points as the card does. */
 fun aWalkAtTheCampWithTobinDown(): Walk = aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN).let { walk ->

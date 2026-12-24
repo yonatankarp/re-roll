@@ -17,7 +17,7 @@ class DissonantWhispersFleeTest {
     fun `a goblin against the map's edge flees along it`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 2), aSturdyGoblin() to Square(5, 0))
-        val expected = theGoblinFleeingTo(Square(11, 0))
+        val expected = theGoblinFleeingTo(Square(11, 0), path = through("5,0 6,0 7,0 8,0 9,0 10,0 11,0"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -30,7 +30,7 @@ class DissonantWhispersFleeTest {
     fun `a goblin three squares from the edge stops at it`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 6), aSturdyGoblin() to Square(5, 3))
-        val expected = theGoblinFleeingTo(Square(5, 0))
+        val expected = theGoblinFleeingTo(Square(5, 0), path = through("5,3 4,2 4,1 5,0"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -43,7 +43,7 @@ class DissonantWhispersFleeTest {
     fun `a goblin off the diagonal flees along it`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 10), aSturdyGoblin() to Square(7, 8))
-        val expected = theGoblinFleeingTo(Square(13, 2))
+        val expected = theGoblinFleeingTo(Square(13, 2), path = through("7,8 8,7 9,6 10,5 11,4 12,3 13,2"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -59,7 +59,7 @@ class DissonantWhispersFleeTest {
             aWhisperingWizard() to Square(0, 11), aSturdyGoblin() to Square(0, 9), aSturdyGoblin(GOBLIN_2) to Square(0, 8),
             terrain = openGround(1, 12),
         )
-        val expected = theGoblinFleeingTo(Square(0, 3))
+        val expected = theGoblinFleeingTo(Square(0, 3), path = through("0,9 0,8 0,7 0,6 0,5 0,4 0,3"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -75,7 +75,7 @@ class DissonantWhispersFleeTest {
             aWhisperingWizard() to Square(0, 11), aSturdyGoblin() to Square(0, 9), fighter(ActorId("fighter"), hp = 0) to Square(0, 8),
             terrain = openGround(1, 12),
         )
-        val expected = theGoblinFleeingTo(Square(0, 4))
+        val expected = theGoblinFleeingTo(Square(0, 4), path = through("0,9 0,8 0,7 0,6 0,5 0,4"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -115,7 +115,7 @@ class DissonantWhispersFleeTest {
         // Given
         val walled = groundWith(walls = setOf(Square(5, 0)), difficult = setOf(Square(4, 0)))
         val fight = anArena(aWhisperingWizard() to Square(5, 8), aSturdyGoblin() to Square(5, 4), terrain = walled)
-        val expected = theGoblinFleeingTo(Square(6, 0))
+        val expected = theGoblinFleeingTo(Square(6, 0), path = through("5,4 4,3 4,2 5,1 6,0"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -129,7 +129,7 @@ class DissonantWhispersFleeTest {
         // Given
         val prone = aGoblin(hp = 30, effects = listOf(given(Condition.Prone, ActorId.PLAYER)))
         val fight = theWhisperingWizardOn(Square(5, 10), prone to Square(5, 8))
-        val expected = theGoblinFleeingTo(Square(5, 5))
+        val expected = theGoblinFleeingTo(Square(5, 5), path = through("5,8 4,7 4,6 5,5"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -143,7 +143,7 @@ class DissonantWhispersFleeTest {
         // Given
         val exhausted = aGoblin(hp = 30, exhaustion = 2)
         val fight = theWhisperingWizardOn(Square(5, 10), exhausted to Square(5, 8))
-        val expected = theGoblinFleeingTo(Square(5, 4))
+        val expected = theGoblinFleeingTo(Square(5, 4), path = through("5,8 4,7 3,6 4,5 5,4"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -157,7 +157,7 @@ class DissonantWhispersFleeTest {
         // Given
         val slowed = aGoblin(hp = 30, effects = listOf(slowedBy(ActorId.PLAYER)))
         val fight = theWhisperingWizardOn(Square(5, 10), slowed to Square(5, 8))
-        val expected = theGoblinFleeingTo(Square(5, 4))
+        val expected = theGoblinFleeingTo(Square(5, 4), path = through("5,8 4,7 3,6 4,5 5,4"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -171,7 +171,7 @@ class DissonantWhispersFleeTest {
         // Given
         val rough = groundWith(difficult = (0..9).flatMap { squaresOfRow(it, 0, 29) }.toSet())
         val fight = anArena(aWhisperingWizard() to Square(5, 10), aSturdyGoblin() to Square(5, 8), terrain = rough)
-        val expected = theGoblinFleeingTo(Square(5, 5))
+        val expected = theGoblinFleeingTo(Square(5, 5), path = through("5,8 4,7 4,6 5,5"))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2)
@@ -187,7 +187,7 @@ class DissonantWhispersFleeTest {
         val fight = anArena(
             aWhisperingWizard() to Square(0, 3), aSturdyGoblin() to Square(0, 2), held to Square(1, 2), terrain = openGround(2, 4),
         )
-        val expected = theGoblinFleeingTo(Square(0, 0)) + Occurrence.Own(DndEvent.Moved(ActorId("fighter"), Square(0, 1), 0))
+        val expected = theGoblinFleeingTo(Square(0, 0), path = through("0,2 0,1 0,0")) + Occurrence.Own(DndEvent.Moved(ActorId("fighter"), Square(0, 1), 0))
 
         // When
         val actual = fight.fleeingOf(3, 4, 5, 2, 1)

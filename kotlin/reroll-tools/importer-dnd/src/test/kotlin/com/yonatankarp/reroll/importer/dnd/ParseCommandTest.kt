@@ -146,6 +146,90 @@ class ParseCommandTest {
     }
 
     @Test
+    fun `a book's tables rolled on are drafted`() {
+        // Given
+        val expected = drafted("tables", TablesPage.expectedSlugs("ember-tables", "tables"), TablesPage.expectedYaml("ember-tables", "tables"), TablesPage.expectedNotes("ember-tables", "tables"))
+
+        // When
+        val actual = parsePage("ember-tables", "tables").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's tables looked up by a key are drafted`() {
+        // Given
+        val expected = drafted("lookups", TablesPage.expectedSlugs("ember-tables", "lookups"), TablesPage.expectedYaml("ember-tables", "lookups"), TablesPage.expectedNotes("ember-tables", "lookups"))
+
+        // When
+        val actual = parsePage("ember-tables", "lookups").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's encounter budgets are drafted`() {
+        // Given
+        val expected = drafted("budgets", TablesPage.expectedSlugs("ember-tables", "budgets"), TablesPage.expectedYaml("ember-tables", "budgets"), TablesPage.expectedNotes("ember-tables", "budgets"))
+
+        // When
+        val actual = parsePage("ember-tables", "budgets").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's Bastion facilities and events are drafted`() {
+        // Given
+        val expected = drafted("bastions", TablesPage.expectedSlugs("ember-dangers", "bastions"), TablesPage.expectedYaml("ember-dangers", "bastions"), TablesPage.expectedNotes("ember-dangers", "bastions"))
+
+        // When
+        val actual = parsePage("ember-dangers", "bastions").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's traps are drafted`() {
+        // Given
+        val expected = drafted("traps", TablesPage.expectedSlugs("ember-dangers", "traps"), TablesPage.expectedYaml("ember-dangers", "traps"), TablesPage.expectedNotes("ember-dangers", "traps"))
+
+        // When
+        val actual = parsePage("ember-dangers", "traps").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's hazards are drafted`() {
+        // Given
+        val expected = drafted("hazards", TablesPage.expectedSlugs("ember-dangers", "hazards"), TablesPage.expectedYaml("ember-dangers", "hazards"), TablesPage.expectedNotes("ember-dangers", "hazards"))
+
+        // When
+        val actual = parsePage("ember-dangers", "hazards").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's poisons are drafted`() {
+        // Given
+        val expected = drafted("poisons", TablesPage.expectedSlugs("ember-dangers", "poisons"), TablesPage.expectedYaml("ember-dangers", "poisons"), TablesPage.expectedNotes("ember-dangers", "poisons"))
+
+        // When
+        val actual = parsePage("ember-dangers", "poisons").let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a book's monsters are drafted casting the spells its rules hold`() {
         // Given
         val shelf = aShelf(extra = mapOf("spells/core.yaml" to Bestiary.spellsFile))

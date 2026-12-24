@@ -30,7 +30,7 @@ class ThunderwaveCastTest {
         // Given
         val fight = threeGoblinsNorth()
         val expected = thunderwavePaid() + savingAgainstThunder(GOBLIN, 4) + thundered(GOBLIN, 8) + savingAgainstThunder(GOBLIN_2, 6) +
-            thundered(GOBLIN_2, 8) + pushed(GOBLIN_2, Square(5, 1)) + savingAgainstThunder(GOBLIN_3, 18) + thundered(GOBLIN_3, 4)
+            thundered(GOBLIN_2, 8) + pushed(GOBLIN_2, Square(5, 1), path = through("5,3 5,2 5,1")) + savingAgainstThunder(GOBLIN_3, 18) + thundered(GOBLIN_3, 4)
 
         // When
         val actual = fight.played(thunderwaveAimedAt(NORTH), 3, 5, 4, 6, 18).events
@@ -61,7 +61,7 @@ class ThunderwaveCastTest {
         val fight = threeGoblinsNorth()
         val expected = listOf(
             savingAgainstThunder(GOBLIN, 2), thundered(GOBLIN, 8), savingAgainstThunder(GOBLIN_2, 2), thundered(GOBLIN_2, 8),
-            pushed(GOBLIN_2, Square(5, 1)), savingAgainstThunder(GOBLIN_3, 2), thundered(GOBLIN_3, 8), pushed(GOBLIN_3, Square(8, 0)),
+            pushed(GOBLIN_2, Square(5, 1), path = through("5,3 5,2 5,1")), savingAgainstThunder(GOBLIN_3, 2), thundered(GOBLIN_3, 8), pushed(GOBLIN_3, Square(8, 0), path = through("6,2 7,1 8,0")),
         )
 
         // When
@@ -75,7 +75,7 @@ class ThunderwaveCastTest {
     fun `a higher slot adds a d8, rolled with the rest before any save`() {
         // Given
         val fight = theThunderingWizardAmong(aGoblin(hp = 20) to Square(5, 3), wizard = aThunderingWizard(level = 3))
-        val expected = thunderwavePaid(level = 2) + savingAgainstThunder(GOBLIN, 2) + thundered(GOBLIN, 14) + pushed(GOBLIN, Square(5, 1))
+        val expected = thunderwavePaid(level = 2) + savingAgainstThunder(GOBLIN, 2) + thundered(GOBLIN, 14) + pushed(GOBLIN, Square(5, 1), path = through("5,3 5,2 5,1"))
 
         // When
         val actual = fight.played(thunderwaveAimedAt(NORTH, slot = 2), 3, 5, 6, 2).events
@@ -130,7 +130,7 @@ class ThunderwaveCastTest {
         // Given
         val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(4, 4), Square(5, 4), Square(6, 4)))
         val fight = anArena(aThunderingWizard() to THE_WIZARDS_SQUARE, aGoblin() to Square(5, 2), terrain = walls)
-        val expected = listOf(savingAgainstThunder(GOBLIN, 2), thundered(GOBLIN, 8), pushed(GOBLIN, Square(5, 0)))
+        val expected = listOf(savingAgainstThunder(GOBLIN, 2), thundered(GOBLIN, 8), pushed(GOBLIN, Square(5, 0), path = through("5,2 5,1 5,0")))
 
         // When
         val actual = fight.thundering(NORTH, 3, 5, 2)
