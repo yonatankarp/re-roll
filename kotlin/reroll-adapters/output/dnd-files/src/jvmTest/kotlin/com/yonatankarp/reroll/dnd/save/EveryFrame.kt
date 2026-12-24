@@ -215,6 +215,11 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(12), luck = Luck.Spent),
 )
 
+/** The reroll of an Opportunity Attack, marked as one so it spends no second Reaction, since #392. */
+private val MARKED_REROLLS: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
+)
+
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
 
@@ -242,6 +247,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.PrepareStep.Reason.entries.map { DndFrame.PrepareStep(PLAYER, it) } +
         DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null) +
         DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id) +
-        DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id)
+        DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id) +
+        MARKED_REROLLS
 
 
