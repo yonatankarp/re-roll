@@ -281,13 +281,24 @@ class CountArrivalTest {
     }
 
     @Test
-    fun `a goblin come in ahead of the one whose turn it is leaves the turn with that one`() {
+    fun `two goblins come in ahead of the one whose turn it is leave the turn with that one`() {
         // Given
-        val fight = theFight(keptForTheCount(), round = 2, whose = FIRST)
-        val expected = listOf(PLAYER, LATER, FIRST, SECOND) to FIRST
+        val plan = FightPlan(
+            listOf(
+                FightPlan.Arrival(Arrives.Count(2, 10), LATER, Monster.Id(GOBLIN_WARRIOR), Square(9, 1), setOf(FIRST)),
+                FightPlan.Arrival(Arrives.Count(2, 10), LAST, Monster.Id(GOBLIN_WARRIOR), Square(9, 2), setOf(FIRST)),
+            ),
+            emptyMap(),
+            emptyList(),
+        )
+        val fight = theFight(plan, round = 2, whose = FIRST)
+        val arrived = DndEvent.MonstersArrived(
+            listOf(aFreshGoblin(LATER), aFreshGoblin(LAST)), mapOf(LATER to Square(9, 1), LAST to Square(9, 2)), FIRST,
+        )
+        val expected = listOf(PLAYER, LATER, LAST, FIRST, SECOND) to FIRST
 
         // When
-        val after = fight.apply(DndEvent.MonstersArrived(listOf(aFreshGoblin(LATER)), mapOf(LATER to Square(9, 1)), FIRST))
+        val after = fight.apply(arrived)
         val actual = after.combat?.order to after.combat?.current
 
         // Then
@@ -298,11 +309,15 @@ class CountArrivalTest {
     fun `a goblin kept for a count is refused coming in ahead of one not in the order`() {
         // Given
         val fight = theFight(keptForTheCount(), round = 2, whose = FIRST)
+        val expected = "Only monsters a fight keeps for later arrive in it"
 
-        // When / Then
-        assertFailsWith<Refusal> {
+        // When
+        val actual = assertFailsWith<Refusal> {
             fight.apply(DndEvent.MonstersArrived(listOf(aFreshGoblin(LATER)), mapOf(LATER to Square(9, 1)), ActorId("nobody")))
-        }
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
 

@@ -206,7 +206,7 @@ class MagicResistanceTest {
     }
 
     @Test
-    fun `a magic resistant goblin concentrating on a spell saves to keep it without advantage, losing it on the lower d20`() {
+    fun `a magic resistant goblin concentrating on a spell saves to keep it without advantage, the first d20 alone counting`() {
         // Given
         val goblin = aMagicResistantGoblin().copy(concentratingOn = BLESSING)
         val expected = listOf(save(Ability.Constitution, 5, 5), DndEvent.ConcentrationEnded(GOBLIN)).map { Occurrence.Own(it) }
