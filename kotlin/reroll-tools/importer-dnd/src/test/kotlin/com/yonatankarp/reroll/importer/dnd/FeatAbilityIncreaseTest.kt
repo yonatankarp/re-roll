@@ -175,10 +175,11 @@ class FeatAbilityIncreaseTest {
     }
 
     @Test
-    fun `an increase told inside a sentence or of no score raises nothing`() {
+    fun `an increase told inside a sentence or a paragraph or of no score raises nothing`() {
         // Given
         val page = aRacialFeatPage(
             "<p>When the moon rises you may increase your Strength score by 1 until dawn.</p>\n" +
+                "<p>You hum at dusk. Increase your Wisdom score by 1 while you hum.</p>\n" +
                 "<ul><li>Increase your walking speed by 1 foot.</li></ul>\n",
         )
         val expected = Drafted(null, emptyList())
