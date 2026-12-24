@@ -34,7 +34,7 @@ fun aWizardKnowingTheRitual(spent: Actor.Spent = Actor.Spent.Nothing): DndState 
 }
 
 /** The cleric pregen at level 1 as the companion [ALLY], at [hp], having spent [spent]. */
-fun aClericCompanion(hp: Int? = null, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
+fun aLevel1ClericCompanion(hp: Int? = null, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
     aCompanion(pregen = SRD_CLERIC, build = clericPregen(1).built(), hp = hp, spent = withChannelDivinitySpent(1, spent))
 
 /** The run once [events] have happened in it. */

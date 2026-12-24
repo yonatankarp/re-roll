@@ -16,7 +16,7 @@ private val PLAYER = ActorId.PLAYER
 private val CURE = DndEffect.CastBetween(ALLY, CURE_WOUNDS.id, ritual = false)
 
 /** The fighter hurt to 3 Hit Points, between fights, with [cleric] in the party. */
-private fun theHurtFighterWith(cleric: Actor = aClericCompanion()) = aRunAs(SRD_FIGHTER).withPlayerAt(3).joinedBy(cleric)
+private fun theHurtFighterWith(cleric: Actor = aLevel1ClericCompanion()) = aRunAs(SRD_FIGHTER).withPlayerAt(3).joinedBy(cleric)
 
 class CompanionsCastBetweenFightsTest {
     @Test
@@ -37,7 +37,7 @@ class CompanionsCastBetweenFightsTest {
         val expected = emptyList<Pair<String, Boolean>>()
 
         // When
-        val actual = theHurtFighterWith(aClericCompanion(hp = 0)).castsOffered()
+        val actual = theHurtFighterWith(aLevel1ClericCompanion(hp = 0)).castsOffered()
 
         // Then
         assertEquals(expected, actual)
@@ -49,7 +49,7 @@ class CompanionsCastBetweenFightsTest {
         val expected = emptyList<Pair<String, Boolean>>()
 
         // When
-        val actual = theHurtFighterWith(aClericCompanion(spent = slotsSpent(1 to 2))).castsOffered()
+        val actual = theHurtFighterWith(aLevel1ClericCompanion(spent = slotsSpent(1 to 2))).castsOffered()
 
         // Then
         assertEquals(expected, actual)
@@ -72,7 +72,7 @@ class CompanionsCastBetweenFightsTest {
     @Test
     fun `with both the player and the companion hurt the player is asked on whom, or never mind`() {
         // Given
-        val run = theHurtFighterWith(aClericCompanion(hp = 2))
+        val run = theHurtFighterWith(aLevel1ClericCompanion(hp = 2))
         val expected = listOf("player", "ally", "never-mind")
 
         // When
@@ -85,7 +85,7 @@ class CompanionsCastBetweenFightsTest {
     @Test
     fun `answered with the companion it is cast on the companion`() {
         // Given
-        val run = theHurtFighterWith(aClericCompanion(hp = 2))
+        val run = theHurtFighterWith(aLevel1ClericCompanion(hp = 2))
         val expected = DndFrame.CastBetween(ALLY, CURE_WOUNDS.id, ritual = false, ALLY)
 
         // When
@@ -98,7 +98,7 @@ class CompanionsCastBetweenFightsTest {
     @Test
     fun `answered never mind nothing is cast`() {
         // Given
-        val run = theHurtFighterWith(aClericCompanion(hp = 2))
+        val run = theHurtFighterWith(aLevel1ClericCompanion(hp = 2))
         val expected = DndFrame.ChooseSomethingElse
 
         // When
@@ -111,7 +111,7 @@ class CompanionsCastBetweenFightsTest {
     @Test
     fun `cast on the companion it spends the companions slot and heals the companion`() {
         // Given
-        val run = theHurtFighterWith(aClericCompanion(hp = 2))
+        val run = theHurtFighterWith(aLevel1ClericCompanion(hp = 2))
         val expected = listOf(DndEvent.ResourceSpent(ALLY, Actor.Resource.SpellSlot(1), 1)) to ALLY
 
         // When
