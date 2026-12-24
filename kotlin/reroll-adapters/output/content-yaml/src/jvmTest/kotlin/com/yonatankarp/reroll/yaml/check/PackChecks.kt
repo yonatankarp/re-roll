@@ -5,7 +5,9 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
+import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -19,15 +21,22 @@ internal const val TALE = "main/adventures/tale"
 
 /**
  * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
- * folders [unplayed] left out but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
+ * folders of the kinds [unread] names (folder to kind) left out and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
     bound: (PluginId, D6Adventure, D6Read) -> List<Issue> = { _, _, _ -> emptyList() },
-    unplayed: Set<String> = emptySet(),
+    unread: Map<String, String> = emptyMap(),
     references: List<UnreadReference> = emptyList(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, references, lint, D6_COVERAGE)
+): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE)
+
+/** The plugins under main/ of this storage checked for d6, with the kinds no rule reads that [unread] holds. */
+internal fun Storage.checkedWith(unread: Map<String, UnreadKind>): PackReport =
+    checkPack(Folders(folder), listOf("main"), D6System.definition, D6Entries(), D6Story(), { _, _, _ -> emptyList() }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
+
+/** A kind no rule reads, of the [kind] its ids carry, whose entries may take any shape. */
+internal fun anyShape(kind: String) = UnreadKind(kind) { Decoded.Read(Unit) }
 
 /** What coverage needs of d6, which has no lore, no edition and nothing it plays that a glossary names. */
 internal val D6_COVERAGE = CoverageSystem("d6", { it.orEmpty() }, emptySet(), emptyList())

@@ -20,13 +20,14 @@ class UnreadReference(val folder: String, path: List<String>) {
 }
 
 /**
- * Each id that one of the [plugin]'s own entries in a folder of [references] names and its run's [content] does not
- * hold, told at the entry's file.
+ * Each id that one of the [plugin]'s own entries in a folder of [references] names and neither its run's [content]
+ * nor the entries of kinds no rule reads its run's plugins declare ([unread]) hold, told at the entry's file.
  */
 internal fun referencesOf(
     storage: Folders,
     plugin: Catalog.Plugin,
     content: Content.Read<*, *, *, *, *>,
+    unread: Set<String>,
     references: List<UnreadReference>,
 ): List<PackFinding> {
     val id = plugin.manifest.id
@@ -35,7 +36,7 @@ internal fun referencesOf(
             yamlAt(storage, "${plugin.root}/$file")?.sequence().orEmpty()
                 .filter { it.mapping()?.get("id")?.text()?.startsWith("$id:") == true }
                 .flatMap { entry -> idsAt(entry, reference.path) }
-                .filter { named -> ContentId.parse(named)?.let { content.library.entry(it) } == null }
+                .filter { named -> named !in unread && ContentId.parse(named)?.let { content.library.entry(it) } == null }
                 .map { PackFinding.UnknownReference(id, "${plugin.root}/$file", it) }
         }
     }
