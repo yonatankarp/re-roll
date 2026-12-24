@@ -14506,6 +14506,42 @@ books required a world plugin was refused as missing it. checkPack and `RulesRea
   findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
 - **Parity.** No seed moved (nothing shipped has a world plugin).
 
+## #396 A light's fuel, and the Tinderbox that lights it
+
+The owner's decision of 2026-12-24 on #396: fuel tracked from the data in place of L5's weaker cut, which named the
+Tinderbox, Oil and the oil-burners by srd52 id.
+
+- **Reader.** `sheds` may write `fuel: <item id>`, the item a light burns, and then its `hours` play: a flask lasts it
+  that long (`Item.fuel`, an `Item.Fuel(item, hours)`). A light with a `fuel` and no `hours` is refused; a light
+  with no `fuel` has its `hours` told, as before. A gear item may write `kindles: true` (`Item.kindles`): it lights
+  a light. srd52: the Lamp and both Lanterns burn `srd52:item/oil`, six hours to a flask (SRD 5.2.1, Oil); the
+  Tinderbox kindles. The bullseye lantern's cone is still told, so it sheds nothing and burns nothing.
+- **Play.** A light is lit only by a hero carrying an item that kindles, and one that burns fuel only with a flask of
+  it, a carried item with the fuel's kind and name from any plugin, so a book's Oil fills an SRD lamp and a book's
+  lamp burns the SRD's Oil. Lighting one pours the flask into it (`itemUsed`) and fills it for the flask's hours:
+  `Modifier.Lit.fuelLeft`. A light burning fuel outlasts the fight (`DndState.outlasts`); the hours that pass (a scene
+  gone on to, a Short or Long Rest) spend its fuel, and it goes out when the last hour burns (`lingeredLess`), and
+  going on to another scene passes an hour while one burns (`ActiveEffect.runsDownByTheHour`). Lighting it again
+  fills it from another flask. A hero whose light still burns lights nothing more as the next fight starts, and a
+  fight underwater puts out the lights the party holds (`quenched`). Lighting takes a Bonus Action, as the Tinderbox
+  prints (`tactic:light`, offered beside the Bonus Action's tactics), and putting a light out is still the Utilize
+  action (`tactic:douse`). L5's `shortcut:` on the Tinderbox and Oil is gone.
+- **Shortcuts.** A light that burns no fuel, as a torch or a candle, still goes out with the fight and its burn time
+  is not kept, so it is lit again at the next (stronger than printed, from L5; a checklist line on #396). A light
+  burning fuel keeps none while it is out, so one put out, or put out underwater, loses what it had left; outside a
+  fight none is put out, so a lamp burns through rests; a fight's minutes spend no fuel, and each scene gone on to
+  spends an hour (weaker: more fuel spent).
+- **Save.** The `lit` modifier's `fuelLeft`, written only when set (coordinator question on #396). A `fuelLeft` below
+  1, or on a light with an `at` or a `level`, is refused as malformed. `every-dnd-kind.json` gains a lamp an ally
+  holds burning with six hours left; `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View** (needs the owner's approval). "Light your <item> (Bonus Action)" in place of "(Utilize)", and a light that
+  burns fuel has its own small print: "You fill it from a flask of its fuel. It burns in your hand, shedding its light
+  round you, for <hours> hours or until you put it out."
+- **Tests.** `LightFuelTest` (13), `CarriedLightTest` (changed for the Bonus Action and the fuel), `SheddingReadTest`
+  (+3, one changed), `DamagedLightSaveTest` (+2), `TacticSmallPrintTest` (+1), `TurnWordsTest` (one changed), and the
+  saved samples of `EveryState`.
+- **Mutation pass:** to come in the next commit.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

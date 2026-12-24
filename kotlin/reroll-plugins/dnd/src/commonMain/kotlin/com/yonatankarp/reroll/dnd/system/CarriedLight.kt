@@ -22,9 +22,11 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // shortcut: hands are counted only so far that a light is lit by a creature with no shield at hand, and while it burns
 // its weapons are swung in one hand, a Two-Handed one not at all, and no off-hand attack is made, until it is put out
 // with the Utilize action (weaker: less light, and the light is never dropped for free to swing in both hands).
-// shortcut: a light that burns no fuel, as a torch, goes out with the fight, and its burn time is not kept; a light that
-// burns fuel keeps none while it is out, so one put out, or put out as a fight underwater starts, loses what fuel it had
-// left (weaker: more fuel spent); a fight's minutes spend no fuel, and the party keeps its lights burning as it rests.
+// shortcut: a light that burns no fuel, as a torch, goes out with the fight and its burn time is not kept, so it is lit
+// again at the next (stronger than printed: it never burns out); upgrade with a torch that burns itself as its fuel.
+// shortcut: a light that burns fuel keeps none while it is out, so one put out, or put out as a fight underwater starts,
+// loses the fuel it had left; outside a fight it is never put out, so it burns on through rests; a fight's minutes spend
+// none, and each scene gone on to spends an hour (weaker: more fuel spent).
 
 /** Where a light a creature holds burning reads in effects: one at a time. */
 internal val CARRIED_LIGHT = ActiveEffect.Source.of("light")

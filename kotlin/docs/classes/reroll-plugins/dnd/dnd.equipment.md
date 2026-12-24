@@ -51,8 +51,10 @@ classDiagram
         +bonuses: List#lt;Item.Bonus#gt;
         +category: Item.Category?
         +cost: Coins?
+        +fuel: Item.Fuel?
         +healing: Amount?
         +holding(spell: Spell) Item
+        +kindles: Boolean
         +name: String
         +rarity: Item.Rarity?
         +resale: Coins?
@@ -98,6 +100,11 @@ classDiagram
         Wand
         Weapon
         WondrousItem
+    }
+    class `Item.Fuel` {
+        <<data>>
+        +hours: Int
+        +item: ContentId
     }
     class `Item.Rarity` {
         <<enum>>
@@ -195,6 +202,7 @@ classDiagram
     `Item` *-- `Item.AttunedBy` : attunedBy
     `Item` *-- `Item.Bonus` : bonuses
     `Item` *-- `Item.Category` : category
+    `Item` *-- `Item.Fuel` : fuel
     `Item` *-- `Item.Rarity` : rarity
     `WeaponTraining` --> `Weapon.Category` : categories
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
