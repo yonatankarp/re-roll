@@ -195,7 +195,7 @@ class DndState(
             if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
-        is DndEvent.AttackLost -> this
+        is DndEvent.AttackLost, is DndEvent.SearchedBlind -> this
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
@@ -454,6 +454,11 @@ class DndState(
                     is CharacterBuild.Result.Refused ->
                         throw Refusal("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
                 }
+            }
+            is DndEvent.SpellsPrepared -> {
+                val build = actor.build ?: throw Refusal("${actor.id.value} has no spellbook to prepare from")
+                if (!build.prepares(event.spells)) throw Refusal("${actor.id.value} can't prepare ${event.spells}")
+                actor.copy(prepared = event.spells)
             }
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
             is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)

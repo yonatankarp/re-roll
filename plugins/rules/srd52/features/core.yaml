@@ -96,6 +96,7 @@
   name: Ritual Adept
   text: "You can cast spells in your spellbook as Rituals."
   automation: full
+  # shortcut: no spell is cast as a Ritual yet, so Ritual Adept plays nothing (weaker); upgrade when Ritual casting plays.
   passives: [{ kind: ritualAdept, list: srd52:class/wizard }]
 
 - id: "srd52:feature/arcane-recovery"
@@ -622,6 +623,8 @@
   name: Memorize Spell
   text: "When you finish a Short Rest, you can swap one prepared spell for another in your spellbook."
   automation: full
+  # shortcut: the memorize passive is read and plays nothing: a Short Rest offers no swap of a prepared spell (weaker);
+  # upgrade with a step after the Short Rest like the Long Rest's PrepareStep.
   passives:
     - { kind: memorize, class: wizard }
 
@@ -629,7 +632,8 @@
   name: Evocation Savant
   text: "You add two Evocation spells to your spellbook for free, and another with each new spell level."
   automation: full
-  # The spellbook is the whole Wizard list here (swap.ts), so the free spells are already in it.
+  # shortcut: the free Evocation spells are not added: the book holds only the spells its levels write in it
+  # (weaker); upgrade when a feature can write spells into the spellbook.
 
 - id: "srd52:feature/potent-cantrip"
   name: Potent Cantrip

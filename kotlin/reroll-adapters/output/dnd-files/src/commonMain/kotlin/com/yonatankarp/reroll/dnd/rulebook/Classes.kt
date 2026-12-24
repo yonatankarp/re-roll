@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * The classes the rules play, each made once, by id: its features granted at each level, its scaling numbers and
  * what each level asks, its subclasses and its spell list in the content's order, those the rules don't cast yet among
- * them for the story, and its tools, each an item. A class that names a feature or a tool the rules do not play is not played.
+ * them for the story, its tools, each an item, and the spellbook it keeps at each level whose table gives one. A class that names a feature or a tool the rules do not play is not played.
  */
 internal class Classes(private val shelf: Shelf, private val feats: Feats) {
     private val made = Made<CharacterClass>()
@@ -56,6 +56,11 @@ internal class Classes(private val shelf: Shelf, private val feats: Feats) {
             shelf.spells.values.filter { entry.id in it.classes }.mapNotNull { listed -> shelf.listedSpell(listed.id) },
             entry.primaryAbilities,
             tools,
+            entry.levels.mapNotNull { level ->
+                level.scaling[SPELLBOOK]?.let { size ->
+                    level.level to CharacterClass.Spellbook(size, level.scaling[PREPARED_SPELLS] ?: 0)
+                }
+            }.toMap(),
         )
     }
 }

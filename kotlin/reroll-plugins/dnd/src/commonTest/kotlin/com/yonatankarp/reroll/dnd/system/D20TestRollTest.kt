@@ -54,9 +54,9 @@ class D20TestRollTest {
     }
 
     @Test
-    fun `with advantage the higher of two d20s counts, and is kept`() {
+    fun `with advantage the higher of two d20s counts, and is kept, the lower set aside`() {
         // Given
-        val expected = TestMade(D20Test(face(9), 12, kept = face(9)), emptyList())
+        val expected = TestMade(D20Test(face(9), 12, kept = face(9), setAside = face(4)), emptyList())
 
         // When
         val actual = testing(aGoblin(), Edge.Advantage, 3, null, 4, 9)
@@ -66,9 +66,9 @@ class D20TestRollTest {
     }
 
     @Test
-    fun `with disadvantage the lower of two d20s counts, the higher kept`() {
+    fun `with disadvantage the lower of two d20s counts, the higher kept and set aside`() {
         // Given
-        val expected = TestMade(D20Test(face(4), 7, kept = face(9)), emptyList())
+        val expected = TestMade(D20Test(face(4), 7, kept = face(9), setAside = face(9)), emptyList())
 
         // When
         val actual = testing(aGoblin(), Edge.Disadvantage, 3, null, 4, 9)
@@ -92,7 +92,7 @@ class D20TestRollTest {
     @Test
     fun `a blessed save with advantage rolls the d4 after both d20s`() {
         // Given
-        val expected = TestMade(D20Test(face(9), 11, kept = face(9), added = 2), emptyList())
+        val expected = TestMade(D20Test(face(9), 11, kept = face(9), added = 2, setAside = face(4)), emptyList())
 
         // When
         val actual = testing(A_BLESSED_GOBLIN, Edge.Advantage, 0, RollBonus.Roll.SavingThrows, 4, 9, 2)
@@ -116,7 +116,7 @@ class D20TestRollTest {
     @Test
     fun `rolled again with advantage, one d20 is rolled and the higher of it and the kept die counts`() {
         // Given: the kept 9 beats the fresh 5
-        val expected = TestMade(D20Test(face(9), 12, kept = face(9)), listOf(17))
+        val expected = TestMade(D20Test(face(9), 12, kept = face(9), setAside = face(5)), listOf(17))
 
         // When
         val actual = testingAgain(aGoblin(), Edge.Advantage, 3, null, D20Test.Again(face(9), 0), 5, 17)
@@ -128,7 +128,7 @@ class D20TestRollTest {
     @Test
     fun `rolled again with advantage, a fresh d20 higher than the kept one counts`() {
         // Given
-        val expected = TestMade(D20Test(face(16), 19, kept = face(16)), emptyList())
+        val expected = TestMade(D20Test(face(16), 19, kept = face(16), setAside = face(9)), emptyList())
 
         // When
         val actual = testingAgain(aGoblin(), Edge.Advantage, 3, null, D20Test.Again(face(9), 0), 16)
@@ -140,7 +140,7 @@ class D20TestRollTest {
     @Test
     fun `rolled again with disadvantage, one d20 is rolled and the lower of it and the kept die counts`() {
         // Given: the fresh 18 is held down by the kept 9
-        val expected = TestMade(D20Test(face(9), 12, kept = face(18)), listOf(2))
+        val expected = TestMade(D20Test(face(9), 12, kept = face(18), setAside = face(18)), listOf(2))
 
         // When
         val actual = testingAgain(aGoblin(), Edge.Disadvantage, 3, null, D20Test.Again(face(9), 0), 18, 2)
@@ -152,7 +152,7 @@ class D20TestRollTest {
     @Test
     fun `rolled again with disadvantage, a fresh d20 lower than the kept one counts`() {
         // Given
-        val expected = TestMade(D20Test(face(6), 9, kept = face(9)), emptyList())
+        val expected = TestMade(D20Test(face(6), 9, kept = face(9), setAside = face(9)), emptyList())
 
         // When
         val actual = testingAgain(aGoblin(), Edge.Disadvantage, 3, null, D20Test.Again(face(9), 0), 6)

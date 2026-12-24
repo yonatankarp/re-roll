@@ -49,7 +49,7 @@ class RemarkableAthleteTest {
     @Test
     fun `the champion's athletics check keeps the higher of two d20s, the higher rolled second`() {
         // Given
-        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20)), emptyList())
+        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20, setAside = 3)), emptyList())
 
         // When
         val actual = made(theFighter(), ATHLETICS_TO_FORCE_THE_DOOR, 3, 15)
@@ -61,7 +61,7 @@ class RemarkableAthleteTest {
     @Test
     fun `the champion's athletics check keeps the higher of two d20s, the higher rolled first`() {
         // Given
-        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20)), emptyList())
+        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20, setAside = 3)), emptyList())
 
         // When
         val actual = made(theFighter(), ATHLETICS_TO_FORCE_THE_DOOR, 15, 3)
@@ -163,7 +163,7 @@ class RemarkableAthleteTest {
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
         val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
         val dice = ScriptedDice(listOf(3, 4, 9))
-        val expected = rolled(ESCAPED_WITH_ATHLETICS, natural = 4, total = 9, dc = 9) to listOf(9)
+        val expected = rolled(ESCAPED_WITH_ATHLETICS, natural = 4, total = 9, dc = 9, setAside = 3) to listOf(9)
 
         // When
         val actual = TACTIC_RULES.runFrame(DndFrame.TakeAction(PLAYER, escaping), fight, dice).events[1] to dice.left

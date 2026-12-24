@@ -36,9 +36,9 @@ fun saving(
     return Saved(save.saved, save.rolled, faces.take(faces.size - dice.left.size))
 }
 
-/** The roll of [actor]'s save of [ability] against [dc], the d20 showing [natural], for a [total]. */
-fun aSave(actor: ActorId, ability: Ability, dc: Int, natural: Int, total: Int) =
-    DndEvent.RollReported(actor, face(natural), total, DndEvent.RollReported.Against.Save(ability, Dc.of(dc)))
+/** The roll of [actor]'s save of [ability] against [dc], the d20 showing [natural], for a [total], the d20 [setAside] where two were rolled. */
+fun aSave(actor: ActorId, ability: Ability, dc: Int, natural: Int, total: Int, setAside: Int? = null) =
+    DndEvent.RollReported(actor, face(natural), total, DndEvent.RollReported.Against.Save(ability, Dc.of(dc)), setAside?.let(::face))
 
 class SavingThrowTest {
     @Test

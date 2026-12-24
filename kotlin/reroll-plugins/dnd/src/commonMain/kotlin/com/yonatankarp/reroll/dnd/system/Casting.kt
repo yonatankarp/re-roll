@@ -314,7 +314,7 @@ internal fun DndState.cast(
                 is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }
                 is Automatic.Ward -> warded(casting, known, gift, chosenTargets())
                 is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
-                is Automatic.Cure -> chosenTargets().mapNotNull { target -> curedOf(gift, target) }
+                is Automatic.Cure -> chosenTargets().flatMap { target -> curedOf(gift, target) }
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
@@ -482,11 +482,22 @@ private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): Lis
     )
 
 /**
- * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. shortcut: the
- * caster does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists.
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. Where that one
+ * lasts only while the target has another the cure can end, it ends that other instead, so both go: a cure never frees
+ * a creature of what holds it while the condition it holds it with stays. Each effect that ends with the condition
+ * ended, from the same source and caster as one of it, ends too. shortcut: the caster does not choose which, the worst
+ * (or what it ends with) is ended for every caster; ask the player once a cure's choice frame exists.
  */
-private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
-    cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
+private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): List<DndEvent> {
+    val actor = actors.getValue(target)
+    val worst = cure.worstOf(actor::has) ?: return emptyList()
+    val ended = actor.effects.firstNotNullOfOrNull { effect ->
+        effect.endsWith?.takeIf { effect.what == ActiveEffect.What.Has(worst) && it in cure.conditions && actor.has(it) }
+    } ?: worst
+    val givers = actor.effects.filter { it.what == ActiveEffect.What.Has(ended) }.map { it.source to it.caster }.toSet()
+    val tied = actor.effects.filter { it.endsWith == ended && (it.source to it.caster) in givers }.distinct()
+    return listOf(DndEvent.ConditionRemoved(target, ended)) + tied.map { DndEvent.EffectRanOut(target, it) }
+}
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
 private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
@@ -617,7 +628,7 @@ private fun roughGround(
  * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
- * its check against the same DC.
+ * its check against the same DC. One that ends with another of them is given with its tie.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -641,7 +652,7 @@ private fun DndState.afflicted(
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
-            savesOnDamage = afflicts.savesOnDamage, escape = escape,
+            savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }

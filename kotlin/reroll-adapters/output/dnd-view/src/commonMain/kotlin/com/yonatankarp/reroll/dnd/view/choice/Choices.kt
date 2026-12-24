@@ -22,10 +22,12 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
@@ -68,7 +70,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     }
 
     private fun ofSystem(decision: Decision<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> {
-        val worded = worded(decision.resume, state)
+        val worded = worded(decision.resume, decision.options, state)
         val options = decision.options.map { it.id to worded.getValue(it.id) }
         return when (val resume = decision.resume) {
             is TurnOf -> grouped(resume, options, state) ?: plain(options)
@@ -81,14 +83,30 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                     },
                 ),
             )
+            is ReactionOffer -> reaction(resume, options, state)
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
             -> plain(options)
         }
     }
 
-    /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
-    private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
+    /**
+     * A Reaction's options in one list, under the name of the one an attack hits ("Goblin Warrior 1 is hit") where that
+     * is not the hero, whose own needs no name.
+     */
+    private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
+        val hit = when (val trigger = offer.trigger) {
+            is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
+            is Trigger.Damaged -> null
+        } ?: return plain(options)
+        return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
+    }
+
+    /**
+     * The words for each option [resume] offers, by the option's id, worded from what it holds, or for a choice of
+     * prepared spells, from the [options] themselves.
+     */
+    private fun worded(resume: DndResume, options: List<Option>, state: DndState): Map<Option.Id, String> {
         val asked = AskedWords(rulebook, names, state)
         return when (resume) {
             is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
@@ -110,6 +128,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseHindrance -> asked.of(resume)
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
+            is PrepareChoice -> asked.of(resume, options)
             is ReactionOffer -> asked.of(resume)
             is LuckOffer -> asked.of(resume)
             is ChooseRetarget -> asked.of(resume)

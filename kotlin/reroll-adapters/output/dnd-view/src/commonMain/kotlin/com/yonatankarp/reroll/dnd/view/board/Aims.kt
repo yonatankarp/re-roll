@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
@@ -63,6 +64,7 @@ internal object Aims {
             is ChooseRetarget -> resume.offered.map { it.what to it.option.id }
             is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
+            is PrepareChoice,
             -> decision.options.map { asked to it.id }
         }
         return aimed.groupBy({ it.first }, { it.second })
@@ -73,7 +75,7 @@ internal object Aims {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> emptySet()
     }
 
@@ -82,7 +84,7 @@ internal object Aims {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> null
     }
 

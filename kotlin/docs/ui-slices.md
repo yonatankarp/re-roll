@@ -3751,6 +3751,48 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
   in the fog, and the fog laid over the map and the grid.
 
+### U9d-5 in detail
+
+Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what waits on the rules.
+
+- **A missile in flight** (`CuesPlaying.flightOf`, drawn by `ui.board.Cues`): a roll for a shot or a throw
+  (`Cue.Rolled.attack`'s `Style.Ranged`) flies an arrow, and one for a spell attack (`Style.Spell`) a spell's bolt, from
+  the attacker's middle to its target's once the die has landed (55% into the roll), speeding up as it goes (ease-in):
+  the arrow in the old board's 300ms, the bolt to the roll's end, 405ms where the old board took 420. They are drawn as the
+  old board's were: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
+  in a violet rim with a violet glow, 22dp across. The bolt is matched to the old CSS: its gradient's stops (white to 25%,
+  violet at 45%, clear at 70%) were measured against the corner of its 22px box, 15.6px out, so the heart reaches 3.9px
+  and the rim 7px of its 11px radius (0.35 and 0.64 here), fading to clear violet at its edge; its glow, a box-shadow of
+  18px blur and 8px spread at 0.6, stays near 0.6 out to about 10px, is half that at the spread's edge (19px) and gone by
+  about 37px, drawn as a radial glow reaching 26dp beyond the bolt with alphas 0.6, 0.6, 0.3 and 0 at 0, 0.27, 0.51 and 1
+  of the way out (the validator's fix: it was smaller and fainter). A melee blow lunges as in U9d-3 and flies nothing; a roll at no one on
+  the board, or with no attack, flies nothing. With less motion nothing flies. The missile is read out as nothing: the
+  roll's words stay the only ones.
+- **The seam: no new field.** `Cue.Rolled.attack` (U9d-3) already says how each attack is made, from `dnd-view`'s
+  `cue/Cues.kt` (a spell's action a spell, a throw or a reach beyond melee ranged, else melee); `CuesTest` holds the
+  shortbow, scimitar, thrown dagger and Fire Bolt, and the headless `RecordedCuesTest` the live goblin ambush (u8a), the
+  wizard's dagger thrown ranged, Bram's Guiding Bolt a spell and Tobin's battleaxe melee.
+- **The made sounds** (`audio`'s `Made`): the old game's sounds made in code for a heal, a spell cast and a miss, ported
+  with the old numbers, on the Effects bus, so the Effects switch and the volume rule them, and nothing plays once the run
+  is left. A heal: three sine notes, 1047, 1319 and 1568 Hz, 80ms apart, 400ms each, at 0.35. A spell: four, 1319, 1760,
+  2093 and 2637 Hz sliding up 1%, 50ms apart, 300ms each, at 0.2, over 450ms of white noise through a high-pass filter
+  sweeping from 3 to 7 kHz, at 0.15. A miss: 220ms of noise through a band-pass sweeping from 500 Hz to 3.5 kHz, at 0.5,
+  380ms into the roll. Each note rises over 10ms and each burst over 5ms from a whisper and falls back by its end, as the
+  old exponential ramps did; the filters' Q is the old 1.5. They play at a third of the stings' level, as the old game
+  played its recordings three times as loud as its made sounds. Each plays once as its cue begins (`Accompanist.cue`),
+  so a cue skipped or played again after a change of layout is not heard twice. A miss sounds only for another fighter's
+  attack, as the old board made no sound for the player's own roll.
+- **Differences from the old board, on purpose**:
+  - **The roll's word shows as the die lands**, while the missile flies, as U9d had it; the old board showed HIT or MISS
+    once the missile arrived, after a roll longer than the mocks' 900ms.
+  - **The bolt flies 405ms**, not 420, to land within the roll.
+  - **A miss's whoosh comes 380ms in**, the old board's time for its die landing; this board's die lands at 495ms.
+- **Pictures** (`BoardMotionPicturesTest`, recorded by CI): `cue-missile-desktop` and `cue-missile-phone`, the wizard's
+  dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt halfway, 700ms into the roll, clear of Bram and the
+  die (the validator's fix: at 800ms it sat on the die).
+- **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
+  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped
@@ -3955,7 +3997,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
   not. So the window throws the die for the hero's rolls. `Rolls.kt` is not touched: `Thrown` reads what `Rolls`
-  made. `setAside` stays none until a d20 rolled with Advantage or Disadvantage keeps the other die (R3).
+  made. `setAside` came with R3, below.
 - **S2, the board from the run alone** (`board/Fights.kt`, `board/Grounds.kt`): `DndView.combat` gives the round as its
   title, everyone in the Initiative order but a foe the party does not see now, the one acting, each one's square
   and side, how each stands (a party member by "HP 7 of 12", a foe by how hurt it looks, then what its sheet says of
@@ -4129,6 +4171,14 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
   pass, until `WalksTest` checked a walk after the hero had moved.
 - **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
+- **R3, the die set aside** (the rules track, for S6b): D&D's `RollReported` keeps the other d20 of a roll with
+  Advantage or Disadvantage as `setAside`, the lower under Advantage and the higher under Disadvantage, none for one
+  die; every check, saving throw and attack roll, on a creature or an object, sets it, Advantage from a Luck Point
+  too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
+  does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
+  there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
+  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
 
 ### U10d in detail: Rested and Level up! (#284)
 
@@ -4148,7 +4198,10 @@ is the built `MomentCard`, above the choices, until the next answer.
   Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
   (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
   "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
-  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  feature's uses, by name). A living member of the party at 0 Hit Points, who begins no rest and so has no `Rested`
+  (#391), gets a row of its own after those who rested: "0 of 15 HP" over "Gained nothing from the rest at 0 HP", no
+  "+N"; the dead (`Actor.isDead`) get none, and a rest that found the whole party down still has its card, from
+  `RestFinished`. The player's row is first. `OwnLines` is not touched: the card needs no journal line.
   The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
   and Bram's two d8 as recorded.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
@@ -4165,8 +4218,8 @@ is the built `MomentCard`, above the choices, until the next answer.
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
-- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
-  and its party.
+- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
+  `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 

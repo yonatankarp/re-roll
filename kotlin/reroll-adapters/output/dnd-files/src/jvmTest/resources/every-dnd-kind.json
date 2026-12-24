@@ -619,6 +619,18 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "test:venom",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Paralyzed"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "endsWith": "Poisoned"
+                                        },
+                                        {
                                             "source": "spell:srd52:spell/mage-armor",
                                             "caster": "player",
                                             "what": {
@@ -983,6 +995,92 @@
                                         ]
                                     },
                                     "heroicInspiration": false
+                                },
+                                {
+                                    "id": "wizard",
+                                    "side": "Party",
+                                    "hp": 0,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 3
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 8,
+                                            "Dexterity": 14,
+                                            "Constitution": 13,
+                                            "Intelligence": 15,
+                                            "Wisdom": 12,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/human",
+                                        "background": "srd52:background/sage",
+                                        "backgroundIncrease": {
+                                            "Intelligence": 2,
+                                            "Constitution": 1
+                                        },
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/wizard",
+                                                "answers": [
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Investigation",
+                                                            "Insight"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/fire-bolt",
+                                                            "srd52:spell/ray-of-frost"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/magic-missile",
+                                                            "srd52:spell/shield",
+                                                            "srd52:spell/sleep",
+                                                            "srd52:spell/mage-armor"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Perception"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/alert"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false,
+                                    "prepared": [
+                                        "srd52:spell/shield",
+                                        "srd52:spell/magic-missile"
+                                    ]
                                 }
                             ],
                             "gold": 12345,
@@ -1228,6 +1326,10 @@
                                 "died": [
                                     {
                                         "actor": "fallen",
+                                        "round": 1
+                                    },
+                                    {
+                                        "actor": "wizard",
                                         "round": 1
                                     }
                                 ]
@@ -3816,6 +3918,49 @@
                         "withoutModifier": false,
                         "kept": 12,
                         "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "levelled"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "longRest"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "levelled",
+                        "spell": "srd52:spell/magic-missile"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "longRest",
+                        "spell": "srd52:spell/magic-missile",
+                        "replacing": "srd52:spell/guiding-bolt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareReplace",
+                        "actor": "player",
+                        "replacing": "srd52:spell/guiding-bolt"
                     }
                 },
                 {
@@ -7660,6 +7805,73 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "fill"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-61",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "change"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-62",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "replace",
+                                "replacing": "srd52:spell/guiding-bolt"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-63",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:castOn",
                                 "caster": "player",
                                 "spell": "srd52:spell/cure-wounds",
@@ -7677,7 +7889,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-61",
+                            "id": "asked-64",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -9446,6 +9658,14 @@
                     ]
                 },
                 {
+                    "kind": "dnd5.5e:spellsPrepared",
+                    "actor": "player",
+                    "spells": [
+                        "srd52:spell/guiding-bolt",
+                        "srd52:spell/magic-missile"
+                    ]
+                },
+                {
                     "kind": "dnd5.5e:attackLost",
                     "actor": "player",
                     "action": {
@@ -9510,6 +9730,10 @@
                             "rearguard:chief-1"
                         ]
                     }
+                },
+                {
+                    "kind": "dnd5.5e:searchedBlind",
+                    "searcher": "player"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

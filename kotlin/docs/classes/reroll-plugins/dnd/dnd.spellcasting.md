@@ -209,6 +209,7 @@ classDiagram
         +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
         +endsOnDamage: Boolean
+        +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
         +savesOnDamage: Boolean
         +shaken: Boolean

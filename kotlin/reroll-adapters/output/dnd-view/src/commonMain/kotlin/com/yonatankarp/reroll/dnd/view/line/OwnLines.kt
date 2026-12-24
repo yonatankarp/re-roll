@@ -53,6 +53,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
         is DndEvent.AttackLost -> lost(event)
+        is DndEvent.SearchedBlind ->
+            if (event.searcher == ActorId.PLAYER) "You search, but can see nothing." else "${name(event.searcher)} searches, but can see nothing."
         is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.ObjectDamaged -> if (event.amount == 0) {
             "${thing(event.thing)} shrugs it off."
@@ -68,6 +70,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         }
         // Told by the line of the level gained after it.
         is DndEvent.CharacterAdvanced -> null
+        // The sheet's Spells and Spellbook show what is prepared; the choice itself is the line.
+        is DndEvent.SpellsPrepared -> null
         // A Reaction taken on its own to cast a spell says which it was.
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,

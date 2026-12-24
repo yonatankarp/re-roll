@@ -357,6 +357,17 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
+    class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
+        val spells: List<Spell.Id> = spells.toList()
+
+        override fun equals(other: Any?): Boolean = other is SpellsPrepared && other.actor == actor && other.spells == spells
+
+        override fun hashCode(): Int = listOf(actor, spells).hashCode()
+
+        override fun toString(): String = "SpellsPrepared(actor=$actor, spells=$spells)"
+    }
+
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 
@@ -523,6 +534,12 @@ sealed interface DndEvent : SystemEvent {
     data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
 
     /**
+     * [searcher] searched for the foes that hid but saw none of them, in the dark or behind Total Cover, so it found no
+     * one. It changes nothing.
+     */
+    data class SearchedBlind(val searcher: ActorId) : DndEvent
+
+    /**
      * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
      * for it. It changes nothing.
      */
@@ -532,10 +549,17 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
-     * [against] what it was rolled against. It changes nothing.
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
+     * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
+     * and in a save from before rolls kept it. It changes nothing.
      */
-    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+    data class RollReported(
+        val actor: ActorId,
+        val natural: D20Face,
+        val total: Int,
+        val against: Against,
+        val setAside: D20Face? = null,
+    ) : DndEvent {
         /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value

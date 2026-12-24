@@ -160,6 +160,13 @@ internal class FrameRecords(
         is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
         is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
         is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
+        is DndFrame.PrepareStep -> kinded("prepareStep", "actor" to frame.actor.stored, "reason" to reason(frame.reason))
+        is DndFrame.PreparePick -> kinded(
+            "preparePick", "actor" to frame.actor.stored, "reason" to reason(frame.reason),
+            "spell" to frame.spell.toString().stored, "replacing" to frame.replacing?.toString()?.stored,
+        )
+        is DndFrame.PrepareReplace ->
+            kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
         is DndFrame.BuildStep ->
             kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
@@ -300,6 +307,13 @@ internal class FrameRecords(
         "gearWhileResting" to { fields -> DndFrame.GearWhileResting(fields.restStart()) },
         "companionsSpend" to { fields -> DndFrame.CompanionsSpend(fields.restStart()) },
         "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }, fields.restStart()) },
+        "prepareStep" to { fields -> DndFrame.PrepareStep(fields.actor("actor"), fields.prepareReason()) },
+        "preparePick" to { fields ->
+            DndFrame.PreparePick(
+                fields.actor("actor"), fields.prepareReason(), fields.value("spell", ::spellId), fields.valueOrNull("replacing", ::spellId),
+            )
+        },
+        "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
         "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
     )
@@ -318,6 +332,14 @@ internal class FrameRecords(
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
+    /** What a step of preparing spells is taken for, by its lower-camel name: `levelled` or `longRest`. */
+    private fun reason(reason: DndFrame.PrepareStep.Reason): Stored = REASONS.getValue(reason).stored
+
+    private fun Fields.prepareReason(): DndFrame.PrepareStep.Reason =
+        value("reason") { name -> REASONS.entries.find { it.value == name }?.key }
+
+    private val REASONS: Map<DndFrame.PrepareStep.Reason, String> =
+        DndFrame.PrepareStep.Reason.entries.associateWith { it.name.replaceFirstChar(Char::lowercaseChar) }
     /** A step held inside another, under its own name. */
     private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
 
