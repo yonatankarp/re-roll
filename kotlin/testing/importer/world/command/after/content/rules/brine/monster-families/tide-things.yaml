@@ -1,0 +1,4 @@
+- id: brine:monster-family/tide-things
+  name: Tide Things
+  library:
+    - brine/0002-beasts#tide-things

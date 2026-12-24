@@ -73,9 +73,9 @@ sealed interface TurnChoice {
         override val option = Option(Option.Id("tactic:search"), "Search for hidden foes (Perception)")
     }
 
-    /** Light the [item] it carries, named [name], with the Utilize action: it burns in hand, shedding [glow]. */
+    /** Light the [item] it carries, named [name], with a Bonus Action: it burns in hand, shedding [glow]. */
     data class LightUp(val item: ContentId, val name: String, val glow: Glow.Shining) : TurnChoice {
-        override val option get() = Option(Option.Id("tactic:light"), "Light your $name (Utilize)")
+        override val option get() = Option(Option.Id("tactic:light"), "Light your $name (Bonus Action)")
 
         companion object {
             /** Lighting [item], named and shedding as the [rulebook] has it; null for one it doesn't hold or that sheds no light. */

@@ -16,8 +16,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A hero who sees nothing in the dark lights what it carries as a fight starts there, and lights or puts it out with
-// the Utilize action; it burns in hand, shedding its light round its bearer, which a spell's Darkness outshines.
+// A hero who sees nothing in the dark lights what it carries as a fight starts there, lights it with a Bonus Action and
+// puts it out with the Utilize action; it burns in hand, shedding its light round its bearer, which a spell's Darkness
+// outshines.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -33,9 +34,12 @@ private fun Actor.swings() = knownActions(TORCH_RULEBOOK).map { action ->
     }
 }
 
-/** The ids of the options the turn going on offers that a light's Utilize gives. */
+/** The ids of the options the turn going on offers that light a light or put it out. */
 private fun List<Option>.lighting() =
     map { it.id.value }.filter { it == "tactic:light" || it == "tactic:douse" }
+
+/** The ids of the options [this] creature has of lighting a light or putting it out in [fight]. */
+private fun Actor.lightingIn(fight: DndState) = listOfNotNull(lightingOffered(fight, TORCH_RULEBOOK), dousingOffered).map { it.option }.lighting()
 
 class CarriedLightTest {
     @Test
@@ -53,7 +57,7 @@ class CarriedLightTest {
     @Test
     fun `the first light it carries is the one it lights`() {
         // Given
-        val expected = listOf(DndEvent.EffectAdded(PLAYER, burning(glow = LAMPLIGHT)))
+        val expected = listOf(DndEvent.EffectAdded(PLAYER, aLampBurning()))
 
         // When
         val actual = lightsLitAsTheFightStarts(theRogueCarrying(LAMP, TORCH, OIL), aPassage('x'))
@@ -90,7 +94,7 @@ class CarriedLightTest {
     @Test
     fun `a hooded lantern carried with oil is lit`() {
         // Given
-        val expected = listOf(DndEvent.EffectAdded(PLAYER, burning(glow = LANTERNLIGHT)))
+        val expected = listOf(DndEvent.EffectAdded(PLAYER, burning(glow = LANTERNLIGHT, fuelLeft = OIL_HOURS)))
 
         // When
         val actual = lightsLitAsTheFightStarts(theRogueCarrying(HOODED_LANTERN, OIL), aPassage('x'))
@@ -100,7 +104,7 @@ class CarriedLightTest {
     }
 
     @Test
-    fun `with no tinderbox neither the fight's start nor the utilize action lights the torch`() {
+    fun `with no tinderbox neither the fight's start nor a bonus action lights the torch`() {
         // Given
         val rogue = theRogueCarrying(TORCH, withATinderbox = false)
         val expected = listOf(emptyList<Any>(), emptyList())
@@ -108,7 +112,7 @@ class CarriedLightTest {
         // When
         val actual = listOf(
             lightsLitAsTheFightStarts(rogue, aPassage('x')),
-            rogue.lighting(theDarkWith(rogue), TORCH_RULEBOOK).map { it.option }.lighting(),
+            rogue.lightingIn(theDarkWith(rogue)),
         )
 
         // Then
@@ -161,7 +165,7 @@ class CarriedLightTest {
     }
 
     @Test
-    fun `in the dark it may light the torch it carries with the utilize action, and holding it lit may put it out`() {
+    fun `in the dark it may light the torch it carries with a bonus action, and holding it lit may put it out`() {
         // Given
         val expected = listOf(listOf("tactic:light"), listOf("tactic:douse"))
 
@@ -193,11 +197,11 @@ class CarriedLightTest {
     }
 
     @Test
-    fun `lighting the torch spends the action and leaves it burning in hand`() {
+    fun `lighting the torch spends the bonus action and leaves it burning in hand`() {
         // Given
         val fight = theDarkWith(theRogueCarrying(TORCH))
         val expected = listOf(
-            Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)),
+            Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)),
             Occurrence.Own(DndEvent.EffectAdded(PLAYER, burning())),
         )
 
@@ -305,7 +309,7 @@ class CarriedLightTest {
         // When
         val actual = listOf(aPassage('x'), aPassage('x', underwater = true)).map { passage ->
             val fight = DndState(listOf(theRogueCarrying(TORCH))).fighting(passage, "passage", TORCH_RULES)
-            fight.actors.getValue(PLAYER).lighting(fight, TORCH_RULEBOOK).map { it.option }.lighting()
+            fight.actors.getValue(PLAYER).lightingIn(fight)
         }
 
         // Then

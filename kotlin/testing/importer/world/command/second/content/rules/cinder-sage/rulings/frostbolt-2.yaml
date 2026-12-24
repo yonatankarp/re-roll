@@ -1,0 +1,8 @@
+- id: cinder-sage:ruling/frostbolt-2
+  name: Frostbolt
+  source: Cinder Sage
+  text: The older wording.
+  library:
+    - cinder-sage/0001-sage#frostbolt-2
+  about:
+    - basic-rules-2014:spell/frostbolt

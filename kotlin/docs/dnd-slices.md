@@ -14942,6 +14942,57 @@ reaches it; in play an Opportunity Attack is provoked only from a creature with 
   `weaponModifier` now uses the attack's own ability, which also moves Graze and the mastery DC onto it. SmartPlayParity and the black-box parts moved no seed.
   checkPack on the books: 4 fewer not played (srd52's two strikes and rider, phb's rider).
 
+## #396 A light's fuel, and the Tinderbox that lights it
+
+The owner's decision of 2026-12-24 on #396: fuel tracked from the data in place of L5's weaker cut, which named the
+Tinderbox, Oil and the oil-burners by srd52 id.
+
+- **Reader.** `sheds` may write `fuel: <item id>`, the item a light burns, and then its `hours` play: a flask lasts it
+  that long (`Item.fuel`, an `Item.Fuel(item, hours)`). A light with a `fuel` and no `hours` is refused; a light
+  with no `fuel` has its `hours` told, as before. A gear item may write `kindles: true` (`Item.kindles`): it lights
+  a light. srd52: the Lamp and both Lanterns burn `srd52:item/oil`, six hours to a flask (SRD 5.2.1, Oil); the
+  Tinderbox kindles. The bullseye lantern's cone is still told, so it sheds nothing and burns nothing.
+- **Play.** A light is lit only by a hero carrying an item that kindles, and one that burns fuel only with a flask of
+  it, a carried item with the fuel's name from any plugin, so a book's Oil fills an SRD lamp and a book's
+  lamp burns the SRD's Oil. Lighting one pours the flask into it (`itemUsed`) and fills it for the flask's hours:
+  `Modifier.Lit.fuelLeft`. A light burning fuel outlasts the fight (`DndState.outlasts`); the hours that pass (a scene
+  gone on to, a Short or Long Rest) spend its fuel, and it goes out when the last hour burns (`lingeredLess`), and
+  going on to another scene passes an hour while one burns (`ActiveEffect.runsDownByTheHour`). Lighting it again
+  fills it from another flask. A hero whose light still burns lights nothing more as the next fight starts, and a
+  fight underwater puts out the lights the party holds (`quenched`). Lighting takes a Bonus Action, as the Tinderbox
+  prints (`tactic:light`, offered beside the Bonus Action's tactics), and putting a light out is still the Utilize
+  action (`tactic:douse`). L5's `shortcut:` on the Tinderbox and Oil is gone.
+- **Shortcuts.** A light that burns no fuel, as a torch or a candle, still goes out with the fight and its burn time
+  is not kept, so it is lit again at the next (stronger than printed, from L5; a checklist line on #396). A light
+  burning fuel keeps none while it is out, so one put out, or put out underwater, loses what it had left; outside a
+  fight none is put out, so a lamp burns through rests; a fight's minutes spend no fuel, and each scene gone on to
+  spends an hour (weaker: more fuel spent).
+- **Save.** The `lit` modifier's `fuelLeft`, written only when set (coordinator question on #396). A `fuelLeft` below
+  1, or on a light with an `at` or a `level`, is refused as malformed. `every-dnd-kind.json` gains a lamp an ally
+  holds burning with six hours left; `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View** (needs the owner's approval). "Light your <item> (Bonus Action)" in place of "(Utilize)", and a light that
+  burns fuel has its own small print: "You fill it from a flask of its fuel. It burns in your hand, shedding its light
+  round you, for <hours> hours or until you put it out."
+- **Tests.** `LightFuelTest` (14), `CarriedLightTest` (changed for the Bonus Action and the fuel), `SheddingReadTest`
+  (+3, one changed), `DamagedLightSaveTest` (+2), `TacticSmallPrintTest` (+1), `TurnWordsTest` (one changed), and the
+  saved samples of `EveryState`.
+- **Mutation pass:** 24 planted defects and a control (a reworded comment, which survived), over `CarriedLight`, the
+  fight's start, the turn's cost and choices, `DndState`'s fight end and hours, `ActiveEffect`, `DndSystem`'s scene
+  entered, `Modifier.Lit`, the gear reader, the save records, the small print and the words. The first run killed 17.
+  Two did not compile and were planted again, both killed. Five lived. Three are now killed by new tests: a burning
+  light lit again as the fight starts, and offered again with a Bonus Action (a hero's own light leaves its square
+  bright, so only a lamp shedding Dim Light alone reaches the check), and the hours spent read as one whatever passed
+  (six hours less four). Two showed code that nothing reads, now gone: the reader's refusal of a `fuel` with no
+  `hours`, which the missing key's flaw refuses already, and the flask's kind, since what a hero carries is all items.
+  22 of 22 killed.
+- **Validator fixes (integration).** Selling the last item that sheds the light held burning puts it out
+  (`lightGoneWith`, from `sold`): a lamp now outlasts the fight, so it could be sold between fights and its light
+  kept, and the save of that run would be refused by #422's check. With #422 the load refuses a held light burning
+  more hours of fuel than a flask of a carried item's fuel lasts it, so a hand-made `fuelLeft` can't burn past the
+  printed six hours. `every-dnd-kind.json`: the dying cleric also carries the lamp its ally lit for it (additions
+  only). Tests: `LightFuelTest` (+1, sales), `DamagedLightSaveTest` (one widened, 6 and 7 hours). Validator mutation
+  pass: 18 planted defects and a control (the control survived), 18 of 18 killed.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

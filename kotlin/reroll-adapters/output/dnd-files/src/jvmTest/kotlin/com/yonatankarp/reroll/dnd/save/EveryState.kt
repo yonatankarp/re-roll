@@ -130,8 +130,9 @@ val A_DISEASE = Disease(
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
- * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
- * level of Exhaustion it gained suffocating.
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, a
+ * level of Exhaustion it gained suffocating, the Light spell's light and a Darkness, the light the player holds in
+ * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -195,18 +196,14 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
     ActiveEffect.RunsOut(ActorId.PLAYER, 31),
 ) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
-    ActiveEffect.Source.of("spell:srd52:spell/light"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
-) + ActiveEffect(
-    ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
-    ActiveEffect.RunsOut(ActorId.PLAYER, 101),
-) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), THE_ROGUE,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -243,12 +240,12 @@ fun theDyingCleric(
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
  * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the candle it
- * holds burning.
+ * holds burning and the lamp its ally lit for it.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
-    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_CANDLE),
+    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_CANDLE, A_LAMP),
 )
 
 /**
@@ -279,6 +276,27 @@ val THE_THIEF = Actor(
 val THE_GOBLIN_WARRIOR = Actor(
     THE_GOBLIN, Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
     emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false, Monster.Id(GOBLIN_WARRIOR),
+)
+
+/**
+ * The goblin warrior holding the light of a Light spell it cast and the darkness of a Darkness spell it cast: a
+ * monster's spells are its stat block's, which no character's knowing holds to.
+ */
+val THE_GOBLIN_HOLDING_SPELLS_LIGHT = Actor(
+    THE_GOBLIN, Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None,
+    listOf(
+        ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/light"), THE_GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+        ),
+        ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/darkness"), THE_GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
+            ActiveEffect.RunsOut(THE_GOBLIN, 101),
+        ),
+    ),
+    Actor.Exhaustion.of(0), Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false,
+    Monster.Id(GOBLIN_WARRIOR),
 )
 
 val THE_REARGUARD = Encounter.Id("rearguard")
@@ -376,7 +394,7 @@ private fun aStateOfEveryKind(
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )

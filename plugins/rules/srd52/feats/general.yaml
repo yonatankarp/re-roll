@@ -57,7 +57,7 @@
     id: "srd52:feat/two-weapon-fighting",
     name: Two-Weapon Fighting,
     category: fightingStyle,
-    # No grants: the off-hand attack reads this feat's id (actions/bonus-attacks.ts).
+    # No grants: the off-hand attack reads this feat's id (the TypeScript rules' actions/bonus-attacks.ts, tag ts-last).
     text: "Add your ability modifier to the damage of the extra attack from a Light weapon.",
     requires:
       [

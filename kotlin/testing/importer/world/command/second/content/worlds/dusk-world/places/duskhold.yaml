@@ -1,0 +1,6 @@
+- id: dusk-world:place/duskhold
+  name: Duskhold
+  source: Dusk Tales
+  text: A keep at the edge.
+  library:
+    - dusk/0001-dusk-tales#duskhold

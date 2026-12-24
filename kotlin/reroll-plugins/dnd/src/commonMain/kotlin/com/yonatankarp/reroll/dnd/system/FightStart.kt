@@ -90,9 +90,10 @@ internal fun startFight(
         encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount(), initiatives),
         encounter.battlemap?.objects.orEmpty(), encounter.underwater,
     )
-    // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns underwater.
+    // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns
+    // underwater, so there the lights it holds burning go out.
     val setUp = state.apply(started(fighters.map { it.first.id }, null))
-    val lights = if (encounter.underwater) emptyList() else setUp.lightsLitBy(party, rulebook)
+    val lights = if (encounter.underwater) quenched(party) else setUp.lightsLitBy(party, rulebook)
     val lit = lights.fold(setUp, DndState::apply)
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
     // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.

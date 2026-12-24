@@ -3,7 +3,14 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.character.buildOf
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.level
+import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -16,8 +23,9 @@ import kotlin.test.assertEquals
 
 // D&D saves holding a light or a breath no run could have left: a turn offering to light an item that sheds no light, a
 // light or darkness reaching farther than across the largest battlemap (60 squares, 300 feet), a light from neither a
-// spell nor a light held in hand, and a breath held that never runs out. Each is refused as malformed, never read into
-// a fight the rules cannot reckon. So is a light held burning that no item its bearer carries sheds.
+// spell nor a light held in hand, a light burning less than an hour of fuel or a spell's light burning any, and a
+// breath held that never runs out. Each is refused as malformed, never read into a fight the rules cannot reckon. So
+// is a light held burning that no item its bearer carries sheds.
 
 /** The torch the turn offers to light, as a save of it writes the choice. */
 private const val THE_TORCH = """"item":"srd52:item/torch""""
@@ -28,11 +36,14 @@ private const val THE_SPELLS_GLOW = """"glow":{"is":"shining","bright":20,"dim":
 /** The source of the light the player holds in hand, as a save of every kind of state writes it. */
 private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player","what":{"is":"changes","modifier":{"is":"lit""""
 
+/** The lamp an ally holds burning, with its fuel left, as a save of every kind of state writes it. */
+private const val THE_LAMPS_FUEL = """"glow":{"is":"shining","bright":15,"dim":30},"fuelLeft":6"""
+
 /** The light of the candle the player carries and holds burning, as a save of every kind of state writes it. */
 private const val THE_HELD_CANDLELIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":5,"dim":5}"""
 
-/** The same light shedding a lamp's light, which the player carries no lamp to shed. */
-private const val THE_HELD_LAMPLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":15,"dim":30}"""
+/** The same light shedding a hooded lantern's light, which the player carries no lantern to shed. */
+private const val THE_HELD_LANTERNLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":30,"dim":30}"""
 
 /** Where the player is in a save of every kind of state, as a damaged save's flaw names it. */
 private const val THE_PLAYER_IN_THE_STATE = "save.log.0.events.0.state.system.actors.0"
@@ -57,6 +68,23 @@ private fun aTurnOfferingToLight(item: String): SavedText {
     require(text.split(THE_TORCH).size == 2) { "The save writes the torch once" }
     return SavedText(text.replace(THE_TORCH, item))
 }
+
+/** The light of the Light spell [caster] cast, from [source], as a creature holds it. */
+private fun aSpellsLight(caster: ActorId, source: ActiveEffect.Source = ActiveEffect.Source.ofSpell(LIGHT.id)) = ActiveEffect(
+    source, caster, ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 20), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+)
+
+/** The ally, playing [build] and holding [light], alone in a state saved and read again. */
+private fun theAllyHolding(light: ActiveEffect, build: CharacterBuild): SaveFormat.Read<*, *, *, *, *> {
+    val ally = Actor(
+        THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(light), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+        emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null,
+    )
+    return dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(ally)))))
+}
+
+/** A hero of the light bearer's first level, knowing Light. */
+private val A_HERO_KNOWING_LIGHT = buildOf(levels = listOf(level(A_LIGHT_BEARER, spells(LIGHT)))).built()
 
 /** Whether [read] was refused as malformed. */
 private fun malformed(read: SaveFormat.Read<*, *, *, *, *>): Boolean = (read as? SaveFormat.Read.Unreadable)?.flaw is SaveFlaw.Malformed
@@ -174,12 +202,12 @@ class DamagedLightSaveTest {
     }
 
     @Test
-    fun `a player holding a lamp burning while it carries a candle and no lamp is refused at the player`() {
+    fun `a player holding a lantern burning while it carries a candle and a lamp and no lantern is refused at the player`() {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
 
         // When
-        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_LAMPLIGHT))
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_LANTERNLIGHT))
 
         // Then
         assertEquals(expected, actual)
@@ -218,5 +246,68 @@ class DamagedLightSaveTest {
         // Then
         assertEquals(expected, actual)
     }
-}
 
+    @Test
+    fun `a lamp burning an hour of fuel, or a flask's six, reads, and one burning none or more than a flask holds is malformed`() {
+        // Given
+        val fuel = listOf(1, 6, 0, 7)
+        val expected = listOf(false, false, true, true)
+
+        // When
+        val actual = fuel.map { left ->
+            malformed(dndJsonSaves.read(everyStateWith(THE_LAMPS_FUEL, THE_LAMPS_FUEL.replace("\"fuelLeft\":6", "\"fuelLeft\":$left"))))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's light burning fuel is malformed`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(dndJsonSaves.read(everyStateWith(THE_SPELLS_GLOW, "$THE_SPELLS_GLOW,\"fuelLeft\":6")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell it knows and cast, freely or not, is read`() {
+        // Given
+        val sources = listOf(ActiveEffect.Source.ofSpell(LIGHT.id), ActiveEffect.Source.ofSpell(LIGHT.id, free = true))
+        val expected = sources.map { false }
+
+        // When
+        val actual = sources.map { malformed(theAllyHolding(aSpellsLight(THE_ROGUE, it), A_HERO_KNOWING_LIGHT)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell it doesn't know is refused`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(theAllyHolding(aSpellsLight(THE_ROGUE), A_WOOD_ELF_THIEF))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell another cast is refused, though it knows the spell`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(theAllyHolding(aSpellsLight(ActorId.PLAYER), A_HERO_KNOWING_LIGHT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
