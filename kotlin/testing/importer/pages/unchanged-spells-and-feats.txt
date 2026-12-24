@@ -1,0 +1,194 @@
+== ashfall-bestiary.html
+
+-- feats
+== cinder-grimoire.html
+Ember Veil
+Level 2 Illusion (Sorcerer, Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Concentration, up to 1 minute
+A curtain of sparks hides you from sight & smoke.
+Using a Higher-Level Spell Slot. The veil lasts 1 minute longer for each slot level above 2.
+Summon Soot Servant
+Level 3 Conjuration (Wizard)
+Casting Time: Action
+Duration: 1 hour
+You call a servant of soot. It uses the stat block below.
+Armor Class 12
+The servant vanishes when the spell ends.
+Spark
+Evocation Cantrip (Sorcerer)
+Casting Time: Action
+Duration: Instantaneous
+A spark leaps from your finger — it stings.
+Cinder Wall
+Level 4 Evocation (Wizard, Druid)
+Casting Time: 1 action or Ritual
+Range: 60 feet
+A wall of glowing cinders rises.
+2014 rules.
+Glow
+Evocation Cantrip (Wizard, Druid, Bard, Sorcerer)
+Casting Time: 1 action
+A faint glow surrounds an object.
+2014 rules.
+-- feats
+== ember-armoury.html
+
+-- feats
+== ember-bestiary.html
+
+-- feats
+== ember-classes.html
+Ember Hex
+Evocation Cantrip (Hexweaver)
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+A hex of embers strikes a creature.
+-- feats
+== ember-dangers.html
+
+-- feats
+== ember-guards.html
+
+-- feats
+== ember-handbook.html
+
+-- feats
+== ember-hoard.html
+
+-- feats
+== ember-kennel.html
+
+-- feats
+== ember-litany.html
+Smoke Ward
+Level 4 Abjuration (Cleric)
+Casting Time: Action
+Duration: 1 hour
+A ward of smoke surrounds you. Inside it:
+Fire can't spread.
+Smoke doesn't choke.
+Mending Fire has no effect on the ward.
+Cinder Count
+Level 1 Divination (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+You count the cinders in a hearth.
+One for each hour.
+The count is always right.
+Ash Reading
+Level 2 Divination ()
+Casting Time: 1 action
+Grey Calm
+The ash settles & cools.
+2014 rules.
+-- feats
+== ember-oddities.html
+
+-- feats
+== ember-options.html
+
+-- feats
+{"id":"fixture:feat/smokewise","name":"Smokewise","category":"origin","text":"Origin Feat\nYou read the shapes of smoke.","grants":["fixture:feature/feat-smokewise"]} []
+== ember-origins.html
+
+-- feats
+{"id":"fixture:feat/ember-adept","name":"Ember Adept","category":"origin","text":"Origin Feat\nYou learn a fire trick.","grants":["fixture:feature/feat-ember-adept"]} []
+{"id":"fixture:feat/hearty","name":"Hearty","category":"general","text":"General Feat (Prerequisite: Level 4+)\nAbility Score Increase. Increase your Strength or Constitution score by 1, to a maximum of 20.","grants":["fixture:feature/feat-hearty"],"abilityIncrease":["str","con"]} []
+{"id":"fixture:feat/steady","name":"Steady","category":"general","text":"General Feat\nAbility Score Increase. Increase one ability score of your choice by 1.","grants":["fixture:feature/feat-steady"],"abilityIncrease":["str","dex","con","int","wis","cha"]} []
+{"id":"fixture:feat/blade-dance","name":"Blade Dance","category":"fightingStyle","text":"Fighting Style Feat\nYou dance.","grants":["fixture:feature/feat-blade-dance"]} []
+{"id":"fixture:feat/boon-of-ash","name":"Boon of Ash","category":"epicBoon","text":"Epic Boon Feat\nAsh boon.","grants":["fixture:feature/feat-boon-of-ash"]} []
+{"id":"fixture:feat/soot-touched","name":"Soot Touched","category":"darkGift","text":"Dark Gift Feat\nA gift from the dark.","grants":["fixture:feature/feat-soot-touched"]} []
+{"id":"fixture:feat/mark-of-flame","name":"Mark of Flame","category":"dragonmark","text":"Dragonmark Feat\nA mark.","grants":["fixture:feature/feat-mark-of-flame"]} []
+{"id":"fixture:feat/bold-strike","name":"Bold Strike","category":"general","text":"General Feat\nYou strike boldly.","grants":["fixture:feature/feat-bold-strike"]} []
+{"id":"fixture:feat/eager","name":"Eager","category":"general","text":"You are eager.","grants":["fixture:feature/feat-eager"]} []
+{"id":"fixture:feat/wary","name":"Wary","category":"general","text":"Ability Score Increase. Increase your Wisdom score by 1.","grants":["fixture:feature/feat-wary"],"abilityIncrease":["wis"]} []
+{"id":"fixture:feat/cinder-heart","name":"Cinder Heart","category":"racial","text":"Your heart burns.","grants":["fixture:feature/feat-cinder-heart"]} []
+== ember-tables.html
+
+-- feats
+== ember-untitled.html
+
+-- feats
+== ember-workshop.html
+
+-- feats
+== hollow-menagerie.html
+
+-- feats
+== loom-columns.html
+Reed Knot
+Level 1 Transmutation (Druid)
+Casting Time: Action
+Duration: 1 hour
+A reed ties itself into a knot.
+Spool Step
+Level 2 Transmutation (Wizard)
+Casting Time: Action
+Duration: 1 hour
+You walk along a thread as if it were a bridge.
+The thread holds one creature at a time.
+Bobbin Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Duration: 1 minute
+A bobbin spins between you and a foe.
+-- feats
+== mirefen-hollow.html
+refused: Not a valid Unicode code point: 0x110000
+-- feats
+== spindle-strays.html
+Needle Rain
+Level 2 Conjuration (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+Needles fall in a 10-foot Cube. Roll for each:
+The needle sticks.
+The needle bends.
+A bent needle can't be used again.
+Thimble Guard
+Level 1 Abjuration (Wizard)
+Casting Time: Reaction
+Duration: 1 round
+A thimble of force covers one finger.
+The thimble fades when you next move.
+-- feats
+== tallow-almanac.html
+Hour Coil
+Level 2 Divination (Wizard)
+Casting Time: Action
+Range: Self
+Components: V
+Duration: Instantaneous
+Roll on the table to learn which hour favours you.
+d4 Hour
+1–2 Dawn. You feel rested.
+3 Dusk
+4
+The coil fades after one reading.
+Wick Chime
+Level 1 Divination ()
+Casting Time: 1 action
+Range: Touch
+Sound Meaning
+Low Safe
+2014 rules.
+-- feats
+== wax-chapters.html
+Pale Thread
+Level 1 Transmutation (Bard)
+Casting Time: Action
+Duration: 1 hour
+A pale thread ties two objects together.
+Moth Lantern
+Level 3 Evocation (Wizard)
+Casting Time: Action
+Duration: 10 minutes
+Moths of light circle you.
+Armor Class 11
+The moths scatter when the spell ends.
+-- feats

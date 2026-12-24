@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.MartialArtsBar
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -47,6 +48,21 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
         aHandHeld = holdsALight,
     )
 }
+
+/**
+ * Whether [this] creature is a character in no armour, with no Shield, wielding only Monk weapons or none, as Martial
+ * Arts' strikes need; never a monster.
+ */
+internal fun Actor.unarmoredWithMonkWeapons(rulebook: Rulebook): Boolean = character(rulebook)?.unarmoredWithMonkWeapons == true
+
+/** What keeps [this] character from Martial Arts' benefits now ([Character.martialArtsBar]); null when nothing does or for a monster. */
+fun Actor.martialArtsBar(rulebook: Rulebook): MartialArtsBar? = character(rulebook)?.martialArtsBar
+
+/** The ability [this] character makes its attack with [action] with ([Character.attackAbility]); null for a monster. */
+internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? = character(rulebook)?.attackAbility(action)
+
+/** The ability [this] character's Grapple and Shove use ([Character.unarmedAbility]); null for a monster. */
+internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
 
 /** Its stat block: it has no character, so it is a monster. */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {

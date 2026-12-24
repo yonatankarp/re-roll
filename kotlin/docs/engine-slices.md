@@ -12152,6 +12152,65 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   Left as recorded: `shelf` keeps a plugin whose manifest the scan refuses (the scan's finding fails the check all the
   same); a picture path with a no-break space, a folder named like a picture, and a manifest file named only
   `.manifest.yaml` differ from the old check at edges no book reaches.
+- **#281 C3, the shapes of the kinds kept by id (2026-12-24).** Every entry of a kind no rule reads is held to its
+  kind's shape, as the old loader's schemas held it. `checkPack` takes the system's `UnreadKind`s (content-yaml's
+  `yaml.content`: the id kind and a reader), D&D's `UNREAD_KINDS`, one for each folder of `UNPLAYED_KINDS` (`UNPLAYED_FOLDERS`, left with no reader, is gone), and adds
+  the world kinds' (`WORLD_UNREAD`, a world entry's keys, an area's `place` required, a ruling's `about`); over every
+  plugin's own files in those folders, world plugins' included, `unreadShapesOf` tells a file that cannot be read or is
+  no list, each flaw of an entry, an id not of its plugin and folder, and an id declared twice in one plugin, as
+  `PackFinding.Misshapen`; an entry that plays as another is read as that entry fills it, and one that plays as none is
+  told. D&D's readers: tables (a die, a row's results in order and a cell under each column, a row's `passives` by the
+  passive reader), lookups (a book's picture for `art` and `back`), Bastions, traps and hazards, poisons, encounter
+  budgets, puzzles, sidekick classes, monster families and lairs (their `members` and `owners` ids), the glossary's
+  shape for the glossary kinds, curses, downtime and variant rules, and the supernatural gift's reader for the other
+  granted options. Companions and conditions, kinds the run reads, are held to their shape there too (a companion's
+  `play` with its passives by the monster passive reader and its actions' activations by the feature activation
+  reader), and the importer's `RulesRead` holds its unread folders to the same readers. Differences, recorded: flaws are
+  worded by the reader kit, not by zod; a text the old schema needed one character in must also not be blank; a
+  granted option's passives, resources and choices are held to a feature's readers, flaws only, and its `beasts` (at
+  least one id) and `underwater` (true only), while its activations, spells, free casts, `castsOnly` and variants are
+  told, not checked, until a story plays them (the feature's activation reader needs a modifier's bonus where the old
+  schema took dice alone, which a book's gift writes); a companion action's `rolled` is refused, the monster action's key no
+  companion writes; a `playsAs` target is found among every plugin's
+  entries of the kind, not only the run's. Measured against the owner's books: 48 plugins, 0 issues, the same counts
+  of not played as before. Tests: `UnreadShapeCheckTest` (12), `UnreadTablesTest` (11), `UnreadEntriesTest` (11),
+  `CompanionShapeTest` (4), `SupernaturalGiftsTest` (+2, 1 changed).
+- **#281 C4, the rest of the references (2026-12-24).** A monster family's `members` and a lair's `owners` join the
+  sidekick class's features as D&D's `UnreadReference`s, and an id they name is held by the run's library or by the
+  entries of kinds no rule reads that the run's plugins declare (`unreadIdsOf`), as a family lists other families. A
+  pregen's picks keep every id they name, played or not, a pick left out for a key not played yet (a spell picked for a
+  feat, a free casting) among them (`PregenEntry.Level.named`), so the library holds them to the run as it holds the
+  played picks' ids; a skill and a variant's values are words and name nothing. A tool is named by its id, and one
+  written by its words is refused (`must look like plugin:kind/name`) where the old check told it an unknown
+  reference: both fail the check. A world ruling's `place`, `pantheon` and `faction` are not held, as the old check
+  held a ruling to nothing. A world plugin's entries' `place`, `pantheon` and `faction` are held to the entries of
+  that world and of every world it requires (`worldLinksOf`), "unknown reference" at the entry's file. A world entry's
+  `see` and a ruling's `about` were already held to the entities by the coverage check. Measured against the owner's
+  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (4), `PregenToldPicksTest` (7),
+  `DndCheckReferencesTest` (1).
+- **#281, the world strip dropped (2026-12-24).** `checkPack` no longer leaves world plugins out of its catalog or
+  drops a plugin's requirements on one: a plugin that requires a world plugin is chosen with it as a run of the game
+  would be, so a world needing a rules plugin refuses the run (`WorldNeedsSystemPlugin`), and a world plugin, which
+  names no rule system, is never a run of its own. Its lore folders are told as folders not played, and its entries
+  are held to their shapes with the rest. `WorldPlugin`, `NeedsWorld` and `Catalog.withoutWorlds` are gone. On the
+  owner's books: 0 issues, every world requirement chosen. Tests: `PluginsCheckTest` (+1, 3 changed),
+  `ArtIndexCheckTest` (1 changed), `CheckPackProgramTest` (1 changed).
+- **#281, the old data tests (2026-12-24).** None of the old suite read the books: its books run was the unit suite
+  with the books' folder present, so nothing it checked needs them. Each case of the old srd-originals, srd52 escape
+  DC, coverage, manifest, library, rulings and glossary tests was matched to a Kotlin test; the ones with none and code
+  to hold gained one: `SrdOriginalsTest` (+3: an entry two core books print, in order; a feature named for its class's
+  subclass; no owners, no originals), `MonsterEscapeTextTest` (2: each action that grapples prints an escape DC on
+  its line, of every monster file where the old test read one, and each grapple played plays at the DC printed), `GlossaryTest` in dnd-files (+1: a term for every condition and kind of damage) and in the importer (+1:
+  with no books every term missing), `LibraryRoundTripTest` (4: each section's path, anchor and kind, what a section
+  keeps, art dropped, the headings of a page made again). Left to the slices that port their code (#282): the roll tables, dangers, poisons and budgets
+  (slice 20) and the rulings index and the world draft (slices 8 and 11); a ruling's `about` stays unread with the
+  rulings (#280 W2).
+- **#281, the old data tests after slices 20 and 8 (2026-12-24).** Their roll-table, danger, poison and budget cases and
+  the rulings index's are held by those slices' own tests (`RollTablesTest`, `DangersTest`, `PoisonsTest`,
+  `BudgetsTest`, `MentionsTest`, `SubjectsOfTest`, `RulingIndexTest`). Added: every entry the table parsers draft from
+  the importer's pages is one its kind's reader takes, as the old tests held each to its schema
+  (`TableDraftShapesTest`, 2), and a ruling's `about` is a soft link no plugin has to hold (`DndCheckReferencesTest` +1, `UnreadShapeCheckTest`
+  +1). Left to slice 11: a ruling draft's file named from a long question.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

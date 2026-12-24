@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -69,7 +71,8 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
     // The one an attack hits, while the player is asked whether to react to it, is ringed as a target chosen is.
     val hit = fighter.strike == Combat.Fighter.Strike.Target
-    val marked = if (fighter.chosen > 0 || hit) Modifier.border(Battle.chosenRing, scheme.chosen, CircleShape).padding(Battle.chosenRing) else Modifier
+    val ringed = fighter.chosen > 0 || hit
+    val marked = if (ringed) Modifier.border(Battle.chosenRing, scheme.chosen, CircleShape).padding(Battle.chosenRing) else Modifier
     val chosenSaid = when (fighter.chosen) {
         0 -> null
         1 -> CHOSEN
@@ -96,6 +99,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         modifier.size(size).clearAndSetSemantics {
             contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, DYING.takeIf { down && fighter.dying }, chosenSaid, struck) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
+            this.ringed = ringed
         },
     ) {
         Box(
@@ -166,6 +170,14 @@ private fun DyingBadge(modifier: Modifier) {
         Icon(Glyph.Dying.vector, null, Modifier.fillMaxSize(), tint = Palette.parchment)
     }
 }
+
+/**
+ * Whether a token is drawn with the ring of the selection's colour, chosen as a target or the one an attack hits, for a
+ * test to tell; a screen reader says nothing of it.
+ */
+internal val Ringed = SemanticsPropertyKey<Boolean>("Ringed")
+
+private var SemanticsPropertyReceiver.ringed by Ringed
 
 /** What a fighter down and dying is read out as, after "down". */
 internal const val DYING = "dying"

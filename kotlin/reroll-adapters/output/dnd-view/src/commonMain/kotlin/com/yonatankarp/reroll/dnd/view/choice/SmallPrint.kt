@@ -86,9 +86,17 @@ internal class SmallPrint(
         is Spell.Resolution.Automatic.Gives -> ""
     }
 
-    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, wounded". */
+    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
     private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
-        "AC ${thing.of.ac}, ${Wounds.of(thing.hp, thing.of.maxHp).name.lowercase()}"
+        "AC ${thing.of.ac}, ${broken(Wounds.of(thing.hp, thing.of.maxHp))}"
+    }
+
+    /** How broken an object looks, in the words a DM gives an object's damage, never a creature's blood. */
+    private fun broken(wounds: Wounds): String = when (wounds) {
+        Wounds.Unhurt -> "unhurt"
+        Wounds.Wounded -> "hurt"
+        Wounds.Bloodied -> "badly hurt"
+        Wounds.Down -> "destroyed"
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
@@ -127,9 +135,9 @@ internal class SmallPrint(
         val above = "Each slot level above ${spell.level.value} adds"
         return when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> resolves.upcast?.let { "$above ${dice(it)} damage." }
-            is Spell.Resolution.Save -> null
+            is Spell.Resolution.Save -> resolves.moreTargets.takeIf { it > 0 }?.let { "$above ${targets(it)}." }
             is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
-                "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
+                "$above ${targets(resolves.moreTargets)}."
             } else {
                 when (resolves) {
                     is Spell.Resolution.Automatic.Darts -> null
@@ -145,6 +153,8 @@ internal class SmallPrint(
         }
     }
 
+    private fun targets(count: Int) = "$count target${if (count > 1) "s" else ""}"
+
     /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
     private fun feature(use: TurnChoice.UseFeature): String? {
         val feature = actor.build?.features?.find { it.id == use.feature } ?: return null
@@ -152,19 +162,21 @@ internal class SmallPrint(
         return paragraphs(numbers(effect), words.text(feature.id.content))
     }
 
-    /** What a feature's way of being used does in a line: a save's DC and ability, or nothing. */
+    /** What a feature's way of being used does in a line: a save's DC and ability, an Unarmed Strike's bonus and damage, or nothing. */
     fun summary(effect: Feature.Activation.Effect): String = when (effect) {
         is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short}"
+        Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
         -> ""
     }
 
-    /** What a feature's way of being used rolls: a save's DC and damage, or nothing to roll. */
+    /** What a feature's way of being used rolls: a save's DC and damage, an Unarmed Strike's attack, or nothing to roll. */
     fun numbers(effect: Feature.Activation.Effect): String {
         val numbers = when (effect) {
             is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
                 "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+            Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             -> NO_ROLL

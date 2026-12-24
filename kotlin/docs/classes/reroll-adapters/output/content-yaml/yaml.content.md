@@ -45,6 +45,7 @@ classDiagram
         <<interface>>
         +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
+        +leftUnread: Set#lt;String#gt;
         +rank(plugin: PluginId) Int
     }
     class `Told`~out T : ContentEntry~ {
@@ -152,6 +153,10 @@ classDiagram
         +playsAs: String
         +plugin: PluginId
         +written: Yaml.Mapping
+    }
+    class `UnreadKind` {
+        +entry: Function1#lt;Yaml, Decoded#lt;*#gt;#gt;
+        +idPrefix: String
     }
     `Content` <|.. `Content.Read` : Content#lt;T, E, P, C, N#gt;
     `Content` <|.. `Content.Refused` : Content#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;

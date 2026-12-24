@@ -1,0 +1,68 @@
+id: ember-dangers:trap/falling-rock
+name: Falling Rock
+severity: deadly
+levels:
+  - min: 5
+    max: 10
+trigger: Step on the plate.
+duration: Instantaneous
+scaling:
+  - levels:
+      min: 5
+      max: 10
+    dc: 15
+    damage: 22 (4d10)
+    values:
+      Damage: 22 (4d10)
+      Save DC: "15"
+  - levels:
+      min: 11
+      max: 16
+    dc: 17
+    damage: 55 (10d10)
+    values:
+      Damage: 55 (10d10)
+      Save DC: DC 17
+  - levels:
+      min: 17
+      max: 17
+    values:
+      Damage: ""
+      Save DC: ""
+dcs:
+  - 13
+  - 15
+text: |-
+  Trigger: Step on the plate.
+  Duration: Instantaneous
+  Make a DC 13 Dexterity save or take 22 (4d10) damage. A DC 15 check spots it.
+---
+id: ember-dangers:trap/falling-rock-2
+name: Falling Rock
+severity: nuisance
+levels:
+  - min: 3
+    max: 3
+scaling:
+  - levels:
+      min: 1
+      max: 4
+    values:
+      Push: 10 ft.
+dcs: []
+text: A smaller rock.
+---
+id: ember-dangers:trap/split-snare
+name: Split Snare
+severity: deadly
+levels:
+  - min: 11
+    max: 16
+    severity: deadly
+  - min: 17
+    max: 20
+    severity: nuisance
+scaling: []
+dcs:
+  - 14
+text: Snaps shut, DC 14.

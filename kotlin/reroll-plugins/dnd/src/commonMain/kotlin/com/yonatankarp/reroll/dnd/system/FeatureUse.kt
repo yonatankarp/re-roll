@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -12,8 +13,10 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Using a feature on a turn, as Second Wind, Action Surge, Steady Aim or Divine Spark.
 
@@ -21,8 +24,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The features this creature can use now, in the order it has them, each in its ways of being used in their order:
  * while it has a use left of the pool one spends, its action or Bonus Action left for one that takes it, for one more
  * action only once its own is spent and not already this turn, for one that takes the Magic action not with the action
- * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, and for a Rage only out
- * of Heavy armour. One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
+ * Action Surge gave ([onSurgedAction]), for a steady aim only before it has moved this turn, for a Rage only out
+ * of Heavy armour, and for an Unarmed Strike only with the Bonus Action, while it wears no armour, holds no Shield and
+ * wields only Monk weapons (one taking the action is the Unarmed Strike every creature makes with it). One used on itself is offered once; one that reaches a creature of its side, or a foe, at each in
  * reach, and for one of creatures it must see, at each in reach it sees itself, whatever its allies see.
  */
 internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnChoice.UseFeature> =
@@ -59,14 +63,15 @@ internal fun Actor.activationOf(id: Feature.Id, index: Int): Pair<Feature, Featu
 
 /**
  * [use] taken: one use of the pool it spends, the user's hiding given away, then what it does to the creature it
- * reaches (what it takes of the turn is its choice's cost). Damage on a save is rolled before the save is made.
+ * reaches (what it takes of the turn is its choice's cost). Damage on a save is rolled before the save is made. An
+ * Unarmed Strike is then rolled at the foe, unless the user's armour, Shield or weapons now bar it.
  */
 internal fun featureUsed(
     use: TurnChoice.UseFeature,
     state: DndState,
     rulebook: Rulebook,
     dice: Dice,
-): List<Occurrence<DndEvent>> {
+): SystemResult<DndEvent, DndFrame, DndResume> {
     val user = state.actors.getValue(use.user)
     val (_, activation) = user.activationOf(use)
     val paid = user.paidFor(activation)
@@ -103,8 +108,15 @@ internal fun featureUsed(
             }
         }
         is Feature.Activation.Effect.Lasting -> state.lastingFrom(user, target, use, effect, rulebook)
+        Feature.Activation.Effect.UnarmedStrike -> {
+            // shortcut: the Bonus Unarmed Strike only deals damage, never Grapple or Shove (weaker);
+            // upgrade when a feature can offer those choices.
+            if (!user.unarmoredWithMonkWeapons(rulebook)) return SystemResult()
+            // the attack roll gives a hidden monk away, after its Advantage from hiding; a strike spends no use
+            return SystemResult(next = listOf(Next.Run(DndFrame.AttackRoll(user.id, KnownAction.Id.UnarmedStrike, target.id))))
+        }
     }
-    return paid + done
+    return SystemResult(paid + done)
 }
 
 /**
@@ -183,7 +195,7 @@ internal fun featureUsedOn(
     val heal = when (val effect = activation.effect) {
         is Feature.Activation.Effect.SharedHeal -> effect
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
-        Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+        Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
         -> error("${frame.feature} works on one creature")
     }
     val paid = user.paidFor(activation)
@@ -254,6 +266,8 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         is Feature.Activation.Effect.Lasting -> !activation.effect.extended || !wearsHeavyArmour(rulebook)
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
+        Feature.Activation.Effect.UnarmedStrike ->
+            activation.cost == Feature.Activation.Cost.BonusAction && unarmoredWithMonkWeapons(rulebook)
     }
     return turnAllows && effectAllows
 }

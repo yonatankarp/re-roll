@@ -70,11 +70,9 @@ classDiagram
         +plugin: PluginId
         +reason: String
     }
-    class `PackFinding.NeedsWorld` {
+    class `PackFinding.Misshapen` {
         <<data>>
         +issue: Issue
-        +plugin: PluginId
-        +world: PluginId
     }
     class `PackFinding.NoSuchPicture` {
         <<data>>
@@ -141,21 +139,26 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
-    class `PackFinding.WorldPlugin` {
-        <<data>>
-        +file: String
-        +issue: Issue
-        +plugin: String
-    }
     class `PackReport` {
         +checked: List#lt;PluginId#gt;
         +coverage: CoverageReport
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
     }
+    class `UnreadFiles` {
+        +files: List#lt;String#gt;
+        +plugin: PluginId
+        +root: String
+    }
     class `UnreadReference` {
         +folder: String
         +path: List#lt;String#gt;
+    }
+    class `Written.Read` {
+        +yaml: Yaml
+    }
+    class `Written.Unreadable` {
+        +reason: String
     }
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
@@ -165,6 +168,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
+    `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
@@ -173,11 +177,11 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
     `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.WorldPlugin`
     `PackFinding` <|.. `PackFinding.Broken`
     `PackFinding` <|.. `PackFinding.NotPlayedYet`
+    `Written` <|.. `Written.Read`
+    `Written` <|.. `Written.Unreadable`
     `PackReport` --> `PackFinding` : findings
 ```

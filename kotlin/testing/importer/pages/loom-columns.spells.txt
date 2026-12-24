@@ -1,0 +1,16 @@
+Reed Knot
+Level 1 Transmutation (Druid)
+Casting Time: Action
+Duration: 1 hour
+A reed ties itself into a knot.
+Spool Step
+Level 2 Transmutation (Wizard)
+Casting Time: Action
+Duration: 1 hour
+You walk along a thread as if it were a bridge.
+The thread holds one creature at a time.
+Bobbin Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Duration: 1 minute
+A bobbin spins between you and a foe.

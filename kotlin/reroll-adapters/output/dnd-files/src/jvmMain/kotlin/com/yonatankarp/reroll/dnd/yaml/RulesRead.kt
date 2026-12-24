@@ -67,7 +67,7 @@ sealed interface RulesRead {
         /**
          * What D&D reads of the rules [plugin] and all it requires, out of the plugins under the [roots] of [storage]:
          * the plugins chosen as a run of [plugin] chooses them, then what the scan found wrong with their folders,
-         * then what reading their content finds. An entry of a folder of [UNPLAYED_FOLDERS], which a run refuses, is
+         * then what reading their content finds. An entry of a folder of [UNPLAYED_KINDS], which a run refuses, is
          * read here by its id, as one of a kind not played. A world plugin required is chosen with the rest, its lore unread.
          */
         fun of(storage: Folders, roots: List<String>, plugin: PluginId): RulesRead {
