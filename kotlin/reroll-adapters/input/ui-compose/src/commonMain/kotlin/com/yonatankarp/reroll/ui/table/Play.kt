@@ -402,7 +402,8 @@ private fun ColumnScope.Leaf(
             }
             // A stall, a level's picks and the ending have no head of a fight's actions.
             val headed = page.closing == null && page.shop == null && page.levelUp == null
-            val choices: @Composable () -> Unit = {
+            // The actions, headed by the pick bar and whose turn it is unless that head is drawn apart ([headless]).
+            val listing: @Composable (headless: Boolean) -> Unit = { headless ->
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                     when (val closing = page.closing) {
                         null -> {
@@ -419,8 +420,7 @@ private fun ColumnScope.Leaf(
                                     LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                 }
                                 else -> {
-                                    // On a fight's sheet the head stands above the lines told, so it is drawn there instead.
-                                    if (!onSheet) head()
+                                    if (!headless) head()
                                     // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
                                     if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
                                     screen.prompt?.let { Prompt(it) }
@@ -438,18 +438,25 @@ private fun ColumnScope.Leaf(
             if (onSheet) {
                 // The system's words for what happened since the last answer are read here too, as the desktop's panel
                 // reads them: a line no cue plays, such as an attack lost, is not left to the journal alone. The scene's
-                // own words, the same on every answer of the fight, stay in the journal. The lines keep at least
-                // [FIGHT_LINES] of their own and scroll; the actions take the rest of the sheet's room.
+                // own words, the same on every answer of the fight, stay in the journal. Told under the head, the lines
+                // keep at least [FIGHT_LINES] of their own and scroll; the actions take the rest of the sheet's room.
                 val happened = page.lines.filter { it.kind == Line.Kind.Event }
-                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-                    if (headed) head()
-                    StoryAndChoices(
-                        Modifier.weight(1f).fillMaxWidth(),
-                        MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
-                        story = { if (happened.isNotEmpty()) StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
-                        refusal = refusal,
-                        choices = choices,
-                    )
+                if (happened.isEmpty()) {
+                    Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                        refusal()
+                        listing(false)
+                    }
+                } else {
+                    Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                        if (headed) head()
+                        StoryAndChoices(
+                            Modifier.weight(1f).fillMaxWidth(),
+                            MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
+                            story = { StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
+                            refusal = refusal,
+                            choices = { listing(headed) },
+                        )
+                    }
                 }
             } else {
                 StoryAndChoices(
@@ -457,7 +464,7 @@ private fun ColumnScope.Leaf(
                     (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
                     story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
                     refusal = refusal,
-                    choices = choices,
+                    choices = { listing(false) },
                 )
             }
         }
