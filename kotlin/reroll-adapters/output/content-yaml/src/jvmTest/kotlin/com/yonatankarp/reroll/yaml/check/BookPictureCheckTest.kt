@@ -66,7 +66,7 @@ class BookPictureCheckTest {
         val storage = aStorage {
             manifest(DECK, requires = listOf("lore" to "^1"))
             file("$DECK/lookups/cards.yaml", "- { id: deck:lookup/cards, back: books/assets/cards/back.webp }\n")
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
         val expected = listOf(Issue("deck", null, "deck:lookup/cards: names the picture books/assets/cards/back.webp, which isn't there"))
 
