@@ -11611,9 +11611,12 @@ holds no tie.
 - Checks (cloud session, no Android SDK, so `check` ran with `-x :reroll-adapters:input:ui-compose:compileAndroidMain`;
   CI runs it whole): `check --continue` exit 0, 1834 fresh result files, 13249 tests, 0 failed, 7 skipped.
   `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves (no shipped run casts a cure at a tied
-  condition). No `books/` here, so the books checkPack and test:books are the integrator's.
-- Owed: a grapple's tied conditions carry `endsWith: grappled` once something ends Grappled by condition; #277 plays the
-  chuul's, the dragon's and the incubus's ties through `Afflicts.endsWith`'s reader; #318 the tied modifiers; the books'
+  condition). After merging origin/main (79ccbe55): checkPack over the shipped plugins (`RE_ROLL_ROOTS=plugins`) exit 0,
+  0 issues, 3180 not played (as on main); `dndBot --args="200 --check"` over the shipped plugins, every band ok:
+  goblin-ambush story 0.0%, normal 1.0%, hard 5.0%; haunted-house 0.0% at all three. No `books/` here, so the books
+  checkPack and test:books are the integrator's.
+- Owed: a grapple's tied conditions carry `endsWith: grappled` once something ends Grappled by condition; #277 sets the
+  tie on the chuul's, the dragon's and the incubus's conditions when it plays them; #318 the tied modifiers; the books'
   ties whose root a save doesn't give are told now (counted by the integrator's checkPack).
 
 ## 4. Dependency graph
