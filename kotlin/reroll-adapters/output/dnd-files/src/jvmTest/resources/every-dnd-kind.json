@@ -617,6 +617,18 @@
                                             "lasts": "UntilCastersNextTurnEnds",
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "test:venom",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Paralyzed"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "endsWith": "Poisoned"
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -9599,6 +9611,10 @@
                             "rearguard:chief-1"
                         ]
                     }
+                },
+                {
+                    "kind": "dnd5.5e:searchedBlind",
+                    "searcher": "player"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

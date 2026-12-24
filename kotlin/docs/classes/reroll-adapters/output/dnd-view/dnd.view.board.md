@@ -24,6 +24,7 @@ classDiagram
         +chosen(resume: DndResume, fighter: ActorId) Int
         +of(resume: DndResume, state: DndState, walking: Walking, reads: FightReads, listed: Function1#lt;Option.Id, String#gt;) List#lt;Combat.Board.Spot#gt;
         +picking(resume: DndResume) Combat.Picking?
+        +strike(resume: DndResume, fighter: ActorId) Combat.Fighter.Strike?
     }
     class `TurnHead` {
         <<object>>

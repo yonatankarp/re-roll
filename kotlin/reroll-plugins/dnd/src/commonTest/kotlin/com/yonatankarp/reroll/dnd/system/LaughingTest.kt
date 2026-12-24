@@ -69,7 +69,7 @@ class LaughingTest {
     fun `a dagger hurting a laughing goblin gives it a save with advantage that ends its fit`() {
         // Given
         val fight = theWizardFacingAGoblin(goblin = aLaughingGoblin())
-        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(15, 14), THE_FIT_ENDING)
+        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(15, 14, setAside = 5), THE_FIT_ENDING)
 
         // When
         val actual = fight.played(THE_DAGGER_HITS_THE_GOBLIN, 3, 5, 15).events
@@ -82,7 +82,7 @@ class LaughingTest {
     fun `the save on damage keeps the higher die when it comes first`() {
         // Given
         val fight = theWizardFacingAGoblin(goblin = aLaughingGoblin())
-        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(15, 14), THE_FIT_ENDING)
+        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(15, 14, setAside = 5), THE_FIT_ENDING)
 
         // When
         val actual = fight.played(THE_DAGGER_HITS_THE_GOBLIN, 3, 15, 5).events
@@ -95,7 +95,7 @@ class LaughingTest {
     fun `a goblin failing its save on damage keeps laughing`() {
         // Given
         val fight = theWizardFacingAGoblin(goblin = aLaughingGoblin())
-        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(8, 7))
+        val expected = listOf(STABBED, theGoblinSavingAgainstLaughter(8, 7, setAside = 5))
 
         // When
         val actual = fight.played(THE_DAGGER_HITS_THE_GOBLIN, 3, 5, 8).events

@@ -5,6 +5,6 @@ enum class Kind(val word: String) {
     Rules("rules"),
     Adventure("adventure"),
 
-    /** A plugin of lore, which names no rule system. Not played yet: no folder of a root holds one. */
+    /** A plugin of lore, which names no rule system and is read by none, in a root's `worlds/`. */
     World("world"),
 }

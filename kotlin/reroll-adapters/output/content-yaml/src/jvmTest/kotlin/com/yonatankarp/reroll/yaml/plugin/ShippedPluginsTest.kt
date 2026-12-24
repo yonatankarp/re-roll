@@ -26,7 +26,7 @@ class ShippedPluginsTest {
     private fun scanned(vararg roots: String): Scanned {
         val catalog = scanPlugins(Folders(repository), roots.toList())
         val manifests = catalog.installed.map { manifest ->
-            val system = "${manifest.system.system}@${manifest.system.range}"
+            val system = manifest.system.let { "${it?.system}@${it?.range}" }
             listOf(manifest.id.value, "${manifest.version}", "${manifest.sdk}", system) +
                 manifest.requires.map { "${it.plugin} ${it.range}" }
         }

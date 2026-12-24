@@ -39,4 +39,31 @@ class LibraryHtmlTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Only a bold line right above a table captions it; one with a paragraph between stays a paragraph alone.
+    @Test
+    fun `a bold line with a paragraph before the table names no table`() {
+        // Given
+        val section = LibrarySection(
+            "## Kiln Lore\n\n**Ember Notes**\n\nThe kiln hums at dusk.\n\n| Hour | Heat |\n| --- | --- |\n| 1 | Low |",
+            "kiln-lore",
+        )
+        val expected = listOf(
+            "<html><head><title>Ember Notes</title></head><body>",
+            "<h2 id=\"kiln-lore\">Kiln Lore</h2>",
+            "<p><strong>Ember Notes</strong></p>",
+            "<p>The kiln hums at dusk.</p>",
+            "<table>",
+            "<tr><th>Hour</th><th>Heat</th></tr>",
+            "<tr><td>1</td><td>Low</td></tr>",
+            "</table>",
+            "</body></html>",
+        ).joinToString("\n")
+
+        // When
+        val actual = libraryHtml("Ember Notes", listOf(section))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

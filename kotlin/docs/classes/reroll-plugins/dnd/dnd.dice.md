@@ -19,6 +19,7 @@ classDiagram
         <<data>>
         +counts: D20Face
         +higher: D20Face?
+        +setAside: D20Face?
     }
     class `DiceExpression` {
         <<data>>
@@ -58,7 +59,7 @@ classDiagram
         AttackRolls
         SavingThrows
     }
-    `D20Rolled` --> `D20Face` : counts, higher
+    `D20Rolled` --> `D20Face` : counts, higher, setAside
     `DiceExpression` --> `Die` : die
     `RollBonus` *-- `RollBonus.Roll` : to
     `RollBonus` --> `DiceExpression` : dice

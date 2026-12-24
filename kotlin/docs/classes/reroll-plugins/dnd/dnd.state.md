@@ -11,6 +11,7 @@ classDiagram
         value Source(name: String)
         +caster: ActorId
         +endsOnDamage: Boolean
+        +endsWith: Condition?
         +escape: ActiveEffect.Escape?
         +extendable: Boolean
         +lasts: ActiveEffect.Lasts
@@ -558,6 +559,7 @@ classDiagram
         +actor: ActorId
         +against: DndEvent.RollReported.Against
         +natural: D20Face
+        +setAside: D20Face?
         +success: Boolean
         +total: Int
     }
@@ -612,6 +614,10 @@ classDiagram
         <<data>>
         +ability: Ability
         +dc: Dc
+    }
+    class `DndEvent.SearchedBlind` {
+        <<data>>
+        +searcher: ActorId
     }
     class `DndEvent.SpellsPrepared` {
         +actor: ActorId
@@ -962,6 +968,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SearchedBlind`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.TimePassed`

@@ -163,7 +163,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
  * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
- * next fight, the party running from the rearguard, and two spells prepared.
+ * next fight, the party running from the rearguard, two spells prepared, and a blind Search.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -213,7 +213,8 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
     DndEvent.SpellsPrepared(PLAYER, listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id)),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
-    DndEvent.Retreated(THE_REARGUARD, THE_RETREAT)
+    DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
+    DndEvent.SearchedBlind(PLAYER)
 
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(

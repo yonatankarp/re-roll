@@ -23,7 +23,7 @@ classDiagram
         +id: PluginId
         +requires: List#lt;PluginManifest.Requirement#gt;
         +sdk: CaretRange
-        +system: SystemRequirement
+        +system: SystemRequirement?
         +version: Version
     }
     class `PluginManifest.Requirement` {
