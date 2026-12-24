@@ -14021,8 +14021,8 @@ Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual 
   then, so none is offered. A spell is offered only where it helps someone in the party now (`helpedBy`): on the side it
   strikes, of a creature type it names, healing one hurt who can regain Hit Points, warding one in no armour and not
   yet warded by it. It is offered with its slot where the caster has one left (a cantrip with none), and as a ritual,
-  with no slot, where it has the Ritual tag; a ritual is a scene action that `needsRest`, so it is offered only where
-  the scene leaves time to rest.
+  with no slot, where it has the Ritual tag and nothing bars the caster from spells (a rage's `NoSpells`); a ritual is
+  a scene action that `needsRest`, so it is offered only where the scene leaves time to rest.
   - Answering it (`DndEffect.CastBetween`) checks that it is still offered (a `Refusal` if not), then casts on the
     one member it helps, or on each it strikes, the most hurt first, where it strikes several. Where it helps more than
     one and strikes one, the player is asked (`dnd5.5e:castOn:<caster>:<spell>[:ritual]`, "Cast it on whom?", each
@@ -14043,28 +14043,34 @@ Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual 
   `lasting {hours}`. `every-dnd-kind.json` +119 lines, no line changed; the first golden is byte-identical.
   **Save shape for coordinator approval.**
 - **View** (**needs owner approval**). The player's sheet: a spell row that does something between fights answers
-  "Cast" (hint "Cast between choices, outside a fight, on someone it helps"); Rituals lists its ritual spells, each
+  "Cast" (hint "Cast between choices, outside a fight, on someone it helps", or "Already warded" where its ward is on
+  everyone of the party it could ward, `alreadyWardedBy`, so the greyed Cast says why); Rituals lists its ritual spells, each
   "Cast as a ritual" (hint "Cast as a ritual, with no slot, where the party can rest"); Companions' help lists what each
   companion can cast now, "<companion>: <spell>". A companion's own sheet answers nothing. Among a scene's options a
   cast reads "Cast Mage Armor", or "Dara Wynn: cast Cure Wounds"; "Cast it on whom?" names each member.
 - **Deviations.** `shortcut:` a spell is cast with its lowest slot left, never a higher one (weaker; the sheet picks no
   slot yet). `shortcut:` a wizard casts as a ritual only a ritual it has prepared, not one from its whole spellbook as
-  Ritual Adept allows (weaker). `shortcut:` time is counted in whole hours, so a ward of 90 minutes lasts one (weaker).
-  A ritual's extra 10 minutes pass no time on the clock, which counts whole hours; the ritual is offered only where
-  the scene leaves time to rest. The old game never cast Mage Armor between fights (its base Armor Class was not among
+  Ritual Adept allows (weaker; the spellbook is on main since #374, and Ritual Adept is a #312 checklist line).
+  `shortcut:` time is counted in whole hours, so a ward of 90 minutes lasts one (weaker). `shortcut:` a ritual's extra
+  10 minutes pass no time on the clock, which counts whole hours; the ritual is offered only where the scene leaves
+  time to rest. `shortcut:` only a spell cast with a slot or as a ritual is cast between fights, never a free cast or a
+  feature's spell (weaker). The old game never cast Mage Armor between fights (its base Armor Class was not among
   the spells it cast then); the Kotlin casts it, as printed.
 - **Owed.** Scene aids and scene spells (`sceneAid`, activations marked `outOfCombat`), which need the scene's checks
   beside its actions; a spell whose activation is `outOfCombat: true` (Prayer of Healing); higher slots; Ritual Adept;
   no srd52 ritual yet does something the rules play between fights, so rituals are reached only by a test spell.
-- **Tests.** `CastingBetweenFightsTest` (14), `CompanionsCastBetweenFightsTest` (8), `MageArmorBetweenFightsTest` (4),
-  `MageArmorCastTest` (the ward lasts past the fight, and its casts linger 8 hours), `CastRowsTest` (5),
+- **Tests.** `CastingBetweenFightsTest` (16), `CompanionsCastBetweenFightsTest` (9), `MageArmorBetweenFightsTest` (5),
+  `MageArmorCastTest` (the ward lasts past the fight, and its casts linger 8 hours), `CastRowsTest` (6),
   `CastChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`; the UI's
   `SheetPicturesTest` pictures a sheet's Cast on a desktop and a phone (`sheet-cast-desktop`, `sheet-cast-phone`).
 - **Mutation**: 13 mutants on the changed lines (rules, lingering, gear, wards, sheet, words), each run alone after a
   control that passed. Round 1 applied 12 and killed 9. The three that survived were the fight check, armour worn on the
   one warded, and a ward under an hour. Round 2 killed them with three new tests (a hurt cleric in a fight is offered
   nothing; a 30-minute ward is not offered; Mage Armor helps the wizard and not the fighter in chain mail), and killed
-  the 13th (a `Lasting` counted down one hour short), re-aimed at its own line. 13 of 13 killed.
+  the 13th (a `Lasting` counted down one hour short), re-aimed at its own line. 13 of 13 killed. The validator's own
+  mutants left four alive, each killed by a test added after it: a ritual for a caster under `NoSpells`, an Unconscious
+  caster above 0 Hit Points, Mage Armor alone running no hour down as a scene is entered, and the resumed frame's
+  check that the spell still helps the member answered; and the "Already warded" hint. 5 of 5 killed, after a control that passed.
 - **Parity.** No seed moved: `SmartPlayParityTest` passes as recorded.
 - **Recordings.** The old game never offered a cast between fights, so the shipped goblin ambush's camp now offers
   Corin's Mage Armor, which its recordings lack. The harness sets these casts aside before comparing (`differences.json`,
