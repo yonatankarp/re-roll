@@ -204,4 +204,17 @@ class MagicResistanceTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a magic resistant goblin concentrating on a spell saves to keep it without advantage, losing it on the lower d20`() {
+        // Given
+        val goblin = aMagicResistantGoblin().copy(concentratingOn = BLESSING)
+        val expected = listOf(save(Ability.Constitution, 5, 5), DndEvent.ConcentrationEnded(GOBLIN)).map { Occurrence.Own(it) }
+
+        // When
+        val actual = besideTheWizard(goblin).concentrationSaved(DndFrame.ConcentrationSave(GOBLIN, Dc.of(13)), ARENA_RULEBOOK, dice(5, 15)).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
