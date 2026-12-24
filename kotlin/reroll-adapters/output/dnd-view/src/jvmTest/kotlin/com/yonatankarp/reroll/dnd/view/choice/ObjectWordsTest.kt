@@ -2,29 +2,20 @@ package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
-import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
-import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.TurnChoice
-import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
+import com.yonatankarp.reroll.dnd.view.aCart
+import com.yonatankarp.reroll.dnd.view.theRoadsideWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Hollis Brand's turn at the roadside, with a cart on the road, Armor Class 15 and 18 Hit Points.
+// Hollis Brand's turn at the roadside, with a cart on the road, Armor Class 15 and 18 Hit Points, called by its id.
 
-private val THE_CART = MapObject(MapObject.Id("supply-cart"), setOf(Square(3, 3)), 15, 18, emptySet(), emptySet(), emptySet(), null, false)
+private val THE_CART = aCart()
 private val WITH_THE_LONGSWORD = KnownAction.Id.Wielded(srdItem("longsword"))
 
 /** The roadside with the cart left at [hp] Hit Points. */
-private fun theRoadsideWithTheCart(hp: Int): DndState {
-    val road = checkNotNull(THE_ROADSIDE.combat)
-    val combat = Combat(
-        road.encounter, road.order, road.index, road.round, road.placement, road.terrain, road.options, road.loot,
-        road.calmRounds, road.moved, road.partyShare, road.dropped, road.picture, road.plan, listOf(Combat.Thing(THE_CART, hp)),
-    )
-    return DndState(THE_ROADSIDE.actors.values.toList(), THE_ROADSIDE.gold, THE_ROADSIDE.difficulty, combat)
-}
+private fun theRoadsideWithTheCart(hp: Int): DndState = theRoadsideWith(THE_CART, hp)
 
 class ObjectWordsTest {
     @Test
@@ -34,6 +25,19 @@ class ObjectWordsTest {
 
         // When
         val actual = wordsFor(TurnChoice.Smash(WITH_THE_LONGSWORD, THE_CART.id), theRoadsideWithTheCart(18))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `attacking an object its map names calls it by that name`() {
+        // Given
+        val named = aCart(name = "the quartermaster's cart")
+        val expected = "Attack the quartermaster's cart with Longsword"
+
+        // When
+        val actual = wordsFor(TurnChoice.Smash(WITH_THE_LONGSWORD, named.id), theRoadsideWith(named))
 
         // Then
         assertEquals(expected, actual)

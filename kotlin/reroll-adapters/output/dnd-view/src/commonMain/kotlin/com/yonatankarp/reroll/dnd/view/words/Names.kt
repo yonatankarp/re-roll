@@ -57,10 +57,12 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
     fun kindOf(build: CharacterBuild): String =
         "${nameOf(build.species.id)} ${nameOf(build.levels.first().characterClass.id.content)}"
 
-    // shortcut: an object is named by its id, its words spaced ("the line north"), since the encounter's content does not
-    // reach the view; upgrade with a lookup of the map's object names by encounter and id, before S3e draws them.
-    /** What the object [id] on a fight's map is called, as a sentence names it after a verb: "the line north". */
-    fun objectOf(id: MapObject.Id): String = "the ${id.value.replace('-', ' ').replace('_', ' ')}"
+    /**
+     * What the object [id] on the fight's map at [state] is called, as a sentence names it after a verb: the name its map
+     * gives it, or else its id, its words spaced ("the line north").
+     */
+    fun objectOf(id: MapObject.Id, state: DndState): String =
+        state.combat?.thing(id)?.of?.name ?: "the ${id.value.replace('-', ' ').replace('_', ' ')}"
 
     /** What content calls [entry], or its id when it has no such entry. */
     fun nameOf(entry: ContentId): String = words.name(entry) ?: entry.toString()

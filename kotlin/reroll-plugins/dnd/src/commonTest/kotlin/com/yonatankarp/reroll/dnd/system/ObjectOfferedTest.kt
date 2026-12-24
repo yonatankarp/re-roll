@@ -90,7 +90,7 @@ class ObjectOfferedTest {
     }
 
     @Test
-    fun `a companion beside a crate is offered no attack on it, as only the player attacks objects yet`() {
+    fun `a companion beside a crate no foe gives up over is offered no attack on it`() {
         // Given
         val ally = anAlly()
         val fight = anArenaWith(
