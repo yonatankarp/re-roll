@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
+import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
 import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Trigger
@@ -22,7 +23,8 @@ import kotlin.test.assertEquals
 
 // The player asked whether to use its Reaction on a goblin's hit at the roadside: Shield named with its slot, then
 // taking the hit; and on the goblin's damage: Hellish Rebuke named with the goblin it strikes and its slot, then letting
-// it pass; and on a hit, Shield and then a feature making the goblin roll again, then taking the hit.
+// it pass; and on a hit, Shield and then a feature making the goblin roll again, then taking the hit. Asked of the hero,
+// the options stand under no heading; asked about a hit on anyone else, under that one's name.
 
 private val SHIELD = spellId("shield")
 
@@ -32,10 +34,13 @@ private val HELLISH_REBUKE = spellId("hellish-rebuke")
 
 private val SECOND_CHANCE = Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance")))
 
+/** The goblin's hit as [THE_HIT], landing on the second goblin instead. */
+private val THE_HIT_ON_THE_OTHER_GOBLIN = Trigger.Hit(THE_HIT.hit.copy(target = ROADSIDE_GOBLIN_2), 14, 12)
+
 private val THE_DAMAGE = Trigger.Damaged(ActorId.PLAYER, ROADSIDE_GOBLIN_1, 5)
 
 private fun asked(offer: ReactionOffer) = Pending.OfSystem(
-    Decision<DndFrame, DndResume>("dnd5.5e:reaction:player:hit", ActorId.PLAYER, "An attack roll of 14 hits you (AC 12). Use your Reaction?", offer.options, offer),
+    Decision<DndFrame, DndResume>("dnd5.5e:reaction:player:hit", offer.reactor, "An attack roll of 14 hits you (AC 12). Use your Reaction?", offer.options, offer),
 )
 
 class ReactionChoicesTest {
@@ -76,6 +81,45 @@ class ReactionChoicesTest {
 
         // When
         val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield asked of the hero stands under no heading`() {
+        // Given
+        val offer = ReactionOffer(ActorId.PLAYER, THE_HIT, listOf(Reaction.Cast(SHIELD, Spell.Level.of(1))))
+        val expected = listOf<String?>(null)
+
+        // When
+        val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).map { it.title }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield asked about a hit on the other goblin stands under its name`() {
+        // Given
+        val offer = ReactionOffer(ROADSIDE_GOBLIN_2, THE_HIT_ON_THE_OTHER_GOBLIN, listOf(Reaction.Cast(SHIELD, Spell.Level.of(1))))
+        val expected = listOf("Goblin Warrior 2 is hit" to listOf("Cast Shield (level 1 slot)", "Take the hit"))
+
+        // When
+        val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).map { group -> group.title to group.choices.map { it.label } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reaction to the goblin's damage stands under no heading`() {
+        // Given
+        val offer = ReactionOffer(ActorId.PLAYER, THE_DAMAGE, listOf(Reaction.Cast(HELLISH_REBUKE, Spell.Level.of(1))))
+        val expected = listOf<String?>(null)
+
+        // When
+        val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).map { it.title }
 
         // Then
         assertEquals(expected, actual)

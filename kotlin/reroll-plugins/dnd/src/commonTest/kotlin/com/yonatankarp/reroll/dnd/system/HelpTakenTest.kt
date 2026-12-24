@@ -28,8 +28,8 @@ private fun doneActing(actor: ActorId) =
 
 private fun spentItsAction(actor: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(actor, Actor.Budget.Part.Action))
 
-private fun medicine(by: ActorId, natural: Int, total: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(MEDICINE_DC, WITH_MEDICINE)))
+private fun medicine(by: ActorId, natural: Int, total: Int, setAside: Int? = null) =
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(MEDICINE_DC, WITH_MEDICINE), setAside?.let(::face)))
 
 private val WITH_MEDICINE = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Medicine)
 
@@ -126,7 +126,7 @@ class HelpTakenTest {
             helped to Square(5, 6), thePlayer(SRD_FIGHTER, hp = 0) to Square(5, 5), aGoblin() to Square(15, 15),
         )
         val expected = listOf(
-            spentItsAction(ALLY), medicine(ALLY, 9, 10),
+            spentItsAction(ALLY), medicine(ALLY, 9, 10, setAside = 3),
             Occurrence.Own(DndEvent.EffectEnded(ALLY, ActiveEffect.Source.of("tactic:help"), null)),
             Occurrence.Own(DndEvent.Stabilized(PLAYER)),
         ) to doneActing(ALLY)

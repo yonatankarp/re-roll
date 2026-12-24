@@ -22,6 +22,8 @@ import kotlin.jvm.JvmInline
  * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
  * when the caster is Incapacitated or down, or wears Heavy armour. A source may leave several effects, and two casters
  * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight.
+ * One that [endsWith] a condition lasts only while the creature has that condition from the same source and caster: a
+ * cure that ends that condition ends it too.
  */
 data class ActiveEffect(
     val source: Source,
@@ -36,9 +38,11 @@ data class ActiveEffect(
     val savesOnDamage: Boolean = false,
     val escape: Escape? = null,
     val lingers: Lingers? = null,
+    val endsWith: Condition? = null,
 ) {
     init {
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
+        require(endsWith == null || what != What.Has(endsWith)) { "A condition does not end with itself" }
     }
 
     /**

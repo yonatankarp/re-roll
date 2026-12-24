@@ -619,6 +619,18 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "test:venom",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Paralyzed"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "endsWith": "Poisoned"
+                                        },
+                                        {
                                             "source": "breath",
                                             "caster": "player",
                                             "what": {

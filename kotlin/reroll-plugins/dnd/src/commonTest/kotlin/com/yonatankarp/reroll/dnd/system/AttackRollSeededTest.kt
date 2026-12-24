@@ -33,7 +33,7 @@ private fun seededAttack(
 }
 
 /** What the seed gives: the d20 that counted, the total, what came of it, and every d20 as it fell. */
-private class Row(val seed: String, val natural: Int, val total: Int, val outcome: AttackOutcome, vararg val rolls: Int)
+private class Row(val seed: String, val natural: Int, val total: Int, val outcome: AttackOutcome, val setAside: Int?, vararg val rolls: Int)
 
 class AttackRollSeededTest {
     @Test
@@ -41,12 +41,12 @@ class AttackRollSeededTest {
         // Given
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
         val table = listOf(
-            Row("attack-0", 6, 10, A_MISS, 6),
-            Row("attack-1", 15, 19, A_HIT, 15),
-            Row("attack-2", 11, 15, A_MISS, 11),
-            Row("attack-3", 1, 5, A_MISS, 1),
-            Row("attack-4", 11, 15, A_MISS, 11),
-            Row("attack-5", 19, 23, A_HIT, 19),
+            Row("attack-0", 6, 10, A_MISS, null, 6),
+            Row("attack-1", 15, 19, A_HIT, null, 15),
+            Row("attack-2", 11, 15, A_MISS, null, 11),
+            Row("attack-3", 1, 5, A_MISS, null, 1),
+            Row("attack-4", 11, 15, A_MISS, null, 11),
+            Row("attack-5", 19, 23, A_HIT, null, 19),
         )
         val expected = table.map {
             Seeded(listOf(reported(GOBLIN, SCIMITAR, it.natural, it.total, PLAYER, 19, it.outcome)), it.rolls.map(::d20))
@@ -65,15 +65,15 @@ class AttackRollSeededTest {
         val prone = aGoblin(effects = listOf(given(Condition.Prone, by = GOBLIN)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), prone to Square(5, 4))
         val table = listOf(
-            Row("attack-0", 8, 13, A_MISS, 6, 8),
-            Row("attack-1", 15, 20, A_HIT, 15, 9),
-            Row("attack-2", 14, 19, A_HIT, 11, 14),
-            Row("attack-3", 18, 23, A_HIT, 1, 18),
-            Row("attack-4", 19, 24, A_HIT, 11, 19),
-            Row("attack-5", 19, 24, A_HIT, 19, 18),
+            Row("attack-0", 8, 13, A_MISS, 6, 6, 8),
+            Row("attack-1", 15, 20, A_HIT, 9, 15, 9),
+            Row("attack-2", 14, 19, A_HIT, 11, 11, 14),
+            Row("attack-3", 18, 23, A_HIT, 1, 1, 18),
+            Row("attack-4", 19, 24, A_HIT, 11, 11, 19),
+            Row("attack-5", 19, 24, A_HIT, 18, 19, 18),
         )
         val expected = table.map {
-            Seeded(listOf(reported(PLAYER, LONGSWORD, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
+            Seeded(listOf(reported(PLAYER, LONGSWORD, it.natural, it.total, GOBLIN, 15, it.outcome, it.setAside)), it.rolls.map(::d20))
         }
 
         // When
@@ -89,15 +89,15 @@ class AttackRollSeededTest {
         val poisoned = thePlayer(SRD_ROGUE, effects = listOf(given(Condition.Poisoned, by = PLAYER)))
         val fight = anArena(poisoned to Square(5, 10), aGoblin() to Square(5, 4))
         val table = listOf(
-            Row("attack-0", 6, 11, A_MISS, 6, 8),
-            Row("attack-1", 9, 14, A_MISS, 15, 9),
-            Row("attack-2", 11, 16, A_HIT, 11, 14),
-            Row("attack-3", 1, 6, A_MISS, 1, 18),
-            Row("attack-4", 11, 16, A_HIT, 11, 19),
-            Row("attack-5", 18, 23, A_HIT, 19, 18),
+            Row("attack-0", 6, 11, A_MISS, 8, 6, 8),
+            Row("attack-1", 9, 14, A_MISS, 15, 15, 9),
+            Row("attack-2", 11, 16, A_HIT, 14, 11, 14),
+            Row("attack-3", 1, 6, A_MISS, 18, 1, 18),
+            Row("attack-4", 11, 16, A_HIT, 19, 11, 19),
+            Row("attack-5", 18, 23, A_HIT, 19, 19, 18),
         )
         val expected = table.map {
-            Seeded(listOf(reported(PLAYER, SHORTBOW, it.natural, it.total, GOBLIN, 15, it.outcome)), it.rolls.map(::d20))
+            Seeded(listOf(reported(PLAYER, SHORTBOW, it.natural, it.total, GOBLIN, 15, it.outcome, it.setAside)), it.rolls.map(::d20))
         }
 
         // When

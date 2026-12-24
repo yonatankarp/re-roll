@@ -20457,7 +20457,8 @@
   multiattack: 2
   actions:
     # shortcut: Bite's target dropped to 0 Hit Points becomes Stable; its Poisoned and Paralyzed for 1 hour are left
-    # out (weaker: healing brings it back).
+    # out (weaker: healing brings it back). When a field gives a condition on that drop, write the Paralyzed with
+    # endsWith: poisoned, as it lasts while Poisoned, so a cure of the poison ends both.
     - name: Bite
       activation:
         cost:

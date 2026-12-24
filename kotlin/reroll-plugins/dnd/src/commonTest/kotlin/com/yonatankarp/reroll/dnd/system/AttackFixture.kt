@@ -307,7 +307,7 @@ fun attacked(state: DndState, attacker: ActorId, action: KnownAction.Id, target:
 
 /**
  * [attacker]'s attack roll with [action] at [target] as the log keeps it: the d20, the total, the Armor Class, and what
- * came of it.
+ * came of it, and the d20 [setAside] beside the one that counted where two were rolled.
  */
 fun reported(
     attacker: ActorId,
@@ -317,9 +317,11 @@ fun reported(
     target: ActorId,
     armorClass: Int,
     outcome: AttackOutcome,
+    setAside: Int? = null,
 ): Occurrence<DndEvent> = Occurrence.Own(
     DndEvent.RollReported(
         attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome, action),
+        setAside?.let(::face),
     ),
 )
 
