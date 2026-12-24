@@ -12847,6 +12847,24 @@ No reader path here exists to keep old files readable.
     origin/main 34c0c00b (importer and UI past the merge) and 19041 here. The 395 are S1's reader telling a save
     action's unplayed pieces one by one (1680 pieces) where main tells 1272 save actions whole, 12 save passives (now
     played) and one area; none come from these fixes. The guard leaves out 11 book save actions in checkPack's runs.
+- **Re-validator fixes (2026-12-24, round 3: tests).** The re-validator's R6 (the guard not wired at assembly) and R15
+  (Concentration's DC from the damage rolled, not the damage dealt) survived. Two rows now kill them:
+  `MonsterSaveActionSpellReadTest` (+2: an assembled rulebook leaves out an unmarked Lash beside a Lash spell and plays
+  it beside a Spark; `leftOutAtAssembly` gives each stat block's unmarked places named as a spell, and none of a marked
+  one) and `ConcentrationSaveTest` (+1: a concentrating hero resisting fire fails a save against 30 Fire, takes 15 and
+  is asked DC 10). checkPack now prints `Left out at assembly (unmarked spell-named save actions): N`, the save actions
+  the guard leaves out over the runs it binds (each stat block and place once), so the count drops as books mark their
+  save actions (`leftOutAtAssembly` in `Assembly.kt`, `dndCheck`'s `leftOut`; `CheckPackProgramTest` pins 0).
+  - Mutation (`<scratchpad>/int277/mutate.py`, the re-validator's with one mutant added, `mut.log`): the control (a
+    comment changed) survived; R6, R15 and C1 (the count keeping stat blocks with nothing left out) are killed.
+  - The guard reads names, so it misses a legendary action that casts a spell under another name. The slice that plays
+    legendary actions must read their `spell` key, not lean on this guard.
+  - Checks, on the branch merged with origin/main 9b20acb0: full check (`check --rerun-tasks --continue`) exit 0, 12789
+    tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5749, dnd-files 1390); `SmartPlayParityTest`
+    (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved; `:reroll-tools:architecture:generate` changes nothing.
+    checkPack over a `cp -c -R` books copy at 515a20ea (= origin/main): 0 issues on both trees; not played 18633 on
+    origin/main 9b20acb0 and 19028 here, all 395 pieces of content (S1's reader telling a save action's pieces one by
+    one, as round 2 recorded); left out at assembly: 11. `test:books` 580 passed, 0 failed.
 - **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
   riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
   party-side stat block's save actions; the action's name in the log.
