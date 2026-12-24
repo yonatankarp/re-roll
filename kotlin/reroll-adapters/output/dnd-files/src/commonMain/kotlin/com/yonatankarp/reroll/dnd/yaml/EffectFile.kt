@@ -29,6 +29,9 @@ internal sealed interface Leaf {
     ) : Leaf
 
     data object EndConcentration : Leaf
+
+    /** The one who rolled rolls the d20 again, the new roll standing, as Second Chance makes a foe. */
+    data object Reroll : Leaf
 }
 
 /** An effect of an activation, by its `kind`; any other kind, and an effect with a piece not played, is told. */
@@ -39,6 +42,7 @@ internal val EFFECT: Reads<Leaf> = kinded(
         "swapInitiative" to { Leaf.SwapInitiative },
         "modifier" to { modifier() },
         "endConcentration" to { Leaf.EndConcentration },
+        "reroll" to { reroll() },
     ),
     KnownKinds.effects,
 )
@@ -56,6 +60,14 @@ private fun Keys.heal(): Leaf? {
     if (divided != half) tellWhole("heal")
     val effect = amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
+}
+
+// The d20 rolled again as it was rolled; rolled again with Advantage or with neither edge, or giving Temporary Hit
+// Points, is told.
+private fun Keys.reroll(): Leaf? {
+    notPlayedWhenTrue("advantage", "straight")
+    notPlayed("tempHp")
+    return Leaf.Reroll.takeIf { allPlayed }
 }
 
 private val UNTIL_TURN_ENDS = Lasts.Until("turnEnd")

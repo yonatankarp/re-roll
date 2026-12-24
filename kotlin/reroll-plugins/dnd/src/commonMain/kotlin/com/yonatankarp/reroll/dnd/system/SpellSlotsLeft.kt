@@ -71,6 +71,9 @@ internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent
     listOf(DndEvent.ResourceSpent(id, spellSlot(level), 1)) +
         listOfNotNull(DndEvent.OncePerTurnUsed(id, SLOT_SPENT).takeIf { state.combat != null })
 
+/** Whether [this] creature has spent a spell slot this turn, the one it may spend a turn. */
+internal val Actor.spentASlotThisTurn: Boolean get() = SLOT_SPENT in usedThisTurn
+
 /** The spell [action] casts, when it casts one [this] creature's character knows. */
 internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
     is KnownAction.Id.Cast -> build?.spells?.find { it.id == action.spell }

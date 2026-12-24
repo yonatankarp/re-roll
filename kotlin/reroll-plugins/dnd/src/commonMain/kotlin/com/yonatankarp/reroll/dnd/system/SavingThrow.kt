@@ -38,18 +38,29 @@ internal fun Actor.rollSave(
     cover: Cover = Cover.None,
     advantage: Boolean = false,
 ): SavingThrow {
-    val physical = ability == Ability.Strength || ability == Ability.Dexterity
-    val helpless = has(Condition.Paralyzed) || has(Condition.Petrified) || has(Condition.Stunned) || isUnconscious
-    if (physical && helpless) return SavingThrow(saved = false, rolled = null)
+    if (failsUnrolled(ability)) return SavingThrow(saved = false, rolled = null)
     val dexterity = ability == Ability.Dexterity
-    val favoured = effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) } || passivelyFavours(ability)
     val disadvantage = dexterity && has(Condition.Restrained) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook)
-    val edge = Edge.of(advantage = dexterity && dodging(rulebook) || favoured || advantage, disadvantage = disadvantage)
+    val edge = Edge.of(advantage = savesWithAdvantage(ability, rulebook) || advantage, disadvantage = disadvantage)
     val covered = if (dexterity) cover.acBonus else 0
     val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
     val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
     return SavingThrow(rolled.success, rolled)
 }
+
+/** Whether [this] creature fails a save of [ability] without a roll: a Strength or Dexterity one while it is helpless. */
+internal fun Actor.failsUnrolled(ability: Ability): Boolean {
+    val physical = ability == Ability.Strength || ability == Ability.Dexterity
+    return physical && (has(Condition.Paralyzed) || has(Condition.Petrified) || has(Condition.Stunned) || isUnconscious)
+}
+
+/**
+ * Whether [this] creature's save of [ability] has Advantage of its own: Dodging on a Dexterity one, an effect favouring
+ * it, or a passive of its own ([passivelyFavours]).
+ */
+internal fun Actor.savesWithAdvantage(ability: Ability, rulebook: Rulebook): Boolean =
+    ability == Ability.Dexterity && dodging(rulebook) || effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) } ||
+        passivelyFavours(ability)
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save

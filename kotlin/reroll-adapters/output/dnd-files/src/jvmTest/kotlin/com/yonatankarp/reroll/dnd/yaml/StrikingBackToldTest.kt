@@ -1,25 +1,11 @@
 package com.yonatankarp.reroll.dnd.yaml
 
-import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A Reaction taken on being damaged or hit, to strike back at the creature that did it, is told by its trigger and left
-// out: a trigger carries no creature that set it off, so it could not keep the strike to that creature (#347).
+// A feature's or a stat block's Reaction taken on being damaged or hit, to strike back at the creature that did it, is
+// left out: neither reads such a trigger yet (#347). A spell's plays, at that creature alone (SpellTriggerReadTest).
 class StrikingBackToldTest {
-    @Test
-    fun `hellish rebuke is told by its damaged trigger and does not play`() {
-        // Given
-        val expected = null to listOf(NotPlayedYet("activation.trigger.damaged", "damaged"))
-
-        // When
-        val rebuke = shipped<SpellEntry>("srd52:spell/hellish-rebuke")
-        val actual = rebuke.spell to rebuke.notPlayed.filter { it.at.startsWith("activation.trigger") }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     @Test
     fun `retaliation and storm's thunder play no activation`() {
         // Given
