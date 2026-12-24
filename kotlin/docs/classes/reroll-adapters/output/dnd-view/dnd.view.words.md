@@ -35,6 +35,7 @@ classDiagram
         +heroOf(pregen: Pregen.Id) String?
         +kindOf(build: CharacterBuild) String
         +nameOf(entry: ContentId) String
+        +objectOf(id: MapObject.Id) String
         +of(id: ActorId, state: DndState) String
         +sourceOf(source: ActiveEffect.Source) String
         +unseen(id: ActorId, state: DndState) Boolean

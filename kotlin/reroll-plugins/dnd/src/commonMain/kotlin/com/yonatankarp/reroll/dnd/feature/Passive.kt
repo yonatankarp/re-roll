@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -85,6 +86,11 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** Disadvantage on some rolls while in the light that harms it, as Sunlight Sensitivity gives. */
+    data class LightSensitive(val sensitivity: LightSensitivity) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
     data object InitiativeAdvantage : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
@@ -151,10 +157,11 @@ sealed interface Passive {
     }
 
     /**
-     * What it adds to its known cantrip that makes a spell attack and whose dice come to most over all its beams, the
-     * first known of equals: [damage] to its first damage, and [range] feet to a range beyond a touch.
+     * What it adds to one cantrip of the class [list], one learned at that class's levels, that makes a spell attack and
+     * whose dice come to most over all its beams, the first known of equals: [damage] to its first damage, and [range]
+     * feet to a range beyond a touch.
      */
-    class CantripRider(val damage: Formula?, val range: Formula?) : Passive {
+    class CantripRider(val list: ContentId, val damage: Formula?, val range: Formula?) : Passive {
         init {
             require(damage != null || range != null) { "A cantrip rider adds damage, range, or both" }
         }

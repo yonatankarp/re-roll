@@ -51,7 +51,7 @@ internal fun DndState.savedAgainst(
 ): Stepped {
     val saving = actors.getValue(target)
     val dc = Dc.of(caster.spellSaveDc(spell, rulebook))
-    val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
     val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
@@ -119,7 +119,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
             .thenBy { (walk, _) -> walk.reach.feet },
     ) ?: return SystemResult()
     return SystemResult(
-        events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))) + attacks.map { reactionSpent(it) },
+        events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))),
         next = attacks.map { Next.Run(rollOf(it, fleeing.id)) } +
             Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
     )

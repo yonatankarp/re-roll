@@ -34,6 +34,7 @@ classDiagram
     class `Aim.Creatures` {
         <<data>>
         +count: Int
+        +diedWithinRounds: Int?
         +feet: Int
         +kept: Spell.Resolution.Save.Together?
         +seen: Boolean
@@ -246,6 +247,9 @@ classDiagram
     class `Gift.Marks` {
         +mark: Spell.Resolution.Automatic.Mark
     }
+    class `Gift.Revives` {
+        +hp: Int
+    }
     class `Gift.Toughens` {
         +toughness: Spell.Resolution.Automatic.Toughness
     }
@@ -429,6 +433,10 @@ classDiagram
     }
     class `MonsterTrait.ImmuneToExhaustion` {
         <<data object>>
+    }
+    class `MonsterTrait.LightSensitive` {
+        <<data>>
+        +sensitivity: LightSensitivity
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -755,6 +763,7 @@ classDiagram
     `Gift` <|.. `Gift.Favors`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
+    `Gift` <|.. `Gift.Revives`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
@@ -787,6 +796,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
+    `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`

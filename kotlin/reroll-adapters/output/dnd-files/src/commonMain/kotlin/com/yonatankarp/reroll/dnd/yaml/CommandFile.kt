@@ -103,7 +103,7 @@ private fun Keys.prone(): CommandPart? {
         notPlayed(
             "repeatSave", "shake", "endsOnDamage", "saveOnDamage", "cantStand", "secondFailure", "endSave", "hpAtMost", "hpAbove",
             "flee", "actionSave", "escape", "failExhaustion", "clings", "web", "maxSize", "endsOnSpell", "endsOn", "endsInLight",
-            "untilIncapacitated", "casterIncapacitated", "banish", "immuneWith",
+            "untilIncapacitated", "casterIncapacitated", "banish", "immuneWith", "endsWith",
         )
     }
     if (condition != null && condition != Condition.Prone) tellAt("condition", "condition")

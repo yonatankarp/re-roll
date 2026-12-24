@@ -1,19 +1,23 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.Walk
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * The steps the D&D rules run themselves, as a save holds them: each under its own name. A pregen is named by its id
@@ -46,12 +50,7 @@ internal class FrameRecords(
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
         )
-        is DndFrame.ApplyHit -> kinded(
-            "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
-            "critical" to frame.critical.stored, "edge" to frame.edge.name.stored,
-            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
-            "type" to frame.type?.name?.stored,
-        )
+        is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
             "leap", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "from" to frame.from.stored,
             "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt), "type" to frame.type?.name?.stored,
@@ -65,8 +64,11 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
+            "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
         )
-        is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
+        is DndFrame.KeepTheMiss -> kinded(
+            "keepTheMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+        )
         is DndFrame.ApplyMiss -> kinded(
             "applyMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "slot" to frame.slot?.stored, "type" to frame.type?.name?.stored,
@@ -115,6 +117,10 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.React -> kinded(
+            "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
+        )
+        is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -130,11 +136,11 @@ internal class FrameRecords(
         is DndFrame.Buy -> kinded("buy", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
         is DndFrame.Sell -> kinded("sell", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
         DndFrame.LeaveShop -> kinded("leaveShop")
-        DndFrame.ShortRestStep -> kinded("shortRestStep")
-        DndFrame.SpendHitDie -> kinded("spendHitDie")
-        DndFrame.GearWhileResting -> kinded("gearWhileResting")
-        DndFrame.CompanionsSpend -> kinded("companionsSpend")
-        is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored)
+        is DndFrame.ShortRestStep -> kinded("shortRestStep", "start" to frame.start.stored)
+        is DndFrame.SpendHitDie -> kinded("spendHitDie", "start" to frame.start.stored)
+        is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
+        is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
+        is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
         is DndFrame.BuildStep ->
             kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
@@ -167,13 +173,7 @@ internal class FrameRecords(
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
             )
         },
-        "applyHit" to { fields ->
-            DndFrame.ApplyHit(
-                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("critical"), fields.value("edge") { named(Edge.entries, it) }, fields.truth("withoutModifier"),
-                fields.slot(), fields.leapt(), fields.damageType(),
-            )
-        },
+        "applyHit" to { fields -> fields.applyHit() },
         "leap" to { fields ->
             DndFrame.Leap(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("from"), fields.slot(),
@@ -188,9 +188,12 @@ internal class FrameRecords(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0,
             )
         },
-        "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
+        "keepTheMiss" to { fields ->
+            DndFrame.KeepTheMiss(fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"))
+        },
         "applyMiss" to { fields ->
             DndFrame.ApplyMiss(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"), fields.slot(),
@@ -254,6 +257,10 @@ internal class FrameRecords(
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
+        "react" to { fields ->
+            DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
+        },
+        "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -270,11 +277,11 @@ internal class FrameRecords(
         "buy" to { fields -> DndFrame.Buy(fields.value("item", item), fields.record("step") { it.shopStep() }) },
         "sell" to { fields -> DndFrame.Sell(fields.value("item", item), fields.record("step") { it.shopStep() }) },
         "leaveShop" to { _ -> DndFrame.LeaveShop },
-        "shortRestStep" to { _ -> DndFrame.ShortRestStep },
-        "spendHitDie" to { _ -> DndFrame.SpendHitDie },
-        "gearWhileResting" to { _ -> DndFrame.GearWhileResting },
-        "companionsSpend" to { _ -> DndFrame.CompanionsSpend },
-        "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }) },
+        "shortRestStep" to { fields -> DndFrame.ShortRestStep(fields.restStart()) },
+        "spendHitDie" to { fields -> DndFrame.SpendHitDie(fields.restStart()) },
+        "gearWhileResting" to { fields -> DndFrame.GearWhileResting(fields.restStart()) },
+        "companionsSpend" to { fields -> DndFrame.CompanionsSpend(fields.restStart()) },
+        "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }, fields.restStart()) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
         "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
     )
@@ -292,6 +299,44 @@ internal class FrameRecords(
     fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop(item) })
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
+
+    /** What sets off a Reaction, under its own name. */
+    fun trigger(trigger: Trigger): Stored.Record = when (trigger) {
+        is Trigger.Hit -> tagged(
+            "hit", "hit" to fieldsOf(*applyHitFields(trigger.hit)), "total" to trigger.total.stored,
+            "armorClass" to trigger.armorClass.stored,
+        )
+    }
+
+    fun Fields.trigger(): Trigger = oneOf(TRIGGERS)
+
+    /** A Reaction taken or offered, under its own name. */
+    fun reaction(reaction: Reaction): Stored.Record = when (reaction) {
+        is Reaction.Cast -> tagged("cast", "spell" to reaction.spell.toString().stored, "slot" to reaction.slot.stored)
+    }
+
+    fun Fields.reaction(): Reaction = oneOf(REACTIONS)
+
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = mapOf(
+        "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
+    )
+
+    private val REACTIONS: Map<String, (Fields) -> Reaction> = mapOf(
+        "cast" to { fields -> Reaction.Cast(fields.value("spell", ::spellId), Spell.Level.of(fields.whole("slot"))) },
+    )
+
+    private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
+        "attacker" to hit.attacker.stored, "action" to hit.action.stored, "target" to hit.target.stored,
+        "critical" to hit.critical.stored, "edge" to hit.edge.name.stored,
+        "withoutModifier" to hit.withoutModifier.stored, "slot" to hit.slot?.stored, "leapt" to leapt(hit.leapt),
+        "type" to hit.type?.name?.stored,
+    )
+
+    private fun Fields.applyHit() = DndFrame.ApplyHit(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"),
+        truth("critical"), value("edge") { named(Edge.entries, it) }, truth("withoutModifier"),
+        slot(), leapt(), damageType(),
+    )
 
     private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
         "actor" to actor.stored, "spell" to spell.toString().stored, "slot" to slot?.stored, "picked" to texts(picked.map { it.value }),
@@ -345,6 +390,18 @@ internal fun featureId(text: String): Feature.Id? = ContentId.parse(text)?.let(F
 internal val Walk.Dragged.stored: Stored.Record get() = fieldsOf("actor" to actor.stored, "to" to to.stored)
 
 internal fun Fields.dragged(): Walk.Dragged = Walk.Dragged(actor("actor"), record("to") { it.square() })
+
+/** How each member began a rest, under "start": one record a member, in the order the party has them. */
+internal val RestStart.stored: Stored
+    get() = objects(members.entries.toList()) { (actor, member) ->
+        fieldsOf("actor" to actor.stored, "hp" to member.hp.stored, "hitDiceSpent" to member.hitDiceSpent.stored)
+    }
+
+/** The rest's start under "start", one member a record, none twice. */
+internal fun Fields.restStart(): RestStart {
+    val members = list("start", Item.record { it.actor("actor") to RestStart.Member(it.whole("hp"), it.whole("hitDiceSpent")) })
+    return RestStart(members.toMap().also { require(it.size == members.size) { "A rest's start names a member twice" } })
+}
 
 private val AIMED: Map<String, (Fields) -> DndFrame.Dart.Aimed> = mapOf(
     "at" to { fields -> DndFrame.Dart.Aimed.At(fields.actor("target")) },

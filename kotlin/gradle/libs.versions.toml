@@ -21,6 +21,8 @@ kotlinx-datetime = "0.8.0"
 roborazzi = "1.82.0"
 # The stores' tokens kept in the desktop's keychain: macOS's Keychain, Windows' Credential Manager, Linux's Secret Service.
 java-keyring = "1.0.4"
+# A sheet put on paper as a PDF, and the official sheet's form filled, on every desktop.
+pdfbox = "3.0.8"
 
 [libraries]
 onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
@@ -45,6 +47,7 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 java-keyring = { module = "com.github.javakeyring:java-keyring", version.ref = "java-keyring" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop", version.ref = "roborazzi" }
 
 [plugins]

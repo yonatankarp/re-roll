@@ -19,7 +19,7 @@ const val SAMPLE_RATE = 24000
 // Nothing a key holds can leave the narration folder.
 private val CLIP_KEY = Regex("[a-z]{2}_[a-z]+/[0-9a-f]+\\.(ogg|mp3)")
 
-/** Text to speech: mono samples at [SAMPLE_RATE]. */
+/** The voice port: one piece of text, a sentence or a few, read in [voice] as mono samples at [SAMPLE_RATE]. */
 fun interface SpeechSynthesizer {
     fun read(text: String, voice: String): FloatArray
 }
@@ -32,7 +32,18 @@ data class NarrationClip(val scene: String, val voice: String, val seconds: Doub
 
 data class NarratedText(val scene: String, val text: String)
 
-class NarrationPlan(val make: Map<String, NarratedText>, val keep: List<String>, val stale: List<String>)
+/**
+ * What a run for one voice does: the clips to [make], those to [keep], those [stale] and to be removed (with
+ * an unlisted Ogg clip beside an `.mp3` whose text changed), and those
+ * [listed]: clips already made as Ogg Opus beside a listed `.mp3` of the same text (U5 converted the shipped ones
+ * once), listed now with that entry's length rather than read again.
+ */
+class NarrationPlan(
+    val make: Map<String, NarratedText>,
+    val keep: List<String>,
+    val stale: List<String>,
+    val listed: Map<String, NarrationClip> = emptyMap(),
+)
 
 fun readNarrationIndex(file: Path): Map<String, NarrationClip> {
     val bad = ToolError("$file isn't a valid narration index")
@@ -73,10 +84,17 @@ fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, 
     // A text met twice is one clip, named for the first scene that reads it.
     val wanted = linkedMapOf<String, NarratedText>()
     for (text in texts) wanted.putIfAbsent("$voice/${textHash(text.text)}.ogg", text)
-    val (keep, make) = wanted.keys.partition { it in index && exists(it) }
-    // The TypeScript game still plays the .mp3 clips, so they and their entries stay.
-    val stale = index.filter { (file, clip) -> clip.voice == voice && file !in wanted && !file.endsWith(".mp3") }.keys.toList()
-    return NarrationPlan(make.associateWith(wanted::getValue), keep, stale)
+    val listed = wanted.filterKeys { it !in index && exists(it) }.mapNotNull { (file, text) ->
+        index[file.removeSuffix(".ogg") + ".mp3"]?.let { mp3 -> file to NarrationClip(text.scene, voice, mp3.seconds) }
+    }.toMap()
+    val (keep, make) = wanted.keys.partition { (it in index || it in listed) && exists(it) }
+    // npm run narrate keeps writing .mp3 clips until it goes (#240), so they and their entries stay.
+    val unwanted = index.filter { (file, clip) -> clip.voice == voice && file !in wanted }.keys
+    // An Ogg clip made beside an mp3 is listed by the mp3 alone; once its text changes it is stale with it.
+    val unlisted = unwanted.filter { it.endsWith(".mp3") }.map { it.removeSuffix(".mp3") + ".ogg" }
+        .filter { it !in wanted && it !in index && exists(it) }
+    val stale = unwanted.filterNot { it.endsWith(".mp3") } + unlisted
+    return NarrationPlan(make.associateWith(wanted::getValue), keep, stale, listed)
 }
 
 fun narrate(adventure: String, root: Path, texts: List<NarratedText>, voice: String, synth: SpeechSynthesizer, encoder: ClipEncoder, out: (String) -> Unit) {
@@ -85,6 +103,7 @@ fun narrate(adventure: String, root: Path, texts: List<NarratedText>, voice: Str
     val index = if (indexFile.exists()) readNarrationIndex(indexFile).toMutableMap() else linkedMapOf()
     val plan = planNarration(index, texts, voice) { folder.resolve(it).exists() }
     out("$adventure, $voice: ${plan.make.size} to read, ${plan.keep.size} unchanged, ${plan.stale.size} stale")
+    if (plan.listed.isNotEmpty()) out("${plan.listed.size} already made as Ogg Opus, listed now")
     fun save() {
         folder.createDirectories()
         indexFile.writeText(writtenIndex(index))
@@ -93,10 +112,11 @@ fun narrate(adventure: String, root: Path, texts: List<NarratedText>, voice: Str
         folder.resolve(file).deleteIfExists()
         index.remove(file)
     }
-    if (plan.stale.isNotEmpty()) save()
+    index.putAll(plan.listed)
+    if (plan.stale.isNotEmpty() || plan.listed.isNotEmpty()) save()
     plan.make.entries.forEachIndexed { number, (file, narrated) ->
         val started = System.nanoTime()
-        val samples = synth.read(narrated.text, voice)
+        val samples = readAloud(narrated.text, voice, synth)
         val clip = folder.resolve(file)
         clip.parent.createDirectories()
         try {

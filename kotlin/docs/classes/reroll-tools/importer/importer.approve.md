@@ -17,7 +17,7 @@ classDiagram
         +folder: String
         +plugin: String
         +readBase: Function1#lt;String, String?#gt;?
-        +requires: String
+        +requires: List#lt;String#gt;
         +slugs: List#lt;String#gt;?
         +system: String
     }

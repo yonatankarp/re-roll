@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.dnd.monster
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
@@ -133,6 +135,25 @@ object SrdMonsters {
         bonusTactics = emptySet(),
         creatureType = CreatureType.Elemental,
         conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
+    )
+    val roc = Monster(
+        15, 248, abilityScores(28, 10, 20, 3, 10, 9), 4, 2,
+        listOf(
+            action("Beak", 13, 10, printed("3d12", 9, DamageType.Piercing)),
+            action("Talons", 13, 5, printed("4d6", 9, DamageType.Slashing)).let {
+                Monster.Action(it.name, it.attack, grapple = Monster.Action.Grapple(Dc.of(19), Size.Huge, setOf(Condition.Restrained)))
+            },
+        ),
+        "Actions\nMultiattack. The roc makes two Beak attacks. It can replace one attack with a Talons attack.",
+        initiative = 8,
+        speed = 20,
+        size = Size.Gargantuan,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Monstrosity,
+        saves = setOf(Ability.Dexterity, Ability.Wisdom),
+        speeds = mapOf(Monster.Movement.Fly to 120),
     )
     val ape = Monster(
         12, 19, abilityScores(16, 14, 14, 6, 12, 7), 2, 2,

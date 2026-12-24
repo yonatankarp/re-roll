@@ -54,10 +54,23 @@ class RestPreviewTest {
     }
 
     @Test
+    fun `a long rest's preview leaves a member at 0 hit points where it stands`() {
+        // Given
+        val party = aHurtWizard().joinedBy(fighter(ALLY, hp = 0, successes = 3).copy(spent = hitDiceSpent(1)))
+        val expected = listOf(corin(hp = 8, hitDice = 1, slots = 2), hollis(hp = 0, hitDice = 0))
+
+        // When
+        val actual = party.restPreview(Rest.Long, SRD_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a long rest's preview is where the rest itself leaves the party`() {
         // Given
         val party = aHurtParty()
-        val expected = party.after(party.running(DndFrame.FinishRest(Rest.Long)).events).restPreview(Rest.Short, SRD_RULEBOOK)
+        val expected = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).restPreview(Rest.Short, SRD_RULEBOOK)
 
         // When
         val actual = party.restPreview(Rest.Long, SRD_RULEBOOK)

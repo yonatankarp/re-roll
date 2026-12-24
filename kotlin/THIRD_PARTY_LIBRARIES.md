@@ -32,11 +32,15 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | com.github.hypfvieh:dbus-java-transport-native-unixsocket | 4.2.1 | MIT License | https://github.com/hypfvieh/dbus-java/blob/master/LICENSE |
 | com.github.javakeyring:java-keyring | 1.0.4 | BSD-3 | https://opensource.org/licenses/BSD-3-Clause |
 | com.squareup.okio:okio-jvm | 3.18.2 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| commons-logging:commons-logging | 1.4.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | de.swiesend:secret-service | 1.8.1-jdk17 | MIT License | https://opensource.org/licenses/MIT |
 | it.krzeminski:snakeyaml-engine-kmp-jvm | 5.0.0 | Apache-2.0 | https://opensource.org/licenses/Apache-2.0 |
 | net.java.dev.jna:jna-platform | 5.13.0 | LGPL-2.1-or-later; Apache-2.0 | https://www.gnu.org/licenses/old-licenses/lgpl-2.1 https://www.apache.org/licenses/LICENSE-2.0.txt |
 | net.java.dev.jna:jna | 5.13.0 | LGPL-2.1-or-later; Apache-2.0 | https://www.gnu.org/licenses/old-licenses/lgpl-2.1 https://www.apache.org/licenses/LICENSE-2.0.txt |
 | net.thauvin.erik.urlencoder:urlencoder-lib-jvm | 1.6.0 | The Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:fontbox | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:pdfbox-io | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.apache.pdfbox:pdfbox | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-common-jvm | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-desktop | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.androidx.lifecycle:lifecycle-runtime-desktop | 2.11.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -104,3 +108,21 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | Piex | Apache-2.0 | https://android.googlesource.com/platform/external/piex.git/+/bb217acdca1cc0c16b704669dd6f91a1b509c406/LICENSE |
 | DNG SDK: this product includes DNG technology under license by Adobe Systems Incorporated | the DNG SDK License Agreement | https://android.googlesource.com/platform/external/dng_sdk.git/+/dbe0a676450d9b8c71bf00688bb306409b779e90/LICENSE |
 | Spider Symbol, a font Skia embeds, copyright 2015 Google, in the macOS binaries | OFL-1.1 | https://openfontlicense.org/open-font-license-official-text/ |
+
+## Bundled inside pdfbox 3.0.8
+
+Apache PDFBox's jars carry third-party work beside their own code. Each jar holds the full licence texts and notices of what it carries in its `META-INF/LICENSE` and `META-INF/NOTICE`, which the archives carry with it.
+
+| Jar | Component | Licence |
+| --- | --- | --- |
+| org.apache.pdfbox:pdfbox | Code of the original PDFBox project, copyright 2002-2007 www.pdfbox.org | BSD-3-Clause |
+| org.apache.pdfbox:pdfbox | Parts of TwelveMonkeys ImageIO, copyright 2008-2016 Harald Kuhr | BSD-3-Clause |
+| org.apache.pdfbox:pdfbox | Adobe Font Metrics (AFM) of the 14 standard PDF fonts, copyright Adobe Systems Incorporated | Adobe's AFM licence |
+| org.apache.pdfbox:pdfbox | The Adobe Glyph List and Zapf Dingbats Glyph List, copyright 1997-2010 Adobe Systems Incorporated | Adobe's glyph list licence |
+| org.apache.pdfbox:pdfbox | The CMYK ICC profile CGATS001Compat-v2-micro.icc, by Clinton Ingram (Compact-ICC-Profiles) | CC0-1.0 |
+| org.apache.pdfbox:pdfbox | Liberation Sans Regular, copyright 2010 Google Corporation and 2012 Red Hat, Inc. | OFL-1.1 |
+| org.apache.pdfbox:pdfbox | Font Awesome's shapes, kept as coordinates in the code | CC-BY-4.0 |
+| org.apache.pdfbox:pdfbox | BidiMirroring-8.0.0.txt of the Unicode Character Database, copyright 1991-2015 Unicode, Inc. | Unicode-DFS-2015 |
+| org.apache.pdfbox:fontbox | Code of the original FontBox project | BSD-3-Clause |
+| org.apache.pdfbox:fontbox | Adobe's CMaps for PDF fonts, copyright 1990-2009 Adobe Systems Incorporated | BSD-3-Clause |
+| org.apache.pdfbox:fontbox | Scripts-15.1.0.txt of the Unicode Character Database, copyright 2023 Unicode, Inc. | Unicode-3.0 |

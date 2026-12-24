@@ -20,6 +20,24 @@ classDiagram
         Dim
         Dark
     }
+    class `LightSensitivity` {
+        <<data>>
+        +burns: Boolean
+        +hampers(roll: LightSensitivity.Roll, light: Light, sunlit: Boolean) Boolean
+        +light: LightSensitivity.Harmful
+        +rolls: Set#lt;LightSensitivity.Roll#gt;
+    }
+    class `LightSensitivity.Harmful` {
+        <<enum>>
+        Sunlight
+        Bright
+    }
+    class `LightSensitivity.Roll` {
+        <<enum>>
+        Attacks
+        Saves
+        Checks
+    }
     class `LongJump` {
         <<data>>
         +runUp: Int
@@ -28,23 +46,27 @@ classDiagram
     }
     class `Terrain` {
         +allBright: Boolean
+        +cleared(squares: Set#lt;Square#gt;) Terrain
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +dark: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
         +dim: Set#lt;Square#gt;
         +grid: GridSize
         +half: Set#lt;Square#gt;
+        +inSunlight(square: Square) Boolean
         +isDifficult(square: Square) Boolean
         +light(square: Square) Light
         ~lineOfSight(from: Square) Set#lt;Square#gt;
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
         +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
+        +sunlit: Boolean
         +threeQuarters: Set#lt;Square#gt;
         +walksFrom(start: Square) Map#lt;Square, Int#gt;
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
         +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain
+        +withSunlight(sunlit: Boolean) Terrain
     }
     class `Terrain.Reach` {
         +feet: Int
@@ -63,6 +85,8 @@ classDiagram
         +x: Int
         +y: Int
     }
+    `LightSensitivity` *-- `LightSensitivity.Harmful` : light
+    `LightSensitivity` *-- `LightSensitivity.Roll` : rolls
     `Terrain` --> `Walls` : walls
     `Walls` *-- `Walls.Corner` : openCorners
 ```

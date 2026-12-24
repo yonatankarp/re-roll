@@ -99,16 +99,19 @@ classDiagram
         <<data>>
         +feet: Int
         +notSelf: Boolean
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
         +count: Int
         +feet: Int
         +notSelf: Boolean
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>
         +feet: Int
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.Itself` {
         <<data object>>
@@ -177,6 +180,7 @@ classDiagram
     }
     class `Passive.CantripRider` {
         +damage: Formula?
+        +list: ContentId
         +range: Formula?
         +summary: PassiveSummary
     }
@@ -223,6 +227,11 @@ classDiagram
     }
     class `Passive.JumpsByDexterity` {
         <<data object>>
+        +summary: PassiveSummary
+    }
+    class `Passive.LightSensitive` {
+        <<data>>
+        +sensitivity: LightSensitivity
         +summary: PassiveSummary
     }
     class `Passive.MartialTraining` {
@@ -344,6 +353,7 @@ classDiagram
     `Passive` <|.. `Passive.InitiativeSwap`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
+    `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
@@ -390,6 +400,7 @@ classDiagram
     `Passive.InitiativeSwap` --> `PassiveSummary` : summary
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
     `Passive.JumpsByDexterity` --> `PassiveSummary` : summary
+    `Passive.LightSensitive` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary

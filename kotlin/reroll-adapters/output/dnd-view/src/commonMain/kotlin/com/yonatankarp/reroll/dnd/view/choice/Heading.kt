@@ -27,7 +27,7 @@ internal class Heading private constructor(val title: String, private val rank: 
 
         /** Where [choice] goes, given the [level] of each spell the creature knows. */
         fun of(choice: TurnChoice, level: (Spell.Id) -> Spell.Level): Heading = when (choice) {
-            is TurnChoice.OffHand -> ATTACKS
+            is TurnChoice.OffHand, is TurnChoice.Smash -> ATTACKS
             is TurnChoice.Use -> when (val action = choice.action) {
                 is KnownAction.Id.Cast -> ofSpell(level(action.spell))
                 is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown,
@@ -50,7 +50,7 @@ internal class Heading private constructor(val title: String, private val rank: 
         /** Whether [choice] is one of the creature's own actions, which a turn is grouped by. */
         fun isAction(choice: TurnChoice): Boolean = when (choice) {
             is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.MoveMark, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Drink,
-            is TurnChoice.Read,
+            is TurnChoice.Read, is TurnChoice.Smash,
             -> true
             TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
             is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search,

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,13 +64,13 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `a dying character may spend a hit die`() {
+    fun `a dying character, which a rest needs 1 hit point to start, is asked nothing and the others spend theirs`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(1, 1)) }
-        val expected = question("You rest with 0 of 12 HP and 1 Hit Dice left.", spend("d10"), FINISH)
+        val expected = listOf(Next.Run(DndFrame.CompanionsSpend(run.restStart())))
 
         // When
-        val actual = run.shortRestAsked().question()
+        val actual = run.running(DndFrame.ShortRestStep(run.restStart())).next
 
         // Then
         assertEquals(expected, actual)
@@ -79,10 +80,10 @@ class ShortRestStepTest {
     fun `at full health with nothing to put on the others spend their hit dice`() {
         // Given
         val run = aRunAs(SRD_FIGHTER)
-        val expected = listOf(DndFrame.CompanionsSpend)
+        val expected = listOf(DndFrame.CompanionsSpend(run.restStart()))
 
         // When
-        val actual = run.running(DndFrame.ShortRestStep).framesRun()
+        val actual = run.running(DndFrame.ShortRestStep(run.restStart())).framesRun()
 
         // Then
         assertEquals(expected, actual)
@@ -92,10 +93,10 @@ class ShortRestStepTest {
     fun `with no hit die left the others spend theirs`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1))
-        val expected = listOf(DndFrame.CompanionsSpend)
+        val expected = listOf(DndFrame.CompanionsSpend(run.restStart()))
 
         // When
-        val actual = run.running(DndFrame.ShortRestStep).framesRun()
+        val actual = run.running(DndFrame.ShortRestStep(run.restStart())).framesRun()
 
         // Then
         assertEquals(expected, actual)
@@ -133,10 +134,10 @@ class ShortRestStepTest {
     fun `gear that could only be stowed is not worth asking about`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withFound(listOf(SrdItems.dagger))
-        val expected = listOf(DndFrame.CompanionsSpend)
+        val expected = listOf(DndFrame.CompanionsSpend(run.restStart()))
 
         // When
-        val actual = run.running(DndFrame.ShortRestStep).framesRun()
+        val actual = run.running(DndFrame.ShortRestStep(run.restStart())).framesRun()
 
         // Then
         assertEquals(expected, actual)
@@ -146,7 +147,7 @@ class ShortRestStepTest {
     fun `finishing lets the others spend theirs`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5)
-        val expected = DndFrame.CompanionsSpend
+        val expected = DndFrame.CompanionsSpend(run.restStart())
 
         // When
         val actual = run.shortRestAsked().answered(FINISH.id)
@@ -160,7 +161,7 @@ class ShortRestStepTest {
         // Given
         val scaleMail = listOf(SrdItems.scaleMail)
         val run = aRunAs(SRD_FIGHTER).withFound(scaleMail, stowed = scaleMail).withPlayerAt(5)
-        val expected = listOf(DndFrame.GearAtRest(0), DndFrame.ShortRestStep)
+        val expected = listOf(DndFrame.GearAtRest(0), DndFrame.ShortRestStep(run.restStart()))
 
         // When
         val actual = run.running(run.shortRestAsked().answered(CHANGE_GEAR.id)).framesRun()
@@ -173,7 +174,7 @@ class ShortRestStepTest {
     fun `a short rest begins with the player's choice`() {
         // Given
         val run = aRunAs(SRD_FIGHTER)
-        val expected = listOf(DndFrame.ShortRestStep)
+        val expected = listOf(DndFrame.ShortRestStep(run.restStart()))
 
         // When
         val actual = run.applying(DndEffect.ShortRest).framesRun()
@@ -186,7 +187,7 @@ class ShortRestStepTest {
     fun `a long rest ends at once`() {
         // Given
         val run = aRunAs(SRD_FIGHTER)
-        val expected = listOf(DndFrame.FinishRest(Rest.Long))
+        val expected = listOf(DndFrame.FinishRest(Rest.Long, run.restStart()))
 
         // When
         val actual = run.applying(DndEffect.LongRest).framesRun()

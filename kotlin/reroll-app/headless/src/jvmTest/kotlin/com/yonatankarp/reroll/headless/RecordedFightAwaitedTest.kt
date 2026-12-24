@@ -7,9 +7,8 @@ import kotlin.test.assertEquals
 // What the board of the recorded goblin ambush shows that the live board cannot show yet, each with what it waits on.
 // Each compares only what it waits on, so it runs as soon as that lands.
 class RecordedFightAwaitedTest {
-    @Ignore // Waits on the view of a fight being given the decision it waits on (#284 S0) and the board answering it (S3).
     @Test
-    fun `the board on the hero's first turn answers the decision as recorded`() {
+    fun `the board on the hero's first turn answers the decision as recorded, but for the walks the rules keep`() {
         // Given
         val recorded = recordedView("combat-first-round").at("combat")
 
@@ -62,7 +61,9 @@ class RecordedFightAwaitedTest {
 
     @Ignore // bot-6 leaves the old recording at Tobin's first turn on purpose (D30l2, Command as built): the old game's
     // Tobin cast Command, whose save drew a die, this one casts Bless, which draws none, so every later draw moves back
-    // one. Every cue up to Tobin's cast plays as recorded (RecordedCuesTest).
+    // one. Since #359 it leaves the recording earlier, at the hero's Heroic Inspiration reroll, which rolls one d20 here
+    // and two there; the cues up to the first die after it play as recorded (RecordedCuesTest), and the whole as this
+    // game recorded it (RecordedAfterTheRerollTest).
     @Test
     fun `the hero and lys falling and the hero healed from seed bot-6 play as recorded to the hero's turn, once seed bot-6 casts as the old game did`() {
         // Given

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterClass
@@ -145,7 +146,7 @@ class OfferedOptionsTest {
     @Test
     fun `a short rest offers spending the hit die, then finishing, then changing gear, each under its own option`() {
         // Given
-        val resting = ShortRestChoice(CharacterClass.HitDie.D6, gear = true)
+        val resting = ShortRestChoice(CharacterClass.HitDie.D6, gear = true, RestStart(mapOf(ActorId.PLAYER to RestStart.Member(1, 0))))
         val expected = listOf(
             ShortRestChoice.Next.Spend(CharacterClass.HitDie.D6) to "spend",
             ShortRestChoice.Next.Finish to "finish",

@@ -12,7 +12,10 @@ fun sappedBy(by: ActorId) = ActiveEffect(
     ActiveEffect.Lasts.UntilCastersNextTurn,
 )
 
-/** Vex's effect, left by [by]'s hit: Advantage on its own next attack, until the end of its next turn. */
+/**
+ * Vex's effect, left on the creature [by] hit: Advantage on [by]'s next attack against it, until the end of [by]'s next
+ * turn.
+ */
 fun vexing(by: ActorId, lasts: ActiveEffect.Lasts = ActiveEffect.Lasts.UntilCastersNextTurnEnds) = ActiveEffect(
-    ActiveEffect.Source.of("mastery:vex"), by, ActiveEffect.What.Changes(Modifier.AdvantageOnItsNextAttack), lasts,
+    ActiveEffect.Source.of("mastery:vex"), by, ActiveEffect.What.Changes(Modifier.Vexed), lasts,
 )

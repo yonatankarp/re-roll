@@ -208,6 +208,91 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // A spell only a book's handbook prints, the second of the rules it requires, is cast from that handbook.
+    @Test
+    fun `a book's monsters cast the spells only the second of the rules plugins it requires holds`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("spells/core.yaml" to Bestiary.spellsFile),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52,fixture", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Named before the book, the SRD still ranks below it, so a spell both print is cast as the book prints it. Of a
+    // spell's printings the best-ranked with an activation is cast, the book's fire bolt here.
+    @Test
+    fun `a book's monsters cast a spell the srd named first and the rules named after both print as the rules print it`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("spells/core.yaml" to Bestiary.spellsFile),
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/spells/core.yaml" to "- { id: srd52:spell/fire-bolt, name: Fire Bolt, level: 0, school: evocation, classes: [], " +
+                    "castingTime: Action, range: 60 feet, components: V, duration: instantaneous, text: T, automation: full, " +
+                    "activation: { cost: [action], targeting: { creatures: 1, range: 30, side: enemy }, " +
+                    "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d4 }, type: cold }] } } }\n",
+            ),
+        )
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes)
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52,fixture", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat the srd named first and the rules named after both hold is named as the rules hold it`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--requires", "srd52,fixture", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Two books D&D ranks alike: the one named first wins.
+    @Test
+    fun `a feat two rules plugins ranked alike both hold is named as the first named holds it`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "plugins/rules/tome/plugin.yaml" to "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/tome/feats/core.yaml" to "- { id: tome:feat/tough, name: N, category: general, text: T }\n",
+            ),
+        )
+        val expected = drafted("backgrounds", OriginsPage.expectedSlugs("backgrounds"), OriginsPage.expectedYaml("backgrounds"), OriginsPage.expectedNotes("backgrounds"))
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "backgrounds", "--requires", "fixture,tome", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.drafts to it.out.lines().take(4) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The SRD ranks below every other book, so a feat both hold is named as the book's rules hold it.
     @Test
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
@@ -238,6 +323,56 @@ class ParseCommandTest {
         // When
         val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent", "--input", pages.resolve("ember-origins.html").path)
             .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every rules plugin a book requires that is not installed is told in the order named`() {
+        // Given
+        val expected = 1 to "[absent] missing plugin \"absent\"\n[gone] missing plugin \"gone\"\n"
+
+        // When
+        val actual = parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", "absent,fixture,gone", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The handbook requires the rules, so reading both meets the rules' missing requirement twice.
+    @Test
+    fun `a broken requirement two rules plugins a book requires share is told once`() {
+        // Given
+        val shelf = aShelf(
+            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: absent, version: ^1 }\ndistribution: shipped\n"),
+            others = mapOf(
+                "plugins/rules/tome/plugin.yaml" to "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: fixture, version: ^1 }\ndistribution: shipped\n",
+            ),
+        )
+        val expected = 1 to "[fixture] missing plugin \"absent\"\n"
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--requires", "fixture,tome", "--input", pages.resolve("ember-origins.html").path)
+            .let { it.code to it.err }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a requires listing something that is no plugin id or a plugin twice is told how it is used and exits 2`() {
+        // Given
+        val expected = listOf(2 to true, 2 to true)
+
+        // When
+        val actual = listOf("fixture,", "fixture,fixture").map { requires ->
+            parse(aShelf(), "--plugin", "ember-origins", "--kind", "feats", "--requires", requires, "--input", pages.resolve("ember-origins.html").path)
+                .let { it.code to it.err.startsWith("Usage: import") }
+        }
 
         // Then
         assertEquals(expected, actual)

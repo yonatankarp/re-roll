@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
-import com.yonatankarp.reroll.ui.look.Battle.cover
+import com.yonatankarp.reroll.ui.look.Battle.coverEdge
 import com.yonatankarp.reroll.ui.look.Battle.difficult
 import com.yonatankarp.reroll.ui.look.Battle.grid
 import com.yonatankarp.reroll.ui.look.Battle.risky
@@ -45,8 +45,8 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
         val corner = view.corner(ground.square)
         when (ground.kind) {
             Combat.Board.Ground.Kind.Difficult -> hatch(corner, view.side, scheme.difficult)
-            Combat.Board.Ground.Kind.HalfCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx())
-            Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx() * 2)
+            Combat.Board.Ground.Kind.HalfCover -> edge(corner, view.side, scheme.coverEdge, Battle.markLine.toPx())
+            Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.coverEdge, Battle.markLine.toPx() * 2)
             Combat.Board.Ground.Kind.Water -> drawRect(Battle.water, corner, view.square)
             Combat.Board.Ground.Kind.Dim -> drawRect(Battle.dim, corner, view.square)
             Combat.Board.Ground.Kind.Dark -> drawRect(Battle.dark, corner, view.square)

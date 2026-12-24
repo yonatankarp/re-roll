@@ -1,14 +1,21 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.rest.RestStart
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
- * What the player's character does next in a Short Rest: spend its next Hit Die, the [die] it is, when it may; finish
- * resting; or change its gear, when it has [gear] to put on.
+ * What the player's character does next in a Short Rest begun as [start] has it: spend its next Hit Die, the [die] it
+ * is, when it may; finish resting; or change its gear, when it has [gear] to put on. Only a player who began the rest
+ * [start] holds is asked.
  */
-data class ShortRestChoice(val die: CharacterClass.HitDie?, val gear: Boolean) : DndResume {
+data class ShortRestChoice(val die: CharacterClass.HitDie?, val gear: Boolean, val start: RestStart) : DndResume {
+    init {
+        require(ActorId.PLAYER in start.members) { "Only a player who began the Short Rest chooses in it" }
+    }
+
     /** Spending a Hit Die, then finishing, then changing gear last, so a player that always takes the first ends it. */
     val offered: List<Offering<Next>>
         get() = listOfNotNull(die?.let { Offering(Next.Spend(it), Option(SPEND, "Spend a Hit Die (d${it.die.sides})")) }) +
@@ -18,9 +25,9 @@ data class ShortRestChoice(val die: CharacterClass.HitDie?, val gear: Boolean) :
 
     override fun answered(answer: Option.Id): DndFrame =
         when (offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a choice of a short rest: $answer")) {
-            is Next.Spend -> DndFrame.SpendHitDie
-            Next.Finish -> DndFrame.CompanionsSpend
-            Next.ChangeGear -> DndFrame.GearWhileResting
+            is Next.Spend -> DndFrame.SpendHitDie(start)
+            Next.Finish -> DndFrame.CompanionsSpend(start)
+            Next.ChangeGear -> DndFrame.GearWhileResting(start)
         }
 
     /** Spending a Hit Die, the [Spend.die] it is, finishing the rest, or changing gear. */

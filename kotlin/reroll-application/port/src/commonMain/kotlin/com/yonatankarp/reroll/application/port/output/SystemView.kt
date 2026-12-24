@@ -22,9 +22,10 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
  * reckons nothing: the words for what happened, the decision's options gathered for the page, the party's sheets,
- * and what a decision is drawn as beside or in place of its options. A system that shows none of the last, rolls
- * nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves those members as they
- * are, answering none.
+ * and what a decision is drawn as beside or in place of its options, with the moment the last answer brought about
+ * ([moment]) and the fight as its board answers the decision waited on ([combat]). A system that shows none of these,
+ * rolls nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves
+ * those members as they are, answering none.
  */
 interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
     /**
@@ -55,6 +56,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     /** A moment to show above the options of [pending] at [state], such as treasure just found; none for most. */
     fun card(pending: Pending<F, R>, state: S): Card? = null
 
+    /**
+     * A moment the last answer brought about, from what it [said], shown above the options at [state] where [card]
+     * shows none, until the next answer: such as a rest taken or a level gained; none for most.
+     */
+    fun moment(said: List<Telling.Said<S, V>>, state: S): Card? = null
+
     /** The rest offered as [option] at [state], as the camp shows it in full; none for a system that shows rests plainly. */
     fun rest(option: Option.Id, state: S): Rest? = null
 
@@ -64,8 +71,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     /** The step of making or levelling up a character [pending] is drawn as at [state], in place of its options; none for any other. */
     fun creation(pending: Pending<F, R>, state: S): Creation? = null
 
-    /** The fight going on at [state], its turn order and the board it is fought on; none outside a fight. */
-    fun combat(state: S): Combat? = null
+    /**
+     * The fight going on at [state], its turn order and the board it is fought on, as the board shows it while [pending]
+     * is asked, so the board can answer it: the options aimed at each fighter, the squares that answer it and the option
+     * that ends the turn; none outside a fight.
+     */
+    fun combat(pending: Pending<F, R>, state: S): Combat? = null
 
     /**
      * [event], one of the system's own, as a roll of the dice for the journal, read against the state [before] it; none
