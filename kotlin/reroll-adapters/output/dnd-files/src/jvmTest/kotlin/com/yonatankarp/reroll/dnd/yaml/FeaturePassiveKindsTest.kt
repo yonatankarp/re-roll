@@ -247,13 +247,13 @@ class FeaturePassiveKindsTest {
     @Test
     fun `a passive of a kind not played is told at its place and the others play`() {
         // Given
-        val evasion = "{ kind: evasion }"
+        val unplayed = "{ kind: spellTurning }"
         val potent = "{ kind: potentCantrip }"
         val savage = "{ kind: savageAttacker }"
         val table = listOf(
-            listOf(evasion, potent, savage) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.0", "evasion")),
-            listOf(potent, evasion, savage) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.1", "evasion")),
-            listOf(potent, savage, evasion) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.2", "evasion")),
+            listOf(unplayed, potent, savage) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.0", "spellTurning")),
+            listOf(potent, unplayed, savage) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.1", "spellTurning")),
+            listOf(potent, savage, unplayed) to (listOf(Passive.PotentCantrip, Passive.SavageAttacker) to NotPlayedYet("passives.2", "spellTurning")),
         )
         val expected = table.map { it.second }
 

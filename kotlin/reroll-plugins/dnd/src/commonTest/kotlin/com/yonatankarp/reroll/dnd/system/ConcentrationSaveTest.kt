@@ -6,10 +6,13 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.DISSONANT_WHISPERS
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -210,4 +213,63 @@ class ConcentrationSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a failed save against 40 damage asks a concentration save at dc 20`() {
+        // Given
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(PLAYER, Dc.of(20))))
+
+        // When
+        val actual = aGoblinsSaveAgainst(thePlayerPlaying(aFighterWith(), hp = 60), mapOf(DamageType.Fire to 40)).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failed save against 30 fire a concentrating hero resists asks the dc of the 15 it takes`() {
+        // Given
+        val resisting = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.Resists(DamageType.Fire)),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val hero = thePlayerPlaying(aFighterWith(), hp = 60).copy(effects = listOf(resisting))
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(PLAYER, Dc.of(10))))
+
+        // When
+        val actual = aGoblinsSaveAgainst(hero, mapOf(DamageType.Fire to 30)).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the concentration save comes before the flight a failed save's rider leaves`() {
+        // Given
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(PLAYER, Dc.of(10))), Next.Run(DndFrame.FleeFrom(PLAYER, GOBLIN)))
+
+        // When
+        val actual = aGoblinsSaveAgainst(
+            thePlayerPlaying(aFighterWith(), hp = 60), mapOf(DamageType.Psychic to 5),
+            DISSONANT_WHISPERS.id, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction,
+        ).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+// What follows the goblin's Wisdom save at DC 12 against [rolled] damage, halved on a success, that [target], on 5,5 and
+// concentrating on Bless, fails on a d20 of 2, with [spell]'s [rider] on a failure.
+private fun aGoblinsSaveAgainst(
+    target: Actor,
+    rolled: Map<DamageType, Int>,
+    spell: Spell.Id? = null,
+    rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
+): Stepped {
+    val state = anArena(aGoblin() to Square(5, 1), target.copy(concentratingOn = BLESSING) to Square(5, 5))
+    return state.savedAgainst(
+        state.actors.getValue(GOBLIN), Ability.Wisdom, rolled, SavedDamage.Half, PLAYER, ARENA_RULEBOOK, ScriptedDice(listOf(2)),
+        spell, rider, dc = Dc.of(12),
+    )
 }

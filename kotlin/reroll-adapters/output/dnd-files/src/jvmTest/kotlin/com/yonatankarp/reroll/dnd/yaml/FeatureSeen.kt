@@ -48,10 +48,13 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.ArmorTraining -> passive.types
     is Passive.ToolProficiency -> passive.tools.map(ContentId::toString)
     is Passive.CantripRider -> "cantrip rider of ${passive.list}" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
+    is Passive.SaveAdvantage -> "save advantage" to (passive.abilities to passive.unlessIncapacitated)
+    is Passive.SaveAura -> "save aura" to listOf(passive.bonus.evaluate(ACreature), passive.feet, passive.wider?.let { listOf(it.characterClass, it.level, it.feet) })
     is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining, is Passive.LightSensitive, is Passive.RollAgain, is Passive.Lucky,
+    Passive.Evasion,
     -> passive
 }
 
