@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 // A book's Bastion facilities and events, read from its saved page.
 class BastionsTest {
     @Test
-    fun `a facility described in a Bastion chapter takes its level, prerequisite and order from the chapter's table`() {
+    fun `a facility described in a Bastion chapter takes its level, prerequisite and order from the chapter's table, its own lines kept as its text`() {
         // Given
         val slugs = listOf("ember-room", "ember-hall")
         val expected = TablesPage.expected("ember-dangers", "bastions", slugs)
@@ -58,7 +58,7 @@ class BastionsTest {
     }
 
     @Test
-    fun `each event described under Event Descriptions is an event`() {
+    fun `each event described under Event Descriptions is an event, a heading below one part of its text`() {
         // Given
         val slugs = listOf("ember-rain", "cinder-guest")
         val expected = TablesPage.expected("ember-dangers", "bastions", slugs)
@@ -71,7 +71,7 @@ class BastionsTest {
     }
 
     @Test
-    fun `no other heading is a Bastion entry, not a facility the table does not list or one printed in another chapter`() {
+    fun `no other heading is a Bastion entry, not a facility the table does not list, one printed in another chapter, or a listed one printed with its level line drafted again as one alone`() {
         // Given
         val expected = TablesPage.expectedSlugs("ember-dangers", "bastions")
 
