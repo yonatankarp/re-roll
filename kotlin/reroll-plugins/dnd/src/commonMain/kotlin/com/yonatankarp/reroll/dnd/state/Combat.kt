@@ -119,12 +119,19 @@ class Combat(
         moved = moved + (actor to moved(actor) + feet),
     )
 
-    /** The same fight with [arriving] come into it, last in the order, each on its square of [at], kept for later no more. */
-    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>) = copy(
-        order = order + arriving,
-        placement = Placement(placement.grid, placement.positions + at),
-        plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
-    )
+    /**
+     * The same fight with [arriving] come into it, each on its square of [at], kept for later no more: in the order just
+     * ahead of [aheadOf], or last when null. The turn stays with whoever has it.
+     */
+    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>, aheadOf: ActorId?): Combat {
+        val place = aheadOf?.let(order::indexOf) ?: order.size
+        return copy(
+            order = order.take(place) + arriving + order.drop(place),
+            index = if (place <= index) index + arriving.size else index,
+            placement = Placement(placement.grid, placement.positions + at),
+            plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
+        )
+    }
 
     /**
      * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
@@ -161,7 +168,8 @@ class Combat(
 
     /**
      * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
-     * it is the other's turn now when it was one's.
+     * it is the other's turn now when it was one's. A monster arriving at a count ahead of one arrives ahead of the
+     * other instead.
      */
     internal fun swapped(one: ActorId, other: ActorId) = copy(
         order = order.map {
@@ -171,6 +179,7 @@ class Combat(
                 else -> it
             }
         },
+        plan = FightPlan(plan.arrivals.map { it.swapped(one, other) }, plan.breaks, plan.endings),
     )
 
     private fun copy(

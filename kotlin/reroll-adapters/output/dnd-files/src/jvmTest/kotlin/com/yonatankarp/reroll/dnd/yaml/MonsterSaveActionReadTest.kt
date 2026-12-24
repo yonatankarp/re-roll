@@ -256,6 +256,19 @@ class MonsterSaveActionSpellReadTest {
     }
 
     @Test
+    fun `a stat block with magic resistance keeps it when its lash is left out beside a lash spell`() {
+        // Given
+        val expected: Pair<Boolean?, Boolean> = null to true
+
+        // When
+        val beside = aMonsterWith("actions: [$A_CLAW, ${aLash()}], passives: [{ kind: magicResistance }]").playedBeside(listOf(A_LASH_SPELL))
+        val actual = beside.saveAction(1)?.spell to beside.magicResistance
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `beside a lash spell only the lash is left out, and a spark after it plays`() {
         // Given
         val expected = null to false
