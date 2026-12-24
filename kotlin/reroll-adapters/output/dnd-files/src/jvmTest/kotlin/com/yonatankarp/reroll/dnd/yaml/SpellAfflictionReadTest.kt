@@ -235,4 +235,18 @@ class SpellAfflictionReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a condition that ends with Prone is told at the failure, since standing up ends Prone alone`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("prone", "")}, ${held("blinded", ", endsWith: prone")}")
+            .let { it.notPlayed.drop(1) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
