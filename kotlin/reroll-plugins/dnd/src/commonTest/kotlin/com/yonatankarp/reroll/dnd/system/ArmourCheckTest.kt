@@ -36,7 +36,7 @@ class ArmourCheckTest {
         // Given
         val fighter = aRunAs(SRD_FIGHTER)
         val expected =
-            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 3), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 3, setAside = 19), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(fighter, STEALTH_TO_SNEAK_PAST, "check-0")
@@ -52,7 +52,7 @@ class ArmourCheckTest {
         val expected =
             Checked(
                 FAILURE,
-                listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 14, total = 14), GM_OPPORTUNITY),
+                listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 14, total = 14, setAside = 19), GM_OPPORTUNITY),
                 listOf(d20(14), d20(19)),
             )
 
@@ -107,7 +107,7 @@ class ArmourCheckTest {
         // Given
         val fighter = carrying(aRunAs(SRD_FIGHTER), listOf("chain-mail", "chain-mail"), stowed = listOf("chain-mail"))
         val expected =
-            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 3), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 3, setAside = 19), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(fighter, STEALTH_TO_SNEAK_PAST, "check-0")
@@ -147,7 +147,7 @@ class ArmourCheckTest {
         // Given
         val wizard = theWizardIn("chain-mail")
         val expected =
-            Checked(FAILURE, listOf(rolled(PLAIN_STRENGTH, natural = 2, total = 1), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(PLAIN_STRENGTH, natural = 2, total = 1, setAside = 19), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(wizard, PLAIN_STRENGTH, "check-0")
@@ -160,7 +160,7 @@ class ArmourCheckTest {
     fun `the wizard in chain mail it isn't trained with makes a dexterity skill check with disadvantage`() {
         // Given
         val wizard = theWizardIn("chain-mail")
-        val expected = Checked(SUCCESS, listOf(rolled(ACROBATICS_TO_KEEP_ITS_FOOTING, natural = 14, total = 16)), listOf(d20(14), d20(19)))
+        val expected = Checked(SUCCESS, listOf(rolled(ACROBATICS_TO_KEEP_ITS_FOOTING, natural = 14, total = 16, setAside = 19)), listOf(d20(14), d20(19)))
 
         // When
         val actual = checked(wizard, ACROBATICS_TO_KEEP_ITS_FOOTING, "check-7")
@@ -211,7 +211,7 @@ class ArmourCheckTest {
         // Given
         val wizard = theWizardIn("leather-armor")
         val expected =
-            Checked(FAILURE, listOf(rolled(PLAIN_STRENGTH, natural = 2, total = 1), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(PLAIN_STRENGTH, natural = 2, total = 1, setAside = 19), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(wizard, PLAIN_STRENGTH, "check-0")
@@ -238,7 +238,7 @@ class ArmourCheckTest {
         // Given
         val rogue = carrying(aRunAs(SRD_ROGUE), listOf("chain-mail"))
         val expected =
-            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 9), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
+            Checked(FAILURE, listOf(rolled(STEALTH_TO_SNEAK_PAST, natural = 2, total = 9, setAside = 19), GM_OPPORTUNITY), listOf(d20(19), d20(2)))
 
         // When
         val actual = checked(rogue, STEALTH_TO_SNEAK_PAST, "check-0")

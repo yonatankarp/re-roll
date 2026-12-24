@@ -62,7 +62,7 @@ class InspirationRerollOneDieTest {
     @Test
     fun `with advantage the reroll rolls one d20, and the kept die still counts when it is higher`() {
         // Given: the fresh 4 below the kept 7, the 15 not rolled
-        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 7, 12, GOBLIN, 15, A_MISS)) to listOf(15)
+        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 7, 12, GOBLIN, 15, A_MISS, setAside = 4)) to listOf(15)
 
         // When
         val actual = WITH_ADVANTAGE.rerolledOn(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(7)), 4, 15)
@@ -74,7 +74,7 @@ class InspirationRerollOneDieTest {
     @Test
     fun `with advantage a fresh d20 higher than the kept one counts`() {
         // Given
-        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 14, 19, GOBLIN, 15, A_HIT)) to emptyList<Int>()
+        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 14, 19, GOBLIN, 15, A_HIT, setAside = 7)) to emptyList<Int>()
 
         // When
         val actual = WITH_ADVANTAGE.rerolledOn(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(7)), 14)
@@ -98,7 +98,7 @@ class InspirationRerollOneDieTest {
     @Test
     fun `with disadvantage the reroll rolls one d20, and the kept die holds a higher fresh one down`() {
         // Given: the fresh 18 above the kept 15, the 20 not rolled
-        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT)) to listOf(20)
+        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 18)) to listOf(20)
 
         // When
         val actual = WITH_DISADVANTAGE.rerolledOn(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(15)), 18, 20)
@@ -110,7 +110,7 @@ class InspirationRerollOneDieTest {
     @Test
     fun `with disadvantage a fresh d20 lower than the kept one counts`() {
         // Given
-        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 4, 9, GOBLIN, 15, A_MISS)) to emptyList<Int>()
+        val expected = listOf(SPENT, reported(PLAYER, LONGSWORD, 4, 9, GOBLIN, 15, A_MISS, setAside = 15)) to emptyList<Int>()
 
         // When
         val actual = WITH_DISADVANTAGE.rerolledOn(DndFrame.Reroll(PLAYER, LONGSWORD, GOBLIN, kept = face(15)), 4)

@@ -549,10 +549,17 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
-     * [against] what it was rolled against. It changes nothing.
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
+     * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
+     * and in a save from before rolls kept it. It changes nothing.
      */
-    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+    data class RollReported(
+        val actor: ActorId,
+        val natural: D20Face,
+        val total: Int,
+        val against: Against,
+        val setAside: D20Face? = null,
+    ) : DndEvent {
         /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value

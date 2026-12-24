@@ -171,6 +171,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "natural" to event.natural.value.stored,
                 "total" to event.total.stored,
                 "against" to event.against.stored,
+                "setAside" to event.setAside?.value?.stored,
             ).fields,
         )
     }
@@ -343,7 +344,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "rollReported" to { fields ->
             DndEvent.RollReported(
                 fields.actor(), D20Face.of(fields.whole("natural")), fields.whole("total"),
-                fields.record("against") { it.oneOf(AGAINST) },
+                fields.record("against") { it.oneOf(AGAINST) }, fields.wholeOrNull("setAside")?.let(D20Face::of),
             )
         },
     )
