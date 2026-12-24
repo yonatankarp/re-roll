@@ -90,7 +90,19 @@ class ThrownSetAsideTest {
     }
 
     @Test
-    fun `hollis's death save lies alone`() {
+    fun `hollis's death save with advantage lies with its lower d20 set aside`() {
+        // Given
+        val expected = Roll.Kept(20, 3)
+
+        // When
+        val actual = setAsideAt(DndEvent.DeathSaveRolled(ActorId.PLAYER, D20Face.of(15), 15, D20Face.of(3)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hollis's death save on one d20 lies alone`() {
         // Given
         val expected: Roll.Kept? = null
 
