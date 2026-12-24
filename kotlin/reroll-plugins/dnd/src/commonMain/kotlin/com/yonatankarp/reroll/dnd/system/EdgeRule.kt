@@ -186,8 +186,20 @@ internal enum class EdgeRule(val gives: Edge) {
     }
 
     companion object {
-        /** The edge the attack roll is made with: Advantage and Disadvantage from every rule that holds. */
-        fun exact(roll: Roll): Edge = edgeWhere { it.exact(roll) }
+        /**
+         * The edge the attack roll is made with: Advantage and Disadvantage from every rule that holds, and from [plus]
+         * besides, as a Luck Point spent on it gives.
+         */
+        fun exact(roll: Roll, plus: Edge = Edge.None): Edge = Edge.of(
+            advantage = favoured(roll) || plus == Edge.Advantage,
+            disadvantage = hampered(roll) || plus == Edge.Disadvantage,
+        )
+
+        /** Whether a rule gives the attack roll Advantage, whatever gives it Disadvantage. */
+        fun favoured(roll: Roll): Boolean = entries.any { it.gives == Edge.Advantage && it.exact(roll) }
+
+        /** Whether a rule gives the attack roll Disadvantage, whatever gives it Advantage. */
+        fun hampered(roll: Roll): Boolean = entries.any { it.gives == Edge.Disadvantage && it.exact(roll) }
 
         /** The edge the attack roll likely has, as a judge of the fight weighs it before anyone moves. */
         fun estimate(roll: Roll): Edge = edgeWhere { it.estimate(roll) }

@@ -25,8 +25,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-// A made-up feat of three Luck Points a Long Rest, each spent before one of the bearer's saves or checks for Advantage
-// on it, and the wizard pregen at level 1 taking it for its Versatile feat.
+// A made-up feat of three Luck Points a Long Rest, each spent before one of the bearer's saves, checks or attack rolls
+// for Advantage on it, or a foe's attack roll against it for Disadvantage, and the wizard pregen at level 1 taking it
+// for its Versatile feat.
 
 val LUCK = Pool.of("luck")
 
@@ -50,11 +51,15 @@ fun aLuckyWizard(spent: Int = 0, tests: Set<Passive.Lucky.Test> = setOf(Passive.
         spent = if (spent == 0) Actor.Spent.Nothing else Actor.Spent(mapOf(Actor.Resource.of("luck") to spent)),
     )
 
-/** The lucky wizard as a companion of the party, [id]. */
-fun aLuckyCompanion(id: ActorId = ALLY): Actor {
-    val wizard = aLuckyWizard()
+/** The lucky wizard as a companion of the party, [id], its points going on [tests], with [hp] Hit Points (all of them by default). */
+fun aLuckyCompanion(
+    id: ActorId = ALLY,
+    tests: Set<Passive.Lucky.Test> = setOf(Passive.Lucky.Test.Save, Passive.Lucky.Test.Check),
+    hp: Int? = null,
+): Actor {
+    val wizard = aLuckyWizard(tests = tests)
     return Actor(
-        id, Actor.Side.Party, wizard.hp, 0, wizard.deathSaves, emptyList(), wizard.exhaustion, Actor.Budget.Whole,
+        id, Actor.Side.Party, hp ?: wizard.hp, 0, wizard.deathSaves, emptyList(), wizard.exhaustion, Actor.Budget.Whole,
         emptyList(), Actor.Spent.Nothing, wizard.inventory, wizard.build, heroicInspiration = false, monster = null,
         pregen = wizard.pregen,
     )
