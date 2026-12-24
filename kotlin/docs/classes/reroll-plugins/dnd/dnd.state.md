@@ -786,6 +786,13 @@ classDiagram
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.Lit` {
+        <<data>>
+        +at: Square?
+        +glow: Glow
+        +level: Spell.Level
+        +summary: ModifierSummary
+    }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
@@ -952,6 +959,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
+    `Modifier` <|.. `Modifier.Lit`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
@@ -1032,6 +1040,7 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Lit` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
     `Modifier.NoHealing` --> `ModifierSummary` : summary

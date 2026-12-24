@@ -762,6 +762,7 @@ flowchart BT
             package_dnd_spellcasting --> package_dnd_damage
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_grid_ground
             package_dnd_spellcasting --> package_dnd_progression
             package_dnd_spellcasting --> package_dnd_treasure
             package_dnd_state --> package_dnd_ability
@@ -1651,7 +1652,7 @@ dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula,
-                    dnd.progression, dnd.treasure, kernel.content
+                    dnd.grid.ground, dnd.progression, dnd.treasure, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
              dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
              dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
@@ -1667,8 +1668,8 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             dnd.view.roll, dnd.view.sheet, dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event,
             run.log, run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
-                  dnd.grid.battlemap, dnd.health, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet, dnd.view.words,
-                  kernel.actor, kernel.decision, run.turn
+                  dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.sight, dnd.state, dnd.system, dnd.view.choice,
+                  dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,

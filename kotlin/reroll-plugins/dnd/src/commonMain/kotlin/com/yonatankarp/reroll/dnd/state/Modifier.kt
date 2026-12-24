@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
 sealed interface Modifier {
@@ -70,6 +72,14 @@ sealed interface Modifier {
      * square a cube is aimed at, as the grid lays it out) is Difficult Terrain for every creature while the effect lasts.
      */
     data class RoughGround(val at: Square, val side: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * On the caster of a spell of [level] that sheds [glow]: from [at], the square it was cast on, or from wherever its
+     * caster stands when there is none, as a light it holds, while the effect lasts.
+     */
+    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 

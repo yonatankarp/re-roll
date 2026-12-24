@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -79,7 +80,7 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
                 -> false
             }
         }
@@ -492,7 +493,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor] or a [Revival].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -618,6 +619,13 @@ class Spell(
 
                 override val lingers: Boolean get() = false
             }
+
+            /**
+             * Its caster sheds [glow]: from wherever it stands while it [follows] it, as a light it holds; else from the
+             * square it stood on as it cast, as a darkness spread there. It [lingers] while its caster keeps
+             * Concentration, and otherwise until the fight ends.
+             */
+            data class Glows(val glow: Glow, val follows: Boolean, override val lingers: Boolean) : Gift
 
             /**
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more

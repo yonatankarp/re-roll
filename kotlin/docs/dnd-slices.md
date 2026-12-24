@@ -13029,6 +13029,47 @@ sunlight is kept apart from any other light.
   bright), a light shedding less than no feet of dim light, a light off the map's rows but not its columns, and a map
   built though its `lights` were written wrongly. 33 of 33 killed.
 
+## #363 L4: a spell's light and darkness
+
+The design is the #363 comment of 2026-12-23 (section 5, L4), with the owner's decisions D2 (walls block light by
+sight lines) and D3 (light sensitivity reads Bright Light from any source).
+
+- **Reader.** A `zone` effect of kind `light` (Bright Light `radius` feet, Dim Light `dim` feet past that), `dim` (Dim
+  Light `radius` feet) or `darkness` (magical Darkness `radius` feet), with `follows` and a duration held with
+  Concentration, for minutes or until a moment, is the gift `Automatic.Glows`: the spell gives its caster the light or
+  darkness it sheds. It plays aimed at the caster (`targeting: { self: true }`), or at an area round a point when it
+  does not follow its caster. Every other zone kind (`area`, `sunlight`, `fog`, …) is told whole as before; `bare`,
+  `part`, `dim` on a darkness and the rest are told at their key. The SRD's Light and Darkness now play, and Flame
+  Blade as its light alone, the blade it makes (`lasting`) still told: weaker than printed. Continual Flame (its cost in
+  gold) and Dancing Lights (its moving area) stay told. Light was the tests' cantrip learned for the story only that
+  acts; Thaumaturgy is that now.
+- **Play.** Cast, it leaves `Modifier.Lit(glow, at, level)` on its caster (`glowed`), as `RoughGround` is: `at` the
+  square it was cast on, or none for a light that follows its caster, and `level` the slot's. One held with
+  Concentration begins it and lasts at most the spell's minutes; the rest last until the fight ends. `DndState.lightAt`
+  is the one reader of light: the ground's, raised by each light that falls on the square (in reach, and in a line of
+  sight from where it sheds, walls blocking), Bright within its bright feet and at least Dim past them; and Darkness
+  wherever a spell's darkness falls, whatever shines there. Sight (`seenAs`, which sees and searches read) sees into a
+  spell's darkness only by Blindsight or Truesight (`Senses.seenInMagicalDarkness`). `hamperedByLight` reads
+  `lightAt`, and sunlight only where no darkness falls. Darkness, cast, ends each spell's light of level 2 or lower
+  whose light falls on a square of its own (`EffectEnded`, or `ConcentrationEnded` where the light was held so).
+- **Shortcuts.** A darkness or a light round a point spreads from its caster's square, one of the points it may
+  choose (no point is aimed); a light ends with its caster's death and with the fight; a sight line through a darkness
+  is not blocked (only its own squares are dark); the tactics weigh a light or a darkness at nothing, so the smart bot
+  casts neither. All weaker than printed. Monsters' light zones are actions, which stay told until the action plays.
+- **Save.** `Modifier.Lit` is stored tagged `lit`, its glow tagged `shining` (`bright`, `dim`) or `darkness`
+  (`radius`), its `at` only where it has one, and its `level`.
+- **View.** The board's light is `lightAt`'s: `Dim` and `Dark` where it falls so now, a spell's darkness among it, and
+  `Lit` where a spell's Bright Light falls on ground of less.
+- **Tests.** `SpellLightTest`, `SpellDarknessTest`, `SpellGlowReadTest`, `GroundsTest` (two), and the saved samples of
+  `EveryState`.
+- **Mutation pass:** 38 planted defects and a control (the control survived) over `Glow`, `Glows`, `Sight`, `Senses`,
+  `SpellLight`, `HarmfulLight`, the glow reader and its records, and the board's grounds. The first run killed 29.
+  Five no longer matched or no longer compiled once the code settled and were planted again in their place, all five
+  killed. Three lived, each now killed by a new test: a darkness dispelling another darkness it overlaps, a zone of
+  Dim Light alone read wrongly, and a light's dim feet saved as its bright. One lives and is equivalent: a square a
+  light falls on is never Dark, so the guard it turned can never change what is seen. 38 of 39 killed, the 39th
+  equivalent.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

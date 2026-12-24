@@ -641,6 +641,51 @@
                                             "lasts": "UntilEnded",
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/light",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "shining",
+                                                        "bright": 20,
+                                                        "dim": 10
+                                                    },
+                                                    "level": 0
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/darkness",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "darkness",
+                                                        "radius": 15
+                                                    },
+                                                    "at": {
+                                                        "x": 4,
+                                                        "y": 2
+                                                    },
+                                                    "level": 3
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 101
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -6130,7 +6175,7 @@
                                     "id": "eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-cantrips",
                                     "count": 3,
                                     "from": [
-                                        "srd52:spell/light",
+                                        "srd52:spell/thaumaturgy",
                                         "srd52:spell/mage-hand",
                                         "srd52:spell/ray-of-frost"
                                     ]

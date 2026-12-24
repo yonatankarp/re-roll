@@ -318,6 +318,7 @@ internal fun DndState.cast(
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
+                is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -488,7 +489,7 @@ private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
     cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
-private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
+internal fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
     listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
         DndEvent.ConcentrationStarted(caster.id, source)
 

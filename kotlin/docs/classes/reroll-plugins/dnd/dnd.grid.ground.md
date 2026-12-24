@@ -14,6 +14,21 @@ classDiagram
         Total
         +acBonus: Int
     }
+    class `Glow` {
+        <<sealed interface>>
+        +reaches: Int
+    }
+    class `Glow.Darkness` {
+        <<data>>
+        +radius: Int
+        +reaches: Int
+    }
+    class `Glow.Shining` {
+        <<data>>
+        +bright: Int
+        +dim: Int
+        +reaches: Int
+    }
     class `Light` {
         <<enum>>
         Bright
@@ -95,6 +110,8 @@ classDiagram
         +x: Int
         +y: Int
     }
+    `Glow` <|.. `Glow.Darkness`
+    `Glow` <|.. `Glow.Shining`
     `LightSensitivity` *-- `LightSensitivity.Harmful` : light
     `LightSensitivity` *-- `LightSensitivity.Roll` : rolls
     `Terrain` --> `Walls` : walls

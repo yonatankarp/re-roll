@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.fog.partySight
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.feetBetween
-import com.yonatankarp.reroll.dnd.sight.lightAt
+import com.yonatankarp.reroll.dnd.sight.seenAs
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -41,11 +41,11 @@ internal fun Actor.maySearch(state: DndState, rulebook: Rulebook): Boolean {
 internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val actor = actors.getValue(searcher)
     val senses = rulebook.sensesOf(actor)
-    val seenAs = actor.hiddenFoes(this).map { (foe, stealth) ->
-        Triple(foe, stealth, if (blindedTo(actor, foe, rulebook)) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
+    val sights = actor.hiddenFoes(this).map { (foe, stealth) ->
+        Triple(foe, stealth, if (blindedTo(actor, foe, rulebook)) null else seenAs(senses, feetBetween(actor, foe), squareOf(foe)))
     }
     val party = actor.side == Actor.Side.Party
-    val sought = if (party) seenAs.filter { it.third != null } else seenAs
+    val sought = if (party) sights.filter { it.third != null } else sights
     // A Search with no foe in sight fails automatically, and so uses up a Help as a rolled one would.
     // shortcut: nothing tells the player the Search found nothing; upgrade when an event reports an automatic failure.
     if (sought.isEmpty()) return actor.helpSpent()

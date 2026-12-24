@@ -52,7 +52,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
  * cube from the caster, a save whose failure afflicts in a cube of rough ground
  * round a point ([roughCubeOf]), darts at a foe,
- * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
+ * or a gift to creatures of a side or the caster, as a light or a darkness it sheds. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
@@ -176,6 +176,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         }
         // A flat number of Hit Points plays only as a return to life, and the dead are reached only for one.
         is Gift.Revives -> revivalOf(gift, cast.aim, reaches, darts)
+        is Gift.Glows -> glowsOf(gift.glows, cast.aim, darts)
         is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
             tellAt("activation.targeting.dead", "dead")
         } else if (reaches != null && darts == null) {
@@ -209,9 +210,23 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
         is Gift.Favors -> gift.favor
-        is Gift.Darts, is Gift.Revives -> return null
+        is Gift.Darts, is Gift.Revives, is Gift.Glows -> return null
     }
     return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
+}
+
+/**
+ * A light or a darkness its caster sheds: one aimed at itself, or one spread through an area round a point that does not
+ * follow it, from its caster's square. Any other aim is told. shortcut: an area's point is its caster's square, one of
+ * the points it may choose, as no point is aimed at; upgrade when a light's point is aimed.
+ */
+private fun Keys.glowsOf(glows: Automatic.Glows, aim: Aim, darts: Int?): Automatic? {
+    val fits = when (aim) {
+        Aim.Itself -> true
+        is Aim.Area -> !glows.follows
+        is Aim.Creatures, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
+    }
+    return if (fits && darts == null) Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), glows) else misaimed(darts != null)
 }
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.

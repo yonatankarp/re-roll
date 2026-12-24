@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -128,7 +128,7 @@ class InvocationOfferTest {
         val expected = listOf(TAKING_ELDRITCH_MIND, TAKING_PACT_OF_THE_BLADE).map(Pick::Invocation)
 
         // When
-        val actual = offeredAt(2, cantrips = listOf(LIGHT))
+        val actual = offeredAt(2, cantrips = listOf(THAUMATURGY))
 
         // Then
         assertEquals(expected, actual)

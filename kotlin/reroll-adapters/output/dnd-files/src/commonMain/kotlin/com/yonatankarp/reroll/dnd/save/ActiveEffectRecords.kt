@@ -7,6 +7,8 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -100,6 +102,7 @@ private val Modifier.stored: Stored.Record
         Modifier.CannotMove -> tagged("cannotMove")
         Modifier.Halted -> tagged("halted")
         is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
+        is Modifier.Lit -> tagged("lit", "glow" to glow.stored, "at" to at?.stored, "level" to level.stored)
         is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
@@ -130,6 +133,9 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "cannotMove" to { _ -> Modifier.CannotMove },
     "halted" to { _ -> Modifier.Halted },
     "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
+    "lit" to { fields ->
+        Modifier.Lit(fields.record("glow") { it.oneOf(GLOWS) }, fields.recordOrNull("at") { it.square() }, Spell.Level.of(fields.whole("level")))
+    },
     "adds" to { fields ->
         Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))
     },
@@ -153,6 +159,18 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "noSpells" to { _ -> Modifier.NoSpells },
     "advantageOnSpellAttacksOf" to { fields -> Modifier.AdvantageOnSpellAttacksOf(fields.value("class", ::classId)) },
     "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
+)
+
+// A spell's light as a save holds it: Bright and Dim Light by their feet, or Darkness by its radius.
+private val Glow.stored: Stored.Record
+    get() = when (this) {
+        is Glow.Shining -> tagged("shining", "bright" to bright.stored, "dim" to dim.stored)
+        is Glow.Darkness -> tagged("darkness", "radius" to radius.stored)
+    }
+
+private val GLOWS: Map<String, (Fields) -> Glow> = mapOf(
+    "shining" to { fields -> Glow.Shining(fields.whole("bright"), fields.whole("dim")) },
+    "darkness" to { fields -> Glow.Darkness(fields.whole("radius")) },
 )
 
 /** Dice are written as the rules write them, as 2d6. */

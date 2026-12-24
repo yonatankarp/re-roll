@@ -324,6 +324,8 @@ private fun Judge.worthOn(
             } else {
                 maxOf(threat(target), meanFoeThreat) * (1 + MOST_ROUNDS / horizon)
             }
+            // shortcut: a light or a darkness is worth nothing to the tactics, which never weigh sight; upgrade when they do.
+            is Spell.Resolution.Automatic.Glows -> 0.0
         }
     }
 }
