@@ -214,18 +214,25 @@ private val FEAT_CATEGORIES = mapOf(
 )
 private val featLine = JsRegex("""^(Origin|General|Fighting Style|Epic Boon|Dark Gift|Dragonmark) Feat\b""")
 private val firstParagraph = JsRegex("""^\s*(?:<figure\b[\s\S]*?</figure>\s*)?<p\b[^>]*>([\s\S]*?)</p>""")
-private val increaseClause = JsRegex("""Ability Score Increase\.([\s\S]*?)\bby 1\b""")
+// The increase's sentence: what comes before "by 1", and the rest of that sentence, where a list may follow it.
+private val increaseClause = JsRegex("""Ability Score Increase\.([\s\S]*?\bby 1\b[^.\n]*)""")
 private val abilityWords = abilityByName.entries.associate { (name, key) -> key to JsRegex("""\b$name\b""") }
+private val anyAbility = JsRegex("""\bof your choice\b|\bany (?:one )?ability\b|\bin which you lack saving throw proficiency\b""")
 
 /**
  * "Ability Score Increase. Increase your Strength or Dexterity score by 1": the abilities a feat raises by 1, by
- * their content keys; one "of your choice", or one "in which you lack saving throw proficiency", is any of them. Null
- * where the feat raises none.
+ * their content keys, those its sentence names, a list after "by 1" included; one "of your choice", "any one", or one
+ * "in which you lack saving throw proficiency" is any of them. A sentence naming none and offering none of those is
+ * [AbilityIncrease.Unread], never all six. Null where the feat raises none.
  */
-fun abilityIncreaseOf(text: String): List<String>? {
+fun abilityIncreaseOf(text: String): AbilityIncrease? {
     val clause = increaseClause.find(text)?.groups?.get(1) ?: return null
     val named = DndWords.abilities.filter { abilityWords.getValue(it).test(clause) }
-    return named.ifEmpty { DndWords.abilities }
+    return when {
+        named.isNotEmpty() -> AbilityIncrease.Raises(named)
+        anyAbility.test(clause) -> AbilityIncrease.Raises(DndWords.abilities)
+        else -> AbilityIncrease.Unread
+    }
 }
 
 /** A feat a page prints: its name, its text, and its kind where the line under its name gives one. */
@@ -254,6 +261,7 @@ private fun bookFeats(html: String): List<BookFeat> {
 
 /** The feats a page prints, each id under [pluginId], by the line under each one's name that says what it is. */
 fun parseFeatsFromHtml(html: String, pluginId: String): List<ParsedEntry> = bookFeats(html).map { feat ->
+    val increase = abilityIncreaseOf(feat.text)
     ParsedEntry(
         feat.slug,
         mapping(
@@ -263,9 +271,9 @@ fun parseFeatsFromHtml(html: String, pluginId: String): List<ParsedEntry> = book
             "text" to feat.text.text,
             // Its mechanics live in a feature of the same text, encoded like a class feature's.
             "grants" to sequence("$pluginId:feature/feat-${feat.slug}".text),
-            abilityIncreaseOf(feat.text)?.let { increase -> "abilityIncrease" to Value.Sequence(increase.map { it.text }) },
+            (increase as? AbilityIncrease.Raises)?.let { raises -> "abilityIncrease" to Value.Sequence(raises.abilities.map { it.text }) },
         ),
-        emptyList(),
+        listOfNotNull("ability score increase names no ability it can be read as".takeIf { increase == AbilityIncrease.Unread }),
     )
 }
 

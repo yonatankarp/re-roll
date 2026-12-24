@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
@@ -70,7 +71,7 @@ internal object Spots {
             }.orEmpty()
             is PickTargets, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
             is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-            is ShortRestChoice,
+            is ShortRestChoice, is PrepareChoice,
             -> emptyList()
         }
 
@@ -96,7 +97,7 @@ internal object Spots {
         is AimArea -> Combat.Picking("Choose where it lands", null, resume.offered.first { it.what == AimArea.Aimed.Back }.option.id)
         is TurnOf, is MoveTo, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> null
     }
 
@@ -105,7 +106,7 @@ internal object Spots {
         is PickTargets -> resume.picked.count { it == fighter }
         is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> 0
     }
 
@@ -124,7 +125,7 @@ internal object Spots {
         }
         is TurnOf, is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> null
     }
 
