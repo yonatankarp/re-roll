@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.sheet
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.PendingCondition
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.after
 import com.yonatankarp.reroll.dnd.system.fighting
+import com.yonatankarp.reroll.dnd.system.player
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.withHollis
@@ -23,6 +25,18 @@ import kotlin.test.assertEquals
 
 private fun leftWith(vararg pending: PendingCondition): DndState =
     HOLLIS_CHOSEN.after(pending.map { Occurrence.Own(DndEvent.ConditionPending(it)) })
+
+private val FRIEND = ActorId("friend")
+
+/** Hollis's run with a friend along, a second fighter as Hollis is. */
+private fun withAFriend(): DndState {
+    val hollis = HOLLIS_CHOSEN.player
+    val friend = Actor(
+        FRIEND, hollis.side, hollis.hp, hollis.tempHp, hollis.deathSaves, hollis.effects, hollis.exhaustion, hollis.budget,
+        hollis.usedThisTurn, hollis.spent, hollis.inventory, hollis.build, hollis.heroicInspiration, hollis.monster,
+    )
+    return DndState(HOLLIS_CHOSEN.actors.values + friend, HOLLIS_CHOSEN.gold, HOLLIS_CHOSEN.difficulty, HOLLIS_CHOSEN.combat)
+}
 
 private val FEAR_OF_THE_WARRIORS = PendingCondition(ActorId.PLAYER, Condition.Frightened, Monster.Id(GOBLIN_WARRIOR))
 
@@ -80,11 +94,25 @@ class NextFightTest {
     fun `a dead hero's fear no longer waits once the fight starts`() {
         // Given
         val dead = HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3).after(listOf(Occurrence.Own(DndEvent.ConditionPending(FEAR_OF_THE_WARRIORS))))
+        val expected = emptyList<String>()
 
         // When
         val actual = THE_VIEW.party(dead.fighting(ROADSIDE_FIGHT, "start-0")).first().nextFight
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear left on a friend waits on the friend's sheet, not on the hero's`() {
+        // Given
+        val withAFriend = withAFriend().after(listOf(Occurrence.Own(DndEvent.ConditionPending(PendingCondition(FRIEND, Condition.Frightened, Monster.Id(GOBLIN_WARRIOR))))))
+        val expected = listOf(emptyList(), listOf("frightened"))
+
+        // When
+        val actual = THE_VIEW.party(withAFriend).map { it.nextFight }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -12,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.THE_RULES
 import com.yonatankarp.reroll.dnd.system.after
+import com.yonatankarp.reroll.dnd.system.encounterOf
 import com.yonatankarp.reroll.dnd.system.seeded
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
@@ -119,6 +121,38 @@ class StoryConditionLinesTest {
 
         // When
         val actual = HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3).after(listOf(Occurrence.Own(DndEvent.ConditionPending(FEAR_OF_THE_CHIEF)))).toldStarting()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two conditions dropped as one fight starts are each told`() {
+        // Given
+        val charmByTheChief = PendingCondition(ActorId.PLAYER, Condition.Charmed, Monster.Id(GOBLIN_CHIEF))
+        val expected = listOf(
+            "A fight breaks out!",
+            "Hollis Brand is no longer frightened, with no Goblin Chief in the fight. " +
+                "Hollis Brand is no longer charmed, with no Goblin Chief in the fight.",
+        )
+
+        // When
+        val actual = leftWith(FEAR_OF_THE_CHIEF).after(listOf(Occurrence.Own(DndEvent.ConditionPending(charmByTheChief)))).toldStarting()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear of a creature that arrives only later is told as dropped as the fight starts`() {
+        // Given: the chief arrives in round 2
+        val chiefLater = encounterOf(
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Round(2)),
+        )
+        val expected = listOf("A fight breaks out!", "Hollis Brand is no longer frightened, with no Goblin Chief in the fight.")
+
+        // When
+        val actual = leftWith(FEAR_OF_THE_CHIEF).toldStarting(chiefLater)
 
         // Then
         assertEquals(expected, actual)
