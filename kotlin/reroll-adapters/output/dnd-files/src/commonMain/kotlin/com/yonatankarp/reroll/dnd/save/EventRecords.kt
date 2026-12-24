@@ -130,6 +130,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             fieldsOf(
                 "monsters" to objects(event.monsters, actors::write),
                 "at" to objects(event.at.entries) { (actor, square) -> fieldsOf("actor" to actor.value.stored, "square" to square.stored) },
+                // Written only for those coming in ahead of someone, so arrivals last in the order read as they always did.
+                "aheadOf" to event.aheadOf?.value?.stored,
             ).fields,
         )
         is DndEvent.LeftFight ->
@@ -312,6 +314,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.MonstersArrived(
                 fields.list("monsters", Item.record(actors::read)),
                 fields.list("at", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } }).toMap(),
+                fields.valueOrNull("aheadOf", ::storedActorId),
             )
         },
         "leftFight" to { fields ->
