@@ -92,6 +92,7 @@ classDiagram
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
         +spellsAnsweredAt(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
+        +spellsOf(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
         ~then(entry: CharacterBuild.LevelEntry) CharacterBuild.Result
         +untrainedIn(armour: List#lt;Armor#gt;) Boolean
     }
