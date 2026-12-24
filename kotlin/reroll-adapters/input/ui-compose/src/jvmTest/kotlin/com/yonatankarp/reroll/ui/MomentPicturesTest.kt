@@ -22,12 +22,12 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_LONG_REST_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
 import com.yonatankarp.reroll.ui.fixtures.THE_SHORT_REST_TAKEN
-import com.yonatankarp.reroll.ui.fixtures.THE_SHORT_REST_WITH_ONE_DOWN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampWithTobinDown
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
@@ -113,12 +113,12 @@ class MomentPicturesTest {
 
     @Test
     fun `the camp after a short rest with a member down on a desktop`() = inADesktopWindow {
-        pictured("rested-downed-desktop", aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN))
+        pictured("rested-downed-desktop", aWalkAtTheCampWithTobinDown())
     }
 
     @Test
     fun `the camp after a short rest with a member down on a phone`() = onAPhone {
-        pictured("rested-downed-phone", aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN))
+        pictured("rested-downed-phone", aWalkAtTheCampWithTobinDown())
     }
 
     @Test

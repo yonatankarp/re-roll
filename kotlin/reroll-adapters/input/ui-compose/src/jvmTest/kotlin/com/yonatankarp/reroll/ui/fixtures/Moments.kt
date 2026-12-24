@@ -139,3 +139,15 @@ val THE_PLAYER_LEVELLED = Card.of(
 
 /** A walk standing at the camp as recorded, with [moment] above its choices. */
 fun aWalkAtTheCampAfter(moment: Card): Walk = aWalkAtTheCamp().copy(card = moment)
+
+/** A walk at the camp after [THE_SHORT_REST_WITH_ONE_DOWN], its party showing Tobin at 0 Hit Points as the card does. */
+fun aWalkAtTheCampWithTobinDown(): Walk = aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN).let { walk ->
+    walk.copy(party = walk.party.map { if (it.title == "Tobin") it.down() else it })
+}
+
+/** This sheet with its first figure, its Hit Points, at 0 of its maximum. */
+private fun Sheet.down(): Sheet {
+    val hp = summary.first()
+    val down = listOf(hp.copy(value = "0/${hp.value.substringAfter('/')}")) + summary.drop(1)
+    return Sheet(actor, title, subtitle, down, tags, sections, nextFight)
+}

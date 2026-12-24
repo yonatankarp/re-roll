@@ -4167,7 +4167,7 @@ is the built `MomentCard`, above the choices, until the next answer.
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
-- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391), `rested-long`,
+- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
   `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
 
 ### #376 S3 in detail: a condition that waits for the next fight
