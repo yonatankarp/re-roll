@@ -14243,6 +14243,59 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #377 Arrivals at an Initiative count
+
+Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
+count 0 most often. `arrives: { round: N }` brought them in as round N began, so the books wrote round N+1, which
+plays weaker.
+
+- **Before.** An arrival came in as its round began (`Arrives.Round`), last in the order, or once a creature was
+  Bloodied (`Arrives.Bloodied`).
+- **Data.** `EncounterFile` reads `arrives: { round: N, count: C }` as `Arrives.Count(N, C)`. N is 2 or later, as for
+  a round. C is any whole number. `count` without `round`, or with `bloodied`, is refused (invalid input).
+- **Rule as built.** `startFight` keeps the Initiative totals it rolled, and each count arrival's `FightPlan.Arrival`
+  holds `behind`: the creatures that rolled below the count. Ties go against the arrival, as a lair action's count
+  does. Alert's Initiative Swap trades two creatures' places in `behind` as well (`Arrival.swapped`). As a turn ends,
+  `finishTurn` looks at where the turn would pass (`arrivingAtTheCount`, before `TurnAdvanced`):
+  - In round N, if the turn passes to a creature in `behind`, the arrivals join just ahead of it
+    (`MonstersArrived.aheadOf`, `Combat.joinedBy`), the higher count first. When the count is above everyone's, this
+    is the first creature of round N.
+  - If the turn would pass out of round N with none of `behind` reached, they join last in round N. That covers a
+    count below everyone's, and the case where everyone below the count is dead and the order skips them.
+
+  Either way the turn passes to the arrivals next, and they keep that place in later rounds, so they act on their
+  count each round. A count already passed this round can't happen, because a count arrival is due from the start of
+  round N and every pass through round N crosses its count once. While a count arrival is pending, the fight is not
+  won, not lost with no foe on the map, and does not end in a stand-off (`roundArrivals`), as for a round arrival.
+  The stand-off check reads the plan before the turn passes, so arrivals that come in on this pass still hold it open.
+- **Validation fix.** When one arrival is due last in round N and another ahead in round N+1 on the same turn pass,
+  the one due last comes in first. Its turn is the one the pass goes to, and the other comes in as that turn passes
+  on. Before the fix, only the one due ahead came in, and the other was never due again, so the fight could not end.
+  `CountArrivalTest` +2 covers it: the validator's case, and four count arrivals across rounds 2 and 3 that all come
+  in. Both fail on the old line.
+- **Saves.** A plan's arrival may be `{ is: count, round, count }` and carries `behind` (actor ids) only then.
+  `monstersArrived` carries `aheadOf` only when the arrivals join ahead of someone. Both keys are left out otherwise,
+  so the first golden is byte-identical. **Save shape for coordinator approval.**
+- **Deviations.** `shortcut:` arrivals still roll no Initiative. A round arrival acts last in its round, a count arrival
+  on its count. The existing comment in `Arriving.kt` now says both.
+- **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
+- **Tests.**
+  - `CountArrivalTest` (12 with the fix's two): joins at the count, not before it, not in the round before its own, below and above
+    everyone's, the only one below it dead, two counts at once, the place kept the next round, a calm fight held
+    open, and Alert's swap.
+  - `FightPlannedTest` +2: `behind` from the rolled Initiative, and a tie.
+  - `FightPlanSavedTest` +4: a count arrival saved mid-round, `aheadOf`, no new keys written for other arrivals, and
+    a malformed count.
+  - `EncounterArrivalsTest` +3: the count read, written without a round or with `bloodied`, and a count that is no
+    number.
+  - Samples: `THE_PLAN` gains a count arrival and the events added since gain an arrival ahead of the rogue, for
+    `EveryKindSampledTest`. `every-dnd-kind.json` +72 lines, additions only, and the first golden is unchanged.
+- **Mutation** (`m377`): 16 mutants, each run alone after a control, counted by the slice's own test classes. Round 1
+  killed 13. Of the three survivors, two were killed with new tests: two counts coming up at once (higher first) and
+  a count arrival saved in round 3. The third, reading the run-outs from the state before the arrival joined, is
+  equivalent (the index arithmetic gives the same creatures passed over), so that line keeps `before`.
+- **Parity.** `dndBot --check` bands all ok, unchanged (nothing shipped has a count arrival).
+
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
 The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
@@ -14505,6 +14558,50 @@ books required a world plugin was refused as missing it. checkPack and `RulesRea
   `rulings/` refused or skipped in every plugin, checkPack running worlds or dropping their scan findings, and both
   findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
 - **Parity.** No seed moved (nothing shipped has a world plugin).
+
+## #285 Magic Resistance plays
+
+The design is the #285 comment of 2026-12-24 (Magic Resistance alone, not Pack Tactics). Rules text:
+`sources/srd52/text/11-monsters-and-animals.txt` (the balor's and the devils' stat blocks): Advantage on saving throws
+against spells and other magical effects.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.MagicResistance`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  magicResistance }]`, no fields, is read into `Monster.magicResistance` (the last constructor parameter, false unless
+  printed) and is no longer told. `Monster.leavingOut` keeps it, so a stat block whose unmarked save actions are named
+  as spells still has it. 35 srd52 stat blocks print it.
+- **Played** (`SavingThrow.rollSave`). `rollSave` takes `againstSpell: Boolean = false`. A save against a spell by a
+  creature whose stat block has Magic Resistance (`resistsMagic`; a character never has it) has Advantage, through
+  `Edge.of`, so Disadvantage still cancels it. `againstSpell` is set by a damaging spell's save (`savedAgainst` when a
+  spell is named, a single target or an area, `savedInTurn`), an afflicting spell's (`afflicted`, Sleep among them), a
+  commanding spell's (Command), and the repeated save at a turn's end against an effect a spell left
+  (`savedAgain`, read from `ActiveEffect.Source.ofASpell`). The repeated save that damage gives (`savedOnDamage`) already
+  has Advantage, so it is left as it was. Concentration, a stat block's save actions, a feature's save, grapples,
+  shoves, mastery, diseases, exposure and scene damage are no spells.
+- **Shortcut** (in `SavingThrow.kt`, weaker than printed): other magical effects (a feature's or a magic item's that is
+  no spell) give no Advantage, since a save cannot tell it is against one yet.
+- **Not changed.** Tactics' save chances (`SpellWorth`, `Threat`) do not weigh it; `Threat` is another lane's. No
+  kernel, engine, view or save-record change: the trait is read from content, so no save shape moved.
+- **Owed** (checklist lines on #285): other magical effects; the tactics' save chances; the Robe of the Archmagi's
+  Magic Resistance for a hero; `Monster.leavingOut` drops `legendaryResistance` (found here, not changed).
+- **Tests.** `MagicResistanceTest` (7: a damaging spell with Advantage, damage from no spell without it, a goblin
+  without the trait without it, Sleep with Advantage beside a plain goblin without it, Command, the repeated save against
+  a spell with it and against no spell without it). The validation added 4 (Restrained's Disadvantage cancelling it, Legendary Resistance
+  spent after both d20s fail, a character without it, `ofASpell` only for a spell's source). `MonsterMagicResistanceReadTest` (2: read and told nothing, absent
+  is false; the srd52 census of 35, none told of it). `MonsterSaveActionSpellReadTest` (1: kept when the lash is left
+  out). `PlayedKindsTest`: 24 of 262 kinds of passive.
+- **Seeds and bands.** No shipped adventure fields one of the 35, so `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass unchanged. `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`, not tuned): goblin-ambush 0.0% story, 1.0%
+  normal, 5.0% hard; haunted-house 0.0% at each, all within their bands.
+- **Checks.** Full check on the merge with main b92f756a: exit 0, 13242 tests, 0 failed, 7 skipped. `checkPack` over
+  the shipped plugins: 0 issues, 3145 not played yet (3180 before, one `magicResistance` line fewer per stat block).
+  The books' check-pack and `npm run test:books` were not run here: this cloud machine has no `books/`.
+- **Mutation pass**: 15 mutants and a control, counted by the slice's own test classes. The control survived, and all
+  15 were killed: the trait or the spell left out of `resisted`, `resisted` left out of the edge, a character
+  resisting, the damaging save always or never against a spell, the afflicting and commanding saves not against one,
+  the repeated save always or never against one, `ofASpell` reading a feature, the reader leaving the kind unread,
+  `Defences` never setting it, `MonsterFile` passing none, and `leavingOut` dropping it. A sixteenth, the on-damage
+  repeated save never against a spell, was equivalent (that save already has Advantage), so that line was left as it
+  was.
 
 ## Tools
 
