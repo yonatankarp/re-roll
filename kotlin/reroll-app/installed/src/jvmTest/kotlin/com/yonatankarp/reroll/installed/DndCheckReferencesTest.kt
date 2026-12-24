@@ -35,6 +35,22 @@ class DndCheckReferencesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `what a ruling rules on is not held to the run`() {
+        // Given
+        val storage = Files.createTempDirectory("dnd-check").apply {
+            write("plugins/rules/den/plugin.yaml", "id: den\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: private\n")
+            write("plugins/rules/den/rulings/a.yaml", "- { id: den:ruling/howl, name: Howl?, source: Den, text: Yes., about: [den:spell/howl] }\n")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = dndCheck(storage, listOf("plugins")).findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Path.write(file: String, text: String) {
         resolve(file).createParentDirectories().writeText(text)
     }
