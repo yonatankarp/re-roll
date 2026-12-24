@@ -12859,11 +12859,12 @@ No reader path here exists to keep old files readable.
     comment changed) survived; R6, R15 and C1 (the count keeping stat blocks with nothing left out) are killed.
   - The guard reads names, so it misses a legendary action that casts a spell under another name. The slice that plays
     legendary actions must read their `spell` key, not lean on this guard.
-  - Checks, on the branch merged with origin/main 9b20acb0: full check (`check --rerun-tasks --continue`) exit 0, 12789
-    tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5749, dnd-files 1390); `SmartPlayParityTest`
+  - Checks, on the branch merged with origin/main 3a4ee50f (#376 S1 and S2): full check (`check --rerun-tasks
+    --continue`) exit 0, 12827 tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5773, dnd-files
+    1401; 12789 and 0 failed on 9b20acb0 before); `SmartPlayParityTest`
     (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved; `:reroll-tools:architecture:generate` changes nothing.
     checkPack over a `cp -c -R` books copy at 515a20ea (= origin/main): 0 issues on both trees; not played 18633 on
-    origin/main 9b20acb0 and 19028 here, all 395 pieces of content (S1's reader telling a save action's pieces one by
+    origin/main 9b20acb0 and 3a4ee50f alike and 19028 here, all 395 pieces of content (S1's reader telling a save action's pieces one by
     one, as round 2 recorded); left out at assembly: 11. `test:books` 580 passed, 0 failed.
 - **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
   riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
