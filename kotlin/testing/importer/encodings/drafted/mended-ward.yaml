@@ -1,6 +1,7 @@
 sourceHash: c659c2591f158ed8c516a1eb021a677e
 status: encoded
-notes: []
+notes:
+  - mechanics reused from fixture:spell/mended-ward
 entry:
   id: ember-spells:spell/mended-ward
   name: Mended Ward
@@ -15,19 +16,6 @@ entry:
   duration: instantaneous
   text: You gain 1d10 Temporary Hit Points.
   automation: partial
-  activation:
-    cost:
-      - action
-      - slot
-    targeting:
-      self: true
-    resolution:
-      kind: automatic
-      damage: []
-      effects:
-        - kind: tempHp
-          amount:
-            dice: 1d10
   lasting:
     cost:
       - action

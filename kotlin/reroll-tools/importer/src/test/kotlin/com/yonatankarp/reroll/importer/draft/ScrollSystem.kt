@@ -85,6 +85,6 @@ private object ScrollKind : ImportKind<ScrollSource> {
             "text" to Value.Text(source.words),
             "automation" to automation,
         ) + listOfNotNull(power?.let { "power" to it })
-        return Built(Value.Mapping(entry), listOfNotNull(reviewed?.let { "mechanics reused from ${(it["id"] as? Value.Text)?.text}" }))
+        return Built(Value.Mapping(entry), listOfNotNull(reviewed?.let { "mechanics reused from ${(it["id"] as? Value.Text)?.text}" }), reused = reviewed != null)
     }
 }
