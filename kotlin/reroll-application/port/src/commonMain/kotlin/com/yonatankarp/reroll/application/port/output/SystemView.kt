@@ -62,6 +62,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
      */
     fun moment(said: List<Telling.Said<S, V>>, state: S): Card? = null
 
+    /**
+     * The moment the last answer brought about, from what it [said], as it stands while [pending] waits at [state], shown
+     * where [card] shows none: such as a level gained while a pick it asks is still to make; [moment] by default.
+     */
+    fun moment(said: List<Telling.Said<S, V>>, pending: Pending<F, R>, state: S): Card? = moment(said, state)
+
     /** The rest offered as [option] at [state], as the camp shows it in full; none for a system that shows rests plainly. */
     fun rest(option: Option.Id, state: S): Rest? = null
 

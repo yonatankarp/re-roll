@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.feature.DISCIPLE_OF_LIFE
+import com.yonatankarp.reroll.dnd.feature.DRACONIC_SPELLS
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.LIFE_DOMAIN_SPELLS
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
@@ -56,3 +57,6 @@ val EVOKER = Subclass(subclassId("srd52:subclass/evoker"), "Evoker", mapOf(Level
 val LIFE_DOMAIN = Subclass(
     subclassId("srd52:subclass/life-domain"), "Life Domain", mapOf(Level.of(3) to listOf(DISCIPLE_OF_LIFE, LIFE_DOMAIN_SPELLS, PRESERVE_LIFE)),
 )
+
+/** The Sorcerer's Draconic Sorcery: Draconic Spells at level 3. Draconic Resilience changes nothing these tests read. */
+val DRACONIC_SORCERY = Subclass(subclassId("srd52:subclass/draconic-sorcery"), "Draconic Sorcery", mapOf(Level.of(3) to listOf(DRACONIC_SPELLS)))
