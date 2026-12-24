@@ -544,6 +544,7 @@ classDiagram
         +answers: List#lt;PregenEntry.Answer#gt;
         +characterClass: ContentId
         +hitPointGain: Int
+        +named: List#lt;ContentId#gt;
         +references: List#lt;ContentId#gt;
     }
     class `PrintedRead` {

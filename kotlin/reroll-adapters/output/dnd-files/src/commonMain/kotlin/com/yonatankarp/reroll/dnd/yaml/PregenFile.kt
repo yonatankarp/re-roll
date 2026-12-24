@@ -66,8 +66,17 @@ private val LEVEL: Reads<PregenEntry.Level> = Keys.map {
     val characterClass = required("classId", Values.contentId)
     val hitPointGain = required("hitPointGain", Values.whole(least = 1))
     val answers = optional("answers", Values.list(ANSWER)).orEmpty()
-    if (characterClass != null && hitPointGain != null) PregenEntry.Level(characterClass, hitPointGain, answers) else null
+    val named = namedByTold(written("answers"))
+    if (characterClass != null && hitPointGain != null) PregenEntry.Level(characterClass, hitPointGain, answers, named) else null
 }
+
+// The ids the picks of [answers] the rules do not play yet name: the features, weapons and subclass picked.
+private fun namedByTold(answers: Yaml?): List<ContentId> =
+    (answers as? Yaml.Sequence)?.items.orEmpty().mapNotNull { it as? Yaml.Mapping }
+        .filter { (it["kind"] as? Yaml.Text)?.text in NAMING }
+        .flatMap { pick -> (pick["values"] as? Yaml.Sequence)?.items.orEmpty().mapNotNull { (it as? Yaml.Text)?.text?.let(ContentId::parse) } }
+
+private val NAMING = setOf("features", "weapons", "subclass")
 
 /**
  * What a build picked at a level, by its `kind`: skills, with expertise or not, spells, feats, weapons to master, and

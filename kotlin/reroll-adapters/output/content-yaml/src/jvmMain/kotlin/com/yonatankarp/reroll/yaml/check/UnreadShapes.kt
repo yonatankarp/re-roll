@@ -102,3 +102,14 @@ private fun documentAt(storage: Folders, path: String): Written = when (val read
         is YamlDocument.Unreadable -> Written.Unreadable(document.reason)
     }
 }
+
+/** The ids the entries of the [plugins]' folders of the [kinds] no rule reads declare, by plugin, as written. */
+internal fun unreadIdsOf(storage: Folders, plugins: List<UnreadFiles>, kinds: Map<String, UnreadKind>): Map<PluginId, Set<String>> =
+    plugins.associate { plugin ->
+        plugin.plugin to plugin.files.filter { it.substringBefore('/', "") in kinds && it.endsWith(".yaml") }.flatMap { file ->
+            when (val document = documentAt(storage, "${plugin.root}/$file")) {
+                is Written.Read -> (document.yaml as? Yaml.Sequence)?.items.orEmpty().mapNotNull { it.mapping()?.get("id")?.text() }
+                is Written.Unreadable -> emptyList()
+            }
+        }.toSet()
+    }

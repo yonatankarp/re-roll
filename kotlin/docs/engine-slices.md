@@ -12172,6 +12172,16 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   entries of the kind, not only the run's. Measured against the owner's books: 48 plugins, 0 issues, the same counts
   of not played as before. Tests: `UnreadShapeCheckTest` (10), `UnreadTablesTest` (9), `UnreadEntriesTest` (10),
   `CompanionShapeTest` (4).
+- **#281 C4, the rest of the references (2026-12-24).** A monster family's `members` and a lair's `owners` join the
+  sidekick class's features as D&D's `UnreadReference`s, and an id they name is held by the run's library or by the
+  entries of kinds no rule reads that the run's plugins declare (`unreadIdsOf`), as a family lists other families. A
+  pregen's picks the rules do not play yet (features, weapons, a subclass) keep the ids they name
+  (`PregenEntry.Level.named`), so the library holds them to the run as it holds the played picks' ids; tools are named by
+  their words and name nothing. A world plugin's entries' `place`, `pantheon` and `faction` are held to the entries of
+  that world and of every world it requires (`worldLinksOf`), "unknown reference" at the entry's file. A world entry's
+  `see` and a ruling's `about` were already held to the entities by the coverage check. Measured against the owner's
+  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (3), `PregenToldPicksTest` (4),
+  `DndCheckReferencesTest` (1).
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

@@ -50,7 +50,8 @@ private const val WORLD_KIND = "world"
  * requires as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unread] or of a world
  * plugin's kinds, are left out of every run and told as not played yet; each of their entries, world plugins' among
- * them, is held to its kind's shape. The pictures of the books every plugin's own
+ * them, is held to its kind's shape, and the places, pantheons and factions a world plugin's entries name to the entries
+ * of that world and the worlds it requires. The pictures of the books every plugin's own
  * entries name, a lookup's among them, are there. Of a plugin that loads, its pictures are checked, the ids its own
  * entries of a folder not read name where [references] say are held by its run, of a plugin shipped with the game
  * every content id its own entries name held by its run too, and each of its
@@ -98,6 +99,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val unreadFiles = met.plugins.sortedBy { it.manifest.id.value }.map { UnreadFiles(it.manifest.id, it.root, it.files) } +
         shelved.mapNotNull { world -> PluginId.parse(world.id)?.let { UnreadFiles(it, world.root, world.files) } }
     unreadShapesOf(storage, unreadFiles, unreadKinds).forEach(::tell)
+    val unreadIds = unreadIdsOf(storage, unreadFiles, unreadKinds)
+    worldLinksOf(storage, shelved).forEach(::tell)
     for (world in shelved) {
         val id = PluginId.parse(world.id) ?: continue
         bookPicturesOf(storage, id, world.root, world.files, WORLD_UNREAD.keys).forEach(::tell)
@@ -139,7 +142,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (refused.isNotEmpty()) continue
         }
         artOf(storage, plugin, content, ids).forEach(::tell)
-        referencesOf(storage, met.plugin(id) ?: plugin, content, references).forEach(::tell)
+        val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
+        referencesOf(storage, met.plugin(id) ?: plugin, content, heldUnread, references).forEach(::tell)
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }

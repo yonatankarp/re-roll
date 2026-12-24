@@ -9,13 +9,20 @@ import com.yonatankarp.reroll.yaml.check.checkPack
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import java.nio.file.Path
 
-/** Where D&D content of a kind the rules do not read yet names other entries: a sidekick class's features, level by level. */
-private val DND_UNREAD_REFERENCES = listOf(UnreadReference("sidekick-classes", listOf("levels", "features")))
+/**
+ * Where D&D content of a kind the rules do not read yet names other entries: a sidekick class's features, level by
+ * level, a monster family's members and a lair's owners.
+ */
+private val DND_UNREAD_REFERENCES = listOf(
+    UnreadReference("sidekick-classes", listOf("levels", "features")),
+    UnreadReference("monster-families", listOf("members")),
+    UnreadReference("lairs", listOf("owners")),
+)
 
 /**
  * The plugins under [roots] of [storage] checked for D&D: each adventure refused for what keeps [InstalledDnd] from
  * binding its run, each folder of a kind D&D does not read
- * yet left out but its entries held to their shape and a sidekick class's features held to the run, each entry held to what D&D finds would play wrong in it, and each book's library and manifest held
+ * yet left out but its entries held to their shape and the ids a sidekick class, a monster family or a lair names held to the run, each entry held to what D&D finds would play wrong in it, and each book's library and manifest held
  * to the entities as D&D reads them. Each save action an adventure's run leaves out at assembly, unmarked and named as
  * a spell, goes into [leftOut] as its stat block's id and place.
  */
