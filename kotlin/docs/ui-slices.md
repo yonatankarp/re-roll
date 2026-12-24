@@ -2412,7 +2412,7 @@ Deliberate differences, with their reasons:
   ✗ say it alone. The old list's "Recent rolls, newest first" label is not given.
 - **A folded row is unfolded by the row's own state**, like a scroll and as the notice's Details are (U4): it opens
   nothing over the screen and the game does not wait on it.
-- **Not ported**: the sheet's "Print or save as PDF" and "Fill official sheet" (U11), and pictures before a row's label
+- **Not ported**: pictures before a row's label
   (none in the shipped content, U8a).
 
 Tests: `SheetHolderTest` (10: the drawer at the player's sheet, turning to a friend's, not while put away, opened
@@ -4223,7 +4223,7 @@ had, and what it owed:
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip (built,
   "U11a in detail"); the Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
-  systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
+  systems); printing a sheet and filling the official PDF (built, "U11 printing in detail"). They need book content kinds that the D&D track or the
   Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
   phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
   sit behind ports the phones can answer differently.
@@ -4337,6 +4337,76 @@ the Store and printing are U11's remainder.
   reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
   printing.
 
+### U11 printing in detail
+
+Printing, U11's third part (the owner, 2026-12-23): the party's drawer puts the sheet shown on paper, and fills the
+official form-fillable sheet where the player keeps it. Built on `claude/cloud-u11-print` from the mocks
+`u-print`, `u-print-phone`, `u-print-official` and `u-print-page`.
+
+- **Decisions** (the owner): **C3a**, the printed sheet is white paper and black ink, no parchment, no colour, so it
+  prints on any printer and reads as a plain sheet. **C4b**, Fill official sheet shows only when the official PDF form
+  is in the player's content folder (`assets/sheets/dnd_5e_charactersheet_formfillable.pdf`); the game never bundles or
+  downloads the form. This drops the mock's notice that the form "isn't in your content folder": with the button
+  hidden there is nothing to tell. **C5a**, a phone goes straight to its share or print sheet: the button is Share or
+  print (`PaperWay.ShareOrPrint`), the desktop's Print or save as PDF (`PaperWay.PrintOrSave`), and both send the same
+  `PrintSheet`.
+- **Ports**: `port.input.print`'s `PrintSheet`, `FindOfficialSheet` and `FillOfficialSheet`, pass-through services
+  over the driven `Printer` and `OfficialSheet`. They take a `Sheet` the session already shows, so no `Session` or
+  `SystemView` member is added.
+- **The UI** (`ui.print`): `PaperRow`, the buttons under the sheet's title in `SheetDrawer` (a slot the game screen
+  fills, so the drawer names no printing), side by side on a desktop and full width on a phone, a failure told under
+  them with its details (`Notice`); `PaperHolder`, the row's state (`Paper`), which looks for the official form each
+  time the drawer opens, ignores a press while a sheet is going to paper, puts away the last failure as a press starts,
+  and names where the sheet was printed from, the adventure and the scene ("Ambush on the Old Road · Camp in the
+  Pines"). `PrintedSheet` is the printed page as a common composable, an A4 page with one dp a point, laid out from a
+  `Printout`, the sheet as a rule system's printed sheet arranges it, after the mock `u-print-page`: the name and the
+  head's fields, each a label over its value on a hairline; a band of the abilities down a narrow column, the boxes
+  three to a line beside them, the `Tally` (death saves) under them, then the blocks beside (saving throws, the attack
+  table) and the blocks aside in a third column (skills); then the rest flowed into two columns by `flow`, a section or
+  table split only between rows and going on under its heading with ", continued" (no row is ever cut by a page's end,
+  below the band as anywhere), the columns balanced on the last page, the place printed from and "Re-roll · page N of
+  M" at the foot. Each line of words is told where it lands (`Ink`, through `PrintedText`), for the PDF's text layer. Its type is the book's Solbera faces in black
+  (`look`'s `Printed`). No key is named: there is no print shortcut (none in the mocks; Ctrl+P is a later choice).
+- **The desktop** (`reroll-app/desktop`): `dndPrintout` lays D&D's sheet out as a `Printout` by its sections' titles and
+  rows' labels (the abilities by their full names; Armor Class, Initiative, Speed, the current, maximum and temporary
+  hit points read from the Hit Points row and its note, Hit Dice, Proficiency and Passive Perception as boxes; the
+  attacks whose summary starts with a bonus as a table; the features by name), in the composition root, beside
+  `dndFormFields`, so the UI names no rule system. `PdfPrinter` renders each page of `PrintedSheet` off screen
+  (`ImageComposeScene`) at 300 dpi in grey and writes them as an A4 PDF, each page's picture with its words laid over it
+  invisibly (owner decision **P1**, "Add a hidden text layer": Helvetica in rendering mode neither, each line on its
+  baseline and stretched to its drawn width), so the PDF can be searched, copied from and read aloud; titled with the
+  hero's name, in a new temporary folder under the name "<hero> sheet.pdf" (never a bare device name Windows keeps, for
+  a hero named Con or Nul), then opens it in the system's viewer (`open`, `explorer`, `xdg-open`), where the player prints or saves it.
+  `OfficialForm` opens a copy of the player's form, fills its fields and opens the copy; the player's own file is never
+  written. `dndFormFields` maps D&D's sheet onto the form's field names by its sections' titles and rows' labels; it
+  lives in the composition root, which already knows the game is D&D, so the UI names no rule system.
+- **The PDF library**: Apache PDFBox 3.0.8 (Apache-2.0). Pure Java, so the same jar runs on macOS, Windows and Linux
+  with no native code; it both writes a PDF and fills an AcroForm, so one library serves both buttons; it is
+  maintained by the Apache Software Foundation and a port to Android exists (`pdfbox-android`) for the phones. Skia
+  (skiko) has no PDF backend on the desktop, and the book's fonts are CFF, so the page is drawn by Compose and embedded
+  as pictures, which keeps the look exactly, with the hidden text layer above for search and screen readers. PDFBox's
+  jars carry third-party data of their own (Adobe's font metrics, glyph lists and CMaps, a CC0 colour profile,
+  Liberation Sans, Unicode's data files), listed under "Bundled inside pdfbox" in `THIRD_PARTY_LIBRARIES.md`.
+- **The official form's head**: `DndHead` reads the subtitle ("Human Wizard 2 · Evoker · Sage · Level 2, 300 XP")
+  into species, classes, subclass, background and experience; the form's ClassLevel takes the classes and subclass,
+  its species field (named "Race ") the species, and Background and XP their own.
+- **Recorded differences from the mock `u-print-page`**, each because `Sheet` does not carry it and adding it would
+  change `SystemView`: the death saves' rings are blank (the sheet holds no count of successes and failures); the
+  attack table has no Notes column (a row holds the bonus and damage only, no properties or range); the coins are not
+  five boxes (the sheet has only the gold, which stays a row of the equipment); the Hit Dice box notes "of 2", not
+  "2 left"; the mock shows no Experience field, which the printout adds since the sheet has it; actions that are not
+  attacks (a potion drunk, Second Wind) are listed under "Other actions" after the equipment, and the spellcasting,
+  cantrips, spells and companions' help follow in the sheet's order, which the mock (a fighter) does not show.
+- **Owed, needing the owner's approval** (left out, since they change `SystemView` or `Session`): the official form's
+  fields that `Sheet` does not carry as rows (alignment, coins by kind, spells by level with prepared boxes, death
+  saves, inspiration, personality) want a `SystemView` member that
+  gives a system's form fields, after which `dndFormFields` moves into `DndView`; the same member, or one that gives a
+  system's printout, would close the differences from the mock above and move `dndPrintout` there too. The phones' `Printer` and
+  `OfficialSheet` adapters wait for the port (4.4).
+- **Pictures**: `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`,
+  `print-failed-desktop`, and the printed pages `print-page-1` and `print-page-2` (Corin Vale at camp), copied with a
+  sample PDF's first page to `docs/ui-mocks/screens/built/`.
+
 ### U12. Parity sweep and the gate
 
 - **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
@@ -4412,7 +4482,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
-| The sheet's Print or save as PDF, Fill official sheet | none | U11 | none | owed: U11 |
+| The sheet's Print or save as PDF, Fill official sheet | none | U11 | `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`, `print-failed-desktop`, `print-page-1`, `print-page-2` | built, differences recorded in "U11 printing in detail" |
 | `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
@@ -5186,8 +5256,8 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   row. Ribbons that outrun a narrow folio scroll sideways rather than break a name. A list's
   row stands on a hairline, its value in small print under its label rather than beside it, its answer a plain pill.
   **Waiting on the seam** (the owner's answer): the abilities as heater shields and Hit Points first, a separate slice
-  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** Print and
-  Fill official sheet, each item's icon, and the two columns of gear and proficiencies.
+  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** each item's
+  icon (Print and Fill official sheet came with U11), and the two columns of gear and proficiencies.
 - **The journal** (`a-journal`, `a-journal-rolls`). A scene in the story is its title in small capitals in the accent,
   set off by a rule down its leading side, the events plain. A roll is a row on a hairline: who rolled, in small
   capitals in the accent, and what was rolled, the arithmetic under them in small print, and how it came out, Success
