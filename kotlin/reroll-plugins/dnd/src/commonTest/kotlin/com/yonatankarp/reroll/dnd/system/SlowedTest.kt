@@ -122,7 +122,7 @@ class SlowedTest {
         // Given
         val slowed = aGoblin(effects = listOf(tookThe(Tactic.Dodge, by = GOBLIN), slowedBy(PLAYER)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), slowed to Square(5, 4))
-        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS))
+        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 18))
 
         // When
         val actual = fight.swungAt(18, 3)

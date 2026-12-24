@@ -3997,7 +3997,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
   not. So the window throws the die for the hero's rolls. `Rolls.kt` is not touched: `Thrown` reads what `Rolls`
-  made. `setAside` stays none until a d20 rolled with Advantage or Disadvantage keeps the other die (R3).
+  made. `setAside` came with R3, below.
 - **S2, the board from the run alone** (`board/Fights.kt`, `board/Grounds.kt`): `DndView.combat` gives the round as its
   title, everyone in the Initiative order but a foe the party does not see now, the one acting, each one's square
   and side, how each stands (a party member by "HP 7 of 12", a foe by how hurt it looks, then what its sheet says of
@@ -4171,6 +4171,14 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
   pass, until `WalksTest` checked a walk after the hero had moved.
 - **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
+- **R3, the die set aside** (the rules track, for S6b): D&D's `RollReported` keeps the other d20 of a roll with
+  Advantage or Disadvantage as `setAside`, the lower under Advantage and the higher under Disadvantage, none for one
+  die; every check, saving throw and attack roll, on a creature or an object, sets it, Advantage from a Luck Point
+  too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
+  does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
+  there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
+  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
 
 ### U10d in detail: Rested and Level up! (#284)
 

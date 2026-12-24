@@ -31,6 +31,21 @@ internal fun plugin(
     distribution = Distribution.Shipped,
 )
 
+/** A world plugin's manifest, which names no rule system: version 1.0.0, written for SDK ^1, unless said. */
+internal fun world(
+    id: String,
+    version: String = "1.0.0",
+    sdk: String = "^1",
+    requires: List<Pair<String, String>> = emptyList(),
+) = PluginManifest(
+    id(id),
+    version(version),
+    range(sdk),
+    null,
+    requires.map { (plugin, range) -> PluginManifest.Requirement(id(plugin), range(range)) },
+    distribution = Distribution.Private,
+)
+
 /** A rule system of which only the id and the version matter here. */
 internal fun system(id: String, version: String) =
     SystemDefinition(id(id), version(version), range("^1"), Outcomes(listOf(Outcomes.Key("hit"))), emptyMap())

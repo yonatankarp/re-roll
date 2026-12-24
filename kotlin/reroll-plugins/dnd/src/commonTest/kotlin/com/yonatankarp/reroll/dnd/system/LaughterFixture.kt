@@ -56,8 +56,8 @@ fun aLaughingGoblin(hp: Int = 10): Actor = aGoblin(hp = hp, effects = LAUGHING_F
 val FALLING_INTO_A_FIT: List<Occurrence<DndEvent>> = LAUGHING_FIT.map { Occurrence.Own(DndEvent.EffectAdded(GOBLIN, it)) }
 
 /** The goblin's Wisdom save against the wizard's Hideous Laughter, rolled [natural] for a [total]. */
-fun theGoblinSavingAgainstLaughter(natural: Int, total: Int): Occurrence<DndEvent> =
-    Occurrence.Own(aSave(GOBLIN, Ability.Wisdom, 13, natural, total))
+fun theGoblinSavingAgainstLaughter(natural: Int, total: Int, setAside: Int? = null): Occurrence<DndEvent> =
+    Occurrence.Own(aSave(GOBLIN, Ability.Wisdom, 13, natural, total, setAside = setAside))
 
 /** The goblin's fit ending. */
 val THE_FIT_ENDING: Occurrence<DndEvent> = Occurrence.Own(DndEvent.EffectEnded(GOBLIN, LAUGHING, ActorId.PLAYER))

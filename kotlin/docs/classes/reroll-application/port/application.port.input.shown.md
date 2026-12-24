@@ -141,19 +141,25 @@ classDiagram
         +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
+        +strike: Combat.Fighter.Strike?
         +whyNot: String?
     }
     class `Combat.Fighter.Kind` {
         <<data>>
         +name: String
         +picture: PicturePath
+    }
+    class `Combat.Fighter.Strike` {
+        <<enum>>
+        Attacker
+        Target
     }
     class `Combat.Picking` {
         <<data>>
@@ -598,6 +604,7 @@ classDiagram
     `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
     `Combat.Fighter` *-- `Combat.Fighter.Kind` : kind
+    `Combat.Fighter` *-- `Combat.Fighter.Strike` : strike
     `Combat.Fighter` --> `Combat.Condition` : conditions
     `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side

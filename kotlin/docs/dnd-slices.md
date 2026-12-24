@@ -11549,6 +11549,76 @@ view, save-record, importer, books or TypeScript change.
   curable; a tied recurring damage (the rug's turn-start damage, the shambling mound's); the view's small print of an
   attack with no damage; the books' 175 `immuneWith` ties (books session).
 
+**#361 slice 3: cures end tied effects, and `ActiveEffect.endsWith` (2026-12-24).** From #361 (queue #238), the design
+comment (issuecomment-7985057684, sections 3, 4 and 6) and what issuecomment-8005195083 left open. Plugin
+`state/ActiveEffect.kt` (`endsWith`), `spellcasting/Spell.kt` (`Afflicts.endsWith`), `system/Casting.kt` (`afflicted`,
+`curedOf`), `system/ConditionImmunity.kt` (`givenOf`); dnd-files `yaml/AfflictionFile.kt`, `save/ActiveEffectRecords.kt`,
+a comment in `yaml/MonsterActionFile.kt`; srd52 comments only (`spells/core.yaml`, `monsters/srd.yaml`). No engine,
+kernel, content-yaml, view, importer, books or TypeScript change. `ConditionFile` needed no change: a condition's entry
+holds no tie.
+- The rule (SRD 5.2.1 `07-spells.txt` 5059, Lesser Restoration ends one condition; "while Poisoned in this way",
+  `11-monsters-and-animals.txt` 2936 and `09-gameplay-toolbox.txt` 743, 753, 783): a condition, or a modifier, that lasts
+  only while its creature has another condition from the same application ends when that one does. Q2 (the design's
+  recommendation, the common reading): a cure that may end either the tied condition or its root ends the root, so both
+  go; it never ends a paralysis alone while the poison that holds it stays.
+- `ActiveEffect.endsWith: Condition?` (null by default; an effect never ends with the condition it gives). A spell's
+  failed save gives it from `Afflicts.endsWith`, a map read from `endsWith: <condition>` apart from `immuneWith` (which
+  stays the pure gate); both keep a condition off a creature immune to the other (`givenOf`). `Afflicts` requires each
+  tie's root among the save's own conditions and not the tied one itself; the reader tells the failure (`onFail`) where
+  the data ties a condition to one the save doesn't give, or to itself, where before such a tie played as a gate.
+- `curedOf`: the worst condition the cure may end, as before; where an effect giving it ends with a condition the cure
+  also lists and the creature has, it ends that root instead. Beside `ConditionRemoved(root)` it tells
+  `EffectRanOut(target, e)` for each effect `e` that ends with the condition removed and shares a source and caster with
+  an effect giving it, condition or modifier alike; the fold stays a pure apply and `EffectRanOut` is silent. An effect
+  tied to the same condition from a source that gave none stays, and a tied condition whose root the cure can't end
+  (a Blinded while Charmed under Lesser Restoration) ends alone, as printed.
+- Grapple ties (slice 2) are not given `endsWith`: no path ends Grappled by `ConditionRemoved` (escape, release and the
+  rest end it by source), so the field would have no reader there yet. Owed with the first cure or command that ends
+  Grappled by condition.
+- Save shape (design section 4, coordinator approval): `ActiveEffectRecords` writes `"endsWith": "<Condition>"` only
+  where set and reads it with `valueOrNull`. The first golden stays byte-identical; `every-dnd-kind.json` gains one
+  effect, a venom's Paralyzed on the cleric ending with Poisoned (`EveryState`'s `EVERY_EFFECT_ADDED_SINCE`), 12 lines
+  added and none changed.
+- srd52 rows: none starts to play. The curable ties srd52 prints wait on other shapes, each told and now commented:
+  - chuul (Paralyzed while Poisoned), ancient-green-dragon and incubus (Incapacitated while Charmed): save actions
+    giving conditions, #277; their `endsWith` keys already read as ties when it plays them.
+  - hypnotic-pattern: `shortcut:` a Charmed ended only by damage or a shake with no save again, and the Speed 0
+    modifier beside it, are no shape the rules play (#307, #318).
+  - modify-memory: `shortcut:` its Charmed's `endsOnSpell`.
+  - phase-spider: its Bite's Poisoned and Paralyzed at 0 Hit Points (the existing `shortcut:`, now naming the key to
+    write when a field gives a condition on that drop); homunculus and pseudodragon: fail-by-margin (existing
+    `shortcut:`); the gameplay toolbox's poisons are not imported.
+  - The tied modifiers (noHealing, actionLimit, lingeringDamage, controlled and the rest beside Poisoned or Charmed) are
+    told as modifiers in a failed save (#318); `curedOf` already ends a tied modifier once one plays.
+- Tests: `TiedCureTest` (11: the poison's cure ends the sleep tied to it, and leaves the ally neither; of a paralysis
+  tied to the poison it ends the poison, so both go; a paralysis of its own is ended and the poison keeps its sleep; a
+  blindness of its own ends alone; a blindness tied to a charm the spell can't end ends alone; a sleep tied to another
+  venom's poison stays; an untied sleep beside the tied one stays; a poison from two venoms ends each venom's sleep; a
+  tied noHealing ends with the poison; a paralysis whose poison is gone is ended itself), `TiedAfflictionTest` (2: the failed save gives the sleep with its tie; immune to
+  Poisoned, neither), `TiedAfflictsTest` (5: a tie to a condition the save gives; to one it doesn't, from one it doesn't,
+  to itself refused; equality reads the tie), `TiedEffectTest` (2), `SpellAfflictionReadTest` (the `endsWith` row now
+  reads a tie, not a gate; +2 told rows: a tie to a condition the save doesn't give, a tie to itself), and the save
+  samples (`EveryKindSavedTest`, `DndSavedAsJsonTest`).
+- Mutation (`<scratchpad>/s361-3/mut/mutants.py`, `run.py`, `mutants.log`; failing classes read from fresh result
+  files of the slice's classes and `LesserRestorationTest`, `ImmuneWithTest`, `EveryKindSavedTest`,
+  `DndSavedAsJsonTest`): 21 planted, 21 killed, the control (a comment changed) passing. Killing classes: `TiedCureTest`
+  (the root never picked, picked though not curable, not had or from another condition's effect; ties of any source or
+  any condition ending; tied effects kept; the worst removed in place of the root), `TiedAfflictionTest` (no tie given;
+  immunity ignoring the tie), `SpellAfflictionReadTest` (any tie, a tie to itself, ties dropped, ties read as gates),
+  `EveryKindSavedTest` and `DndSavedAsJsonTest` (the field not written, not read), `TiedAfflictsTest` and
+  `TiedEffectTest` (each invariant, equality). M04 (the root taken though the creature has it no more) first survived;
+  the last `TiedCureTest` row kills it.
+- Checks (cloud session, no Android SDK, so `check` ran with `-x :reroll-adapters:input:ui-compose:compileAndroidMain`;
+  CI runs it whole): `check --continue` exit 0, 1834 fresh result files, 13249 tests, 0 failed, 7 skipped.
+  `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves (no shipped run casts a cure at a tied
+  condition). After merging origin/main (79ccbe55): checkPack over the shipped plugins (`RE_ROLL_ROOTS=plugins`) exit 0,
+  0 issues, 3180 not played (as on main); `dndBot --args="200 --check"` over the shipped plugins, every band ok:
+  goblin-ambush story 0.0%, normal 1.0%, hard 5.0%; haunted-house 0.0% at all three. No `books/` here, so the books
+  checkPack and test:books are the integrator's.
+- Owed: a grapple's tied conditions carry `endsWith: grappled` once something ends Grappled by condition; #277 sets the
+  tie on the chuul's, the dragon's and the incubus's conditions when it plays them; #318 the tied modifiers; the books'
+  ties whose root a save doesn't give are told now (counted by the integrator's checkPack).
+
 ## 4. Dependency graph
 
 ```
@@ -14149,6 +14219,50 @@ with no cue; for a searcher other than the player, "<name> searches, but can see
   journal), in `coord/shots/363-searched-blind/`; a companion's line, in `coord/shots/363/`.
 - **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 13186 tests, 0 failed,
   5 skipped; `RecordedMomentsTest`, `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+
+## #280 W1: world plugins scanned, chosen and stamped
+
+From #280's design (§2, §3, §6 W1), the owner's approvals (Q1, Q5, Q6, Q7), the design review's change 3, and Q4′ for
+`rulings`. Before: a root's `worlds/` was never scanned, a world manifest gave no `PluginManifest`, and a run whose
+books required a world plugin was refused as missing it. checkPack and `RulesRead` stripped the world requirements.
+
+- **Kernel.** `PluginManifest.system` is nullable: null is a world plugin. `Selection.of` holds a world in the load
+  order like any plugin (cycles, `Missing`, `RequirementNotMet`, `InstalledTwice`, `SdkNotMet`). Two findings:
+  `WorldNeedsSystemPlugin(plugin, required)`, once per plugin a world requires that names a rule system, in order of
+  id; and `NoSystem(plugin)`, the requested plugin, for a run of worlds alone. `systemOf` reads only the plugins that
+  name a system, so `SeveralSystems` names the first of those, not a world loaded before it.
+- **Words** (`ChoiceIssues`): `a world plugin can require only world plugins, not "<id>"` (told with the other
+  requirement findings) and `a run of world plugins only names no system`.
+- **Scan.** `KindFolder.Worlds` (`worlds/`), scanned after `rules/` and `adventures/`, with the checks every plugin
+  has (file types, symlinks, id and kind against the folder, a later copy of an id). `ManifestRead.World` is gone: a
+  world reads to `Written` with its `version`, `sdk`, `requires` and `attribution` kept, and no `precedence`.
+- **Run** (`readContent`). A world plugin's files are not read (Q6); a folder of one that is not a world kind is
+  `Told.UnknownFolder`. A rules plugin's `rulings/` is left unread (Q4′). An adventure's `rulings/`, and any other
+  world-kind folder in a rules or adventure plugin, are still unknown folders. The world stays in the catalog, so it
+  is stamped (`stampsOf` over the load order, Q7) and a lore edit changes its fingerprint.
+- **`RulesRead`.** The world strip is deleted (books condition (a)); a required world is chosen with the rest, its
+  lore unread. A rules plugin's `rulings/` no longer refuses it.
+- **checkPack.** World plugins are left out of the catalog it runs (`Catalog.withoutWorlds`), so none is checked as
+  a run of its own; the scan's findings about them are told. Its world strip and its `WorldPlugin` and `NeedsWorld`
+  findings stay, so the books' counts (28 world plugins, 28 requirements of a world plugin) are unchanged.
+- **Deviations.** The design's W1 row also deletes checkPack's world strip and its two world findings (§4). Kept for
+  now, on the coordinator's word that the books' checkPack shows the same 28 world requirements; the deletion goes
+  with W3 or #281. `NoSystem` refuses a run the TS loaded with no system (`differences.json`
+  `content-world-folders`). `differences.json` `manifest-yaml-edges` drops its "worlds/ copy" clause: both now scan
+  `worlds/`.
+- **Saves.** No format change; shipped adventures require no world, so no golden moves.
+- **Owed.** W2 (the not-played folder set on `SystemFiles`, `library/`), W3 (lore checks), the integrator's local proof.
+- **Tests.** `SelectionWorldTest` (10), `ScanWorldsTest` (4), `WorldRunTest` (8), `PluginsCheckTest` (+2, two
+  fixtures made valid world manifests), `ManifestKindTest` (+1, one changed), `RulesReadTest` (+1, one renamed),
+  `ContentFilesTest` (one changed: `rulings/` left unread), `ArtIndexCheckTest`, `BookPictureCheckTest` and
+  `CheckPackProgramTest` (fixtures made valid world manifests; a `books/` linked from outside now also tells that its
+  world's manifest cannot be read, as a linked rules plugin's already was).
+- **Mutation.** 20 mutants, each run alone after a control, kills counted by the slice's own test classes: all 20
+  killed (`systemOf`'s first system, `NoSystem` and its plugin, the world-needs check, its sense, its once-per-plugin
+  and a missing plugin, the `worlds/` scan, a world's `requires` and its manifest, lore read, any world folder kept,
+  `rulings/` refused or skipped in every plugin, checkPack running worlds or dropping their scan findings, and both
+  findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
+- **Parity.** No seed moved (nothing shipped has a world plugin).
 
 ## #392 A reloaded Opportunity Attack keeps its Reaction
 

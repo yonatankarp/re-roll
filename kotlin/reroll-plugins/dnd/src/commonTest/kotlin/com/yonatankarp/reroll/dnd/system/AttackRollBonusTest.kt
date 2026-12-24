@@ -146,7 +146,7 @@ class AttackRollBonusTest {
         // Given
         val poisoned = thePlayer(THE_CHAMPION, effects = listOf(given(Condition.Poisoned, by = GOBLIN)))
         val fight = anArena(poisoned to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19, 20))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 15, A_CRITICAL_HIT, setAside = 20)), listOf(19, 20))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19, 20)
