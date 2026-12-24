@@ -35,11 +35,12 @@ private fun escaping(raging: Boolean, vararg faces: Int): Pair<List<Occurrence<D
 }
 
 /** The barbarian's action spent on escaping, its Athletics check, the d20 showing [natural], for [total], and its freedom. */
-private fun anEscape(natural: Int, total: Int): List<Occurrence<DndEvent>> = listOf(
+private fun anEscape(natural: Int, total: Int, setAside: Int? = null): List<Occurrence<DndEvent>> = listOf(
     DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action),
     DndEvent.RollReported(
         PLAYER, face(natural), total,
         DndEvent.RollReported.Against.Check(Dc.of(9), DndEvent.RollReported.Against.Check.Made.ToEscape(Skill.Athletics)),
+        setAside?.let(::face),
     ),
     DndEvent.EffectEnded(PLAYER, GRAPPLE, GOBLIN),
 ).map { Occurrence.Own(it) }
@@ -60,7 +61,7 @@ class RageStrengthTest {
     @Test
     fun `a raging barbarian's strength save keeps the higher of two d20s, the second`() {
         // Given
-        val expected = Saved(true, aSave(PLAYER, Ability.Strength, 15, 18, 23), listOf(4, 18))
+        val expected = Saved(true, aSave(PLAYER, Ability.Strength, 15, 18, 23, setAside = 4), listOf(4, 18))
 
         // When
         val actual = saving(raging, Ability.Strength, 15, 4, 18)
@@ -72,7 +73,7 @@ class RageStrengthTest {
     @Test
     fun `a raging barbarian's strength save keeps the higher of two d20s, the first`() {
         // Given
-        val expected = Saved(true, aSave(PLAYER, Ability.Strength, 15, 18, 23), listOf(18, 4))
+        val expected = Saved(true, aSave(PLAYER, Ability.Strength, 15, 18, 23, setAside = 4), listOf(18, 4))
 
         // When
         val actual = saving(raging, Ability.Strength, 15, 18, 4)
@@ -120,7 +121,7 @@ class RageStrengthTest {
     @Test
     fun `a raging barbarian's athletics to escape keeps the higher of two d20s`() {
         // Given
-        val expected = anEscape(18, 23) to listOf(4, 18)
+        val expected = anEscape(18, 23, setAside = 4) to listOf(4, 18)
 
         // When
         val actual = escaping(raging = true, 4, 18)

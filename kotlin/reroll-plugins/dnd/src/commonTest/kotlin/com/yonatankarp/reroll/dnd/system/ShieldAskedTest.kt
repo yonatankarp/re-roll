@@ -70,7 +70,7 @@ class ShieldAskedTest {
         // Given
         val fight = anArena(aWizard(1) to Square(5, 9), aGoblin(effects = listOf(sappedBy(PLAYER))) to Square(5, 8))
         val expected = listOf(
-            reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT),
+            reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT, setAside = 18),
             Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("mastery:sap"), null)),
         )
 

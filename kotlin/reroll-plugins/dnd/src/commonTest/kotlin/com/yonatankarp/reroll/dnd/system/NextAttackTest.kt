@@ -37,7 +37,7 @@ class NextAttackTest {
     fun `a sapped goblin attacks with disadvantage, which ends the sap`() {
         // Given
         val fight = anArena(aGoblin(effects = listOf(sappedBy(PLAYER))) to Square(5, 4), theFighter() to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS), ended(GOBLIN, "mastery:sap")), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS, setAside = 18), ended(GOBLIN, "mastery:sap")), listOf(18, 3))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 18, 3)
@@ -50,7 +50,7 @@ class NextAttackTest {
     fun `a sapped goblin that hits still spends the sap`() {
         // Given
         val fight = anArena(aGoblin(effects = listOf(sappedBy(PLAYER))) to Square(5, 4), theFighter() to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 16, 20, PLAYER, 19, A_HIT), ended(GOBLIN, "mastery:sap")), listOf(18, 16))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 16, 20, PLAYER, 19, A_HIT, setAside = 18), ended(GOBLIN, "mastery:sap")), listOf(18, 16))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 18, 16)
@@ -64,7 +64,7 @@ class NextAttackTest {
         // Given
         val goblin = aGoblin(effects = listOf(aDeafness(), sappedBy(PLAYER), aDeafness(ActorId("another-deafener"))))
         val fight = anArena(goblin to Square(5, 4), theFighter() to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS), ended(GOBLIN, "mastery:sap")), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS, setAside = 18), ended(GOBLIN, "mastery:sap")), listOf(18, 3))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 18, 3)
@@ -76,7 +76,7 @@ class NextAttackTest {
     @Test
     fun `a fighter attacks the goblin it vexed with advantage, which ends the vex`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 3), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
 
         // When
         val actual = swinging(theFighter(), aGoblin(effects = listOf(vexing(PLAYER))), 3, 15)
@@ -88,7 +88,7 @@ class NextAttackTest {
     @Test
     fun `a goblin vexed after another effect still gives the fighter advantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 3), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 15))
 
         // When
         val actual = swinging(theFighter(), aGoblin(effects = listOf(aDeafness(), vexing(PLAYER))), 3, 15)
@@ -100,7 +100,7 @@ class NextAttackTest {
     @Test
     fun `a fighter that misses the goblin it vexed spends the vex too`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 2), ended(GOBLIN, "mastery:vex", PLAYER)), listOf(3, 2))
 
         // When
         val actual = swinging(theFighter(), aGoblin(effects = listOf(vexing(PLAYER))), 3, 2)
@@ -115,7 +115,7 @@ class NextAttackTest {
         val fight = anArena(
             theFighter(heroicInspiration = true) to Square(5, 5), aGoblin(effects = listOf(vexing(PLAYER))) to Square(5, 4),
         )
-        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
+        val expected = listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 2)) to "dnd5.5e:inspiration:player"
 
         // When
         val result = TACTIC_RULES.runFrame(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN), fight, ScriptedDice(listOf(3, 2)))
@@ -147,7 +147,7 @@ class NextAttackTest {
     fun `a fighter at a goblin it vexed and then was helped against spends the vex, then the help`() {
         // Given
         val expected = Attacked(
-            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT), ended(GOBLIN, "mastery:vex", PLAYER), ended(GOBLIN, "tactic:help", ALLY)),
+            listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 3), ended(GOBLIN, "mastery:vex", PLAYER), ended(GOBLIN, "tactic:help", ALLY)),
             listOf(3, 15),
         )
 
@@ -166,7 +166,7 @@ class NextAttackTest {
         val expected = Attacked(
             listOf(
                 Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction)),
-                reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT),
+                reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 3),
                 ended(GOBLIN, "mastery:vex", PLAYER),
             ),
             listOf(3, 15),
@@ -190,7 +190,7 @@ class NextAttackTest {
             aGoblin(effects = listOf(vexing(PLAYER)), hp = 0) to Square(5, 4),
             aGoblin(GOBLIN_2, effects = listOf(openedBy(ALLY))) to Square(6, 4),
         )
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN_2, 15, A_HIT), ended(GOBLIN_2, "tactic:help", ALLY)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN_2, 15, A_HIT, setAside = 3), ended(GOBLIN_2, "tactic:help", ALLY)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 3, 15)

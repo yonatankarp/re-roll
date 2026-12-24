@@ -55,8 +55,8 @@ internal fun Actor.rollSave(
     val resisted = againstSpell && resistsMagic(rulebook)
     val edge = Edge.of(advantage = savesWithAdvantage(ability, rulebook) || advantage || resisted, disadvantage = disadvantage)
     val covered = if (dexterity) cover.acBonus else 0
-    val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
-    val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
+    val made = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
+    val rolled = DndEvent.RollReported(id, made.natural, made.total, DndEvent.RollReported.Against.Save(ability, dc), made.setAside)
     return if (rolled.success) SavingThrow(saved = true, rolled) else failed(rolled, stakes, rulebook)
 }
 

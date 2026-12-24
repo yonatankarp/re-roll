@@ -25,7 +25,7 @@ class DodgingTest {
     @Test
     fun `a goblin slashing at the dodging fighter rolls with disadvantage`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS)), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS, setAside = 18)), listOf(18, 3))
 
         // When
         val actual = aGoblinSlashingAt(theFighterDodging())
@@ -49,7 +49,7 @@ class DodgingTest {
     @Test
     fun `a restrained fighter is not dodging, and is open to attack`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT)), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT, setAside = 3)), listOf(18, 3))
 
         // When
         val actual = aGoblinSlashingAt(theFighterDodging(given(Condition.Restrained, by = GOBLIN)))
@@ -61,7 +61,7 @@ class DodgingTest {
     @Test
     fun `a stunned fighter is not dodging, and is open to attack`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT)), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT, setAside = 3)), listOf(18, 3))
 
         // When
         val actual = aGoblinSlashingAt(theFighterDodging(given(Condition.Stunned, by = GOBLIN)))
@@ -111,7 +111,7 @@ class DodgingTest {
     fun `a dodge marked on the fighter by another creature counts as its own`() {
         // Given
         val dodging = thePlayer(SRD_FIGHTER, effects = listOf(tookThe(Tactic.Dodge, by = GOBLIN)))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS)), listOf(18, 3))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 3, 7, PLAYER, 19, A_MISS, setAside = 18)), listOf(18, 3))
 
         // When
         val actual = aGoblinSlashingAt(dodging)
@@ -138,7 +138,7 @@ class DodgingTest {
         // Given
         val dodging = aGoblin(effects = listOf(tookThe(Tactic.Dodge, by = GOBLIN)))
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), dodging to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(18, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 18)), listOf(18, 3))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 18, 3)

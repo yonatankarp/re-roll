@@ -70,11 +70,13 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
     val aim = aimAt(attacking, known, thing) ?: return emptyList()
     val attack = known.attack
     val edge = edgeAt(attacking, known, aim, rulebook)
-    val (natural, total) = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice)
+    val made = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice)
+    val (natural, total) = made
     val armorClass = thing.of.ac + aim.cover.acBonus
     val critical = attack.canCrit && natural >= attacking.criticalFrom
     val outcome = if (critical || (natural != D20Face.ONE && total >= armorClass)) AttackOutcome.Hit(critical) else AttackOutcome.Miss
-    val rolled = DndEvent.RollReported(attacker, natural, total, DndEvent.RollReported.Against.Object(thing.of.id, armorClass, outcome, choice.action))
+    val against = DndEvent.RollReported.Against.Object(thing.of.id, armorClass, outcome, choice.action)
+    val rolled = DndEvent.RollReported(attacker, natural, total, against, made.setAside)
     val spent = attacking.nextAttackSpent() + attacking.givenAway()
     val struck = when (outcome) {
         AttackOutcome.Miss -> emptyList()
