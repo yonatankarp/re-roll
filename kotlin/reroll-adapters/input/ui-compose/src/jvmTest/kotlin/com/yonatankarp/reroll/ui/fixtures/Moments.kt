@@ -128,3 +128,21 @@ val THE_PLAYER_LEVELLED = Card.of(
 
 /** A walk standing at the camp as recorded, with [moment] above its choices. */
 fun aWalkAtTheCampAfter(moment: Card): Walk = aWalkAtTheCamp().copy(card = moment)
+
+/**
+ * The party gone up to level 2 while the player, Corin Vale, makes their level's [nth] pick, choosing [what]: the
+ * companions done. Only the first pick is a fanfare, the one that comes with the level.
+ */
+fun theLevelBeingPicked(what: String = "a skill", nth: Int = 0): Card = Card.of(
+    "Level up!", null, null,
+    listOf(
+        Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing),
+        Card.Member("Tobin", "Tobin reaches level 2", null, null, "Paladin · 20 Hit Points · Fighting Style, Paladin\u2019s Smite, Defense, Detect Magic", Icon.Helm, Card.Member.Step.Done),
+        Card.Member("Bram", "Bram reaches level 2", null, null, "Cleric · 17 Hit Points · Channel Divinity, Detect Magic, 3 level 1 spell slots", Icon.Sun, Card.Member.Step.Done),
+        Card.Member("Oren", "Oren reaches level 2", null, null, "Ranger · 20 Hit Points · Deft Explorer, Fighting Style, Archery, Goodberry", Icon.Bow, Card.Member.Step.Done),
+    ),
+    fanfare = nth == 0,
+)
+
+/** A walk at the level's recorded pick, as [recorded], with [card] beside it. */
+fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String = "level-up-skill"): Walk = aWalkAtTheLevel(recorded).copy(card = card)

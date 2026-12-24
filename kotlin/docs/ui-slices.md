@@ -4155,17 +4155,44 @@ is the built `MomentCard`, above the choices, until the next answer.
   where the short mock says only "Second Wind back".
 - **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
   jingle at first; it now plays its own, `level-up.ogg`, cut from Kenney's Music Jingles (jingles_PIZZI02, CC0) with
-  the owner's yes and credited in `credits.json`. The level-up pick mock
-  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
-  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
-  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
-  heard once.
+  the owner's yes and credited in `credits.json`. The level-up pick mock is built: see "Level up! during the
+  player's pick" below.
 - **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
 - **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
   and its party.
+
+### Level up! during the player's pick (#284)
+
+The "Level up!" card while the player picks what their level gives (mocks `u-levelup-pick`, `u-levelup-pick-phone`;
+owner's A2a, A3a, and L2 A, "Yes, add the Done/Choosing step", 2026-12-24).
+
+- **Seam, additive**: `Card.Member.step: Card.Member.Step?`, defaulting to none, with `Step { Done, Choosing }`: where a
+  member stands in a moment still under way. No other port type changes.
+- **D&D** (`dnd-view` `card/Moments.kt`, through `SystemView.card`, which wins over `moment`): while a `LevelChoice`
+  is pending, a row for each companion already a level above the player, worded as their `CharacterAdvanced` row is
+  (from their build without its last level), done, and the player's, choosing: "Corin Vale reaches level 2" over
+  "Wizard · choosing a spell", the pick's kind from the choice asked, with the class's mark. The player's row is first.
+  After the last pick no `LevelChoice` waits, so the card is the built `moment` one, `level-up-party`'s shape, with no
+  step.
+- **Sting**: the card is a fanfare on the level's first pick alone (nothing answered yet), the one that comes with the
+  answer awarding the level, so `Sting.LevelUp` is heard once across it, the picks after it and the level taken
+  (`LevelPickCardTest`, and `LevelUpPickOnDndTest` over the live u8a run). A level with no pick is celebrated by its
+  `moment` card as before.
+- **UI** (`MomentCard`, `Play`): a done row has a check in the colour of success in place of the class mark; the
+  choosing row stands on the band, its note in the accent, with a quill before the class mark; each row is read out
+  with "done" or "choosing" last, so neither rests on colour. On a desktop the card takes the party row's place under
+  the painting while a level's pick is shown on the right page; on a phone and a tablet it stays above the picks, as
+  the phone mock has it. The card comes in, and is read out, only when what it says changes, not when its fanfare look
+  goes on the next pick. The tiles keep their number keys and focus order.
+- **Differences from the mock**: the fanfare look (the broad rule, the title centred) is on the first pick only; the
+  next picks draw the card plainly. The choosing row has a quill before its class mark, where the mock has the class
+  mark alone, so the row is not marked by its band's colour only. A card whose pick changes kind ("choosing a skill",
+  then "choosing a spell") comes in and is read out again with the new words. The mock's chooser is a companion; here
+  only the player is ever asked (companions pick by policy, A3a).
+- **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 

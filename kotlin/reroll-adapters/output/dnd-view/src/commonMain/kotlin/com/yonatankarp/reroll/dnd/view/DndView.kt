@@ -72,7 +72,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
 
     override fun playerDied(state: DndState): Boolean = state.actors[ActorId.PLAYER]?.isDead == true
 
-    override fun card(pending: Pending<DndFrame, DndResume>, state: DndState): Card? = cards.of(pending, state)
+    override fun card(pending: Pending<DndFrame, DndResume>, state: DndState): Card? = cards.of(pending, state) ?: moments.of(pending, state)
 
     override fun moment(said: List<Telling.Said<DndState, DndEvent>>, state: DndState): Card? = moments.of(said)
 

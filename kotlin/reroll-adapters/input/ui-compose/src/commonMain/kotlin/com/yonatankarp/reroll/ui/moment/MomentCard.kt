@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,8 +55,10 @@ import com.yonatankarp.reroll.ui.sheet.glyph
 fun MomentCard(card: Card, modifier: Modifier = Modifier) {
     val whole = arrivalOf(card)
     val still = LocalStill.current
-    val clock = remember(card) { Animatable(if (still) whole.toFloat() else 0f) }
-    LaunchedEffect(card) { clock.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing)) }
+    // What it says, its look aside: a level's card that is a fanfare on the first pick alone does not come in again on the next.
+    val says = listOf(card.title, card.icon, card.aside, card.lines, card.members, card.footer)
+    val clock = remember(says) { Animatable(if (still) whole.toFloat() else 0f) }
+    LaunchedEffect(says) { clock.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing)) }
     val shape = MaterialTheme.shapes.medium
     val glow = Palette.glow
     val rise = with(LocalDensity.current) { Sizes.rise.toPx() }
@@ -135,14 +138,20 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
 /**
  * One of the party as a card tells of them: their medallion, their heading with their figure beside it and its gain
  * in the colour of success after it (under it on a phone, so nothing collides), the note under them, and their mark
- * at the end; read out as one.
+ * at the end; read out as one. In a moment still under way, one done has a check in the colour of success in place of
+ * their mark, and the one choosing stands on a band, their note in the accent, with a quill before their mark; each
+ * mark is read out by its word, so neither rests on colour.
  */
 @Composable
 private fun MemberRow(member: Card.Member, modifier: Modifier) {
     val gain = member.gain?.let { "+$it" }
-    val said = listOfNotNull(member.heading, member.figure, gain, member.note).joinToString(", ")
+    val step = member.step?.let(::wordOf)
+    val said = listOfNotNull(member.heading, member.figure, gain, member.note, step).joinToString(", ")
+    val choosing = member.step == Card.Member.Step.Choosing
     Row(
-        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
+        modifier.fillMaxWidth()
+            .then(if (choosing) Modifier.background(Palette.band, MaterialTheme.shapes.small).padding(Sizes.near) else Modifier)
+            .clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -166,11 +175,25 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
                     figure()
                 }
             }
-            member.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+            member.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (choosing) Palette.accent else Palette.muted) }
         }
-        member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+        when (member.step) {
+            Card.Member.Step.Done -> Icon(Glyph.Check.vector, step, Modifier.size(Sizes.icon), tint = Palette.success)
+            Card.Member.Step.Choosing -> {
+                Icon(Glyph.Quill.vector, step, Modifier.size(Sizes.icon), tint = Palette.accent)
+                member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+            }
+            null -> member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+        }
     }
 }
+
+/** The word a member's [step] is read out by and its mark is labelled with. */
+internal fun wordOf(step: Card.Member.Step): String = when (step) {
+    Card.Member.Step.Done -> "done"
+    Card.Member.Step.Choosing -> "choosing"
+}
+
 
 /** A part of the card's coming in: it starts [delay] milliseconds after the card does and takes [length]. */
 private data class Arrival(val delay: Int, val length: Int) {

@@ -29,11 +29,13 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevelPicked
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
@@ -121,6 +123,14 @@ class MomentPicturesTest {
 
     @Test
     fun `the party gone up a level on a phone`() = onAPhone { pictured("level-up-party-phone", aWalkAtTheCampAfter(THE_PARTY_LEVELLED)) }
+
+    @Test
+    fun `a level's spell picked with the party gone up on a desktop`() =
+        inADesktopWindow { pictured("level-up-pick-desktop", aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")) }
+
+    @Test
+    fun `a level's spell picked with the party gone up on a phone`() =
+        onAPhone { pictured("level-up-pick-phone", aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")) }
 
     @Test
     fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp()) }
