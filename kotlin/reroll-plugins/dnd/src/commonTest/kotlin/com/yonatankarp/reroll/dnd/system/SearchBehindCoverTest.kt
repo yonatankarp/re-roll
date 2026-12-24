@@ -180,6 +180,20 @@ class SearchBehindCoverTest {
     }
 
     @Test
+    fun `a companion's search finds no goblin warrior hidden behind a wall and is told it saw nothing`() {
+        // Given
+        val fight = aFight(
+            Between.Wall, aCompanion() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, theFighterWho() to Square(20, 20),
+        )
+
+        // When
+        val actual = fight.searchedBy(ALLY, 20, 20)
+
+        // Then
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(ALLY))), actual)
+    }
+
+    @Test
     fun `the helped rogue's search for a goblin warrior behind a wall finds nothing and uses up the help`() {
         // Given
         val fight = aFight(

@@ -25,6 +25,19 @@ class SearchedBlindSavedTest {
     }
 
     @Test
+    fun `a companion's blind search reads back as its own`() {
+        // Given
+        val save = aSaveHolding(events = listOf(DndEvent.SearchedBlind(ActorId("ally"))))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = storedAndRead(save)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a blind search naming no searcher is malformed at it`() {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.searcher"))
