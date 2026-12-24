@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * A moment of a fight the board plays out as it happened, in the order it happened: a roll, a blow landing, a condition
- * gained, a fighter healed or down, the fight's start and end, a spell cast, the turn passing, a step, a legendary
- * creature's or its lair's doings, a save resisted. It changes nothing of the run; it is only how what happened is shown.
+ * gained, a fighter healed, down or risen again, an attack lost, the fight's start and end, a spell cast, the turn
+ * passing, a step, a legendary creature's or its lair's doings, a save resisted. It changes nothing of the run; it is only how what happened is shown.
  * A moment that changes how a fighter stands carries how it stands after it, where the system shows it, so the board
  * can change each token as its moment plays.
  */
@@ -63,6 +63,19 @@ sealed interface Cue {
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
         }
     }
+
+    /**
+     * The [fighter] rose again from none of its hit points, brought back, in the system's words ([said]), leaving it with
+     * the share of its hit points [health], none where the system shows none.
+     */
+    data class Rose(val fighter: ActorId, val said: String, val health: Float? = null) : Cue {
+        init {
+            require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
+        }
+    }
+
+    /** The [fighter]'s attack was lost before it was made, as when its target fell first, in the system's words ([said]). */
+    data class Lost(val fighter: ActorId, val said: String) : Cue
 
     /** The [fighter] went down, out of the fight, in the system's words ([said]). */
     data class Down(val fighter: ActorId, val said: String) : Cue

@@ -59,15 +59,19 @@ internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
 }
 
 /**
- * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then what the
- * effects on it deal it, one source at a time with a look at the fight after each, then the rest of the turn's end.
+ * The turn of whoever's turn it is ends: the monsters that give up go first ([givingUpAsTheTurnEnds]), then, underwater,
+ * its suffocating once it is out of breath, with a look at the fight after it, then what the effects on it deal it,
+ * one source at a time with a look at the fight after each, then the rest of the turn's end.
  */
 internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     state.givingUpAsTheTurnEnds(combat, rulebook)?.let { return it }
-    val ticks = state.actors.getValue(combat.current).turnEndDamage()
-    if (ticks.isEmpty()) return finishTurn(state, rulebook, dice)
-    return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
+    val ending = state.actors.getValue(combat.current)
+    val suffocated = state.suffocating(ending, rulebook)
+    val looked = if (suffocated.isEmpty()) emptyList() else listOf(Next.Run(DndFrame.CheckCombatEnd))
+    val ticks = ending.turnEndDamage()
+    if (suffocated.isEmpty() && ticks.isEmpty()) return finishTurn(state, rulebook, dice)
+    return SystemResult(suffocated, looked + ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
 }
 
 /** What one source of [frame]'s damage deals as the turn ends, then a look at the fight when it dealt any. */
@@ -90,9 +94,13 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
         .map { Occurrence.Own(it) }
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
-    val turned = before.apply(passed.event)
-    // A fight with monsters still to arrive in a round goes on, however calm, until they do.
-    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !it.plan.roundArrivals } ?: false
+    // Those kept for an Initiative count come in as the turn passes over it, so theirs is the turn it passes to.
+    val counted = before.arrivingAtTheCount(rulebook).map { Occurrence.Own(it) }
+    val early = counted.fold(before) { folded, it -> folded.apply(it.event) }
+    val turned = early.apply(passed.event)
+    // A fight with monsters still to arrive in a round, those coming in as this turn passes among them, goes on
+    // however calm.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !combat.plan.roundArrivals } ?: false
     if (calm) {
         return SystemResult(saved + passed + standOff(turned, rulebook))
     }
@@ -102,5 +110,5 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     val after = ranOut.fold(joined) { folded, it -> folded.apply(it.event) }
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
     val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice)).map { Occurrence.Own(it) }
-    return SystemResult(saved + passed + arrived + ranOut + started)
+    return SystemResult(saved + counted + passed + arrived + ranOut + started)
 }

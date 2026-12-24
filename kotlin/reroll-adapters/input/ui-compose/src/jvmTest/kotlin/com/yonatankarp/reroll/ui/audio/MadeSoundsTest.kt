@@ -43,19 +43,21 @@ class MadeSoundsTest {
     }
 
     @Test
-    fun `a heal, a spell cast and another's attack missing each make their sound, and nothing else does`() {
+    fun `a heal, a rising, a spell cast and another's attack missing each make their sound, and nothing else does`() {
         // Given
-        val expected = listOf(Made.Heal, Made.Cast, Made.Miss, null, null, null, null)
+        val expected = listOf(Made.Heal, Made.Heal, Made.Cast, Made.Miss, null, null, null, null, null)
 
         // When
         val actual = listOf(
             Cue.Healed(TOBIN, 5, "Tobin regains 5 hit points."),
+            Cue.Rose(TOBIN, "Tobin is revived."),
             Cue.Cast(BRAM),
             Cue.Rolled(THE_CHIEF, TOBIN, THE_CHIEFS_SWING, SCIMITAR),
             Cue.Rolled(ActorId.PLAYER, THE_CHIEF, THE_DAGGER_THROWN.copy(outcome = Roll.Outcome.Miss), DAGGER),
             Cue.Rolled(THE_CHIEF, TOBIN, THE_CHIEFS_SWING.copy(outcome = Roll.Outcome.Hit), SCIMITAR),
             Cue.Rolled(THE_CHIEF, null, THE_CHIEFS_SWING.copy(outcome = Roll.Outcome.Failure)),
             Cue.Hurt(THE_CHIEF, 9, "Goblin Chief takes 9 slashing damage."),
+            Cue.Lost(THE_CHIEF, "Goblin Chief's attack with Scimitar is lost: Tobin is down."),
         ).map(Made::of)
 
         // Then

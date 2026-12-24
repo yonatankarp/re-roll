@@ -161,11 +161,11 @@ class CuesTest {
     }
 
     @Test
-    fun `hollis revived plays as a heal to the one hit point`() {
+    fun `hollis revived rises to the one hit point, not as a heal`() {
         // Given
         val maxHp = THE_ROADSIDE.actors.getValue(ActorId.PLAYER).hp
         val down = THE_ROADSIDE.apply(DndEvent.Damaged(ActorId.PLAYER, maxHp, critical = false, massive = false))
-        val expected = Cue.Healed(ActorId.PLAYER, 1, "Hollis Brand is revived.", 1f / maxHp)
+        val expected = Cue.Rose(ActorId.PLAYER, "Hollis Brand is revived.", 1f / maxHp)
 
         // When
         val actual = cued(DndEvent.Revived(ActorId.PLAYER, 1), down)
@@ -175,15 +175,28 @@ class CuesTest {
     }
 
     @Test
-    fun `hollis revived from the dead is healed to a share of hit points above none`() {
+    fun `hollis revived from the dead rises to a share of hit points above none`() {
         // Given
         val maxHp = THE_ROADSIDE.actors.getValue(ActorId.PLAYER).hp
         val dead = THE_ROADSIDE.apply(DndEvent.ExhaustedToDeath(ActorId.PLAYER))
-        val expected = true to Cue.Healed(ActorId.PLAYER, 1, "Hollis Brand is revived.", 1f / maxHp)
+        val expected = true to Cue.Rose(ActorId.PLAYER, "Hollis Brand is revived.", 1f / maxHp)
 
         // When
-        val healed = cued(DndEvent.Revived(ActorId.PLAYER, 1), dead) as Cue.Healed
-        val actual = (dead.actors.getValue(ActorId.PLAYER).isDead && checkNotNull(healed.health) > 0f) to healed
+        val rose = cued(DndEvent.Revived(ActorId.PLAYER, 1), dead) as Cue.Rose
+        val actual = (dead.actors.getValue(ActorId.PLAYER).isDead && checkNotNull(rose.health) > 0f) to rose
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's attack lost is cued on the goblin in the system's words`() {
+        // Given
+        val event = DndEvent.AttackLost(ROADSIDE_GOBLIN_1, KnownAction.Id.Printed(0), ActorId.PLAYER, DndEvent.AttackLost.Why.Moved)
+        val expected = Cue.Lost(ROADSIDE_GOBLIN_1, "Goblin Warrior 1's attack with Scimitar is lost: Hollis Brand was moved out of reach.")
+
+        // When
+        val actual = cued(event)
 
         // Then
         assertEquals(expected, actual)

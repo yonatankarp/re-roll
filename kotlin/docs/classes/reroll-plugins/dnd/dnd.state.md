@@ -92,6 +92,12 @@ classDiagram
         <<data>>
         +stealth: Dc
     }
+    class `ActiveEffect.What.HoldingBreath` {
+        <<data object>>
+    }
+    class `ActiveEffect.What.Suffocated` {
+        <<data object>>
+    }
     class `ActiveEffect.What.Took` {
         <<data>>
         +tactic: Tactic
@@ -228,7 +234,7 @@ classDiagram
         +encounter: Encounter.Id
         ~hurt() Combat
         +index: Int
-        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;) Combat
+        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;, aheadOf: ActorId?) Combat
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
@@ -247,6 +253,7 @@ classDiagram
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
         +thing(id: MapObject.Id) Combat.Thing?
+        +underwater: Boolean
         ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
@@ -316,6 +323,7 @@ classDiagram
         +placement: Placement
         +plan: FightPlan
         +terrain: Terrain
+        +underwater: Boolean
     }
     class `DndEvent.ConcentrationEnded` {
         <<data>>
@@ -468,6 +476,7 @@ classDiagram
     }
     class `DndEvent.MonstersArrived` {
         <<data>>
+        +aheadOf: ActorId?
         +at: Map#lt;ActorId, Square#gt;
         +monsters: List#lt;Actor#gt;
     }
@@ -710,11 +719,12 @@ classDiagram
         +isEmpty: Boolean
     }
     class `FightPlan.Arrival` {
-        <<data>>
         +actor: ActorId
         +arrives: Arrives
         +at: Square?
+        +behind: Set#lt;ActorId#gt;
         +monster: Monster.Id
+        ~swapped(one: ActorId, other: ActorId) FightPlan.Arrival
     }
     class `FightPlan.Breaks` {
         <<data>>
@@ -800,6 +810,13 @@ classDiagram
     }
     class `Modifier.Halted` {
         <<data object>>
+        +summary: ModifierSummary
+    }
+    class `Modifier.Lit` {
+        <<data>>
+        +at: Square?
+        +glow: Glow
+        +level: Spell.Level?
         +summary: ModifierSummary
     }
     class `Modifier.Marked` {
@@ -893,6 +910,8 @@ classDiagram
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.HoldingBreath`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Suffocated`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`
@@ -991,6 +1010,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
+    `Modifier` <|.. `Modifier.Lit`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
@@ -1075,6 +1095,7 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Lit` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
     `Modifier.NoHealing` --> `ModifierSummary` : summary

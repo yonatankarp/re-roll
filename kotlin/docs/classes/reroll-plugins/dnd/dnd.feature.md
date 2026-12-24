@@ -322,6 +322,10 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.SwimSpeed` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.ToolProficiency` {
         +summary: PassiveSummary
         +tools: Set#lt;ContentId#gt;
@@ -336,6 +340,10 @@ classDiagram
         +base: Int
         +summary: PassiveSummary
         +withShield: Boolean
+    }
+    class `Passive.WaterBreathing` {
+        <<data object>>
+        +summary: PassiveSummary
     }
     class `PassiveSummary` {
         <<data>>
@@ -409,9 +417,11 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
+    `Passive` <|.. `Passive.WaterBreathing`
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes
@@ -467,8 +477,10 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
+    `Passive.WaterBreathing` --> `PassiveSummary` : summary
     `Passive` --> `PassiveSummary` : summary
 ```
