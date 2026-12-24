@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.MartialArtsBar
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.D20Face
@@ -46,6 +47,9 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
  * Arts' strikes need; never a monster.
  */
 internal fun Actor.unarmoredWithMonkWeapons(rulebook: Rulebook): Boolean = character(rulebook)?.unarmoredWithMonkWeapons == true
+
+/** What keeps [this] character from Martial Arts' benefits now ([Character.martialArtsBar]); null when nothing does or for a monster. */
+fun Actor.martialArtsBar(rulebook: Rulebook): MartialArtsBar? = character(rulebook)?.martialArtsBar
 
 /** The ability [this] character makes its attack with [action] with ([Character.attackAbility]); null for a monster. */
 internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? = character(rulebook)?.attackAbility(action)

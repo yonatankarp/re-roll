@@ -101,6 +101,19 @@ class CharacterMartialArtsTest {
     }
 
     @Test
+    fun `a bow or a crossbow in hand fires ammunition and bars martial arts`() {
+        // Given
+        val expected = listOf(PLAIN_STRIKE, PLAIN_STRIKE)
+
+        // When
+        val actual = listOf(wielded("shortbow", SrdEquipment.shortbow), wielded("light-crossbow", SrdEquipment.lightCrossbow))
+            .map { strikeOf(theMonk(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a simple or a light martial weapon keeps martial arts and swings with it`() {
         // Given: the dagger's d4 and the shortsword's d6 rise to or stay at the d6, the spear in both hands keeps its d8
         val expected = listOf("+5 1d6+3", "+5 1d6+3", "+5 1d8+3", "+5 1d6+3")
@@ -132,6 +145,18 @@ class CharacterMartialArtsTest {
 
         // When
         val actual = strikeOf(theMonk(characterClass = characterClass("srd52:class/monk")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk's handaxe, no finesse weapon, counts as swung with dexterity`() {
+        // Given: so Rage's damage, which wants Strength, does not add to it
+        val expected = Dexterity
+
+        // When
+        val actual = theMonk(wielded("handaxe", SrdEquipment.handaxe)).attackAbility(swing("handaxe"))
 
         // Then
         assertEquals(expected, actual)

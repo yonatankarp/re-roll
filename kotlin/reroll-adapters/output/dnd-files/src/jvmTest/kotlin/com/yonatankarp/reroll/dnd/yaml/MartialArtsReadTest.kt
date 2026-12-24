@@ -175,4 +175,46 @@ class MartialArtsReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `martial arts' rider for light armour is told whole`() {
+        // Given
+        val expected = emptyList<Any>() to listOf(NotPlayedYet("passives.0", "weaponRider"))
+
+        // When
+        val read = aFeatureWithPassives("{ kind: weaponRider, with: monkWeapon, ability: dex, dieAtLeast: martialArtsDie, armor: light }")
+        val actual = seen(read).passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a gated strike at an ally is told at its targeting and plays nothing`() {
+        // Given
+        val expected = emptyList<ActivationSeen>() to listOf(NotPlayedYet("activations.0.targeting", "targeting"))
+
+        // When
+        val read = aFeatureWith(
+            "activations: [{ cost: [bonusAction], armor: none, wielding: monkWeapon, " +
+                "targeting: { creatures: 1, range: 5, side: ally }, $STRIKE }]",
+        )
+        val actual = seen(read).activations to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a gated strike with a label is told at its label and plays nothing`() {
+        // Given
+        val expected = emptyList<ActivationSeen>() to listOf(NotPlayedYet("activations.0.label", "label"))
+
+        // When
+        val read = aStrikeWith("bonusAction", "armor: none, wielding: monkWeapon, label: Flurry")
+        val actual = seen(read).activations to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

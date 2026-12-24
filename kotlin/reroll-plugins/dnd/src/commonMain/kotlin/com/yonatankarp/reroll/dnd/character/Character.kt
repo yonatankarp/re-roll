@@ -50,7 +50,15 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) : N
      * Whether Martial Arts' benefits may hold: no armour worn, no Shield held, and every weapon to hand a Monk weapon,
      * or none at all; the weaker reading of "wielding only Monk weapons", since a weapon to hand is one wielded here.
      */
-    val unarmoredWithMonkWeapons: Boolean = armour.isEmpty() && shield == null && wielded.all { it.weapon.isMonkWeapon }
+    val unarmoredWithMonkWeapons: Boolean get() = martialArtsBar == null
+
+    /** What bars Martial Arts' benefits now, the first of armour worn, a Shield held and a weapon to hand that is no Monk weapon; null when nothing does. */
+    val martialArtsBar: MartialArtsBar? = when {
+        armour.isNotEmpty() -> MartialArtsBar.Armour
+        shield != null -> MartialArtsBar.Shield
+        !wielded.all { it.weapon.isMonkWeapon } -> MartialArtsBar.NonMonkWeapon
+        else -> null
+    }
 
     /**
      * The die its Martial Arts rolls while its benefits hold: the sides its scaling number gives, the first feature's

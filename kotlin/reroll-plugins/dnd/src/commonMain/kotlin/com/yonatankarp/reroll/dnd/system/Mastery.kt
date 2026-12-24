@@ -151,7 +151,7 @@ internal fun DndState.masteryMiss(
 internal fun Actor.weaponModifier(action: KnownAction.Id, rulebook: Rulebook): Int {
     val build = build ?: return 0
     val weapon = weaponOf(action)?.let(rulebook::weapon) ?: return 0
-    return build.abilities[weapon.abilityFor(build.abilities)].modifier
+    return build.abilities[attackAbility(action, rulebook) ?: weapon.abilityFor(build.abilities)].modifier
 }
 
 /** [this] character's mastery DC with its weapon for [action]: 8, the ability's modifier and the proficiency bonus. */

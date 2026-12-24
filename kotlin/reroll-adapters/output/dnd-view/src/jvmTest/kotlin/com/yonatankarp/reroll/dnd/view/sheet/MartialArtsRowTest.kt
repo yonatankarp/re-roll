@@ -21,8 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Martial Arts on the sheet and under its option (view change A2): its Bonus Unarmed Strike shows the Unarmed Strike's
-// bonus and damage as Martial Arts makes it, Dexterity's +3 and the d6. A level 1 monk with a
-// dagger, or in leather armour, played as Hollis.
+// bonus and damage as Martial Arts makes it, Dexterity's +3 and the d6; while armour, a Shield or a weapon that is no
+// Monk weapon bars it, the row is greyed with the first reason of those. A level 1 monk played as Hollis.
 
 /** The monk played as Hollis, carrying the SRD items [carrying] and nothing else. */
 private fun theMonkWith(vararg carrying: String): DndState =
@@ -52,6 +52,54 @@ class MartialArtsRowTest {
 
         // When
         val actual = rowOf(theMonkWith("leather-armor"), "Martial Arts").value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk in armour sees the martial arts row greyed, not while wearing armour, before its shield`() {
+        // Given
+        val expected = "Not while wearing armour"
+
+        // When
+        val actual = rowOf(theMonkWith("leather-armor", "shield"), "Martial Arts").barred
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk with a shield sees the martial arts row greyed, not while holding a shield, before its weapon`() {
+        // Given
+        val expected = "Not while holding a Shield"
+
+        // When
+        val actual = rowOf(theMonkWith("shield", "longsword"), "Martial Arts").barred
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk with a longsword sees the martial arts row greyed, not while wielding a non-monk weapon`() {
+        // Given
+        val expected = "Not while wielding a non-Monk weapon"
+
+        // When
+        val actual = rowOf(theMonkWith("longsword"), "Martial Arts").barred
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk with a dagger sees the martial arts row as it is`() {
+        // Given
+        val expected: String? = null
+
+        // When
+        val actual = rowOf(theMonkWith("dagger"), "Martial Arts").barred
 
         // Then
         assertEquals(expected, actual)

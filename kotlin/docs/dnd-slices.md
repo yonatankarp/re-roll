@@ -13832,11 +13832,14 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   weighs it as the Unarmed Strike attack. No frame, record or save change.
 - **View (A2).** `SmallPrint.summary` and `numbers` give the Unarmed Strike's bonus and damage for `UnarmedStrike`; the
   sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
+  While the gate fails the row stays, greyed, with why (owner, #308): "Not while wearing armour", "Not while holding a
+  Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
+  `Sheet.Row.barred`).
 - **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.
 - **Deviations.** `shortcut:` the content has no melee or ranged field, so a Thrown weapon that is neither Light nor
   Versatile counts as ranged and not a Monk weapon: a Dart rightly, a Javelin too (weaker); upgrade when weapons carry
   the field. The Bonus Unarmed Strike only deals damage; its Grapple and Shove options are not offered with it (weaker).
-  Graze's miss damage with a Monk weapon still uses the weapon's own ability (weaker). The action strike is not a second
+  The action strike is not a second
   option beside the Unarmed Strike action.
 - **Owed.** The books' `phb:feature/monk-martial-arts` strike needs both gate keys before it plays (its passive plays
   now); R7c Flurry of Blows and R7d.
@@ -13844,7 +13847,9 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   made, Bonus Action, hidden monk, Grapple DC), `PartyMartialArtsTest` (companions), `MartialArtsReadTest` (reader),
   `MartialArtsRowTest` (sheet row and small print). Mutation: 25 planted defects across the gate, Monk weapons, die,
   ability, offer, use, judge, Grapple DC, reader and view, all killed, with a clean control; the first pass's two
-  survivors brought the hidden-monk fix and the rider read test. SmartPlayParity and the black-box parts moved no seed.
+  survivors brought the hidden-monk fix and the rider read test. Validation found an off-hand Light Monk weapon (Club, Handaxe,
+  Light Hammer, Sickle) dealt Dexterity: the off-hand attack left out Strength while the damage carried Dexterity.
+  `weaponModifier` now uses the attack's own ability, which also moves Graze and the mastery DC onto it. SmartPlayParity and the black-box parts moved no seed.
   checkPack on the books: 4 fewer not played (srd52's two strikes and rider, phb's rider).
 
 ## Tools

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.MARTIAL_ARTS
 import com.yonatankarp.reroll.dnd.health.Wounds
@@ -154,6 +156,21 @@ class MartialArtsStrikeTest {
             DndState(fight.actors.values.map { if (it.id == PLAYER) it.copy(effects = hiding(PLAYER)) else it }, fight.gold, fight.difficulty, fight.combat)
         }
         val actual = hidden.striking().first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monk's off-hand club leaves out its dexterity, the ability it is swung with`() {
+        // Given: Dexterity 16 to Strength 10; the club's d4 rises to the d6, which shows 1 both times
+        // Savage Attacker rolls it, and the off-hand attack adds no modifier
+        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 1, critical = false, massive = false, type = DamageType.Bludgeoning)))
+
+        // When
+        val hit = DndFrame.ApplyHit(PLAYER, swinging("club"), GOBLIN, critical = false, edge = Edge.None, withoutModifier = true)
+        val actual = MASTERY_RULES.runFrame(hit, aMonkCarrying("club", "club"), ScriptedDice(listOf(1, 1))).events
+            .filter { it is Occurrence.Own && it.event is DndEvent.Damaged }
 
         // Then
         assertEquals(expected, actual)

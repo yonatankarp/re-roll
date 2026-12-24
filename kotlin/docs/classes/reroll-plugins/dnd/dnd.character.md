@@ -34,6 +34,7 @@ classDiagram
         +armorClassUnarmored(base: Int) Int?
         +attackAbility(action: KnownAction.Id) Ability?
         +classLevel(characterClass: ContentId) Int
+        +martialArtsBar: MartialArtsBar?
         +proficiency: Int
         +scaling(key: ScalingKey) Int?
         +speed: Int
@@ -296,6 +297,12 @@ classDiagram
         Attack
         +isMetBy(spell: ListedSpell) Boolean
     }
+    class `MartialArtsBar` {
+        <<enum>>
+        Armour
+        Shield
+        NonMonkWeapon
+    }
     class `OriginPick` {
         <<sealed interface>>
         +answer: CharacterBuild.Answer
@@ -466,6 +473,7 @@ classDiagram
     `CharacterClass` --> `Subclass` : subclasses
     `Character` *-- `Character.Equipped.Wielded` : wielded
     `Character` --> `CharacterBuild` : build
+    `Character` --> `MartialArtsBar` : martialArtsBar
     `Invocation.Prerequisite` *-- `Invocation.Prerequisite.Cantrip` : cantrip
     `Invocation` *-- `Invocation.Prerequisite` : prerequisite
     `Invocation` --> `CharacterClass.Choice` : asks
