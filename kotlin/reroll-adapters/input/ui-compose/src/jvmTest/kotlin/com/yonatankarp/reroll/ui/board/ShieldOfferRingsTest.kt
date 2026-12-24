@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -16,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin chief's attack on the road hitting the wizard Corin Vale while the player is asked whether to cast Shield:
-// the wizard's token ringed, on the board and in the turn order, and the chief's, which makes the attack, ringed in
-// neither.
+// the wizard's token ringed, on the board and in the turn order, and the chief's, which makes the attack, and Oren's,
+// who stands by, ringed in neither; once the offer is answered, no token ringed.
 @OptIn(ExperimentalTestApi::class)
 class ShieldOfferRingsTest {
     @Test
@@ -72,6 +73,34 @@ class ShieldOfferRingsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `while shield is asked oren's token on the board is not ringed`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = theChiefsHitOn(ActorId.PLAYER))))) }
+        val expected = false
+
+        // When
+        val actual = ringedOnTheBoard(BYSTANDER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once shield is answered no token is ringed`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = theChiefsHitOn(null))))) }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = onAllNodes(SemanticsMatcher.keyIsDefined(Ringed), useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.config[Ringed] }
+            .map { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** Whether the token on the board of the fighter named [name] is drawn ringed. */
     private fun ComposeUiTest.ringedOnTheBoard(name: String): Boolean =
         // A token on the board, not its place in the turn order, says whether it is picked.
@@ -88,5 +117,6 @@ class ShieldOfferRingsTest {
     private companion object {
         const val WIZARD = "Corin Vale"
         const val CHIEF = "Goblin Chief"
+        const val BYSTANDER = "Oren"
     }
 }
