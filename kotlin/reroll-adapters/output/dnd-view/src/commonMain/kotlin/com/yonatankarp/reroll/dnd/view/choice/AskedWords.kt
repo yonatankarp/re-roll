@@ -22,10 +22,13 @@ import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Reaction
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.name
@@ -139,6 +142,18 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     /** Each creature an orb may leap to, named, with its Hit Points: "Leap to Goblin Warrior 2 (7 HP)". */
     fun of(resume: ChooseLeap): Map<Option.Id, String> = worded(resume.offered) { id ->
         "Leap to ${names.of(id, state)} (${state.actors[id]?.hp ?: 0} HP)"
+    }
+
+    /** Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)"), then letting it pass. */
+    fun of(resume: ReactionOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
+        when (answer) {
+            is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {
+                is Reaction.Cast -> "Cast ${names.nameOf(reaction.spell.content)} (level ${reaction.slot.value} slot)"
+            }
+            ReactionOffer.Answer.Decline -> when (resume.trigger) {
+                is Trigger.Hit -> "Take the hit"
+            }
+        }
     }
 
     /**

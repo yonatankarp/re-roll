@@ -42,17 +42,19 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
 
 /**
  * After a Long Rest, what each disease the member [id] has does, one after another, the member as the rest and the
- * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, and they set in once
- * none is left; one whose symptoms have is fought with its save, a success counted and a failure ending the successes
- * in a row, the save's Exhaustion given or taken, and cured once it has been fought off, the Exhaustion it held until
- * then taken away.
+ * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, as the days pass, and
+ * they set in once none is left; one whose symptoms have is fought with its save, only where the member [rested], a
+ * success counted and a failure ending the successes in a row, the save's Exhaustion given or taken, and cured once it
+ * has been fought off, the Exhaustion it held until then taken away.
  */
-internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+internal fun DndState.diseasesAfterLongRest(id: ActorId, rested: Boolean, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val events = mutableListOf<Occurrence<DndEvent>>()
     actors.getValue(id).diseases.forEach { infection ->
         val state = afterOwn(events)
         val now = state.actors.getValue(id).takeUnless { it.isDead } ?: return events
-        events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), state, rulebook, dice)
+        if (infection.onset > 0 || rested) {
+            events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), state, rulebook, dice)
+        }
     }
     return events
 }
