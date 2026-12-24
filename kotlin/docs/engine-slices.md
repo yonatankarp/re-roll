@@ -12189,6 +12189,16 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   are held to their shapes with the rest. `WorldPlugin`, `NeedsWorld` and `Catalog.withoutWorlds` are gone. On the
   owner's books: 0 issues, every world requirement chosen. Tests: `PluginsCheckTest` (+1, 3 changed),
   `ArtIndexCheckTest` (1 changed), `CheckPackProgramTest` (1 changed).
+- **#281, the old data tests (2026-12-24).** None of the old suite read the books: its books run was the unit suite
+  with the books' folder present, so nothing it checked needs them. Each case of the old srd-originals, srd52 escape
+  DC, coverage, manifest, library, rulings and glossary tests was matched to a Kotlin test; the ones with none and code
+  to hold gained one: `SrdOriginalsTest` (+3: an entry two core books print, in order; a feature named for its class's
+  subclass; no owners, no originals), `MonsterEscapeTextTest` (1: each grapple's printed line gives the escape DC it
+  plays at), `GlossaryTest` in dnd-files (+1: a term for every condition and kind of damage) and in the importer (+1:
+  with no books every term missing), `LibraryRoundTripTest` (3: what a section keeps, art dropped, the headings of a
+  page made again). Left to the slices that port their code (#282): the roll tables, dangers, poisons and budgets
+  (slice 20) and the rulings index and the world draft (slices 8 and 11); a ruling's `about` stays unread with the
+  rulings (#280 W2).
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

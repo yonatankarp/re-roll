@@ -64,4 +64,49 @@ class SrdOriginalsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an entry two core books print has the originals of both in the order they are known`() {
+        // Given
+        val known = listOf("srd52:monster/wolf", "phb:monster/wolf", "monster-manual:monster/wolf", "phb:species/halfling")
+        val expected = listOf(listOf("phb:monster/wolf", "monster-manual:monster/wolf"), listOf("phb:species/halfling"))
+
+        // When
+        val originals = srdOriginals(known, owners)
+        val actual = listOf("srd52:monster/wolf", "srd52:species/halfling").map(originals)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feature named for its class's subclass carries the class's name before its own`() {
+        // Given
+        val withSubclassFeature = srdOwners(
+            classes = listOf(Granting("srd52:class/barbarian", levels = listOf(listOf("srd52:feature/barbarian-subclass")))),
+            subclasses = emptyList(),
+        )
+        val known = listOf("phb:feature/barbarian-barbarian-subclass")
+        val expected = listOf("phb:feature/barbarian-barbarian-subclass")
+
+        // When
+        val actual = srdOriginals(known, withSubclassFeature)("srd52:feature/barbarian-subclass")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class's feature has no originals where no class is known to grant it`() {
+        // Given
+        val known = listOf("phb:feature/barbarian-rage", "xanathars-guide:monster/axe-beak")
+        val expected = listOf(emptyList<String>(), emptyList())
+
+        // When
+        val originals = srdOriginals(known)
+        val actual = listOf("srd52:feature/rage", "xanathars-guide:monster/axe-beak").map(originals)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
