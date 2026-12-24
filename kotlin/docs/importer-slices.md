@@ -1506,23 +1506,30 @@ A book's manifest can require several rules plugins (a book of monsters that cas
 prints, beside the SRD; a book of spells whose classes include one only an add-on book holds). `parse`, `draft` and
 `approve` take `--requires` as a comma-separated list, as `approve`'s `--slugs` is (`--requires srd52,phb`); one id
 alone reads as before. `parse` and `draft` read each plugin named through `RulesRead.of`, with all it requires
-(`RequiredRules`), and rank the ids of them all as D&D ranks plugins (`precedence`: the Player's Handbook, the Monster
+(`RequiredRules`), and first the plugin being imported (`--plugin`), named or not: its own monsters and classes are
+read where `--requires` leaves it out, its ids ranked first, ahead of every plugin named. Named too, it is read once;
+not installed yet, before its first import, it reads nothing and tells nothing. The rest are ranked as D&D ranks plugins (`precedence`: the Player's Handbook, the Monster
 Manual and the Dungeon Master's Guide first, every other book alike, the SRD last), then in the order named, each
 plugin's in its own rank, an id met again left where first met; each entry as written comes from the first plugin read
 that holds it. So `srd52,phb` resolves as the game does: a class, spell or feat looked up among the ids is the
 Player's Handbook's where both hold it, and of two books ranked alike the first named's. A monster's spell is the
 first printing with an activation in that order, or the first where none has one (`RulesSpells`, unchanged), so a
-better-ranked printing without an activation gives way to a lower one with one. What the plugins that cannot be read
+better-ranked printing without an activation gives way to a lower one with one, and a monster that printing names
+(`monster:`, as a creature it raises) is named as the best-ranked monster of that name, the book's own first. What the plugins that cannot be read
 find is told once each, in the order named (a broken requirement two of them share told once), exit 1; an item that
 is no plugin id, or a plugin named twice, prints the usage, exit 2, for `approve` too, which writes each plugin named
 into a manifest it writes, in order. `eval` still takes one plugin, the one its spells encoded by hand are compared
 with.
 
 A deliberate difference: the old importer took one plugin, so a spell or class only another required book holds went
-missing from the drafts. Tests: `ParseCommandTest` (a monster's spells only the second plugin named holds; a spell
+missing from the drafts; and it read the book's own rules only when named, so a monster's raised creature named the
+SRD's monster where the book holds its own, and a spell's class only the book holds was dropped. Tests: `ParseCommandTest` (a monster's spells only the second plugin named holds; a spell
 and a feat the SRD named first and the book named after both hold, the book's; a feat two books ranked alike hold,
 the first named's; plugins not installed told in order; a shared broken requirement told once; an item that is no id
-or a plugin twice), `DraftCommandTest` (a spell's class only the second plugin named holds), `ApproveCommandTest` (the
+or a plugin twice; a creature a monster's spell raises is the book's own monster; the book's own rules named too read
+once to the same drafts, and their broken requirement told once; a book with no rules of its own yet drafted as
+before, telling nothing), `DraftCommandTest` (a spell's class only the second plugin named holds; a spell's class only
+the book's own rules hold, named in `--requires` or not), `ApproveCommandTest` (the
 manifest's requires in order, a bad list refused writing nothing), `ApproveTest` (the manifest's requires in order).
 The single-plugin tests are unchanged.
 

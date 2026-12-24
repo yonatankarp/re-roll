@@ -222,7 +222,7 @@ classDiagram
     }
     class `RequiredRules` {
         <<sealed interface>>
-        +of(reads: List#lt;RulesRead#gt;)$ RequiredRules
+        +of(reads: List#lt;RulesRead#gt;, own: PluginId?)$ RequiredRules
     }
     class `RequiredRules.Read` {
         +ids: List#lt;ContentId#gt;

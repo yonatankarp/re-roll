@@ -315,6 +315,94 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The book's own rules, read first whether or not `--requires` names them: a creature a cast spell raises is the
+    // book's own monster of that name, not the required rules' one.
+    @Test
+    fun `a creature a monster's spell raises is the book's own monster of that name`() {
+        // Given
+        val shelf = raisingShelf()
+        val expected = listOf(true, false)
+
+        // When
+        val drafts = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path).drafts.values
+        val actual = listOf(drafts.any { "monster: ember-bestiary:monster/thrall" in it }, drafts.any { "fixture:monster/thrall" in it })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's own rules named in requires too are read once to the same drafts`() {
+        // Given
+        val input = pages.resolve("ember-bestiary.html").path
+        val unnamed = parse(raisingShelf(), "--plugin", "ember-bestiary", "--kind", "monsters", "--input", input)
+        val expected = listOf(0, unnamed.out, unnamed.err, unnamed.drafts)
+
+        // When
+        val named = parse(raisingShelf(), "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "ember-bestiary,fixture", "--input", input)
+        val actual = listOf(named.code, named.out, named.err, named.drafts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a broken requirement of a book's own rules named in requires too is told once`() {
+        // Given
+        val shelf = aShelf(
+            others = mapOf(
+                "books/rules/ember-origins/plugin.yaml" to "id: ember-origins\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: absent, version: ^1 }\ndistribution: private\n",
+            ),
+        )
+        val expected = listOf(1 to "[ember-origins] missing plugin \"absent\"\n", 1 to "[ember-origins] missing plugin \"absent\"\n")
+
+        // When
+        val actual = listOf("fixture", "fixture,ember-origins").map { requires ->
+            parse(shelf, "--plugin", "ember-origins", "--kind", "feats", "--requires", requires, "--input", pages.resolve("ember-origins.html").path)
+                .let { it.code to it.err }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Before its first import a book has no rules of its own: it is read beside the rules it requires alone.
+    @Test
+    fun `a book with no rules of its own yet is drafted beside the rules it requires telling nothing`() {
+        // Given
+        val shelf = aShelf(extra = mapOf("spells/core.yaml" to Bestiary.spellsFile))
+        val expected = drafted("monsters", Bestiary.expectedSlugs, Bestiary.expectedYaml, Bestiary.expectedNotes) to (0 to "")
+
+        // When
+        val actual = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--input", pages.resolve("ember-bestiary.html").path)
+            .let { (it.drafts to it.out.lines().take(4)) to (it.code to it.err) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The rules `fixture` with the bestiary's spells, its fire bolt raising its thrall, and the book's own rules beside
+    // it holding a thrall of their own.
+    private fun raisingShelf(): File {
+        val raise = """"onHit": [{"kind": "raiseCorpse", "monster": "fixture:monster/thrall", "range": 60, "creatureTypes": ["humanoid"], "all": false, "slain": true}], """
+        val thrall = { plugin: String ->
+            "- { id: $plugin:monster/thrall, name: Thrall, size: medium, creatureType: undead, ac: 8, hp: 15, speed: 20, initiative: -2, " +
+                "abilities: { str: 13, dex: 6, con: 16, int: 3, wis: 6, cha: 5 }, proficiency: 2, text: T }\n"
+        }
+        return aShelf(
+            extra = mapOf(
+                "spells/core.yaml" to Bestiary.spellsFile.replaceFirst("\"resolution\": {", "\"resolution\": {\n  $raise"),
+                "monsters/core.yaml" to thrall("fixture"),
+            ),
+            others = mapOf(
+                "books/rules/ember-bestiary/plugin.yaml" to "id: ember-bestiary\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: fixture, version: ^1 }\ndistribution: private\n",
+                "books/rules/ember-bestiary/monsters/core.yaml" to thrall("ember-bestiary"),
+            ),
+        )
+    }
+
     @Test
     fun `rules a book requires that are not installed are told and exit 1`() {
         // Given

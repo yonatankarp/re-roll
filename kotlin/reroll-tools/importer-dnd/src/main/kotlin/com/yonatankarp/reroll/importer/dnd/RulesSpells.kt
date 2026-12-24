@@ -10,16 +10,35 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * The spells of the rules a book requires and the rules' own answers about them. A spell's name finds every printing
  * among the [ids] whose name is its slug, in their order, each as [written] gives its file's entry and read through
  * the spell schema drafts were first written against, its defaults filled; of those, the first with an activation, or
- * else the first. A printing that schema refuses is kept as its file writes it, since the rules read it.
+ * else the first. A printing that schema refuses is kept as its file writes it, since the rules read it. A monster the
+ * spell names (`monster:`, as a raised corpse) is named as the first of the [ids] of that name, the best-ranked one.
  */
 internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId) -> Yaml.Mapping?) : SpellRules {
     private val printings = ids.filter { it.kind == SPELL }.groupBy { it.name }
+    private val monsters = ids.filter { it.kind == MONSTER }.groupBy { it.name }
 
     override fun spell(name: String): Value.Mapping? {
         val spells = printings[slugOf(name)].orEmpty().mapNotNull { id ->
             written(id)?.let { file -> OldSpellSchema.read(file) ?: valueOf(file) }
         }
-        return spells.firstOrNull { truthy(it["activation"]) } ?: spells.firstOrNull()
+        return (spells.firstOrNull { truthy(it["activation"]) } ?: spells.firstOrNull())?.let(::ranked)
+    }
+
+    // [mapping] with each monster it names as the best-ranked monster of that name; one left alone is the same value.
+    private fun ranked(mapping: Value.Mapping): Value.Mapping {
+        val entries = mapping.entries.map { (key, item) -> key to if (key == MONSTER && item is Value.Text) bestRanked(item) else ranked(item) }
+        return if (entries.indices.all { entries[it].second === mapping.entries[it].second }) mapping else Value.Mapping(entries)
+    }
+
+    private fun ranked(value: Value): Value = when (value) {
+        is Value.Mapping -> ranked(value)
+        is Value.Sequence -> value.items.map(::ranked).let { items -> if (items.indices.all { items[it] === value.items[it] }) value else Value.Sequence(items) }
+        else -> value
+    }
+
+    private fun bestRanked(monster: Value.Text): Value.Text {
+        val id = ContentId.parse(monster.text)?.takeIf { it.kind == MONSTER } ?: return monster
+        return monsters[id.name]?.first()?.takeIf { it != id }?.let { Value.Text("$it") } ?: monster
     }
 
     override fun doesSomething(resolution: Value.Mapping): Boolean = doesSomething(yamlOf(resolution))
@@ -29,3 +48,4 @@ internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId
 }
 
 private const val SPELL = "spell"
+private const val MONSTER = "monster"

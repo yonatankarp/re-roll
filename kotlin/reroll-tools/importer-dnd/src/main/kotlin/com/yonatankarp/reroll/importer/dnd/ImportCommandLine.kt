@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.yaml.check.PackFinding
@@ -81,7 +82,7 @@ class ImportCommandLine(
             err.appendLine("System $DND can't parse \"$folder\" yet")
             return 2
         }
-        val rules = when (val read = readRules(invocation.books, requires)) {
+        val rules = when (val read = readRules(invocation.books, requires, PluginId.parse(plugin))) {
             is RequiredRules.Read -> read
             is RequiredRules.Refused -> return refused(read.issues)
         }
@@ -251,7 +252,7 @@ class ImportCommandLine(
             report.lines.forEach { out.appendLine(it) }
             return if (report.problems == 0) 0 else 1
         }
-        val rules = when (val read = readRules(invocation.books, requires)) {
+        val rules = when (val read = readRules(invocation.books, requires, PluginId.parse(plugin))) {
             is RequiredRules.Read -> read
             is RequiredRules.Refused -> return refused(read.issues)
         }
@@ -445,10 +446,16 @@ private fun dndIssues(books: File): List<String> {
 }
 
 // The rules the [books] folder's book requires, read from the plugins beside it and in it, each of [plugins] with every
-// plugin it requires. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
-private fun readRules(books: File, plugins: List<PluginId>): RequiredRules {
+// plugin it requires, and first the book's [own] plugin, read once if named too, and left out unnamed while it is not
+// installed yet. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
+private fun readRules(books: File, plugins: List<PluginId>, own: PluginId? = null): RequiredRules {
     val folder = books.absoluteFile
-    return RequiredRules.of(plugins.map { RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), it) })
+    val reads = (listOfNotNull(own) + plugins).distinct().map { it to RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), it) }
+    // Before its first import a book's plugin is not installed: then it alone is missing.
+    val notYet = reads.filter { (plugin, read) ->
+        plugin == own && plugin !in plugins && read is RulesRead.Unchosen && read.findings == listOf(Selection.Finding.Missing(plugin, plugin))
+    }
+    return RequiredRules.of((reads - notYet).map { it.second }, own)
 }
 
 // The rules plugins `--requires` names, comma-separated, in their order; null where one is not a plugin id or one is
