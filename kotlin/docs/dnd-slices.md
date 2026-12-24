@@ -13364,14 +13364,15 @@ Rest; never from outside the book.
   The policy (a bot playing the player) prepares the first spell offered, which is the default's, and keeps after a
   Long Rest, so smart runs draw no new dice.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
-  and "Replace <Spell>", and for the replace "Choose a spell to prepare in its place." (the owner's choice: a
-  decision's prompt is shown as the rules write it, and the rules know a spell's id, not its name).
+  and "Replace <Spell>", and for the replace "Prepare in place of <spell>." (the design's words, at the coordinator's
+  approval; a decision's prompt is shown as the rules write it, and the rules know a spell's id, not its name, so the
+  prompt names the id until a view words prompts; the wording is the owner's to settle, A6).
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
   replacing}` (the owner chose the last two: every frame run is logged, so the spell picked needs a record of its own,
   and so does the spell being replaced); resume `prepareChoice {actor, mode: fill|change|replace, replacing?}`. A reason
-  is written by its name, `Levelled` or `LongRest`, as every enum the records hold.
+  is written lower camel, `levelled` or `longRest`, as the design writes it (the coordinator's approval).
 - **View** (dnd-view, additive). The sheet's "Spells" lists the prepared spells, read from the actor's list; a new
   "Spellbook" section after it lists the book's unprepared spells as "<Spell> (<level>)", only for a character whose
   class keeps a book. The spells to prepare are drawn as a level's spell cards under the heading "Spellbook"
@@ -13416,6 +13417,25 @@ Rest; never from outside the book.
     default) after the book's second spell, and the ending counts as recorded.
 - **Seeds:** none moved by W2 (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die. Merged with
   #312 B1/B2, the lists are B1/B2's less the seeds W1 lost there (story 116, normal 114, hard 114), and pass as such.
+- **Validator fixes (2026-12-24).** The validator's verdict was FIX; the coordinator approved the shapes with two
+  changes (the reason's casing and the replace prompt, above).
+  - Nothing prepared past print: `CharacterBuild.prepares` holds a list to spells the books hold, each once, no more
+    than the tables prepare. A saved actor preparing otherwise, or with no character, is malformed where it stands
+    (`ActorRecords`); a `spellsPrepared` event telling it can't be folded, so a save holding it is refused as damaged,
+    as `characterAdvanced` is; a pick that would leave it so prepares nothing, and so does a Long Rest pick replacing
+    nothing, as a Long Rest only swaps. Tests: `DamagedPreparingSaveTest` (3, with the reason's casing),
+    `PreparedAsTheBookAllowsTest` (2 folds), `PreparingDamagedTest` (the picks).
+  - No step throws: the three prepare frames let a creature no longer in the run, one with no character, a spell
+    not prepared or a book with nothing left to prepare pass, asking nothing (`PreparingDamagedTest`, 6).
+  - The class taken: `preparedBeforeLevel` reads the class the level is taken in, so a fighter's first wizard level
+    prepares nothing first and each spell of the new book is asked (2 tests).
+  - Unplayed, each a `shortcut:` in srd52: copying a spell into the book, Memorize Spell, Ritual Adept and Evocation
+    Savant; `features/core.yaml`'s comment that the book was the whole list is replaced.
+  - The loop: only the player is asked, and the rules' tactics and policy keep (`PreparedAsTheBookAllowsTest`: the
+    Long Rest's question ends once kept, after three replaces; the tactics keep). A player may still replace as often
+    as it likes, one swap at a time.
+  - The golden save's prepared spells moved from the dying cleric (no book, now refused) to a wizard of the party
+    added beside it; against main, `every-dnd-kind.json` still only gains lines.
 - **Mutation pass** (a control, then 27 mutants over `Preparing.kt`, `PrepareChoice.kt`, `CharacterBuild`'s
   `unpreparedWith`, `preparedWith` and `preparedCount`, `Levelling.kt`, the fold, `SpellSlotsLeft.kt`, the actor and
   frame records and `Sections.kt`): the control survived and all 27 were killed, one of them ("the policy replaces"

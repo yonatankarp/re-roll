@@ -222,9 +222,12 @@ val THE_DYING_CLERIC = theDyingCleric(
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
 )
 
-/** A wizard in the party, playing [build], the wizard pregen's unless it says otherwise, having chosen to prepare [prepared]. */
+/**
+ * A wizard of the party that died in the fight's first round, out of the Initiative order, playing [build], the wizard
+ * pregen's unless it says otherwise, having chosen to prepare [prepared].
+ */
 fun theWizard(prepared: List<Spell.Id>, build: CharacterBuild? = SRD_WIZARD.build) = Actor(
-    ActorId("wizard"), Actor.Side.Party, 6, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    ActorId("wizard"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
     emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null, prepared = prepared,
 )
 
@@ -329,7 +332,7 @@ private fun aStateOfEveryKind(
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1)),
+    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
 

@@ -969,11 +969,11 @@
                                 {
                                     "id": "wizard",
                                     "side": "Party",
-                                    "hp": 6,
+                                    "hp": 0,
                                     "tempHp": 0,
                                     "deathSaves": {
                                         "successes": 0,
-                                        "failures": 0
+                                        "failures": 3
                                     },
                                     "effects": [],
                                     "exhaustion": 0,
@@ -1256,6 +1256,10 @@
                                 "died": [
                                     {
                                         "actor": "fallen",
+                                        "round": 1
+                                    },
+                                    {
+                                        "actor": "wizard",
                                         "round": 1
                                     }
                                 ]
