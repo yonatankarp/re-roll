@@ -64,6 +64,29 @@ A hex of embers strikes a creature.
 == ember-kennel.html
 
 -- feats
+== ember-litany.html
+Smoke Ward
+Level 4 Abjuration (Cleric)
+Casting Time: Action
+Duration: 1 hour
+A ward of smoke surrounds you. Inside it:
+Fire can't spread.
+Smoke doesn't choke.
+Mending Fire has no effect on the ward.
+Cinder Count
+Level 1 Divination (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+You count the cinders in a hearth.
+One for each hour.
+The count is always right.
+Ash Reading
+Level 2 Divination ()
+Casting Time: 1 action
+Grey Calm
+The ash settles & cools.
+2014 rules.
+-- feats
 == ember-oddities.html
 
 -- feats
@@ -97,6 +120,75 @@ A hex of embers strikes a creature.
 == hollow-menagerie.html
 
 -- feats
+== loom-columns.html
+Reed Knot
+Level 1 Transmutation (Druid)
+Casting Time: Action
+Duration: 1 hour
+A reed ties itself into a knot.
+Spool Step
+Level 2 Transmutation (Wizard)
+Casting Time: Action
+Duration: 1 hour
+You walk along a thread as if it were a bridge.
+The thread holds one creature at a time.
+Bobbin Ward
+Level 1 Abjuration (Wizard)
+Casting Time: Action
+Duration: 1 minute
+A bobbin spins between you and a foe.
+-- feats
 == mirefen-hollow.html
 refused: Not a valid Unicode code point: 0x110000
+-- feats
+== spindle-strays.html
+Needle Rain
+Level 2 Conjuration (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+Needles fall in a 10-foot Cube. Roll for each:
+The needle sticks.
+The needle bends.
+A bent needle can't be used again.
+Thimble Guard
+Level 1 Abjuration (Wizard)
+Casting Time: Reaction
+Duration: 1 round
+A thimble of force covers one finger.
+The thimble fades when you next move.
+-- feats
+== tallow-almanac.html
+Hour Coil
+Level 2 Divination (Wizard)
+Casting Time: Action
+Range: Self
+Components: V
+Duration: Instantaneous
+Roll on the table to learn which hour favours you.
+d4 Hour
+1–2 Dawn. You feel rested.
+3 Dusk
+4
+The coil fades after one reading.
+Wick Chime
+Level 1 Divination ()
+Casting Time: 1 action
+Range: Touch
+Sound Meaning
+Low Safe
+2014 rules.
+-- feats
+== wax-chapters.html
+Pale Thread
+Level 1 Transmutation (Bard)
+Casting Time: Action
+Duration: 1 hour
+A pale thread ties two objects together.
+Moth Lantern
+Level 3 Evocation (Wizard)
+Casting Time: Action
+Duration: 10 minutes
+Moths of light circle you.
+Armor Class 11
+The moths scatter when the spell ends.
 -- feats
