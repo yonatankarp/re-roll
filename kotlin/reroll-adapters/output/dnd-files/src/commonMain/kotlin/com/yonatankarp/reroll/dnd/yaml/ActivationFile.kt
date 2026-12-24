@@ -13,7 +13,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * neither, and a use of a pool; `magic` for an action that is the Magic action), its label, whom it reaches and what it does; or, right after Initiative is rolled at
  * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
- * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
+ * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. An Unarmed
+ * Strike plays only with Martial Arts' gate written ([striking]). Any other
  * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
  * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
  * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
@@ -29,8 +30,12 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val label = optional("label", Values.words)
     val reaches = required("targeting", REACH)
     val resolved = required("resolution", RESOLUTION)
+    val unarmored = optional("armor", Values.oneOf(mapOf("none" to Unit))) != null
+    val monkWeapons = optional("wielding", Values.oneOf(mapOf("monkWeapon" to Unit))) != null
     notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label"))
     if (atInitiative) return@map swapping(cost, reaches, resolved)
+    if (resolved == Resolved.Strike) return@map striking(cost, reaches, unarmored && monkWeapons, unmoved, label)
+    if (has("armor") || has("wielding")) notPlayed("armor", "wielding")
     val turn = cost?.let(::turnCost)
     val pools = cost.orEmpty().mapNotNull { it.pool }
     if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
@@ -59,6 +64,9 @@ internal sealed interface UsedFeature {
     data object SwapsInitiative : UsedFeature
 
     data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+
+    /** The Unarmed Strike any creature makes with its action, as Martial Arts' first strike, which it improves. */
+    data object ActionStrike : UsedFeature
 
     /**
      * Spending a use of [spends] for Advantage before its user rolls one of [tests], or for Disadvantage on a foe's
@@ -164,6 +172,33 @@ private val REACTION_COST: Reads<ReactionCost> = { value, at, found ->
     }
 }
 
+// An Unarmed Strike with Dexterity, played only with the gate Martial Arts prints, no armour or Shield and only Monk
+// weapons (`armor: none`, `wielding: monkWeapon`), so it never plays without it; told by its resolution otherwise. With
+// the Bonus Action alone it is Martial Arts' Bonus Unarmed Strike; with the action alone, the Unarmed Strike any
+// creature makes with it. Any other cost, a label or standing still is told.
+private fun Keys.striking(
+    cost: List<CostPart>?,
+    reaches: Feature.Activation.Reach?,
+    gated: Boolean,
+    unmoved: Boolean,
+    label: String?,
+): UsedFeature? {
+    if (!gated) return tellAt("resolution", "attack")
+    if (unmoved) tellAt("unmoved", "unmoved")
+    if (label != null) tellAt("label", "label")
+    if (reaches != null && reaches !is Feature.Activation.Reach.Foe) notPlayed("targeting")
+    val turn = cost?.singleOrNull()?.takeIf { it.pool == null && !it.magic }?.turn
+    if (cost != null && turn == null) notPlayed("cost")
+    val used = when (turn) {
+        Feature.Activation.Cost.BonusAction -> reaches?.let {
+            UsedFeature.OnTurn(Feature.Activation(turn, null, Feature.Activation.Effect.UnarmedStrike, null, it))
+        }
+        Feature.Activation.Cost.Action -> UsedFeature.ActionStrike
+        Feature.Activation.Cost.Free, null -> null
+    }
+    return used.takeIf { allPlayed }
+}
+
 // Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
 // other activation then is told by its trigger.
 private fun Keys.swapping(cost: List<CostPart>?, reaches: Feature.Activation.Reach?, resolved: Resolved?): UsedFeature? {
@@ -179,7 +214,7 @@ private fun Yaml?.isAtInitiative(): Boolean = when (this) {
 }
 
 // Any value at all, read as written.
-private val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
+internal val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
 
 // One part of what an activation costs: a part of the turn, the Magic action among actions, or a use of a pool.
 internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?, val magic: Boolean = false)
@@ -220,6 +255,8 @@ private fun turnCost(parts: List<CostPart>): Feature.Activation.Cost? {
 // What the resolution's effects make together, if they make one the rules know; what spends a use of [pool].
 private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature.Activation.Effect? = when (resolved) {
     is Resolved.Save -> resolved.effect.takeUnless { unmoved }
+    // An Unarmed Strike is read on its own ([striking]).
+    Resolved.Strike -> null
     is Resolved.Effects -> {
         val leaves = resolved.leaves
         val single = leaves.singleOrNull()

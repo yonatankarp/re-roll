@@ -12,7 +12,7 @@ class UnplayedFoldersTest {
         val expected = setOf("puzzles", "sidekick-classes")
 
         // When
-        val actual = expected.filter { it in UNPLAYED_FOLDERS }.toSet()
+        val actual = expected.filter { it in UNPLAYED_KINDS.keys }.toSet()
 
         // Then
         assertEquals(expected, actual)

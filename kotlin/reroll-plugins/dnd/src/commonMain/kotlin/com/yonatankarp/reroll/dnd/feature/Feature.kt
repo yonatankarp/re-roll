@@ -141,6 +141,12 @@ class Feature(
              */
             class SaveDamage(val ability: Ability, val damage: Damage) : Effect
 
+            /**
+             * The user makes an Unarmed Strike at the foe it reaches, as Martial Arts' Bonus Unarmed Strike, offered and
+             * made only while the user wears no armour, holds no Shield and wields only Monk weapons.
+             */
+            data object UnarmedStrike : Effect
+
             /** It takes one more action this turn, as Action Surge gives, once a turn. */
             data object ExtraAction : Effect
 

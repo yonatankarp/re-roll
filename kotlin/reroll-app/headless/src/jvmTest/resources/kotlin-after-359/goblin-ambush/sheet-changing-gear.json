@@ -1952,7 +1952,7 @@
                         {
                             "label": "Bane (1)",
                             "value": "DC 12 CHA",
-                            "detail": "DC 12 CHA save.\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+                            "detail": "DC 12 CHA save.\n\nEach slot level above 1 adds 1 target.\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
                             "note": null,
                             "marked": false,
                             "answer": null

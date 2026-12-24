@@ -1,7 +1,7 @@
 # The oracle behind the parsers' fixtures
 
 The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../tables/`, `../spells/`, `../glossary/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
+`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../tables/`, `../spells/`, `../glossary/`, `../rulings/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
 the oracle keeps private, or answer at the spells' seam, so they run in a copy of the oracle with `instrument.patch`
 applied. The patch changes no output: it exports the attack reader and the area-trait reader, and records each call the
 monster parser makes into its pieces, the general readers and the spells' rules (`REC`, a JSON-lines file), which only
@@ -43,6 +43,7 @@ rm -rf <scratch>/books && cp -R $F/glossary/before <scratch>/books && mkdir <scr
 node glossary.ts $F/glossary/terms.json <scratch>/books > $F/glossary/summary.txt && cp <scratch>/books/library/glossary.json $F/glossary/
 rm -rf <scratch>/books && cp -R $F/glossary/command/before <scratch>/books && mkdir <scratch>/books/library
 (O=$PWD G=$PWD/$F/glossary/command && cd <scratch> && node $O/app/cli/import.ts glossary > $G/summary.txt && cp books/library/glossary.json $G/)
+node rulings.ts $F/rulings/cases.json $F/rulings/recorded.json
 node eval.ts $PWD $PWD/$F/eval <scratch folder>
 node described.ts $PWD $PWD/$F/model-draft
 R=../re-roll/kotlin/reroll-tools/importer-dnd/src/main/resources/com/yonatankarp/reroll/importer/dnd

@@ -36,7 +36,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val activations = used.mapNotNull {
         when (it) {
             is UsedFeature.OnTurn -> it.activation
-            UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.Lucky -> null
+            UsedFeature.SwapsInitiative, is UsedFeature.RollsAgain, is UsedFeature.Lucky, UsedFeature.ActionStrike -> null
         }
     }
     // Swapping Initiative is something the feature lets its bearer do whenever a fight starts, making a foe roll again
