@@ -4562,13 +4562,20 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 
 ### The narration tool in detail
 
-`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma]"` (`reroll-tools/cli`,
+`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"` (`reroll-tools/cli`,
 package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
 and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
 folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
 `narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
 old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
 the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
+
+- **Where it reads and writes** (#393): Gradle runs the tool in the repository root, so by default it reads that
+  root's adventures and writes into them. `--root=<folder>` reads the adventures under another folder's `plugins/`
+  and `books/`; `--out=<folder>` writes the clips and the index to `<folder>/<adventure>/` instead of the adventure's
+  `narration/`, starting from the index found there, so a parity check or a trial run leaves `plugins/` and `books/`
+  untouched. A relative folder is taken from the repository root. `NarrationTest` holds a run with both to the same
+  texts and index as a run in place, with every file outside the out folder unchanged.
 
 - **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
   `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
@@ -4594,6 +4601,35 @@ letter of what it reads from stdin with no line end ("roses" read as "rose"), wh
 16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
 the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
 run from Python to the Opus round trip's own 0.985.
+
+The clip lengths, measured (#393, 2026-12-24). The shipped goblin ambush in `af_heart`, its six clips made by the
+TypeScript tool's current code (its `.mp3`s, recorded after `read-aloud.ts` last changed, and U5's `.ogg`s of them),
+against the Kotlin tool's run with `--out` into a scratch folder, each decoded by ffmpeg to 24,000 samples a second:
+
+| Clip | TypeScript samples | Kotlin samples | Kotlin minus TypeScript |
+|---|---|---|---|
+| `bbabfafd9dc0d` | 84,486 | 84,418 | −68 (−0.003 s) |
+| `1b43481aedafb7` | 82,991 | 82,383 | −608 (−0.025 s) |
+| `e7d1206a96ff4` | 134,979 | 136,180 | +1,201 (+0.050 s) |
+| `1d1166ccf3d52f` | 75,587 | 75,061 | −526 (−0.022 s) |
+| `c412f108e893e` | 148,299 | 149,529 | +1,230 (+0.051 s) |
+| `1e616eb988b700` | 40,133 | 41,278 | +1,145 (+0.048 s) |
+
+- **Not the codecs.** Each `.mp3` and its `.ogg` decode to the same sample count: ffmpeg drops the MP3's encoder delay
+  (0.046 s, from its LAME header) and padding, and the Opus pre-skip and end trim, so neither container adds length.
+- **Not the pauses or the pieces.** Both cut each clip into the same number of pieces (1 to 3), the quiet between
+  them is the same to a few milliseconds, the leading silence is under 4 ms in both, and the trailing silence is the
+  0.06 s tail (1,440 samples, ±0.008 s) in both.
+- **The synthesis.** What differs is how long the model reads each piece, by whole steps of 600 samples (25 ms, one
+  unit of Kokoro's predicted durations), longer on some pieces and shorter on others. The same model file, voice and
+  token ids, run once under ONNX Runtime 1.21.0 (kokoro-js's, from `node_modules`) and once under 1.32.0 (ours),
+  give seven pieces of 101,400, 99,600, 148,800, 90,600, 103,200, 69,000 and 54,600 samples against 102,000, 99,000,
+  150,000, 91,200, 102,600, 68,400 and 55,200: each a step or two apart, either way. So the gap is the runtime's
+  version, the difference already named below. A clip of more pieces gathers more steps, which is how a book's
+  clips came out up to 0.19 s apart; and the index rounds each length to 0.1 s, which can add 0.1 s to a gap of a
+  few milliseconds (3.43 s and 3.46 s are listed as 3.4 and 3.5).
+- A fresh TypeScript run wasn't made: kokoro-js would fetch `config.json` and `tokenizer_config.json`, which neither
+  model cache holds. The shipped `.mp3`s stand in, made by the same code.
 
 Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
 is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;

@@ -172,4 +172,42 @@ class NarrationTest {
         assertEquals(expectedMp3s, actualMp3s)
         assertFalse(actualKept)
     }
+
+    @Test
+    fun `a run with --root and --out reads the same scenes and writes nothing outside the out folder`() {
+        // Given: the tool runs somewhere else, told where the adventures are and where to write
+        val elsewhere = createTempDirectory("cwd")
+        val scratch = createTempDirectory("out")
+        fun files(at: Path) = at.toFile().walk().filter { it.isFile }.associate { it.path to it.readText() }
+        val before = files(repository) + files(elsewhere)
+        val inPlace = createTempDirectory("plain").also { repository.toFile().copyRecursively(it.toFile()) }
+        runNarrate(listOf("x"), inPlace, { text, voice -> FloatArray(24000).also { read += "$voice: $text" } }, stub, {}, {})
+        val expected = read.toList()
+        val expectedClips = readNarrationIndex(inPlace.resolve("books/adventures/x/narration/index.yaml"))
+        read.clear()
+
+        // When
+        val code = runNarrate(
+            listOf("x", "--root=$repository", "--out=$scratch"),
+            elsewhere,
+            { text, voice -> FloatArray(24000).also { read += "$voice: $text" } },
+            stub,
+            said::add,
+            said::add,
+        )
+
+        // Then
+        assertEquals(0, code, "$said")
+        assertEquals(expected, read.toList())
+        assertEquals(before, files(repository) + files(elsewhere))
+        assertEquals(expectedClips, readNarrationIndex(scratch.resolve("x/index.yaml")))
+        assertTrue(expectedClips.keys.all { scratch.resolve("x/$it").exists() })
+    }
+
+    @Test
+    fun `an unknown flag is refused with the usage`() {
+        assertEquals(1, narrate("x", "--outt=y"))
+        assertTrue(said.last().startsWith("Usage:"), said.last())
+        assertFalse(folder.exists())
+    }
 }
