@@ -86,9 +86,17 @@ internal class SmallPrint(
         is Spell.Resolution.Automatic.Gives -> ""
     }
 
-    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, wounded". */
+    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
     private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
-        "AC ${thing.of.ac}, ${Wounds.of(thing.hp, thing.of.maxHp).name.lowercase()}"
+        "AC ${thing.of.ac}, ${broken(Wounds.of(thing.hp, thing.of.maxHp))}"
+    }
+
+    /** How broken an object looks, in the words a DM gives an object's damage, never a creature's blood. */
+    private fun broken(wounds: Wounds): String = when (wounds) {
+        Wounds.Unhurt -> "unhurt"
+        Wounds.Wounded -> "hurt"
+        Wounds.Bloodied -> "badly hurt"
+        Wounds.Down -> "destroyed"
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
