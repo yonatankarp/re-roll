@@ -13691,6 +13691,26 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
   580 passed, 0 failed. Merged again onto main d0d4e42d (#310 reactions): `check --continue` reran 9088 tests in the
   changed modules, 0 failed; `checkPack` over a `cp -c -R` books copy at ec87e384 0 issues, 19024 not played.
 
+## #387 leftovers: `notDiedOf` on a stat block's or feature's targeting
+
+- **The gap.** A stat block's action (or a feature's activation) aiming at the dead with `notDiedOf` was refused
+  whole: the shared reach reader (`ReachFile.kt` `creatures`) knew no such key. Three book monster drafts held by the
+  books session were refused for it.
+- **As built: told.** The reach reader reads `notDiedOf` with the spell reader's own value check (`NOT_DIED_OF` in
+  `AimFile.kt`, only `oldAge`, at least one), and tells it as `notDiedOf`. A bad cause of death is refused as
+  malformed, as a spell's is. Nothing on the stat block or feature path reaches the dead (`dead` is told by every
+  reach reader), so playing it was not small; a told key keeps the action from playing, never stronger
+  (`shortcut:` in `creatures`: until a stat block or feature reaches the dead). No save, view or content-yaml shape
+  changes.
+- **Tests.** `MonsterNotDiedOfReadTest`: a stat block's raising action reads, with
+  `actions.0.activation.targeting.notDiedOf` told; a stat block's attack with it is told; a cause other than old age
+  is refused naming `oldAge`; a feature's reach with it is told.
+- **Mutation pass** (`MonsterNotDiedOfReadTest`): read but not told (3 fail), the line removed (4), any text accepted
+  (1), told under the wrong piece (3), told only beside `dead` (2); control (clean) 0 failed. All 5 killed.
+- **Seeds.** Reader-only change; no seed moves.
+- **checkPack** over a `cp -c -R` books copy at 2a902182: 0 issues, 19024 not played (main gives the same; no shipped
+  or book plugin carries `notDiedOf` on a reach today, so nothing moves until the three drafts are re-imported).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

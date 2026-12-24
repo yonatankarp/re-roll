@@ -16,6 +16,15 @@ val THE_PARTY_CHANGING_GEAR: List<Sheet> get() = RecordedView.of("sheet-changing
 /** The party at the goblins' camp, as the old game showed it. */
 val THE_PARTY_AT_CAMP: List<Sheet> get() = RecordedView.of("camp").party
 
+/**
+ * The party at the goblins' camp with a fear left by the story for the next fight on Corin and Tobin, and none on Bram
+ * or Oren.
+ */
+val THE_PARTY_AFRAID_AT_CAMP: List<Sheet>
+    get() = THE_PARTY_AT_CAMP.mapIndexed { place, sheet ->
+        Sheet(sheet.actor, sheet.title, sheet.subtitle, sheet.summary, sheet.tags, sheet.sections, if (place < 2) listOf("frightened") else emptyList())
+    }
+
 /** The rolls of the goblin ambush from its start to the merchant, a list for each input. */
 val THE_AMBUSH_ROLLS get() = RecordedView.of("rolls").rolls
 
