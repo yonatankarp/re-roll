@@ -19,6 +19,13 @@ import kotlin.test.assertEquals
 
 private val DARA = TurnChoice.Cast.Aim.At(ActorId.PLAYER, TurnChoice.Use.Looks.HitPoints(10))
 
+/** Bane as a spell of [level] adding [more] targets for each slot level above it, as other save spells print. */
+private fun baneAsIf(level: Int, more: Int): Spell {
+    val save = BANE.resolves as Spell.Resolution.Save
+    val resolves = Spell.Resolution.Save(save.ability, save.onFail, moreTargets = more, targets = save.targets)
+    return Spell(BANE.id, Spell.Level.of(level), BANE.range, resolves, concentration = BANE.concentration, seen = BANE.seen)
+}
+
 private fun castAtTheGoblin(spell: String, slot: Int? = null) =
     TurnChoice.Use(KnownAction.Id.Cast(spellId(spell)), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN, slot?.let(Spell.Level::of))
 
@@ -147,6 +154,34 @@ class SpellSmallPrintTest {
         val choice = TurnChoice.Cast(spellId("aid"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
         val state = daraAtTheRoadside().withBuild(clericPregen(3, domain = LIFE_DOMAIN).built())
         val expected = "No roll needed.\n\n${textOf("srd52:spell/aid")}"
+
+        // When
+        val actual = smallPrintOf(choice, state)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save spell of the second level says each slot above the second adds a target`() {
+        // Given
+        val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
+        val state = daraAtTheRoadside().withBuild(clericPregen(3, levelled = listOf(BLESS, baneAsIf(level = 2, more = 1))).built())
+        val expected = "DC 13 CHA save.\n\nEach slot level above 2 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
+
+        // When
+        val actual = smallPrintOf(choice, state)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save spell adding two targets a slot level says so in the plural`() {
+        // Given
+        val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
+        val state = daraAtTheRoadside().withBuild(clericPregen(1, levelled = listOf(BLESS, baneAsIf(level = 1, more = 2))).built())
+        val expected = "DC 13 CHA save.\n\nEach slot level above 1 adds 2 targets.\n\n${textOf("srd52:spell/bane")}"
 
         // When
         val actual = smallPrintOf(choice, state)

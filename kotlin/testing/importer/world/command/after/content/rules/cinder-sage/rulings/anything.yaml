@@ -1,0 +1,6 @@
+- id: cinder-sage:ruling/anything
+  name: Anything
+  source: Cinder Sage
+  text: Nothing held.
+  library:
+    - cinder-sage/0001-sage#anything

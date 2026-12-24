@@ -734,6 +734,25 @@
                                                 "is": "lasting",
                                                 "hours": 8
                                             }
+                                        },
+                                        {
+                                            "source": "light",
+                                            "caster": "ally",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "shining",
+                                                        "bright": 15,
+                                                        "dim": 30
+                                                    },
+                                                    "fuelLeft": 6
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -764,7 +783,9 @@
                                         "items": [
                                             "srd52:item/mace",
                                             "srd52:item/shield",
-                                            "srd52:item/potion-of-healing"
+                                            "srd52:item/potion-of-healing",
+                                            "srd52:item/candle",
+                                            "srd52:item/lamp"
                                         ],
                                         "stowed": [
                                             "srd52:item/potion-of-healing"

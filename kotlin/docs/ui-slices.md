@@ -4202,8 +4202,9 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
   does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
   there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
-  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
-  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. A Death Saving Throw
+  with Advantage (a Luck Point's) keeps its lower d20 the same way, as `"setAside"` on `deathSaveRolled`, and `Thrown`
+  shows it (`DeathSaveSetAsideTest`, `ThrownSetAsideTest`); the shortcut that left it out is gone.
 - **R4, a step's route** (`DndEvent.Moved.path`): a move keeps the squares it went through, in order, from the one the
   mover stood on to the one it ends on, and `DndView.cue` gives them as `Cue.Moved.route`, so the board walks a token
   along them. A walk, the hero's or a monster's, a Rampage's and a flight on a failed save among them, takes them from
@@ -4248,8 +4249,8 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   its card, and the Long Rest's Change question on a desktop and a phone).
 - **Routed, so #284 leaves nothing behind**: legendary and lair actions and Legendary Resistance on the board (`Cue.Legendary`,
   `Cue.LegendaryResistance`, `Cue.Lair`, drawn but never given) to #362; lit squares and the Light spell
-  (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (`DeathSaveRolled` keeps
-  none, coordinator pre-approved) and a blow's damage `dice` (`Damaged` carries none) to #238; a foe arriving or
+  (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (since landed, PR #424) and a blow's damage `dice`
+  (`Damaged` carries none) to #238; a foe arriving or
   leaving the fight, which no `Cue` kind tells (a shown change), to #391.
 
 ### U10d in detail: Rested and Level up! (#284)
@@ -5918,6 +5919,27 @@ From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved de
   `FightSheetTest` (three more, and the scene's words still left to the journal with a line told); pictures in
   `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
   `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
+
+### #391 objects: an attack on a map object in the rolls, and its wound words
+
+From #391's "Map objects (#356)" bullets; no new screen and no port change.
+
+- **Rolls against an object** (dnd-view `roll/Rolls.kt`). `RollReported.Against.Object` is listed as a creature's attack
+  is: the action against the object's name ("Longsword → the supply cart"), the math against its Armor Class ("12 + 5 =
+  17 vs AC 15", with ", natural 1" or ", natural 20" where the die decided it), a hit or a miss, the d20 that counted.
+  The hero's own lands on the roll strip as any roll the hero throws does (`Thrown`). `ObjectDamaged` is a "Damage
+  taken" row under the object's name, with its amount alone (the event keeps no type and no critical) and never a
+  foe's; `ObjectDestroyed` lists no roll, as a creature's fall lists none. The object's name is `Names.objectOf`'s, its
+  map's `name` when it has one.
+- **Wound words for objects** (dnd-view `choice/SmallPrint.kt`). The small print of a smash says how broken the object
+  looks in #356's Q3 words, "unhurt", "hurt" and "badly hurt", not a creature's "wounded" and "bloodied"; at 0 Hit
+  Points it is "destroyed", though a destroyed object is not offered.
+- **Left for later.** The cues for objects (`cue/Cues.kt`) and aiming Smash on the map (`board/Aims.kt` `targetOf`) wait
+  on #356 S3e: `Board.things` is not on the port, so the board draws no object yet.
+- **Pictures.** None: no shipped map has objects, so no recorded view reaches a roll against one, and the roll strip
+  and Rolls tab draw it with the code they draw any roll with.
+- Tests: dnd-view `ObjectRollsTest` (6, one of them the rules playing Hollis Brand's smash at the cart and the view
+  listing what came of it), `ObjectWordsTest` (two more).
 
 ## 7. Ownership and parallel work
 

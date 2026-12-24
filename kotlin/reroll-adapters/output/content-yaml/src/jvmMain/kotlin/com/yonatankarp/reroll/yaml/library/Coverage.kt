@@ -43,9 +43,13 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
     val entities: List<Entity> = entities.toList()
     val issues: List<Issue> = issues.toList()
 
-    /** A [book] of an [edition], and what each of its headings is ([verdicts]). */
-    class Book(val book: String, val edition: String, verdicts: List<Verdict>) {
+    /**
+     * A [book] of an [edition], what each of its headings is ([verdicts]), and the stat blocks its coverage file gives
+     * each monster family its section names only in prose or in another book ([members]), as written.
+     */
+    class Book(val book: String, val edition: String, verdicts: List<Verdict>, members: List<Pair<String, List<String>>> = emptyList()) {
         val verdicts: List<Verdict> = verdicts.toList()
+        val members: List<Pair<String, List<String>>> = members.toList()
     }
 
     /** Whether the check fails: an issue, or a heading missing its entity. */
@@ -128,7 +132,7 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
             val headings = names.flatMap { name -> headingsOf(book, name, textAt(storage, "$root/library/$book/$name")) }
             known += headings.map { it.id }
             val edition = coverage?.edition ?: editionOf(book) ?: ""
-            books += CoverageReport.Book(book, edition, classifyBook(book, edition, coverage, headings, index, linkedBy))
+            books += CoverageReport.Book(book, edition, classifyBook(book, edition, coverage, headings, index, linkedBy), coverage?.members.orEmpty())
             for ((family, ids) in coverage?.members.orEmpty()) {
                 (listOf(family) + ids).filter { it !in index.byId }
                     .forEach { issues += Issue(book, path, "members of $family name $it, which no entity has") }

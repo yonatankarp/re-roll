@@ -4,7 +4,9 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
@@ -73,7 +75,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
-    ).also(::preparedAsItMay)
+    ).also(::preparedAsItMay).also(::carriesItsLight)
 
     /**
      * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
@@ -82,6 +84,18 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     private fun preparedAsItMay(actor: Actor) {
         val prepared = actor.prepared ?: return
         require(actor.build?.prepares(prepared) == true) { "${actor.id.value} can't prepare $prepared" }
+    }
+
+    /**
+     * Refuses [actor] holding a light burning in hand that no item it carries sheds, or burning more hours of fuel than
+     * a flask of that item's fuel lasts it: a light is lit only from one it carries, and filled from one flask.
+     */
+    private fun carriesItsLight(actor: Actor) {
+        val held = actor.effects.filter { it.source == CARRIED_LIGHT }.mapNotNull { (it.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit }
+        val lights = actor.inventory.items.mapNotNull { rulebook.item(it) }.filter { it.sheds != null }
+        require(held.all { lit -> lights.any { it.sheds == lit.glow && (lit.fuelLeft ?: 0) <= (it.fuel?.hours ?: 0) } }) {
+            "${actor.id.value} holds a light it doesn't carry"
+        }
     }
 
     /** A name [text] gives, which is never blank. */

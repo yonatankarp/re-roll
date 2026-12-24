@@ -1682,7 +1682,154 @@ erratum's lore-name check (other lore found by another name), the subjects' `dis
 section naming the class) and the erratum's two matches swapped (a spell and other lore of one name). Test names
 that claimed more than their cases now have the cases or say less.
 
+## Slice 11: the world step
+
+The old `import:world`, ported as `import world [--books <folder>]`, the last of #282's importer to leave the
+TypeScript. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
+roots: the books folder named and `plugins` beside it.
+
+- `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
+  world)`, a `WorldDraft` (its file and `WorldEntry`) for each heading coverage says is missing an entity of a world
+  kind or of the system's text kinds (`more`, id kind to folder), or linked only to another book's: its name the
+  heading's (a text kind's label, price or `Variant:` left out), its id that name's slug with its marks taken off
+  (`untitled` when nothing is left, a ruling's cut at a word near 60 letters, an area's after its place's, numbered past
+  a file taken), its text its own and its structural parts' (`#` headings kept), and its place, pantheon and faction
+  above it; an area with no place is `homeless`. `isLore(folder)`: every world kind but rulings. Lore goes in the
+  `world` plugin, the rest in the book's.
+- `writeWorld(books, warn)` in `importer-dnd`, the command's D&D wiring: D&D's coverage (`dndCoverage`), each book's
+  title from its `index.json`, its rulings' top headings read as a book by title (an alias for the 2014 Player's
+  Handbook, Sage Advice none), the in-Lair stat blocks, the SRD's copies (`srdOwners` over its classes and subclasses),
+  each book's drafts (a heading linked to another edition's entity left out as a reprint), family links and the
+  coverage file's `members`, a family whose name another family of the edition owns skipped and listed as that one,
+  each book's `links.json` (another book's sections one way), `kinds.json` (`SHOWN_KINDS`), a new world plugin where
+  lore needs one, the drafts written (`members`, `owners`, a ruling's `about` from `subjectsOf` with D&D's terms), the
+  skills of the fullest table of skills not written before, each ruling book's `rulings.json`, and the summary line.
+  The text kinds it drafts (the glossary's, monster families and lairs, the environment's, downtime's and options') have
+  no grouped list on the Kotlin side, so `importer-dnd` owns them (`WORLD_TEXT_KINDS`).
+- Made public in `content-yaml` for it: `CoverageReport.Book.members`, the coverage file's members by family.
+
+**The manifest edited in place.** Making a world plugin, the old step parsed the book's manifest as a YAML document,
+added the world to `requires` and wrote the document out again; the port edits the text instead, every line it does
+not add kept byte for byte. A block list gains `- plugin: <world>` and `version: ^1` after its last item, at its items'
+own indent (comments, blank lines and quoting such as `version: '1.0.0'` and `sdk: "^1"` kept, as the old step kept
+them); a one-line flow list, `requires: []` among them, gains `{ plugin: <world>, version: ^1 }` on its line, a comment
+after it kept, as the old step wrote it. The edited text is read back, and must hold the manifest's values with the
+world added; where it does not, or the list is laid out so the edit cannot place the world (a flow list over several
+lines, a list with no item on a line of its own), the manifest is written again from its values: valid, its layout
+lost. A `shortcut:` comment marks that fallback. Accepted differences, in layouts no book's manifest has: the old step
+laid a block list out again at two spaces (a list at no indent or at four, a comment at the margin between its items)
+where the port keeps it as written; it wrote a several-line flow list on one line where the port writes a block list;
+it kept a list under a quoted name (`"requires": []`) as a flow list where the port writes the manifest from its values;
+and it wrote CRLF lines as LF, added a missing final newline, spaced a tight flow item (`{plugin: x}` as
+`{ plugin: x }`) and dropped spaces after `requires:`, all of which the port leaves as written. Pinned by
+`WorldManifestTest`. Over the 25 manifest layouts of the second review, each run through both commands over the
+fixture shelf: 15 written byte for byte as the old step wrote them, 10 valid and different as recorded here (the old
+step failed on one, the manifest that requires nothing), none invalid; the rest of each tree the same. Of 12 defects
+planted in the edit, 10 killed; a check the read-back made needless was removed, and one is equivalent (an item's
+indent taken from the list's last `-` line, not its first, which differ only in a manifest the game refuses).
+
+**Deliberate difference: a required plugin the game refuses.** Where a rules plugin's manifest is refused (say
+`version: one`) and another book requires it, the old step's coverage had none of its entities, so its headings were
+missing entities (11 for the fixture's `ashen`, where the port counts 10) and the books requiring it drafted families
+the refused plugin holds (a `gloom-hounds` family in `brine`), wrote no `about:` naming its entities and no
+`links.json` to its sections. The port's coverage, the one `checkPack` reads, still reads the refused plugin's entities,
+so it links those headings to them, drafts no such family, and writes that `about:` and that `links.json`. Matching it
+would change what coverage reads for `checkPack` too; no book's manifest is refused (`checkPack` passes), so it is
+left.
+
+**Deliberate difference: a rules manifest with no `requires`.** The old step set an empty list and then failed adding
+to it (a plain array is not a YAML list there), so it stopped with an error after writing the world's manifest. The
+port appends `requires:` with the world plugin at the manifest's end, the rest kept byte for byte. Pinned by
+`WorldCommandTest`'s manifest that requires nothing.
+
+**A manifest the game refuses.** A rules plugin is one the game's own manifest reader (`scanPlugins`, the one
+`checkPack` reads) accepts, as the old step's catalog was: a manifest with an unknown key or no `distribution` is no
+plugin, its book told `no rules plugin for its N entities` and nothing written for it.
+
+**Deliberate difference: a title that is no text.** A book's `index.json` title that is not text (`"title": 5`) is
+written as it stands as the entries' `source` (`source: 5`), as the old step wrote it. The old step failed reading it
+as a book's title for errata when the book had entities (it lowered the number's case); the port reads it as naming no
+book.
+
+Tests: `DraftWorldTest` (3: the old tests' cases, a long and an empty ruling's name added, a name of exactly 61
+letters among them) over `testing/importer/world/drafts/cases.json`, expected as the oracle drafted them
+(`recorded.json`); `WorldCommandTest` (11) over `testing/importer/world/command/before/content` (a books folder), an
+invented shelf of ten books, one behaviour a test over the same recorded tree: lore into a world plugin that exists and
+into four made, each manifest edited (a block list with comments and quoting, `requires: []` and a flow list with an
+item); rulings (a book's questions, errata of a book by its title and by its alias and an unheld book) and
+`rulings.json`; families with members by their stat blocks, their list or the coverage file (a book not required left
+out), a family another book owns skipped, one with none told, and lairs by name and under a family narrowed to the
+in-lair stat blocks; `links.json`, an entity's first own heading of two named; `kinds.json`; the skills of the later of
+two tables of one size, a smaller after it, one written before kept, a text past 80 columns unfolded; the other text
+kinds; nothing else written (a heading linked to the 2014 edition's place skipped as a reprint; a manifest with an
+unknown key and one with no `distribution`, both no plugin; a title that is a number, and one that is null, read
+as the book's id); the warnings and summary; and
+a second run over what the first left, `Wrote nothing`, both sides also writing dusk's `links.json`, which the first
+run did not. The tree and lines are what the old command wrote over the same shelf, run twice
+(`oracle/world.ts`). `WorldManifestTest` (13): each manifest layout above, the old step's output where it is the
+same (taken from its runs over the shelf with that manifest), the port's own where a difference is recorded.
+
+**Checked over the books.** The old command (from `ts-final`) and the port, each over its own fresh copy of the main
+checkout's `plugins` and `books`, run twice: the first run wrote 3 entries (`Wrote rule-terms 2,
+environmental-effects 1`), the second rewrote 35 indexes (13 `links.json`, 20 `kinds.json`, 2 `rulings.json`,
+sage-advice-errata's among them, identically) and said `Wrote nothing`; no warnings, exit 0 each time, the same files
+written in each run and the two trees identical (`diff -r`).
+
+Mutation pass: 40 of 44 planted defects killed, 9 of them only once the fixtures gained what they lacked (a ruling's
+name between 61 and 70 letters, and one cut where a dash falls at the 61st, a labelled heading of a world kind, a
+coverage member of a book not required, a lair narrowed to its in-lair stat block, a family listing another book's
+stat block placed in a third book, a family another book drafted, an erratum under the 2014 Player's Handbook's alias,
+a lair named for a monster outside any family, a skill's text past 80 columns). The others: the place and pantheon
+search, the numbering past a file taken, lore's owner, a label left out of a text kind only, the placed kinds,
+rulings out of lore, a part's text, the marks, another book's linked lore, the skip and its remapping, the kept skill,
+the coverage members, the summary's kinds, the rules-plugin check, Sage Advice, an empty `about`, a world made only
+once, the warnings, the draft's own id in the links, the manifest's list, the world's distribution and version, another
+book's link, the shown kinds, the text kinds, the people a lair is named for, the drafts' folding and the titles'
+quotes. The reprint skip was not among the killed: no fixture had a reprint until the validator's review. The 4
+survivors cannot change what is written: the place search going on at depth 1 (no heading is shallower), a skipped
+family's heading cleared in the links index (its id is in no link once remapped), another book's section asked for an
+entity of this book (one this book places is found first), and a stat block named in another book's family list (the
+links are narrowed to the books seen anyway).
+
+Validator's review: it judged every test by name and planted 32 defects of its own, 25 killed; of the 7 that lived, 5
+were closed by the cases above (the cut at exactly 61 letters, two skills tables of one size, the summary `Wrote
+nothing`, the first of an entity's own headings, the reprint skip), each now killed and passing reverted, and 2 are
+equivalent (the place search past depth 1, and the family skip's `other != entry.id`). The findings' own defects were
+planted too, all 11 killed: the five above, the refused manifest left in, a non-text title read as none, and the
+manifest edit's flow list, block list's last item and indentation.
+
+## Spell text: table cells, a chapter's end, a last sentence, the next turn's end (#384)
+
+Four deliberate differences from `ts-final` in `spellTextFromHtml` (`SpellText.kt`, `PageParts.kt`) and `parseDuration`
+(`SpellDuration.kt`), each a parse gap the books replay with `draft --no-own-reuse` found (#384). Fixtures and expected
+text are invented; the expected reads are written by hand from print and from srd52's rules, since the oracle has the gaps.
+
+- **A table's cells keep a space between them.** A row's cells printed with nothing between them ran together
+  (`1–2Dawn`, and a saved page made again from a library always prints them so). Each cell now ends with a space before
+  the row's text is run together, so cells printed with spaces between read as before. Both the 2024 and 2014 spell paths.
+- **A chapter's last spell stops at the chapter's end.** A 2024 spell ran on to the next heading as high as its title,
+  so where the next chapter opens with prose and lower headings, its text joined the spell. It now also stops where the
+  innermost part of the page (`body`, `section`, `article`, `main`, `aside`, `div`) opened before the heading ahead of
+  its title and still open at its block closes. The heading ahead is used, not the title, so a part holding only a
+  spell's own heading and block is no chapter. A part never closed runs to the page's end, and a close that matches no
+  part open is passed over. 2014 spells, with no block, are unchanged.
+- **A last sentence after a list or a table is kept.** Only paragraphs, list items and table rows were read, so words
+  left loose right after a closing `</ul>`, `</ol>` or `</table>` were dropped. This is the shape taken for phb Antimagic
+  Field's lost last sentence, which no fixture here can confirm (the coordinator question on #384). They are now a line of their own. Only spaces there
+  give nothing. Both paths.
+- **"Until the end of your next turn" lasts to that turn's end.** "1 round" was always `yourNextTurnStart`. Where the
+  spell's description says something lasts "until the end of your next turn" (any case), it is `yourNextTurnEnd`, as
+  srd52 encodes Teleportation Circle. "Before the end of your next turn" stays at the start (srd52's Guiding Bolt). A
+  Duration line saying "Until the end of your next turn" or "Until the start of your next turn" lasts to that turn's end
+  or start; it read nothing before. No other line changed: every other phrase drafts no longer than printed ("up to N"
+  as N, a special or dispelled duration as its words).
+
+Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, `wax-chapters.html`,
+`ember-litany.html`; and every fixture page from before, read as it was, `spells/page-texts.json`), `SplitSpellsTest`
+(a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
+not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
+
 ## Next
 
-- The world step (11), which calls the rulings index (8).
+- Nothing of #282's importer is left in the TypeScript: every step runs in Kotlin.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

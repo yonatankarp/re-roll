@@ -88,8 +88,8 @@ private val ESCAPE: Reads<Skill> = Keys.map {
  * The conditions a failed save gives, [pieces] read one by one, as one affliction: each held and ended the same way
  * and, with more than one, with no worse condition. Prone the creature cannot end by standing plays only beside
  * Incapacitated from the same save, which ends with it and keeps it from standing anyway. A condition that ends with
- * another plays only where the same save gives that other. The creatures [spared] the save succeed on it without a
- * roll. Anything else is told.
+ * another plays only where the same save gives that other, and never with Prone, which standing up ends alone. The
+ * creatures [spared] the save succeed on it without a roll. Anything else is told.
  */
 internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = emptyList()): Afflicts? {
     val first = pieces.firstOrNull() ?: return null
@@ -101,7 +101,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val distinct = conditions.distinct() == conditions
     val standing = pieces.none { it.cantStand } || Condition.Incapacitated in conditions
     val worseAlone = first.worse == null || pieces.size == 1
-    val tiedWithin = pieces.all { piece -> piece.endsWith.let { it == null || it != piece.condition && it in conditions } }
+    val tiedWithin = pieces.all { piece -> piece.endsWith.let { it == null || it != piece.condition && it != Condition.Prone && it in conditions } }
     if (!alike || !distinct || !standing || !worseAlone || !tiedWithin) return tellAt("onFail", "onFail")
     val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
     val endsWith = pieces.mapNotNull { piece -> piece.endsWith?.let { piece.condition to it } }.toMap()

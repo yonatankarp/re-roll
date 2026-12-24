@@ -19,6 +19,13 @@ interface SystemFiles<out T : ContentEntry> {
     fun entry(folder: String, item: Yaml): Decoded<T>
 
     /**
+     * The folders of a rules plugin that hold no kind the system reads, which a run leaves unread instead of refusing
+     * them. Only a rules plugin's are: the same folder in an adventure is no content folder of the system's. None
+     * unless the system says.
+     */
+    val leftUnread: Set<String> get() = emptySet()
+
+    /**
      * Where [plugin]'s entries rank, lower first, among the plugins of a run that neither are the adventure played nor
      * are named by its `precedence`; those of one rank go by id. Every plugin ranks alike unless the system says.
      */

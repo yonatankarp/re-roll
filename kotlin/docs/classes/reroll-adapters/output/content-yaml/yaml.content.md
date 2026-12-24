@@ -45,6 +45,7 @@ classDiagram
         <<interface>>
         +derived(id: ContentId, written: Function1#lt;ContentId, Yaml.Mapping?#gt;, ids: List#lt;ContentId#gt;) Derived?
         +entry(folder: String, item: Yaml)* Decoded#lt;T#gt;
+        +leftUnread: Set#lt;String#gt;
         +rank(plugin: PluginId) Int
     }
     class `Told`~out T : ContentEntry~ {

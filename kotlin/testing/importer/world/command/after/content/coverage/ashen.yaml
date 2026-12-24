@@ -1,0 +1,11 @@
+rules:
+  - { sections: "0002-0002", levels: [1], is: "place" }
+  - { sections: "0002-0002", heading: "^History$", is: "structural" }
+  - { sections: "0002-0002", heading: "Choir$", is: "faction" }
+  - { sections: "0002-0002", levels: [3], is: "npc" }
+  - { keyed: true, is: "area" }
+  - { heading: "Lairs?$", is: "lair" }
+  - { sections: "0004-0004", levels: [2], is: "monster-family" }
+  - { sections: "0006-0006", heading: "Fog$", is: "environmental-effect" }
+  - { sections: "0006-0006", levels: [2], is: "condition" }
+  - { is: "structural" }

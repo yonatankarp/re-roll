@@ -130,8 +130,9 @@ val A_DISEASE = Disease(
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
- * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
- * level of Exhaustion it gained suffocating.
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, a
+ * level of Exhaustion it gained suffocating, the Light spell's light and a Darkness, the light the player holds in
+ * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -207,6 +208,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), THE_ROGUE,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -219,7 +223,7 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
- * [ordeal] of coming back from the dead.
+ * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed).
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -229,23 +233,26 @@ fun theDyingCleric(
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
     ordeal: Int = 0,
+    items: List<ContentId> = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
-    Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
+    Actor.Inventory(items, listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
     pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, sick with a disease a Long Rest from its symptoms, and under an ordeal of 3.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the candle it
+ * holds burning and the lamp its ally lit for it.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
+    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_CANDLE, A_LAMP),
 )
 
 /**

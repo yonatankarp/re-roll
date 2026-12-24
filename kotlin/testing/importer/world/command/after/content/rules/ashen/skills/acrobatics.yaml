@@ -1,0 +1,6 @@
+- id: ashen:skill/acrobatics
+  name: Acrobatics
+  source: Ashen Codex
+  text: "Dexterity: Tumble."
+  library:
+    - ashen/0007-skills#using-skills

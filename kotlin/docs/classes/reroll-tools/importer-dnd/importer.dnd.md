@@ -188,6 +188,9 @@ classDiagram
         +effect: Value.Mapping
         +left: List#lt;String#gt;
     }
+    class `PageParts` {
+        +endAround(from: Int, to: Int) Int
+    }
     class `Paragraph` {
         +attributes: String
         +inner: String
@@ -256,6 +259,11 @@ classDiagram
     class `Shapes` {
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
+    }
+    class `ShownSection` {
+        <<data>>
+        +heading: String
+        +kind: String
     }
     class `SkillRow` {
         <<data>>

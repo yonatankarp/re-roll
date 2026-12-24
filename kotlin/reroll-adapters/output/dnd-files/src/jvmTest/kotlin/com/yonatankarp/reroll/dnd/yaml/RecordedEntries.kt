@@ -26,6 +26,8 @@ object RecordedEntries : SystemFiles<DndEntry> {
 
     override fun rank(plugin: PluginId): Int = DndFiles.rank(plugin)
 
+    override val leftUnread: Set<String> = DndFiles.leftUnread
+
     override fun derived(id: ContentId, written: (ContentId) -> Yaml.Mapping?, ids: List<ContentId>): Derived? =
         DndFiles.derived(id, written, ids)
 

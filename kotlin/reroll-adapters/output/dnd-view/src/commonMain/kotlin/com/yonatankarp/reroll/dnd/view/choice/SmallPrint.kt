@@ -51,7 +51,7 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
-        is TurnChoice.LightUp -> LIGHT_UP
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.fuel?.let { fuelled(it.hours) } ?: LIGHT_UP
         TurnChoice.Douse -> DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
@@ -86,9 +86,17 @@ internal class SmallPrint(
         is Spell.Resolution.Automatic.Gives -> ""
     }
 
-    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, wounded". */
+    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
     private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
-        "AC ${thing.of.ac}, ${Wounds.of(thing.hp, thing.of.maxHp).name.lowercase()}"
+        "AC ${thing.of.ac}, ${broken(Wounds.of(thing.hp, thing.of.maxHp))}"
+    }
+
+    /** How broken an object looks, in the words a DM gives an object's damage, never a creature's blood. */
+    private fun broken(wounds: Wounds): String = when (wounds) {
+        Wounds.Unhurt -> "unhurt"
+        Wounds.Wounded -> "hurt"
+        Wounds.Bloodied -> "badly hurt"
+        Wounds.Down -> "destroyed"
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
@@ -209,6 +217,10 @@ internal class SmallPrint(
         TurnChoice.Spending.Action -> text
         TurnChoice.Spending.BonusAction -> null
     }
+
+    // What lighting a light that burns fuel does: a flask fills it for its [hours].
+    private fun fuelled(hours: Int) =
+        "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for $hours hours or until you put it out."
 
     private fun paragraphs(vararg parts: String?): String = parts.filterNotNull().joinToString("\n\n")
 

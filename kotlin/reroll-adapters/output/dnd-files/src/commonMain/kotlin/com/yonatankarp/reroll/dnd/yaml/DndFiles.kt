@@ -34,6 +34,9 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
      */
     val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
 
+    // A book's rulings are lore of a world kind, which D&D does not read (#280 Q4′).
+    override val leftUnread: Set<String> = setOf("rulings")
+
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = withCreatureTypes(folder, item, read(folder, item))
 
     private fun read(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
