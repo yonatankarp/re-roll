@@ -50,7 +50,7 @@ internal fun DetailsInsert(choice: Creation.Choice, column: Int, columns: Int, w
     Column(Modifier.fillMaxWidth().then(unfolds)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
             repeat(column) { Spacer(Modifier.weight(1f)) }
-            Spacer(Modifier.weight(1f).height(Sizes.tie).background(Palette.fill))
+            Spacer(Modifier.weight(1f).height(Sizes.tie).background(Palette.edge))
             repeat(columns - column - 1) { Spacer(Modifier.weight(1f)) }
         }
         Column(
@@ -70,12 +70,12 @@ internal fun DetailsInsert(choice: Creation.Choice, column: Int, columns: Int, w
                 if (more || overflows) BookButton(
                     if (more) LESS else MORE, { more = !more },
                     Modifier.semantics { stateDescription = if (more) SHOWN else HIDDEN },
-                    look = ButtonLook.Text, description = "$MORE of ${choice.label}",
+                    look = ButtonLook.Quiet, description = "$MORE of ${choice.label}",
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
                 if (width != WidthClass.Phone) KeyHint(GRID_KEYS, CHOOSE, GRID_SAID, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-                next?.let { BookButton(it.label, onNext, look = ButtonLook.Filled) }
+                next?.let { BookButton(it.label, onNext, look = ButtonLook.Primary) }
             }
         }
     }

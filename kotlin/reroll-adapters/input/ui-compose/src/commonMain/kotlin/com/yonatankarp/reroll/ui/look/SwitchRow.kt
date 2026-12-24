@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A row that is a switch, the whole of it pressed to turn it [on] or off ([onChange]), at least a choice's height: its
- * [glyph] and [label] on the leading side, the switch on the trailing one, its track in the accent while on with a check
+ * [glyph] and [label] on the leading side, the switch on the trailing one, its track in the gold rule while on with a check
  * on its knob, so the state is not told by colour alone, and the track of what is off while off. Read out as a switch,
  * on or off, by its label. With the keyboard's focus it wears the ring.
  */
@@ -42,14 +42,14 @@ fun SwitchRow(label: String, on: Boolean, glyph: Glyph, onChange: (Boolean) -> U
         horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = scheme.accent)
+        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = scheme.ink)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Box(
-            Modifier.size(TRACK_WIDTH, TRACK_HEIGHT).background(if (on) scheme.accent else scheme.trackOff, CircleShape).padding(KNOB_GAP),
+            Modifier.size(TRACK_WIDTH, TRACK_HEIGHT).background(if (on) scheme.edge else scheme.trackOff, CircleShape).padding(KNOB_GAP),
             contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
             Box(Modifier.size(KNOB).background(scheme.panel, CircleShape), contentAlignment = Alignment.Center) {
-                if (on) Icon(Glyph.Check.vector, null, Modifier.size(KNOB_GLYPH).testTag(KNOB_CHECK), tint = scheme.accent)
+                if (on) Icon(Glyph.Check.vector, null, Modifier.size(KNOB_GLYPH).testTag(KNOB_CHECK), tint = scheme.edge)
             }
         }
     }

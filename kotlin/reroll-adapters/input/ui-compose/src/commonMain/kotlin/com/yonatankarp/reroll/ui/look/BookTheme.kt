@@ -29,8 +29,8 @@ fun BookTheme(dark: Boolean = false, still: Boolean = false, content: @Composabl
 
 /** Material's colours of the page, each taken from [scheme]. */
 private fun ColorScheme.over(scheme: Scheme) = copy(
-    primary = scheme.fill,
-    onPrimary = scheme.accentInk,
+    primary = scheme.ink,
+    onPrimary = scheme.parchment,
     background = scheme.parchment,
     onBackground = scheme.ink,
     surface = scheme.panel,

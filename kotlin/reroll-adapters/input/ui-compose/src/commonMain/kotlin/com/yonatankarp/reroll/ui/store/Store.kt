@@ -69,9 +69,9 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
     }.holdsTheKeyboard(listed != null, fromTheTop = true)
     val back = @Composable { toList: Boolean ->
         if (toList) {
-            BookButton("Back", intents.backToList, look = ButtonLook.Text, description = "Back to the stores", glyph = Glyph.Back)
+            BookButton("Back", intents.backToList, look = ButtonLook.Quiet, description = "Back to the stores", glyph = Glyph.Back)
         } else {
-            BookButton("Back", onBack, look = ButtonLook.Text, description = "Back to the menu", glyph = Glyph.Back)
+            BookButton("Back", onBack, look = ButtonLook.Quiet, description = "Back to the menu", glyph = Glyph.Back)
         }
     }
     when (width) {
@@ -79,7 +79,7 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
             left = {
                 Heading(TITLE)
                 Column(Modifier.weight(1f).padding(top = Sizes.wide).verticalScroll(rememberScrollState())) {
-                    Text(YOUR_STORES, Modifier.padding(bottom = Sizes.near), style = MaterialTheme.typography.titleSmall, color = Palette.label)
+                    Text(YOUR_STORES, Modifier.padding(bottom = Sizes.near), style = MaterialTheme.typography.titleSmall)
                     Listing(screen, width, intents, rows)
                 }
                 Row(Modifier.padding(top = Sizes.margin), verticalAlignment = Alignment.CenterVertically) {
@@ -116,8 +116,8 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
                     }
                 }
             }
-            if (page == StorePage.Adding) Pinned { BookButton(ADD_STORE, intents.add, Modifier.weight(1f), look = ButtonLook.Filled, enabled = !listed.busy) }
-            if (screen is StoreScreen.Failed) Pinned { BookButton(TRY_AGAIN, intents.retry, Modifier.weight(1f), look = ButtonLook.Filled) }
+            if (page == StorePage.Adding) Pinned { BookButton(ADD_STORE, intents.add, Modifier.weight(1f), look = ButtonLook.Primary, enabled = !listed.busy) }
+            if (screen is StoreScreen.Failed) Pinned { BookButton(TRY_AGAIN, intents.retry, Modifier.weight(1f), look = ButtonLook.Primary) }
         }
     }
     listed?.removing?.let { repo ->
@@ -128,7 +128,7 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
             body = { Text(removingWords(token), style = MaterialTheme.typography.bodyLarge) },
         ) { first ->
             BookButton("Cancel", intents.keep, first, keycap = ESC)
-            BookButton("Remove", intents.remove, look = ButtonLook.Destructive, glyph = Glyph.Trash, description = "Remove $repo")
+            BookButton("Remove", intents.remove, look = ButtonLook.Quiet, glyph = Glyph.Trash, description = "Remove $repo")
         }
     }
 }
@@ -158,7 +158,7 @@ private fun ColumnScope.DesktopPage(screen: StoreScreen.Listed, intents: StoreIn
                 Told(screen)
                 Row(Modifier.fillMaxWidth()) {
                     Spacer(Modifier.weight(1f))
-                    BookButton(ADD_STORE, intents.add, look = ButtonLook.Filled, enabled = !screen.busy)
+                    BookButton(ADD_STORE, intents.add, look = ButtonLook.Primary, enabled = !screen.busy)
                 }
             }
             is StorePage.Opened -> screen.opened?.let { store ->

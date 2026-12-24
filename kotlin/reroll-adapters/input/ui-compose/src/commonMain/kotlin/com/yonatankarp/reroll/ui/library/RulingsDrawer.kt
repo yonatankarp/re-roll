@@ -26,7 +26,7 @@ fun RulingsDrawer(refs: List<RulingRef>, read: suspend (RulingRef) -> RulingText
     var open by remember(refs) { mutableStateOf(false) }
     val texts = remember(refs) { mutableStateMapOf<RulingRef, RulingText>() }
     Column(modifier.fillMaxWidth()) {
-        BookButton("Rulings (${refs.size})", { open = !open }, look = ButtonLook.Text)
+        BookButton("Rulings (${refs.size})", { open = !open }, look = ButtonLook.Quiet)
         if (open) refs.forEach { Ruling(it, texts[it], read) { text -> texts[it] = text } }
     }
 }
@@ -35,7 +35,7 @@ fun RulingsDrawer(refs: List<RulingRef>, read: suspend (RulingRef) -> RulingText
 private fun Ruling(ref: RulingRef, text: RulingText?, read: suspend (RulingRef) -> RulingText, keep: (RulingText) -> Unit) {
     var open by remember(ref) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(start = Sizes.margin)) {
-        BookButton(ref.heading, { open = !open }, look = ButtonLook.Text)
+        BookButton(ref.heading, { open = !open }, look = ButtonLook.Quiet)
         if (!open) return@Column
         if (text == null) LaunchedEffect(ref) { keep(read(ref)) }
         when (text) {

@@ -78,7 +78,7 @@ import com.yonatankarp.reroll.ui.look.paper
 const val SAVE_PAINTING = "save painting"
 
 /**
- * The saved games, shelved under their adventures, each a row: the wax seal of its number key, its scene's painting,
+ * The saved games, shelved under their adventures, each a row: the seal of its number key, its scene's painting,
  * the scene, and who it shows and when it was kept, the autosave of the run being played marked Current. Pressing a
  * row, its number key, or moving the keyboard's focus to it with the arrows selects it ([onSelect]); Return on it loads it. The save selected is laid out with its painting,
  * its adventure and its words, with Load this game ([onLoad]) and Delete, which asks first ([onDelete]), the save kept
@@ -144,19 +144,19 @@ fun Saves(
         }
     }
     val back = @Composable {
-        BookButton("Back", onBack, Modifier.focusRequester(backButton), look = ButtonLook.Text, description = if (fromARun) "Back to the game" else "Back to the menu", glyph = Glyph.Back)
+        BookButton("Back", onBack, Modifier.focusRequester(backButton), look = ButtonLook.Quiet, description = if (fromARun) "Back to the game" else "Back to the menu", glyph = Glyph.Back)
     }
     val delete = @Composable { save: SaveEntry, modifier: Modifier ->
         BookButton(
             "Delete", { asked = save.name; onDelete(save) }, modifier,
-            look = ButtonLook.Destructive, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash,
+            look = ButtonLook.Quiet, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash,
         )
     }
     val load = @Composable { save: SaveEntry, modifier: Modifier ->
         when (save) {
-            is SaveEntry.Loadable -> BookButton(LOAD, { onLoad(save) }, modifier, look = ButtonLook.Filled, enabled = !busy)
+            is SaveEntry.Loadable -> BookButton(LOAD, { onLoad(save) }, modifier, look = ButtonLook.Primary, enabled = !busy)
             // A damaged save cannot be opened, as the words beside it say.
-            is SaveEntry.Damaged -> BookButton(LOAD, {}, modifier, look = ButtonLook.Filled, enabled = false)
+            is SaveEntry.Damaged -> BookButton(LOAD, {}, modifier, look = ButtonLook.Primary, enabled = false)
         }
     }
     when (width) {
@@ -190,7 +190,7 @@ fun Saves(
                     delete(save, Modifier)
                 }
             }
-            if (screen is SavesScreen.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+            if (screen is SavesScreen.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Primary) }
         }
     }
     listed?.deleting?.let { deleting ->
@@ -201,7 +201,7 @@ fun Saves(
             body = { Text("${deleting.label}. A deleted save can't be brought back.", style = MaterialTheme.typography.bodyLarge) },
         ) { first ->
             BookButton("Keep it", keep, first, keycap = ESC)
-            BookButton("Delete", onConfirmDelete, look = ButtonLook.Destructive, glyph = Glyph.Trash)
+            BookButton("Delete", onConfirmDelete, look = ButtonLook.Quiet, glyph = Glyph.Trash)
         }
     }
 }
@@ -268,7 +268,7 @@ private fun SaveList(
         Column(Modifier.selectableGroup().movedByArrows(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             screen.saves.forEachIndexed { place, save ->
                 if (screen.saves.getOrNull(place - 1)?.name?.adventure != save.name.adventure) {
-                    Text(save.shelf, if (place > 0) Modifier.padding(top = Sizes.margin) else Modifier, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+                    Text(save.shelf, if (place > 0) Modifier.padding(top = Sizes.margin) else Modifier, style = MaterialTheme.typography.titleSmall)
                 }
                 val picture = when (save) {
                     is SaveEntry.Loadable -> save.picture?.let { screen.pictures[it] }
@@ -282,7 +282,7 @@ private fun SaveList(
 
 /**
  * A save's row: the seal of its [number], its scene's [picture], its scene, and who it shows and when it was kept,
- * deep oxblood where it is [selected]. Pressed, or reached by the keyboard, it is selected; Return on it loads it.
+ * washed in gold where it is [selected]. Pressed, or reached by the keyboard, it is selected; Return on it loads it.
  */
 @Composable
 private fun SaveRow(
@@ -311,8 +311,7 @@ private fun SaveRow(
             horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // On the selected row's leather the wax is ringed in the page's colour, as a tile's corner seal is.
-            Seal(number, if (selected) Modifier.border(Sizes.rule, Palette.parchment, CircleShape).padding(Sizes.rule) else Modifier)
+            Seal(number)
             picture?.let {
                 Image(it, null, Modifier.width(Sizes.thumbWidth).aspectRatio(SCENE).clip(MaterialTheme.shapes.small).testTag(SAVE_PAINTING), contentScale = ContentScale.Crop)
             }
@@ -321,20 +320,20 @@ private fun SaveRow(
                 is SaveEntry.Damaged -> DAMAGED to listOf(save.label)
             }
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = if (selected) Palette.foil else Color.Unspecified)
-                Text(words.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = if (selected) Palette.accentInk else Color.Unspecified)
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(words.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
                 // On its own line, so it never crowds the words on a phone or in large text.
-                if (save is SaveEntry.Loadable && save.current) CurrentMark(selected)
+                if (save is SaveEntry.Loadable && save.current) CurrentMark()
             }
         }
     }
 }
 
-/** The mark on the autosave of the run being played, a wax-red pill, ringed in the page's colour on the selected row's leather. */
+/** The mark on the autosave of the run being played, the player's own: an ink pill edged in the gold rule. */
 @Composable
-private fun CurrentMark(selected: Boolean) {
-    Surface(shape = CircleShape, color = Palette.fill, border = BorderStroke(Sizes.line, if (selected) Palette.parchment else Palette.fillEdge)) {
-        Text(CURRENT, Modifier.padding(horizontal = Sizes.near), style = MaterialTheme.typography.labelMedium, color = Palette.accentInk)
+private fun CurrentMark() {
+    Surface(shape = CircleShape, color = Palette.ink, border = BorderStroke(Sizes.line, Palette.edge)) {
+        Text(CURRENT, Modifier.padding(horizontal = Sizes.near), style = MaterialTheme.typography.labelMedium, color = Palette.parchment)
     }
 }
 

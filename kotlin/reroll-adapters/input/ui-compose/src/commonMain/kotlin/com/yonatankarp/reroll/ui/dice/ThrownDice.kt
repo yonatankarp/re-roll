@@ -102,13 +102,13 @@ private fun Note(roll: Roll, modifier: Modifier) {
             Text(roll.math, style = MaterialTheme.typography.bodyMedium, color = Palette.leatherInk)
             roll.mark?.let {
                 Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.leatherInk)
-                Text(it.word, style = MaterialTheme.typography.labelLarge, color = Palette.leatherInk)
+                Text(it.word, style = MaterialTheme.typography.titleSmall, color = Palette.leatherInk)
             }
         }
     }
 }
 
-/** A die's colours by the face it shows: gilt on its highest, dark leather on its lowest, red wax on any other. */
+/** A die's colours by the face it shows: gilt on its highest, dark leather on its lowest, the cover's dark on any other. */
 @Composable
 internal fun bodyOf(die: Roll.Kept): Dice.Body = when (die.face) {
     die.sides -> Palette.highest

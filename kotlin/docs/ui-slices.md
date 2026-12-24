@@ -5889,6 +5889,61 @@ From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved de
   `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
   `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
 
+### #416 slice 1 in detail: the look tokens and the type scale
+
+The owner's shared look system from #416 (2026-12-24), the look alone: same screens, same structure, no port change.
+The core idea it serves: the player plays their own hero among AI-driven companions, so gold marks what is theirs.
+
+- **Colour roles** (`look/Scheme.kt`, by day and in the dark). Ink for every word, heading and seal. Gold leaf for what
+  is the player's own, chosen or gained, as ornament and never as words: `edge` (the gold rule, outlines, chosen edges,
+  gold checks and marks, 3:1 on every page ground), `foil`, the gilt and brass, and `wash` (gold over the page: a chosen
+  slip, a quiet button pressed). Red (`danger`, `dangerWash`) for danger and blood alone. Retired: `accent`, `label`,
+  `fill`, `fillPressed`, `fillEdge`, `accentInk`, `success`, the four `selected*` and the three `wax*`; new:
+  `inkPressed`. `cardEdge` now stands out at 3:1 from the page and the slip (#416's card-edge line).
+- **Type** (`look/BookType.kt`, `TypeScale`). Four sizes: 14 Scaly Sans (labels in bold, small print), 18 Bookinsanity
+  (what is read, choices, buttons, a tile's name in bold), 28 and 48 Nodesto (section and screen titles), and a phone's
+  screen title at 36. Every one of Material's slots is set, so none falls back to Material's own face. Mr Eaves and the
+  Scaly Sans Caps leave the play screens; `Faces` keeps them for the printed sheet alone (`Printed`, out of scope). The
+  drop cap stays two lines tall, at 48. The 96 hero numeral waits for level-up's layout (#416 slice 4), its first reader.
+- **Rhythm** (`look/Sizes.kt`). Every space between things is 8, 16, 24 or 40: `apart` 12 to 16, `pagePad` 48 to 40,
+  `phoneMargin` 20 to 16, `letterPad` 32 to 24, `capGap` 4 to 8. The book's own geometry (its cover, bar, seals,
+  medallions) is a size, not a space, and keeps its measure.
+- **Buttons** (`look/ButtonLook.kt`, `BookButton`). Two looks, at least 48dp tall, corners of 6: `Primary`, filled ink
+  with its words in the page's colour, and `Quiet`, ink words in a 1.5dp gold rule. Words in the book face at 18, no
+  capitals. Filled became Primary; Plain, Text and Destructive became Quiet; Leather had no reader on main and went.
+- **Seals and dice.** A seal is an ink disc with its number in the page's colour. An ordinary roll's die is the cover's
+  dark with gold numbers; the highest and lowest faces keep gilt and leather.
+
+How each use was re-mapped, by meaning ("the player's own, chosen or gained?" gold; "danger?" red; otherwise ink):
+
+| Use | Was | Now |
+|---|---|---|
+| Titles, headings, a tile's or card's name, a group's label, the running head, actors in the rolls, the journal's scenes | `accent`, `label` (oxblood, brown; small caps) | ink |
+| Icons beside words (rests, class marks, close, unfold, dice, lock, chevrons, sound) | `accent`, `label` | ink |
+| Quiet button, drawer's close, stepper, pick group's pill: outline | `label` | `edge` |
+| A chosen tile or save row (`BookCard`) | oxblood leather, foil words and check | gold `wash`, 2dp `edge`, gold check, ink words |
+| A chosen pick's picture, the quill of the one choosing, done and saved checks, a hit's mark | `foil`, `accent`, `success` | `edge` |
+| A gain ("+5"), a hit's word | `success` | ink |
+| A foe's hit in the rolls, a foe first seen, an area spell's squares, "Ends the adventure" | `accent` | `danger` |
+| The economy dots and the movement bar of the player's turn | ink / `label`; navy `Battle.ally` | `edge` while unspent; spent a `muted` ring |
+| A target chosen on the board | `selected` | ring in `edge`; its count an ink badge |
+| The open ribbon, the chosen segment, the Current pill, the journal's round badge | `fill` + `accentInk` | ink + page colour |
+| A switch on, a slider's filled track, the tie under an opened pick, a drag handle | `accent`, `fill`, `label` | `edge` |
+| A slider's thumb, the notice line, refusals, a ware's note | `accent` | ink |
+
+Counts: 48 reads of `accent` and 24 of the `label` role (the other `.label`s are data) re-mapped: 54 to ink (20 of
+them by dropping the colour for the type's own, now ink), 2 to `muted` (a spent turn's mark), 13 to gold and 3 to red,
+with `Battle`'s two area washes, read off `accent`, to red as well. The 29 `titleSmall` uses (Mr Eaves) and the 17
+`labelMedium` (Scaly Sans Caps) now set Scaly Sans bold through the type; the 8 labels that borrowed the button's
+capitals (`labelLarge`: the board's slips, a cue's slip, the dice's word, the next-fight chip, the rolls' round and
+outcome, the journal's Now) take `titleSmall`.
+
+- Tests: `ContrastTest` re-cut for the roles (text 4.5:1, graphics 3:1, both schemes, on parchment, the page's centre
+  and edge, panel, slip, chosen slip); `TypeScaleTest` (every slot in the four sizes, the title face never under 28, no
+  small capitals, no style in gold or red); `RhythmTest`; `ButtonLookTest` (two looks, their fill, edge and words);
+  `OwnLookTest`, reading the UI's source: outside `look/` no colour or size written out, no type sized by hand but on a
+  token, a die and a shrunk title, and no button of Material's. Every golden re-recorded.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26

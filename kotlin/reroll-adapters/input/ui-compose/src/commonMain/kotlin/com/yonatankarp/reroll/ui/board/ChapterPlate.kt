@@ -42,7 +42,7 @@ fun ChapterPlate(opening: ChapterOpening, picture: ImageBitmap?, onDone: () -> U
         verticalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.CenterVertically),
     ) {
         Text(opening.adventureTitle, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
-        Text(opening.sceneTitle, style = MaterialTheme.typography.headlineMedium, color = Palette.accent, textAlign = TextAlign.Center)
+        Text(opening.sceneTitle, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         // The picture takes what the words and the button leave, so all fit a short screen.
         picture?.let { Image(it, null, Modifier.weight(1f, fill = false).testTag(CHAPTER_PICTURE), contentScale = ContentScale.Fit) }
         BookButton(CONTINUE, onDone, Modifier.focusProperties { canFocus = false }, keycap = ESC_KEY)

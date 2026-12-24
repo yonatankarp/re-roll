@@ -112,7 +112,7 @@ private fun Unfolding(unfolded: Boolean, onClick: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Glyph.Unfold.vector, null, Modifier.size(Sizes.icon).rotate(if (unfolded) HALF_TURN else 0f), tint = Palette.accent)
+        Icon(Glyph.Unfold.vector, null, Modifier.size(Sizes.icon).rotate(if (unfolded) HALF_TURN else 0f), tint = Palette.ink)
     }
 }
 

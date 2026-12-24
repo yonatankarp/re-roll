@@ -16,6 +16,6 @@ import com.yonatankarp.reroll.ui.look.ButtonLook
 fun Confirmation(question: String, body: String, keep: String, leave: String, onKeep: () -> Unit, onLeave: () -> Unit) {
     Letter(question, onKeep, body = { Text(body, style = MaterialTheme.typography.bodyLarge) }) { first ->
         BookButton(keep, onKeep, first, keycap = ESC)
-        BookButton(leave, onLeave, look = ButtonLook.Destructive)
+        BookButton(leave, onLeave, look = ButtonLook.Quiet)
     }
 }

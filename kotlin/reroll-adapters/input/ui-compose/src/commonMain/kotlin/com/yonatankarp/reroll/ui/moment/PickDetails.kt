@@ -19,6 +19,6 @@ fun PickDetails(choice: Creation.Choice, width: WidthClass, onPick: (Option.Id) 
     Drawer(choice.label, width, onClose) {
         choice.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-        BookButton("Choose ${choice.label}", { onPick(choice.option) }, look = ButtonLook.Filled)
+        BookButton("Choose ${choice.label}", { onPick(choice.option) }, look = ButtonLook.Primary)
     }
 }

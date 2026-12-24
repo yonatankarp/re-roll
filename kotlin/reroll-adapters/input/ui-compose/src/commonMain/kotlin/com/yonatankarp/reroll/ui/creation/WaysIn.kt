@@ -86,7 +86,7 @@ private fun Question(
  */
 @Composable
 private fun Way(label: String, summary: String, picture: Icon?, onClick: () -> Unit, modifier: Modifier, chosen: Boolean?, number: Int?) {
-    val struck = if (chosen == true) Palette.foil else Color.Unspecified
+    val struck = Color.Unspecified
     BookCard(onClick, modifier, chosen = chosen, number = number) {
         Pictured(picture?.glyph, chosen == true) {
             Text(label, style = MaterialTheme.typography.titleMedium, color = struck)

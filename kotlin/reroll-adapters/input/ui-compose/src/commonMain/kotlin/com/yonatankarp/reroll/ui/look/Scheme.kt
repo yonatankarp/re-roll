@@ -3,9 +3,10 @@ package com.yonatankarp.reroll.ui.look
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colours of the book, by day ([Light]) or by candlelight ([Dark]): its paper and ink, the oxblood of its titles
- * and seals, the gilt and brass of its ornament, the vellum of what the player picks, the leather of its cover and bar,
- * and the table it lies on. Night changes the light alone: the leather and the materials keep their look, and the
+ * The colours of the book, by day ([Light]) or by candlelight ([Dark]), in three roles over its paper: [ink] for every
+ * word, heading and seal; gold leaf ([edge], [foil], [wash], with the gilt and brass of its ornament) for what is the
+ * player's own, chosen or gained, as ornament and never as words; and red ([danger]) for danger and blood alone. Then
+ * the vellum of what the player picks, the leather of its cover and bar, and the table it lies on. Night changes the light alone: the leather and the materials keep their look, and the
  * paintings are never tinted. Every colour on screen is one of these, read through [Palette].
  */
 class Scheme(
@@ -30,57 +31,31 @@ class Scheme(
     /** A slip of vellum pressed, a selected row. */
     val band: Color,
 
-    /** Text. */
+    /** Every word, heading and seal on the page, and the fill of the one button to prefer. */
     val ink: Color,
+
+    /** [ink] as a fill pressed: the one button to prefer, while it is. */
+    val inkPressed: Color,
 
     /** Text that matters less: a hint, a credit, a disabled control's words. */
     val muted: Color,
 
-    /** Small capitals heading a group, and a secondary button's border. */
-    val label: Color,
-
-    /** Titles, and the words of a secondary button. */
-    val accent: Color,
-
-    /** The fill of the one button to prefer and of a seal; by day the titles' oxblood, by candlelight a brighter red. */
-    val fill: Color,
-
-    /** [fill] while it is pressed. */
-    val fillPressed: Color,
-
-    /** The edge of a [fill]: by day the fill itself, by candlelight a gilt line, since the red alone is too dark against a panel. */
-    val fillEdge: Color,
-
-    /** Text and numerals on [fill]. */
-    val accentInk: Color,
-
-    /** A secondary button pressed: the oxblood washed over the page. */
+    /** Gold leaf washed over the page: what is chosen, and a quiet button pressed or with the keyboard's focus. */
     val wash: Color,
 
-    /** What went well: a save kept. */
-    val success: Color,
-
-    /** What cannot be taken back: the words and edge of a button that deletes. */
+    /** Danger and blood alone: harm landing, what cannot be taken back, an ending ahead. */
     val danger: Color,
 
-    /** A button that deletes, pressed: the danger washed over the page. */
+    /** [danger] washed over the page, under what is in harm's way. */
     val dangerWash: Color,
 
-    /** The one option chosen among tiles, deep oxblood leather, where the light catches it, in its middle and in shade. */
-    val selectedLight: Color,
-    val selected: Color,
-    val selectedDeep: Color,
-
-    /** The edge of a chosen tile: by day the oxblood itself, by candlelight a gilt line. */
-    val selectedEdge: Color,
-
-    /** Gold foil struck into a chosen tile: its name and its check. */
+    /** Gold foil: a glint of ornament, never words. */
     val foil: Color,
 
-    /** The border of a control or a card a player reads. */
+    /** The gold rule: the outline of a quiet button and of a control, and the edge and check of what is chosen or gained, at 3:1 on the page. */
     val edge: Color,
 
-    /** The cut edge of a slip of vellum: paper, not an outline. */
+    /** The cut edge of a slip of vellum, a hairline that still stands out at 3:1 from the page and the slip. */
     val cardEdge: Color,
 
     /** The track of a switch that is off and the part of a slider's track not yet filled. */
@@ -112,15 +87,6 @@ class Scheme(
 
     /** Gilt in shade. */
     val giltDeep: Color,
-
-    /** A wax seal where the light catches it. */
-    val waxLight: Color,
-
-    /** A wax seal. */
-    val wax: Color,
-
-    /** A wax seal in shade. */
-    val waxDeep: Color,
 
     /** The bar's leather at its top. */
     val leather: Color,
@@ -178,24 +144,14 @@ class Scheme(
             vellum = Color(0xFFFDF9EE),
             band = Color(0xFFE9DBB8),
             ink = Color(0xFF221B12),
+            inkPressed = Color(0xFF3D3122),
             muted = Color(0xFF5E5240),
-            label = Color(0xFF6B5019),
-            accent = Color(0xFF58180D),
-            fill = Color(0xFF58180D),
-            fillPressed = Color(0xFF4A140B),
-            fillEdge = Color(0xFF58180D),
-            accentInk = Color(0xFFF3DCC5),
-            wash = Color(0x2458180D),
-            success = Color(0xFF2F6B22),
+            wash = Color(0x24B08A3E),
             danger = Color(0xFF8E2A19),
             dangerWash = Color(0x248E2A19),
-            selectedLight = Color(0xFF6E2414),
-            selected = Color(0xFF58180D),
-            selectedDeep = Color(0xFF3E0F07),
-            selectedEdge = Color(0xFF58180D),
             foil = Color(0xFFE3C77A),
             edge = Color(0xFF86693A),
-            cardEdge = Color(0xFFD9C59C),
+            cardEdge = Color(0xFF8E7A50),
             trackOff = Color(0xFF7D6E52),
             focus = Color(0xFF221B12),
             focusDark = Color(0xFFE3C77A),
@@ -206,9 +162,6 @@ class Scheme(
             giltLight = Color(0xFFE2CB8C),
             gilt = Color(0xFFB99550),
             giltDeep = Color(0xFF7C5E28),
-            waxLight = Color(0xFF74261A),
-            wax = Color(0xFF58180D),
-            waxDeep = Color(0xFF3A0E07),
             leather = Color(0xFF2B1D14),
             leatherDeep = Color(0xFF22170F),
             leatherRaised = Color(0xFF3A2819),
@@ -235,24 +188,14 @@ class Scheme(
             vellum = Color(0xFF30261D),
             band = Color(0xFF3A2C20),
             ink = Color(0xFFEDE3CC),
+            inkPressed = Color(0xFFD2C6AC),
             muted = Color(0xFFBFAF8F),
-            label = Color(0xFFD4B46A),
-            accent = Color(0xFFE7B08F),
-            fill = Color(0xFFB8432A),
-            fillPressed = Color(0xFFA23A24),
-            fillEdge = Color(0xFFE3C77A),
-            accentInk = Color(0xFFF8EBD8),
-            wash = Color(0x2EE7B08F),
-            success = Color(0xFF6FB257),
+            wash = Color(0x24E3C77A),
             danger = Color(0xFFE39A80),
             dangerWash = Color(0x2EE39A80),
-            selectedLight = Color(0xFF6A2A1C),
-            selected = Color(0xFF5A2116),
-            selectedDeep = Color(0xFF3A120A),
-            selectedEdge = Color(0xFFE3C77A),
             foil = Color(0xFFE3C77A),
-            edge = Color(0xFF9A7F52),
-            cardEdge = Color(0xFF4A3A2A),
+            edge = Color(0xFFA88B5A),
+            cardEdge = Color(0xFF8A7552),
             trackOff = Color(0xFF8A7A5C),
             focus = Color(0xFFE3C77A),
             focusDark = Color(0xFFE3C77A),
@@ -263,9 +206,6 @@ class Scheme(
             giltLight = Color(0xFFE2CB8C),
             gilt = Color(0xFFB99550),
             giltDeep = Color(0xFF7C5E28),
-            waxLight = Color(0xFFB8432A),
-            wax = Color(0xFFA23A24),
-            waxDeep = Color(0xFF7A2817),
             leather = Color(0xFF2B1D14),
             leatherDeep = Color(0xFF22170F),
             leatherRaised = Color(0xFF3A2819),

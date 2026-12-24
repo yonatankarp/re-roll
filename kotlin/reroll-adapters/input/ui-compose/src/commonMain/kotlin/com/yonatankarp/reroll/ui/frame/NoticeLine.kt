@@ -32,16 +32,15 @@ fun NoticeLine(notice: Notice, modifier: Modifier = Modifier, onRetry: (() -> Un
         Text(
             notice.words,
             Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-            color = Palette.accent,
             style = MaterialTheme.typography.bodyLarge,
         )
-        onRetry?.let { BookButton(TRY_AGAIN, it, look = ButtonLook.Filled) }
+        onRetry?.let { BookButton(TRY_AGAIN, it, look = ButtonLook.Primary) }
         if (notice.details.isNotEmpty()) {
             BookButton(
                 DETAILS,
                 { unfolded = !unfolded },
                 Modifier.semantics { stateDescription = if (unfolded) SHOWN else HIDDEN },
-                look = ButtonLook.Text,
+                look = ButtonLook.Quiet,
             )
             if (unfolded) Text(notice.details.joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
         }

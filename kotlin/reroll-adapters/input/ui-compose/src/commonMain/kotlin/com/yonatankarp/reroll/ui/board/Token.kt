@@ -108,7 +108,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 null -> {
                     // The initials grow with the token, so a zoomed board's stay in proportion.
                     val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
-                    Text(initials(fighter.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+                    Text(initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
                 }
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
@@ -188,8 +188,8 @@ private const val QUARTER_TURN = 90f
 /** How many times a fighter is [chosen] as a target, on a mark at its token's foot. */
 @Composable
 private fun Count(chosen: Int, modifier: Modifier) {
-    Box(modifier.background(Palette.chosen, CircleShape).padding(horizontal = Sizes.near / 2), contentAlignment = Alignment.Center) {
-        Text("×$chosen", style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
+    Box(modifier.background(Palette.ink, CircleShape).padding(horizontal = Sizes.near / 2), contentAlignment = Alignment.Center) {
+        Text("×$chosen", style = MaterialTheme.typography.labelSmall, color = Palette.parchment, softWrap = false)
     }
 }
 
