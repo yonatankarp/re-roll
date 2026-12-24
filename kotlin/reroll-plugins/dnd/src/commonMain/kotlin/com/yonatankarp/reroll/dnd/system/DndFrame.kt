@@ -80,7 +80,8 @@ sealed interface DndFrame : SystemFrame {
      * whose caster picks its damage type deals the [type] picked as it was cast, or with none picked yet the one its
      * target takes the most from. An [opportunity] attack is an Opportunity Attack [target] provoked, standing on
      * [provokedFrom] (none for a creature with no square), where it stood as it set out: the walk's Opportunity Attacks
-     * come before it moves.
+     * come before it moves. Its [luck] is what was chosen of a Luck Point before it is rolled: the attacker's for
+     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]).
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -92,7 +93,10 @@ sealed interface DndFrame : SystemFrame {
         val type: DamageType? = null,
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
-    ) : DndFrame
+        override val luck: Luck? = null,
+    ) : Lucked {
+        override fun lucked(luck: Luck): AttackRoll = copy(luck = luck)
+    }
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
@@ -131,7 +135,8 @@ sealed interface DndFrame : SystemFrame {
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
      * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
      * damage [type] picked for it, an [opportunity] attack still the Opportunity Attack [target] provoked from
-     * [provokedFrom], keeping the higher of its two d20s ([kept], null for one die) and what its effects' dice [added].
+     * [provokedFrom], keeping the higher of its two d20s ([kept], null for one die) and what its effects' dice [added],
+     * and the Luck Point chosen before its first roll ([luck]), so it is not asked again.
      */
     data class Reroll(
         val attacker: ActorId,
@@ -145,6 +150,7 @@ sealed interface DndFrame : SystemFrame {
         val provokedFrom: Square? = null,
         val kept: D20Face? = null,
         val added: Int = 0,
+        val luck: Luck? = null,
     ) : DndFrame
 
     /** [attacker] keeps its miss with [action] at [target]. */

@@ -39,6 +39,8 @@ internal fun DndState.rolledAgain(reactor: Actor, reaction: Reaction.Feature, hi
         DndEvent.BudgetSpent(reactor.id, Actor.Budget.Part.Reaction),
         DndEvent.ResourceSpent(reactor.id, Actor.Resource.of(pool.name), 1),
     )
+    // shortcut: the new roll is a fresh attack roll, so Lucky is asked about again and may cost a second point; keep the
+    // first roll's luck instead if a ruling holds that a reroll takes none.
     val again = DndFrame.AttackRoll(hit.attacker, hit.action, hit.target, hit.withoutModifier, hit.slot, hit.leapt, hit.type)
     return SystemResult(events = spent.map { Occurrence.Own(it) }, next = listOf(Next.Run(again)))
 }
