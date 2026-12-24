@@ -131,13 +131,13 @@ class ConfirmationTest {
     }
 
     @Test
-    fun `the answer that leaves is drawn in the colour of danger`() = inADesktopWindow {
+    fun `the answer that leaves is never the one to prefer, a quiet button outlined in the gold rule`() = inADesktopWindow {
         // Given
         setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
         val expected = true
 
         // When
-        val actual = Scheme.Light.danger in onNode(hasText(LEAVE) and hasClickAction()).colours()
+        val actual = Scheme.Light.edge in onNode(hasText(LEAVE) and hasClickAction()).colours()
 
         // Then
         assertEquals(expected, actual)

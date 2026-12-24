@@ -5960,6 +5960,8 @@ How each use was re-mapped, by meaning ("the player's own, chosen or gained?" go
 | The open ribbon, the chosen segment, the Current pill, the journal's round badge | `fill` + `accentInk` | ink + page colour |
 | A switch on, a slider's filled track, the tie under an opened pick, a drag handle | `accent`, `fill`, `label` | `edge` |
 | A slider's thumb, the notice line, refusals, a ware's note | `accent` | ink |
+| A button that deletes, removes or ends the adventure (`Destructive`) | danger's words and edge | `Quiet`: the words ("Delete", "End the adventure") carry the danger, never a third look |
+| The attack's caption across the board | Mr Eaves 17 | the book face at 18, so it wraps as before |
 
 Counts: 48 reads of `accent` and 24 of the `label` role (the other `.label`s are data) re-mapped: 54 to ink (20 of
 them by dropping the colour for the type's own, now ink), 2 to `muted` (a spent turn's mark), 13 to gold and 3 to red,
@@ -5972,7 +5974,10 @@ outcome, the journal's Now) take `titleSmall`.
   and edge, panel, slip, chosen slip); `TypeScaleTest` (every slot in the four sizes, the title face never under 28, no
   small capitals, no style in gold or red); `RhythmTest`; `ButtonLookTest` (two looks, their fill, edge and words);
   `OwnLookTest`, reading the UI's source: outside `look/` no colour or size written out, no type sized by hand but on a
-  token, a die and a shrunk title, and no button of Material's. Every golden re-recorded.
+  token, a die and a shrunk title, and no button of Material's. Changed with the look: `ConfirmationTest` (the leaving
+  answer is a quiet button, no longer the danger look), `StoryLinesTest` (the drop cap, now ink, is marked in the test's
+  own colour to tell its pixels from the lines'), `TextSizeTest` (the heading's first line is measured, since the 48
+  title wraps at the largest text). Every golden re-recorded.
 
 ## 7. Ownership and parallel work
 

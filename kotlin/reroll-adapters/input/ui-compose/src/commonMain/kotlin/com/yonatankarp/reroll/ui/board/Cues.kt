@@ -218,7 +218,7 @@ private fun Caption(words: String, at: Alignment) {
         Text(
             words,
             Modifier.background(Palette.slip, CircleShape).padding(horizontal = Sizes.margin, vertical = Sizes.near / 2),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = Palette.parchment,
             textAlign = TextAlign.Center,
             maxLines = Battle.CAPTION_LINES,
