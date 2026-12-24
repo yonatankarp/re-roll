@@ -95,6 +95,9 @@ class Storeroom(
     var refusing = false
     var holding = false
 
+    /** Each package installed, with the store it came from, in order. */
+    val installed = mutableListOf<Pair<StoreRepo, PackageId>>()
+
     /** Lets an install held go on. */
     fun letGo() = gate.countDown()
 
@@ -118,6 +121,7 @@ class Storeroom(
 
     private fun install(repo: StoreRepo, pkg: PackageId): PackageInstalled {
         if (holding) gate.await(PATIENCE, TimeUnit.MILLISECONDS)
+        installed += repo to pkg
         installs[pkg]?.let { return it }
         var title = pkg.value
         stores = stores.map { store ->

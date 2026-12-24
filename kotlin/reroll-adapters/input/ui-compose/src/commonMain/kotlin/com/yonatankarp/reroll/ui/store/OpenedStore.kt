@@ -57,7 +57,7 @@ internal fun ColumnScope.OpenedStore(
         }
     }
     when (val offer = store.offer) {
-        is StoreOffer.Read -> Packages(screen, store, offer.packages, intents)
+        is StoreOffer.Read -> Packages(screen, store, offer.packages, intents, phone)
         is StoreOffer.Unread -> {
             Unread(Notice(if (offer.tokenRefused) TOKEN_REFUSED else CANT_READ_STORE, listOf(offer.said)))
             StoreField(
@@ -99,36 +99,49 @@ private fun Unread(notice: Notice) {
 
 /**
  * What the store offers, each package's title over what it brings and its size, between hairlines, with what installs
- * it beside it: Install, Update, or Installed, which presses nothing; Installing while it goes in, and none pressable
- * while a change is made.
+ * it beside it, or under the title at full width on a [phone]: Install, Update, or Installed, which presses nothing;
+ * Installing while it goes in, and none pressable while a change is made.
  */
 @Composable
-private fun Packages(screen: StoreScreen.Listed, store: ListedStore, packages: List<OfferedPackage>, intents: StoreIntents) {
+private fun Packages(screen: StoreScreen.Listed, store: ListedStore, packages: List<OfferedPackage>, intents: StoreIntents, phone: Boolean) {
     Subheading(PACKAGES, Modifier.padding(top = Sizes.near))
     if (packages.isEmpty()) Text("This store offers nothing yet.", style = MaterialTheme.typography.bodyLarge)
     packages.forEach { offered ->
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = Sizes.near),
-            horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+        val title = @Composable { modifier: Modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(offered.title, style = MaterialTheme.typography.bodyLarge)
                 Text(offered.words(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             }
-            PackageButton(offered, installing = screen.installing == offered.id, busy = screen.busy) { intents.install(store.repo, offered.id) }
+        }
+        val button = @Composable { modifier: Modifier ->
+            PackageButton(offered, installing = screen.installing == offered.id, busy = screen.busy, modifier) { intents.install(store.repo, offered.id) }
+        }
+        if (phone) {
+            Column(Modifier.fillMaxWidth().padding(vertical = Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+                title(Modifier)
+                button(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = Sizes.near),
+                horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                title(Modifier.weight(1f))
+                button(Modifier)
+            }
         }
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
     }
 }
 
 @Composable
-private fun PackageButton(offered: OfferedPackage, installing: Boolean, busy: Boolean, install: () -> Unit) {
+private fun PackageButton(offered: OfferedPackage, installing: Boolean, busy: Boolean, modifier: Modifier, install: () -> Unit) {
     when {
-        installing -> BookButton(INSTALLING, {}, enabled = false, description = "Installing ${offered.title}")
+        installing -> BookButton(INSTALLING, {}, modifier, enabled = false, description = "Installing ${offered.title}")
         else -> when (offered.status) {
-            PackageStatus.Install -> BookButton(INSTALL, install, look = ButtonLook.Filled, enabled = !busy, description = "Install ${offered.title}")
-            PackageStatus.Update -> BookButton(UPDATE, install, enabled = !busy, description = "Update ${offered.title}")
+            PackageStatus.Install -> BookButton(INSTALL, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Install ${offered.title}")
+            PackageStatus.Update -> BookButton(UPDATE, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Update ${offered.title}")
             PackageStatus.Installed -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
                 Text(INSTALLED, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)

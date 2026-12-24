@@ -4301,13 +4301,16 @@ old game.
   it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
   requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
   and anything else is a list the game can't read.
-- **Installing (built, `store-install-design.md`).** Each package's row has Install, Update or Installed beside it:
+- **Installing (built; the design is in PR #367, `kotlin/docs/store-install-design.md` on its branch).** Each package's row has Install, Update or Installed beside it:
   installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
   Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
   (`ContentSource.plugins`), else Install. Installing puts in first the packages giving what it needs, looked for in
   its own store first and then the others, each once; a plugin no store holds refuses it before anything downloads, and
   a package that fails stops the rest, those before it staying in. The row says Installing while it goes in, and what
   came of it is told under the page; the shelf lists its adventures again when the player comes back.
+- **Differences from the design (#367), on purpose.** An install that stops partway tells the player which packages
+  went in before it stopped, as well as why it stopped. The Store is offered only where the game has a content folder
+  to install into, so a game without one shows no Store button.
 - **Owed.** The Book library button. The phones'
   keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
 

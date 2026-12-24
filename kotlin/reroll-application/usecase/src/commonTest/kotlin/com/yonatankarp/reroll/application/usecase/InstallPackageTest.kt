@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.InstallLog
 import com.yonatankarp.reroll.application.fixtures.Keyring
+import com.yonatankarp.reroll.application.fixtures.PACKED
 import com.yonatankarp.reroll.application.fixtures.REPACKED
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.StoreLedger
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.application.port.input.store.PackageInstalled
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
 import com.yonatankarp.reroll.application.port.input.store.TokenKept
 import com.yonatankarp.reroll.application.port.output.InstalledFrom
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -72,6 +74,21 @@ class InstallPackageTest {
         // When
         install(tokens = tokens)(tales, lanternRoad)
         val actual = shelves.downloads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an update installs the store's newer zip alone, over the plugins already in the game`() {
+        // Given
+        val installs = InstallLog(mapOf(lanternRoad to InstalledFrom(tales, PACKED)))
+        val content = Shelf(emptyList(), emptyMap(), holds = setOf("lantern-road", "road-rules").map(PluginId::of).toSet())
+        val expected = listOf("lantern-road") to mapOf(lanternRoad to InstalledFrom(tales, REPACKED))
+
+        // When
+        InstallPackageService(StoreLedger(listOf(tales)), Keyring(), shelves, installs, unpacker, content)(tales, lanternRoad)
+        val actual = unpacker.installed.toList() to installs.kept
 
         // Then
         assertEquals(expected, actual)

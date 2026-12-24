@@ -3,10 +3,13 @@ package com.yonatankarp.reroll.github.store
 import com.yonatankarp.reroll.application.port.input.store.PackageId
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
 import com.yonatankarp.reroll.application.port.output.InstalledFrom
+import java.io.IOException
+import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // What was installed from the stores, kept in a file between games.
 class StoreInstallsFileTest {
@@ -69,6 +72,22 @@ class StoreInstallsFileTest {
         val expected = mapOf(road to InstalledFrom(tales, packed))
 
         // When
+        val actual = StoreInstallsFile(file).installed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a write that fails partway leaves the file kept before it whole`() {
+        // Given
+        val file = folder.resolve("store-installs")
+        StoreInstallsFile(file).keep(road, tales, packed)
+        folder.resolve("store-installs.writing/held").createDirectories()
+        val expected = mapOf(road to InstalledFrom(tales, packed))
+
+        // When
+        assertFailsWith<IOException> { StoreInstallsFile(file).keep(atlas, maps, repacked) }
         val actual = StoreInstallsFile(file).installed()
 
         // Then
