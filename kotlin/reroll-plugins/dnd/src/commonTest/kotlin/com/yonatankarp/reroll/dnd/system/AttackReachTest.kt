@@ -174,9 +174,8 @@ class AttackReachTest {
 
     @Test
     fun `on the fighter's own turn its opportunity attack at a goblin 10 feet off is still made`() {
-        // Given: the fighter's turn, its Reaction spent on the Opportunity Attack at a goblin its spell sends fleeing
-        val fighter = thePlayer(SRD_FIGHTER).copy(budget = Actor.Budget(action = true, bonusAction = true, reaction = false))
-        val fight = anArena(fighter to Square(5, 5), aGoblin() to Square(5, 3))
+        // Given: the fighter's turn, its Reaction kept for the Opportunity Attack at a goblin its spell sends fleeing
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 3))
         val expected = GOBLIN
 
         // When

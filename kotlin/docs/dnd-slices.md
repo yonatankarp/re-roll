@@ -14800,6 +14800,34 @@ spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plug
   filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
 - **Books.** The phb copy can be restored after merge.
 
+## #392 A reloaded Opportunity Attack keeps its Reaction
+
+Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
+had no Reaction left, since the roll spent the Reaction only if it was still there. Only a damaged or hand-made save
+reaches it; in play an Opportunity Attack is provoked only from a creature with its Reaction.
+
+- **Save shape (approved by the coordinator on #392).** `attackRoll` gains an optional `again: true`, the mark of a
+  reroll, left out when false, so the first golden is byte-identical. The reader refuses a mark that is not `true`
+  (`again: false`, which no run writes, is malformed at the step; a mark that is no truth is malformed at `again`).
+  `EveryFrame` gains one marked step (`MARKED_REROLLS`); `every-dnd-kind.json` +19 lines, additions only.
+- **Rule as built.** `DndFrame.AttackRoll.again`. Heroic Inspiration's reroll (`rerolled`) builds its roll marked.
+  `attackRolled` lets a fresh Opportunity Attack (unmarked) whose attacker has no Reaction left pass: nothing is
+  rolled, spent, asked or thrown. A marked roll needs no Reaction, since the first roll spent it. The Reaction is still
+  spent by any Opportunity Attack roll whose attacker has it, marked or not, so a damaged save marking a fresh attack a
+  reroll plays no stronger than printed.
+- **Tests changed.** `AttackLostTest`'s "an opportunity attack rolled again with the reaction already spent spends
+  nothing more" rolled the attack again as an unmarked step; its roll is now marked `again`. `AttackReachTest`'s "on the fighter's own turn its opportunity attack at a goblin 10 feet off is
+  still made" set the fighter's Reaction spent before its fresh Opportunity Attack, a state only a damaged save holds;
+  the fighter now keeps its Reaction for it, and the test still checks the reach it was written for.
+- **Deviations.** None: nothing plays stronger, and the let-pass is reached only by a damaged save.
+- **Tests.** `OpportunityAttackReactionTest` (5), `RerollMarkSavedTest` (6), `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation.** 10 mutants on the changed lines, each run alone after a clean control, kills counted by failing test
+  class: 10 of 10 killed (the guard ignoring the mark, ignoring `opportunity`, inverted or gone; the reroll unmarked;
+  the spend skipping a marked roll; the writer always or never writing the mark; the reader dropping it or taking
+  `false`).
+- **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

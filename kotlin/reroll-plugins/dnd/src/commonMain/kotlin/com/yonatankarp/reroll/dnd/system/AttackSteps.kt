@@ -21,7 +21,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The attack roll, reported, where it goes ([aimOf]): lost, it is told and nothing is rolled, spent or thrown; the player
  * whose target is gone with two or more foes in reach is asked where it goes ([ChooseRetarget]). An Opportunity Attack
- * spends its attacker's Reaction as it is made, not again when it is rolled once more. A hit is dealt next, at whoever
+ * spends its attacker's Reaction as it is made, not again when it is rolled once more; one made fresh by an attacker
+ * with no Reaction left, which only a damaged save holds, is let pass: nothing is rolled, spent or thrown. A hit is dealt next, at whoever
  * the attack went to, unless the target takes a Reaction to it: warding itself, when it misses after all, or making the
  * attacker roll again ([rollAgainFor]). The player is asked whether to ([ReactionOffer]), anyone else takes the first
  * unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again],
@@ -39,6 +40,7 @@ internal fun attackRolled(
     dice: Dice,
     again: D20Test.Again? = null,
 ): Stepped {
+    if (frame.opportunity && !frame.again && state.actors[frame.attacker]?.budget?.reaction == false) return SystemResult()
     val aim = state.aimOf(
         frame.attacker, frame.action, frame.target, rulebook, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
     )
@@ -227,7 +229,7 @@ private val DndFrame.ApplyHit.thrown: List<Next.Run<DndFrame>> get() = throwOf(a
 internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val again = DndFrame.AttackRoll(
         frame.attacker, frame.action, frame.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type,
-        frame.opportunity, frame.provokedFrom, frame.luck,
+        frame.opportunity, frame.provokedFrom, frame.luck, again = true,
     )
     val rolled = attackRolled(state, again, rulebook, dice, D20Test.Again(frame.kept, frame.added))
     // shortcut: a reroll not made (lost, or its target gone) spends no Heroic Inspiration and is told lost, the miss's
