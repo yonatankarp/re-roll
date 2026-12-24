@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
@@ -75,7 +76,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
-    ).also(::preparedAsItMay).also(::carriesItsLight)
+    ).also(::preparedAsItMay).also(::carriesItsLight).also(::knowsItsSpellsLight)
 
     /**
      * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
@@ -96,6 +97,17 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         require(held.all { lit -> lights.any { it.sheds == lit.glow && (lit.fuelLeft ?: 0) <= (it.fuel?.hours ?: 0) } }) {
             "${actor.id.value} holds a light it doesn't carry"
         }
+    }
+
+    /**
+     * Refuses a character holding a spell's light that it didn't cast, or cast from a spell it doesn't know: a light
+     * spell lights only its own caster, who casts it from what it knows.
+     */
+    private fun knowsItsSpellsLight(actor: Actor) {
+        if (actor.build == null) return
+        val lights = actor.effects.filter { it.source.ofASpell && (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Lit }
+        val known = actor.spells(rulebook).flatMap { listOf(ActiveEffect.Source.ofSpell(it.id), ActiveEffect.Source.ofSpell(it.id, free = true)) }
+        require(lights.all { it.caster == actor.id && it.source in known }) { "${actor.id.value} holds a spell's light it didn't cast" }
     }
 
     /** A name [text] gives, which is never blank. */
