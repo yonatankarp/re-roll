@@ -6646,17 +6646,6 @@
   activation:
     cost: [action, slot]
     targeting: { area: { shape: line, radius: 60 }, range: self, side: enemy }
-    alsoSelf:
-      [
-        {
-          kind: zone,
-          zone: sunlight,
-          radius: 30,
-          dim: 30,
-          follows: true,
-          duration: { concentration: true, minutes: 1 },
-        },
-      ]
     resolution:
       kind: save
       ability: con
@@ -6664,13 +6653,19 @@
       damage: [{ amount: { dice: 6d8 }, type: radiant }]
       onSuccessDamage: half
       onFail:
-        [
-          {
+        - {
             kind: applyCondition,
             condition: blinded,
             duration: { until: yourNextTurnStart },
-          },
-        ]
+          }
+        - {
+            kind: zone,
+            zone: sunlight,
+            radius: 30,
+            dim: 30,
+            follows: true,
+            duration: { concentration: true, minutes: 1 },
+          }
       onSuccess: []
   lasting:
     cost: [action]
