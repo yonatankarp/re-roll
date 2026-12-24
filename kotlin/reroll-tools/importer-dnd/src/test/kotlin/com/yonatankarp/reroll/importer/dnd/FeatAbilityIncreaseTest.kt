@@ -110,6 +110,19 @@ class FeatAbilityIncreaseTest {
     }
 
     @Test
+    fun `an increase saying any but offering no ability is told and raises nothing`() {
+        // Given
+        val page = aGeneralFeatPage("Tide Caller", "Increase the score of any tide you call by 1, to a maximum of 20.")
+        val expected = Drafted(null, listOf("ability score increase names no ability it can be read as"))
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a feat with no increase raises nothing and tells nothing`() {
         // Given
         val page = aGeneralFeatPage("Quiet Step", null)
