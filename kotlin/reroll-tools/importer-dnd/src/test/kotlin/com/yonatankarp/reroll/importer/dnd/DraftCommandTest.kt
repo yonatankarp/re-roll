@@ -106,6 +106,55 @@ class DraftCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The book's own rules are read first, `--requires` naming them or not, so a class only they hold is named.
+    @Test
+    fun `a spell's class only the book's own rules hold is named from them whether requires names them or not`() {
+        // Given
+        val expected = listOf(0 to ownDrafted(), 0 to ownDrafted())
+
+        // When
+        val actual = listOf("fixture", "fixture,ember-spells").map { requires ->
+            draft(ownClassShelf(), *encodings(), "--requires", requires).let { it.code to it.files }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The Player's Handbook ranks above every other book, yet the book's own rules rank above it.
+    @Test
+    fun `a spell's class the book's own rules and the player's handbook both hold is named from the book's own`() {
+        // Given
+        val shelf = ownClassShelf()
+        shelf.resolve("plugins/rules/phb").apply { mkdirs() }.let { phb ->
+            phb.resolve("plugin.yaml").writeText("id: phb\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n")
+            val cleric = shelf.resolve("books/rules/ember-spells/classes/core.yaml").readText()
+            phb.resolve("classes").apply { mkdirs() }.resolve("core.yaml").writeText(cleric.replace("ember-spells:class/cleric", "phb:class/cleric"))
+        }
+        val expected = 0 to ownDrafted()
+
+        // When
+        val actual = draft(shelf, *encodings(), "--requires", "fixture,phb").let { it.code to it.files }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The fixture's cleric moved to the book's own rules, as an add-on book's own class is held.
+    private fun ownClassShelf(): File {
+        val shelf = aShelf()
+        val classes = shelf.resolve("plugins/rules/fixture/classes/core.yaml")
+        val cleric = classes.readLines().single { "fixture:class/cleric" in it }
+        classes.writeText(classes.readLines().filterNot { it == cleric }.joinToString("\n", postfix = "\n"))
+        shelf.resolve("books/rules/ember-spells").apply { mkdirs() }.let { own ->
+            own.resolve("plugin.yaml").writeText("id: ember-spells\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: private\n")
+            own.resolve("classes").apply { mkdirs() }.resolve("core.yaml").writeText(cleric.replace("fixture:class/cleric", "ember-spells:class/cleric") + "\n")
+        }
+        return shelf
+    }
+
+    private fun ownDrafted() = filesIn(fixtures.resolve("drafted")).mapValues { (_, text) -> text.replace("fixture:class/cleric", "ember-spells:class/cleric") }
+
     @Test
     fun `a spell d&d does not read is left out as invalid with what its reader found`() {
         // Given

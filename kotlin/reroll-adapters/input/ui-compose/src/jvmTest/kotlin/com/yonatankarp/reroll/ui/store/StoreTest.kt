@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.ui.fixtures.Cupboard
 import com.yonatankarp.reroll.ui.fixtures.MAPS
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_RULES
 import com.yonatankarp.reroll.ui.fixtures.Opener
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PRIVATE_TALES
@@ -245,6 +246,57 @@ class StoreTest {
         // When
         theStore()
         val actual = onAllNodesWithContentDescription("Arrow keys", substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each package's row offers what it needs by name`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        waitFor("The Lantern Road")
+        val expected = listOf(1, 1, 1)
+
+        // When
+        val actual = listOf("Install The Lantern Road", "Update Old Road Rules").map {
+            onAllNodesWithContentDescription(it).fetchSemanticsNodes().size
+        } + onAllNodesWithText(INSTALLED).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package installed by its button is told and then shown installed`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        waitFor("The Lantern Road")
+        val expected = 2
+
+        // When
+        onNodeWithContentDescription("Install The Lantern Road").performClick()
+        waitFor("The Lantern Road installed.")
+        val actual = onAllNodesWithText(INSTALLED).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package updated by its button is installed again and then shown installed`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        waitFor("Old Road Rules")
+        val expected = listOf(TALES to OLD_ROAD_RULES) to 0
+
+        // When
+        onNodeWithContentDescription("Update Old Road Rules").performClick()
+        waitFor("Old Road Rules installed.")
+        val actual = room.installed to onAllNodesWithContentDescription("Update Old Road Rules").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

@@ -11,6 +11,12 @@ interface ContentSource {
     /** The [adventure], set out ready to play, or why it cannot be. */
     fun open(adventure: PluginId): Opened
 
+    /**
+     * The id of every plugin there is to read, of every kind (adventures, rules, worlds), each once, whichever root it
+     * is in and whether or not it can be played: what a store's packages are checked against, to tell which are here.
+     */
+    fun plugins(): Set<PluginId>
+
     /** The roots content is read from that are links to a folder outside it, and so are never read, in the order they are read in. */
     fun rootsOutside(): List<String>
 

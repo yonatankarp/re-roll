@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.github.store
 
-import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
+import com.yonatankarp.reroll.application.port.output.StoreIndex
 import org.junit.jupiter.api.Timeout
 import java.net.URI
 import java.time.Duration
@@ -19,14 +19,14 @@ class GitHubBoundsTest {
         return (listing + " ".repeat(size - listing.length)).encodeToByteArray()
     }
 
-    private fun readFrom(host: StoreHost, repo: StoreRepo = tales): StoreOffer = host.use {
-        GitHubStore(it.site, it.api, trusted = { url -> url.scheme == "http" && url.host in LOOPBACK }, idle = Duration.ofSeconds(10)).offer(repo, token = null)
+    private fun readFrom(host: StoreHost, repo: StoreRepo = tales): StoreIndex = host.use {
+        GitHubStore(it.site, it.api, trusted = { url -> url.scheme == "http" && url.host in LOOPBACK }, idle = Duration.ofSeconds(10)).index(repo, token = null)
     }
 
     @Test
     fun `a store's list of exactly a mebibyte is read`() {
         // Given
-        val expected = StoreOffer.Read(emptyList())
+        val expected = StoreIndex.Read(emptyList())
 
         // When
         val actual = readFrom(StoreHost(listingOf(MEBIBYTE), token = "ghp_secret"))
@@ -38,7 +38,7 @@ class GitHubBoundsTest {
     @Test
     fun `a store's list a byte over a mebibyte is not read`() {
         // Given
-        val expected = StoreOffer.Unread("Couldn't download store.json from oldroad-press/tales: store.json was larger than 1048576 bytes", tokenRefused = false)
+        val expected = StoreIndex.Unread("Couldn't download store.json from oldroad-press/tales: store.json was larger than 1048576 bytes", tokenRefused = false)
 
         // When
         val actual = readFrom(StoreHost(listingOf(MEBIBYTE + 1), token = "ghp_secret"))
@@ -50,7 +50,7 @@ class GitHubBoundsTest {
     @Test
     fun `a store redirected away from where stores are is not followed`() {
         // Given
-        val expected = StoreOffer.Unread(
+        val expected = StoreIndex.Unread(
             "Couldn't download store.json from oldroad-press/astray: http://elsewhere.invalid/store.json isn't where stores are",
             tokenRefused = false,
         )
