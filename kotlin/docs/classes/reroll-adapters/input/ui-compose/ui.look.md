@@ -29,7 +29,7 @@ classDiagram
         +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
-        +cover: Color
+        +coverEdge: Color
         +cueDie: Dp
         +dark: Color
         +dash: Dp

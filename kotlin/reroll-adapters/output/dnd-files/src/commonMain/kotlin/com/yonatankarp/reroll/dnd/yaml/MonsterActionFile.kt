@@ -131,7 +131,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (reach) {
-        is Feature.Activation.Reach.Foe -> reach.feet
+        // A stat block's attack doesn't check sight, so one only at a creature its user sees is told.
+        is Feature.Activation.Reach.Foe -> if (reach.seen) tellAt("targeting.seen", "seen") else reach.feet
         null -> null
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
