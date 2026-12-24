@@ -59,8 +59,8 @@ In the integration worktree on `claude/kotlin-dnd-rules`:
 4. Full check, run alone in this worktree, exit 0, fresh counts; also a source-level `@Test` count of the D&D modules
    against `origin/main`, listing any names gone.
 5. Push the branch (never force); verify the remote sha.
-6. Merging to `main` follows CLAUDE.md: CI green on the branch, Kotlin checkPack over the books and `npm run test:books`
-   counts in the merge commit, `--no-ff`.
+6. Merging to `main` follows CLAUDE.md: CI green on the branch, Kotlin checkPack over the books, its counts in the
+   merge commit, `--no-ff`.
 7. Comment on the slice's issue (edit a comment only by its id).
 8. Last, once main's CI is green: close the slice's issue with a comment giving the merge sha and the counts (keep it open
    only if the coordinator says a follow-up is pending).

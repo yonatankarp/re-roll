@@ -85,7 +85,7 @@ private fun DndState.resting(start: RestStart): List<Actor> =
  * the Hit Dice it spent over the whole rest and what it gives back, but what a disease keeps of a Long Rest's, its
  * features' uses among them and, after a Short Rest, the slots its features recover, then Heroic Inspiration for each
  * such member a feature gives it to as that rest ends, after a Long Rest an ordeal's penalty 1 less, and the hours it
- * took pass: a Short Rest's hour, a Long Rest's eight. A member who began none, at 0 Hit Points, gains nothing.
+ * took pass: a Short Rest's hour, a Long Rest's eight, burning out the torches held burning that they outlast. A member who began none, at 0 Hit Points, gains nothing.
  */
 internal fun restFinished(rest: Rest, start: RestStart, state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val members = state.resting(start)
@@ -109,7 +109,8 @@ internal fun restFinished(rest: Rest, start: RestStart, state: DndState, ruleboo
         .map { Occurrence.Own(DndEvent.InspirationGranted(it.id)) }
     // Each Long Rest finished takes 1 off an ordeal's penalty, until none is left.
     val eased = members.filter { rest == Rest.Long && it.ordeal > 0 }.map { Occurrence.Own(DndEvent.OrdealChanged(it.id, it.ordeal - 1)) }
-    return rested + inspired + eased + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours))
+    val burnedOut = state.burnedOut(rest.hours, rulebook).map { Occurrence.Own(it) }
+    return rested + inspired + eased + Occurrence.Own(DndEvent.RestFinished(rest, rest.hours)) + burnedOut
 }
 
 /**
