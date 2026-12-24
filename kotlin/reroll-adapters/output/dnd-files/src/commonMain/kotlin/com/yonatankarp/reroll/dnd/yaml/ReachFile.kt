@@ -48,7 +48,9 @@ internal class AttackReach(val reach: Feature.Activation.Reach, val sparesItsGra
 private val SELF: Reads<Feature.Activation.Reach> = Keys.map {
     val itself = required("self", Values.trueOrFalse)
     if (itself == false) refuse("self", Problem.NotOneOf(listOf("true")))
-    Feature.Activation.Reach.Itself.takeIf { itself == true }
+    // shortcut: `seen` on a reach of its user alone is told, never played, until a self reach that checks sight is wanted.
+    notPlayedWhenTrue("seen")
+    Feature.Activation.Reach.Itself.takeIf { itself == true && allPlayed }
 }
 
 // An area is not played yet: told whole, its keys left unchecked.

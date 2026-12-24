@@ -12368,7 +12368,10 @@ The #380 triage found three entries that played stronger than printed. Rules tex
   `Reach.Ally`, `Reach.Foe` and `Reach.BloodiedAllies` carry it. `featureUses` and `bloodiedReached` keep only creatures
   the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
   companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
-  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`.
+  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`. The
+  `self` reach reads `seen` too and tells it (`shortcut:` note), so a stat block's action on itself that a spell's
+  targeting carried in is told, not refused whole (the reader half of #387). The user itself is always among the
+  creatures it may choose (`SeenBloodiedAlliesTest`).
 - **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
   `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
   issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
@@ -12389,7 +12392,7 @@ The #380 triage found three entries that played stronger than printed. Rules tex
   - when `swapPlaces` plays, it spends the mover's printed 5 ft of movement, or stays told;
   - when a feature or emanation area plays, a `side: enemy` area with no `choice` catches every creature in it.
 - **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
-  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `FireStormAreaTest`.
+  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
 
 ## #278 S1b: a stat block's spell attack throws its projectiles
 

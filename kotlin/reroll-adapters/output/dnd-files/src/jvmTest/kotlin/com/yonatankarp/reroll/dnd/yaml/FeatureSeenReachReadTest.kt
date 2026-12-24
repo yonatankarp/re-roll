@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // `seen` on a feature's targeting of creatures (#380): "a creature you can see". It is read on a reach of one creature
 // of the user's side, of one foe and of Bloodied creatures of its side, and a stat block's attack, which checks no
-// sight, tells it.
+// sight, tells it. On a reach of its user alone it is told, so a stat block's action on itself with it is not refused (#387).
 
 private const val HEAL = "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d8 } }] }"
 
@@ -40,6 +40,18 @@ class FeatureSeenReachReadTest {
 
         // When
         val actual = aMonsterWith("actions: [${A_CLAW.replace("side: enemy", "side: enemy, seen: true")}]").notPlayed.take(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's action on itself only that its user sees is told, not refused`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting.seen", "seen"))
+
+        // When
+        val actual = aMonsterWith("actions: [${A_CLAW.replace("creatures: 1, range: 5, side: enemy", "self: true, seen: true")}]").notPlayed.take(1)
 
         // Then
         assertEquals(expected, actual)
