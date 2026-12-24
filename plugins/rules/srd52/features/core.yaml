@@ -166,7 +166,7 @@
   name: Great Weapon Fighting
   text: "When you roll damage for a Melee weapon you hold in two hands, treat any 1 or 2 on a damage die as a 3."
   automation: partial
-  # shortcut: a Versatile weapon held in two hands doesn't count (trait-rules.ts).
+  # shortcut: a Versatile weapon held in two hands doesn't count (the TypeScript rules' trait-rules.ts, tag ts-last).
   passives:
     - { kind: greatWeaponFighting }
 

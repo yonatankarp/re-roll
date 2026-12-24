@@ -516,8 +516,8 @@ converted to M4A or decoded by our own code. That is to be checked when the port
 - **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
-(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
+of time, from the narration tool. That tool was TypeScript then (`npm run narrate`), to go
+with the old app (#240; Kotlin's `narrate` replaced it), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
 after it.
 
 **Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own
