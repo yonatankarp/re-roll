@@ -12,6 +12,7 @@ classDiagram
         +effect(name: String, args: Yaml) Decoded#lt;GainLuck#gt;?
         +encounter(encounter: Yaml.Mapping) Decoded#lt;D6Encounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;D6Entry#gt;
+        +leftUnread: Set#lt;String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;HasLuck#gt;?
     }
     `StoryFiles` <|.. `D6Files` : StoryFiles#lt;GainLuck, HasLuck, D6Check, D6Encounter#gt;

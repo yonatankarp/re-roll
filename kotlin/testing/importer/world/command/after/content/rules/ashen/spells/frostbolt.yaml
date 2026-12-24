@@ -1,0 +1,4 @@
+- id: ashen:spell/frostbolt
+  name: Frostbolt
+  library:
+    - ashen/0003-spells#frostbolt

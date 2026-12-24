@@ -17,6 +17,8 @@ private val KEYS = listOf("id", "replaces", "name", "links", "shiny")
 internal class CardFiles : SystemFiles<Card> {
     val handed = mutableListOf<String>()
 
+    override val leftUnread: Set<String> = setOf("rulings")
+
     override fun entry(folder: String, item: Yaml): Decoded<Card> {
         val map = when (item) {
             is Yaml.Mapping -> item

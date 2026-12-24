@@ -1,0 +1,11 @@
+- id: brine:monster-family/night-beasts
+  name: Night Beasts
+  source: Brine Atlas
+  text: |-
+    Gloom Hounds (all)
+    Gloom Hound
+  library:
+    - brine/0002-beasts#night-beasts
+  members:
+    - ashen:monster-family/gloom-hounds
+    - ashen:monster/gloom-hound

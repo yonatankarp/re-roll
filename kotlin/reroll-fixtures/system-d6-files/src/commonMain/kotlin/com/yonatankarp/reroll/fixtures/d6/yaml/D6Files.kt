@@ -32,6 +32,9 @@ private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
  * that name, so here it is checked only as text.
  */
 object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
+    // A rules plugin's rulings are lore of a world kind, which d6 does not read.
+    override val leftUnread: Set<String> = setOf("rulings")
+
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {
         "foes" -> Keys.entry(item) {
             val (id, replaces) = base()

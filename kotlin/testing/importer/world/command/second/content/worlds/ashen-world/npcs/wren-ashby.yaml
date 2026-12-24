@@ -1,0 +1,8 @@
+- id: ashen-world:npc/wren-ashby
+  name: Wren Ashby
+  source: Ashen Codex
+  text: Their keeper.
+  library:
+    - ashen/0002-gloomfen#wren-ashby
+  place: ashen-world:place/gloomfen
+  faction: ashen-world:faction/the-drowned-choir

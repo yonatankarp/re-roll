@@ -1,0 +1,6 @@
+- id: fen-world:place/reedmarsh
+  name: Reedmarsh
+  source: 5
+  text: A made-up place.
+  library:
+    - fen/0001-fen#reedmarsh
