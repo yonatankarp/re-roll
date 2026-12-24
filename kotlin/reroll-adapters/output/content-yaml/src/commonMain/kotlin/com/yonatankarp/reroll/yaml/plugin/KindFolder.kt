@@ -4,4 +4,5 @@ package com.yonatankarp.reroll.yaml.plugin
 enum class KindFolder(val word: String, val kind: Kind) {
     Rules("rules", Kind.Rules),
     Adventures("adventures", Kind.Adventure),
+    Worlds("worlds", Kind.World),
 }

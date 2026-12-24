@@ -29,8 +29,8 @@ private val THE_FLAME = castingAt(SACRED_FLAME.id, GOBLIN)
 
 private fun DndState.calling(vararg faces: Int) = ARENA_RULES.runFrame(THE_FLAME, this, ScriptedDice(faces.toList())).events
 
-private fun theGoblinSaving(natural: Int, total: Int, dc: Int = 13): Occurrence<DndEvent> =
-    Occurrence.Own(aSave(GOBLIN, Ability.Dexterity, dc, natural, total))
+private fun theGoblinSaving(natural: Int, total: Int, dc: Int = 13, setAside: Int? = null): Occurrence<DndEvent> =
+    Occurrence.Own(aSave(GOBLIN, Ability.Dexterity, dc, natural, total, setAside = setAside))
 
 private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> =
     Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false, DamageType.Radiant))
@@ -145,7 +145,7 @@ class SacredFlameTest {
     fun `a dodging goblin saves with advantage, its two d20 rolled after the d8`() {
         // Given
         val fight = theClericBesideAGoblin(goblin = aGoblin(effects = listOf(tookThe(Tactic.Dodge, GOBLIN))))
-        val expected = listOf(THE_ACTION_SPENT, theGoblinSaving(15, 17))
+        val expected = listOf(THE_ACTION_SPENT, theGoblinSaving(15, 17, setAside = 6))
 
         // When
         val actual = fight.calling(5, 6, 15)
@@ -158,7 +158,7 @@ class SacredFlameTest {
     fun `a dodging goblin keeps the higher d20 whichever comes first`() {
         // Given
         val fight = theClericBesideAGoblin(goblin = aGoblin(effects = listOf(tookThe(Tactic.Dodge, GOBLIN))))
-        val expected = listOf(THE_ACTION_SPENT, theGoblinSaving(15, 17))
+        val expected = listOf(THE_ACTION_SPENT, theGoblinSaving(15, 17, setAside = 6))
 
         // When
         val actual = fight.calling(5, 15, 6)

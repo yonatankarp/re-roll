@@ -30,7 +30,7 @@ class AttackRollAttackerConditionsTest {
     fun `a poisoned, prone, restrained or blinded attacker has disadvantage`() {
         // Given
         val table = listOf(Condition.Poisoned, Condition.Prone, Condition.Restrained, Condition.Blinded)
-        val expected = table.map { Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3)) }
+        val expected = table.map { Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 15)), listOf(15, 3)) }
 
         // When
         val actual = table.map { theFighterWith(given(it, by = PLAYER), faces = listOf(15, 3)) }
@@ -42,7 +42,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an invisible attacker has advantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 15, 20, GOBLIN, 15, A_HIT, setAside = 3)), listOf(3, 15))
 
         // When
         val actual = theFighterWith(given(Condition.Invisible, by = PLAYER), faces = listOf(3, 15))
@@ -79,7 +79,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an attacker grappled by another creature has disadvantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 15)), listOf(15, 3))
 
         // When
         val actual = theFighterWith(given(Condition.Grappled, by = GOBLIN_2), faces = listOf(15, 3))
@@ -91,7 +91,7 @@ class AttackRollAttackerConditionsTest {
     @Test
     fun `an attacker grappled by two others has disadvantage`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS, setAside = 15)), listOf(15, 3))
 
         // When
         val actual = theFighterWith(

@@ -101,9 +101,10 @@ class ContentFilesTest {
         assertEquals(expected, actual)
     }
 
-    // World lore is not played yet, so a folder named for one of its kinds is of no kind of the system's.
+    // World lore is read by no rule system, so a folder named for one of its kinds is of no kind of the system's; a
+    // rules plugin's rulings are left unread (#280 Q4′).
     @Test
-    fun `a folder of world lore is no content folder`() {
+    fun `a folder of world lore is no content folder and rulings are left unread`() {
         // Given
         val storage = aStorage {
             coinsPlugin("plugins/rules/p")
@@ -112,7 +113,6 @@ class ContentFilesTest {
         }
         val expected = listOf(
             issue("p", "plugins/rules/p/places/a.yaml", "unknown content folder \"places\" for system coins"),
-            issue("p", "plugins/rules/p/rulings/a.yaml", "unknown content folder \"rulings\" for system coins"),
         )
 
         // When

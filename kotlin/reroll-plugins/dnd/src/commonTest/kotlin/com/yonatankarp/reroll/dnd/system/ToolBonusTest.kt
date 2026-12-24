@@ -106,8 +106,8 @@ private fun triedOn(state: DndState, feature: ContentId, vararg faces: Int): Che
 }
 
 // The roll made with [tool], beside [skill] if any, as the log keeps it.
-private fun with(tool: ContentId, natural: Int, total: Int, skill: Skill? = null) =
-    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, skill), natural, total, 15)
+private fun with(tool: ContentId, natural: Int, total: Int, skill: Skill? = null, setAside: Int? = null) =
+    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, skill), natural, total, 15, setAside = setAside)
 
 class ToolBonusTest {
     @Test
@@ -181,7 +181,7 @@ class ToolBonusTest {
         val fighter = carrying(SLY_FIGHTER, PICKS)
         val lock = FeatureCheck.WithSkill(Skill.SleightOfHand, PICKS)
         val expected = Checked(
-            SUCCESS, listOf(with(PICKS, natural = 11, total = 15, Skill.SleightOfHand)), listOf(d20(3), d20(11)),
+            SUCCESS, listOf(with(PICKS, natural = 11, total = 15, Skill.SleightOfHand, setAside = 3)), listOf(d20(3), d20(11)),
         )
 
         // When
