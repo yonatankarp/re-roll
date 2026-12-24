@@ -144,7 +144,7 @@ class SearchBehindCoverTest {
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden behind a wall`() {
+    fun `the fighter's search finds no goblin warrior hidden behind a wall and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theFighterWho() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE)
 
@@ -152,11 +152,11 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden behind a wall in dim light`() {
+    fun `the fighter's search finds no goblin warrior hidden behind a wall in dim light and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theFighterWho() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, beside = Lit.Dim)
 
@@ -164,11 +164,11 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the dragonborn's darkvision finds no goblin warrior hidden behind a wall in darkness`() {
+    fun `the dragonborn's darkvision finds no goblin warrior hidden behind a wall in darkness and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theDragonbornFighter() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, beside = Lit.Dark)
 
@@ -176,7 +176,21 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
+    }
+
+    @Test
+    fun `a companion's search finds no goblin warrior hidden behind a wall and is told it saw nothing`() {
+        // Given
+        val fight = aFight(
+            Between.Wall, aCompanion() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, theFighterWho() to Square(20, 20),
+        )
+
+        // When
+        val actual = fight.searchedBy(ALLY, 20, 20)
+
+        // Then
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(ALLY))), actual)
     }
 
     @Test

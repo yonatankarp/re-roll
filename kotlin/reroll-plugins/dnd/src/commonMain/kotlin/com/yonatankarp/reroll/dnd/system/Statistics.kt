@@ -29,7 +29,10 @@ fun Actor.atHand(): List<ContentId> {
 /** The armour this creature wears: the armour among what it has at hand. */
 internal fun Actor.armourWorn(rulebook: Rulebook): List<Armor> = atHand().mapNotNull(rulebook::armor)
 
-/** The character it plays, with the weapons, armour and shields it has at hand; null for a creature with no build. */
+/**
+ * The character it plays, with the weapons, armour and shields it has at hand and the spells it has prepared; null for
+ * a creature with no build.
+ */
 private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build ->
     Character(
         build,
@@ -38,6 +41,7 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
                 ?: rulebook.armor(item)?.let { Character.Equipped.Worn(it) }
                 ?: rulebook.shield(item)?.let { Character.Equipped.Held(it) }
         },
+        prepared,
     )
 }
 

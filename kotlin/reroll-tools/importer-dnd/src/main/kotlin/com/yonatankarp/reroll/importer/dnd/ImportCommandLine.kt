@@ -229,6 +229,8 @@ class ImportCommandLine(
     // A book's spell text drafted with the encodings written ahead of time, by slug, beside the rules the book
     // requires, whose reviewed spells lend their mechanics to a spell with the same text, or with none the model at
     // `--server` asked for each; or, under `--check`, those encodings checked as drafting reads them, writing nothing.
+    // Under `--no-own-reuse` the book's own rules lend no spell, so each is drafted from its print alone, while the
+    // book's own ids are still looked up, its classes among them.
     private fun draft(invocation: Invocation): Int {
         val options = invocation.options
         val plugin = options["plugin"]
@@ -259,6 +261,7 @@ class ImportCommandLine(
             is RequiredRules.Refused -> return refused(read.issues)
         }
         val ids = rules.ids
+        val own = PluginId.parse(plugin).takeIf { "no-own-reuse" in invocation.flags }
         val client = try {
             model(checkNotNull(options["server"]), "allow-remote" in invocation.flags)
         } catch (refused: IllegalArgumentException) {
@@ -272,7 +275,7 @@ class ImportCommandLine(
         val request = SourceRequest(
             invocation.books, DndImportSystem(emptyList(), null), plugin, folder, text, ids.map(ContentId::toString),
             // A reviewed spell as the schema the first drafts were written against reads it, defaults filled.
-            contentOf = { id -> ContentId.parse(id)?.let(rules::written)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
+            contentOf = { id -> ContentId.parse(id)?.takeIf { it.plugin != own }?.let(rules::written)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
             encodings = encodings?.entries?.toMap(),
             client = client,
             onProgress = { done, total -> out.append("\rEntry $done of $total") },
@@ -483,7 +486,7 @@ private val OPTIONS = setOf(
     "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
     "sample",
 )
-private val FLAGS = setOf("all", "allow-remote", "dry-run", "check", "show")
+private val FLAGS = setOf("all", "allow-remote", "dry-run", "check", "show", "no-own-reuse")
 private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
 
 private val USAGE = "Usage: import <command> [--books <folder>] …\n" +

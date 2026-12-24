@@ -126,6 +126,7 @@ classDiagram
         +name: String?
         +ordeal: Int
         +pregen: Pregen.Id?
+        +prepared: List#lt;Spell.Id#gt;?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
@@ -613,6 +614,14 @@ classDiagram
         +ability: Ability
         +dc: Dc
     }
+    class `DndEvent.SearchedBlind` {
+        <<data>>
+        +searcher: ActorId
+    }
+    class `DndEvent.SpellsPrepared` {
+        +actor: ActorId
+        +spells: List#lt;Spell.Id#gt;
+    }
     class `DndEvent.SquaresSeen` {
         +cells: Set#lt;Square#gt;
         +picture: Picture.Id
@@ -935,6 +944,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
     `DndEvent.ToActor` <|.. `DndEvent.Rested`
     `DndEvent.ToActor` <|.. `DndEvent.Revived`
+    `DndEvent.ToActor` <|.. `DndEvent.SpellsPrepared`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
@@ -957,6 +967,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SearchedBlind`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.TimePassed`

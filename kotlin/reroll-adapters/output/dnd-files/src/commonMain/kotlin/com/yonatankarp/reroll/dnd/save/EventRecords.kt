@@ -100,6 +100,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
         is DndEvent.XpAwarded -> Kinded("xpAwarded", fieldsOf("amount" to event.amount.stored).fields)
         is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
+        is DndEvent.SpellsPrepared -> kinded("spellsPrepared", event.actor, "spells" to texts(event.spells))
         is DndEvent.OptionGranted -> kinded("optionGranted", event.actor, "option" to event.option.toString().stored)
         is DndEvent.ToolMissing -> kinded("toolMissing", event.actor, "tool" to event.tool.toString().stored)
         is DndEvent.DiseaseCaught -> kinded("diseaseCaught", event.actor, "infection" to event.infection.stored)
@@ -141,6 +142,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
         )
+        is DndEvent.SearchedBlind -> Kinded("searchedBlind", fieldsOf("searcher" to event.searcher.value.stored).fields)
         is DndEvent.AttackLost -> Kinded(
             "attackLost",
             fieldsOf(
@@ -279,6 +281,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "xpAwarded" to { fields -> DndEvent.XpAwarded(fields.whole("amount")) },
         "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
+        "spellsPrepared" to { fields -> DndEvent.SpellsPrepared(fields.actor(), fields.list("spells", Item.value(::spellId))) },
         "optionGranted" to { fields -> DndEvent.OptionGranted(fields.actor(), fields.value("option", ContentId::parse)) },
         "toolMissing" to { fields -> DndEvent.ToolMissing(fields.actor(), fields.value("tool", ContentId::parse)) },
         "diseaseCaught" to { fields -> DndEvent.DiseaseCaught(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
@@ -328,6 +331,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.value("why") { named(DndEvent.AttackLost.Why.entries, it) },
             )
         },
+        "searchedBlind" to { fields -> DndEvent.SearchedBlind(fields.value("searcher", ::storedActorId)) },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "objectDamaged" to { fields ->
             DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))
