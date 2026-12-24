@@ -1714,8 +1714,8 @@ dnd.view.line -> application.port.input.shown, dnd.grid.battlemap, dnd.state, dn
                  kernel.actor, kernel.encounter, kernel.event
 dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
-dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
-                  dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
+dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.feature, dnd.spellcasting,
+                  dnd.state, dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
                  kernel.content, kernel.decision, run.turn
 dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
@@ -3157,6 +3157,7 @@ classDiagram
     class `Sheet.Row` {
         <<data>>
         +answer: Sheet.Answer?
+        +barred: String?
         +detail: String?
         +icon: Icon?
         +label: String

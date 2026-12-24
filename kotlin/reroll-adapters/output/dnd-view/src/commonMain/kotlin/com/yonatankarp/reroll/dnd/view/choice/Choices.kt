@@ -4,12 +4,14 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.CastBetweenFights
+import com.yonatankarp.reroll.dnd.system.CastOn
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.ChooseRetarget
-import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -23,11 +25,12 @@ import com.yonatankarp.reroll.dnd.system.PickTargets
 import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnOf
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
+import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -47,9 +50,23 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> = when (pending) {
         is Pending.OfStory -> {
             val details = state.restsBetweenChoices().associate { it.offered.id to it.detail }
-            listOf(ChoiceGroup(null, pending.decision.options.map { ChoiceGroup.Choice(it.id, it.label, details[it.id]?.takeIf { _ -> it.id in pending.rests }) }))
+            val casts = state.castsBetweenFights(rulebook).associate { it.option.id to castWords(it, state) }
+            listOf(
+                ChoiceGroup(
+                    null,
+                    pending.decision.options.map {
+                        ChoiceGroup.Choice(it.id, casts[it.id] ?: it.label, details[it.id]?.takeIf { _ -> it.id in pending.rests })
+                    },
+                ),
+            )
         }
         is Pending.OfSystem -> ofSystem(pending.decision, state)
+    }
+
+    /** A cast between fights in words: "Cast Cure Wounds", or by a companion "Bram: cast Mage Armor as a ritual". */
+    private fun castWords(cast: CastBetweenFights, state: DndState): String {
+        val spell = names.nameOf(cast.spell.id.content) + if (cast.ritual) " as a ritual" else ""
+        return if (cast.caster == ActorId.PLAYER) "Cast $spell" else "${names.of(cast.caster, state)}: cast $spell"
     }
 
     private fun ofSystem(decision: Decision<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> {
@@ -67,7 +84,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ReactionOffer -> reaction(resume, options, state)
-            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
             -> plain(options)
         }
@@ -101,6 +118,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is MakeHero -> asked.of(resume)
             is MissedAttack -> asked.of(resume)
             is InitiativeSwap -> asked.of(resume)
+            is CastOn -> asked.of(resume)
             is MoveTo -> asked.of(resume)
             is PickTargets -> asked.of(resume)
             is ShopChoice -> asked.of(resume)

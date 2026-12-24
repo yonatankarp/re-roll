@@ -128,7 +128,7 @@ class HiddenTest {
             thePlayer(SRD_FIGHTER, effects = hiding(PLAYER).drop(1)) to Square(5, 5), aGoblin() to Square(5, 4),
         )
         val expected = emptyList<Occurrence<DndEvent>>() to
-            listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10)), Next.Run(DndFrame.CheckCombatEnd))
+            listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7"))), Next.Run(DndFrame.CheckCombatEnd))
 
         // When
         val actual = TACTIC_RULES.runFrame(DndFrame.Move(PLAYER, Square(5, 7)), fight, noDice()).let { it.events to it.next }

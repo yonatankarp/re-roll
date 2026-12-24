@@ -102,8 +102,8 @@ internal fun DndState.masteryHit(
         }
         Weapon.Mastery.Push -> {
             val pushable = !hit.isDown && hit.noLargerThan(Size.Large, rulebook)
-            val to = if (pushable) pushedTo(combat.placement.positions[attacker], hit, PUSH) else null
-            if (to == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, to, 0)), emptyList())
+            val path = if (pushable) pushedAlong(combat.placement.positions[attacker], hit, PUSH) else null
+            if (path == null) NOTHING else MasteryPlayed(listOf(DndEvent.Moved(target, path.last(), 0, path)), emptyList())
         }
         Weapon.Mastery.Cleave -> cleaving(hitting, action, hit, rulebook)
         Weapon.Mastery.Graze, Weapon.Mastery.Nick -> NOTHING
@@ -151,7 +151,7 @@ internal fun DndState.masteryMiss(
 internal fun Actor.weaponModifier(action: KnownAction.Id, rulebook: Rulebook): Int {
     val build = build ?: return 0
     val weapon = weaponOf(action)?.let(rulebook::weapon) ?: return 0
-    return build.abilities[weapon.abilityFor(build.abilities)].modifier
+    return build.abilities[attackAbility(action, rulebook) ?: weapon.abilityFor(build.abilities)].modifier
 }
 
 /** [this] character's mastery DC with its weapon for [action]: 8, the ability's modifier and the proficiency bonus. */

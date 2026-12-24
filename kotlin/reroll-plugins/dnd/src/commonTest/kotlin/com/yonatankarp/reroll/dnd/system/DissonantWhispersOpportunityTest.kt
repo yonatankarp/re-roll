@@ -30,7 +30,7 @@ class DissonantWhispersOpportunityTest {
     fun `a goblin fleeing from beside the wizard provokes its opportunity attack, then goes`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 10), aSturdyGoblin() to Square(5, 9))
-        val expected = theGoblinFleeingTo(Square(5, 3)).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
+        val expected = theGoblinFleeingTo(Square(5, 3), path = through("5,9 4,8 3,7 2,6 3,5 4,4 5,3")).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2, 1)
@@ -43,7 +43,7 @@ class DissonantWhispersOpportunityTest {
     fun `a goblin the opportunity attack drops stays where it stood`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 10), aGoblin(hp = 13) to Square(5, 9))
-        val expected = listOf(theGoblinFleeingTo(Square(5, 3)).first(), THE_WIZARDS_REACTION)
+        val expected = listOf(Occurrence.Own(THE_GOBLINS_REACTION_SPENT), THE_WIZARDS_REACTION)
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2, 19, 4)
@@ -57,7 +57,7 @@ class DissonantWhispersOpportunityTest {
         // Given
         val disengaged = aGoblin(hp = 30, effects = listOf(tookThe(Tactic.Disengage, by = GOBLIN)))
         val fight = theWhisperingWizardOn(Square(5, 10), disengaged to Square(5, 9))
-        val expected = theGoblinFleeingTo(Square(5, 3)).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
+        val expected = theGoblinFleeingTo(Square(5, 3), path = through("5,9 4,8 3,7 2,6 3,5 4,4 5,3")).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2, 1)
@@ -70,7 +70,7 @@ class DissonantWhispersOpportunityTest {
     fun `a goblin out of the wizard's reach provokes nothing`() {
         // Given
         val fight = theWhisperingWizardOn(Square(5, 10), aSturdyGoblin() to Square(5, 8))
-        val expected = theGoblinFleeingTo(Square(5, 2))
+        val expected = theGoblinFleeingTo(Square(5, 2), path = through("5,8 4,7 3,6 2,5 3,4 4,3 5,2"))
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2)
@@ -88,7 +88,7 @@ class DissonantWhispersOpportunityTest {
             fighter(FIGHTER) to Square(0, 3),
             terrain = openGround(3, 5),
         )
-        val expected = theGoblinFleeingTo(Square(1, 4)).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
+        val expected = theGoblinFleeingTo(Square(1, 4), path = through("1,2 1,3 1,4")).let { (spent, moved) -> listOf(spent, THE_WIZARDS_REACTION, moved) }
 
         // When
         val actual = fight.reactionsAndFlight(3, 4, 5, 2, 1)
