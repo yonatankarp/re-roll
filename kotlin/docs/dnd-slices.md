@@ -12751,7 +12751,8 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   diseased creature). `checkPack` over a `cp -c -R` books copy at c0be134a (= origin/main): exit 0, 0 issues.
   `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
 - Integration (2026-12-24), on the merge with main 34c0c00b (books at cae28468): `checkPack` 0 issues, with not played
-  down from 18651 to 18649 (18426 to 18424 pieces of content), the srd52 and phb Lesser Restorations' told `disease`.
+  down by 2, the srd52 and phb Lesser Restorations' told `disease`: from 18651 to 18649 on the validator's base, and
+  from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
   `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
   commit to main.
 
