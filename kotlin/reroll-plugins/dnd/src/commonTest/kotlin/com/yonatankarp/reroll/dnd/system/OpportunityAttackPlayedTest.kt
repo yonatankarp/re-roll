@@ -36,8 +36,8 @@ class OpportunityAttackPlayedTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4)).thatThePartyMayFlee()
         val expected = listOf(
-            ran(FLED, reaction(GOBLIN)),
-            FrameRun(THE_GOBLINS_ATTACK, listOf(slashed(2, 6, hit = false))),
+            ran(FLED),
+            FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(2, 6, hit = false))),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
             FrameRun(
                 DndFrame.Escape(PLAYER),
@@ -60,8 +60,8 @@ class OpportunityAttackPlayedTest {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4)).thatThePartyMayFlee()
         val expected = listOf(
-            ran(FLED, reaction(GOBLIN)),
-            FrameRun(THE_GOBLINS_ATTACK, listOf(slashed(15, 19, hit = true))),
+            ran(FLED),
+            FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(15, 19, hit = true))),
             ran(ITS_HIT, DndEvent.Damaged(PLAYER, 5, critical = false, massive = false, type = DamageType.Slashing)),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
@@ -87,8 +87,8 @@ class OpportunityAttackPlayedTest {
         val fight = anArena(thePlayer(SRD_FIGHTER, hp = 1) to Square(5, 5), aGoblin() to Square(5, 4))
             .thatThePartyMayFlee()
         val expected = listOf(
-            ran(FLED, reaction(GOBLIN)),
-            FrameRun(THE_GOBLINS_ATTACK, listOf(slashed(15, 19, hit = true))),
+            ran(FLED),
+            FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(15, 19, hit = true))),
             FrameRun(
                 ITS_HIT,
                 listOf(
@@ -117,8 +117,8 @@ class OpportunityAttackPlayedTest {
         )
         val walk = DndFrame.Move(PLAYER, Square(5, 7))
         val expected = listOf(
-            ran(walk, reaction(GOBLIN)),
-            FrameRun(THE_GOBLINS_ATTACK, listOf(slashed(15, 19, hit = true))),
+            ran(walk),
+            FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(15, 19, hit = true))),
             FrameRun(
                 ITS_HIT,
                 listOf(
@@ -144,8 +144,8 @@ class OpportunityAttackPlayedTest {
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 4))
         val walk = DndFrame.Move(PLAYER, Square(5, 7))
         val expected = listOf(
-            ran(walk, reaction(GOBLIN)),
-            FrameRun(THE_GOBLINS_ATTACK, listOf(slashed(15, 19, hit = true))),
+            ran(walk),
+            FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(15, 19, hit = true))),
             ran(ITS_HIT, DndEvent.Damaged(PLAYER, 5, critical = false, massive = false, type = DamageType.Slashing)),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
             ran(DndFrame.FinishMove(PLAYER, Square(5, 7), 10), DndEvent.Moved(PLAYER, Square(5, 7), 10)),
@@ -165,8 +165,8 @@ class OpportunityAttackPlayedTest {
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_CLERIC) to Square(5, 5))
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
-            ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
+            ran(walk),
+            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(Occurrence.Own(reaction(PLAYER)), reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
             ran(
                 DndFrame.ApplyHit(PLAYER, MACE, GOBLIN, critical = false, edge = Edge.None),
                 DndEvent.Damaged(GOBLIN, 4, critical = false, massive = false, type = DamageType.Bludgeoning),
@@ -189,8 +189,8 @@ class OpportunityAttackPlayedTest {
         val fight = anArena(aGoblin(hp = 1) to Square(5, 4), thePlayer(SRD_CLERIC) to Square(5, 5))
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
-            ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
+            ran(walk),
+            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(Occurrence.Own(reaction(PLAYER)), reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
             FrameRun(
                 DndFrame.ApplyHit(PLAYER, MACE, GOBLIN, critical = false, edge = Edge.None),
                 listOf(
@@ -223,8 +223,8 @@ class OpportunityAttackPlayedTest {
         val fight = anArena(aGoblin() to Square(5, 4), inspired to Square(5, 5))
         val walk = DndFrame.Move(GOBLIN, Square(5, 2))
         val expected = listOf(
-            ran(walk, reaction(PLAYER)),
-            FrameRun(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(reported(PLAYER, LONGSWORD, 2, 7, GOBLIN, 15, A_MISS))),
+            ran(walk),
+            FrameRun(DndFrame.AttackRoll(PLAYER, LONGSWORD, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(Occurrence.Own(reaction(PLAYER)), reported(PLAYER, LONGSWORD, 2, 7, GOBLIN, 15, A_MISS))),
         ) to "dnd5.5e:inspiration:player"
 
         // When

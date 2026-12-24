@@ -2821,6 +2821,7 @@
         dead: true,
         diedWithin: 0,
         diedWithinRounds: 10,
+        notDiedOf: [oldAge],
       }
     resolution:
       {
@@ -5523,7 +5524,6 @@
             - deafened
             - paralyzed
             - poisoned
-          disease: true
 - id: srd52:spell/locate-creature
   name: Locate Creature
   level: 4

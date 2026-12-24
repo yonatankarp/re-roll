@@ -734,7 +734,8 @@
                                             "failed": 1,
                                             "streak": 1
                                         }
-                                    ]
+                                    ],
+                                    "ordeal": 3
                                 },
                                 {
                                     "id": "ally",
@@ -862,6 +863,108 @@
                                     },
                                     "heroicInspiration": false,
                                     "monster": "srd52:monster/goblin-warrior"
+                                },
+                                {
+                                    "id": "fallen",
+                                    "side": "Party",
+                                    "hp": 0,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 3
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 10,
+                                            "Dexterity": 10,
+                                            "Constitution": 10,
+                                            "Intelligence": 10,
+                                            "Wisdom": 10,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/elf",
+                                        "background": "srd52:background/soldier",
+                                        "backgroundIncrease": {},
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "lineage",
+                                                        "lineage": "srd52:feature/elf-wood-elf-lineage"
+                                                    },
+                                                    {
+                                                        "is": "spellAbility",
+                                                        "ability": "Wisdom"
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "expertise",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "weaponMastery",
+                                                        "weapons": [
+                                                            "srd52:item/dagger"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/defense"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "subclass",
+                                                        "subclass": "srd52:subclass/thief"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "abilities",
+                                                        "increases": {
+                                                            "Dexterity": 2
+                                                        },
+                                                        "cap": "Thirty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false
                                 }
                             ],
                             "gold": 12345,
@@ -1062,6 +1165,12 @@
                                         "resists": [],
                                         "vulnerable": [],
                                         "fills": false
+                                    }
+                                ],
+                                "died": [
+                                    {
+                                        "actor": "fallen",
+                                        "round": 1
                                     }
                                 ]
                             },
@@ -2373,6 +2482,10 @@
                     "frame": {
                         "kind": "dnd5.5e:keepTheMiss",
                         "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
                         "target": "rearguard:goblin-warrior-1"
                     }
                 },
@@ -3394,6 +3507,57 @@
                         "withoutModifier": false,
                         "kept": 14,
                         "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/shield",
+                            "slot": 2
+                        },
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
                     }
                 },
                 {
@@ -6855,6 +7019,82 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-50",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseRetarget",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "slot": 1,
+                                "type": "Fire",
+                                "withoutModifier": true,
+                                "candidates": [
+                                    "rearguard:goblin-warrior-1",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "hit",
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "player",
+                                        "critical": false,
+                                        "edge": "Disadvantage",
+                                        "withoutModifier": false
+                                    },
+                                    "total": 14,
+                                    "armorClass": 12
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -8097,6 +8337,16 @@
                     "keepExhaustion": true
                 },
                 {
+                    "kind": "dnd5.5e:ordealChanged",
+                    "actor": "ally",
+                    "penalty": 3
+                },
+                {
+                    "kind": "dnd5.5e:revived",
+                    "actor": "ally",
+                    "hp": 2
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 11,
@@ -8484,6 +8734,36 @@
                             "y": 5
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Down"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "OutOfReach"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Moved"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

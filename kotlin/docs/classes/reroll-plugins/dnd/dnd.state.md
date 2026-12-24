@@ -102,6 +102,7 @@ classDiagram
         +build: CharacterBuild?
         +cannotHeal: Boolean
         +concentratingOn: ActiveEffect.Source?
+        +d20Penalty: Int
         +deathSaves: Actor.DeathSaves
         +diseases: List#lt;Actor.Infection#gt;
         +effects: List#lt;ActiveEffect#gt;
@@ -123,6 +124,7 @@ classDiagram
         +isUnconscious: Boolean
         +monster: Monster.Id?
         +name: String?
+        +ordeal: Int
         +pregen: Pregen.Id?
         +side: Actor.Side
         +spent: Actor.Spent
@@ -217,7 +219,9 @@ classDiagram
         +calmRounds: Int
         +current: ActorId
         ~damaged(id: MapObject.Id, amount: Int) Combat
+        ~deathOf(actor: ActorId, dead: Boolean) Combat
         ~destroyed(id: MapObject.Id, opened: Set#lt;Square#gt;) Combat
+        +died: Map#lt;ActorId, Int#gt;
         +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
@@ -261,6 +265,19 @@ classDiagram
     class `DndEvent.ActionRegained` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndEvent.AttackLost` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+        +why: DndEvent.AttackLost.Why
+    }
+    class `DndEvent.AttackLost.Why` {
+        <<enum>>
+        Down
+        OutOfReach
+        Moved
     }
     class `DndEvent.BudgetSpent` {
         <<data>>
@@ -473,6 +490,11 @@ classDiagram
         +actor: ActorId
         +option: ContentId
     }
+    class `DndEvent.OrdealChanged` {
+        <<data>>
+        +actor: ActorId
+        +penalty: Int
+    }
     class `DndEvent.ReactionRegained` {
         <<data>>
         +actor: ActorId
@@ -514,6 +536,11 @@ classDiagram
         +maxHp: Int
         +rest: Rest
         +spent: Actor.Spent
+    }
+    class `DndEvent.Revived` {
+        <<data>>
+        +actor: ActorId
+        +hp: Int
     }
     class `DndEvent.RollReported` {
         <<data>>
@@ -638,6 +665,7 @@ classDiagram
         +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
         +combat: Combat?
+        +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
         +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
@@ -865,15 +893,18 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OptionGranted`
+    `DndEvent.ToActor` <|.. `DndEvent.OrdealChanged`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
     `DndEvent.ToActor` <|.. `DndEvent.Rested`
+    `DndEvent.ToActor` <|.. `DndEvent.Revived`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
@@ -945,6 +976,7 @@ classDiagram
     `Combat` *-- `Combat.Dropped` : dropped
     `Combat` *-- `Combat.Thing` : objects
     `Combat` --> `FightPlan` : plan
+    `DndEvent.AttackLost` *-- `DndEvent.AttackLost.Why` : why
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.CombatStarted` --> `FightPlan` : plan

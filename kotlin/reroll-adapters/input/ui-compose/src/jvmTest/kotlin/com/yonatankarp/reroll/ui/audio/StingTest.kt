@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 // The old road: the hill path leads into the fight, turning home ends the adventure, a blade in the fight defeats the
 // hero, and the ditch runs into a dead end; and the camp, where the party rests and goes up a level.
@@ -367,6 +368,18 @@ class StingTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level reached is heard in a jingle of its own, not the ending's`() {
+        // Given
+        val expected = Sting.Victory.sound
+
+        // When
+        val actual = Sting.LevelUp.sound
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 
     @Test
