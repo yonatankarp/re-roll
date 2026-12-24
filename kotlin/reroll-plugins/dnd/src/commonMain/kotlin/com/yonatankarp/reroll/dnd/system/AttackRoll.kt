@@ -50,7 +50,7 @@ internal fun DndState.aimOf(
     val aimed = actors.getValue(target)
     val why = when {
         aimed.isDown -> DndEvent.AttackLost.Why.Down
-        ownAttack && !leapt && !attacking.reaches(known, aimed, this) -> DndEvent.AttackLost.Why.OutOfReach
+        ownAttack && !leapt && !attacking.reaches(known, aimed, this, rulebook) -> DndEvent.AttackLost.Why.OutOfReach
         else -> null
     }
     val goes = if (why == null) {
@@ -121,7 +121,7 @@ internal fun DndState.attackRoll(
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
     val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
     return AttackRolled(
-        DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent,
+        DndEvent.RollReported(attacker, natural, total, against, made.setAside), aimed.id, edge, spent,
         D20Test.Again(made.kept, made.added),
     )
 }

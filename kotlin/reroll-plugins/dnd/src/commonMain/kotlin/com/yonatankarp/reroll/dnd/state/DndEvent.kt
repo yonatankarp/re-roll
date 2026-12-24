@@ -357,6 +357,17 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
+    class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
+        val spells: List<Spell.Id> = spells.toList()
+
+        override fun equals(other: Any?): Boolean = other is SpellsPrepared && other.actor == actor && other.spells == spells
+
+        override fun hashCode(): Int = listOf(actor, spells).hashCode()
+
+        override fun toString(): String = "SpellsPrepared(actor=$actor, spells=$spells)"
+    }
+
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 
@@ -398,6 +409,8 @@ sealed interface DndEvent : SystemEvent {
         val picture: Picture? = null,
         val plan: FightPlan = FightPlan.NONE,
         objects: List<MapObject> = emptyList(),
+        /** Whether the fight is fought wholly underwater. */
+        val underwater: Boolean = false,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
@@ -411,16 +424,16 @@ sealed interface DndEvent : SystemEvent {
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
-            other.picture == picture && other.plan == plan && other.objects == objects
+            other.picture == picture && other.plan == plan && other.objects == objects && other.underwater == underwater
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
-            plan, objects,
+            plan, objects, underwater,
         ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
             "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects)"
+            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects, underwater=$underwater)"
     }
 
     /** The object [thing] on the fight's map took [amount] damage from [by], 0 or more, its defences and threshold had. */
@@ -523,6 +536,12 @@ sealed interface DndEvent : SystemEvent {
     data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
 
     /**
+     * [searcher] searched for the foes that hid but saw none of them, in the dark or behind Total Cover, so it found no
+     * one. It changes nothing.
+     */
+    data class SearchedBlind(val searcher: ActorId) : DndEvent
+
+    /**
      * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
      * for it. It changes nothing.
      */
@@ -532,10 +551,17 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
-     * [against] what it was rolled against. It changes nothing.
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
+     * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
+     * and in a save from before rolls kept it. It changes nothing.
      */
-    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+    data class RollReported(
+        val actor: ActorId,
+        val natural: D20Face,
+        val total: Int,
+        val against: Against,
+        val setAside: D20Face? = null,
+    ) : DndEvent {
         /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value

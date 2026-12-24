@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 // Each search runs on d20s showing a high face then a low one, so an unhampered check keeps the first and a hampered
 // one the lower. The fighter adds +3 to Perception, a goblin warrior its Wisdom's -1; the plain goblin warrior has no
 // sense beyond sight, and the made-up ones Darkvision 60 feet, Blindsight 10 feet or Truesight 30 feet.
+// From inside a spell's Darkness nothing out of it is seen, so a Search there finds no foe hidden in Bright Light.
 
 private val PLAYER = ActorId.PLAYER
 private val HIDE = ActiveEffect.Source.of("tactic:hide")
@@ -40,8 +41,8 @@ private fun DndState.searchedBy(searcher: ActorId, vararg faces: Int): List<Occu
     SIGHT_RULES.runFrame(DndFrame.TakeAction(searcher, TurnChoice.Search), this, ScriptedDice(faces.toList()))
         .events.filter { (it as Occurrence.Own).event !is DndEvent.BudgetSpent }
 
-private fun perception(by: ActorId, natural: Int, total: Int, dc: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION)))
+private fun perception(by: ActorId, natural: Int, total: Int, dc: Int, setAside: Int? = null) =
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION), setAside?.let(::face)))
 
 private fun found(foe: ActorId) = Occurrence.Own(DndEvent.EffectEnded(foe, HIDE, null))
 
@@ -50,7 +51,7 @@ class SearchInTheDimTest {
     fun `the fighter searches with disadvantage for a goblin warrior hidden in dim light`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(17) to Square(10, 5))
-        val expected = listOf(perception(PLAYER, 9, 12, 17))
+        val expected = listOf(perception(PLAYER, 9, 12, 17, setAside = 18))
 
         // When
         val actual = fight.searchedBy(PLAYER, 18, 9)
@@ -76,7 +77,7 @@ class SearchInTheDimTest {
     fun `the dragonborn searches with disadvantage into darkness its darkvision shows only as dim light`() {
         // Given
         val fight = aDarkenedArena(theDragonbornFighter() to Square(5, 14), aGoblinHiddenAt(17) to Square(5, 20))
-        val expected = listOf(perception(PLAYER, 9, 12, 17))
+        val expected = listOf(perception(PLAYER, 9, 12, 17, setAside = 18))
 
         // When
         val actual = fight.searchedBy(PLAYER, 18, 9)
@@ -102,7 +103,7 @@ class SearchInTheDimTest {
     fun `the dragonborn searches with disadvantage into dim light beyond its darkvision`() {
         // Given
         val fight = aDarkenedArena(theDragonbornFighter() to Square(10, 14), aGoblinHiddenAt(17) to Square(10, 0))
-        val expected = listOf(perception(PLAYER, 9, 12, 17))
+        val expected = listOf(perception(PLAYER, 9, 12, 17, setAside = 18))
 
         // When
         val actual = fight.searchedBy(PLAYER, 18, 9)
@@ -117,7 +118,7 @@ class SearchInTheDimTest {
         val fight = aDarkenedArena(
             theFighterWho() to Square(5, 5), aGoblinHiddenAt(17, GOBLIN) to Square(5, 8), aGoblinHiddenAt(19, GOBLIN_2) to Square(10, 5),
         )
-        val expected = listOf(perception(PLAYER, 15, 18, 17), found(GOBLIN))
+        val expected = listOf(perception(PLAYER, 15, 18, 17, setAside = 20), found(GOBLIN))
 
         // When
         val actual = fight.searchedBy(PLAYER, 20, 15)
@@ -160,7 +161,7 @@ class SearchInTheDimTest {
     fun `a goblin warrior searches with disadvantage for the rogue hidden in dim light`() {
         // Given
         val fight = aDarkenedArena(aGoblin() to Square(5, 5), theRogueHiddenAt(19) to Square(10, 5))
-        val expected = listOf(perception(GOBLIN, 2, 1, 19))
+        val expected = listOf(perception(GOBLIN, 2, 1, 19, setAside = 20))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -199,7 +200,7 @@ class SearchInTheDimTest {
     fun `a goblin warrior's blindsight is no help in dim light beyond its 10 feet`() {
         // Given
         val fight = aDarkenedArena(aBlindsightGoblin() to Square(10, 8), theRogueHiddenAt(19) to Square(10, 5))
-        val expected = listOf(perception(GOBLIN, 2, 1, 19))
+        val expected = listOf(perception(GOBLIN, 2, 1, 19, setAside = 20))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -225,7 +226,7 @@ class SearchInTheDimTest {
     fun `a goblin warrior's truesight leaves dim light dim, so its search is hampered there`() {
         // Given
         val fight = aDarkenedArena(aTruesightGoblin() to Square(5, 5), theRogueHiddenAt(19) to Square(10, 5))
-        val expected = listOf(perception(GOBLIN, 2, 1, 19))
+        val expected = listOf(perception(GOBLIN, 2, 1, 19, setAside = 20))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -235,7 +236,7 @@ class SearchInTheDimTest {
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden in darkness it can't see`() {
+    fun `the fighter's search finds no goblin warrior hidden in darkness it can't see and is told it saw nothing`() {
         // Given
         val fight = aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(5) to Square(5, 20))
 
@@ -243,11 +244,11 @@ class SearchInTheDimTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the blinded fighter's search finds no goblin warrior even in bright light`() {
+    fun `the blinded fighter's search finds no goblin warrior even in bright light and is told it saw nothing`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Blinded) to Square(5, 5), aGoblinHiddenAt(5) to Square(5, 8))
 
@@ -255,7 +256,7 @@ class SearchInTheDimTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
@@ -279,7 +280,7 @@ class SearchInTheDimTest {
         val fight = aDarkenedArena(
             aGoblin() to Square(5, 5), theRogueHiddenAt(19) to Square(10, 5), aCompanion(effects = hiding(ALLY, 15)) to Square(5, 20),
         )
-        val expected = listOf(perception(GOBLIN, 2, 1, 15))
+        val expected = listOf(perception(GOBLIN, 2, 1, 15, setAside = 20))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -292,7 +293,7 @@ class SearchInTheDimTest {
     fun `a goblin warrior searches with disadvantage and still finds the rogue hidden in darkness`() {
         // Given
         val fight = aDarkenedArena(aGoblin() to Square(5, 5), theRogueHiddenAt(1) to Square(5, 20))
-        val expected = listOf(perception(GOBLIN, 2, 1, 1), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 2, 1, 1, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -305,7 +306,7 @@ class SearchInTheDimTest {
     fun `a blinded goblin warrior searches with disadvantage for the rogue hidden in bright light`() {
         // Given
         val fight = aDarkenedArena(aGoblin(effects = listOf(given(Condition.Blinded, by = PLAYER))) to Square(5, 5), theRogueHiddenAt(19) to Square(5, 8))
-        val expected = listOf(perception(GOBLIN, 2, 1, 19))
+        val expected = listOf(perception(GOBLIN, 2, 1, 19, setAside = 20))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)
@@ -365,10 +366,30 @@ class SearchInTheDimTest {
     fun `poisoned and searching into dim light is one disadvantage`() {
         // Given
         val fight = aDarkenedArena(theFighterWho(Condition.Poisoned) to Square(5, 5), aGoblinHiddenAt(17) to Square(10, 5))
-        val expected = listOf(perception(PLAYER, 9, 12, 17))
+        val expected = listOf(perception(PLAYER, 9, 12, 17, setAside = 18))
 
         // When
         val actual = fight.searchedBy(PLAYER, 18, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter standing in its own darkness searches blind for a goblin warrior hidden in bright light, though out of it it rolls`() {
+        // Given: the darkness spreads 15 feet round 5,5, the goblin warrior hidden 35 feet off on 12,5
+        val darkened = theFighterWho().copy(effects = listOf(darkenedFrom(Square(5, 5))))
+        val rows = mapOf(
+            "in its darkness" to aDarkenedArena(darkened to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
+            "with no darkness" to aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
+        )
+        val expected = mapOf(
+            "in its darkness" to listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))),
+            "with no darkness" to listOf(perception(PLAYER, 18, 21, 17), found(GOBLIN)),
+        )
+
+        // When
+        val actual = rows.mapValues { (_, fight) -> fight.searchedBy(PLAYER, 18, 9) }
 
         // Then
         assertEquals(expected, actual)

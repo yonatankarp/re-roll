@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -20,8 +21,8 @@ import kotlin.jvm.JvmInline
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
- * must have, if any, and for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
- * unless written otherwise.
+ * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise, and whether casting it [takesAHand], with a Somatic or a Material component.
  */
 class Spell(
     override val id: Id,
@@ -34,6 +35,7 @@ class Spell(
     val seen: Boolean = false,
     val material: Material? = null,
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
+    val takesAHand: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -82,7 +84,7 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
                 -> false
             }
         }
@@ -359,7 +361,9 @@ class Spell(
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
                  * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
-                 * that one either. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
+                 * that one either. One of them that [endsWith] another of them lasts only while the creature has that
+                 * other from the same save: a cure that ends the other ends it too, and a creature immune to the other
+                 * is not given it. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
                  * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
                  * immune to Exhaustion where the affliction [sparesExhaustionImmune].
                  */
@@ -374,10 +378,13 @@ class Spell(
                     sparedTypes: Set<CreatureType> = emptySet(),
                     sparedPeoples: Set<String> = emptySet(),
                     val sparesExhaustionImmune: Boolean = false,
+                    endsWith: Map<Condition, Condition> = emptyMap(),
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
                     val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
+
+                    val endsWith: Map<Condition, Condition> = endsWith.toMap()
 
                     val sparedTypes: Set<CreatureType> = sparedTypes.toSet()
 
@@ -390,16 +397,19 @@ class Spell(
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
                         require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
+                        require(this.endsWith.all { (tied, root) -> tied in this.conditions && root in this.conditions && tied != root }) {
+                            "A condition the save gives ends only with another it gives"
+                        }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
                         other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
-                        other.sparesExhaustionImmune == sparesExhaustionImmune
+                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune).hashCode()
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune, endsWith).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
@@ -508,7 +518,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor] or a [Revival].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -634,6 +644,13 @@ class Spell(
 
                 override val lingers: Boolean get() = false
             }
+
+            /**
+             * Its caster sheds [glow]: from wherever it stands while it [follows] it, as a light it holds; else from the
+             * square it stood on as it cast, as a darkness spread there. It [lingers] while its caster keeps
+             * Concentration, and otherwise until the fight ends.
+             */
+            data class Glows(val glow: Glow, val follows: Boolean, override val lingers: Boolean) : Gift
 
             /**
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more

@@ -82,7 +82,7 @@ private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boo
                 is TurnChoice.UseFeature.Aim.At -> aim.id != dying
             }
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
-        is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree,
+        is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Extend, is TurnChoice.MoveMark,
         -> false
@@ -98,7 +98,7 @@ private val TurnChoice.offHand: TurnChoice.OffHand?
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
-        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse,
         -> null
     }
 
@@ -110,6 +110,6 @@ private val TurnChoice.stabilising: TurnChoice.Stabilise?
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
-        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
+        is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse,
         -> null
     }

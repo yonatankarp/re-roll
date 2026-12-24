@@ -28,6 +28,9 @@ data class Senses(val darkvision: Int, val blindsight: Int, val truesight: Int) 
         else -> null
     }
 
+    /** The light a creature with these senses sees a square [feet] away in that magical Darkness falls on: as [seenAs] Darkness without Darkvision. */
+    fun seenInMagicalDarkness(feet: Int): Light? = copy(darkvision = 0).seenAs(feet, Light.Dark)
+
     /** Whether Blindsight reaches [feet] away, where a Blinded creature still sees. */
     fun blindsightReaches(feet: Int): Boolean = blindsight.reaches(feet)
 

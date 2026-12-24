@@ -209,7 +209,7 @@ class AttackRollTargetTest {
         // Given
         val asleep = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Unconscious, by = GOBLIN)))
         val fight = anArena(aGoblin() to Square(5, 4), asleep to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_CRITICAL_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_CRITICAL_HIT, setAside = 3)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 3, 15)
@@ -223,7 +223,7 @@ class AttackRollTargetTest {
         // Given
         val asleep = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Unconscious, by = GOBLIN)))
         val fight = anArena(aGoblin() to Square(5, 3), asleep to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 15, 19, PLAYER, 19, A_HIT)), listOf(3, 15))
+        val expected = Attacked(listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 15, 19, PLAYER, 19, A_HIT, setAside = 3)), listOf(3, 15))
 
         // When
         val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 3, 15)
@@ -236,7 +236,7 @@ class AttackRollTargetTest {
     fun `an archer with no square stands beside every foe, so its shot has disadvantage`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 10), aGoblin() to Square(5, 4)).withoutSquare(PLAYER)
-        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 3, 6, GOBLIN, 15, A_MISS)), listOf(15, 3))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 3, 6, GOBLIN, 15, A_MISS, setAside = 15)), listOf(15, 3))
 
         // When
         val actual = attacked(fight, PLAYER, SHORTBOW, GOBLIN, 15, 3)

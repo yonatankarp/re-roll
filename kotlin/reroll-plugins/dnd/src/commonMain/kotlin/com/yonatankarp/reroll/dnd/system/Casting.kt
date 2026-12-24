@@ -29,13 +29,15 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
- * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]).
+ * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
+ * ([handsTooFullFor]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val known = spells(rulebook)
-    return known.filter { state.hasMaterialFor(this, it, rulebook) }.flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
+    fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
+    return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {
-            !state.hasMaterialFor(this, spell, rulebook) -> emptyList()
+            !castable(spell) -> emptyList()
             spell.resolves is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
             spell.resolves is Spell.Resolution.Save && spell.resolves.area != null -> areaChoices(spell, state, rulebook)
             else -> castChoices(spell, state, rulebook)
@@ -313,11 +315,12 @@ internal fun DndState.cast(
                 is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }
                 is Automatic.Ward -> warded(casting, known, gift, chosenTargets())
                 is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
-                is Automatic.Cure -> chosenTargets().mapNotNull { target -> curedOf(gift, target) }
+                is Automatic.Cure -> chosenTargets().flatMap { target -> curedOf(gift, target) }
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
+                is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -481,14 +484,25 @@ private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): Lis
     )
 
 /**
- * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. shortcut: the
- * caster does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists.
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. Where that one
+ * lasts only while the target has another the cure can end, it ends that other instead, so both go: a cure never frees
+ * a creature of what holds it while the condition it holds it with stays. Each effect that ends with the condition
+ * ended, from the same source and caster as one of it, ends too. shortcut: the caster does not choose which, the worst
+ * (or what it ends with) is ended for every caster; ask the player once a cure's choice frame exists.
  */
-private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
-    cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
+private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): List<DndEvent> {
+    val actor = actors.getValue(target)
+    val worst = cure.worstOf(actor::has) ?: return emptyList()
+    val ended = actor.effects.firstNotNullOfOrNull { effect ->
+        effect.endsWith?.takeIf { effect.what == ActiveEffect.What.Has(worst) && it in cure.conditions && actor.has(it) }
+    } ?: worst
+    val givers = actor.effects.filter { it.what == ActiveEffect.What.Has(ended) }.map { it.source to it.caster }.toSet()
+    val tied = actor.effects.filter { it.endsWith == ended && (it.source to it.caster) in givers }.distinct()
+    return listOf(DndEvent.ConditionRemoved(target, ended)) + tied.map { DndEvent.EffectRanOut(target, it) }
+}
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
-private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
+internal fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
     listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
         DndEvent.ConcentrationStarted(caster.id, source)
 
@@ -616,7 +630,7 @@ private fun roughGround(
  * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
- * its check against the same DC.
+ * its check against the same DC. One that ends with another of them is given with its tie.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -640,7 +654,7 @@ private fun DndState.afflicted(
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
-            savesOnDamage = afflicts.savesOnDamage, escape = escape,
+            savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }

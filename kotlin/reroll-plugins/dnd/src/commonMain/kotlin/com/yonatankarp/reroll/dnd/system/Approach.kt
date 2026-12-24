@@ -31,7 +31,7 @@ internal fun DndState.approach(actor: Actor, rulebook: Rulebook): Square? {
             .map { (foe, at) -> Aim(foe, at, action, judge.attackWorth(actor, action.id, foe)) }
     }
     fun hitsFrom(square: Square, aim: Aim) =
-        square.feetTo(aim.at) <= aim.action.attack.range.feet &&
+        square.feetTo(aim.at) <= reachOf(actor, aim.action, rulebook) &&
             (aim.action.attack.range.isMelee || awake.none { (_, at) -> square.feetTo(at) <= BESIDE }) &&
             coverBetween(square, aim.at, setOf(actor.id, aim.foe.id)) != Cover.Total
     val now = attacks.filter { hitsFrom(here, it) }.fold(0.0) { most, aim -> maxOf(most, aim.worth) }
@@ -39,7 +39,7 @@ internal fun DndState.approach(actor: Actor, rulebook: Rulebook): Square? {
     val squares = actor.squaresToMove(this, rulebook).map { it.reach }.sortedBy { it.feet }
     better.firstNotNullOfOrNull { aim -> squares.firstOrNull { hitsFrom(it.square, aim) } }?.let { return it.square }
     val best = better.firstOrNull() ?: return null
-    return stepToward(actor, rulebook, Toward(best.foe, best.action.attack.range.feet))
+    return stepToward(actor, rulebook, Toward(best.foe, reachOf(actor, best.action, rulebook)))
 }
 
 /** An attack a party member could make at a foe standing [at], and what it is worth. */

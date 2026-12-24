@@ -11,6 +11,7 @@ classDiagram
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
+        +endsWith: Condition?
         +immuneWith: Condition?
         +savesOnDamage: Boolean
         +shaken: Boolean
@@ -242,6 +243,9 @@ classDiagram
     class `Gift.Favors` {
         +favor: Spell.Resolution.Automatic.Favor
     }
+    class `Gift.Glows` {
+        +glows: Spell.Resolution.Automatic.Glows
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -385,7 +389,7 @@ classDiagram
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
-        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int, light: Light)$ MapRows
     }
     class `MapRows.Finding` {
         <<sealed interface>>
@@ -476,6 +480,9 @@ classDiagram
     }
     class `Part.FlatHeal` {
         +points: Int
+    }
+    class `Part.Glows` {
+        +glows: Spell.Resolution.Automatic.Glows
     }
     class `Part.Heal` {
         +dice: DiceExpression
@@ -782,6 +789,7 @@ classDiagram
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
     `Gift` <|.. `Gift.Favors`
+    `Gift` <|.. `Gift.Glows`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Revives`
@@ -826,6 +834,7 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
     `Part` <|.. `Part.Cure`
     `Part` <|.. `Part.FlatHeal`
+    `Part` <|.. `Part.Glows`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Expertise`

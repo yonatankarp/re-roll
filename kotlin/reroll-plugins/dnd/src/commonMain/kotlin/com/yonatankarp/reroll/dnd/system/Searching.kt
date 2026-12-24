@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.sight.blindedTo
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
-import com.yonatankarp.reroll.dnd.sight.lightAt
+import com.yonatankarp.reroll.dnd.sight.seenAs
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -36,8 +36,8 @@ internal fun Actor.maySearch(state: DndState, rulebook: Rulebook): Boolean {
  * [searcher] searches with its action: one Wisdom (Perception) check against the lowest Stealth total among the foes
  * that hid and that it may find, which finds each of them, in the order of the fight, whose total it reaches, ending
  * its Hide's effects. A party searcher finds none on a square it doesn't see, or while Blinded to it: the check relies
- * on sight. It rolls with Disadvantage when one it may find stands where it sees only Dim Light, a Lightly Obscured
- * square. A monster searcher may find every hero that hid, and rolls with Disadvantage only when each of them stands
+ * on sight, so a Search that sees none of them is told as blind. It rolls with Disadvantage when one it may find stands
+ * where it sees only Dim Light, a Lightly Obscured square. A monster searcher may find every hero that hid, and rolls with Disadvantage only when each of them stands
  * where it sees only Dim Light, or doesn't see at all. No sense, Blindsight and Truesight included, sees a foe behind
  * Total Cover from the searcher: a party searcher neither finds it nor takes its DC, and a monster searcher counts it as
  * a hero it doesn't see.
@@ -48,15 +48,18 @@ internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice
     // No sense, Blindsight and Truesight included, sees a foe behind Total Cover, so it is unseen, as on a square in Darkness.
     // shortcut: a monster finds a hero behind Total Cover by hearing, as an unseen hero, until the owner rules on Search
     // through walls.
-    val seenAs = actor.hiddenFoes(this).map { (foe, stealth) ->
+    val sights = actor.hiddenFoes(this).map { (foe, stealth) ->
         val unseen = coverAgainst(actor, foe) == Cover.Total || blindedTo(actor, foe, rulebook)
-        Triple(foe, stealth, if (unseen) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
+        Triple(foe, stealth, if (unseen) null else seenAs(senses, feetBetween(actor, foe), squareOf(foe), squareOf(actor)))
     }
     val party = actor.side == Actor.Side.Party
-    val sought = if (party) seenAs.filter { it.third != null } else seenAs
-    // A Search with no foe in sight fails automatically, and so uses up a Help as a rolled one would.
-    // shortcut: nothing tells the player the Search found nothing; upgrade when an event reports an automatic failure.
-    if (sought.isEmpty()) return actor.helpSpent()
+    val sought = if (party) sights.filter { it.third != null } else sights
+    // A Search with no foe in sight fails automatically, is told, and uses up a Help as a rolled one would.
+    if (sought.isEmpty()) {
+        val told: List<Occurrence<DndEvent>> =
+            if (sights.isEmpty()) emptyList() else listOf(Occurrence.Own(DndEvent.SearchedBlind(searcher)))
+        return told + actor.helpSpent()
+    }
     // shortcut: for the party one roll hampers Bright-square foes too when any is in Dim Light, and for the monsters
     // a hero in Bright Light lifts the hampering for all; upgrade when per-foe search rolls land.
     // shortcut: a monster searches for a hero it doesn't see as in Dim Light, with Disadvantage, though a check that

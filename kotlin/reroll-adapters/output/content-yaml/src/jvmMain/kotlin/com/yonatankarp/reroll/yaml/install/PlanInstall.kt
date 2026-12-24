@@ -115,7 +115,6 @@ private class Planner(private val listed: Listing.Read, private val known: Map<S
         }
         return when (val read = ManifestRead.of(yaml)) {
             is ManifestRead.Written -> read.manifest.id to PartFolder.of(read.kind)
-            is ManifestRead.World -> read.id to PartFolder.Worlds
             is ManifestRead.Refused -> refuse("$label isn't a valid plugin manifest: ${read.flaws.joinToString("; ") { it.message }}")
         }
     }

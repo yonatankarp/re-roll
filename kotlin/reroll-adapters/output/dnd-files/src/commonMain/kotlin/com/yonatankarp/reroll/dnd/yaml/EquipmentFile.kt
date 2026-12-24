@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -57,12 +58,13 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
     val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
     val toolAbility = if (type == Type.Tool) optional("ability", Values.oneOf(Words.abilities)) else null
+    val sheds = if (type == Type.Gear) optional("sheds", SHEDS) else null
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
             weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
-            toolAbility = toolAbility,
+            toolAbility = toolAbility, sheds = sheds,
         )
         EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -138,6 +140,21 @@ private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
 }
 
 // How far a fired or thrown weapon reaches, the long range no shorter than the normal one.
+// The light gear sheds while it burns in hand, Bright Light for its bright feet and Dim Light its dim feet past them.
+// shortcut: a light cast in a cone, as a bullseye lantern's, is told whole, since a light all round would play stronger;
+// and its burn time (`hours`) is told, since it never runs out within a fight.
+private val SHEDS: Reads<Glow.Shining> = Keys.map {
+    val bright = required("bright", Values.whole(least = 0))
+    val dim = required("dim", Values.whole(least = 0))
+    notPlayed("hours")
+    when {
+        optional("cone", Values.trueOrFalse) == true -> null.also { tellAt("cone", "cone") }
+        bright == null || dim == null -> null
+        bright + dim == 0 -> refuse("dim", Problem.TooSmall(1))
+        else -> Glow.Shining(bright, dim)
+    }
+}
+
 private val RANGE: Reads<Weapon.Range> = Keys.map {
     val normal = required("normal", Values.whole(least = LEAST_RANGE))
     val long = required("long", Values.whole(least = LEAST_RANGE))

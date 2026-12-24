@@ -126,15 +126,6 @@
         },
         {
             "kind": "Turned",
-            "fighter": "companion-1"
-        },
-        {
-            "kind": "Cast",
-            "fighter": "companion-1",
-            "said": "Tobin spends a level 1 spell slot."
-        },
-        {
-            "kind": "Turned",
             "fighter": "companion-3"
         },
         {
@@ -154,6 +145,15 @@
                 "foe": false,
                 "mine": false
             }
+        },
+        {
+            "kind": "Turned",
+            "fighter": "companion-1"
+        },
+        {
+            "kind": "Cast",
+            "fighter": "companion-1",
+            "said": "Tobin spends a level 1 spell slot."
         },
         {
             "kind": "Turned",
