@@ -1710,12 +1710,32 @@ roots: the books folder named and `plugins` beside it.
 
 **The manifest edited in place.** Making a world plugin, the old step parsed the book's manifest as a YAML document,
 added the world to `requires` and wrote the document out again; the port edits the text instead, every line it does
-not add kept byte for byte. A block list gains `- plugin: <world>` and `version: ^1` after its last item (comments,
-blank lines and quoting such as `version: '1.0.0'` and `sdk: "^1"` kept, as the old step kept them); a flow list,
-`requires: []` among them, gains `{ plugin: <world>, version: ^1 }` on its line, as the old step wrote it. A
-`shortcut:` comment marks what the edit does not lay out as the old writer would (a block list indented under two
-spaces, a comment right after the list, where the old step put a blank line before the comment, and a flow list not
-written `{ plugin: id, version: ^1 }`); no book's manifest is one of them.
+not add kept byte for byte. A block list gains `- plugin: <world>` and `version: ^1` after its last item, at its items'
+own indent (comments, blank lines and quoting such as `version: '1.0.0'` and `sdk: "^1"` kept, as the old step kept
+them); a one-line flow list, `requires: []` among them, gains `{ plugin: <world>, version: ^1 }` on its line, a comment
+after it kept, as the old step wrote it. The edited text is read back, and must hold the manifest's values with the
+world added; where it does not, or the list is laid out so the edit cannot place the world (a flow list over several
+lines, a list with no item on a line of its own), the manifest is written again from its values: valid, its layout
+lost. A `shortcut:` comment marks that fallback. Accepted differences, in layouts no book's manifest has: the old step
+laid a block list out again at two spaces (a list at no indent or at four, a comment at the margin between its items)
+where the port keeps it as written; it wrote a several-line flow list on one line where the port writes a block list;
+it kept a list under a quoted name (`"requires": []`) as a flow list where the port writes the manifest from its values;
+and it wrote CRLF lines as LF, added a missing final newline, spaced a tight flow item (`{plugin: x}` as
+`{ plugin: x }`) and dropped spaces after `requires:`, all of which the port leaves as written. Pinned by
+`WorldManifestTest`. Over the 25 manifest layouts of the second review, each run through both commands over the
+fixture shelf: 15 written byte for byte as the old step wrote them, 10 valid and different as recorded here (the old
+step failed on one, the manifest that requires nothing), none invalid; the rest of each tree the same. Of 12 defects
+planted in the edit, 10 killed; a check the read-back made needless was removed, and one is equivalent (an item's
+indent taken from the list's last `-` line, not its first, which differ only in a manifest the game refuses).
+
+**Deliberate difference: a required plugin the game refuses.** Where a rules plugin's manifest is refused (say
+`version: one`) and another book requires it, the old step's coverage had none of its entities, so its headings were
+missing entities (11 for the fixture's `ashen`, where the port counts 10) and the books requiring it drafted families
+the refused plugin holds (a `gloom-hounds` family in `brine`), wrote no `about:` naming its entities and no
+`links.json` to its sections. The port's coverage, the one `checkPack` reads, still reads the refused plugin's entities,
+so it links those headings to them, drafts no such family, and writes that `about:` and that `links.json`. Matching it
+would change what coverage reads for `checkPack` too; no book's manifest is refused (`checkPack` passes), so it is
+left.
 
 **Deliberate difference: a rules manifest with no `requires`.** The old step set an empty list and then failed adding
 to it (a plain array is not a YAML list there), so it stopped with an error after writing the world's manifest. The
@@ -1742,10 +1762,12 @@ out), a family another book owns skipped, one with none told, and lairs by name 
 in-lair stat blocks; `links.json`, an entity's first own heading of two named; `kinds.json`; the skills of the later of
 two tables of one size, a smaller after it, one written before kept, a text past 80 columns unfolded; the other text
 kinds; nothing else written (a heading linked to the 2014 edition's place skipped as a reprint; a manifest with an
-unknown key and one with no `distribution`, both no plugin; a title that is a number); the warnings and summary; and
+unknown key and one with no `distribution`, both no plugin; a title that is a number, and one that is null, read
+as the book's id); the warnings and summary; and
 a second run over what the first left, `Wrote nothing`, both sides also writing dusk's `links.json`, which the first
 run did not. The tree and lines are what the old command wrote over the same shelf, run twice
-(`oracle/world.ts`).
+(`oracle/world.ts`). `WorldManifestTest` (13): each manifest layout above, the old step's output where it is the
+same (taken from its runs over the shelf with that manifest), the port's own where a difference is recorded.
 
 **Checked over the books.** The old command (from `ts-final`) and the port, each over its own fresh copy of the main
 checkout's `plugins` and `books`, run twice: the first run wrote 3 entries (`Wrote rule-terms 2,

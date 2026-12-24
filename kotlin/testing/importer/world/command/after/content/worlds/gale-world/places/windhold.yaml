@@ -1,6 +1,6 @@
 - id: gale-world:place/windhold
   name: Windhold
-  source: Gale Charts
+  source: gale
   text: A made-up place.
   library:
     - gale/0001-gale#windhold
