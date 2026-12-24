@@ -2,12 +2,14 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SheetChange
+import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -315,6 +317,19 @@ class DamagedDndSaveTest {
 
         // When
         val actual = dndJsonSaves.read(aSaveTextWith(resting.replace(""""player","hp":7,""", """"player","hp":0,""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest's choice whose start leaves out the player, who alone chooses in it, is malformed at the question`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.decision.resume"))
+        val asked = theJsonOfTheOneIn(aSaveHolding(resumes = listOf(ShortRestChoice(CharacterClass.HitDie.D8, gear = false, A_REST_START))))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(asked.replace("""{"actor":"player","hp":7,"hitDiceSpent":0},""", "")))
 
         // Then
         assertEquals(expected, actual)

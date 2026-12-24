@@ -45,10 +45,11 @@ internal fun shortRestStep(start: RestStart, state: DndState, rulebook: Rulebook
     return SystemResult(next = listOf(Next.Ask(asked)))
 }
 
-/** The player's character spends its next Hit Die, then goes on resting. */
+/** The player's character spends its next Hit Die, if it began the rest, then goes on resting. */
 internal fun hitDieSpent(start: RestStart, state: DndState, rulebook: Rulebook, dice: Dice): SystemResult<DndEvent, DndFrame, DndResume> {
     val player = state.actors.getValue(ActorId.PLAYER)
     val build = checkNotNull(player.build) { "The player has no character" }
+    if (player.id !in start.members) return SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(start))))
     val healed = player.healedByHitDie(build, player.spent[Actor.Resource.HitDice], player.hp, rulebook, dice)
     return SystemResult(events = player.spentHitDie(healed), next = listOf(Next.Run(DndFrame.ShortRestStep(start))))
 }
@@ -75,9 +76,9 @@ internal fun DndState.restStart(): RestStart = RestStart(
         .associate { it.id to RestStart.Member(it.hp, it.spent[Actor.Resource.HitDice]) },
 )
 
-/** The living members of the party who began the rest [start] holds. */
+/** The living members of the party who began the rest [start] holds and still have the 1 Hit Point it needs. */
 private fun DndState.resting(start: RestStart): List<Actor> =
-    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.id in start.members }
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.hp >= 1 && it.id in start.members }
 
 /**
  * The [rest], begun as [start] has it, ends for each living member of the party who began it, with what it healed and
@@ -122,7 +123,7 @@ internal fun restEnded(rest: Rest, start: RestStart, state: DndState, rulebook: 
     val fought = after.actors.keys.flatMap { id ->
         val member = after.actors.getValue(id)
         if (member.side != Actor.Side.Party || member.isDead) return@flatMap emptyList()
-        after.diseasesAfterLongRest(id, id in start.members, rulebook, dice).also { after = after.afterOwn(it) }
+        after.diseasesAfterLongRest(id, id in start.members && member.hp >= 1, rulebook, dice).also { after = after.afterOwn(it) }
     }
     return ended + fought + finished.last()
 }

@@ -12112,24 +12112,39 @@ at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
 - **Shortcut.** `shortcut:` in `restStart`: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours
   (`01-playing-the-game.txt` line 1905), so it sits out every rest until healed (weaker). Play the regain once time
   out of a fight passes by the hour.
-- **Reader (#373, in part).** `RestStart.Member` now requires 1 Hit Point or more, so a save whose rest start names a
-  member at 0 is malformed at that member (`DamagedDndSaveTest`). `restFinished` reads each resting member's start with
-  `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun the rest") is gone
-  and no loaded save can reach it. **Not done, needs a decision:** refusing at load a start that leaves out a living
-  member at 1 Hit Point or more. The frame reader has no state, and the load folds the stack without asking the rules,
-  so this needs a kernel seam or a new save shape (options in the lane report). Until then such a damaged save loads
-  and that member gains nothing from the rest (weaker, no throw).
-- **Not changed.** No kernel, engine, save shape, golden or view change.
-- **Tests.** `RestAtZeroHitPointsTest` (4: the start leaves out a member at 0 and keeps one at 1; `RestStart.Member`
-  refuses 0; a player at 0 fights none of its diseases after the Long Rest; its disease's onset still counts down).
+- **Reader (#373, option A).** The owner decided on 2026-12-23: option A, with no kernel or save-shape change. The
+  rest-start reader refuses what it can see alone, as malformed: a member at 0 Hit Points (`RestStart.Member` requires
+  1 or more, refused at `frame.start.0`) and a member named twice (the duplicate refusal in `Fields.restStart()`,
+  FrameRecords.kt, refused at the frame), the decision's two halves. A Short Rest's choice is only ever the player's,
+  so `ShortRestChoice` requires the player in its start, and a saved question whose start leaves the player out is
+  malformed at `frame.decision.resume`. A start that leaves out a living member at 1 Hit Point or more still loads, and
+  that member gains nothing from the rest (weaker than printed, never a throw): `restFinished` reads each resting
+  member's start with `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun
+  the rest") is gone and no loaded save can reach it. A saved Hit Die step whose start leaves the player out spends
+  nothing and the rest goes on. Every step reads only the members in the start who are alive at 1 Hit Point or more
+  now, so a start naming a member at 0 now or a dead one gives it nothing, its diseases fought by no save. If load-time
+  refusal is ever wanted, the clean route is a `RestBegan(start)` event folded into the state, whose fold refuses a
+  start that doesn't match the party (a save-shape change).
+- **Not changed.** No kernel, engine, save shape, golden or view code change (one dnd-view test fixture only).
+- **Tests.** `RestAtZeroHitPointsTest` (9: the start leaves out a member at 0 and any foe and keeps one at 1;
+  `RestStart.Member` refuses 0; `ShortRestChoice` refuses a start without the player; a hand-made Hit Die step whose
+  start leaves out a player at 0 heals nothing and goes on (the validator's probe P2); a start naming an ally at 0 now
+  gives it nothing on a Long Rest (probe P3); a start naming a dead member gives it nothing; a player at 0 fights none
+  of its diseases, whether the start leaves it out or names it, and its disease's onset still counts down).
   `FinishRestTest` now has an ally at 1 Hit Point who rests and a dying one at 0 who gains nothing (no `Rested`, no
-  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest` and `CompanionsSpendTest`: the two tests that
-  had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where it stands);
-  `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`).
-- **Mutation pass** (`<scratchpad>/impl372/`): 10 mutants and a control, one at a time in a copy, counted by the
-  failing test classes in fresh result files. Control clean; all 10 killed (start at 0 or above 1, the player asked at
-  0, every living member resting, companions at 0 spending, Inspiration for all, diseases fought by all or always,
-  onset only for resters, `Member` at 0).
+  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest`, `CompanionsSpendTest` and `HitDieTest`: the
+  tests that had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where
+  it stands); `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`; a Short Rest question
+  whose start leaves out the player is malformed at `frame.decision.resume`). `OfferedOptionsTest` and dnd-view's
+  `AskedBetweenFightsTest` build their Short Rest choice with the player in its start.
+- **Mutation pass** (`<scratchpad>/impl372/`, then the validator's and the integrator's in `<scratchpad>/int372/`):
+  one at a time in a copy, counted by the failing test classes in fresh result files, each with a clean control. The
+  first 10 were killed (start at 0 or above 1, the player asked at 0, every living member resting, companions at 0
+  spending, Inspiration for all, diseases fought by all or always, onset only for resters, `Member` at 0). The
+  integrator's 7 were killed by `RestAtZeroHitPointsTest` (and `HitDieTest`, `DamagedDndSaveTest`): the dead resting,
+  the diseases of members who sat out skipped whole (v11), a start not limited to the party (v12), a member at 0 now
+  resting, the Hit Die step without its guard, `ShortRestChoice` without its check, a member at 0 now fighting its
+  diseases.
 - **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
 - **Checks** on the merge with main e9a7d76b: full check (`check --rerun-tasks --continue`, 1702 fresh result files):
   exit 0, 12080 tests, 0 failed, 8 skipped. checkPack over a `cp -c -R` copy of the books at 15c49dea (= origin/main):
