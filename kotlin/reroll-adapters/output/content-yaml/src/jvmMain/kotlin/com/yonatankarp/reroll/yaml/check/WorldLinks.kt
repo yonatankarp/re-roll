@@ -32,7 +32,8 @@ internal fun worldLinksOf(storage: Folders, worlds: List<ShelvedPlugin>): List<P
     return worlds.flatMap { world ->
         val id = PluginId.parse(world.id) ?: return@flatMap emptyList()
         val holds = held(world)
-        world.files.filter { it.substringBefore('/', "") in WORLD_KINDS && it.endsWith(".yaml") }.flatMap { file ->
+        // A ruling names what it rules on by its `about` alone, held to the entities by the coverage check.
+        world.files.filter { it.substringBefore('/', "").let { kind -> kind in WORLD_KINDS && kind != "rulings" } && it.endsWith(".yaml") }.flatMap { file ->
             yamlAt(storage, "${world.root}/$file")?.sequence().orEmpty().mapNotNull { it.mapping() }
                 .flatMap { entry -> LINKS.mapNotNull { entry[it]?.text() } }
                 .filter { it !in holds }

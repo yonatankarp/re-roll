@@ -42,9 +42,33 @@ class PregenToldPicksTest {
     }
 
     @Test
-    fun `the tools picked are named by their words and hold the run to nothing`() {
+    fun `a spell picked for a feat is held to the run though the feat's spells are not played yet`() {
         // Given
-        val expected = emptyList<String>()
+        val expected = listOf("unknown reference \"srd52:spell/no-such-spell\"")
+
+        // When
+        val actual = toldOfAPregen(aPregen("{ kind: spells, values: ['srd52:spell/no-such-spell'], feat: 'srd52:feat/magic-initiate' }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tool picked that no plugin of the run holds is told`() {
+        // Given
+        val expected = listOf("unknown reference \"srd52:item/no-such-tool\"")
+
+        // When
+        val actual = toldOfAPregen(aPregen("{ kind: tools, values: ['srd52:item/no-such-tool'] }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tool picked by its words is refused`() {
+        // Given
+        val expected = listOf("0.build.levels.0.answers: must look like plugin:kind/name")
 
         // When
         val actual = toldOfAPregen(aPregen("{ kind: tools, values: [Smith's Tools] }"))

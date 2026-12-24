@@ -26,6 +26,22 @@ class WorldLinkCheckTest {
     }
 
     @Test
+    fun `a ruling's place is not held to the world`() {
+        // Given
+        val storage = aStorage {
+            aWorld("realm")
+            file("main/worlds/realm/rulings/a.yaml", "- { id: realm:ruling/keep, name: Keep, source: Realm, text: A ruling., place: realm:place/nowhere }\n")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.unknownReferences()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a pantheon of a world required through another is held`() {
         // Given
         val storage = aStorage {

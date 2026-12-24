@@ -40,10 +40,10 @@ class PregenEntry(
     class Level(val characterClass: ContentId, val hitPointGain: Int, answers: List<Answer>, named: List<ContentId>) {
         val answers: List<Answer> = answers.toList()
 
-        /** The ids its picks the rules do not play yet name, as a feature or a subclass picked, held to the run all the same. */
+        /** The ids every one of its picks names, one the rules do not play yet among them, held to the run all the same. */
         val named: List<ContentId> = named.toList()
 
-        val references: List<ContentId> get() = listOf(characterClass) + answers.flatMap { it.references } + named
+        val references: List<ContentId> get() = (listOf(characterClass) + answers.flatMap { it.references } + named).distinct()
     }
 
     /** What was picked at a level, naming the content picked by id. */
