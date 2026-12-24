@@ -113,8 +113,8 @@ class DndPrintoutTest {
 
     @Test
     fun `a wizard as d&d shows them has every list of their sheet printed`() {
-        // Given
-        val expected = listOf("Saving throws", "Attacks", "Skills", "Features", "Equipment", "Spellcasting", "Cantrips", "Spells")
+        // Given: a wizard's sheet lists the spells its book holds that it has not prepared, its Spellbook (#312 W2)
+        val expected = listOf("Saving throws", "Attacks", "Skills", "Features", "Equipment", "Spellcasting", "Cantrips", "Spells", "Spellbook")
 
         // When
         val printout = dndPrintout(aReadyWizardsSheet())
