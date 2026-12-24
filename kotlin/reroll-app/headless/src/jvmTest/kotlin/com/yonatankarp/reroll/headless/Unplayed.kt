@@ -35,6 +35,8 @@ internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): 
  * The [shown] sheets without the "Spellbook" section, the spells a wizard's book holds unprepared, which the old game
  * never showed (#312 W2), once [recorded] is checked to show none, so it hides nothing the old game showed.
  */
+// shortcut: the old game's recording, which this game cannot re-record, never showed a spellbook, so its sheets are
+// compared without the section; this game's own recording after the reroll (kotlin-after-359) holds it.
 internal fun withoutTheSpellbook(recorded: Any?, shown: Any?): Any? {
     check(recorded.items().none { sheet -> sheet.at("sections").items().any { it.at("title").text() == SPELLBOOK } }) {
         "The recorded sheets show a spellbook"

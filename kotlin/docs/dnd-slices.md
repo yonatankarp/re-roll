@@ -12828,11 +12828,13 @@ Rest; never from outside the book.
   - `RecordedMomentsTest`: the hero's sheets show the new "Spellbook" section, which the old game never showed; the
     four hero-sheet comparisons leave that section out of the sheet shown (`withoutTheSpellbook`), once the recorded
     sheets are checked to show none.
-  - `RecordedAfterTheRerollTest` (#359's views of this game's own run, recorded before the spellbook): its three party
-    sheets leave the "Spellbook" section out of the sheet shown as above; u8a's rolls are compared without the second
-    spell's and the fill's empty lists (`u8aRollsAsRecorded`); and bot-6's second round is compared up to Tobin's turn
-    (`BOT_6_BEFORE_LYS_BOOK`, 13 cues): W1's Lys learns six, whose two more picks draw two more dice as the party is
-    made, so Tobin and Lys take their turns the other way about. No view file is edited.
+  - `kotlin-after-359` (this game's own recording after the reroll, read by `RecordedAfterTheRerollTest`) re-recorded
+    the same one-off way, at the owner's choice, and the test compares it whole as before: the hero's three sheets
+    gain only the "Spellbook" section (Charm Person (1)); `rolls.json` gains the second spell's and the fill's empty
+    answers; `combat-dying.json` holds the same 18 cues with Tobin's and Lys's second-round turns the other way about
+    from cue 13 (W1's Lys learns six, whose two more picks draw two more dice as the party is made). `combat-struck.json`
+    and `combat-won.json` did not move. The comparisons with the old game's recording keep the Spellbook set aside
+    (`withoutTheSpellbook`, a `shortcut:`), as the old game never showed one.
   - Black box: `DndTallyTest` plays `smart-story-bot-0` with the fill answered (Charm Person, the book's fifth, W1's
     default) after the book's second spell, and the ending counts as recorded.
 - **Seeds:** none moved by W2 (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die. Merged with
