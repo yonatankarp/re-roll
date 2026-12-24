@@ -16,7 +16,7 @@ import kotlin.io.path.writeBytes
 
 private const val MODEL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve"
 
-// The same revision and hashes as engine/shell/kokoro-files.ts.
+// The same revision and hashes as the TypeScript narrator's engine/shell/kokoro-files.ts (tag ts-last).
 private const val REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231"
 
 data class ModelFile(val name: String, val url: String, val sha256: String)

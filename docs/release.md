@@ -13,7 +13,7 @@ builds the one for your OS.
 
 Each installer carries the shipped content, `plugins/adventures` and `plugins/rules/srd52`, and beside it
 `THIRD_PARTY_NOTICES.md` and `kotlin/THIRD_PARTY_LIBRARIES.md` (`kotlin/reroll-app/desktop/build.gradle.kts`). Nothing
-from `plugins/systems`, the d6 test packs or `books/` is ever bundled. The player adds their own plugins to the game's
+from the d6 test packs or `books/` is ever bundled. The player adds their own plugins to the game's
 content folder (see the README).
 
 ## Third-party notices
