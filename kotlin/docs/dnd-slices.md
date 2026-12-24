@@ -14746,3 +14746,9 @@ reaches it; in play an Opportunity Attack is provoked only from a creature with 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
 - `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It keeps `.mp3` clips, which the TypeScript game still plays; `npm run narrate` refuses an index that lists `.ogg` clips.
 - `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"`: publishing needs `gh`.
+  - **Parity with `npm run store:pack`** (`app/cli/store-pack.ts` at `ts-final`): each package holds the same files with the same
+    bytes, stored or deflated alike, and `store.json` is written the same, two spaces to a level, sizes printed in MiB
+    (`StoreParityTest`, its expectations from the TypeScript tool run on the same root). **Deviation:** the zips' bytes,
+    and so each package's size and SHA-256, differ: `java.util.zip`'s deflater and headers are not fflate's, entries are
+    sorted across a package's parts rather than part by part, and the Store checks a zip against its own `store.json` only,
+    so the same content installs the same (agreed with the coordinator, 2026-12-24).
