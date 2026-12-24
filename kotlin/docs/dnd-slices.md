@@ -12945,6 +12945,8 @@ Rest; never from outside the book.
   `SpellbookRowsTest` (3 more: the spellbook lists the story spell past the four, a chosen list's left-out spell, and
   no section for a class with no book), `PrepareChoicesTest` (4: keep and replace by name, a spell worded as at a
   level, the cards under "Spellbook", plain choices for change).
+- **Desktop** (merged with #364's printed sheet): `DndPrintoutTest`'s ready wizard prints every list of its sheet, now
+  its "Spellbook" too, last, as the printout prints each section the sheet has.
 - **Fixture moves.** `PlayerLevelUpTest` and `WizardLevelUpTest`: the fixture wizard's level 3 writes Acid Arrow in its
   book while it prepares one more, so the level then asks `dnd5.5e:prepare:player:fill`.
 - **Headless moves** (no recorded view or case file is edited; each answers the new decision as W1's default did):
