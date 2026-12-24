@@ -12146,6 +12146,56 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #363 L1: Lightly Obscured hampers a Search
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (Obscured Areas: a Lightly Obscured area, Dim Light among
+them, gives Disadvantage on Wisdom (Perception) checks that rely on sight; a Heavily Obscured one, Darkness among them,
+Blinds a creature trying to see there; Light: Dim Light creates a Lightly Obscured area) and `08-rules-glossary.txt`
+(Darkvision: Dim Light as Bright, Darkness as Dim; Blindsight: sees without relying on sight; Truesight: sees in
+Darkness; Hide: the Stealth total is the DC to find the hider with Perception; Blinded: fails a check that needs sight).
+
+- **Before.** `searched` rolled Perception with no Lightly Obscured Disadvantage, so either side's searcher found a
+  foe hidden in Dim Light, or in Darkness seen only by Darkvision, more easily than printed.
+- **Rule.** `Senses.seenAs(feet, light): Light?`: the light a viewer sees a square in: Bright within Blindsight,
+  Darkness as Bright within Truesight (Dim stays Dim, Truesight not mentioning it), a step brighter within Darkvision,
+  else as it is, or null for Darkness it doesn't see. `sees` is now `seenAs != null`, unchanged. A Search
+  (`Searching.kt`, both sides) splits by side, after Blinded (`blindedTo`, so Blindsight still reaches) counts as not
+  seeing the square. A party searcher never finds a foe on a square it doesn't see, nor while Blinded to it (the
+  check relies on sight, so it fails into Heavy Obscurement: `01-playing-the-game.txt` 1059-1066, glossary 304-308):
+  such a foe is out of `found` and out of the DC minimum, and with none left there is no roll at all. It has
+  Disadvantage when any foe it may find stands in what it sees as Dim Light. A monster searcher may find every hero,
+  and has Disadvantage only when every hidden hero stands where it sees Dim Light or nothing (a Blinded monster: on
+  all of them, unless Blindsight reaches); a mix with a Bright-square hero rolls unhampered. `rollCheck` and
+  `checkedInAFight` take it as `obscured`, and it cancels against Help's Advantage and counts once with Poisoned's
+  Disadvantage. No save, view or prompt change. Nowhere else rolls Perception against a hidden creature (a dungeon
+  feature's Perception is not).
+- **Shortcuts (weaker, never stronger).** A monster searches for a hero it doesn't see, or while Blinded, with
+  Disadvantage as in Dim Light, not the auto-fail of a check that needs sight; upgrade when checks tell sight from
+  hearing. One roll covers every hidden foe: for the party a Dim foe hampers the search for Bright-square foes too,
+  and for the monsters a Bright-square hero lifts the hampering for all (the party's foes searching more easily, so
+  weaker for the party); upgrade when per-foe search rolls land. A party member still has Search offered when every
+  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing, and uses up any Help.
+- **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
+  Darkvision unhampered; Dim beyond Darkvision; an unseen square and a Blinded searcher finding nothing; Bright with
+  Dim hampering the one roll; an unseen foe neither found nor hampering nor lowering the DC; two Bright foes
+  unhampered; a goblin warrior's search hampered beyond and unhampered within its Darkvision; Blindsight within and
+  beyond its 10 feet; Truesight in Darkness and in Dim; a monster's search unhampered by a Bright-and-Dim mix,
+  hampered by Dim-and-unseen, still finding an unseen hero, and hampered while Blinded; Help cancelling it; Poisoned
+  with it one Disadvantage), `SensesTest` (`seenAs`).
+- **Mutation pass.** 15 defects plus a control (clean): all 15 killed, by `SearchInTheDimTest`, `SensesTest` and
+  `HideInTheDarkTest` (each of `seenAs`'s branches, Darkvision's range, `any` for `all`, the unseen case either way, the
+  feet, the searcher's square for the foe's, and `obscured` dropped at each of the three places it passes).
+  Fix round (the validator's findings): 12 more defects plus a control (clean), all killed by `SearchInTheDimTest`
+  (the party's `any` for `all`; the monsters' `all` for `any`; Blinded ignored; Blinded asked the wrong way round;
+  the party keeping unseen foes; the DC minimum and `found` taken over unseen foes; the sides swapped; an unseen hero
+  not hampering a monster; the monsters dropping unseen heroes; `obscured` dropped; `>=` for `>` on the find).
+  Re-validation round: an empty Search (no foe in sight) now ends Help (`helpSpent`, shared with `checkedInAFight`),
+  since it is a failed check that relies on sight; before, the Help carried over to the next check. No event tells the
+  player the Search found nothing (`shortcut:`; upgrade when an event reports an automatic failure). New tests: a
+  helped rogue's empty Search into Darkness, then a straight-rolled Hide; a Blinded goblin warrior's Blindsight
+  finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
+  and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
+
 ## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
 
 From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
