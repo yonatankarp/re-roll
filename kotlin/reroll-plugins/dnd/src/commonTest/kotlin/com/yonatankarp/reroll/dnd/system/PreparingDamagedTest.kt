@@ -105,6 +105,45 @@ class PreparingDamagedTest {
     }
 
     @Test
+    fun `a replace and a pick for a creature with no character ask and prepare nothing`() {
+        // Given
+        val party = aPartyOf(thePlayerPlaying(wizardPregen(1).built()).copy(build = null, prepared = listOf(SHIELD.id)))
+
+        // When
+        val actual = listOf(
+            party.prepareReplaced(DndFrame.PrepareReplace(ActorId.PLAYER, SHIELD.id)).gave(),
+            party.preparePicked(DndFrame.PreparePick(ActorId.PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null)).gave(),
+        )
+
+        // Then
+        assertEquals(listOf(NOTHING, NOTHING), actual)
+    }
+
+    @Test
+    fun `a pick after a level that replaces a spell prepares nothing, as a level only adds`() {
+        // Given: the wizard prepares one of the four its table allows, so one more would fit
+        val party = aPartyOf(thePlayerPlaying(wizardPregen(1).built()).copy(prepared = listOf(SHIELD.id)))
+
+        // When
+        val actual = party.preparePicked(DndFrame.PreparePick(ActorId.PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, SHIELD.id)).gave()
+
+        // Then
+        assertEquals(NOTHING, actual)
+    }
+
+    @Test
+    fun `a pick after a long rest in place of a spell the wizard has not prepared prepares nothing and asks nothing`() {
+        // Given
+        val party = aPartyOf(thePlayerPlaying(wizardPregen(1).built()).copy(prepared = listOf(SHIELD.id)))
+
+        // When
+        val actual = party.preparePicked(DndFrame.PreparePick(ActorId.PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id)).gave()
+
+        // Then
+        assertEquals(NOTHING, actual)
+    }
+
+    @Test
     fun `a pick of a spell the book does not hold prepares nothing`() {
         // Given
         val party = aPartyOf(thePlayerPlaying(wizardPregen(1).built()).copy(prepared = listOf(SHIELD.id)))

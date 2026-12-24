@@ -20,11 +20,11 @@ data class PrepareChoice(val actor: ActorId, val mode: Mode) : DndResume {
             is Mode.Replace -> "replace:${mode.replacing}"
         }
 
+    /** What is asked, naming no spell: the view words the spell a replacement takes the place of. */
     val prompt: String
         get() = when (mode) {
-            Mode.Fill -> "Prepare a spell from your spellbook."
+            Mode.Fill, is Mode.Replace -> "Prepare a spell from your spellbook."
             Mode.Change -> "Change your prepared spells?"
-            is Mode.Replace -> "Prepare in place of ${mode.replacing}."
         }
 
     override fun answered(answer: Option.Id): DndFrame = when (mode) {

@@ -68,10 +68,10 @@ class PrepareChoiceTest {
     }
 
     @Test
-    fun `the player replacing a prepared spell is asked what to prepare in place of it`() {
+    fun `the player replacing a prepared spell is asked for a spell of the book, naming none`() {
         // Given
         val choice = PrepareChoice(ActorId.PLAYER, PrepareChoice.Mode.Replace(MAGIC_MISSILE.id))
-        val expected = "Prepare in place of srd52:spell/magic-missile."
+        val expected = "Prepare a spell from your spellbook."
 
         // When
         val actual = choice.prompt

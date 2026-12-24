@@ -87,4 +87,30 @@ class PrepareChoicesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a spell to prepare in place of another is headed by the replaced spell's name`() {
+        // Given
+        val asked = asking(PrepareChoice.Mode.Replace(MAGIC_MISSILE.id), SHIELD_ID)
+        val expected = "Prepare in place of Magic Missile."
+
+        // When
+        val actual = THE_VIEW.creation(asked, corinAtTheRoadside())?.intro
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell to prepare as one more has no words under the heading`() {
+        // Given
+        val asked = asking(PrepareChoice.Mode.Fill, SHIELD_ID)
+        val expected = null
+
+        // When
+        val actual = THE_VIEW.creation(asked, corinAtTheRoadside())?.intro
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

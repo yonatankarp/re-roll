@@ -13728,9 +13728,9 @@ Rest; never from outside the book.
   The policy (a bot playing the player) prepares the first spell offered, which is the default's, and keeps after a
   Long Rest, so smart runs draw no new dice.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
-  and "Replace <Spell>", and for the replace "Prepare in place of <spell>." (the design's words, at the coordinator's
-  approval; a decision's prompt is shown as the rules write it, and the rules know a spell's id, not its name, so the
-  prompt names the id until a view words prompts; the wording is the owner's to settle, A6).
+  and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
+  words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,

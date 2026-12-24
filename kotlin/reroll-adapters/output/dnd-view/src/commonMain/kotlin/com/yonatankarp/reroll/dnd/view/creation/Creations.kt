@@ -34,7 +34,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  * A step of making or levelling up a character, drawn in place of its decision's options: the ways in before a hero is
  * chosen, the hero sheet as each of its parts, and a level's pick as its cards; none for any other decision.
  */
-internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) {
+internal class Creations(rulebook: Rulebook, private val names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
     private val waysIn = WaysIn(rulebook, names)
     private val heroSheets = HeroSheets(rulebook, names, words)
@@ -54,7 +54,8 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
 
     /**
      * A spell of the book to prepare, as a level's spell picks are drawn: a card for each spell offered, in the order
-     * offered; none for whether to change the prepared spells, which is asked as a choice.
+     * offered, under the name of the spell it goes in place of; none for whether to change the prepared spells, which is
+     * asked as a choice.
      */
     private fun preparing(choice: PrepareChoice, options: List<Option>, state: DndState): Creation? = when (choice.mode) {
         PrepareChoice.Mode.Change -> null
@@ -63,7 +64,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
             Creation(
                 steps = emptyList(),
                 heading = SPELLBOOK,
-                intro = null,
+                intro = (choice.mode as? PrepareChoice.Mode.Replace)?.let { "Prepare in place of ${names.nameOf(it.replacing.content)}." },
                 choices = options.mapNotNull { option -> learned[option.id.value]?.let { cards.spell(option.id, it) } },
                 summary = emptyList(),
                 doors = emptyList(),
