@@ -31,6 +31,7 @@ classDiagram
         +badge: Dp
         +badgeFill: Color
         +bolt: Dp
+        +boltFade: Color
         +boltGlow: Color
         +boltGlowReach: Dp
         +boltRim: Color
