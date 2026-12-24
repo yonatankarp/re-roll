@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 // and Warding Bond carry `notSelf: true`; Lay on Hands and Preserve Life, whose words allow the user, do not.
 
 /** The raw lines of the entry [id] of the SRD's [file], from its `- id:` line to the next one. */
-private fun entryText(file: String, id: String): String {
+internal fun entryText(file: String, id: String): String {
     val lines = SRD52.resolve(file).readText().lines()
     val start = lines.indexOfFirst { it.trim().removePrefix("- id:").trim().trim('"', '\'') == id && it.startsWith("- id:") }
     require(start >= 0) { "No $id in $file" }

@@ -45,7 +45,7 @@ private fun DndState.exposedTo(exposure: Exposure, periods: Int, rulebook: Ruleb
             if (now.exhaustion.levels >= exposure.mostExhaustion) break
             val dc = (exposure.dc.value + exposure.dcStep.toLong() * period).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             val save = now.rollSave(exposure.ability, Dc.of(dc), this, rulebook, dice)
-            events += listOfNotNull(save.rolled).map { Occurrence.Own(it) }
+            events += save.events.map { Occurrence.Own(it) }
             if (!save.saved) {
                 events += now.exhaustionEvents(1)
                 now = afterOwn(events).actors.getValue(member.id)
