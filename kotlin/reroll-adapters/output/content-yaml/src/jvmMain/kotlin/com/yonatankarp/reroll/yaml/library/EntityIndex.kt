@@ -8,16 +8,19 @@ private val WORLD = WORLD_KINDS.values.toSet()
  * ([bySuffix]), and by id ([byId]). An adventure's own entities are found by id only.
  */
 class EntityIndex(entities: List<Entity>) {
-    private val bySlug = mutableMapOf<String, MutableList<Entity>>()
+    private val slugs = mutableMapOf<String, MutableList<Entity>>()
     private val bySuffix = mutableMapOf<String, MutableList<Entity>>()
     val byId: Map<String, Entity> = entities.associateBy { it.id }
+
+    /** The entities each key names: a name's slug and its singular, an id's name, and a name's slug without its parentheses. */
+    val bySlug: Map<String, List<Entity>> get() = slugs
 
     init {
         for (entity in entities) {
             if (entity.linkOnly) continue
             val tail = entity.id.substringAfter('/')
             val name = slug(entity.name)
-            for (key in linkedSetOf(name, singular(name), tail, slug(entity.name.replace(PARENTHESES, "")))) bySlug.add(key, entity)
+            for (key in linkedSetOf(name, singular(name), tail, slug(entity.name.replace(PARENTHESES, "")))) slugs.add(key, entity)
             val parts = tail.split("-")
             for (i in 1 until parts.size) bySuffix.add(parts.drop(i).joinToString("-"), entity)
         }
@@ -46,7 +49,7 @@ class EntityIndex(entities: List<Entity>) {
         // Of the same book first, then one whose whole name is the key.
         fun find(key: String, wide: Boolean): Entity? {
             fun rank(entity: Entity) = (if (sameBook(entity)) 0 else 2) + (if (slug(entity.name) == key) 0 else 1)
-            return bySlug[key].orEmpty().filter { fits(it) && (wide || sameBook(it)) }
+            return slugs[key].orEmpty().filter { fits(it) && (wide || sameBook(it)) }
                 .fold<Entity, Entity?>(null) { best, entity -> if (best == null || rank(entity) < rank(best)) entity else best }
         }
         variants.named.firstNotNullOfOrNull { find(it, true) }?.let { return it }

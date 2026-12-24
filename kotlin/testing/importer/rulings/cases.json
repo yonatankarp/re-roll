@@ -1,0 +1,996 @@
+{
+  "entities": [
+    {
+      "id": "hb:spell/gloom-lance",
+      "name": "Gloom Lance"
+    },
+    {
+      "id": "hb:spell/hush",
+      "name": "Hush"
+    },
+    {
+      "id": "hb:spell/stillness",
+      "name": "Stillness"
+    },
+    {
+      "id": "hb:item/hush",
+      "name": "Hush"
+    },
+    {
+      "id": "hb:item/ring-of-quiet",
+      "name": "Ring of Quiet"
+    },
+    {
+      "id": "hb:item/scroll",
+      "name": "Scroll"
+    },
+    {
+      "id": "hb:item/scroll-hush",
+      "name": "Scroll (Hush)"
+    },
+    {
+      "id": "hb:item/lantern-of-dusk",
+      "name": "Lantern (Dusk)"
+    },
+    {
+      "id": "hb:class/warden",
+      "name": "Warden"
+    },
+    {
+      "id": "hb:feature/warden-spellwork",
+      "name": "Spellwork"
+    },
+    {
+      "id": "hb:feat/quiet-mind",
+      "name": "Quiet Mind"
+    },
+    {
+      "id": "hb:place/hush",
+      "name": "Hush"
+    },
+    {
+      "id": "hb:bastion/attack",
+      "name": "Attack"
+    },
+    {
+      "id": "hb:table/hush",
+      "name": "Hush"
+    },
+    {
+      "id": "old:spell/gloom-lance",
+      "name": "Gloom Lance",
+      "edition": "old"
+    },
+    {
+      "id": "old:item/ring-of-quiet",
+      "name": "Ring of Quiet",
+      "edition": "old"
+    },
+    {
+      "id": "hb:spell/muffle",
+      "name": "Muffle"
+    },
+    {
+      "id": "old:spell/muffle",
+      "name": "Muffle",
+      "edition": "old"
+    },
+    {
+      "id": "hb:condition/muffled",
+      "name": "Muffled",
+      "lore": true
+    },
+    {
+      "id": "hb:rule-term/muffle",
+      "name": "Muffle",
+      "lore": true
+    },
+    {
+      "id": "hb:monster/husher",
+      "name": "Husher"
+    },
+    {
+      "id": "hb:monster-family/hushers",
+      "name": "Hushers",
+      "lore": true
+    },
+    {
+      "id": "hb:rule-term/quiet-steps",
+      "name": "Quiet Steps",
+      "lore": true
+    },
+    {
+      "id": "hb:rule-term/hushing",
+      "name": "Hushing",
+      "lore": true
+    },
+    {
+      "id": "hb:variant-rule/loud-rooms",
+      "name": "Loud Rooms",
+      "lore": true
+    },
+    {
+      "id": "hb:weapon-property/keen",
+      "name": "Keen",
+      "lore": true
+    },
+    {
+      "id": "hb:spell/keen",
+      "name": "Keen"
+    },
+    {
+      "id": "hb:feature/deep-gloom",
+      "name": "Deep Gloom"
+    },
+    {
+      "id": "hb:spell/dusk-step",
+      "name": "Dusk Step"
+    },
+    {
+      "id": "hb:item/staff-of-the-dusk",
+      "name": "Staff of the Dusk"
+    },
+    {
+      "id": "hb:rule-term/silent-ally",
+      "name": "Silent Ally",
+      "lore": true
+    },
+    {
+      "id": "hb:background/lamplighter",
+      "name": "Lamplighter"
+    },
+    {
+      "id": "hb:ruling/hush",
+      "name": "Hush (p. 2)"
+    },
+    {
+      "id": "oth:spell/whisper",
+      "name": "Whisper"
+    },
+    {
+      "id": "hb:item/lamp-of-the-last-quiet-dusk",
+      "name": "Lamp of the Last Quiet Dusk"
+    },
+    {
+      "id": "hb:feat/step-in",
+      "name": "Step In"
+    },
+    {
+      "id": "hb:item/1-ring",
+      "name": "+1 Ring"
+    }
+  ],
+  "mentions": [
+    {
+      "name": "capitalized names",
+      "text": "Does Gloom Lance work with a Ring of Quiet?",
+      "edition": "new"
+    },
+    {
+      "name": "lower-case names in the old edition",
+      "text": "Can the gloom lance spell pierce a ring of quiet?",
+      "edition": "old"
+    },
+    {
+      "name": "the word after a name picks its kind",
+      "text": "Is the Hush spell loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a name of two kinds",
+      "text": "Is a Hush loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a term's name names no spell",
+      "text": "Is a Hush loud?",
+      "edition": "new",
+      "glossary": {
+        "terms": [
+          "hush"
+        ]
+      }
+    },
+    {
+      "name": "a term's name before a kind word",
+      "text": "Is the Hush spell loud?",
+      "edition": "new",
+      "glossary": {
+        "terms": [
+          "hush"
+        ]
+      }
+    },
+    {
+      "name": "a glossary entity's name",
+      "text": "Is a Muffle loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a glossary entity's name before spell",
+      "text": "Is the Muffle spell loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a glossary name of another edition",
+      "text": "Is a Muffle loud?",
+      "edition": "old"
+    },
+    {
+      "name": "a sentence's first word",
+      "text": "Hush, is it loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a first clause that is empty",
+      "text": "“Hush” is loud",
+      "edition": "new"
+    },
+    {
+      "name": "a Bastion order and a one-word lower-case name",
+      "text": "Can I Attack while I hush?",
+      "edition": "new"
+    },
+    {
+      "name": "a possessive ends a name",
+      "text": "Does the Warden’s Spellwork outlast Warden Lore?",
+      "edition": "new"
+    },
+    {
+      "name": "a possessive inside a run",
+      "text": "Can a Ring of Warden's Quiet glow?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell after a cue",
+      "text": "Is a warden transformed by stillness still?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell with no cue",
+      "text": "Can stillness last?",
+      "edition": "new"
+    },
+    {
+      "name": "a short word after a cue",
+      "text": "Is a warden quieted by hush?",
+      "edition": "new"
+    },
+    {
+      "name": "a family is no term",
+      "text": "Is a Husher loud?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a lower-case condition",
+      "text": "Can a muffled warden attack?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a lower-case condition with no glossary",
+      "text": "Can a muffled warden attack?",
+      "edition": "new"
+    },
+    {
+      "name": "a lower-case term in either number",
+      "text": "Does a quiet step make noise?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a term before a kind word naming nothing",
+      "text": "Is a Quiet Step weapon silent?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "lower-case lore that is no term",
+      "text": "Are loud rooms loud?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a lower-case term word not listed",
+      "text": "Can hushing end early?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a lower-case term word listed",
+      "text": "Can hushing end early?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ],
+        "words": [
+          "hushing"
+        ]
+      }
+    },
+    {
+      "name": "the thing itself over its variants",
+      "text": "Who can read a Scroll?",
+      "edition": "new"
+    },
+    {
+      "name": "variants where the thing itself is missing",
+      "text": "Who can light a Lantern?",
+      "edition": "new"
+    },
+    {
+      "name": "a weapon property before weapon",
+      "text": "Is a Keen weapon sharp?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell before weapon",
+      "text": "Does a Dusk Step weapon exist?",
+      "edition": "new"
+    },
+    {
+      "name": "a name with joiners inside",
+      "text": "Can a Warden hold the Staff of the Dusk?",
+      "edition": "new"
+    },
+    {
+      "name": "a capitalized run ending in a joiner",
+      "text": "Is a Staff of the dull?",
+      "edition": "new"
+    },
+    {
+      "name": "lower-case words starting with a joiner",
+      "text": "Is it the staff of the dusk?",
+      "edition": "new"
+    },
+    {
+      "name": "a lower-case term with a joiner edge",
+      "text": "Is a silent ally the ally?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ]
+      }
+    },
+    {
+      "name": "a lower-case term by every lore kind",
+      "text": "Does a quiet step make noise?",
+      "edition": "new"
+    },
+    {
+      "name": "a feat and a background",
+      "text": "Can a Lamplighter take Quiet Mind as a feat?",
+      "edition": "new"
+    },
+    {
+      "name": "a table and a ruling are no subjects",
+      "text": "Can I read the Hush table?",
+      "edition": "new"
+    },
+    {
+      "name": "a capitalized word before a capitalized word",
+      "text": "Does Hush Muffle anything?",
+      "edition": "new"
+    },
+    {
+      "name": "a digit starts a name",
+      "text": "Is 3 Hush loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a long run",
+      "text": "Can Gloom Lance Ring Of Quiet Staff Warden Hush break?",
+      "edition": "new"
+    },
+    {
+      "name": "a plural capitalized name",
+      "text": "Are Wardens loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell named by a cue in capitals",
+      "text": "Is it cast by Stillness?",
+      "edition": "new"
+    },
+    {
+      "name": "a no-break space between words",
+      "text": "Is the Hush spell loud?",
+      "edition": "new"
+    },
+    {
+      "name": "an empty question",
+      "text": "",
+      "edition": "new"
+    },
+    {
+      "name": "an item before weapon",
+      "text": "Is a Hush weapon loud?",
+      "edition": "new"
+    },
+    {
+      "name": "a spell after for",
+      "text": "Is it good for stillness?",
+      "edition": "new"
+    },
+    {
+      "name": "a six-word name",
+      "text": "Does the Lamp of the Last Quiet Dusk glow?",
+      "edition": "new"
+    },
+    {
+      "name": "lower-case words ending in a joiner",
+      "text": "Can a warden step in quickly?",
+      "edition": "new"
+    },
+    {
+      "name": "lower-case words in the plural",
+      "text": "Do gloom lances hit?",
+      "edition": "new"
+    },
+    {
+      "name": "a capitalized name of other lore",
+      "text": "Are Loud Rooms loud?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ]
+      }
+    },
+    {
+      "name": "a listed lower-case word of no term",
+      "text": "Can a husher hide?",
+      "edition": "new",
+      "glossary": {
+        "kinds": [
+          "condition",
+          "rule-term"
+        ],
+        "lower": [
+          "condition"
+        ],
+        "words": [
+          "husher"
+        ]
+      }
+    },
+    {
+      "name": "a plus starts a name",
+      "text": "Do +1 Rings glow?",
+      "edition": "new"
+    }
+  ],
+  "subjects": {
+    "books": {
+      "Handbook": {
+        "plugin": "hb",
+        "edition": "new"
+      },
+      "Lost Tome": null
+    },
+    "verdicts": [
+      [
+        1,
+        "Compendium",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Warden",
+        "linked",
+        "class",
+        "hb:class/warden"
+      ],
+      [
+        3,
+        "Spellwork",
+        "linked",
+        "feature",
+        "hb:feature/warden-spellwork"
+      ],
+      [
+        4,
+        "Can a Warden cast Hush twice?",
+        "missing",
+        "ruling"
+      ],
+      [
+        1,
+        "Handbook",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Ring of Quiet (p. 9)",
+        "missing",
+        "ruling"
+      ],
+      [
+        1,
+        "Lost Tome",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Gloom Lance (p. 3)",
+        "missing",
+        "ruling"
+      ],
+      [
+        1,
+        "Handbook",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Muffle (p. 4)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Muffled [Condition] (p. 5)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Loud Rooms (p. 6)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Gloom (p. 7)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Hush (p. 2)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Whisper (p. 8)",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Quiet Steps (p. 1)",
+        "missing",
+        "ruling"
+      ],
+      [
+        1,
+        "Compendium",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Feats",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Quiet Mind",
+        "linked",
+        "feat",
+        "hb:feat/quiet-mind"
+      ],
+      [
+        4,
+        "Does a Ring of Quiet stack?",
+        "missing",
+        "ruling"
+      ],
+      [
+        4,
+        "Can it be Muffled?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a Warden hush?",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Is a Scroll loud?",
+        "missing",
+        "ruling"
+      ]
+    ],
+    "cases": [
+      {
+        "name": "a question's section and its names",
+        "at": 3
+      },
+      {
+        "name": "an erratum's entry",
+        "at": 5
+      },
+      {
+        "name": "an erratum of a book the library lacks",
+        "at": 7
+      },
+      {
+        "name": "an erratum whose name is a term",
+        "at": 5,
+        "glossary": {
+          "terms": [
+            "ring-of-quiet"
+          ]
+        }
+      },
+      {
+        "name": "a term's erratum",
+        "at": 9
+      },
+      {
+        "name": "a labelled term's erratum",
+        "at": 10
+      },
+      {
+        "name": "a labelled term's erratum with the glossary's kinds",
+        "at": 10,
+        "glossary": {
+          "kinds": [
+            "condition"
+          ]
+        }
+      },
+      {
+        "name": "other lore's erratum",
+        "at": 11
+      },
+      {
+        "name": "other lore's erratum outside the glossary's kinds",
+        "at": 11,
+        "glossary": {
+          "kinds": [
+            "condition",
+            "rule-term"
+          ]
+        }
+      },
+      {
+        "name": "an erratum naming only a feature's last word",
+        "at": 12
+      },
+      {
+        "name": "an erratum naming a ruling",
+        "at": 13
+      },
+      {
+        "name": "an erratum naming another book's entry",
+        "at": 14
+      },
+      {
+        "name": "a plural term's erratum",
+        "at": 15
+      },
+      {
+        "name": "a question in a feat's section",
+        "at": 19
+      },
+      {
+        "name": "a question below a question in a feat's section",
+        "at": 20,
+        "glossary": {
+          "kinds": [
+            "condition"
+          ],
+          "lower": [
+            "condition"
+          ]
+        }
+      },
+      {
+        "name": "a question beside a question",
+        "at": 21
+      },
+      {
+        "name": "a question in no linked section",
+        "at": 22
+      },
+      {
+        "name": "no ruling there",
+        "at": -1
+      },
+      {
+        "name": "past the last heading",
+        "at": 23
+      }
+    ]
+  },
+  "index": [
+    {
+      "name": "a ruling beside the section of what it rules on",
+      "rulings": [
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Ring of Quiet (p. 9)"
+          ],
+          "about": [
+            "hb:item/ring-of-quiet",
+            "hb:spell/none"
+          ]
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "hb/0007-ring",
+          "book": "hb",
+          "file": "0007-ring.md",
+          "level": 3,
+          "text": "Ring of Quiet",
+          "entity": "hb:item/ring-of-quiet"
+        }
+      ]
+    },
+    {
+      "name": "a section linked to a copy, with no copies given",
+      "rulings": [
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Ring of Quiet (p. 9)"
+          ],
+          "about": [
+            "hb:item/ring-of-quiet"
+          ]
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "free/0003-ring",
+          "book": "free",
+          "file": "0003-ring.md",
+          "level": 2,
+          "text": "Ring of Quiet",
+          "entity": "copy:item/ring-of-quiet"
+        }
+      ]
+    },
+    {
+      "name": "a section linked to a copy",
+      "rulings": [
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Ring of Quiet (p. 9)"
+          ],
+          "about": [
+            "hb:item/ring-of-quiet"
+          ]
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "free/0003-ring",
+          "book": "free",
+          "file": "0003-ring.md",
+          "level": 2,
+          "text": "Ring of Quiet",
+          "entity": "copy:item/ring-of-quiet"
+        }
+      ],
+      "same": {
+        "copy:item/ring-of-quiet": [
+          "hb:item/ring-of-quiet"
+        ]
+      }
+    },
+    {
+      "name": "rulings in reading order and sections in order",
+      "rulings": [
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Muffle (p. 4)"
+          ],
+          "about": [
+            "hb:spell/muffle",
+            "hb:item/ring-of-quiet"
+          ]
+        },
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Ring of Quiet (p. 9)"
+          ],
+          "about": [
+            "hb:item/ring-of-quiet",
+            "hb:spell/muffle"
+          ]
+        },
+        {
+          "plugin": "er",
+          "library": [
+            "er/0002-y#Hush (p. 2)"
+          ],
+          "about": [
+            "hb:spell/muffle"
+          ]
+        },
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Gone"
+          ],
+          "about": [
+            "hb:spell/muffle"
+          ]
+        },
+        {
+          "plugin": "zz",
+          "library": [],
+          "about": [
+            "hb:spell/muffle"
+          ]
+        },
+        {
+          "plugin": "sa",
+          "library": [
+            "sa/0001-x#Loud Rooms (p. 6)"
+          ],
+          "about": [
+            "hb:spell/hush"
+          ]
+        }
+      ],
+      "verdicts": [
+        {
+          "id": "er/0002-y",
+          "book": "er",
+          "file": "0002-y.md",
+          "level": 1,
+          "text": "Errata"
+        },
+        {
+          "id": "er/0002-y#Hush (p. 2)",
+          "book": "er",
+          "file": "0002-y.md",
+          "level": 2,
+          "text": "Hush (p. 2)"
+        },
+        {
+          "id": "hb-two/0001-muffle",
+          "book": "hb-two",
+          "file": "0001-muffle.md",
+          "level": 2,
+          "text": "Muffle",
+          "entity": "hb:spell/muffle"
+        },
+        {
+          "id": "hb/0012-muffle",
+          "book": "hb",
+          "file": "0012-muffle.md",
+          "level": 2,
+          "text": "Muffle",
+          "entity": "hb:spell/muffle"
+        },
+        {
+          "id": "hb/0012-muffle#again",
+          "book": "hb",
+          "file": "0012-muffle.md",
+          "level": 3,
+          "text": "Muffle again",
+          "entity": "hb:spell/muffle"
+        },
+        {
+          "id": "hb/0012-muffle#ring",
+          "book": "hb",
+          "file": "0012-muffle.md",
+          "level": 3,
+          "text": "Ring",
+          "entity": "hb:item/ring-of-quiet"
+        },
+        {
+          "id": "hb/0007-ring",
+          "book": "hb",
+          "file": "0007-ring.md",
+          "level": 3,
+          "text": "Ring of Quiet",
+          "entity": "hb:item/ring-of-quiet"
+        },
+        {
+          "id": "hb/0010.ring",
+          "book": "hb",
+          "file": "0010.ring.md",
+          "level": 3,
+          "text": "Ring of Quiet",
+          "entity": "hb:item/ring-of-quiet"
+        },
+        {
+          "id": "sa/0005-own",
+          "book": "sa",
+          "file": "0005-own.md",
+          "level": 2,
+          "text": "Muffle",
+          "entity": "hb:spell/muffle"
+        },
+        {
+          "id": "hb/0013-hush",
+          "book": "hb",
+          "file": "0013-hush.md",
+          "level": 2,
+          "text": "Hush",
+          "status": "missing"
+        }
+      ]
+    }
+  ]
+}
