@@ -74,7 +74,7 @@ private fun heldWhole(effect: ActiveEffect) {
 }
 
 /** Where a light held in hand reads in effects. */
-private val CARRIED_LIGHT = ActiveEffect.Source.of("light")
+internal val CARRIED_LIGHT = ActiveEffect.Source.of("light")
 
 private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
