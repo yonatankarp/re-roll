@@ -25696,7 +25696,7 @@
     uses: 3
     usesInLair: 4
     actions:
-      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
+      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is not written (no key reads it yet; suggested `teleport: 30`, #362), so it plays as the Claw alone (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -25867,7 +25867,7 @@
     uses: 3
     usesInLair: 4
     actions:
-      # shortcut: Arcane Prowl's teleport up to 30 feet before the Claw is left out (weaker).
+      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is not written (no key reads it yet; suggested `teleport: 30`, #362), so it plays as the Claw alone (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
@@ -27892,6 +27892,7 @@
   legendary:
     uses: 3
     actions:
+      # shortcut: Charging Horn's move provokes Opportunity Attacks, though it moves without provoking them (weaker).
       - name: Charging Horn
         cost: 1
         oncePerRound: false

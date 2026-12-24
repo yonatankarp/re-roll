@@ -34,7 +34,8 @@ import kotlin.jvm.JvmInline
  * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
  * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
  * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
- * where it prints one, turns a save it fails into a success.
+ * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
+ * are taken right after other creatures' turns.
  */
 class Monster(
     private val armorClass: Int,
@@ -58,6 +59,7 @@ class Monster(
     speeds: Map<Movement, Int> = emptyMap(),
     val size: Size? = null,
     val legendaryResistance: LegendaryResistance? = null,
+    val legendary: Legendary? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -84,6 +86,9 @@ class Monster(
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
         require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
             "A Rampage makes an attack the stat block plays every turn"
+        }
+        require(legendary == null || legendary.attacks.all { (_, it) -> action(it.makes)?.uses == null && action(it.makes) != null }) {
+            "A legendary action makes an attack the stat block plays every turn"
         }
     }
 
@@ -129,7 +134,7 @@ class Monster(
         armorClass, hp, abilities, proficiency, multiattack,
         printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
-        lightSensitivity, rampage, immuneToExhaustion, speeds, size,
+        lightSensitivity, rampage, immuneToExhaustion, speeds, size, legendaryResistance, legendary,
     )
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
@@ -176,6 +181,43 @@ class Monster(
     data class LegendaryResistance(val perDay: Int) {
         init {
             require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+        }
+    }
+
+    /**
+     * Legendary Actions: [uses] of them between two of its own turns, each taken right after another creature's turn,
+     * one at a time, and all back as its own turn starts. Its [options], each at its printed place, are played
+     * ([Option.Attack]) or told ([Option.Told]), so each is known by its place whatever is told before it; one of them
+     * at least plays.
+     */
+    class Legendary(val uses: Int, options: List<Option>) {
+        val options: List<Option> = options.toList()
+
+        /** The options that play, by their printed places, in the order printed. */
+        val attacks: List<Pair<Int, Option.Attack>> =
+            this.options.withIndex().mapNotNull { (place, it) -> (it as? Option.Attack)?.let { place to it } }
+
+        init {
+            require(uses >= 1) { "Legendary Actions are used at least once a round, not $uses" }
+            require(attacks.isNotEmpty()) { "Legendary Actions have an option that plays" }
+        }
+
+        /** One of its legendary options, which keeps its place whether it plays or is told. */
+        sealed interface Option {
+            /** An option the rules leave out, each piece of it told as it is read. */
+            data object Told : Option
+
+            /**
+             * An option that makes one attack with the stat block's action printed at [makes] (the first being 0), at no
+             * further cost: first moving up to half its Speed where it [moves], and taken only once between two of its
+             * own turns where it is [oncePerRound]; [name] is what it is called.
+             */
+            data class Attack(val name: String, val makes: Int, val oncePerRound: Boolean, val moves: Boolean) : Option {
+                init {
+                    require(name.isNotEmpty()) { "A legendary action has a name" }
+                    require(makes >= 0) { "A legendary action's attack is printed at a place of 0 or more, not $makes" }
+                }
+            }
         }
     }
 

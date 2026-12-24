@@ -215,6 +215,9 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(12), luck = Luck.Spent),
 )
 
+/** The moment Legendary Actions are taken in after the goblin's turn, and the turn passing after it, since #362 S2. */
+private val LEGENDARY_MOMENTS: List<DndFrame> = listOf(DndFrame.LegendaryMoment(THE_GOBLIN), DndFrame.PassTurn)
+
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
 
@@ -238,6 +241,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS
+        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS +
+        LEGENDARY_MOMENTS
 
 

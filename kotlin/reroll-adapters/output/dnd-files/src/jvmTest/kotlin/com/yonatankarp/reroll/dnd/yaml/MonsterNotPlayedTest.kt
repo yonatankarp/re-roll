@@ -20,14 +20,12 @@ class MonsterNotPlayedTest {
     }
 
     @Test
-    fun `legendary actions are told and legendary resistance is not`() {
+    fun `lair actions are told and legendary resistance is not`() {
         // Given
-        val expected = listOf(NotPlayedYet("legendary", "legendary"))
+        val expected = listOf(NotPlayedYet("lairActions", "lairActions"))
 
         // When
-        val actual = aMonsterWith(
-            "legendary: { uses: 3, actions: [{ name: Claw, makes: [Claw] }] }, legendaryResistance: { perDay: 3 }",
-        ).notPlayed
+        val actual = aMonsterWith("lairActions: [{ name: Tremor }], legendaryResistance: { perDay: 3 }").notPlayed
 
         // Then
         assertEquals(expected, actual)

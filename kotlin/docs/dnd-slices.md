@@ -13931,6 +13931,83 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #362 S2: Legendary Actions that make a printed attack
+
+The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
+D2. Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (Legendary Actions, and the stat blocks that print
+them): a monster takes a Legendary Action right after another creature's turn, one at a time, a use each, and regains
+its uses at the start of its own turn.
+
+- **Read** (`MonsterLegendaryFile.kt`, `legendaryOf`). `legendary: {uses: N >= 1, usesInLair: M >= N, actions: [...]}`
+  is read into `Monster.legendary` (`Monster.Legendary(uses, options)`), no longer told. `usesInLair` is checked and not
+  modelled: an encounter's `lair` is still told (S4). An option plays (`Monster.Legendary.Option.Attack(name, makes,
+  oncePerRound, moves)`) where it costs one use (`cost: 1`), writes `oncePerRound`, may write `moves` (missing is
+  false), and makes one attack (`makes: [one name]`) the stat block prints under that name as an action with no limited
+  uses and one projectile. `spell: true|false`, where written, must match the attack it makes, so an option written as
+  casting a spell never plays as a plain attack and the other way round; a mismatch tells it. Every other option is
+  `Option.Told` and keeps its place: another cost or none, no `oncePerRound`, several attacks or none, a name that
+  prints no such action, and any `activation` (inline options, S3), whatever it casts. Legendary Actions none of whose
+  options play are told whole, and the stat block plays without them. `lairActions` stays told.
+- **Uses** (`LegendaryUses.kt`). Two free `Spent` pools: `legendary`, a use of the monster's Legendary Actions, and
+  `legendary:<n>`, the option at place `n`. Both are given back (`ResourceRestored`, `All`) at the start of the
+  monster's turn, after the recharges, each only where some is spent.
+- **Turn end split** (`TurnSteps.kt`). `finishTurn` now ends the turn (the save that ends at its end, and the effects
+  that last until their caster's turn ends) and, where the fight holds a monster printing Legendary Actions that play
+  other than the one whose turn it is, runs `DndFrame.LegendaryMoment(after = ending)` then `DndFrame.PassTurn`, which
+  passes the turn as before. A fight with no such monster passes the turn in the same step, with the very events it
+  had: `SmartPlayParityTest` and the black box pass unchanged. Ending the caster's-turn effects before the moment is
+  the review's item 4.
+- **The moment** (`LegendaryMoment.kt`). The creatures after `after` in the Initiative order, round to the one whose
+  turn ended, are asked in turn; the first that can take one spends `legendary` and its option's pool, walks first
+  where the option `moves`, makes the option's attack (`AttackRoll` with the printed action), then runs
+  `LegendaryMoment(after = itself)`, so each choice is made once the one before has played out. One each per moment;
+  never after its own turn. It takes one while not Unconscious, dead, Incapacitated or halted, with a use left, an
+  option open (`oncePerRound` and its pool unspent) whose attack it is not barred from, and a foe in reach. After an
+  ally's turn it takes one only where no standing foe of its has a turn before its own (D2); after a foe's, always.
+  The walk is up to half its Speed through `walked`, so it provokes Opportunity Attacks, and one may drop it before it
+  attacks; its uses stay spent.
+- **Policy** (D2's simple rules). An attack where it stands before one after a walk, a foe not behind three-quarters
+  cover before one that is, then the fewest Hit Points, then the shortest walk, then the option printed first, then
+  the foe first in the Initiative order.
+- **Save shape (coordinator approval).** Two frames, written by `FrameRecords`:
+  `{"kind": "dnd5.5e:legendaryMoment", "after": "<actor id>"}` and `{"kind": "dnd5.5e:passTurn"}`. Added at the end of
+  `EVERY_FRAME`, so `every-dnd-kind.json` holds them and `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View (owner approval, additive).** `Cue.Legendary(fighter, option name, said)` is made from the option's own
+  `legendary:<n>` spend, which names the option; the `legendary` spend plays no cue. Lines: "<name> takes a Legendary
+  Action." for the `legendary` spend and "<name> uses <option>." for the option's.
+- **Deviations.**
+  - Every option spends its own pool, not only a `oncePerRound` one, so the log and the board can name the option
+    taken. The rules read the pool of an option taken only once a round alone.
+  - `Monster.leavingOut` now keeps `legendaryResistance` and `legendary`; it dropped `legendaryResistance` before.
+  - `usesInLair` is validated, not kept, as S1's `inLair` (rule 5).
+- **Shortcuts** (each weaker than printed). Half Speed rounds down to the 5-foot square. Every walk provokes, though
+  the unicorn's Charging Horn moves without provoking (`srd.yaml`). The sphinxes' Arcane Prowl plays as the Claw alone,
+  its teleport not written (no key reads it yet; `teleport: 30` suggested, `srd.yaml`). Uses spent in a fight the
+  monster leaves stay spent into the next until its first turn there. The existing notes stand: Necrotic Strike plays
+  the Rotting Fist alone, Onslaught the Claw alone, and the lair's counts (S4).
+- **Unlocks.** Of the 30 srd52 stat blocks that print Legendary Actions, 27 now take one, one option each: the
+  aboleth's Lash, the blue dragons' Tail Swipe (2), every other adult and ancient dragon's Pounce (18), the mummy
+  lord's Necrotic Strike, the sphinxes' Arcane Prowl (2), the tarrasque's Onslaught, the unicorn's Charging Horn and the
+  vampire's Deathless Strike. The kraken, the lich and the solar take none yet: each of their options is told.
+- **Not changed.** No kernel, engine or story change.
+- **Tests.** `LegendaryMomentTest` (19: after a foe's turn; never after its own; two drakes, the other one only; two
+  drakes in Initiative order; uses back at its turn's start; none with every use spent; a once-a-round option not
+  again, and still with another use spent; Incapacitated; halted; D2 with a foe between and without; the most hurt
+  foe; standing before walking; the walk; an Opportunity Attack that drops it before its attack, and one that misses;
+  the caster's-turn effect ended before the moment; a fight with none). `MonsterLegendaryReadTest` (17, with the srd52
+  census above). `MonsterNotPlayedTest` (lair actions still told). `LegendaryActionCueTest` (3).
+  `DndSavedAsJsonTest` and the every-kind goldens (the two frames).
+- **Mutation pass** (`<scratchpad>/mut/`): 19 mutants and a control, run against the slice's test classes
+  (`*Legendary*` in the rules, `MonsterLegendaryReadTest`). The control passed, and all 19 were killed: a moment after
+  its own turn (two ways), the uses not given back, `oncePerRound` ignored, the walk made without provoking, D2 off,
+  Incapacitated and halted ignored, one use too many, the `legendary` use not spent, the moment not going on, the
+  policy's walk and Hit Points ranks dropped, the caster's-turn effects not ended before the moment, and the reader
+  taking any cost, a missing `oncePerRound` as false, several attacks, a mismatched `spell`, and a limited or
+  many-projectile action.
+- **Checks.** Full check (`check --continue`, the UI's Android compile left out: this cloud machine has no Android
+  SDK, CI compiles it) before the merge with main: 13267 tests, the one failure the generated docs, since generated.
+  Check-pack over the books and `npm run test:books` were not run here: this cloud machine has no `books/`.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
