@@ -89,6 +89,7 @@ private val Combat.stored: Stored.Record
         // Written only once a member of the party died in the fight.
         "died" to objects(died.entries) { (actor, round) -> fieldsOf("actor" to actor.value.stored, "round" to round.stored) }
             .takeIf { died.isNotEmpty() },
+        "underwater" to true.stored.takeIf { underwater },
     )
 
 /** A fight going on, each item in it, dropped or its loot, read by [item], and each monster still to arrive by [monster]. */
@@ -112,4 +113,5 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     list("objects", Item.record { it.thing() }),
     listOrNull("died", Item.record { it.value("actor", ::storedActorId) to it.whole("round") }).orEmpty()
         .let { died -> died.toMap().also { require(it.size == died.size) { "A fight keeps a death twice" } } },
+    truthOrNull("underwater") ?: false,
 )

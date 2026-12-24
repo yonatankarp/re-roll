@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `reroll-plugins/dnd`. Ge
 
 ```mermaid
 classDiagram
+    class `Challenge` {
+        <<value>>
+        +BELOW_ONE: List#lt;Double#gt;$
+        +HIGHEST: Int$
+        +rating: Double
+    }
     class `Monster` {
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
@@ -13,14 +19,18 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +breathesWater: Boolean
+        +challenge: Challenge?
         +creatureType: CreatureType?
         +damageResponse: DamageResponse
+        +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
         +leavingOut(places: Set#lt;Int#gt;) Monster
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
+        +magicResistance: Boolean
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?
@@ -32,6 +42,7 @@ classDiagram
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
         +usesAt(place: Int) Monster.Action.Uses?
+        +waterSusceptible: Boolean
     }
     class `Monster.Action` {
         +attack: Attack
@@ -118,6 +129,7 @@ classDiagram
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

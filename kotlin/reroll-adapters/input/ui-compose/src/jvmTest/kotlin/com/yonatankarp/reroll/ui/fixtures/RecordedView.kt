@@ -165,6 +165,8 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
     "Gained" -> Cue.Gained(ActorId(json.string("fighter")), json.string("condition"), json.string("said"))
     "Healed" -> Cue.Healed(ActorId(json.string("fighter")), json.number("amount"), json.string("said"), json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float)
     "Resisted" -> Cue.Resisted(ActorId(json.string("fighter")), json.string("what"), json.string("said"))
+    "Rose" -> Cue.Rose(ActorId(json.string("fighter")), json.string("said"), json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float)
+    "Lost" -> Cue.Lost(ActorId(json.string("fighter")), json.string("said"))
     "Down" -> Cue.Down(ActorId(json.string("fighter")), json.string("said"))
     "Began" -> Cue.Began(json.text("surprised")?.let(Cue.Surprised::valueOf))
     "Ended" -> Cue.Ended(Cue.Outcome.valueOf(json.string("outcome")))

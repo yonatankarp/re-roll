@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.feature.PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.feature.REPELLING_BLAST
 import com.yonatankarp.reroll.dnd.feature.THIRSTING_BLADE
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 
@@ -36,12 +36,12 @@ val TAKING_GAZE_OF_TWO_MINDS_TOLD = Invocation(GAZE_OF_TWO_MINDS, Invocation.Pre
 
 /** The Book of Shadows' cantrips, of three cantrips here, one the rules cast. */
 val TOME_CANTRIPS = CharacterClass.Choice.SpellsFrom(
-    "eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-cantrips", 3, listOf(LIGHT, MAGE_HAND, RAY_OF_FROST),
+    "eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-cantrips", 3, listOf(THAUMATURGY, MAGE_HAND, RAY_OF_FROST),
 )
 
 val TAKING_PACT_OF_THE_TOME = Invocation(PACT_OF_THE_TOME, Invocation.Prerequisite.NONE, tells = false, listOf(TOME_CANTRIPS))
 
 /** The Magician's Druid cantrip, of the same three. */
 val MAGICIAN_CANTRIP = CharacterClass.Choice.SpellsFrom(
-    "variant:srd52:feature/primal-order:magician-cantrip", 1, listOf(LIGHT, MAGE_HAND, RAY_OF_FROST),
+    "variant:srd52:feature/primal-order:magician-cantrip", 1, listOf(THAUMATURGY, MAGE_HAND, RAY_OF_FROST),
 )

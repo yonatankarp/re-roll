@@ -1,0 +1,87 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The light an adventuring gear item sheds while it burns: bright light for so many feet and dim light for so many
+// past that. Its burn time is told and not kept, and a light thrown in a cone is told and not lit at all.
+class SheddingReadTest {
+    private val file = "equipment/e.yaml"
+
+    /** The gear item x, written with [sheds]. */
+    private fun aLight(sheds: String) = "{ id: 'a:item/x', name: X, type: gear, category: adventuring, costCp: 1, text: Burns., sheds: $sheds }"
+
+    @Test
+    fun `a torch sheds bright light 20 feet and dim light 20 feet past that, its hour of burning told`() {
+        // Given
+        val expected = Glow.Shining(20, 20) to listOf(NotPlayedYet("sheds.hours", "hours"))
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/torch").let { it.item.sheds to it.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp sheds bright light 15 feet and dim light 30 feet past that`() {
+        // Given
+        val expected = Glow.Shining(15, 30)
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/lamp").item.sheds
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light that sheds dim light alone is read`() {
+        // Given
+        val expected = Glow.Shining(0, 5)
+
+        // When
+        val actual = readOf<EquipmentEntry>(file, "a:item/x", aLight("{ bright: 0, dim: 5 }")).item.sheds
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bullseye lanterns cone is told and it sheds nothing`() {
+        // Given
+        val expected = null to listOf(NotPlayedYet("sheds.hours", "hours"), NotPlayedYet("sheds.cone", "cone"))
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/lantern-bullseye").let { it.item.sheds to it.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a light that sheds nothing at all is refused`() {
+        // Given
+        val expected = listOf("0.sheds.dim: must be at least 1")
+
+        // When
+        val actual = toldOf(file, aLight("{ bright: 0, dim: 0 }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tool may not write a light it sheds`() {
+        // Given
+        val expected = listOf("0: unknown key \"sheds\"")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:item/x', name: X, type: tool, ability: int, costCp: 1, text: Works., sheds: { bright: 5, dim: 5 } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

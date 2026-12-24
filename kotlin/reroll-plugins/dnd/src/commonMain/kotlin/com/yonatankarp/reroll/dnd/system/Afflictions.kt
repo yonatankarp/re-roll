@@ -44,7 +44,7 @@ internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): 
         }
         // A failure that ends the effect for a worse condition it is immune to leaves it as a success would.
         val stakes = if (repeated.worse != null && worse == null) Stakes.Harmless else Stakes.Lasting
-        val thrown = saving.rollSave(repeated.ability, repeated.dc, now, rulebook, dice, stakes = stakes)
+        val thrown = saving.rollSave(repeated.ability, repeated.dc, now, rulebook, dice, stakes = stakes, againstSpell = effect.source.ofASpell)
         events + when {
             thrown.saved -> thrown.events + ended
             repeated.worse != null -> thrown.events + listOfNotNull(ended, worse?.let { DndEvent.EffectAdded(actor.id, it) })

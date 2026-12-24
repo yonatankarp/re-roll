@@ -3,13 +3,17 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
-import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Stored
 
-/** What a creature can choose to do with its turn, as a save holds it, each item it names read by [item]. */
-internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
+/**
+ * What a creature can choose to do with its turn, as a save holds it, each item it names read by [item]. A light lit is
+ * kept by its item alone, its name and the light it sheds read again from the [rulebook].
+ */
+internal class TurnChoiceRecords(private val item: (String) -> ContentId?, private val rulebook: Rulebook) {
     fun write(choice: TurnChoice): Stored.Record = when (choice) {
         TurnChoice.Pass -> tagged("pass")
         TurnChoice.DeathSave -> tagged("deathSave")
@@ -20,6 +24,8 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         is TurnChoice.Dodge -> tagged("dodge", "spending" to choice.spending.name.stored)
         is TurnChoice.Hide -> tagged("hide", "spending" to choice.spending.name.stored)
         TurnChoice.Search -> tagged("search")
+        is TurnChoice.LightUp -> tagged("light", "item" to choice.item.toString().stored)
+        TurnChoice.Douse -> tagged("douse")
         is TurnChoice.Study -> tagged("study", "foe" to choice.foe.stored, "skill" to choice.skill.name.stored)
         is TurnChoice.HelpAttack -> tagged("helpAttack", "foe" to choice.foe.stored)
         is TurnChoice.HelpCheck -> tagged("helpCheck", "ally" to choice.ally.stored)
@@ -98,6 +104,8 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         "dodge" to { fields -> TurnChoice.Dodge(fields.spending()) },
         "hide" to { fields -> TurnChoice.Hide(fields.spending()) },
         "search" to { _ -> TurnChoice.Search },
+        "light" to { fields -> fields.value("item") { text -> item(text)?.let { TurnChoice.LightUp.of(it, rulebook) } } },
+        "douse" to { _ -> TurnChoice.Douse },
         "study" to { fields -> TurnChoice.Study(fields.actor("foe"), fields.value("skill", ::skill)) },
         "helpAttack" to { fields -> TurnChoice.HelpAttack(fields.actor("foe")) },
         "helpCheck" to { fields -> TurnChoice.HelpCheck(fields.actor("ally")) },

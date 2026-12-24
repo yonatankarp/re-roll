@@ -80,7 +80,7 @@ class RecordedHeroBuiltTest {
         // Given
         val shown = shownAfter(answers = 7)
         val expected = listOf(
-            "Dancing Lights", "Light", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Color Spray",
+            "Dancing Lights", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Color Spray",
             "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Floating Disk",
             "Fog Cloud", "Grease", "Ice Knife", "Identify", "Jump", "Longstrider", "Protection from Evil and Good",
             "Silent Image", "Unseen Servant",
