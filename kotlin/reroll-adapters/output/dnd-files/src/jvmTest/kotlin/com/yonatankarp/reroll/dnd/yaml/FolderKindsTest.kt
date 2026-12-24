@@ -66,7 +66,7 @@ class FolderKindsTest {
         val expected = emptySet<String>()
 
         // When
-        val actual = DndFiles.folderKinds.keys intersect UNPLAYED_FOLDERS
+        val actual = DndFiles.folderKinds.keys intersect UNPLAYED_KINDS.keys
 
         // Then
         assertEquals(expected, actual)

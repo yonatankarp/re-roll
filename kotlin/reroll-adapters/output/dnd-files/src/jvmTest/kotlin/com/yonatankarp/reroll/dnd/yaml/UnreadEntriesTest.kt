@@ -121,6 +121,18 @@ class UnreadEntriesTest {
     }
 
     @Test
+    fun `a lair lists its owners and no members`() {
+        // Given
+        val expected = listOf("unknown key \"members\"")
+
+        // When
+        val actual = flawsOf("lairs", "{ id: 'a:lair/den', name: Den, source: A Book, text: A den., owners: ['a:monster/wolf'], members: ['a:monster/wolf'] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an epic destiny is held to a supernatural gift's shape`() {
         // Given
         val expected = listOf("automation: must be one of \"full\", \"partial\", \"text\"")

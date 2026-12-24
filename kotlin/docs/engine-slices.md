@@ -12154,7 +12154,7 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `.manifest.yaml` differ from the old check at edges no book reaches.
 - **#281 C3, the shapes of the kinds kept by id (2026-12-24).** Every entry of a kind no rule reads is held to its
   kind's shape, as the old loader's schemas held it. `checkPack` takes the system's `UnreadKind`s (content-yaml's
-  `yaml.content`: the id kind and a reader), D&D's `UNREAD_KINDS`, one for each folder of `UNPLAYED_FOLDERS`, and adds
+  `yaml.content`: the id kind and a reader), D&D's `UNREAD_KINDS`, one for each folder of `UNPLAYED_KINDS` (`UNPLAYED_FOLDERS`, left with no reader, is gone), and adds
   the world kinds' (`WORLD_UNREAD`, a world entry's keys, an area's `place` required, a ruling's `about`); over every
   plugin's own files in those folders, world plugins' included, `unreadShapesOf` tells a file that cannot be read or is
   no list, each flaw of an entry, an id not of its plugin and folder, and an id declared twice in one plugin, as
@@ -12167,11 +12167,13 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `play` with its passives by the monster passive reader and its actions' activations by the feature activation
   reader), and the importer's `RulesRead` holds its unread folders to the same readers. Differences, recorded: flaws are
   worded by the reader kit, not by zod; a text the old schema needed one character in must also not be blank; a
-  granted option's workings (passives, activations, resources, choices) are checked as far as the supernatural gift's
-  reader checks them, its shape only, until a story plays them; a `playsAs` target is found among every plugin's
+  granted option's passives, activations, resources and choices are held to a feature's readers, flaws only, and its
+  `beasts` (at least one id) and `underwater` (true only), while its spells, free casts, `castsOnly` and variants are
+  told, not checked, until a story plays them; a companion action's `rolled` is refused, the monster action's key no
+  companion writes; a `playsAs` target is found among every plugin's
   entries of the kind, not only the run's. Measured against the owner's books: 48 plugins, 0 issues, the same counts
-  of not played as before. Tests: `UnreadShapeCheckTest` (10), `UnreadTablesTest` (9), `UnreadEntriesTest` (10),
-  `CompanionShapeTest` (4).
+  of not played as before. Tests: `UnreadShapeCheckTest` (12), `UnreadTablesTest` (11), `UnreadEntriesTest` (11),
+  `CompanionShapeTest` (4), `SupernaturalGiftsTest` (+2, 1 changed).
 - **#281 C4, the rest of the references (2026-12-24).** A monster family's `members` and a lair's `owners` join the
   sidekick class's features as D&D's `UnreadReference`s, and an id they name is held by the run's library or by the
   entries of kinds no rule reads that the run's plugins declare (`unreadIdsOf`), as a family lists other families. A

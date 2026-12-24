@@ -148,6 +148,40 @@ class UnreadShapeCheckTest {
     }
 
     @Test
+    fun `a rumour that plays as an entry of another kind is told`() {
+        // Given
+        val storage = aStorage {
+            manifest(KEEP)
+            manifest(TOWER)
+            file("$KEEP/rumours/a.yaml", "- { id: keep:legend/dragon, name: Dragon }\n")
+            file("$TOWER/rumours/a.yaml", "- { id: tower:rumour/dragon, playsAs: keep:legend/dragon }\n")
+        }
+        val expected = Issue("tower", "$TOWER/rumours/a.yaml", "tower:rumour/dragon: plays as unknown entry \"keep:legend/dragon\"")
+
+        // When
+        val actual = storage.misshapen().last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a world plugin's area says nothing of what it rules on`() {
+        // Given
+        val storage = aStorage {
+            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
+            file("main/worlds/lore/areas/a.yaml", "- { id: lore:area/gate, name: Gate, source: Lore, text: A gate., place: lore:place/keep, about: [lore:place/keep] }\n")
+        }
+        val expected = listOf(Issue("lore", "main/worlds/lore/areas/a.yaml", "0: unknown key \"about\""))
+
+        // When
+        val actual = storage.misshapen()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a world plugin's area that names no place is told`() {
         // Given
         val storage = aStorage {

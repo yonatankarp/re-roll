@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
- * An entry of a [folder] of [UNPLAYED_FOLDERS], held to its kind's shape and kept by its id: a table, a lookup, a
+ * An entry of a [folder] of [UNPLAYED_KINDS], held to its kind's shape and kept by its id: a table, a lookup, a
  * Bastion's facility or event, a trap or hazard, a poison, an encounter budget, a puzzle, a sidekick's class, a
  * character option a story grants, a monster family with its members or a lair with its owners, or any other of a
  * glossary's shape.
@@ -26,6 +26,6 @@ internal fun readUnread(folder: String, item: Yaml): Decoded<DndEntry> = when (f
     else -> readGlossaryEntry(item)
 }
 
-/** Each folder of [UNPLAYED_FOLDERS] as a kind no rule reads, its entries held to their shape. */
+/** Each folder of [UNPLAYED_KINDS] as a kind no rule reads, its entries held to their shape. */
 val UNREAD_KINDS: Map<String, UnreadKind> =
     UNPLAYED_KINDS.mapValues { (folder, kind) -> UnreadKind(kind) { readUnread(folder, it) } }

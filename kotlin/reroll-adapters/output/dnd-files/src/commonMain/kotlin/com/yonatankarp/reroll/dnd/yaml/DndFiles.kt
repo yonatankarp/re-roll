@@ -29,7 +29,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
     /**
      * Each content folder whose entries are read, with the kind its entries' ids carry (`spells` holds `spell`), as
-     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_FOLDERS] holds a kind the
+     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_KINDS] holds a kind the
      * readers do not read, and has no kind here.
      */
     val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }

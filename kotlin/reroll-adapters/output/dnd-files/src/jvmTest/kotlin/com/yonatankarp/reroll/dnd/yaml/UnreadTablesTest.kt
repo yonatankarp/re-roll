@@ -94,6 +94,34 @@ class UnreadTablesTest {
     }
 
     @Test
+    fun `a table's row that starts below 1 is refused`() {
+        // Given
+        val expected = listOf("rows.0.min: must be at least 1")
+
+        // When
+        val actual = flawsOf("tables", aTable("[{ min: 0, max: 6, cells: [Gold] }]"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lookup's picture under a book's folder written in capitals is none of the books'`() {
+        // Given
+        val expected = listOf("rows.0.art: must be a book's picture, such as books/assets/<book>/<file>.webp")
+
+        // When
+        val actual = flawsOf(
+            "lookups",
+            "{ id: 'a:lookup/deck', name: Deck, keyedBy: Card, columns: [Meaning], rows: [{ key: Fool, cells: [Folly], art: books/assets/Deck/fool.webp }], " +
+                "source: A Book }",
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a lookup that names no key column is refused`() {
         // Given
         val expected = listOf("keyedBy: missing, expected text")
